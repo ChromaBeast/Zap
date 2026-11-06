@@ -79,6 +79,8 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
         ),
       });
       if (!completer.isCompleted) completer.complete();
+      _reportConnectTiming(
+          transferSessionId, ConnectionTimingOutcome.success);
     }
 
     _logTransferState('wait_open_started', data: {
@@ -177,6 +179,8 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
         });
         if (!completer.isCompleted) {
           forceInvalidateTurnCredentials();
+          _reportConnectTiming(
+              transferSessionId, ConnectionTimingOutcome.failed);
           completer.completeError(TimeoutException(
               'WebRTC connection failed (direct and relay paths failed).'));
         }
@@ -197,6 +201,8 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
       });
       if (!completer.isCompleted) {
         forceInvalidateTurnCredentials();
+        _reportConnectTiming(
+            transferSessionId, ConnectionTimingOutcome.timeout);
         completer.completeError(TimeoutException(
             'WebRTC connection timed out after ${timeoutSeconds}s (peer unreachable).'));
       }
