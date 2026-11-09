@@ -72,23 +72,22 @@ class _ZapButtonState extends State<AppButton> {
       background: widget.backgroundColor,
       foreground: widget.foregroundColor,
     );
+    // Design system: compact 40px/12 radius, regular 52px/16 radius.
     final minimumHeight = switch (resolvedSize) {
       AppButtonSize.sm => 40.0,
-      AppButtonSize.md => 48.0,
+      AppButtonSize.md => 52.0,
       AppButtonSize.lg => 56.0,
     };
     final horizontalPadding = switch (resolvedSize) {
-      AppButtonSize.sm => AppTokens.space16,
-      AppButtonSize.md => AppTokens.space24,
-      AppButtonSize.lg => AppTokens.space32,
+      AppButtonSize.sm => 14.0,
+      AppButtonSize.md => AppTokens.space20,
+      AppButtonSize.lg => AppTokens.space24,
     };
     final radius = switch (widget.shape) {
       M3EButtonShape.round => minimumHeight / 2,
       M3EButtonShape.square ||
       null =>
-        widget.compact || resolvedSize == AppButtonSize.sm
-            ? M3EShapes.medium
-            : M3EShapes.large,
+        resolvedSize == AppButtonSize.sm ? AppTokens.r12 : AppTokens.r16,
     };
     final success = widget.state == ButtonState.success;
     final error = widget.state == ButtonState.error;
@@ -109,25 +108,32 @@ class _ZapButtonState extends State<AppButton> {
           builder: (context,
               {required hovered, required pressed, required focused}) {
             final ring = focused
-                ? BoxShadow(
-                    color: AppTokens.signalBlue.withValues(alpha: 0.55),
+                ? const BoxShadow(
+                    color: AppTokens.signalBlue,
                     blurRadius: 0,
-                    spreadRadius: 2.5,
+                    spreadRadius: 2,
                   )
                 : null;
+            // Hover/press darken the fill (design "bg/hover" overlay).
+            final overlay = !enabled
+                ? 0.0
+                : pressed
+                    ? 0.10
+                    : hovered
+                        ? 0.05
+                        : 0.0;
+            final fill = overlay == 0 || stateBackground.a == 0
+                ? stateBackground
+                : Color.alphaBlend(
+                    (AppTokens.isDark(context) ? Colors.white : Colors.black)
+                        .withValues(alpha: overlay),
+                    stateBackground);
             return ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48.0),
+              constraints: const BoxConstraints(minHeight: 40.0),
               child: Center(
                 heightFactor: 1.0,
                 child: AnimatedSlide(
-                  offset: Offset(
-                      0,
-                      (pressed
-                              ? 2
-                              : hovered
-                                  ? -4
-                                  : 0) /
-                          minimumHeight),
+                  offset: Offset.zero,
                   duration: M3EMotion.short3,
                   curve: M3EMotion.standard,
                   child: AnimatedScale(
@@ -144,7 +150,7 @@ class _ZapButtonState extends State<AppButton> {
                       padding:
                           EdgeInsets.symmetric(horizontal: horizontalPadding),
                       decoration: BoxDecoration(
-                        color: stateBackground,
+                        color: fill,
                         borderRadius: BorderRadius.circular(radius),
                         border: colors.border,
                         boxShadow: [

@@ -50,8 +50,10 @@ class AppTheme {
     );
   }
 
+  // Light uses the deep blue so primary text/links pass AA on light surfaces;
+  // dark keeps signalBlue (≥4.8:1 on dark) with a dark onPrimary.
   static ThemeData get lightTheme => _build(
-        primaryColor: primaryColor,
+        primaryColor: AppTokens.primaryDark,
         secondaryColor: secondaryColor,
       );
 
@@ -83,46 +85,41 @@ class AppTheme {
     final body = isDark ? darkPalette.textPrimary : _textPrimary;
     final hint = isDark ? darkPalette.textSecondary : _textSecondary;
     final divider = isDark ? darkPalette.divider : _dividerColor;
-    final elevatedSurface =
-        isDark ? darkPalette.surfaceRaised : _surfaceColorRaised;
-    final accentSurface = Color.alphaBlend(
-      primaryColor.withValues(alpha: isDark ? 0.08 : 0.04),
-      elevatedSurface,
-    );
-    final accentSurfaceStrong = Color.alphaBlend(
-      primaryColor.withValues(alpha: isDark ? 0.14 : 0.08),
-      card,
-    );
-    final accentBorder = Color.alphaBlend(
-      primaryColor.withValues(alpha: isDark ? 0.28 : 0.18),
-      divider,
+    final raised = isDark ? darkPalette.surfaceRaised : _surfaceColorRaised;
+    // Design surfaces: neutral cards, white (or raised) sheets/dialogs,
+    // sunken inputs and hairline subtle borders.
+    final elevated = isDark ? darkPalette.surfaceRaised : Colors.white;
+    final sunken = isDark ? const Color(0xFF080807) : _surfaceColorRaised;
+    final subtle = isDark ? const Color(0xFF2C2B27) : const Color(0xFFE4E0D7);
+    final danger = isDark ? AppTokens.signalRose : AppTokens.dangerStrong;
+    final accentTint = Color.alphaBlend(
+      primaryColor.withValues(alpha: isDark ? 0.18 : 0.10),
+      elevated,
     );
     final baseScheme = ColorScheme.fromSeed(
       seedColor: primaryColor,
       primary: primaryColor,
+      onPrimary: isDark ? AppTokens.onSignalBlue : Colors.white,
       secondary: secondaryColor,
       tertiary: accentTeal,
       surface: isDark ? darkPalette.surface : _surfaceColor,
-      error: errorColor,
+      error: danger,
       brightness: brightness,
     );
-    final scheme = isDark
-        ? baseScheme.copyWith(
-            surface: darkPalette.surface,
-            surfaceDim: darkPalette.background,
-            surfaceBright: darkPalette.surfaceRaised,
-            surfaceContainerLowest: darkPalette.background,
-            surfaceContainerLow: accentSurface,
-            surfaceContainer: accentSurface,
-            surfaceContainerHigh: accentSurfaceStrong,
-            surfaceContainerHighest: accentSurfaceStrong,
-          )
-        : baseScheme.copyWith(
-            surfaceContainerLow: accentSurface,
-            surfaceContainer: accentSurface,
-            surfaceContainerHigh: accentSurfaceStrong,
-            surfaceContainerHighest: accentSurfaceStrong,
-          );
+    final scheme = baseScheme.copyWith(
+      surface: isDark ? darkPalette.surface : _surfaceColor,
+      surfaceDim: bg,
+      surfaceBright: raised,
+      surfaceContainerLowest: bg,
+      surfaceContainerLow: card,
+      surfaceContainer: card,
+      surfaceContainerHigh: raised,
+      surfaceContainerHighest: raised,
+      outline: divider,
+      outlineVariant: subtle,
+      primaryContainer: accentTint,
+      onPrimaryContainer: isDark ? AppTokens.signalBlue : AppTokens.primaryDark,
+    );
 
     return ThemeData(
       useMaterial3: true,
@@ -159,68 +156,64 @@ class AppTheme {
           letterSpacing: -0.3,
         ),
       ),
-      elevatedButtonTheme: _buildElevatedButtonTheme(primaryColor),
-      filledButtonTheme: _buildFilledButtonTheme(primaryColor),
+      elevatedButtonTheme: _buildElevatedButtonTheme(AppTokens.primaryDark),
+      filledButtonTheme: _buildFilledButtonTheme(AppTokens.primaryDark),
       outlinedButtonTheme: _buildOutlinedButtonTheme(
-        primaryColor,
-        divider,
-        backgroundColor: elevatedSurface,
+        foreground: body,
+        border: divider,
+        background: card,
       ),
       textButtonTheme: _buildTextButtonTheme(primaryColor),
       cardTheme: CardThemeData(
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: BorderSide(
-            color: accentBorder.withValues(alpha: isDark ? 0.72 : 0.9),
-          ),
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: subtle),
         ),
-        color: accentSurfaceStrong,
+        color: card,
         margin: EdgeInsets.zero,
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: accentSurface,
-        indicatorColor: primaryColor.withValues(alpha: isDark ? 0.24 : 0.14),
+        backgroundColor: elevated,
+        indicatorColor: accentTint,
         elevation: 0,
-        height: 74,
+        height: 80,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        labelTextStyle: WidgetStatePropertyAll(
-          uiTextStyle(
-            color: body,
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => uiTextStyle(
+            color: states.contains(WidgetState.selected) ? body : hint,
             fontSize: 12,
-            fontWeight: FontWeight.w700,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w600
+                : FontWeight.w400,
           ),
         ),
       ),
-      floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: primaryColor,
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: AppTokens.primaryDark,
         foregroundColor: Colors.white,
       ),
-      bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: accentSurface,
-        surfaceTintColor: Colors.transparent,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppTokens.r32)),
-        ),
-      ),
+      bottomSheetTheme: _buildBottomSheetTheme(elevated),
+      dialogTheme: _buildDialogTheme(elevated),
       chipTheme: _buildChipTheme(
-        primary: primaryColor,
         body: body,
-        card: accentSurface,
-        divider: accentBorder,
+        inverseBody: bg,
+        card: card,
+        subtle: subtle,
       ),
       inputDecorationTheme: _buildInputDecorationTheme(
-        primary: primaryColor,
-        divider: accentBorder,
-        elevatedSurface: accentSurface,
-        hint: hint,
+        accent: isDark ? AppTokens.signalBlue : primaryColor,
+        border: divider,
+        fill: sunken,
+        hint: isDark ? AppTokens.inkTerDk : AppTokens.inkTertiary,
+        error: danger,
       ),
       progressIndicatorTheme: _buildProgressIndicatorTheme(
-        primary: primaryColor,
-        divider: divider,
+        primary: AppTokens.signalBlue,
+        track: raised,
       ),
-      dividerTheme: _buildDividerTheme(divider),
+      dividerTheme: _buildDividerTheme(subtle),
     );
   }
 }
