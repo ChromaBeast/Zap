@@ -103,7 +103,7 @@ class _ButtonLabel extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (icon != null) ...[
-          Icon(icon, size: small ? 16 : 18, color: color),
+          Icon(icon, size: small ? 18 : 20, color: color),
           const SizedBox(width: AppTokens.space8),
         ],
         Flexible(
@@ -113,7 +113,9 @@ class _ButtonLabel extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: AppTokens.label.copyWith(
               color: color,
-              fontSize: small ? 12 : 13,
+              fontSize: small ? 14 : 15,
+              fontWeight: FontWeight.w600,
+              height: 1,
             ),
           ),
         ),

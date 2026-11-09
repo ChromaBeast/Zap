@@ -1,85 +1,84 @@
 part of 'app_theme.dart';
 
-ElevatedButtonThemeData _buildElevatedButtonTheme(Color primaryColor) {
+// Button metrics from the design system: 52px tall, 16 radius, 15/600 label.
+const double _buttonHeight = 52;
+const double _buttonRadius = 16;
+
+TextStyle _buttonLabel([double size = 15]) => TextStyle(
+      fontFamily: AppTokens.fontFamily,
+      fontSize: size,
+      fontWeight: FontWeight.w600,
+    );
+
+/// Filled primary actions always use the deep blue so white labels stay AA
+/// (6:1) in both light and dark themes.
+ElevatedButtonThemeData _buildElevatedButtonTheme(Color fill) {
   return ElevatedButtonThemeData(
     style: ElevatedButton.styleFrom(
-      backgroundColor: primaryColor,
+      backgroundColor: fill,
       foregroundColor: Colors.white,
       elevation: 0,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-      minimumSize: const Size.fromHeight(54),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      minimumSize: const Size.fromHeight(_buttonHeight),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(_buttonRadius),
       ),
-      textStyle: TextStyle(
-        fontFamily: AppTokens.fontFamily,
-        fontSize: 15,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.2,
-      ),
+      textStyle: _buttonLabel(),
     ).copyWith(
       overlayColor: WidgetStatePropertyAll(
-        Colors.white.withValues(alpha: 0.08),
+        Colors.black.withValues(alpha: 0.08),
       ),
     ),
   );
 }
 
-FilledButtonThemeData _buildFilledButtonTheme(Color primaryColor) {
+FilledButtonThemeData _buildFilledButtonTheme(Color fill) {
   return FilledButtonThemeData(
     style: FilledButton.styleFrom(
-      backgroundColor: primaryColor,
+      backgroundColor: fill,
       foregroundColor: Colors.white,
-      minimumSize: const Size.fromHeight(54),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      minimumSize: const Size.fromHeight(_buttonHeight),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(_buttonRadius),
       ),
-      textStyle: TextStyle(
-        fontFamily: AppTokens.fontFamily,
-        fontSize: 15,
-        fontWeight: FontWeight.w700,
-      ),
+      textStyle: _buttonLabel(),
     ),
   );
 }
 
-OutlinedButtonThemeData _buildOutlinedButtonTheme(
-  Color primaryColor,
-  Color divider, {
-  Color? backgroundColor,
+/// Secondary: neutral surface, default border, primary-ink label.
+OutlinedButtonThemeData _buildOutlinedButtonTheme({
+  required Color foreground,
+  required Color border,
+  required Color background,
 }) {
   return OutlinedButtonThemeData(
     style: OutlinedButton.styleFrom(
-      foregroundColor: primaryColor,
-      backgroundColor: backgroundColor ?? divider.withValues(alpha: 0.08),
-      minimumSize: const Size.fromHeight(54),
-      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
-      side: BorderSide(color: divider.withValues(alpha: 0.92)),
+      foregroundColor: foreground,
+      backgroundColor: background,
+      minimumSize: const Size.fromHeight(_buttonHeight),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      side: BorderSide(color: border),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(_buttonRadius),
       ),
-      textStyle: TextStyle(
-        fontFamily: AppTokens.fontFamily,
-        fontSize: 15,
-        fontWeight: FontWeight.w700,
-      ),
+      textStyle: _buttonLabel(),
     ),
   );
 }
 
-TextButtonThemeData _buildTextButtonTheme(Color primaryColor) {
+/// Ghost: accent label, no fill until hovered/pressed.
+TextButtonThemeData _buildTextButtonTheme(Color accent) {
   return TextButtonThemeData(
     style: TextButton.styleFrom(
-      foregroundColor: primaryColor,
-      backgroundColor: primaryColor.withValues(alpha: 0.04),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      textStyle: TextStyle(
-        fontFamily: AppTokens.fontFamily,
-        fontSize: 14,
-        fontWeight: FontWeight.w700,
-      ),
+      foregroundColor: accent,
+      backgroundColor: Colors.transparent,
+      minimumSize: const Size(0, 40),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      textStyle: _buttonLabel(14),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
       ),
     ),
   );

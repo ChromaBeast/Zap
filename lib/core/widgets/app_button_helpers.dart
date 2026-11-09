@@ -43,32 +43,40 @@ class _ZapButtonColors {
     bool enabled,
   ) {
     final text = AppTokens.textFor(context);
-    final muted = AppTokens.mutedTextFor(context);
+    final disabledText = AppTokens.tertiaryTextFor(context);
     final raised = AppTokens.elevatedFor(context);
-    final opacity = enabled ? 1.0 : 0.5;
+
+    // Design spec: disabled buttons use a raised fill and tertiary label
+    // rather than fading, so the label stays legible.
+    if (!enabled) {
+      return _ZapButtonColors(
+        background:
+            variant == AppButtonVariant.ghost ? Colors.transparent : raised,
+        foreground: disabledText,
+        border: null,
+      );
+    }
 
     return switch (variant) {
-      AppButtonVariant.primary => _ZapButtonColors(
-          background: AppTokens.signalBlue.withValues(alpha: opacity),
+      AppButtonVariant.primary => const _ZapButtonColors(
+          background: AppTokens.primaryDark,
           foreground: Colors.white,
           border: null,
         ),
       AppButtonVariant.secondary => _ZapButtonColors(
-          background: raised.withValues(alpha: opacity),
-          foreground: enabled ? text : muted,
-          border: Border.all(
-            color: AppTokens.borderFor(context)
-                .withValues(alpha: enabled ? 0.9 : 0.4),
-            width: 1.0,
-          ),
+          background: AppTokens.cardFor(context),
+          foreground: text,
+          border: Border.all(color: AppTokens.borderFor(context)),
         ),
       AppButtonVariant.ghost => _ZapButtonColors(
           background: Colors.transparent,
-          foreground: enabled ? text : muted,
+          foreground: AppTokens.accentFor(context),
           border: null,
         ),
       AppButtonVariant.destructive => _ZapButtonColors(
-          background: AppTokens.signalRose.withValues(alpha: opacity),
+          background: AppTokens.isDark(context)
+              ? const Color(0xFFD92D20)
+              : AppTokens.dangerStrong,
           foreground: Colors.white,
           border: null,
         ),
@@ -100,30 +108,8 @@ List<BoxShadow> _buildButtonShadows({
       ),
     ];
   }
-  return switch (variant) {
-    AppButtonVariant.primary => [
-        BoxShadow(
-          color: AppTokens.signalBlue.withValues(alpha: 0.24),
-          blurRadius: 24,
-          offset: Offset(0, pressed ? 2 : 8),
-        ),
-      ],
-    AppButtonVariant.secondary => [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.12),
-          blurRadius: 8,
-          offset: Offset(0, pressed ? 1 : 2),
-        ),
-      ],
-    AppButtonVariant.destructive => [
-        BoxShadow(
-          color: AppTokens.signalRose.withValues(alpha: 0.24),
-          blurRadius: 24,
-          offset: Offset(0, pressed ? 2 : 8),
-        ),
-      ],
-    AppButtonVariant.ghost => const [],
-  };
+  // Design buttons are flat; depth comes from the hover/press overlay.
+  return const [];
 }
 
 class _ButtonErrorShaker extends StatelessWidget {
@@ -155,4 +141,3 @@ class _ButtonErrorShaker extends StatelessWidget {
     );
   }
 }
-
