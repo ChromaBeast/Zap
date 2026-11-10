@@ -41,8 +41,8 @@ class SelectedFilesList extends StatelessWidget {
       return ReorderableListView.builder(
         primary: expand ? null : true,
         padding: const EdgeInsets.symmetric(
-          horizontal: AppTokens.space20,
-          vertical: AppTokens.space8,
+          horizontal: AppTokens.space8,
+          vertical: AppTokens.space4,
         ),
         proxyDecorator: (child, index, animation) {
           return AnimatedBuilder(
@@ -72,7 +72,7 @@ class SelectedFilesList extends StatelessWidget {
 
           return Padding(
             key: key,
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: AppTokens.space4),
             child: Dismissible(
               key: ValueKey('dismiss-${shareableFileSelectionKey(file)}'),
               direction: DismissDirection.endToStart,
@@ -83,26 +83,23 @@ class SelectedFilesList extends StatelessWidget {
                 alignment: Alignment.centerRight,
                 padding: const EdgeInsets.only(right: AppTokens.space20),
                 decoration: BoxDecoration(
-                  color: AppTokens.signalRose.withValues(alpha: 0.16),
+                  color: AppTokens.dangerFor(context).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(AppTokens.r16),
                 ),
-                child: const Icon(
+                child: Icon(
                   LucideIcons.trash,
-                  color: AppTokens.signalRose,
+                  color: AppTokens.dangerFor(context),
                 ),
               ),
               child: AppFileCard(
                 name: file.name,
                 size: sizeLabel,
                 type: _fileTypeLabel(file.name),
-                date: 'Ready to send',
                 onTap: () => _showFilePreview(context, file, sizeLabel),
                 thumbnail: AppFileGlyph(
-                  mimeType: file.name.contains('.')
-                      ? 'image/${file.name.split('.').last}'
-                      : null,
-                  size: 40,
-                  glow: true,
+                  fileName: file.name,
+                  size: 44,
+                  tile: true,
                 ),
                 onRemove: () => controller.removeSelectedFile(file),
               ),
@@ -140,7 +137,7 @@ void _showFilePreview(
                 AppFileGlyph(
                   fileName: file.name,
                   size: 56,
-                  glow: true,
+                  tile: true,
                 ),
                 const SizedBox(width: AppTokens.space16),
                 Expanded(
