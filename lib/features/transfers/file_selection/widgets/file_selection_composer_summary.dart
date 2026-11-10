@@ -55,6 +55,16 @@ bool isInvalidSelectionFile(ShareableFile file) {
   return path == null || path.isEmpty || file.size < 0;
 }
 
+/// Header subtitle: "Build your send queue" / "Ready for target selection".
+String fileSelectionStageLabel(FileSelectionSummary summary) =>
+    summary.hasFiles ? AppCopy.text('uif4acc73a') : AppCopy.text('ui74a0ae7');
+
+/// Bottom-bar hint under the count: selection total or the empty prompt.
+String fileSelectionMessage(FileSelectionSummary summary) => summary.hasFiles
+    ? AppCopy.text('uifee74d6e', [summary.countLabel, summary.sizeLabel])
+    : AppCopy.text('uib27e438d');
+
+/// Raised metrics card (Files / Size / Estimated) from the redesign.
 class FileSelectionComposerSummary extends StatelessWidget {
   const FileSelectionComposerSummary({super.key, required this.controller});
 
@@ -64,135 +74,125 @@ class FileSelectionComposerSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppSignalBuilder(() {
       final summary = summarizeSelectedFiles(controller.selectedFiles);
-      final message = summary.hasFiles
-          ? AppCopy.text('uifee74d6e',
-              [(summary.countLabel).toString(), (summary.sizeLabel).toString()])
-          : AppCopy.text('uib27e438d');
+      final muted = AppTokens.mutedTextFor(context);
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppTokens.cardFor(context),
+          borderRadius: BorderRadius.circular(AppTokens.r20),
+          border: Border.all(color: AppTokens.subtleBorderFor(context)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppTokens.space16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: _SummaryMetric(
+                      label: AppCopy.text('uie71d1b30'),
+                      value: summary.hasFiles
+                          ? summary.validCount.toString()
+                          : '0',
+                    ),
+                  ),
+                  Expanded(
+                    child: _SummaryMetric(
+                      label: AppCopy.text('uia6478e7c'),
+                      value: summary.hasFiles ? summary.sizeLabel : '0 KB',
+                    ),
+                  ),
+                  Expanded(
+                    child: _SummaryMetric(
+                      label: AppCopy.text('ui7914d749'),
+                      value: summary.estimatedTimeLabel,
+                    ),
+                  ),
+                ],
+              ),
+              if (summary.showsTimeRange) ...[
+                const SizedBox(height: AppTokens.space12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(LucideIcons.info, size: 16, color: muted),
+                    const SizedBox(width: AppTokens.space8),
+                    Expanded(
+                      child: Text(
+                        AppCopy.text('ui48d3f4c1'),
+                        style: AppTokens.bodyMd
+                            .copyWith(fontSize: 13, color: muted),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              if (summary.hasInvalidFiles) ...[
+                const SizedBox(height: AppTokens.space12),
+                _InvalidFilesNotice(
+                  invalidCount: summary.invalidCount,
+                  onRemove: () => controller.selectedFiles
+                      .removeWhere(isInvalidSelectionFile),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    });
+  }
+}
 
-      return AppCard(
-        elevated: summary.hasFiles,
-        glow: summary.hasFiles ? AppTokens.signalBlue : null,
+class _InvalidFilesNotice extends StatelessWidget {
+  const _InvalidFilesNotice({
+    required this.invalidCount,
+    required this.onRemove,
+  });
+
+  final int invalidCount;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final danger = AppTokens.dangerFor(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: danger.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(AppTokens.r12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppTokens.space12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppFileGlyph(
-                  mimeType: summary.hasFiles
-                      ? 'application/octet-stream'
-                      : 'application/upload',
-                  size: 42,
-                  glow: summary.hasFiles,
-                ),
-                const SizedBox(width: AppTokens.space12),
+                Icon(LucideIcons.triangle_alert, size: 18, color: danger),
+                const SizedBox(width: AppTokens.space8),
                 Expanded(
                   child: Text(
-                    summary.hasFiles
-                        ? AppCopy.text('uif4acc73a')
-                        : AppCopy.text('ui74a0ae7'),
-                    style: AppTokens.titleMd.copyWith(
-                      color: AppTokens.textFor(context),
-                      fontWeight: FontWeight.w700,
+                    AppCopy.text('uid7a29917', [invalidCount.toString()]),
+                    style: AppTokens.bodyMd.copyWith(
+                      color: danger,
+                      fontWeight: FontWeight.w600,
                     ),
-                  ),
-                ),
-                if (summary.hasFiles)
-                  AppChip(
-                    label: summary.countLabel,
-                    isSelected: true,
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppTokens.space12),
-            Text(
-              message,
-              style: AppTokens.bodyMd.copyWith(
-                color: AppTokens.mutedTextFor(context),
-              ),
-            ),
-            const SizedBox(height: AppTokens.space12),
-            Row(
-              children: [
-                Expanded(
-                  child: _SummaryMetric(
-                    label: AppCopy.text('uie71d1b30'),
-                    value:
-                        summary.hasFiles ? summary.validCount.toString() : '0',
-                  ),
-                ),
-                const SizedBox(width: AppTokens.space8),
-                Expanded(
-                  child: _SummaryMetric(
-                    label: AppCopy.text('uia6478e7c'),
-                    value: summary.hasFiles ? summary.sizeLabel : '0 KB',
-                  ),
-                ),
-                const SizedBox(width: AppTokens.space8),
-                Expanded(
-                  child: _SummaryMetric(
-                    label: AppCopy.text('ui7914d749'),
-                    value: summary.estimatedTimeLabel,
                   ),
                 ),
               ],
             ),
-            if (summary.showsTimeRange) ...[
-              const SizedBox(height: AppTokens.space8),
-              Text(
-                AppCopy.text('ui48d3f4c1'),
-                style: AppTokens.label.copyWith(
-                  color: AppTokens.mutedTextFor(context),
-                ),
-              ),
-            ],
-            if (summary.hasInvalidFiles) ...[
-              const SizedBox(height: AppTokens.space12),
-              AppCard(
-                glow: AppTokens.signalRose,
-                elevated: false,
-                padding: const EdgeInsets.all(AppTokens.space12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(
-                          LucideIcons.triangle_alert,
-                          color: AppTokens.signalRose,
-                        ),
-                        const SizedBox(width: AppTokens.space8),
-                        Expanded(
-                          child: Text(
-                            AppCopy.text('uid7a29917',
-                                [(summary.invalidCount).toString()]),
-                            style: AppTokens.bodyMd.copyWith(
-                              color: AppTokens.signalRose,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppTokens.space8),
-                    AppButton(
-                      label: AppCopy.text('uif99fb30d'),
-                      icon: LucideIcons.trash,
-                      variant: AppButtonVariant.ghost,
-                      size: AppButtonSize.sm,
-                      onTap: () {
-                        controller.selectedFiles
-                            .removeWhere(isInvalidSelectionFile);
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            const SizedBox(height: AppTokens.space8),
+            AppButton(
+              label: AppCopy.text('uif99fb30d'),
+              icon: LucideIcons.trash,
+              variant: AppButtonVariant.ghost,
+              size: AppButtonSize.sm,
+              onTap: onRemove,
+            ),
           ],
         ),
-      );
-    });
+      ),
+    );
   }
 }
 
@@ -204,42 +204,32 @@ class _SummaryMetric extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppTokens.elevatedFor(context).withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(AppTokens.r12),
-        border: Border.all(
-          color: Theme.of(context).brightness == Brightness.dark
-              ? AppTokens.border.withValues(alpha: 0.72)
-              : AppTokens.lightBorder.withValues(alpha: 0.72),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTokens.bodyMd.copyWith(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: AppTokens.mutedTextFor(context),
+          ),
         ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppTokens.space8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTokens.label.copyWith(
-                color: AppTokens.mutedTextFor(context),
-              ),
-            ),
-            const SizedBox(height: AppTokens.space4),
-            Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTokens.titleMd.copyWith(
-                color: AppTokens.textFor(context),
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
+        const SizedBox(height: AppTokens.space2),
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTokens.titleLg.copyWith(
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
+            color: AppTokens.textFor(context),
+            fontFeatures: AppTokens.tabularNums,
+          ),
         ),
-      ),
+      ],
     );
   }
 }

@@ -1,5 +1,7 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -19,6 +21,7 @@ import 'package:zap/core/widgets/app_toast.dart';
 part 'scanner/qr_scanner_manager.dart';
 part 'qr_module_manager_models.dart';
 part 'ui/qr_module_manager_ui.dart';
+part 'ui/qr_confirm_send_parts.dart';
 
 /// QR Module Manager for handling QR code scanning and generation
 /// with platform-appropriate behavior.

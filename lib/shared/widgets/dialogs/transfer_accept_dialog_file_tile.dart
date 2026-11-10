@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_file_glyph.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_models.dart';
 
+/// Compact checklist row: checkbox, type glyph, name (+ path) and size.
 class TransferAcceptFileTile extends StatelessWidget {
   const TransferAcceptFileTile({
     super.key,
@@ -17,55 +20,57 @@ class TransferAcceptFileTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final secondaryText = file.relativePath?.isNotEmpty == true
-        ? '${file.relativePath} | ${FileSizeFormatter.format(file.size)}'
-        : FileSizeFormatter.format(file.size);
+    final muted = AppTokens.mutedTextFor(context);
+    final hasPath = file.relativePath?.isNotEmpty == true;
+    final size = FileSizeFormatter.format(file.size);
 
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: theme.dividerColor.withValues(alpha: 0.82)),
-      ),
-      child: Row(
-        children: [
-          Checkbox(value: selected, onChanged: (_) => onChanged()),
-          Icon(
-            Icons.insert_drive_file_outlined,
-            size: 18,
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  file.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+    return InkWell(
+      onTap: onChanged,
+      borderRadius: BorderRadius.circular(AppTokens.r12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppTokens.space2),
+        child: Row(
+          children: [
+            Checkbox(value: selected, onChanged: (_) => onChanged()),
+            AppFileGlyph(fileName: file.name, size: 22, glow: false),
+            const SizedBox(width: AppTokens.space8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    file.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTokens.bodyMd.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: AppTokens.textFor(context),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  secondaryText,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+                  if (hasPath)
+                    Text(
+                      '${file.relativePath} | $size',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          AppTokens.bodyMd.copyWith(fontSize: 12, color: muted),
+                    ),
+                ],
+              ),
             ),
-          ),
-        ],
+            if (!hasPath) ...[
+              const SizedBox(width: AppTokens.space8),
+              Text(
+                size,
+                style: AppTokens.bodyMd.copyWith(
+                  fontSize: 12,
+                  fontFeatures: AppTokens.tabularNums,
+                  color: muted,
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

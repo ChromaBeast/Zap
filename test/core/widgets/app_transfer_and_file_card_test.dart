@@ -15,7 +15,8 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: theme,
-          home: Scaffold(body: Center(child: SizedBox(width: 280, child: card))),
+          home:
+              Scaffold(body: Center(child: SizedBox(width: 280, child: card))),
         ),
       );
       await tester.pumpAndSettle();
@@ -159,8 +160,7 @@ void main() {
       expect(find.byIcon(LucideIcons.file), findsNothing);
     });
 
-    testWidgets('hover lifts the card and exiting restores it',
-        (tester) async {
+    testWidgets('hover lifts the card and exiting restores it', (tester) async {
       await pumpCard(tester, card());
       final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await gesture.addPointer(location: Offset.zero);
@@ -169,18 +169,18 @@ void main() {
       await gesture.moveTo(tester.getCenter(find.text('photo.jpg')));
       await tester.pumpAndSettle();
 
-      var decoration =
-          tester.widget<AnimatedContainer>(find.byType(AnimatedContainer))
-              .decoration as BoxDecoration;
-      expect(decoration.boxShadow?.first.blurRadius, 26);
+      var decoration = tester
+          .widget<AnimatedContainer>(find.byType(AnimatedContainer))
+          .decoration as BoxDecoration;
+      expect((decoration.color?.a ?? 0) > 0.9, isTrue);
 
       await gesture.moveTo(const Offset(400, 10));
       await tester.pumpAndSettle();
 
-      decoration =
-          tester.widget<AnimatedContainer>(find.byType(AnimatedContainer))
-              .decoration as BoxDecoration;
-      expect(decoration.boxShadow?.first.blurRadius, 12);
+      decoration = tester
+          .widget<AnimatedContainer>(find.byType(AnimatedContainer))
+          .decoration as BoxDecoration;
+      expect(decoration.color?.a ?? 0, 0);
     });
 
     testWidgets('removed state animates the card out', (tester) async {
@@ -201,8 +201,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('renders under dark tokens with a long name',
-        (tester) async {
+    testWidgets('renders under dark tokens with a long name', (tester) async {
       final longName = '${'f' * 80}.jpg';
       await pumpCard(
         tester,

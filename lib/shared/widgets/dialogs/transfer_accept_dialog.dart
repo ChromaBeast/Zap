@@ -13,6 +13,7 @@ import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_models.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_sections.dart';
 
 export 'transfer_accept_dialog_models.dart';
+export 'transfer_accept_dialog_verification_code.dart';
 
 class TransferAcceptDialog extends StatefulWidget {
   const TransferAcceptDialog({
