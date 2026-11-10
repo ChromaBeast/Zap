@@ -34,13 +34,12 @@ void main() {
         ),
       );
 
-      // Verify the display name is rendered. Email is intentionally hidden
-      // when a display name is available.
+      // Online friends show their name with the email as the handle line.
       expect(find.text('Test Friend'), findsOneWidget);
-      expect(find.text('friend1@example.com'), findsNothing);
+      expect(find.text('friend1@example.com'), findsOneWidget);
 
-      // Verify avatar letter representation for online friend
-      expect(find.text('T'), findsOneWidget);
+      // Two-letter initials (Figma Avatar).
+      expect(find.text('TF'), findsOneWidget);
 
       // Tap on the tile
       await tester.tap(find.text('Test Friend'));

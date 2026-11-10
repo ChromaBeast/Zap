@@ -48,29 +48,25 @@ void main() {
       service.incomingRequests.add(_request('incoming'));
       service.outgoingRequests.add(_request('outgoing', toName: 'Bob'));
       await pump(tester, RequestsTab(controller: controller));
-      expect(find.text('Received'), findsOneWidget);
-      expect(find.text('Sent'), findsOneWidget);
+      expect(find.text('RECEIVED · 1'), findsOneWidget);
+      expect(find.text('SENT · 1'), findsOneWidget);
       expect(find.text('Ava'), findsOneWidget);
       expect(find.text('Bob'), findsOneWidget);
       await tester.tap(find.text('Accept'));
       await tester.pump();
-      await tester.tap(find.text('Decline'));
+      await tester.tap(find.byTooltip('Decline'));
       await tester.pump();
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.byTooltip('Cancel'));
       await tester.pump();
       expect(functions.calls.single.name, 'AcceptFriendRequest');
       expect(functions.calls.single.payload['requesterUid'], 'incoming');
       expect(firestore.deletes, hasLength(4));
-      await tester.tap(find.byTooltip('Bulk actions'));
-      await tester.pumpAndSettle();
       await tester.tap(find.text('Accept all'));
       await tester.pumpAndSettle();
       expect(find.text('Accept all requests?'), findsOneWidget);
       await tester.tap(find.text('Confirm'));
       await tester.pumpAndSettle();
       expect(functions.calls, hasLength(2));
-      await tester.tap(find.byTooltip('Bulk actions'));
-      await tester.pumpAndSettle();
       await tester.tap(find.text('Decline all'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cancel').last);
@@ -98,7 +94,7 @@ void main() {
                       : ''),
               onCancel: () => cancellations++));
       expect(find.text(label), findsOneWidget);
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.byTooltip('Cancel'));
       expect(cancellations, 1);
     }
   });
@@ -114,7 +110,7 @@ void main() {
       service.friends.assignAll([
         _friend('Zulu', online: false),
         _friend('Ava', online: true),
-        _friend('Bob', favorite: true)
+        _friend('Bob', online: true, favorite: true)
       ]);
       await pump(tester, FriendsTab(controller: controller));
       expect(tester.getTopLeft(find.text('Bob')).dy,

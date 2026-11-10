@@ -2,21 +2,26 @@ import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/core/widgets/app_avatar.dart';
 import 'package:zap/core/widgets/app_bottom_sheet.dart';
 import 'package:zap/core/widgets/app_button.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
+import 'package:zap/features/friends/widgets/sheets/friend_detail_actions.dart';
+import 'package:zap/features/friends/widgets/tiles/friend_tile_components.dart';
 
+/// Friend details: a bottom sheet on mobile (Figma "Friend details sheet")
+/// and the right-hand pane of the desktop split ([pane] = true).
 class FriendDetailSheet extends StatefulWidget {
   const FriendDetailSheet({
     super.key,
     required this.friend,
     required this.controller,
+    this.pane = false,
   });
 
   final Friend friend;
   final FriendsFeatureState controller;
+  final bool pane;
 
   static Future<void> show(
       BuildContext context, Friend friend, FriendsFeatureState controller) {
@@ -32,120 +37,167 @@ class FriendDetailSheet extends StatefulWidget {
 }
 
 class _FriendDetailSheetState extends State<FriendDetailSheet> {
+  Friend get _friend => widget.friend;
+
+  void _closeSheet() {
+    if (!widget.pane) Navigator.pop(context);
+  }
+
+  List<FriendDetailAction> _actions() {
+    final isFavorite = _friend.isFavorite;
+    return [
+      FriendDetailAction(
+        icon: isFavorite ? Icons.star_rounded : LucideIcons.circle_check,
+        label: isFavorite
+            ? AppCopy.text('ui95ed8147')
+            : AppCopy.text('ui90dc84ec'),
+        onTap: () => setState(() {
+          widget.controller.toggleFavorite(_friend);
+        }),
+      ),
+      FriendDetailAction(
+        icon: LucideIcons.user_minus,
+        label: AppCopy.text('ui1b6055cb'),
+        onTap: () async {
+          _closeSheet();
+          await widget.controller.removeFriend(_friend);
+        },
+      ),
+      FriendDetailAction(
+        icon: LucideIcons.x,
+        label: AppCopy.text('ui690f1139'),
+        destructive: true,
+        onTap: () async {
+          _closeSheet();
+          await widget.controller.blockFriend(_friend);
+        },
+      ),
+    ];
+  }
+
+  Widget _shareButton() => AppButton(
+        label: AppCopy.text('ui13788018'),
+        icon: LucideIcons.send,
+        fullWidth: !widget.pane,
+        onTap: () {
+          _closeSheet();
+          widget.controller.sendFileToFriend(_friend);
+        },
+      );
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isOnline = widget.friend.isOnline.value;
-    final isFavorite = widget.friend.isFavorite;
+    final isOnline = _friend.isOnline.value;
+    final name = _friend.friendDisplayName.trim().isNotEmpty
+        ? _friend.friendDisplayName.trim()
+        : _friend.friendEmail;
+    final identity = Wrap(
+      alignment: widget.pane ? WrapAlignment.start : WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 8,
+      runSpacing: 4,
+      children: [
+        Text(
+          _friend.friendEmail,
+          style: AppTokens.bodyMd.copyWith(
+            fontSize: 13,
+            color: AppTokens.mutedTextFor(context),
+          ),
+        ),
+        FriendStatusPill(
+          label: isOnline
+              ? AppCopy.text('uibc3b88aa')
+              : AppCopy.text('uic47c37c8'),
+          tone: isOnline ? FriendPillTone.success : FriendPillTone.neutral,
+        ),
+      ],
+    );
+    final nameText = Text(
+      name,
+      textAlign: widget.pane ? TextAlign.start : TextAlign.center,
+      style: AppTokens.displayMd.copyWith(
+        fontSize: widget.pane ? 24 : 22,
+        fontWeight: FontWeight.w700,
+        color: AppTokens.textFor(context),
+      ),
+    );
+    final avatar = FriendAvatar(
+      label: name,
+      photoUrl: _friend.photoUrl,
+      online: isOnline,
+      size: widget.pane ? 72 : 88,
+    );
 
-    final name = widget.friend.friendDisplayName.trim().isNotEmpty
-        ? widget.friend.friendDisplayName.trim()
-        : widget.friend.friendEmail;
+    if (widget.pane) return _buildPane(context, avatar, nameText, identity);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: Column(
-            children: [
-              AppAvatar(
-                initials: name.substring(0, 1).toUpperCase(),
-                size: 80,
-                statusColor: isOnline ? AppTokens.signalGreen : Colors.grey,
-              ),
-              const SizedBox(height: AppTokens.space16),
-              Text(
-                name,
-                style: AppTokens.displayMd.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: AppTokens.textFor(context),
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                widget.friend.friendEmail,
-                style: AppTokens.bodyMd.copyWith(
-                  color: AppTokens.mutedTextFor(context),
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppTokens.space8),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: isOnline
-                      ? AppTokens.signalGreen.withValues(alpha: 0.08)
-                      : theme.dividerColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  isOnline
-                      ? AppCopy.text('uibc3b88aa')
-                      : AppCopy.text('uic47c37c8'),
-                  style: AppTokens.label.copyWith(
-                    color: isOnline
-                        ? AppTokens.signalGreen
-                        : AppTokens.mutedTextFor(context),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 11,
+        Center(child: avatar),
+        const SizedBox(height: AppTokens.space16),
+        nameText,
+        const SizedBox(height: AppTokens.space8),
+        identity,
+        const SizedBox(height: AppTokens.space20),
+        Row(children: [Expanded(child: _shareButton())]),
+        const SizedBox(height: AppTokens.space16),
+        FriendDetailActionList(actions: _actions()),
+      ],
+    );
+  }
+
+  Widget _buildPane(
+    BuildContext context,
+    Widget avatar,
+    Widget nameText,
+    Widget identity,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(AppTokens.space24),
+          decoration: BoxDecoration(
+            color: AppTokens.cardFor(context),
+            borderRadius: BorderRadius.circular(AppTokens.r28),
+            border: Border.all(color: AppTokens.subtleBorderFor(context)),
+          ),
+          child: LayoutBuilder(builder: (context, constraints) {
+            final inline = constraints.maxWidth >= 560;
+            final header = Row(
+              children: [
+                avatar,
+                const SizedBox(width: AppTokens.space20),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      nameText,
+                      const SizedBox(height: 6),
+                      identity,
+                    ],
                   ),
                 ),
-              ),
-            ],
-          ),
+                if (inline) ...[
+                  const SizedBox(width: AppTokens.space16),
+                  _shareButton(),
+                ],
+              ],
+            );
+            if (inline) return header;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                header,
+                const SizedBox(height: AppTokens.space16),
+                _shareButton(),
+              ],
+            );
+          }),
         ),
-        const SizedBox(height: AppTokens.space24),
-        const Divider(),
         const SizedBox(height: AppTokens.space16),
-        Row(
-          children: [
-            Expanded(
-              child: AppButton(
-                label: AppCopy.text('ui13788018'),
-                icon: LucideIcons.send,
-                onTap: () {
-                  Navigator.pop(context);
-                  widget.controller.sendFileToFriend(widget.friend);
-                },
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppTokens.space12),
-        Row(
-          children: [
-            Expanded(
-              child: AppButton(
-                label: isFavorite
-                    ? AppCopy.text('ui95ed8147')
-                    : AppCopy.text('ui90dc84ec'),
-                icon:
-                    isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-                variant: AppButtonVariant.secondary,
-                onTap: () {
-                  setState(() {
-                    widget.controller.toggleFavorite(widget.friend);
-                  });
-                },
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: AppButton(
-                label: AppCopy.text('ui1b6055cb'),
-                icon: LucideIcons.user_minus,
-                variant: AppButtonVariant.destructive,
-                onTap: () async {
-                  Navigator.pop(context);
-                  await widget.controller.removeFriend(widget.friend);
-                },
-              ),
-            ),
-          ],
-        ),
+        FriendDetailActionChips(actions: _actions()),
       ],
     );
   }
