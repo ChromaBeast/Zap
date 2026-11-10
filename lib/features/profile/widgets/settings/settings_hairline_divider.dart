@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
+/// Row divider inside settings cards, inset to line up with row titles.
 class SettingsHairlineDivider extends StatelessWidget {
-  const SettingsHairlineDivider({super.key});
+  final bool inset;
+
+  const SettingsHairlineDivider({super.key, this.inset = true});
 
   @override
   Widget build(BuildContext context) => Container(
         height: 1,
-        margin: const EdgeInsets.symmetric(horizontal: AppTokens.space16),
-        color: AppTokens.inkTertiary.withValues(alpha: 0.2),
+        margin: EdgeInsets.only(left: inset ? 68 : AppTokens.space16),
+        color: AppTokens.subtleBorderFor(context),
       );
 }

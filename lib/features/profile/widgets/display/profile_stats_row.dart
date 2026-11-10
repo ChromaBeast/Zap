@@ -2,7 +2,6 @@ import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_card.dart';
-import 'package:zap/core/widgets/app_stat_card.dart';
 
 class ProfileStatsRow extends StatelessWidget {
   final int filesShared;
@@ -24,7 +23,7 @@ class ProfileStatsRow extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           Expanded(
-            child: AppStatCard(
+            child: _ProfileStat(
               value: '$filesShared',
               label: AppCopy.text('ui58fd874f'),
             ),
@@ -32,10 +31,10 @@ class ProfileStatsRow extends StatelessWidget {
           Container(
             width: 1,
             height: 40,
-            color: AppTokens.borderFor(context).withValues(alpha: 0.5),
+            color: AppTokens.subtleBorderFor(context),
           ),
           Expanded(
-            child: AppStatCard(
+            child: _ProfileStat(
               value: '$friendCount',
               label: AppCopy.text('ui63cc7b7a'),
             ),
@@ -43,16 +42,49 @@ class ProfileStatsRow extends StatelessWidget {
           Container(
             width: 1,
             height: 40,
-            color: AppTokens.borderFor(context).withValues(alpha: 0.5),
+            color: AppTokens.subtleBorderFor(context),
           ),
           Expanded(
-            child: AppStatCard(
+            child: _ProfileStat(
               value: '$deviceCount',
               label: AppCopy.text('ui27acf320'),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Stat cell: 22/700 ink value over an 11/600 muted label.
+class _ProfileStat extends StatelessWidget {
+  final String value;
+  final String label;
+
+  const _ProfileStat({required this.value, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value,
+          style: AppTokens.displayMd.copyWith(
+            color: AppTokens.textFor(context),
+            fontFeatures: AppTokens.tabularNums,
+          ),
+        ),
+        const SizedBox(height: AppTokens.space4),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTokens.label.copyWith(
+            color: AppTokens.mutedTextFor(context),
+          ),
+        ),
+      ],
     );
   }
 }

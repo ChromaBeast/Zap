@@ -16,11 +16,8 @@ class AppearanceSettingsCard extends ConsumerWidget {
     final locale = ref.watch(localeServiceProvider);
     final activeLangName =
         locale.locale.value.languageCode == 'hi' ? 'हिंदी' : 'English';
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
-    return AppGlassCard(
-      opacity: isDark ? 0.45 : 0.65,
+    return AppCard(
       padding: EdgeInsets.zero,
       child: Column(
         children: [
@@ -32,7 +29,7 @@ class AppearanceSettingsCard extends ConsumerWidget {
                     : Icons.light_mode_rounded),
             title: AppCopy.text('ui4eaf7c92'),
             subtitle: ctrl.selection.label,
-            trailing: const Icon(Icons.chevron_right_rounded),
+            trailing: const AppSettingsChevron(),
             onTap: () => ThemePickerSheet.show(context),
           ),
           const SettingsHairlineDivider(),
@@ -40,7 +37,7 @@ class AppearanceSettingsCard extends ConsumerWidget {
             icon: Icons.language_rounded,
             title: AppCopy.text('ui9a73db9b'),
             subtitle: AppCopy.text('uid238c97c', [(activeLangName).toString()]),
-            trailing: const Icon(Icons.chevron_right_rounded),
+            trailing: const AppSettingsChevron(),
             onTap: () => LanguagePickerSheet.show(context),
           ),
         ],

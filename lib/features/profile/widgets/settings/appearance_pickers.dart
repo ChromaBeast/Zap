@@ -37,16 +37,14 @@ class LanguagePickerSheet extends ConsumerWidget {
             localeService.setLocale(Locale(lang.code));
             Navigator.pop(context);
           },
-          leading: Icon(
-            Icons.language_rounded,
-            color: isSelected
-                ? AppTokens.signalBlue
-                : AppTokens.mutedTextFor(context),
+          leading: AppSettingsIconTile(
+            icon: Icons.language_rounded,
+            color: isSelected ? null : AppTokens.mutedTextFor(context),
           ),
           title: lang.label,
           trailing: isSelected
-              ? const Icon(Icons.check_circle_rounded,
-                  color: AppTokens.signalBlue)
+              ? Icon(Icons.check_circle_rounded,
+                  color: AppTokens.accentFor(context))
               : null,
         );
       }).toList(),
@@ -98,18 +96,16 @@ class ThemePickerSheet extends ConsumerWidget {
             ctrl.setSelection(t.selection);
             Navigator.pop(context);
           },
-          leading: Icon(
-            t.icon,
-            color: isSelected
-                ? AppTokens.signalBlue
-                : AppTokens.mutedTextFor(context),
+          leading: AppSettingsIconTile(
+            icon: t.icon,
+            color: isSelected ? null : AppTokens.mutedTextFor(context),
           ),
           title: t.selection.label,
           subtitle: t.subtitle,
           trailing: isSelected
-              ? const Icon(
+              ? Icon(
                   Icons.check_circle_rounded,
-                  color: AppTokens.signalBlue,
+                  color: AppTokens.accentFor(context),
                 )
               : null,
         );

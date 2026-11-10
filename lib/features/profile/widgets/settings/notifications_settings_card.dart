@@ -36,7 +36,6 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
     final feedback = _feedback;
 
     return AppCard(
-      elevated: true,
       padding: EdgeInsets.zero,
       child: Column(
         children: [
@@ -57,7 +56,7 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
               subtitle: AppCopy.text('uie72ef35f'),
             ),
           ),
-          const SettingsHairlineDivider(),
+          const SettingsHairlineDivider(inset: false),
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppTokens.space16,
@@ -76,7 +75,7 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
             ),
           ),
           if (feedback != null) ...[
-            const SettingsHairlineDivider(),
+            const SettingsHairlineDivider(inset: false),
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppTokens.space16,
@@ -92,7 +91,7 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
                 subtitle: AppCopy.text('ui9398a773'),
               ),
             ),
-            const SettingsHairlineDivider(),
+            const SettingsHairlineDivider(inset: false),
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppTokens.space16,
@@ -114,7 +113,7 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
             icon: Icons.tune_rounded,
             title: AppCopy.text('uiecb1db73'),
             subtitle: AppCopy.text('ui442ba761'),
-            trailing: const Icon(Icons.chevron_right_rounded),
+            trailing: const AppSettingsChevron(),
             onTap: NotificationSettingsSheet.show,
           ),
         ],

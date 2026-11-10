@@ -1,5 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:zap/features/profile/widgets/settings/settings_section_label.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -38,7 +39,7 @@ class ProfileScreen extends ConsumerWidget {
 
     return AppScaffold(
       ambient: AmbientMode.none,
-      ambientColor: AppTokens.signalPurple,
+      ambientColor: AppTokens.signalBlue,
       padding: EdgeInsets.zero,
       appBar: AppAppBar(
         titleText: AppCopy.text('uicd17328e'),
@@ -96,8 +97,7 @@ class ProfileScreen extends ConsumerWidget {
                     const SizedBox(height: AppTokens.space24),
 
                     // ── 4. Consolidated Settings Entry ─────────────────
-                    AppSectionHeader(
-                        title: AppCopy.text('ui81f51acc'), dim: true),
+                    SettingsSectionLabel(AppCopy.text('ui81f51acc')),
                     const SizedBox(height: AppTokens.space8),
                     ProfileSettingsGroup(
                       children: [
