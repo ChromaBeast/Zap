@@ -40,8 +40,8 @@ void main() {
     expect(find.text('My device · Internet'), findsOneWidget);
     final laptop = tester.widget<Icon>(find.byIcon(LucideIcons.laptop));
     final phone = tester.widget<Icon>(find.byIcon(LucideIcons.smartphone));
-    expect(laptop.color, AppTokens.signalGreen);
-    expect(phone.color, isNot(AppTokens.signalGreen));
+    expect(laptop.color, AppTokens.inkPrimaryDk);
+    expect(phone.color, AppTokens.inkTerDk);
     expect(tester.takeException(), isNull);
   });
 

@@ -4,6 +4,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
+import 'package:zap/features/transfers/shared/widgets/common/home_icon_tile.dart';
 import 'package:zap/shared/state/zap.dart';
 
 class ActionButtonsSection extends StatelessWidget {
@@ -19,195 +20,210 @@ class ActionButtonsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTokens.isDark(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // 1. Primary "Send Files" Hero Card
-        _HeroSendCard(onTap: _beginSendFlow, isDark: isDark),
-        const SizedBox(height: AppTokens.space12),
-
-        // 2. Secondary Quick Actions (Receive & Scan QR)
-        Row(
-          children: [
-            Expanded(
-              child: _SecondaryActionCard(
-                icon: LucideIcons.arrow_down_left,
-                label: AppCopy.text('ui2e823442'),
-                subtitle: AppCopy.text('uic4e23f84'),
-                accentColor: AppTokens.mutedTextFor(context),
-                onTap: () => Zap.toNamed(AppRoutes.showQr),
-                isDark: isDark,
-              ),
-            ),
-            const SizedBox(width: AppTokens.space12),
-            Expanded(
-              child: _SecondaryActionCard(
-                icon: LucideIcons.qr_code,
-                label: AppCopy.text('ui334aaf1b'),
-                subtitle: AppCopy.text('ui3bc0e3b7'),
-                accentColor: AppTokens.mutedTextFor(context),
-                onTap: () => Zap.toNamed(AppRoutes.scanQr),
-                isDark: isDark,
-              ),
-            ),
-          ],
-        ),
-      ],
+    final showQr = _SecondaryActionCard(
+      icon: LucideIcons.qr_code,
+      tone: HomeTone.teal,
+      label: AppCopy.text('uic4e23f84'),
+      subtitle: AppCopy.text('ui2e823442'),
+      onTap: () => Zap.toNamed(AppRoutes.showQr),
     );
+    final scan = _SecondaryActionCard(
+      icon: LucideIcons.scan_line,
+      tone: HomeTone.purple,
+      label: AppCopy.text('ui334aaf1b'),
+      subtitle: AppCopy.text('ui3bc0e3b7'),
+      onTap: () => Zap.toNamed(AppRoutes.scanQr),
+    );
+    return LayoutBuilder(builder: (context, constraints) {
+      // Wide panes: hero + both receive cards share one row (desktop Home).
+      if (constraints.maxWidth >= 560) {
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                flex: 3,
+                child: _HeroSendCard(onTap: _beginSendFlow, stacked: true),
+              ),
+              const SizedBox(width: AppTokens.space12),
+              Expanded(flex: 2, child: showQr),
+              const SizedBox(width: AppTokens.space12),
+              Expanded(flex: 2, child: scan),
+            ],
+          ),
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _HeroSendCard(onTap: _beginSendFlow),
+          const SizedBox(height: AppTokens.space12),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: showQr),
+                const SizedBox(width: AppTokens.space12),
+                Expanded(child: scan),
+              ],
+            ),
+          ),
+        ],
+      );
+    });
   }
 }
 
 class _HeroSendCard extends StatelessWidget {
   final VoidCallback onTap;
-  final bool isDark;
+  final bool stacked;
 
-  const _HeroSendCard({required this.onTap, required this.isDark});
+  const _HeroSendCard({required this.onTap, this.stacked = false});
 
   @override
   Widget build(BuildContext context) {
+    final fill = AppTokens.primaryDark;
     return Material(
-      color: AppTokens.signalBlue.withValues(alpha: isDark ? 0.18 : 0.12),
+      color: fill,
       borderRadius: BorderRadius.circular(AppTokens.r20),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        focusColor: AppTokens.signalBlue.withValues(alpha: 0.25),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTokens.r20),
-            border: Border.all(
-              color: AppTokens.signalBlue.withValues(alpha: 0.3),
-              width: 1.2,
-            ),
-          ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTokens.space20,
-            vertical: AppTokens.space16,
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppTokens.signalBlue,
-                  borderRadius: BorderRadius.circular(AppTokens.r14),
-                ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  LucideIcons.arrow_up_right,
-                  color: Colors.white,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: AppTokens.space16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+        focusColor: Colors.white.withValues(alpha: 0.12),
+        child: Padding(
+          padding: const EdgeInsets.all(AppTokens.space16),
+          child: stacked
+              ? _stacked()
+              : Row(
                   children: [
-                    Text(
-                      AppCopy.text('ui34f48578'),
-                      style: AppTokens.titleLg.copyWith(
-                        color: AppTokens.textFor(context),
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: AppTokens.trackingTight,
+                    Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(AppTokens.r16),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        LucideIcons.send,
+                        color: Colors.white,
+                        size: 24,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      AppCopy.text('ui4da23db0'),
-                      style: AppTokens.bodyMd.copyWith(
-                        color: AppTokens.mutedTextFor(context),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            AppCopy.text('ui34f48578'),
+                            style:
+                                AppTokens.titleLg.copyWith(color: Colors.white),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            AppCopy.text('ui4da23db0'),
+                            style: AppTokens.bodyMd.copyWith(
+                              color: Colors.white.withValues(alpha: 0.88),
+                            ),
+                          ),
+                        ],
                       ),
+                    ),
+                    const SizedBox(width: AppTokens.space8),
+                    const Icon(
+                      LucideIcons.arrow_right,
+                      color: Colors.white,
+                      size: 22,
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: AppTokens.space8),
-              const Icon(
-                LucideIcons.chevron_right,
-                color: AppTokens.signalBlue,
-                size: 22,
-              ),
-            ],
-          ),
         ),
       ),
     );
   }
 }
 
+extension on _HeroSendCard {
+  Widget _stacked() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(AppTokens.r16),
+            ),
+            alignment: Alignment.center,
+            child: const Icon(LucideIcons.send, color: Colors.white, size: 24),
+          ),
+          const SizedBox(height: AppTokens.space24),
+          Text(
+            AppCopy.text('ui34f48578'),
+            style: AppTokens.displayMd.copyWith(color: Colors.white),
+          ),
+          const SizedBox(height: AppTokens.space8),
+          Text(
+            AppCopy.text('ui4da23db0'),
+            style: AppTokens.bodyMd
+                .copyWith(color: Colors.white.withValues(alpha: 0.88)),
+          ),
+        ],
+      );
+}
+
 class _SecondaryActionCard extends StatelessWidget {
   final IconData icon;
+  final HomeTone tone;
   final String label;
   final String subtitle;
-  final Color accentColor;
   final VoidCallback onTap;
-  final bool isDark;
 
   const _SecondaryActionCard({
     required this.icon,
+    required this.tone,
     required this.label,
     required this.subtitle,
-    required this.accentColor,
     required this.onTap,
-    required this.isDark,
   });
 
   @override
   Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppTokens.r20);
     return Material(
       color: AppTokens.cardFor(context),
-      borderRadius: BorderRadius.circular(AppTokens.r14),
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: AppTokens.subtleBorderFor(context)),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         focusColor: AppTokens.signalBlue.withValues(alpha: 0.2),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTokens.space12,
-            vertical: AppTokens.space12,
-          ),
-          child: Row(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(AppTokens.r10),
+              HomeIconTile(icon: icon, tone: tone),
+              const SizedBox(height: AppTokens.space12),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTokens.titleMd.copyWith(
+                  color: AppTokens.textFor(context),
                 ),
-                alignment: Alignment.center,
-                child: Icon(icon, color: accentColor, size: 18),
               ),
-              const SizedBox(width: AppTokens.space8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTokens.bodyMd.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppTokens.textFor(context),
-                      ),
-                    ),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTokens.label.copyWith(
-                        color: AppTokens.mutedTextFor(context),
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTokens.bodyMd.copyWith(
+                  color: AppTokens.mutedTextFor(context),
                 ),
               ),
             ],

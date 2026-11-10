@@ -132,7 +132,6 @@ void main() {
     expect(find.text('Send to'), findsNothing);
     workflow.sendMode.value = TransferSendMode.local;
     await tester.pump();
-    await tester.tap(find.byType(ExpansionTile));
     await tester.pumpAndSettle();
     final retry = find.text('Retry discovery');
     expect(retry, findsOneWidget);

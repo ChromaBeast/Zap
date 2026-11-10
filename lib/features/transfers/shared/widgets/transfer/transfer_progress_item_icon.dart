@@ -1,6 +1,6 @@
 part of 'transfer_progress_item.dart';
 
-/// Enlarged, beautifully framed file icon container for transfer progress rows.
+/// Tinted rounded-square file icon tile for transfer progress rows.
 class _TransferProgressItemIcon extends StatelessWidget {
   const _TransferProgressItemIcon({
     required this.fileName,
@@ -18,12 +18,9 @@ class _TransferProgressItemIcon extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: accentColor.withValues(alpha: 0.12),
+        color: accentColor.withValues(
+            alpha: AppTokens.isDark(context) ? 0.16 : 0.12),
         borderRadius: BorderRadius.circular(AppTokens.r12),
-        border: Border.all(
-          color: accentColor.withValues(alpha: 0.24),
-          width: 1.2,
-        ),
       ),
       alignment: Alignment.center,
       child: AppFileGlyph(

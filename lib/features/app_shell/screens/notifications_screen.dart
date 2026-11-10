@@ -6,6 +6,7 @@ import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/shared/database/database.dart';
+import '../widgets/notification_actions_row.dart';
 import '../widgets/notification_tile.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
@@ -35,24 +36,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       padding: EdgeInsets.zero,
       appBar: AppAppBar(
         titleText: AppCopy.text('uid3c61db7'),
-        showDivider: true,
         blur: true,
-        actions: [
-          AppIconButton(
-            icon: LucideIcons.square_check,
-            tooltip: AppCopy.text('ui6d267c97'),
-            onTap: () async {
-              await notificationService.markAllAsRead();
-            },
-          ),
-          AppIconButton(
-            icon: LucideIcons.trash,
-            tooltip: AppCopy.text('ui797a9445'),
-            onTap: () async {
-              await notificationService.clearAll();
-            },
-          ),
-        ],
       ),
       body: ResponsiveContent(
           maxWidth: 840,
@@ -78,13 +62,19 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               }
 
               return ListView.separated(
-                padding: const EdgeInsets.all(AppTokens.space16),
-                itemCount: notices.length,
-                separatorBuilder: (_, __) =>
-                    const SizedBox(height: AppTokens.space8),
+                padding: const EdgeInsets.fromLTRB(AppTokens.space16,
+                    AppTokens.space8, AppTokens.space16, AppTokens.space24),
+                itemCount: notices.length + 1,
+                separatorBuilder: (_, index) => SizedBox(
+                    height: index == 0 ? AppTokens.space20 : AppTokens.space12),
                 itemBuilder: (context, index) {
-                  final notice = notices[index];
-                  return NotificationTile(notice: notice);
+                  if (index == 0) {
+                    return NotificationActionsRow(
+                      onMarkAllRead: notificationService.markAllAsRead,
+                      onClearAll: notificationService.clearAll,
+                    );
+                  }
+                  return NotificationTile(notice: notices[index - 1]);
                 },
               );
             },
