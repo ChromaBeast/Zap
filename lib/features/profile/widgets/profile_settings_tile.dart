@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_list_tile.dart';
+import 'package:zap/core/widgets/app_settings_tile.dart';
 
 class ProfileSettingsTile extends StatelessWidget {
   final IconData icon;
@@ -20,28 +21,13 @@ class ProfileSettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = destructive
-        ? AppTokens.signalRose
-        : AppTokens.textFor(context).withValues(alpha: 0.7);
-
-    final titleColor = destructive
-        ? AppTokens.signalRose
-        : AppTokens.textFor(context);
-
     return AppListTile(
-      leading: Icon(
-        icon,
-        color: iconColor,
-        size: 22,
-      ),
+      leading: AppSettingsIconTile(icon: icon, destructive: destructive),
       title: title,
-      titleColor: titleColor,
-      trailing: trailing ??
-          Icon(
-            Icons.chevron_right_rounded,
-            color: AppTokens.mutedTextFor(context).withValues(alpha: 0.4),
-            size: 22,
-          ),
+      titleColor: destructive
+          ? AppTokens.dangerFor(context)
+          : AppTokens.textFor(context),
+      trailing: trailing ?? const AppSettingsChevron(),
       onTap: onTap,
     );
   }

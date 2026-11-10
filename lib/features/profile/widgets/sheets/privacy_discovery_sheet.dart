@@ -2,6 +2,7 @@ import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
@@ -80,10 +81,9 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
                 const SizedBox(height: 12),
                 Text(
                   AppCopy.text('ui83fd046f'),
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                  style: AppTokens.titleLg.copyWith(
+                    color: AppTokens.textFor(context),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 _VisibilityTile(
@@ -120,21 +120,17 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
                 const SizedBox(height: 20),
                 Text(
                   AppCopy.text('ui1fc1a882'),
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                  style: AppTokens.titleLg.copyWith(
+                    color: AppTokens.textFor(context),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 if (_blockedUsers.isEmpty)
                   Text(
                     AppCopy.text('ui4a4ae4ba'),
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withValues(alpha: 0.62),
-                        ),
+                    style: AppTokens.bodyMd.copyWith(
+                      color: AppTokens.mutedTextFor(context),
+                    ),
                   )
                 else
                   Column(

@@ -20,7 +20,6 @@ class _PrivacySettingsCardState extends State<PrivacySettingsCard> {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      elevated: true,
       padding: EdgeInsets.zero,
       child: Column(
         children: [
@@ -28,7 +27,7 @@ class _PrivacySettingsCardState extends State<PrivacySettingsCard> {
             icon: Icons.shield_outlined,
             title: AppCopy.text('uida76db83'),
             subtitle: AppCopy.text('uib9d1cbf9'),
-            trailing: const Icon(Icons.chevron_right_rounded),
+            trailing: const AppSettingsChevron(),
             onTap: PrivacyDiscoverySheet.show,
           ),
           const SettingsHairlineDivider(),

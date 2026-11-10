@@ -82,12 +82,20 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
                   AppTokens.space20,
                   AppTokens.space32,
                 ),
-                sliver: SliverList.list(
-                  children: [
-                    AppMarkdownView(markdown: _markdown),
-                    const SizedBox(height: AppTokens.space24),
-                    const _ContactCard(),
-                  ],
+                sliver: SliverToBoxAdapter(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 720),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AppMarkdownView(markdown: _markdown),
+                          const SizedBox(height: AppTokens.space24),
+                          const _ContactCard(),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -104,7 +112,6 @@ class _ContactCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      elevated: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -112,21 +119,20 @@ class _ContactCard extends StatelessWidget {
             AppCopy.text('uia620b366'),
             style: AppTokens.titleMd.copyWith(
               color: AppTokens.textFor(context),
-              fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: AppTokens.space8),
+          const SizedBox(height: AppTokens.space2),
           Text(
             SupportActions.supportEmail,
             style: AppTokens.bodyMd.copyWith(
-              color: AppTokens.mutedTextFor(context).withValues(alpha: 0.8),
+              color: AppTokens.mutedTextFor(context),
             ),
           ),
           const SizedBox(height: AppTokens.space16),
           AppButton(
             label: AppCopy.text('uif6458364'),
             icon: Icons.copy_rounded,
-            variant: AppButtonVariant.ghost,
+            variant: AppButtonVariant.secondary,
             onTap: SupportActions.copySupportEmail,
           ),
         ],

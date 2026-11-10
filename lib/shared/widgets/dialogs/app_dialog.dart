@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 
 class AppDialog extends StatelessWidget {
   final Widget? title;
@@ -28,20 +28,18 @@ class AppDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final effectiveTitlePadding =
-        titlePadding ?? const EdgeInsets.fromLTRB(26, 18, 26, 0);
+        titlePadding ?? const EdgeInsets.fromLTRB(24, 24, 24, 0);
     final effectiveContentPadding =
-        contentPadding ?? const EdgeInsets.fromLTRB(26, 16, 26, 0);
+        contentPadding ?? const EdgeInsets.fromLTRB(24, 10, 24, 0);
     final effectiveActionsPadding =
-        actionsPadding ?? const EdgeInsets.fromLTRB(18, 22, 18, 18);
+        actionsPadding ?? const EdgeInsets.fromLTRB(24, 24, 24, 24);
     final titleWidget = title ??
         (titleText != null
             ? Text(
                 titleText!,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.3,
+                style: AppTokens.displayMd.copyWith(
+                  color: AppTokens.textFor(context),
                 ),
               )
             : null);
@@ -49,9 +47,9 @@ class AppDialog extends StatelessWidget {
         (contentText != null
             ? Text(
                 contentText!,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.78),
-                  height: 1.45,
+                style: AppTokens.body.copyWith(
+                  color: AppTokens.mutedTextFor(context),
+                  height: 1.5,
                 ),
               )
             : null);
@@ -59,43 +57,27 @@ class AppDialog extends StatelessWidget {
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
         child: Container(
           decoration: BoxDecoration(
-            color: theme.cardColor,
-            borderRadius: BorderRadius.circular(30),
-            border:
-                Border.all(color: theme.dividerColor.withValues(alpha: 0.82)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.12),
-                blurRadius: 32,
-                offset: const Offset(0, 18),
-              ),
-            ],
+            color: AppTokens.elevatedSurfaceFor(context),
+            borderRadius: BorderRadius.circular(AppTokens.r28),
+            border: Border.all(color: AppTokens.subtleBorderFor(context)),
+            boxShadow: AppTokens.shadowMd,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 18),
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
-              ),
               if (titleWidget != null)
                 Padding(
                   padding: effectiveTitlePadding,
                   child: titleWidget,
-                ),
+                )
+              else
+                const SizedBox(height: 14),
               if (contentWidget != null)
                 Flexible(
                   fit: FlexFit.loose,
@@ -118,7 +100,7 @@ class AppDialog extends StatelessWidget {
                   ),
                 )
               else
-                const SizedBox(height: 18),
+                const SizedBox(height: 24),
             ],
           ),
         ),

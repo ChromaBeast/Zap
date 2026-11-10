@@ -14,9 +14,6 @@ class ProfileSettingsGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     if (children.isEmpty) return const SizedBox.shrink();
 
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
     final List<Widget> dividedChildren = [];
     for (int i = 0; i < children.length; i++) {
       dividedChildren.add(children[i]);
@@ -25,8 +22,7 @@ class ProfileSettingsGroup extends StatelessWidget {
       }
     }
 
-    return AppGlassCard(
-      opacity: isDark ? 0.45 : 0.65,
+    return AppCard(
       padding: EdgeInsets.zero,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -43,8 +39,8 @@ class _HairlineDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 1,
-      margin: const EdgeInsets.symmetric(horizontal: AppTokens.space16),
-      color: AppTokens.inkTertiary.withValues(alpha: 0.2),
+      margin: const EdgeInsets.only(left: 68),
+      color: AppTokens.subtleBorderFor(context),
     );
   }
 }
