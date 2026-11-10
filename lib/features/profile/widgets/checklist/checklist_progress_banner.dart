@@ -33,8 +33,8 @@ class ChecklistProgressBanner extends StatelessWidget {
     final ringColor = completion >= 1.0
         ? AppTokens.successFor(context)
         : AppTokens.accentFor(context);
-    final bgColor = AppTokens.accentFor(context)
-        .withValues(alpha: isDark ? 0.18 : 0.10);
+    final bgColor =
+        AppTokens.accentFor(context).withValues(alpha: isDark ? 0.18 : 0.10);
     final textColor = AppTokens.textFor(context);
 
     return Container(
