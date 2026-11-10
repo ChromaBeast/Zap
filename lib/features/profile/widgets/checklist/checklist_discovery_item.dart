@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zap/core/widgets/app_settings_tile.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
 class ChecklistDiscoveryItem {
@@ -30,32 +31,22 @@ class ChecklistDiscoveryTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppTokens.r12),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppTokens.space12,
-            vertical: AppTokens.space12,
+            horizontal: AppTokens.space8,
+            vertical: AppTokens.space8,
           ),
           child: Row(
             children: [
-              Icon(
-                item.icon,
-                size: 20,
-                color: AppTokens.textFor(context),
-              ),
-              const SizedBox(width: AppTokens.space12 + 2),
+              AppSettingsIconTile(icon: item.icon),
+              const SizedBox(width: AppTokens.space12),
               Expanded(
                 child: Text(
                   item.title,
                   style: AppTokens.titleMd.copyWith(
                     color: AppTokens.textFor(context),
-                    fontWeight: FontWeight.w500,
-                    fontSize: 15,
                   ),
                 ),
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 18,
-                color: AppTokens.mutedTextFor(context),
-              ),
+              const AppSettingsChevron(),
             ],
           ),
         ),

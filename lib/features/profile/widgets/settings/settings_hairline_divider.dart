@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:zap/core/theme/app_tokens.dart';
 
+/// Row separator inside settings cards. The redesign separates rows by
+/// spacing only (no hairlines), so this renders a 0-height gap; [inset] is
+/// kept for call-site compatibility.
 class SettingsHairlineDivider extends StatelessWidget {
-  const SettingsHairlineDivider({super.key});
+  final bool inset;
+
+  const SettingsHairlineDivider({super.key, this.inset = true});
 
   @override
-  Widget build(BuildContext context) => Container(
-        height: 1,
-        margin: const EdgeInsets.symmetric(horizontal: AppTokens.space16),
-        color: AppTokens.inkTertiary.withValues(alpha: 0.2),
-      );
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
