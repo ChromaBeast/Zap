@@ -30,11 +30,11 @@ class ChecklistProgressBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = AppTokens.isDark(context);
     final percent = (completion * 100).round();
-    final ringColor =
-        completion >= 1.0 ? AppTokens.signalGreen : AppTokens.signalBlue;
-    final bgColor = isDark
-        ? AppTokens.surfaceDark
-        : AppTokens.signalBlue.withValues(alpha: 0.06);
+    final ringColor = completion >= 1.0
+        ? AppTokens.successFor(context)
+        : AppTokens.accentFor(context);
+    final bgColor =
+        AppTokens.accentFor(context).withValues(alpha: isDark ? 0.18 : 0.10);
     final textColor = AppTokens.textFor(context);
 
     return Container(
@@ -45,7 +45,7 @@ class ChecklistProgressBanner extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(AppTokens.r20),
+        borderRadius: BorderRadius.circular(AppTokens.r16),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -56,8 +56,6 @@ class ChecklistProgressBanner extends StatelessWidget {
               style: AppTokens.titleMd.copyWith(
                 color: textColor,
                 fontSize: 16,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.2,
               ),
             ),
           ),
@@ -68,11 +66,9 @@ class ChecklistProgressBanner extends StatelessWidget {
             child: AppProgressRing(
               value: completion,
               size: 52,
-              strokeWidth: 4.5,
+              strokeWidth: 5,
               color: ringColor,
-              backgroundColor: isDark
-                  ? AppTokens.raisedDark
-                  : AppTokens.signalBlue.withValues(alpha: 0.12),
+              backgroundColor: isDark ? AppTokens.raisedDark : AppTokens.raised,
               child: Text(
                 '$percent%',
                 style: AppTokens.label.copyWith(

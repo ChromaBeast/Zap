@@ -75,13 +75,11 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
     final managedSave = _isManagedSave || PlatformDetector.isWeb;
 
     return AppCard(
-      elevated: true,
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
       child: Column(
         children: [
           AppListTile(
-            leading: const Icon(Icons.folder_open_rounded,
-                color: AppTokens.signalBlue),
+            leading: const AppSettingsIconTile(icon: Icons.folder_open_rounded),
             title: AppCopy.text('ui9ccbf986'),
             subtitle: PlatformDetector.isWeb
                 ? 'Downloads are saved by your browser.'
@@ -102,8 +100,7 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
           if (!PlatformDetector.isWeb) ...[
             const SettingsHairlineDivider(),
             AppListTile(
-              leading: const Icon(Icons.file_copy_rounded,
-                  color: AppTokens.signalBlue),
+              leading: const AppSettingsIconTile(icon: Icons.file_copy_rounded),
               title: AppCopy.text('uie1eb1c2f'),
               subtitle: AppCopy.text('uib10902e'),
               trailing: DropdownButtonHideUnderline(
@@ -126,7 +123,7 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
               ),
             ),
           ],
-          const SettingsHairlineDivider(),
+          const SettingsHairlineDivider(inset: false),
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppTokens.space16,

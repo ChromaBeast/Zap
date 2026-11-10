@@ -13,34 +13,29 @@ class _NotificationPreferenceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dividerColor = Theme.of(context).dividerColor.withValues(alpha: 0.7);
-    final textColor = Theme.of(context).colorScheme.onSurface;
-    final subdued = textColor.withValues(alpha: 0.66);
-
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: dividerColor),
+        color: AppTokens.cardFor(context),
+        borderRadius: BorderRadius.circular(AppTokens.r20),
+        border: Border.all(color: AppTokens.subtleBorderFor(context)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title,
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              color: textColor,
+            style: AppTokens.titleMd.copyWith(
+              color: AppTokens.textFor(context),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 2),
           Text(
             subtitle,
-            style: TextStyle(
-              color: subdued,
-              height: 1.35,
+            style: AppTokens.bodyMd.copyWith(
+              color: AppTokens.mutedTextFor(context),
+              height: 1.4,
             ),
           ),
           const SizedBox(height: 12),
@@ -118,8 +113,21 @@ class _OverrideEditorTileState extends State<_OverrideEditorTile> {
       child: ExpansionTile(
         initiallyExpanded: _expanded,
         onExpansionChanged: (value) => setState(() => _expanded = value),
-        title: Text(widget.title),
-        subtitle: Text(widget.subtitle),
+        tilePadding: EdgeInsets.zero,
+        shape: const Border(),
+        collapsedShape: const Border(),
+        iconColor: AppTokens.mutedTextFor(context),
+        collapsedIconColor: AppTokens.mutedTextFor(context),
+        title: Text(
+          widget.title,
+          style: AppTokens.titleMd.copyWith(color: AppTokens.textFor(context)),
+        ),
+        subtitle: Text(
+          widget.subtitle,
+          style: AppTokens.bodyMd.copyWith(
+            color: AppTokens.mutedTextFor(context),
+          ),
+        ),
         children: [
           Padding(
             padding: const EdgeInsets.only(left: 12, right: 8, bottom: 8),

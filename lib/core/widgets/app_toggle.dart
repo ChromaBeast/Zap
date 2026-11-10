@@ -44,8 +44,26 @@ class AppToggle extends StatelessWidget {
           isDark ? AppTokens.inkPrimaryDk : AppTokens.inkSecondary,
       outline: isDark ? AppTokens.inkSecDk : AppTokens.inkSecondary,
     );
-    final control = M3ETheme(
-      data: expressiveTheme.copyWith(colorScheme: toggleScheme),
+    // Figma switch: 52×32 track, deep blue when on.
+    final control = SizedBox(
+      width: 52,
+      height: 32,
+      child: FittedBox(
+        fit: BoxFit.contain,
+        child: _buildSwitch(expressiveTheme, toggleScheme),
+      ),
+    );
+
+    if (label == null && subtitle == null) {
+      return control;
+    }
+
+    return _buildLabelled(context, control);
+  }
+
+  Widget _buildSwitch(M3EThemeData expressiveTheme, M3EColorScheme scheme) {
+    return M3ETheme(
+      data: expressiveTheme.copyWith(colorScheme: scheme),
       child: M3ESwitch(
         value: value,
         onChanged: onChanged == null
@@ -57,11 +75,9 @@ class AppToggle extends StatelessWidget {
         semanticLabel: semanticLabel ?? label,
       ),
     );
+  }
 
-    if (label == null && subtitle == null) {
-      return control;
-    }
-
+  Widget _buildLabelled(BuildContext context, Widget control) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _toggle,
@@ -78,13 +94,16 @@ class AppToggle extends StatelessWidget {
                       color: AppTokens.textFor(context),
                     ),
                   ),
-                if (subtitle != null)
+                if (subtitle != null) ...[
+                  const SizedBox(height: AppTokens.space2),
                   Text(
                     subtitle!,
                     style: AppTokens.bodyMd.copyWith(
                       color: AppTokens.mutedTextFor(context),
+                      height: 1.4,
                     ),
                   ),
+                ],
               ],
             ),
           ),

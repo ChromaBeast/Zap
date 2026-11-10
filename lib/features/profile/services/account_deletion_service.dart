@@ -34,7 +34,8 @@ class AccountDeletionService extends AppResource {
     await user.reauthenticateWithCredential(credential);
     await ensureCallableAuthReady(auth: _auth, requireVerifiedEmail: true);
 
-    await zapInvokeFunction(_functions, 'account_delete_v1', <String, dynamic>{});
+    await zapInvokeFunction(
+        _functions, 'account_delete_v1', <String, dynamic>{});
 
     await user.delete();
     await _authService.signOut();

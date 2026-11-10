@@ -20,22 +20,17 @@ class ChecklistFirstSetupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTokens.isDark(context);
     final pendingItems = items.where((item) => !item.complete).toList();
     final completedItems = items.where((item) => item.complete).toList();
     final totalCount = items.length;
     final completeCount = completedItems.length;
     final completion = totalCount > 0 ? completeCount / totalCount : 0.0;
-    final cardBg = isDark ? AppTokens.surfaceDark : AppTokens.bg;
 
     return Container(
       decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(AppTokens.r28),
-        border: Border.all(
-          color: AppTokens.borderFor(context).withValues(alpha: 0.12),
-        ),
-        boxShadow: isDark ? AppTokens.shadowMd : AppTokens.shadowSm,
+        color: AppTokens.cardFor(context),
+        borderRadius: BorderRadius.circular(AppTokens.r20),
+        border: Border.all(color: AppTokens.subtleBorderFor(context)),
       ),
       padding: const EdgeInsets.all(AppTokens.space24),
       child: Column(
@@ -81,41 +76,35 @@ class ChecklistFirstSetupCard extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context) {
-    final btnBg =
-        AppTokens.isDark(context) ? AppTokens.raisedDark : AppTokens.raised;
-
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          AppCopy.text('ui3d2097b4'),
-          style: AppTokens.titleLg.copyWith(
-            color: AppTokens.textFor(context),
-            fontWeight: FontWeight.w700,
-            fontSize: 20,
-            letterSpacing: -0.3,
+        Expanded(
+          child: Text(
+            AppCopy.text('ui3d2097b4'),
+            style: AppTokens.displayMd.copyWith(
+              color: AppTokens.textFor(context),
+            ),
           ),
         ),
+        const SizedBox(width: AppTokens.space12),
         Material(
           color: Colors.transparent,
           child: InkWell(
             onTap: onClose,
-            borderRadius: BorderRadius.circular(AppTokens.r10),
+            customBorder: const CircleBorder(),
             child: Container(
-              width: 34,
-              height: 34,
+              width: 36,
+              height: 36,
               decoration: BoxDecoration(
-                color: btnBg,
-                borderRadius: BorderRadius.circular(AppTokens.r10),
-                border: Border.all(
-                  color: AppTokens.borderFor(context).withValues(alpha: 0.1),
-                ),
+                color: AppTokens.elevatedFor(context),
+                shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
               child: Icon(
                 Icons.close_rounded,
-                size: 16,
-                color: AppTokens.textFor(context),
+                size: 18,
+                color: AppTokens.mutedTextFor(context),
               ),
             ),
           ),
@@ -129,8 +118,7 @@ class ChecklistFirstSetupCard extends StatelessWidget {
       label,
       style: AppTokens.bodyMd.copyWith(
         color: AppTokens.mutedTextFor(context),
-        fontSize: 13,
-        fontWeight: FontWeight.w500,
+        fontWeight: FontWeight.w600,
       ),
     );
   }

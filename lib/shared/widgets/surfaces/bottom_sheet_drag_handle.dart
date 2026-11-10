@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 
-/// A premium, theme-aware bottom sheet drag handle widget.
+/// Sheet drag handle: 36×4 pill in the quiet border tone.
 class BottomSheetDragHandle extends StatelessWidget {
   const BottomSheetDragHandle({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 18),
+        padding: const EdgeInsets.only(top: 8, bottom: 16),
         child: Container(
           width: 36,
-          height: 4.5,
+          height: 4,
           decoration: BoxDecoration(
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(999),
+            color: AppTokens.borderFor(context),
+            borderRadius: BorderRadius.circular(AppTokens.rFull),
           ),
         ),
       ),

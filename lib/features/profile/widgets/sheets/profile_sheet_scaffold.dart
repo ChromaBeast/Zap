@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_sheet_header.dart';
 import 'package:zap/shared/widgets/surfaces/bottom_sheet_drag_handle.dart';
 import 'package:zap/shared/state/zap.dart';
 
+/// Elevated sheet shell for profile/settings sheets: drag handle,
+/// 22/700 title with close button, optional muted subtitle.
 class ProfileSheetScaffold extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -16,37 +20,31 @@ class ProfileSheetScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardColor = Theme.of(context).cardColor;
-    final textColor = Theme.of(context).colorScheme.onSurface;
-    final subtitleColor = textColor.withValues(alpha: 0.58);
-
     return SafeArea(
       top: false,
       child: Container(
         constraints: BoxConstraints(maxHeight: Zap.height * 0.88),
         decoration: BoxDecoration(
-          color: cardColor,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          color: AppTokens.elevatedSurfaceFor(context),
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppTokens.r28),
+          ),
+          boxShadow: AppTokens.shadowMd,
         ),
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const BottomSheetDragHandle(),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: textColor,
-              ),
-            ),
+            AppSheetHeader(title: title),
             if (subtitle != null) ...[
               const SizedBox(height: 4),
               Text(
                 subtitle!,
-                style: TextStyle(fontSize: 13, color: subtitleColor),
+                style: AppTokens.bodyMd.copyWith(
+                  color: AppTokens.mutedTextFor(context),
+                ),
               ),
             ],
             const SizedBox(height: 20),
