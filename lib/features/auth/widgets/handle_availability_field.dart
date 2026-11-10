@@ -2,6 +2,7 @@ import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/account_handle_service.dart';
@@ -107,19 +108,21 @@ class _HandleAvailabilityFieldState extends State<HandleAvailabilityField> {
   (IconData, Color) _statusVisuals(BuildContext context) {
     return switch (_status) {
       HandleAvailabilityStatus.available => (
-          Icons.check_circle_rounded,
-          AppTokens.signalGreen,
+          LucideIcons.circle_check,
+          AppTokens.successFor(context),
         ),
       HandleAvailabilityStatus.taken || HandleAvailabilityStatus.invalid => (
-          Icons.cancel_rounded,
-          AppTokens.error,
+          LucideIcons.circle_x,
+          AppTokens.dangerFor(context),
         ),
       HandleAvailabilityStatus.error => (
-          Icons.warning_amber_rounded,
-          AppTokens.signalAmber,
+          LucideIcons.triangle_alert,
+          AppTokens.isDark(context)
+              ? AppTokens.signalAmber
+              : AppTokens.warningStrong,
         ),
       HandleAvailabilityStatus.checking || HandleAvailabilityStatus.idle => (
-          Icons.info_outline,
+          LucideIcons.info,
           AppTokens.tertiaryTextFor(context),
         ),
     };
@@ -180,7 +183,10 @@ class _HandleAvailabilityFieldState extends State<HandleAvailabilityField> {
               Expanded(
                 child: Text(
                   _message,
-                  style: AppTokens.bodyMd.copyWith(color: visuals.$2),
+                  style: AppTokens.bodyMd.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: visuals.$2,
+                  ),
                 ),
               ),
             ],

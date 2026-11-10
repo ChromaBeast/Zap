@@ -40,7 +40,6 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final resolvedLeading = _buildLeading(context);
 
     return Material(
@@ -65,10 +64,9 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
                       Text(
                         title,
                         style: titleStyle ??
-                            AppTokens.titleLg.copyWith(
+                            AppTokens.displayMd.copyWith(
                               color: AppTokens.textFor(context),
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.5,
+                              letterSpacing: AppTokens.trackingTight,
                             ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -78,9 +76,8 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
                         Text(
                           subtitle!,
                           style: subtitleStyle ??
-                              theme.textTheme.bodySmall?.copyWith(
+                              AppTokens.bodyMd.copyWith(
                                 color: AppTokens.mutedTextFor(context),
-                                fontWeight: FontWeight.w600,
                               ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -149,32 +146,30 @@ class AppPageHeaderButton extends StatelessWidget {
     this.backgroundColor,
     this.borderColor,
     this.size = 44,
-    this.iconSize = 18,
+    this.iconSize = 20,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onPressed,
-        borderRadius: BorderRadius.circular(AppTokens.r18),
+        borderRadius: BorderRadius.circular(AppTokens.r14),
         child: Ink(
           width: size,
           height: size,
           decoration: BoxDecoration(
-            color: backgroundColor ?? theme.cardColor.withValues(alpha: 0.92),
-            borderRadius: BorderRadius.circular(AppTokens.r18),
+            color: backgroundColor ?? AppTokens.elevatedSurfaceFor(context),
+            borderRadius: BorderRadius.circular(AppTokens.r14),
             border: Border.all(
-              color: borderColor ?? theme.dividerColor.withValues(alpha: 0.8),
+              color: borderColor ?? AppTokens.subtleBorderFor(context),
             ),
           ),
           child: Icon(
             icon,
             size: iconSize,
-            color: foregroundColor ?? theme.colorScheme.onSurface,
+            color: foregroundColor ?? AppTokens.textFor(context),
           ),
         ),
       ),
