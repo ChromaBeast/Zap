@@ -21,8 +21,16 @@ class AppDeviceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final dotColor = isReady ? AppTokens.signalGreen : AppTokens.signalAmber;
+    final dark = AppTokens.isDark(context);
+    final dotColor = isReady
+        ? AppTokens.successFor(context)
+        : AppTokens.tertiaryTextFor(context);
+    final tileColor = isReady
+        ? (dark
+            ? AppTokens.tealSignal.withValues(alpha: 0.16)
+            : const Color(0xFFDDF7F4))
+        : AppTokens.elevatedFor(context);
+    final muted = AppTokens.mutedTextFor(context);
 
     Widget surface({
       required bool hovered,
@@ -34,39 +42,35 @@ class AppDeviceCard extends StatelessWidget {
         duration: AppMotion.hoverDuration,
         curve: AppMotion.ease,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
           decoration: BoxDecoration(
-            color: cs.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(AppTokens.r10),
+            color: AppTokens.cardFor(context),
+            borderRadius: BorderRadius.circular(AppTokens.r20),
             border: Border.all(
               color: focused
-                  ? AppTokens.signalBlue.withValues(alpha: 0.7)
+                  ? AppTokens.accentFor(context)
                   : hovered
-                      ? cs.outlineVariant
-                      : cs.outlineVariant.withValues(alpha: 0.6),
-              width: focused ? 1.2 : 0.5,
+                      ? AppTokens.borderFor(context)
+                      : AppTokens.subtleBorderFor(context),
+              width: focused ? 2 : 1,
             ),
           ),
           child: Row(
             children: [
               Container(
-                width: 8,
-                height: 8,
-                decoration:
-                    BoxDecoration(color: dotColor, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 10),
-              Container(
-                width: 34,
-                height: 34,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
-                  color: cs.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(AppTokens.r8),
-                  border: Border.all(color: cs.outlineVariant, width: 0.5),
+                  color: tileColor,
+                  borderRadius: BorderRadius.circular(AppTokens.r12),
                 ),
-                child: Icon(deviceIcon, size: 17, color: cs.onSurfaceVariant),
+                child: Icon(deviceIcon,
+                    size: 24,
+                    color: isReady
+                        ? AppTokens.textFor(context)
+                        : AppTokens.tertiaryTextFor(context)),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,23 +79,35 @@ class AppDeviceCard extends StatelessWidget {
                       name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTokens.bodyMd.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: cs.onSurface,
+                      style: AppTokens.titleMd.copyWith(
+                        color: AppTokens.textFor(context),
                       ),
                     ),
-                    Text(
-                      meta,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTokens.label.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                              color: dotColor, shape: BoxShape.circle),
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            meta,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTokens.bodyMd.copyWith(color: muted),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right, size: 18, color: cs.onSurfaceVariant),
+              Icon(Icons.chevron_right,
+                  size: 20, color: AppTokens.tertiaryTextFor(context)),
             ],
           ),
         ),
@@ -104,8 +120,8 @@ class AppDeviceCard extends StatelessWidget {
 
     return AppPressable(
       onTap: onTap,
-      builder:
-          (context, {required hovered, required pressed, required focused}) {
+      builder: (context,
+          {required hovered, required pressed, required focused}) {
         return surface(hovered: hovered, pressed: pressed, focused: focused);
       },
     );

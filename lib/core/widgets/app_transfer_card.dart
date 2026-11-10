@@ -31,37 +31,32 @@ class AppTransferCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final badgeBg = isOngoing
-        ? AppTokens.signalBlue.withValues(alpha: 0.12)
-        : AppTokens.signalGreen.withValues(alpha: 0.12);
-    final badgeFg =
-        isOngoing ? AppTokens.signalBlue : AppTokens.successStrong;
+    final badgeFg = isOngoing
+        ? AppTokens.accentFor(context)
+        : AppTokens.successFor(context);
+    final badgeBg =
+        badgeFg.withValues(alpha: AppTokens.isDark(context) ? 0.18 : 0.12);
 
     final card = Container(
-      margin: const EdgeInsets.only(bottom: AppTokens.space8),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppTokens.space12,
-        vertical: AppTokens.space12,
-      ),
+      margin: const EdgeInsets.only(bottom: AppTokens.space12),
+      padding: const EdgeInsets.all(AppTokens.space16),
       decoration: BoxDecoration(
-        color: AppTokens.elevatedFor(context),
-        borderRadius: BorderRadius.circular(AppTokens.r12),
-        border:
-            Border.all(color: AppTokens.borderFor(context), width: 0.5),
-        boxShadow: AppTokens.shadowSm,
+        color: AppTokens.cardFor(context),
+        borderRadius: BorderRadius.circular(AppTokens.r20),
+        border: Border.all(color: AppTokens.subtleBorderFor(context)),
       ),
       child: Row(
         children: [
           Container(
-            width: 32,
-            height: 32,
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
               color: iconBg,
-              borderRadius: BorderRadius.circular(AppTokens.r8),
+              borderRadius: BorderRadius.circular(AppTokens.r12),
             ),
-            child: Icon(icon, color: iconColor, size: 16),
+            child: Icon(icon, color: iconColor, size: 22),
           ),
-          const SizedBox(width: AppTokens.space12),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,8 +66,7 @@ class AppTransferCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         name,
-                        style: AppTokens.bodyMd.copyWith(
-                          fontWeight: FontWeight.w600,
+                        style: AppTokens.titleMd.copyWith(
                           color: AppTokens.textFor(context),
                         ),
                         overflow: TextOverflow.ellipsis,
@@ -81,20 +75,33 @@ class AppTransferCard extends StatelessWidget {
                     const SizedBox(width: AppTokens.space8),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppTokens.space8,
+                        horizontal: 10,
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
                         color: badgeBg,
-                        borderRadius:
-                            BorderRadius.circular(AppTokens.rFull),
+                        borderRadius: BorderRadius.circular(AppTokens.rFull),
                       ),
-                      child: Text(
-                        badge,
-                        style: AppTokens.label.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: badgeFg,
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                                color: badgeFg, shape: BoxShape.circle),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            badge,
+                            style: TextStyle(
+                              fontFamily: AppTokens.fontFamily,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: badgeFg,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -102,18 +109,17 @@ class AppTransferCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   meta,
-                  style: AppTokens.label.copyWith(
+                  style: AppTokens.bodyMd.copyWith(
                     color: AppTokens.mutedTextFor(context),
                   ),
                 ),
                 if (isOngoing && progress != null) ...[
-                  const SizedBox(height: AppTokens.space4),
+                  const SizedBox(height: 10),
                   ClipRRect(
-                    borderRadius:
-                        BorderRadius.circular(AppTokens.rFull),
+                    borderRadius: BorderRadius.circular(AppTokens.rFull),
                     child: LinearProgressIndicator(
                       value: progress,
-                      minHeight: 2,
+                      minHeight: 6,
                       backgroundColor: AppTokens.elevatedFor(context),
                       valueColor: AlwaysStoppedAnimation<Color>(
                         AppTokens.signalBlue,

@@ -31,48 +31,59 @@ class AppStatusChip extends StatelessWidget {
     return AppStatusChip(key: key, status: resolved, label: label);
   }
 
+  /// Text-safe tone colour for [status] (AA on light surfaces).
+  static Color colorFor(BuildContext context, AppStatus status) {
+    final dark = AppTokens.isDark(context);
+    return switch (status) {
+      AppStatus.success => AppTokens.successFor(context),
+      AppStatus.warning =>
+        dark ? AppTokens.signalAmber : AppTokens.warningStrong,
+      AppStatus.error => AppTokens.dangerFor(context),
+      AppStatus.pending => AppTokens.accentFor(context),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
-    final (color, fallbackIcon, fallbackLabel) = switch (status) {
-      AppStatus.success => (
-          AppTokens.signalGreen,
-          LucideIcons.circle_check,
-          'Completed'
-        ),
-      AppStatus.warning => (
-          AppTokens.signalAmber,
-          LucideIcons.circle_alert,
-          'Partial'
-        ),
-      AppStatus.error => (
-          AppTokens.signalRose,
-          LucideIcons.triangle_alert,
-          'Failed'
-        ),
-      AppStatus.pending => (AppTokens.signalBlue, LucideIcons.clock, 'Pending'),
+    final (fallbackIcon, fallbackLabel) = switch (status) {
+      AppStatus.success => (LucideIcons.circle_check, 'Completed'),
+      AppStatus.warning => (LucideIcons.circle_alert, 'Partial'),
+      AppStatus.error => (LucideIcons.triangle_alert, 'Failed'),
+      AppStatus.pending => (LucideIcons.clock, 'Pending'),
     };
+    final color = colorFor(context, status);
 
     final text = label ?? fallbackLabel;
     return Semantics(
       label: text,
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppTokens.space8,
-          vertical: AppTokens.space4,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
+          color:
+              color.withValues(alpha: AppTokens.isDark(context) ? 0.18 : 0.12),
           borderRadius: BorderRadius.circular(AppTokens.rFull),
-          boxShadow: AppTokens.glow(color, 12),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon ?? fallbackIcon, size: 12, color: color),
-            const SizedBox(width: AppTokens.space4),
+            if (icon != null)
+              Icon(icon ?? fallbackIcon, size: 12, color: color)
+            else
+              Container(
+                width: 6,
+                height: 6,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
+            const SizedBox(width: 6),
             Text(
               text,
-              style: AppTokens.label.copyWith(color: color),
+              style: TextStyle(
+                fontFamily: AppTokens.fontFamily,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                height: 1.4,
+                color: color,
+              ),
             ),
           ],
         ),
