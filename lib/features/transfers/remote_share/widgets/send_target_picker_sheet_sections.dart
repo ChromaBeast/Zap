@@ -75,9 +75,10 @@ class _PickerHeaderState extends State<_PickerHeader> {
 final _pickerQuery = ''.signal;
 
 class _PickerTargets extends StatefulWidget {
-  const _PickerTargets({required this.controller});
+  const _PickerTargets({required this.controller, required this.discovery});
 
   final RemoteShareWorkflow controller;
+  final OfflineNearbyService discovery;
 
   @override
   State<_PickerTargets> createState() => _PickerTargetsState();
@@ -93,7 +94,7 @@ class _PickerTargetsState extends State<_PickerTargets> {
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller;
-    final discovery = Zap.find<OfflineNearbyService>();
+    final discovery = widget.discovery;
     final friendsService = Zap.find<FriendsService>();
     final targetPrefs = Zap.find<SendTargetPreferencesService>();
     final currentUid = Zap.find<AuthService>().currentUser?.uid;
