@@ -24,17 +24,18 @@ class ChecklistCompletedTile extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 24,
-            height: 24,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
-              color: AppTokens.successFor(context),
+              color: AppTokens.successFor(context)
+                  .withValues(alpha: isDark ? 0.18 : 0.12),
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
             child: Icon(
               Icons.check_rounded,
-              size: 14,
-              color: isDark ? AppTokens.inkPrimary : Colors.white,
+              size: 18,
+              color: AppTokens.successFor(context),
             ),
           ),
           const SizedBox(width: AppTokens.space12 + 2),

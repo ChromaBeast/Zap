@@ -1,5 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -21,7 +22,7 @@ class ConnectionSettingsCard extends StatelessWidget {
     };
 
     return AppCard(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
       child: AppSettingsTile(
         icon: Icons.route_rounded,
         title: AppCopy.text('uib66ebd5a'),

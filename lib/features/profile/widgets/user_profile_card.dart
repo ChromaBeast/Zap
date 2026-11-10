@@ -3,11 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 
+/// Profile hero: large avatar, Display M name, muted handle line and a
+/// compact secondary "Edit" button. Stacks centred on phones and lays out
+/// as a row on wide screens, where [trailing] (e.g. log out) sits beside it.
 class UserProfileCard extends StatelessWidget {
   final String name;
   final String subtitle;
   final String? imageUrl;
   final VoidCallback onTap;
+  final Widget? trailing;
 
   const UserProfileCard({
     super.key,
@@ -15,62 +19,86 @@ class UserProfileCard extends StatelessWidget {
     required this.subtitle,
     this.imageUrl,
     required this.onTap,
+    this.trailing,
   });
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      padding: EdgeInsets.zero,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppTokens.r20),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTokens.space20,
-            vertical: AppTokens.space20,
-          ),
-          child: Row(
-            children: [
-              AppAvatar(
-                imageUrl: imageUrl,
-                initials: _initialsFor(name),
-                size: 72,
-              ),
-              const SizedBox(width: AppTokens.space16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      name,
-                      style: AppTokens.displayMd.copyWith(
-                        color: AppTokens.textFor(context),
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: AppTokens.space4),
-                    Text(
-                      subtitle,
-                      style: AppTokens.titleMd.copyWith(
-                        fontWeight: FontWeight.w400,
-                        color: AppTokens.mutedTextFor(context),
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppTokens.space12),
-              _EditChip(),
-            ],
-          ),
-        ),
+    return Container(
+      decoration: BoxDecoration(
+        color: AppTokens.cardFor(context),
+        borderRadius: BorderRadius.circular(AppTokens.r28),
+        border: Border.all(color: AppTokens.subtleBorderFor(context)),
       ),
+      padding: const EdgeInsets.all(AppTokens.space24),
+      child: LayoutBuilder(builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 560;
+        final avatar = AppAvatar(
+          imageUrl: imageUrl,
+          initials: _initialsFor(name),
+          size: wide ? 72 : 88,
+        );
+        final editButton = AppButton(
+          label: AppCopy.text('uic2c76cb1'),
+          icon: Icons.person_outline_rounded,
+          variant: AppButtonVariant.secondary,
+          size: AppButtonSize.sm,
+          onTap: onTap,
+        );
+        if (!wide) {
+          return Column(
+            children: [
+              avatar,
+              const SizedBox(height: AppTokens.space16),
+              ..._identity(context, TextAlign.center),
+              const SizedBox(height: AppTokens.space16),
+              editButton,
+            ],
+          );
+        }
+        return Row(
+          children: [
+            avatar,
+            const SizedBox(width: AppTokens.space20),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: _identity(context, TextAlign.start),
+              ),
+            ),
+            const SizedBox(width: AppTokens.space16),
+            editButton,
+            if (trailing != null) ...[
+              const SizedBox(width: AppTokens.space12),
+              trailing!,
+            ],
+          ],
+        );
+      }),
     );
   }
+
+  List<Widget> _identity(BuildContext context, TextAlign align) => [
+        Text(
+          name,
+          textAlign: align,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTokens.displayMd.copyWith(
+            color: AppTokens.textFor(context),
+          ),
+        ),
+        const SizedBox(height: AppTokens.space4),
+        Text(
+          subtitle,
+          textAlign: align,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTokens.bodyMd.copyWith(
+            color: AppTokens.mutedTextFor(context),
+          ),
+        ),
+      ];
 
   String _initialsFor(String name) {
     final parts = name
@@ -81,27 +109,5 @@ class UserProfileCard extends StatelessWidget {
         .toList(growable: false);
     if (parts.isEmpty) return 'U';
     return parts.map((part) => part[0]).join();
-  }
-}
-
-class _EditChip extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 36,
-      padding: const EdgeInsets.symmetric(horizontal: AppTokens.space16),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AppTokens.elevatedFor(context),
-        borderRadius: BorderRadius.circular(AppTokens.radiusFull),
-      ),
-      child: Text(
-        AppCopy.text('uic2c76cb1'),
-        style: AppTokens.titleMd.copyWith(
-          fontSize: 13,
-          color: AppTokens.textFor(context),
-        ),
-      ),
-    );
   }
 }

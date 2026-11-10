@@ -53,7 +53,7 @@ class SupportSettingsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
       child: Column(
         children: [
           AppSettingsTile(

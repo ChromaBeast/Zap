@@ -23,4 +23,3 @@ class SetupItem {
     this.actionLabel,
   });
 }
-

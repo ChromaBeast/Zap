@@ -1,5 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
@@ -33,7 +34,7 @@ class AccountSettingsCard extends StatelessWidget {
     final email = user?.email ?? '';
 
     return AppCard(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
       child: Column(
         children: [
           AppSettingsTile(

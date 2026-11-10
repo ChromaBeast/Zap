@@ -79,12 +79,15 @@ class ChecklistFirstSetupCard extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          AppCopy.text('ui3d2097b4'),
-          style: AppTokens.displayMd.copyWith(
-            color: AppTokens.textFor(context),
+        Expanded(
+          child: Text(
+            AppCopy.text('ui3d2097b4'),
+            style: AppTokens.displayMd.copyWith(
+              color: AppTokens.textFor(context),
+            ),
           ),
         ),
+        const SizedBox(width: AppTokens.space12),
         Material(
           color: Colors.transparent,
           child: InkWell(

@@ -19,21 +19,18 @@ class _StatusCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTokens.cardFor(context),
-        borderRadius: BorderRadius.circular(AppTokens.r20),
-        border: Border.all(color: AppTokens.subtleBorderFor(context)),
+        color: data.color.withValues(
+          alpha: AppTokens.isDark(context) ? 0.18 : 0.12,
+        ),
+        borderRadius: BorderRadius.circular(AppTokens.r16),
       ),
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: data.color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(AppTokens.r12),
-            ),
+            width: 28,
+            height: 28,
             alignment: Alignment.center,
-            child: Icon(data.icon, color: data.color, size: 20),
+            child: Icon(data.icon, color: data.color, size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(

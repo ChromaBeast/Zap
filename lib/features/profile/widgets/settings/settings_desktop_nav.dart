@@ -24,23 +24,22 @@ class SettingsDesktopNav extends StatelessWidget {
       itemBuilder: (context, index) {
         final section = sections[index];
         final active = index == selected;
-        final ink = active
-            ? AppTokens.textFor(context)
-            : AppTokens.mutedTextFor(context);
+        final accent = AppTokens.accentFor(context);
+        final ink = active ? accent : AppTokens.textFor(context);
         return Material(
-          color: active ? AppTokens.elevatedFor(context) : Colors.transparent,
+          color: active ? accent.withValues(alpha: 0.12) : Colors.transparent,
           borderRadius: BorderRadius.circular(AppTokens.r12),
           child: InkWell(
             borderRadius: BorderRadius.circular(AppTokens.r12),
             onTap: () => onSelect(index),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
               child: Row(
                 children: [
                   Icon(
                     section.icon,
                     size: 18,
-                    color: active ? AppTokens.accentFor(context) : ink,
+                    color: active ? accent : AppTokens.mutedTextFor(context),
                   ),
                   const SizedBox(width: 12),
                   Expanded(

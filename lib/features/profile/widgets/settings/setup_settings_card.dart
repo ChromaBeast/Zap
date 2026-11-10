@@ -53,7 +53,7 @@ class _SetupSettingsCardState extends State<SetupSettingsCard> {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
       child: AppSettingsTile(
         icon: Icons.checklist_rounded,
         title: AppCopy.text('ui65f50b6b'),
