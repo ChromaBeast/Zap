@@ -92,7 +92,9 @@ class TransferTelemetryService extends AppResource {
       routeType: TelemetryRouteType.unknown,
       fileSizeBytes: 0,
       durationMs: durationMs,
-      outcome: outcome == 'success'
+      // Transfer controllers report a finished transfer as 'completed'; only
+      // legacy callers use 'success'. Both must count as a success.
+      outcome: (outcome == 'success' || outcome == 'completed')
           ? TelemetryTransferOutcome.success
           : outcome == 'cancelled'
               ? TelemetryTransferOutcome.cancelled

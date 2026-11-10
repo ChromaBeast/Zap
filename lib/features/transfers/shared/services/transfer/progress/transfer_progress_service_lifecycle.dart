@@ -134,7 +134,9 @@ extension TransferProgressServiceLifecycle on TransferProgressService {
           : TransferRuntimeEndpointState.transferring,
       'updatedAt': ServerValue.timestamp,
     });
-    _scheduleSessionKeepAlive(transferId);
+    // Skip the keepalive on the final update: the session is finalized and
+    // released around now, so the server would answer not-found.
+    if (progress < 1.0) _scheduleSessionKeepAlive(transferId);
     if (progress >= 1.0) {
       // Delegate to markDone() so the RTDB node reaches progress=1.0 and
       // the receiver watcher can observe the terminal state correctly.
