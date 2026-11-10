@@ -20,11 +20,12 @@ extension _ScanScreenManualEntry on _ScanScreenState {
                 AppTextField(
                   label: AppCopy.text('ui5d7875'),
                   controller: textController,
-                  prefixIcon: const Icon(LucideIcons.keyboard),
+                  prefixIcon: const Icon(LucideIcons.link),
                 ),
                 const SizedBox(height: AppTokens.space20),
                 AppButton(
                   label: AppCopy.text('uidb89a899'),
+                  icon: LucideIcons.link,
                   fullWidth: true,
                   onTap: () {
                     Navigator.of(context).pop();
@@ -56,17 +57,26 @@ extension _ScanScreenManualEntry on _ScanScreenState {
           child: AppCard(
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(LucideIcons.keyboard,
-                    size: 32, color: AppTokens.signalBlue),
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: AppTokens.signalBlue.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(AppTokens.r12),
+                  ),
+                  child: Icon(LucideIcons.keyboard,
+                      size: 24, color: AppTokens.accentFor(context)),
+                ),
                 const SizedBox(height: AppTokens.space16),
                 Text(AppCopy.text('uib4a5eeab'),
-                    style: AppTokens.titleMd
-                        .copyWith(color: AppTokens.textFor(context))),
+                    style: AppTokens.titleMd.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppTokens.textFor(context))),
                 const SizedBox(height: AppTokens.space8),
                 Text(
                   AppCopy.text('ui4bc33d06'),
-                  textAlign: TextAlign.center,
                   style: AppTokens.bodyMd
                       .copyWith(color: AppTokens.mutedTextFor(context)),
                 ),

@@ -14,22 +14,29 @@ class _ShowQrNotReadyView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final canRetry = qrData.signedIn && !isRetrying;
+    final warning = AppTokens.isDark(context)
+        ? AppTokens.signalAmber
+        : AppTokens.warningStrong;
     return AppCard(
-      glow: AppTokens.signalAmber,
       child: Padding(
         padding: const EdgeInsets.all(AppTokens.space16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              LucideIcons.triangle_alert,
-              size: 48,
-              color: AppTokens.signalAmber,
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: warning.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(AppTokens.r12),
+              ),
+              child: Icon(LucideIcons.triangle_alert, size: 24, color: warning),
             ),
             const SizedBox(height: AppTokens.space16),
             Text(
               AppCopy.text('uid781bc61'),
               style: AppTokens.titleLg.copyWith(
+                fontWeight: FontWeight.w700,
                 color: AppTokens.textFor(context),
               ),
             ),

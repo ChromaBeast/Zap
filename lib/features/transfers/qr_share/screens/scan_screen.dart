@@ -159,6 +159,14 @@ class _ScanScreenState extends State<ScanScreen> {
                         icon: Icons.flash_on_rounded,
                         onTap: () => _scannerController?.toggleTorch(),
                       ),
+                    if (cameraReady) ...[
+                      const SizedBox(width: AppTokens.space8),
+                      AppIconButton(
+                        icon: LucideIcons.keyboard,
+                        tooltip: AppCopy.text('ui14f08730'),
+                        onTap: _showManualEntrySheet,
+                      ),
+                    ],
                     const SizedBox(width: AppTokens.space12),
                   ],
                 ),

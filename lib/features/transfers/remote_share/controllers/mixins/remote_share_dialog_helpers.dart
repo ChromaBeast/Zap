@@ -35,8 +35,11 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                       padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
                       child: Text(
                         AppCopy.text('ui17b9f9c'),
-                        style: Zap.textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
+                        style: AppTokens.label.copyWith(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: AppTokens.trackingCaps,
+                          color: AppTokens.mutedTextFor(context),
                         ),
                       ),
                     ),
@@ -44,11 +47,18 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                       AppListTile(
                         leading: Stack(
                           children: [
-                            CircleAvatar(
-                              backgroundColor:
-                                  AppTokens.signalBlue.withValues(alpha: 0.10),
-                              child: const Icon(Icons.devices,
-                                  color: AppTokens.signalBlue),
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: AppTokens.signalBlue
+                                    .withValues(alpha: 0.12),
+                                borderRadius:
+                                    BorderRadius.circular(AppTokens.r12),
+                              ),
+                              child: Icon(Icons.devices,
+                                  size: 20,
+                                  color: AppTokens.accentFor(context)),
                             ),
                             Positioned(
                               right: 2,
@@ -58,11 +68,12 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                                 height: 10,
                                 decoration: BoxDecoration(
                                   color: device.isOnline
-                                      ? AppTokens.signalGreen
-                                      : Zap.theme.dividerColor,
+                                      ? AppTokens.successFor(context)
+                                      : AppTokens.subtleBorderFor(context),
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: Zap.theme.cardColor,
+                                    color:
+                                        AppTokens.elevatedSurfaceFor(context),
                                     width: 2,
                                   ),
                                 ),
@@ -84,18 +95,29 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                       padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
                       child: Text(
                         AppCopy.text('ui5808e843'),
-                        style: Zap.textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
+                        style: AppTokens.label.copyWith(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: AppTokens.trackingCaps,
+                          color: AppTokens.mutedTextFor(context),
                         ),
                       ),
                     ),
                     for (final peer in peers)
                       AppListTile(
-                        leading: const CircleAvatar(
-                          backgroundColor: Color(0x1A00B8A9),
+                        leading: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: AppTokens.tealSignal.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(AppTokens.r12),
+                          ),
                           child: Icon(
                             Icons.wifi_tethering_rounded,
-                            color: Color(0xFF00B8A9),
+                            size: 20,
+                            color: AppTokens.isDark(context)
+                                ? AppTokens.tealSignal
+                                : AppTokens.nearbyStrong,
                           ),
                         ),
                         title: peer.displayName,
