@@ -1,5 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
+import 'package:zap/features/transfers/shared/widgets/common/home_icon_tile.dart';
 import 'package:zap/features/transfers/shared/widgets/text_share_composer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -36,7 +37,8 @@ class QuickActionsSheet extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             _ShareActionTile(
-              icon: LucideIcons.arrow_up_right,
+              icon: LucideIcons.send,
+              tone: HomeTone.blue,
               title: AppCopy.text('ui34f48578'),
               subtitle: AppCopy.text('ui4da23db0'),
               primary: true,
@@ -47,6 +49,7 @@ class QuickActionsSheet extends ConsumerWidget {
             ),
             _ShareActionTile(
               icon: LucideIcons.file_text,
+              tone: HomeTone.purple,
               title: AppCopy.text('ui8f185e21'),
               subtitle: AppCopy.text('ui6bbd49b1'),
               onTap: () {
@@ -55,9 +58,10 @@ class QuickActionsSheet extends ConsumerWidget {
               },
             ),
             _ShareActionTile(
-              icon: LucideIcons.arrow_down_left,
-              title: AppCopy.text('ui2e823442'),
-              subtitle: AppCopy.text('uic4e23f84'),
+              icon: LucideIcons.qr_code,
+              tone: HomeTone.teal,
+              title: AppCopy.text('uic4e23f84'),
+              subtitle: AppCopy.text('ui2e823442'),
               onTap: () {
                 close();
                 Zap.toNamed(AppRoutes.showQr);
@@ -65,7 +69,8 @@ class QuickActionsSheet extends ConsumerWidget {
             ),
             if (CapabilityDetector.hasCameraSupport())
               _ShareActionTile(
-                icon: LucideIcons.qr_code,
+                icon: LucideIcons.scan_line,
+                tone: HomeTone.teal,
                 title: AppCopy.text('ui334aaf1b'),
                 subtitle: AppCopy.text('ui3bc0e3b7'),
                 onTap: () {
@@ -82,6 +87,7 @@ class QuickActionsSheet extends ConsumerWidget {
 
 class _ShareActionTile extends StatelessWidget {
   final IconData icon;
+  final HomeTone tone;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
@@ -89,6 +95,7 @@ class _ShareActionTile extends StatelessWidget {
 
   const _ShareActionTile({
     required this.icon,
+    required this.tone,
     required this.title,
     required this.subtitle,
     required this.onTap,
@@ -97,15 +104,12 @@ class _ShareActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent =
-        primary ? AppTokens.signalBlue : AppTokens.mutedTextFor(context);
-
     return Padding(
       padding: const EdgeInsets.only(bottom: AppTokens.space8),
       child: Material(
         color: primary
-            ? AppTokens.signalBlue.withValues(alpha: 0.12)
-            : AppTokens.cardFor(context),
+            ? HomeToneColors.tint(context, HomeTone.blue)
+            : Colors.transparent,
         borderRadius: BorderRadius.circular(AppTokens.r16),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -115,20 +119,14 @@ class _ShareActionTile extends StatelessWidget {
             padding: const EdgeInsets.all(AppTokens.space12),
             child: Row(
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: primary
-                        ? AppTokens.signalBlue
-                        : accent.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(AppTokens.r12),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(icon,
-                      color: primary ? Colors.white : accent, size: 20),
+                HomeIconTile(
+                  icon: icon,
+                  tone: tone,
+                  size: 44,
+                  background: primary ? AppTokens.primaryDark : null,
+                  foreground: primary ? Colors.white : null,
                 ),
-                const SizedBox(width: AppTokens.space12),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,7 +145,8 @@ class _ShareActionTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(LucideIcons.chevron_right, size: 18, color: accent),
+                Icon(LucideIcons.chevron_right,
+                    size: 20, color: AppTokens.tertiaryTextFor(context)),
               ],
             ),
           ),

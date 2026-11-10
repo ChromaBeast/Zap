@@ -1,6 +1,7 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 import 'package:flutter/material.dart';
+import 'package:zap/features/profile/widgets/settings/settings_section_label.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -130,7 +131,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
 
     return AppScaffold(
       ambient: AmbientMode.none,
-      ambientColor: AppTokens.signalPurple,
+      ambientColor: AppTokens.signalBlue,
       padding: EdgeInsets.zero,
       safeArea: false,
       appBar: AppAppBar(titleText: AppCopy.text('ui40192f12')),
@@ -168,9 +169,10 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                               onDownload: exportService.downloadLatestExport),
                         ],
                         const SizedBox(height: AppTokens.space24),
-                        AppSectionHeader(
-                            title: AppCopy.text('ui68ed19b4'),
-                            color: AppTokens.signalRose),
+                        SettingsSectionLabel(
+                          AppCopy.text('ui68ed19b4'),
+                          color: AppTokens.dangerFor(context),
+                        ),
                         const SizedBox(height: AppTokens.space8),
                         DeleteCard(
                             onDelete: () =>

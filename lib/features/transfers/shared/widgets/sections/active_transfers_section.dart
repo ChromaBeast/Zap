@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/features/transfers/shared/widgets/common/home_icon_tile.dart';
 import 'package:zap/features/transfers/shared/widgets/promoted_notifications_banner.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_loading_section.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_source.dart';
@@ -74,22 +75,14 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const PromotedNotificationsBanner(),
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space12),
-            child: Text(
-              AppCopy.text('ui58fd874f'),
-              style: AppTokens.titleMd.copyWith(
-                color: AppTokens.textFor(context),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
+          HomeSectionHeader(title: AppCopy.text('ui58fd874f')),
+          const SizedBox(height: AppTokens.space12),
           _TransferGroupList(
             transfers: sorted,
             compactQueue:
                 !appUsesTwoPaneLayout(MediaQuery.sizeOf(context).width),
           ),
-          const SizedBox(height: AppTokens.space16),
+          const SizedBox(height: AppTokens.space20),
         ],
       );
     });
@@ -142,7 +135,8 @@ class _TransferGroupList extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           padding: EdgeInsets.zero,
           itemCount: transfers.length,
-          separatorBuilder: (_, __) => const SizedBox(height: AppTokens.space8),
+          separatorBuilder: (_, __) =>
+              const SizedBox(height: AppTokens.space12),
           itemBuilder: (context, index) {
             final transfer = transfers[index];
             return AppEntranceStagger(

@@ -6,11 +6,11 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
-import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/auth/widgets/auth_button.dart';
 import 'package:zap/features/auth/widgets/auth_checkbox.dart';
-import 'package:zap/features/auth/widgets/auth_footer_link.dart';
+import 'package:zap/features/auth/widgets/auth_error_banner.dart';
 import 'package:zap/features/auth/widgets/auth_inline_link.dart';
+import 'package:zap/features/auth/widgets/auth_or_divider.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
 import 'package:zap/features/auth/widgets/auth_text_field.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -30,6 +30,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   bool _isLoading = false;
   bool _rememberMe = true;
+  AuthFeedbackMessage? _error;
 
   @override
   void dispose() {
@@ -42,7 +43,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _handleLogin() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
     try {
       await Zap.find<AuthService>().signInWithEmailAndPassword(
         _emailController.text.trim(),
@@ -57,7 +61,7 @@ class _LoginScreenState extends State<LoginScreen> {
         fallbackTitle: AppCopy.text('uib62966b7'),
         fallbackDetail: AppCopy.text('ui743c7de0'),
       );
-      AppToast.error(feedback.title, detail: feedback.detail);
+      setState(() => _error = feedback);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -76,12 +80,19 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (_error != null) ...[
+                AuthErrorBanner(
+                  feedback: _error!,
+                  onDismiss: () => setState(() => _error = null),
+                ),
+                const SizedBox(height: AppTokens.space16),
+              ],
               AuthTextField(
                 label: AppCopy.text('ui43352167'),
                 hint: AppCopy.text('ui94e61966'),
                 controller: _emailController,
                 focusNode: _emailFocus,
-                prefixIcon: Icon(LucideIcons.mail, size: 18, color: iconColor),
+                prefixIcon: Icon(LucideIcons.mail, size: 20, color: iconColor),
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [
@@ -103,7 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 hint: '••••••••',
                 controller: _passwordController,
                 focusNode: _passwordFocus,
-                prefixIcon: Icon(LucideIcons.lock, size: 18, color: iconColor),
+                prefixIcon: Icon(LucideIcons.lock, size: 20, color: iconColor),
                 obscure: true,
                 textInputAction: TextInputAction.done,
                 autofillHints: const [AutofillHints.password],
@@ -132,20 +143,23 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: AppTokens.space24),
+              const SizedBox(height: AppTokens.space32),
               AuthButton(
                 label: AppCopy.text('ui744be623'),
                 isLoading: _isLoading,
                 onTap: _handleLogin,
               ),
+              const SizedBox(height: AppTokens.space16),
+              const AuthOrDivider(),
+              const SizedBox(height: AppTokens.space16),
+              AuthButton(
+                label: 'Create account',
+                isOutlined: true,
+                onTap: () => Zap.toNamed(AppRoutes.signup),
+              ),
             ],
           ),
         ),
-      ),
-      footer: AuthFooterLink(
-        prompt: "Don't have an account? ",
-        actionLabel: 'Create account',
-        onTap: () => Zap.toNamed(AppRoutes.signup),
       ),
     );
   }

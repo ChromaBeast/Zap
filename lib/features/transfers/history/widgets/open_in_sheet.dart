@@ -2,6 +2,7 @@ import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/features/transfers/history/widgets/history_style.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
@@ -59,85 +60,128 @@ class OpenInSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final ext = item.fileName.split('.').last.toUpperCase();
 
     return SafeArea(
       top: false,
       child: Container(
         decoration: BoxDecoration(
-          color: theme.scaffoldBackgroundColor,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          color: AppTokens.elevatedSurfaceFor(context),
+          borderRadius:
+              const BorderRadius.vertical(top: Radius.circular(AppTokens.r28)),
         ),
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const BottomSheetDragHandle(),
             const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppTokens.signalBlue.withValues(alpha: 0.12),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.insert_drive_file_outlined,
-                color: AppTokens.signalBlue,
-                size: 40,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              item.fileName,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              AppCopy.text('uiece34790', [
-                (FileSizeFormatter.format(item.fileSize)).toString(),
-                (ext).toString()
-              ]),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
-              ),
-            ),
-            const SizedBox(height: 28),
-            AppButton(
-                onTap: () {
-                  Zap.back();
-                  _handleOpen();
-                },
-                icon: Icons.open_in_new_rounded,
-                label: AppCopy.text('uid485938d'),
-                variant: AppButtonVariant.primary,
-                fullWidth: true),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppTokens.space8),
             Row(
               children: [
+                const HistoryIconTile(
+                  icon: Icons.insert_drive_file_outlined,
+                  tone: HistoryTone.info,
+                ),
+                const SizedBox(width: AppTokens.space12),
                 Expanded(
-                    child: AppButton(
-                        onTap: () {
-                          Zap.back();
-                          _handleShare();
-                        },
-                        icon: Icons.share_rounded,
-                        label: AppCopy.text('ui1236df3e'),
-                        variant: AppButtonVariant.secondary)),
-                const SizedBox(width: 12),
-                Expanded(
-                    child: AppButton(
-                        onTap: () {
-                          Zap.back();
-                          Zap.toNamed(AppRoutes.fileDetails, arguments: item);
-                        },
-                        icon: Icons.info_outline_rounded,
-                        label: AppCopy.text('ui136a35ae'),
-                        variant: AppButtonVariant.secondary)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.fileName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTokens.titleLg.copyWith(
+                          color: AppTokens.textFor(context),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        AppCopy.text('uiece34790', [
+                          (FileSizeFormatter.format(item.fileSize)).toString(),
+                          (ext).toString()
+                        ]),
+                        style: AppTokens.bodyMd.copyWith(
+                          color: AppTokens.mutedTextFor(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
+            ),
+            const SizedBox(height: AppTokens.space16),
+            _SheetAction(
+              icon: Icons.north_east_rounded,
+              label: AppCopy.text('uid485938d'),
+              onTap: () {
+                Zap.back();
+                _handleOpen();
+              },
+            ),
+            _SheetAction(
+              icon: Icons.share_outlined,
+              label: AppCopy.text('ui1236df3e'),
+              onTap: () {
+                Zap.back();
+                _handleShare();
+              },
+            ),
+            _SheetAction(
+              icon: Icons.info_outline_rounded,
+              label: AppCopy.text('ui136a35ae'),
+              onTap: () {
+                Zap.back();
+                Zap.toNamed(AppRoutes.fileDetails, arguments: item);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Action row: 40 raised tile + Title M label.
+class _SheetAction extends StatelessWidget {
+  const _SheetAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppTokens.r16),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppTokens.space8),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: AppTokens.elevatedFor(context),
+                borderRadius: BorderRadius.circular(AppTokens.r12),
+              ),
+              child: Icon(icon, size: 20, color: AppTokens.textFor(context)),
+            ),
+            const SizedBox(width: AppTokens.space16),
+            Expanded(
+              child: Text(
+                label,
+                style: AppTokens.titleMd.copyWith(
+                  color: AppTokens.textFor(context),
+                ),
+              ),
             ),
           ],
         ),

@@ -50,7 +50,7 @@ class AppTransferTile extends StatelessWidget {
         child: Row(
           children: [
             AppFileThumb(fileName: fileName),
-            const SizedBox(width: AppTokens.space16),
+            const SizedBox(width: AppTokens.space12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,7 +80,7 @@ class AppTransferTile extends StatelessWidget {
                             if (peerName != null) peerName,
                             if (sizeLabel != null) sizeLabel,
                             if (timestamp != null) _timeLabel(timestamp!),
-                          ].join(' - '),
+                          ].join(' · '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTokens.bodyMd.copyWith(

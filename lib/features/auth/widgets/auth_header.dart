@@ -1,84 +1,70 @@
-import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/shared/utils/asset_directory.dart';
+import 'package:zap/features/auth/widgets/auth_brand_mark.dart';
+import 'package:zap/features/auth/widgets/auth_hero_icon.dart';
 
-/// Clean brand header for auth screens.
-///
-/// Displays the Zap logo mark with wordmark, followed by the screen title
-/// and descriptive subtitle matching the modern Qareer design style.
+/// Auth screen header: optional brand row or leading widget, optional hero
+/// icon, then a 28/700 title and a 15/400 secondary subtitle.
 class AuthHeader extends StatelessWidget {
   final String title;
   final String subtitle;
   final bool showBrand;
+  final Widget? leading;
+  final IconData? heroIcon;
+  final Color? heroTone;
+  final bool centered;
 
   const AuthHeader({
     super.key,
     required this.title,
     required this.subtitle,
     this.showBrand = true,
+    this.leading,
+    this.heroIcon,
+    this.heroTone,
+    this.centered = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final align = centered ? TextAlign.center : TextAlign.start;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment:
+          centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       children: [
-        if (showBrand) ...[
-          _BrandMark(),
+        if (leading != null) ...[
+          leading!,
           const SizedBox(height: AppTokens.space24),
+        ] else if (showBrand) ...[
+          const AuthBrandMark(),
+          const SizedBox(height: AppTokens.space40),
         ],
-        Text(
-          title,
-          style: AppTokens.displayLg.copyWith(
-            fontWeight: FontWeight.w800,
-            color: AppTokens.textFor(context),
-            letterSpacing: -0.8,
-            fontSize: 28,
+        if (heroIcon != null) ...[
+          AuthHeroIcon(
+            icon: heroIcon!,
+            tone: heroTone,
+            size: centered ? 88 : 64,
+          ),
+          const SizedBox(height: AppTokens.space16),
+        ],
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            textAlign: align,
+            style:
+                (centered ? AppTokens.displayMd : AppTokens.displayLg).copyWith(
+              color: AppTokens.textFor(context),
+              letterSpacing: AppTokens.trackingTight,
+            ),
           ),
         ),
-        const SizedBox(height: AppTokens.space8),
+        const SizedBox(height: AppTokens.space12),
         Text(
           subtitle,
+          textAlign: align,
           style: AppTokens.body.copyWith(
             color: AppTokens.mutedTextFor(context),
-            height: 1.4,
-            fontSize: 14,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _BrandMark extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: AppTokens.signalBlue.withValues(alpha: 0.12),
-          ),
-          padding: const EdgeInsets.all(AppTokens.space4),
-          child: Image.asset(
-            AssetDirectory.logoTransparent,
-            width: 30,
-            height: 30,
-          ),
-        ),
-        const SizedBox(width: AppTokens.space12),
-        Text(
-          AppCopy.text('uife2079dc'),
-          style: AppTokens.displayMd.copyWith(
-            fontWeight: FontWeight.w800,
-            fontSize: 22,
-            letterSpacing: -0.5,
-            color: AppTokens.textFor(context),
           ),
         ),
       ],

@@ -15,6 +15,10 @@ class _TransferProgressItemMetrics extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = transfer.progress.clamp(0.0, 1.0);
+    final muted = AppTokens.mutedTextFor(context);
+    final strongText = transfer.phase == TransferUiPhase.failed
+        ? AppTokens.dangerFor(context)
+        : AppTokens.accentFor(context);
     final metrics = _buildTransferProgressMetrics(transfer);
     final batchCount = transfer.batchCount ?? 0;
     final batchIndex = transfer.batchIndex ?? 0;
@@ -37,8 +41,10 @@ class _TransferProgressItemMetrics extends StatelessWidget {
                   AppCopy.text('ui7e289577',
                       [(batchIndex).toString(), (batchCount).toString()]),
                   style: TextStyle(
+                    fontFamily: AppTokens.fontFamily,
                     fontSize: 12,
-                    color: colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
+                    color: muted,
                   ),
                 ),
               const Spacer(),
@@ -46,9 +52,10 @@ class _TransferProgressItemMetrics extends StatelessWidget {
                 Text(
                   '${(progress * 100).clamp(0, 100).toInt()}%',
                   style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: accentColor,
+                    fontFamily: AppTokens.fontFamily,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: strongText,
                     fontFeatures: AppTokens.tabularNums,
                   ),
                 ),
@@ -60,7 +67,7 @@ class _TransferProgressItemMetrics extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(AppTokens.r20),
             child: LinearProgressIndicator(
-              minHeight: 5,
+              minHeight: 6,
               color: accentColor,
               backgroundColor: AppTokens.elevatedFor(context),
             ),
@@ -68,7 +75,7 @@ class _TransferProgressItemMetrics extends StatelessWidget {
         else
           AppProgressBar(
             value: progress,
-            height: 5.0,
+            height: 6.0,
             color: accentColor,
             backgroundColor: AppTokens.elevatedFor(context),
             animate: true,
@@ -79,18 +86,18 @@ class _TransferProgressItemMetrics extends StatelessWidget {
           runSpacing: AppTokens.space4,
           children: [
             if (metrics.bytesLabel.isNotEmpty)
-              _metricText(metrics.bytesLabel, colorScheme.onSurfaceVariant),
+              _metricText(metrics.bytesLabel, muted),
             if (metrics.speedLabel.isNotEmpty)
-              _metricText(metrics.speedLabel, accentColor, strong: true),
+              _metricText(metrics.speedLabel, strongText, strong: true),
             if (metrics.etaLabel.isNotEmpty)
-              _metricText(metrics.etaLabel, accentColor, strong: true),
+              _metricText(metrics.etaLabel, strongText, strong: true),
             if (transfer.phase == TransferUiPhase.waiting &&
                 transfer.queuePosition != null &&
                 transfer.queuePosition! > 0)
               _metricText(
                   AppCopy.text(
                       'uiQueuePosition', ['${transfer.queuePosition}']),
-                  colorScheme.onSurfaceVariant),
+                  muted),
           ],
         ),
       ],
@@ -100,8 +107,9 @@ class _TransferProgressItemMetrics extends StatelessWidget {
   Widget _metricText(String label, Color color, {bool strong = false}) => Text(
         label,
         style: TextStyle(
+          fontFamily: AppTokens.fontFamily,
           fontSize: 12,
-          fontWeight: strong ? FontWeight.w600 : FontWeight.w400,
+          fontWeight: FontWeight.w500,
           color: color,
           fontFeatures: AppTokens.tabularNums,
         ),

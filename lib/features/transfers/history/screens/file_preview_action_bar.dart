@@ -4,7 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
 import 'package:zap/shared/database/database.dart';
-import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/shared/state/zap.dart';
 
@@ -49,57 +49,84 @@ class FilePreviewActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? AppTokens.raisedDark : AppTokens.raised;
-    final theme = Theme.of(context);
-
+    // The preview is always on black media chrome, so the bar uses the dark
+    // raised surface in both themes.
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.space8),
       decoration: BoxDecoration(
-        color: cardBg.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: theme.dividerColor.withValues(alpha: 0.08),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        color: AppTokens.raisedDark.withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(AppTokens.r24),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: SafeArea(
         top: false,
         child: Row(
           children: [
-            Expanded(
-              child: AppButton(
-                onTap: _handleOpen,
-                icon: Icons.open_in_new_rounded,
-                label: AppCopy.text('ui3e890e04'),
-                variant: AppButtonVariant.primary,
-              ),
-            ),
-            const SizedBox(width: 12),
-            AppIconButton(
-              icon: Icons.share_rounded,
-              iconSize: 20,
+            _PreviewAction(
+              icon: Icons.share_outlined,
+              label: AppCopy.text('ui4f856dd8'),
               onTap: _handleShare,
-              tooltip: AppCopy.text('ui4f856dd8'),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: AppButton(
-                onTap: () {
-                  Zap.toNamed(AppRoutes.fileDetails, arguments: item);
-                },
-                icon: Icons.arrow_forward_rounded,
-                label: AppCopy.text('uiec24245'),
-                variant: AppButtonVariant.secondary,
-              ),
+            _PreviewAction(
+              icon: Icons.north_east_rounded,
+              label: AppCopy.text('ui3e890e04'),
+              onTap: _handleOpen,
+            ),
+            _PreviewAction(
+              icon: Icons.info_outline_rounded,
+              label: AppCopy.text('uiec24245'),
+              onTap: () => Zap.toNamed(AppRoutes.fileDetails, arguments: item),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// White icon 22 over a 12/500 caption.
+class _PreviewAction extends StatelessWidget {
+  const _PreviewAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppTokens.r16),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppTokens.space8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 22, color: AppTokens.inkPrimaryDk),
+                const SizedBox(height: AppTokens.space4),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: AppTokens.fontFamily,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: AppTokens.inkPrimaryDk,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

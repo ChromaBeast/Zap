@@ -1,5 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/theme/theme_settings_state.dart';
@@ -16,12 +17,9 @@ class AppearanceSettingsCard extends ConsumerWidget {
     final locale = ref.watch(localeServiceProvider);
     final activeLangName =
         locale.locale.value.languageCode == 'hi' ? 'हिंदी' : 'English';
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
-    return AppGlassCard(
-      opacity: isDark ? 0.45 : 0.65,
-      padding: EdgeInsets.zero,
+    return AppCard(
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
       child: Column(
         children: [
           AppSettingsTile(
@@ -32,7 +30,7 @@ class AppearanceSettingsCard extends ConsumerWidget {
                     : Icons.light_mode_rounded),
             title: AppCopy.text('ui4eaf7c92'),
             subtitle: ctrl.selection.label,
-            trailing: const Icon(Icons.chevron_right_rounded),
+            trailing: const AppSettingsChevron(),
             onTap: () => ThemePickerSheet.show(context),
           ),
           const SettingsHairlineDivider(),
@@ -40,7 +38,7 @@ class AppearanceSettingsCard extends ConsumerWidget {
             icon: Icons.language_rounded,
             title: AppCopy.text('ui9a73db9b'),
             subtitle: AppCopy.text('uid238c97c', [(activeLangName).toString()]),
-            trailing: const Icon(Icons.chevron_right_rounded),
+            trailing: const AppSettingsChevron(),
             onTap: () => LanguagePickerSheet.show(context),
           ),
         ],

@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_motion.dart';
@@ -22,58 +21,39 @@ class MainScreenNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTokens.isDark(context);
-    final cardColor = isDark
-        ? AppTokens.surfaceDark.withValues(alpha: 0.80)
-        : AppTokens.bg.withValues(alpha: 0.88);
     final items = mainScreenDestinations(badges);
 
-    return SafeArea(
-      minimum: const EdgeInsets.fromLTRB(
-          AppTokens.space16, 0, AppTokens.space16, AppTokens.space16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppTokens.r28),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-              child: Container(
-                height: 64,
-                decoration: BoxDecoration(
-                  color: cardColor,
-                  borderRadius: BorderRadius.circular(AppTokens.r28),
-                  border: Border.all(color: AppTokens.borderFor(context)),
-                  boxShadow: [
-                    BoxShadow(
-                      color:
-                          Colors.black.withValues(alpha: isDark ? 0.25 : 0.08),
-                      blurRadius: 16,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
+    // Design: full-width bar on the elevated surface with a top hairline,
+    // equal-width tabs and the Share action kept at the trailing edge.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppTokens.elevatedSurfaceFor(context),
+        border: Border(
+          top: BorderSide(color: AppTokens.subtleBorderFor(context)),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: AppTokens.space8),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+              AppTokens.space8, AppTokens.space8, AppTokens.space12, 0),
+          child: Row(
+            children: [
+              for (var index = 0; index < items.length; index++)
+                Expanded(
+                  child: _NavBarItemButton(
+                    icon: items[index].icon,
+                    label: items[index].label,
+                    count: items[index].count,
+                    isSelected: selectedIndex == index,
+                    onTap: () => onTabSelected(index),
+                  ),
                 ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: AppTokens.space8),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: List.generate(items.length, (index) {
-                    final item = items[index];
-                    return _NavBarItemButton(
-                      icon: item.icon,
-                      label: item.label,
-                      count: item.count,
-                      isSelected: selectedIndex == index,
-                      onTap: () => onTabSelected(index),
-                    );
-                  }),
-                ),
-              ),
-            ),
+              _NavBarShareButton(onTap: onQuickActions),
+            ],
           ),
-          const SizedBox(width: AppTokens.space12),
-          _NavBarShareButton(onTap: onQuickActions, isDark: isDark),
-        ],
+        ),
       ),
     );
   }
@@ -96,10 +76,11 @@ class _NavBarItemButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isSelected
-        ? (AppTokens.isDark(context)
-            ? AppTokens.inkPrimaryDk
-            : AppTokens.signalBlue)
+    final iconColor = isSelected
+        ? AppTokens.accentFor(context)
+        : AppTokens.mutedTextFor(context);
+    final labelColor = isSelected
+        ? AppTokens.textFor(context)
         : AppTokens.mutedTextFor(context);
 
     return Semantics(
@@ -111,25 +92,26 @@ class _NavBarItemButton extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: SizedBox(
-          width: 68,
+          height: 56,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               AnimatedContainer(
                 duration: AppMotion.quick,
                 curve: AppMotion.ease,
-                width: 48,
-                height: 28,
+                width: 64,
+                height: 32,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppTokens.rFull),
                   color: isSelected
-                      ? AppTokens.signalBlue.withValues(alpha: 0.16)
+                      ? AppTokens.signalBlue.withValues(
+                          alpha: AppTokens.isDark(context) ? 0.2 : 0.12)
                       : Colors.transparent,
                 ),
                 alignment: Alignment.center,
                 child: _NavBarBadge(
                   count: count,
-                  child: Icon(icon, color: color, size: 20),
+                  child: Icon(icon, color: iconColor, size: 22),
                 ),
               ),
               const SizedBox(height: AppTokens.space4),
@@ -137,9 +119,11 @@ class _NavBarItemButton extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTokens.label.copyWith(
-                  color: color,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                style: AppTokens.bodyMd.copyWith(
+                  color: labelColor,
+                  fontSize: 12,
+                  height: 1.2,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
             ],
@@ -152,12 +136,8 @@ class _NavBarItemButton extends StatelessWidget {
 
 class _NavBarShareButton extends StatelessWidget {
   final VoidCallback onTap;
-  final bool isDark;
 
-  const _NavBarShareButton({
-    required this.onTap,
-    required this.isDark,
-  });
+  const _NavBarShareButton({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -171,22 +151,14 @@ class _NavBarShareButton extends StatelessWidget {
           onTap: onTap,
           behavior: HitTestBehavior.opaque,
           child: Container(
-            width: 64,
-            height: 64,
+            width: 52,
+            height: 52,
             decoration: BoxDecoration(
-              color: AppTokens.signalBlue,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: AppTokens.signalBlue
-                      .withValues(alpha: isDark ? 0.35 : 0.25),
-                  blurRadius: 16,
-                  offset: const Offset(0, 8),
-                ),
-              ],
+              color: AppTokens.primaryDark,
+              borderRadius: BorderRadius.circular(AppTokens.r16),
             ),
             alignment: Alignment.center,
-            child: const Icon(LucideIcons.plus, color: Colors.white, size: 26),
+            child: const Icon(LucideIcons.plus, color: Colors.white, size: 24),
           ),
         ),
       ),

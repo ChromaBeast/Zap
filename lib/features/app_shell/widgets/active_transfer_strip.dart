@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/features/transfers/shared/widgets/common/home_icon_tile.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_source.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/models/active_transfer.dart';
@@ -88,7 +89,7 @@ class _StripBody extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(
           AppTokens.space16, 0, AppTokens.space16, AppTokens.space8),
       child: Material(
-        color: AppTokens.elevatedFor(context),
+        color: HomeToneColors.tint(context, HomeTone.blue),
         borderRadius: BorderRadius.circular(AppTokens.r16),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -98,19 +99,18 @@ class _StripBody extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: AppTokens.space12, vertical: AppTokens.space8),
+                    horizontal: 14, vertical: AppTokens.space12),
                 child: Row(
                   children: [
-                    Icon(icon, size: 18, color: AppTokens.signalBlue),
-                    const SizedBox(width: AppTokens.space8),
+                    Icon(icon, size: 20, color: AppTokens.accentFor(context)),
+                    const SizedBox(width: AppTokens.space12),
                     Expanded(
                       child: Text(
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTokens.bodyMd.copyWith(
+                        style: AppTokens.titleMd.copyWith(
                           color: AppTokens.textFor(context),
-                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -133,7 +133,7 @@ class _StripBody extends StatelessWidget {
                 value: progress,
                 minHeight: 3,
                 color: AppTokens.signalBlue,
-                backgroundColor: AppTokens.signalBlue.withValues(alpha: 0.12),
+                backgroundColor: AppTokens.signalBlue.withValues(alpha: 0.16),
               ),
             ],
           ),

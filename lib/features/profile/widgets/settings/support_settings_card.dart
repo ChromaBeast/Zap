@@ -2,6 +2,7 @@ import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/utils/platform_detector.dart';
 
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -52,15 +53,15 @@ class SupportSettingsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      elevated: true,
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
       child: Column(
         children: [
           AppSettingsTile(
             icon: Icons.headset_mic_outlined,
             title: AppCopy.text('uid3dc12ac'),
             subtitle: SupportActions.supportEmail,
-            trailing: const Icon(Icons.copy_rounded, size: 18),
+            trailing: Icon(Icons.copy_rounded,
+                size: 18, color: AppTokens.tertiaryTextFor(context)),
             onTap: SupportActions.copySupportEmail,
           ),
           const SettingsHairlineDivider(),
@@ -68,7 +69,7 @@ class SupportSettingsCard extends StatelessWidget {
             icon: Icons.privacy_tip_outlined,
             title: AppCopy.text('ui37cb16ff'),
             subtitle: AppCopy.text('ui541948d9'),
-            trailing: const Icon(Icons.chevron_right_rounded),
+            trailing: const AppSettingsChevron(),
             onTap: SupportActions.openPrivacyPolicy,
           ),
           const SettingsHairlineDivider(),
@@ -76,7 +77,8 @@ class SupportSettingsCard extends StatelessWidget {
             icon: Icons.bug_report_outlined,
             title: AppCopy.text('ui51325705'),
             subtitle: AppCopy.text('uie8f636f6'),
-            trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+            trailing: Icon(Icons.open_in_new_rounded,
+                size: 18, color: AppTokens.tertiaryTextFor(context)),
             onTap: () => _reportIssue(context),
           ),
           const SettingsHairlineDivider(),
@@ -84,7 +86,7 @@ class SupportSettingsCard extends StatelessWidget {
             icon: Icons.info_outline_rounded,
             title: AppCopy.text('uid98ffb79'),
             subtitle: AppCopy.text('uie0635379'),
-            trailing: const Icon(Icons.chevron_right_rounded),
+            trailing: const AppSettingsChevron(),
             onTap: () => showAboutDialog(
               context: context,
               applicationName: 'Zap',

@@ -106,60 +106,38 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
   @override
   Widget build(BuildContext context) {
     final email = _authService.currentUser?.email ?? 'your email';
-    final brandBlue = AppTokens.signalBlue;
-
     return AuthShell(
       title: AppCopy.text('ui50ec3767'),
       subtitle: AppCopy.text('ui8904008f'),
       showLegalFooter: false,
+      heroIcon: LucideIcons.mail,
       form: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                color: brandBlue.withValues(alpha: 0.12),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                LucideIcons.mail_open,
-                size: 38,
-                color: brandBlue,
-              ),
-            ),
-          ),
-          const SizedBox(height: AppTokens.space20),
           Container(
+            constraints: const BoxConstraints(minHeight: 52),
             padding: const EdgeInsets.symmetric(
               horizontal: AppTokens.space16,
               vertical: AppTokens.space12,
             ),
             decoration: BoxDecoration(
-              color: brandBlue.withValues(alpha: 0.08),
-              border: Border.all(
-                color: brandBlue.withValues(alpha: 0.22),
-                width: 1,
-              ),
-              borderRadius: BorderRadius.circular(AppTokens.radiusFull),
+              color: AppTokens.cardFor(context),
+              border: Border.all(color: AppTokens.subtleBorderFor(context)),
+              borderRadius: BorderRadius.circular(AppTokens.r16),
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   LucideIcons.mail,
-                  size: 16,
-                  color: brandBlue,
+                  size: 18,
+                  color: AppTokens.mutedTextFor(context),
                 ),
-                const SizedBox(width: AppTokens.space8),
-                Flexible(
+                const SizedBox(width: AppTokens.space12),
+                Expanded(
                   child: Text(
                     email,
-                    style: AppTokens.titleMd.copyWith(
-                      color: brandBlue,
-                      fontSize: 14,
+                    style: AppTokens.body.copyWith(
+                      color: AppTokens.textFor(context),
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -167,13 +145,18 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
               ],
             ),
           ),
-          const SizedBox(height: AppTokens.space24),
+          const SizedBox(height: AppTokens.space32),
           AuthButton(
+            icon: const Icon(
+              LucideIcons.refresh_cw,
+              size: 20,
+              color: Colors.white,
+            ),
             label: AppCopy.text('uifdf49204'),
             isLoading: _isChecking,
             onTap: () => _checkVerification(showSuccessToast: true),
           ),
-          const SizedBox(height: AppTokens.space12),
+          const SizedBox(height: AppTokens.space16),
           AuthButton(
             label: _cooldownSeconds > 0
                 ? AppCopy.text('ui45102e8a', [(_cooldownSeconds).toString()])
@@ -185,7 +168,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
       ),
       footer: AuthFooterLink(
         actionLabel: 'Sign out',
-        actionColor: AppTokens.signalRose,
+        actionColor: AppTokens.dangerFor(context),
         onTap: () async {
           await _authService.signOut();
           await Zap.offAllNamed(AppRoutes.login);

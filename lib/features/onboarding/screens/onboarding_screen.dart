@@ -2,17 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/core/widgets/app_scaffold.dart';
 import 'package:zap/l10n/app_localizations.dart';
 import 'package:zap/shared/services/system/onboarding/onboarding_service.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/onboarding/models/onboarding_page_data.dart';
+import 'package:zap/features/onboarding/screens/onboarding_desktop_view.dart';
 import 'package:zap/features/onboarding/widgets/onboarding_brand_pill.dart';
 import 'package:zap/features/onboarding/widgets/onboarding_page_content.dart';
 import 'package:zap/features/onboarding/widgets/onboarding_bottom_bar.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
+
+  /// Window width from which onboarding shows as a centred card.
+  static const double desktopBreakpoint = 1024;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -89,53 +92,67 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     await Zap.offAllNamed(AppRoutes.root);
   }
 
+  Color get _accent =>
+      _pages.isNotEmpty ? _pages[_pageIndex].accent : AppTokens.signalBlue;
+
+  Widget _pageView(Widget Function(OnboardingPageData data, double t) page) {
+    return AnimatedBuilder(
+      animation: _animController,
+      builder: (context, _) => PageView.builder(
+        controller: _pageController,
+        physics: const BouncingScrollPhysics(),
+        itemCount: _pages.length,
+        onPageChanged: (index) => setState(() => _pageIndex = index),
+        itemBuilder: (context, index) =>
+            page(_pages[index], _animController.value),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isLastPage = _pageIndex == _pages.length - 1;
-    final currentAccent = _pages.isNotEmpty ? _pages[_pageIndex].accent : AppTokens.signalBlue;
+    final desktop =
+        MediaQuery.sizeOf(context).width >= OnboardingScreen.desktopBreakpoint;
 
-    return AppScaffold(
-      safeArea: true,
-      padding: EdgeInsets.zero,
-      ambient: AmbientMode.breathe,
-      ambientColor: currentAccent,
-      body: Column(
-        children: [
-          // Top Brand Pill
-          OnboardingBrandPill(
-            isLastPage: isLastPage,
-            onSkip: _finish,
-          ),
-          // Center Swipable Content
-          Expanded(
-            child: AnimatedBuilder(
-              animation: _animController,
-              builder: (context, _) => PageView.builder(
-                controller: _pageController,
-                physics: const BouncingScrollPhysics(),
-                itemCount: _pages.length,
-                onPageChanged: (index) => setState(() => _pageIndex = index),
-                itemBuilder: (context, index) => OnboardingPageContent(
-                  data: _pages[index],
-                  animationProgress: _animController.value,
-                ),
+    if (desktop) {
+      return OnboardingDesktopView(
+        pages: _pages,
+        pageIndex: _pageIndex,
+        scrollOffset: _scrollNotifier,
+        pageView: _pageView,
+        onNext: _nextPage,
+        onFinish: _finish,
+        onSetupChecklist: _runSetupChecklist,
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: AppTokens.backgroundFor(context),
+      body: SafeArea(
+        child: Column(
+          children: [
+            OnboardingBrandPill(isLastPage: isLastPage, onSkip: _finish),
+            Expanded(
+              child: _pageView(
+                (data, t) =>
+                    OnboardingPageContent(data: data, animationProgress: t),
               ),
             ),
-          ),
-          // Bottom CTA & Indicators Bar
-          ValueListenableBuilder<double>(
-            valueListenable: _scrollNotifier,
-            builder: (context, scrollOffset, _) => OnboardingBottomBar(
-              pageCount: _pages.length,
-              pageIndex: _pageIndex,
-              scrollOffset: scrollOffset,
-              accentColor: currentAccent,
-              onNext: _nextPage,
-              onFinish: _finish,
-              onSetupChecklist: _runSetupChecklist,
+            ValueListenableBuilder<double>(
+              valueListenable: _scrollNotifier,
+              builder: (context, scrollOffset, _) => OnboardingBottomBar(
+                pageCount: _pages.length,
+                pageIndex: _pageIndex,
+                scrollOffset: scrollOffset,
+                accentColor: _accent,
+                onNext: _nextPage,
+                onFinish: _finish,
+                onSetupChecklist: _runSetupChecklist,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

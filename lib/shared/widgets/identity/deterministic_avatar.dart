@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 
 class DeterministicAvatarIcon {
   static const List<IconData> _icons = [
@@ -61,7 +61,7 @@ class DeterministicAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final dark = AppTokens.isDark(context);
     final resolvedIcon = DeterministicAvatarIcon.resolve(
       uid: uid,
       email: email,
@@ -72,16 +72,16 @@ class DeterministicAvatar extends StatelessWidget {
       height: radius * 2,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppTheme.primaryColor.withValues(alpha: 0.1),
-        border: Border.all(
-          color: theme.dividerColor.withValues(alpha: 0.82),
-        ),
+        // Same soft friend tint as AppAvatar initials (Figma "Avatar").
+        color: dark
+            ? AppTokens.signalPurple.withValues(alpha: 0.18)
+            : const Color(0xFFF5E8FD),
       ),
       alignment: Alignment.center,
       child: Icon(
         resolvedIcon,
         size: iconSize ?? radius * 0.78,
-        color: AppTheme.primaryColor,
+        color: dark ? AppTokens.signalPurple : AppTokens.friendStrong,
       ),
     );
 

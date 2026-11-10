@@ -1,5 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
@@ -33,15 +34,14 @@ class AccountSettingsCard extends StatelessWidget {
     final email = user?.email ?? '';
 
     return AppCard(
-      elevated: true,
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
       child: Column(
         children: [
           AppSettingsTile(
             icon: Icons.badge_outlined,
             title: AppCopy.text('ui54d2ca80'),
             subtitle: AppCopy.text('uia4b2c4d7'),
-            trailing: const Icon(Icons.chevron_right_rounded),
+            trailing: const AppSettingsChevron(),
             onTap: () => Zap.toNamed(AppRoutes.accountData),
           ),
           if (email.isNotEmpty) ...[

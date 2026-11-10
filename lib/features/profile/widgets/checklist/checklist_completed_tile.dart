@@ -24,17 +24,18 @@ class ChecklistCompletedTile extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 24,
-            height: 24,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
-              color: isDark ? AppTokens.inkPrimaryDk : AppTokens.inkPrimary,
+              color: AppTokens.successFor(context)
+                  .withValues(alpha: isDark ? 0.18 : 0.12),
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
             child: Icon(
               Icons.check_rounded,
-              size: 14,
-              color: isDark ? AppTokens.inkPrimary : AppTokens.inkPrimaryDk,
+              size: 18,
+              color: AppTokens.successFor(context),
             ),
           ),
           const SizedBox(width: AppTokens.space12 + 2),
@@ -47,8 +48,6 @@ class ChecklistCompletedTile extends StatelessWidget {
                   item.title,
                   style: AppTokens.titleMd.copyWith(
                     color: AppTokens.textFor(context),
-                    fontWeight: FontWeight.w600,
-                    fontSize: 15,
                   ),
                 ),
                 if (subtitleText.isNotEmpty) ...[
@@ -57,8 +56,6 @@ class ChecklistCompletedTile extends StatelessWidget {
                     subtitleText,
                     style: AppTokens.bodyMd.copyWith(
                       color: AppTokens.mutedTextFor(context),
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w400,
                     ),
                   ),
                 ],
@@ -69,7 +66,7 @@ class ChecklistCompletedTile extends StatelessWidget {
           Text(
             AppCopy.text('ui8dd31791'),
             style: AppTokens.label.copyWith(
-              color: isDark ? AppTokens.signalGreen : AppTokens.successStrong,
+              color: AppTokens.successFor(context),
               fontWeight: FontWeight.w700,
               fontSize: 13,
             ),

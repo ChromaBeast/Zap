@@ -1,5 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_file_grouping.dart';
@@ -36,8 +37,7 @@ class _TransferAcceptFolderGroupState extends State<TransferAcceptFolderGroup> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final subtitleColor = theme.colorScheme.onSurface.withValues(alpha: 0.6);
+    final subtitleColor = AppTokens.mutedTextFor(context);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -116,7 +116,7 @@ class _FolderHeader extends StatelessWidget {
             Icon(
               expanded ? Icons.folder_open : Icons.folder,
               size: 20,
-              color: theme.colorScheme.primary.withValues(alpha: 0.8),
+              color: AppTokens.accentFor(context),
             ),
             const SizedBox(width: 8),
             Expanded(
