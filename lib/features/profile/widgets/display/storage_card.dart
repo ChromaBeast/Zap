@@ -21,37 +21,37 @@ class StorageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    return AppGlassCard(
-      opacity: isDark ? 0.45 : 0.65,
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                AppCopy.text('ui603ef3f7'),
-                style: AppTokens.titleMd.copyWith(
-                  color: AppTokens.textFor(context),
-                  fontWeight: FontWeight.bold,
+              Expanded(
+                child: Text(
+                  AppCopy.text('ui603ef3f7'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTokens.titleLg.copyWith(
+                    color: AppTokens.textFor(context),
+                  ),
                 ),
               ),
+              const SizedBox(width: AppTokens.space12),
               GestureDetector(
                 onTap: () => DataStorageSheet.show(),
                 child: Text(
                   AppCopy.text('ui6a180d15'),
-                  style: AppTokens.label.copyWith(
-                    color: AppTokens.signalBlue,
-                    fontWeight: FontWeight.bold,
+                  style: AppTokens.titleMd.copyWith(
+                    fontSize: 13,
+                    color: AppTokens.accentFor(context),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppTokens.space12),
+          const SizedBox(height: AppTokens.space4),
           Text(
             AppCopy.text('uif8c2e14f', [
               (FileSizeFormatter.format(totalBytes)).toString(),
@@ -63,8 +63,8 @@ class StorageCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppTokens.space16),
-          Divider(color: AppTokens.borderFor(context)),
-          const SizedBox(height: AppTokens.space12),
+          Container(height: 1, color: AppTokens.subtleBorderFor(context)),
+          const SizedBox(height: AppTokens.space16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
@@ -77,7 +77,7 @@ class StorageCard extends StatelessWidget {
               Container(
                 width: 1,
                 height: 24,
-                color: AppTokens.borderFor(context),
+                color: AppTokens.subtleBorderFor(context),
               ),
               _buildCompactStat(
                 context,

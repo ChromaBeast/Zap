@@ -45,8 +45,8 @@ class AppConfirmSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final signal = destructive
-        ? AppTokens.signalRose
-        : Theme.of(context).colorScheme.primary;
+        ? AppTokens.dangerFor(context)
+        : AppTokens.accentFor(context);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -58,12 +58,12 @@ class AppConfirmSheet extends StatelessWidget {
             height: 56,
             decoration: BoxDecoration(
               color: signal.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-              boxShadow: AppTokens.glow(signal, 24),
+              borderRadius: BorderRadius.circular(AppTokens.r16),
             ),
             child: Icon(
               destructive ? LucideIcons.triangle_alert : LucideIcons.info,
               color: signal,
+              size: 26,
             ),
           ),
         ),
@@ -71,8 +71,10 @@ class AppConfirmSheet extends StatelessWidget {
         Text(
           body,
           textAlign: TextAlign.center,
-          style:
-              AppTokens.body.copyWith(color: AppTokens.mutedTextFor(context)),
+          style: AppTokens.body.copyWith(
+            color: AppTokens.mutedTextFor(context),
+            height: 1.5,
+          ),
         ),
         const SizedBox(height: AppTokens.space24),
         AppButton(
@@ -89,7 +91,7 @@ class AppConfirmSheet extends StatelessWidget {
         const SizedBox(height: AppTokens.space8),
         AppButton(
           label: AppCopy.text('ui35afca3b'),
-          variant: AppButtonVariant.ghost,
+          variant: AppButtonVariant.secondary,
           fullWidth: true,
           onTap: () => Navigator.of(context).pop(),
         ),

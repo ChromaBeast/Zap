@@ -33,7 +33,6 @@ class AccountSettingsCard extends StatelessWidget {
     final email = user?.email ?? '';
 
     return AppCard(
-      elevated: true,
       padding: EdgeInsets.zero,
       child: Column(
         children: [
@@ -41,7 +40,7 @@ class AccountSettingsCard extends StatelessWidget {
             icon: Icons.badge_outlined,
             title: AppCopy.text('ui54d2ca80'),
             subtitle: AppCopy.text('uia4b2c4d7'),
-            trailing: const Icon(Icons.chevron_right_rounded),
+            trailing: const AppSettingsChevron(),
             onTap: () => Zap.toNamed(AppRoutes.accountData),
           ),
           if (email.isNotEmpty) ...[

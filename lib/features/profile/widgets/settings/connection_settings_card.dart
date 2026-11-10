@@ -19,17 +19,14 @@ class ConnectionSettingsCard extends StatelessWidget {
       "privacy_relay" => AppCopy.text('ui98651be4'),
       'automatic' || _ => AppCopy.text('ui7d7f936a'),
     };
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
-    return AppGlassCard(
-      opacity: isDark ? 0.45 : 0.65,
+    return AppCard(
       padding: EdgeInsets.zero,
       child: AppSettingsTile(
         icon: Icons.route_rounded,
         title: AppCopy.text('uib66ebd5a'),
         subtitle: routingLabel,
-        trailing: const Icon(Icons.chevron_right_rounded),
+        trailing: const AppSettingsChevron(),
         onTap: () => ConnectionRoutingSheet.show(context),
       ),
     );

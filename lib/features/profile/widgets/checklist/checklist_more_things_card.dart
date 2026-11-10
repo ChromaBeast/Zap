@@ -53,17 +53,12 @@ class ChecklistMoreThingsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = customItems ?? _defaultItems(context);
-    final isDark = AppTokens.isDark(context);
-    final cardBg = isDark ? AppTokens.surfaceDark : AppTokens.bg;
 
     return Container(
       decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(AppTokens.r28),
-        border: Border.all(
-          color: AppTokens.borderFor(context).withValues(alpha: 0.12),
-        ),
-        boxShadow: isDark ? AppTokens.shadowMd : AppTokens.shadowSm,
+        color: AppTokens.cardFor(context),
+        borderRadius: BorderRadius.circular(AppTokens.r20),
+        border: Border.all(color: AppTokens.subtleBorderFor(context)),
       ),
       padding: const EdgeInsets.all(AppTokens.space24),
       child: Column(
@@ -74,8 +69,6 @@ class ChecklistMoreThingsCard extends StatelessWidget {
             AppCopy.text('uib281961f'),
             style: AppTokens.titleLg.copyWith(
               color: AppTokens.textFor(context),
-              fontWeight: FontWeight.w700,
-              fontSize: 18,
             ),
           ),
           const SizedBox(height: AppTokens.space16 + 2),

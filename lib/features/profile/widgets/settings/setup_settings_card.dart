@@ -53,7 +53,6 @@ class _SetupSettingsCardState extends State<SetupSettingsCard> {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      elevated: true,
       padding: EdgeInsets.zero,
       child: AppSettingsTile(
         icon: Icons.checklist_rounded,
@@ -62,8 +61,9 @@ class _SetupSettingsCardState extends State<SetupSettingsCard> {
         trailing: AppProgressRing(
           value: _completion,
           size: 20,
-          color:
-              _completion == 1.0 ? AppTokens.signalGreen : AppTokens.signalBlue,
+          color: _completion == 1.0
+              ? AppTokens.successFor(context)
+              : AppTokens.accentFor(context),
         ),
         onTap: () async {
           await context.push(AppRoutes.setupChecklist);

@@ -34,14 +34,18 @@ class _ChecklistPendingTileState extends State<ChecklistPendingTile> {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.transparent,
+      color: AppTokens.elevatedSurfaceFor(context),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppTokens.r16),
+        side: BorderSide(color: AppTokens.subtleBorderFor(context)),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: _handleTap,
-        borderRadius: BorderRadius.circular(AppTokens.r12),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppTokens.space12,
-            vertical: AppTokens.space12,
+            horizontal: AppTokens.space16,
+            vertical: AppTokens.space12 + 2,
           ),
           child: Row(
             children: [
@@ -52,8 +56,6 @@ class _ChecklistPendingTileState extends State<ChecklistPendingTile> {
                   widget.item.title,
                   style: AppTokens.titleMd.copyWith(
                     color: AppTokens.textFor(context),
-                    fontWeight: FontWeight.w500,
-                    fontSize: 15,
                   ),
                 ),
               ),
@@ -75,13 +77,13 @@ class _ChecklistPendingTileState extends State<ChecklistPendingTile> {
 
   Widget _buildIndicator(BuildContext context) {
     if (_busy) {
-      return const SizedBox(
+      return SizedBox(
         width: 24,
         height: 24,
         child: AppProgressIndicator(
           size: 24,
           strokeWidth: 2,
-          color: AppTokens.signalBlue,
+          color: AppTokens.accentFor(context),
         ),
       );
     }
@@ -91,8 +93,8 @@ class _ChecklistPendingTileState extends State<ChecklistPendingTile> {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(
-          color: AppTokens.mutedTextFor(context).withValues(alpha: 0.4),
-          width: 1.5,
+          color: AppTokens.borderFor(context),
+          width: 2,
         ),
       ),
     );

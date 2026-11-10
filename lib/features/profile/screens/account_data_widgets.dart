@@ -26,17 +26,10 @@ class ExportCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            AppCopy.text('ui819f3fe'),
-            style:
-                AppTokens.titleMd.copyWith(color: AppTokens.textFor(context)),
-          ),
-          const SizedBox(height: AppTokens.space8),
-          Text(
-            AppCopy.text('uib307f160'),
-            style: AppTokens.bodyMd.copyWith(
-              color: AppTokens.mutedTextFor(context),
-            ),
+          _CardHeading(
+            icon: Icons.archive_outlined,
+            title: AppCopy.text('ui819f3fe'),
+            body: AppCopy.text('uib307f160'),
           ),
           if (lastExportLabel != null) ...[
             const SizedBox(height: AppTokens.space12),
@@ -68,7 +61,6 @@ class DownloadCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      glow: AppTokens.signalGreen,
       child: Row(
         children: [
           AppStatusBadge(
@@ -93,21 +85,14 @@ class DeleteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      glow: AppTokens.signalRose,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            AppCopy.text('ui76a85421'),
-            style:
-                AppTokens.titleMd.copyWith(color: AppTokens.textFor(context)),
-          ),
-          const SizedBox(height: AppTokens.space8),
-          Text(
-            AppCopy.text('uib10d4f4e'),
-            style: AppTokens.bodyMd.copyWith(
-              color: AppTokens.mutedTextFor(context),
-            ),
+          _CardHeading(
+            icon: Icons.delete_outline_rounded,
+            destructive: true,
+            title: AppCopy.text('ui76a85421'),
+            body: AppCopy.text('uib10d4f4e'),
           ),
           const SizedBox(height: AppTokens.space16),
           AppButton(
@@ -117,6 +102,53 @@ class DeleteCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Icon tile + 15/600 title + 13 muted body, used at the top of data cards.
+class _CardHeading extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String body;
+  final bool destructive;
+
+  const _CardHeading({
+    required this.icon,
+    required this.title,
+    required this.body,
+    this.destructive = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppSettingsIconTile(icon: icon, destructive: destructive),
+        const SizedBox(width: AppTokens.space12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: AppTokens.titleMd.copyWith(
+                  color: AppTokens.textFor(context),
+                ),
+              ),
+              const SizedBox(height: AppTokens.space2),
+              Text(
+                body,
+                style: AppTokens.bodyMd.copyWith(
+                  color: AppTokens.mutedTextFor(context),
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

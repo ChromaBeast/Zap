@@ -19,15 +19,11 @@ class UserProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    return AppGlassCard(
-      opacity: isDark ? 0.45 : 0.65,
+    return AppCard(
       padding: EdgeInsets.zero,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppTokens.r16),
+        borderRadius: BorderRadius.circular(AppTokens.r20),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppTokens.space20,
@@ -50,7 +46,6 @@ class UserProfileCard extends StatelessWidget {
                       name,
                       style: AppTokens.displayMd.copyWith(
                         color: AppTokens.textFor(context),
-                        fontWeight: FontWeight.w700,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -58,7 +53,8 @@ class UserProfileCard extends StatelessWidget {
                     const SizedBox(height: AppTokens.space4),
                     Text(
                       subtitle,
-                      style: AppTokens.bodyMd.copyWith(
+                      style: AppTokens.titleMd.copyWith(
+                        fontWeight: FontWeight.w400,
                         color: AppTokens.mutedTextFor(context),
                       ),
                       maxLines: 1,
@@ -92,24 +88,18 @@ class _EditChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppTokens.space12,
-        vertical: AppTokens.space4,
-      ),
+      height: 36,
+      padding: const EdgeInsets.symmetric(horizontal: AppTokens.space16),
+      alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppTokens.signalBlue.withValues(alpha: 0.12),
+        color: AppTokens.elevatedFor(context),
         borderRadius: BorderRadius.circular(AppTokens.radiusFull),
-        border: Border.all(
-          color: AppTokens.signalBlue.withValues(alpha: 0.25),
-          width: 1,
-        ),
       ),
       child: Text(
         AppCopy.text('uic2c76cb1'),
-        style: AppTokens.label.copyWith(
-          color: AppTokens.signalBlue,
-          fontWeight: FontWeight.w700,
-          fontSize: 12,
+        style: AppTokens.titleMd.copyWith(
+          fontSize: 13,
+          color: AppTokens.textFor(context),
         ),
       ),
     );

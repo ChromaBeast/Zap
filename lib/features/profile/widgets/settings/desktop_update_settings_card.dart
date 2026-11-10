@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zap/features/profile/widgets/settings/settings_section_label.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/shared/services/system/app_update/desktop_update_copy.dart';
@@ -38,14 +39,15 @@ class _DesktopUpdateSettingsCardState extends State<DesktopUpdateSettingsCard> {
       builder: (context, _) => Padding(
         padding: const EdgeInsets.only(bottom: AppTokens.space24),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          AppSectionHeader(title: DesktopUpdateCopy.title, dim: true),
+          SettingsSectionLabel(DesktopUpdateCopy.title),
           const SizedBox(height: AppTokens.space8),
           AppCard(
             padding: const EdgeInsets.all(AppTokens.space16),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('Zap ${service.installedVersion}',
-                  style: Theme.of(context).textTheme.titleMedium),
+                  style: AppTokens.titleMd
+                      .copyWith(color: AppTokens.textFor(context))),
               const SizedBox(height: AppTokens.space16),
               DropdownButtonFormField<DesktopUpdateMode>(
                 key: ValueKey(service.mode),
