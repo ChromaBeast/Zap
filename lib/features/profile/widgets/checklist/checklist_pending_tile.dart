@@ -78,25 +78,24 @@ class _ChecklistPendingTileState extends State<ChecklistPendingTile> {
   Widget _buildIndicator(BuildContext context) {
     if (_busy) {
       return SizedBox(
-        width: 24,
-        height: 24,
+        width: 36,
+        height: 36,
         child: AppProgressIndicator(
-          size: 24,
+          size: 36,
           strokeWidth: 2,
           color: AppTokens.accentFor(context),
         ),
       );
     }
     return Container(
-      width: 24,
-      height: 24,
+      width: 36,
+      height: 36,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(
-          color: AppTokens.borderFor(context),
-          width: 2,
-        ),
+        color: AppTokens.elevatedFor(context),
       ),
+      child: Icon(widget.item.icon,
+          size: 18, color: AppTokens.textFor(context)),
     );
   }
 }

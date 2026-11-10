@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/widgets/settings/settings_hairline_divider.dart';
 import 'package:zap/features/profile/widgets/sheets/privacy_discovery_sheet.dart';
@@ -20,7 +21,7 @@ class _PrivacySettingsCardState extends State<PrivacySettingsCard> {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
       child: Column(
         children: [
           AppSettingsTile(

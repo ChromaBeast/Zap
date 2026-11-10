@@ -84,7 +84,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              width: 248,
+              width: 260,
               child: SettingsDesktopNav(
                 sections: sections,
                 selected: _selected,

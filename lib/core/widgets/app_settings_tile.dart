@@ -53,7 +53,7 @@ class AppSettingsIconTile extends StatelessWidget {
     final tint = color ??
         (destructive
             ? AppTokens.dangerFor(context)
-            : AppTokens.accentFor(context));
+            : AppTokens.textFor(context));
     return Container(
       width: 40,
       height: 40,
@@ -76,7 +76,7 @@ class AppSettingsChevron extends StatelessWidget {
   Widget build(BuildContext context) {
     return Icon(
       Icons.chevron_right_rounded,
-      size: 22,
+      size: 20,
       color: AppTokens.tertiaryTextFor(context),
     );
   }

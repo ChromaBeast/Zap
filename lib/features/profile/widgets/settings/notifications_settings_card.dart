@@ -36,7 +36,7 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
     final feedback = _feedback;
 
     return AppCard(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
       child: Column(
         children: [
           Padding(

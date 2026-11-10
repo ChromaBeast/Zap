@@ -75,7 +75,7 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
     final managedSave = _isManagedSave || PlatformDetector.isWeb;
 
     return AppCard(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
       child: Column(
         children: [
           AppListTile(
