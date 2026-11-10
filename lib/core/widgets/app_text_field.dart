@@ -1,12 +1,19 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
+/// Design-system text field: visible label above, a 52px sunken field with a
+/// 16 radius, a 2px ring when focused or in error, and helper/error text below.
 class AppTextField extends StatefulWidget {
   final String? label;
+
+  /// Adds a danger-coloured asterisk after [label].
+  final bool isRequired;
   final String? hint;
+
+  /// Quiet guidance under the field; replaced by the error while one shows.
+  final String? helperText;
   final Widget? prefixIcon;
   final Widget? suffixIcon;
   final String? errorText;
@@ -38,7 +45,9 @@ class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
     this.label,
+    this.isRequired = false,
     this.hint,
+    this.helperText,
     this.prefixIcon,
     this.suffixIcon,
     this.errorText,
@@ -58,6 +67,9 @@ class AppTextField extends StatefulWidget {
     this.fieldKey,
   });
 
+  /// Field height from the design system.
+  static const double height = 52;
+
   @override
   State<AppTextField> createState() => _ZapTextFieldState();
 }
@@ -65,7 +77,7 @@ class AppTextField extends StatefulWidget {
 class _ZapTextFieldState extends State<AppTextField> {
   FocusNode? _internalNode;
   late bool _obscureText;
-  bool _focused = false;
+  bool _validatorError = false;
 
   FocusNode get _focusNode =>
       widget.focusNode ?? (_internalNode ??= FocusNode());
@@ -74,151 +86,169 @@ class _ZapTextFieldState extends State<AppTextField> {
   void initState() {
     super.initState();
     _obscureText = widget.obscure;
-    _focusNode.addListener(_onFocus);
-  }
-
-  @override
-  void didUpdateWidget(AppTextField oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.focusNode != oldWidget.focusNode) {
-      (oldWidget.focusNode ?? _internalNode)?.removeListener(_onFocus);
-      _focusNode.addListener(_onFocus);
-      _onFocus();
-    }
   }
 
   @override
   void dispose() {
-    (widget.focusNode ?? _internalNode)?.removeListener(_onFocus);
     _internalNode?.dispose();
     super.dispose();
   }
 
-  void _onFocus() {
-    if (_focused != _focusNode.hasFocus) {
-      setState(() => _focused = _focusNode.hasFocus);
+  /// Runs the caller's validator and remembers whether it failed, so the
+  /// trailing alert icon can follow form validation as well as [errorText].
+  String? _validate(String? value) {
+    final error = widget.validator?.call(value);
+    final failed = error != null;
+    if (failed != _validatorError) {
+      _validatorError = failed;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() {});
+      });
     }
+    return error;
   }
 
   @override
   Widget build(BuildContext context) {
-    final hasError = widget.errorText != null;
-    // Null means "resting": no glow. The boundary is carried by a hairline
-    // instead, and it has to be a mid-tone to be seen at all: the field fill
-    // (#ECE9E3) sits 1.05:1 from the card behind it, and the app's `borderFor`
-    // divider colour is only 1.24:1 against that fill. Muted ink at 0.8 lands
-    // around 3.1:1 in light and 4.1:1 in dark, clearing the 3:1 that WCAG asks
-    // for a control's boundary.
-    final accent = hasError
-        ? AppTokens.signalRose
-        : _focused
-            ? AppTokens.signalBlue
-            : null;
-    final restingBorder =
-        AppTokens.mutedTextFor(context).withValues(alpha: 0.8);
-    final suffix = widget.obscure
-        ? IconButton(
-            tooltip: _obscureText
-                ? AppCopy.text('ui500e3555')
-                : AppCopy.text('uicd577cde'),
-            icon: Icon(
-              _obscureText ? LucideIcons.eye_off : LucideIcons.eye,
-              size: 20,
-              color: AppTokens.mutedTextFor(context),
-            ),
-            onPressed: widget.enabled
-                ? () => setState(() => _obscureText = !_obscureText)
-                : null,
-          )
-        : widget.suffixIcon;
+    final hasError = widget.errorText != null || _validatorError;
+    final danger = AppTokens.dangerFor(context);
+    final muted = AppTokens.mutedTextFor(context);
+    final fill = AppTokens.elevatedFor(context);
+    final restingBorder = AppTokens.borderFor(context);
+
+    final trailing = <Widget>[
+      if (widget.obscure)
+        IconButton(
+          tooltip: _obscureText
+              ? AppCopy.text('ui500e3555')
+              : AppCopy.text('uicd577cde'),
+          visualDensity: VisualDensity.compact,
+          icon: Icon(
+            _obscureText ? LucideIcons.eye_off : LucideIcons.eye,
+            size: 20,
+            color: muted,
+          ),
+          onPressed: widget.enabled
+              ? () => setState(() => _obscureText = !_obscureText)
+              : null,
+        )
+      else if (widget.suffixIcon != null)
+        widget.suffixIcon!,
+      if (hasError)
+        Padding(
+          padding: const EdgeInsets.only(left: AppTokens.space4),
+          child: Icon(LucideIcons.circle_alert, size: 20, color: danger),
+        ),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
         if (widget.label != null) ...[
-          Text(
-            widget.label!,
-            style: AppTokens.label.copyWith(
-              color: AppTokens.textFor(context),
-            ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  widget.label!,
+                  style: AppTokens.bodyMd.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: muted,
+                  ),
+                ),
+              ),
+              if (widget.isRequired)
+                Text(
+                  ' *',
+                  style: AppTokens.bodyMd.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: danger,
+                  ),
+                ),
+            ],
           ),
           const SizedBox(height: AppTokens.space8),
         ],
-        AnimatedContainer(
-          duration: AppMotion.fadeFor(context, AppMotion.quick),
-          curve: AppMotion.emphasizedOut,
-          decoration: BoxDecoration(
-            color: widget.enabled
-                ? AppTokens.elevatedFor(context)
-                : AppTokens.elevatedFor(context).withValues(alpha: 0.55),
-            borderRadius: BorderRadius.circular(AppTokens.r16),
-            boxShadow: accent == null ? null : AppTokens.glow(accent, 16),
-          ),
-          child: TextFormField(
-            key: widget.fieldKey,
-            focusNode: _focusNode,
-            controller: widget.controller,
-            obscureText: _obscureText,
-            textAlignVertical: TextAlignVertical.center,
-            keyboardType: widget.keyboardType,
-            textInputAction: widget.textInputAction,
-            autofillHints: widget.enabled ? widget.autofillHints : null,
-            onChanged: widget.onChanged,
-            onFieldSubmitted: widget.onFieldSubmitted,
-            validator: widget.validator,
-            autovalidateMode: widget.autovalidateMode,
-            readOnly: widget.readOnly,
-            enabled: widget.enabled,
-            onTap: widget.onTap,
-            style: AppTokens.body.copyWith(
-              color: AppTokens.textFor(context),
+        TextFormField(
+          key: widget.fieldKey,
+          focusNode: _focusNode,
+          controller: widget.controller,
+          obscureText: _obscureText,
+          textAlignVertical: TextAlignVertical.center,
+          keyboardType: widget.keyboardType,
+          textInputAction: widget.textInputAction,
+          autofillHints: widget.enabled ? widget.autofillHints : null,
+          onChanged: widget.onChanged,
+          onFieldSubmitted: widget.onFieldSubmitted,
+          validator: widget.validator == null ? null : _validate,
+          autovalidateMode: widget.autovalidateMode,
+          readOnly: widget.readOnly,
+          enabled: widget.enabled,
+          onTap: widget.onTap,
+          cursorColor: AppTokens.accentFor(context),
+          style: AppTokens.body.copyWith(color: AppTokens.textFor(context)),
+          decoration: InputDecoration(
+            hintText: widget.hint,
+            hintStyle: AppTokens.body.copyWith(color: muted),
+            errorText: widget.errorText,
+            errorMaxLines: 3,
+            errorStyle: AppTokens.bodyMd.copyWith(color: danger),
+            helperText: widget.helperText,
+            helperMaxLines: 3,
+            helperStyle: AppTokens.bodyMd.copyWith(
+              color: AppTokens.tertiaryTextFor(context),
             ),
-            decoration: InputDecoration(
-              hintText: widget.hint,
-              hintStyle: AppTokens.body.copyWith(
-                color: AppTokens.mutedTextFor(context),
-              ),
-              errorText: widget.errorText,
-              errorStyle: AppTokens.label.copyWith(
-                color: AppTokens.signalRose,
-              ),
-              prefixIcon: widget.prefixIcon == null
-                  ? null
-                  : Align(
+            prefixIcon: widget.prefixIcon == null
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(
+                      left: AppTokens.space16,
+                      right: AppTokens.space12,
+                    ),
+                    child: Align(
                       widthFactor: 1,
                       heightFactor: 1,
-                      child: widget.prefixIcon,
+                      child: IconTheme.merge(
+                        data: IconThemeData(color: muted, size: 20),
+                        child: widget.prefixIcon!,
+                      ),
                     ),
-              suffixIcon: suffix == null
-                  ? null
-                  : Align(
-                      widthFactor: 1,
-                      heightFactor: 1,
-                      child: suffix,
+                  ),
+            prefixIconConstraints: const BoxConstraints(minHeight: 48),
+            suffixIcon: trailing.isEmpty
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(right: AppTokens.space12),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: trailing,
                     ),
-              filled: true,
-              fillColor: Colors.transparent,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: AppTokens.space16,
-                vertical: AppTokens.space12,
-              ),
-              border: _border(restingBorder, width: 1),
-              enabledBorder: _border(restingBorder, width: 1),
-              disabledBorder: _border(
-                restingBorder.withValues(alpha: 0.5),
-                width: 1,
-              ),
-              focusedBorder: _border(AppTokens.signalBlue),
-              errorBorder: _border(AppTokens.signalRose, width: 1),
-              focusedErrorBorder: _border(AppTokens.signalRose),
+                  ),
+            suffixIconConstraints: const BoxConstraints(minHeight: 48),
+            filled: true,
+            fillColor: widget.enabled ? fill : fill.withValues(alpha: 0.55),
+            isDense: true,
+            // 14 + a 24px line (15 * 1.6) + 14 = the 52px field height.
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: AppTokens.space16,
+              vertical: 14,
             ),
+            border: _border(restingBorder, 1),
+            enabledBorder:
+                _border(hasError ? danger : restingBorder, hasError ? 2 : 1),
+            disabledBorder: _border(restingBorder.withValues(alpha: 0.5), 1),
+            focusedBorder:
+                _border(hasError ? danger : AppTokens.accentFor(context), 2),
+            errorBorder: _border(danger, 2),
+            focusedErrorBorder: _border(danger, 2),
           ),
         ),
       ],
     );
   }
 
-  OutlineInputBorder _border(Color color, {double width = 1.5}) {
+  OutlineInputBorder _border(Color color, double width) {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppTokens.r16),
       borderSide: BorderSide(color: color, width: width),

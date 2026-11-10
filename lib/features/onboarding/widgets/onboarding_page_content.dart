@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/onboarding/models/onboarding_page_data.dart';
+import 'package:zap/features/onboarding/widgets/onboarding_analytics_toggle.dart';
+import 'package:zap/features/onboarding/widgets/onboarding_badge_pill.dart';
 import 'package:zap/features/onboarding/widgets/onboarding_hero_card.dart';
-import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_performance_reporting_service.dart';
 
-/// Single page layout: Hero Card in flexible space + Title and Subtitle.
+/// One phone onboarding page: preview panel, feature chips, title and copy.
 class OnboardingPageContent extends StatelessWidget {
   const OnboardingPageContent({
     super.key,
@@ -18,97 +18,58 @@ class OnboardingPageContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, constraints) {
-      return SingleChildScrollView(
+    final isLast = data.stepKind == OnboardingStepKind.verified;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: AppTokens.space20),
+      child: Center(
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppTokens.space24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // Flexible Card Area
-                SizedBox(
-                  height: 280,
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxHeight: 280,
-                        maxWidth: 320,
-                      ),
-                      child: ExcludeSemantics(
-                        child: MediaQuery.withNoTextScaling(
-                          child: OnboardingHeroCard(
-                            data: data,
-                            animationProgress: animationProgress,
-                          ),
-                        ),
-                      ),
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: AppTokens.space4),
+              SizedBox(
+                height: isLast ? 250 : 290,
+                child: ExcludeSemantics(
+                  child: MediaQuery.withNoTextScaling(
+                    child: OnboardingHeroCard(
+                      data: data,
+                      animationProgress: animationProgress,
                     ),
                   ),
                 ),
-                const SizedBox(height: AppTokens.space16),
-                // Typography Section
-                Text(
+              ),
+              const SizedBox(height: AppTokens.space16),
+              OnboardingBadgeRow(data: data),
+              const SizedBox(height: AppTokens.space32),
+              Semantics(
+                header: true,
+                child: Text(
                   data.title,
                   textAlign: TextAlign.center,
-                  style: AppTokens.titleLg.copyWith(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 24,
-                    letterSpacing: -0.5,
+                  style: AppTokens.displayLg.copyWith(
+                    letterSpacing: AppTokens.trackingTight,
                     color: AppTokens.textFor(context),
                   ),
                 ),
-                const SizedBox(height: AppTokens.space8),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 320),
-                  child: Text(
-                    data.description,
-                    textAlign: TextAlign.center,
-                    style: AppTokens.bodyMd.copyWith(
-                      color: AppTokens.mutedTextFor(context),
-                      fontSize: 14,
-                      height: 1.4,
-                    ),
-                  ),
+              ),
+              const SizedBox(height: AppTokens.space12),
+              Text(
+                data.description,
+                textAlign: TextAlign.center,
+                style: AppTokens.body.copyWith(
+                  color: AppTokens.mutedTextFor(context),
                 ),
-                if (data.stepKind == OnboardingStepKind.verified) ...[
-                  const SizedBox(height: AppTokens.space12),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 320),
-                    child: StatefulBuilder(
-                      builder: (context, setToggleState) {
-                        final isEnabled =
-                            TransferPerformanceReportingService.isEnabled();
-                        return AppCard(
-                          elevated: false,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppTokens.space16,
-                            vertical: AppTokens.space12,
-                          ),
-                          child: AppToggle(
-                            value: isEnabled,
-                            onChanged: (val) {
-                              setToggleState(() {});
-                              TransferPerformanceReportingService.setEnabled(
-                                  val);
-                            },
-                            label: 'Help us improve the product',
-                            subtitle:
-                                'Share anonymous connection and performance data',
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-                const SizedBox(height: AppTokens.space12),
+              ),
+              if (isLast) ...[
+                const SizedBox(height: AppTokens.space16),
+                const OnboardingAnalyticsToggle(),
               ],
-            ),
+              const SizedBox(height: AppTokens.space16),
+            ],
           ),
         ),
-      );
-    });
+      ),
+    );
   }
 }

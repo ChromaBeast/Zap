@@ -59,13 +59,13 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
       foregroundColor: AppTokens.textFor(context),
       backgroundColor: transparent
           ? AppTokens.backgroundFor(context).withValues(alpha: 0.01)
-          : AppTokens.cardFor(context).withValues(alpha: 0.92),
+          : AppTokens.backgroundFor(context).withValues(alpha: 0.92),
       bottom: showDivider
           ? PreferredSize(
               preferredSize: const Size.fromHeight(1),
               child: Container(
                 height: 1,
-                color: AppTokens.elevatedFor(context).withValues(alpha: 0.7),
+                color: AppTokens.subtleBorderFor(context),
               ),
             )
           : null,
