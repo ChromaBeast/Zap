@@ -72,8 +72,11 @@ class _ZapSearchBarState extends State<AppSearchBar> {
 
   @override
   Widget build(BuildContext context) {
-    final fill = AppTokens.elevatedFor(context);
-    final signal = _focused ? AppTokens.signalBlue : Colors.transparent;
+    // Figma "Text Field": sunken 52px field, radius 16, hairline at rest and a
+    // 2px accent ring on focus. No glow.
+    final ring = _focused
+        ? AppTokens.accentFor(context)
+        : AppTokens.subtleBorderFor(context);
 
     return Semantics(
       textField: true,
@@ -81,11 +84,11 @@ class _ZapSearchBarState extends State<AppSearchBar> {
       child: AnimatedContainer(
         duration: AppMotion.quick,
         curve: AppMotion.ease,
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: const BoxConstraints(minHeight: 52),
         decoration: BoxDecoration(
-          color: fill,
-          borderRadius: BorderRadius.circular(AppTokens.r32),
-          boxShadow: _focused ? AppTokens.glow(AppTokens.signalBlue, 18) : null,
+          color: AppTokens.elevatedFor(context),
+          borderRadius: BorderRadius.circular(AppTokens.r16),
+          border: Border.all(color: ring, width: _focused ? 2 : 1),
         ),
         child: TextField(
           textAlignVertical: TextAlignVertical.center,
@@ -94,17 +97,26 @@ class _ZapSearchBarState extends State<AppSearchBar> {
           autofocus: widget.autoFocus,
           textInputAction: widget.textInputAction,
           onChanged: widget.onChanged,
-          style: AppTokens.bodyMd.copyWith(color: AppTokens.textFor(context)),
+          style: AppTokens.body.copyWith(
+            fontSize: 15,
+            color: AppTokens.textFor(context),
+          ),
           decoration: InputDecoration(
             hintText: widget.hint,
-            hintStyle: AppTokens.bodyMd.copyWith(
-              color: AppTokens.mutedTextFor(context),
+            hintStyle: AppTokens.body.copyWith(
+              fontSize: 15,
+              color: AppTokens.tertiaryTextFor(context),
             ),
-            prefixIcon: Icon(
-              LucideIcons.search,
-              size: 18,
-              color: AppTokens.mutedTextFor(context),
+            prefixIcon: Padding(
+              padding: const EdgeInsets.only(left: 16, right: 10),
+              child: Icon(
+                LucideIcons.search,
+                size: 20,
+                color: AppTokens.mutedTextFor(context),
+              ),
             ),
+            prefixIconConstraints:
+                const BoxConstraints(minWidth: 46, minHeight: 20),
             suffixIcon: _showClearButton
                 ? IconButton(
                     tooltip: AppCopy.text('ui5a13e946'),
@@ -115,23 +127,14 @@ class _ZapSearchBarState extends State<AppSearchBar> {
                 : null,
             filled: true,
             fillColor: Colors.transparent,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: AppTokens.space16,
-              vertical: AppTokens.space12,
-            ),
-            border: _border(signal),
-            enabledBorder: _border(Colors.transparent),
-            focusedBorder: _border(signal),
+            isDense: true,
+            contentPadding: const EdgeInsets.fromLTRB(0, 14, 16, 14),
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
           ),
         ),
       ),
-    );
-  }
-
-  OutlineInputBorder _border(Color color) {
-    return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppTokens.r32),
-      borderSide: BorderSide(color: color, width: 1.5),
     );
   }
 }
