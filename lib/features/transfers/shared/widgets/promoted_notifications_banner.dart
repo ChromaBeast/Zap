@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/features/transfers/shared/widgets/common/home_icon_tile.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/shared/state/zap.dart';
 
@@ -69,66 +69,96 @@ class _PromotedNotificationsBannerState
   Widget build(BuildContext context) {
     if (!_shouldShow) return const SizedBox.shrink();
 
+    final accent = AppTokens.accentFor(context);
+    final muted = AppTokens.mutedTextFor(context);
+    final actionStyle = AppTokens.bodyMd.copyWith(
+      color: accent,
+      fontWeight: FontWeight.w500,
+      height: 1.5,
+    );
     return Padding(
-      padding: const EdgeInsets.symmetric(
-          horizontal: AppTokens.space16, vertical: AppTokens.space8),
-      child: AppCard(
-        glow: AppTokens.signalBlue,
-        child: Column(
+      padding: const EdgeInsets.only(bottom: AppTokens.space20),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: HomeToneColors.tint(context, HomeTone.blue),
+          borderRadius: BorderRadius.circular(AppTokens.r16),
+        ),
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                const Icon(
-                  LucideIcons.zap,
-                  color: AppTokens.signalBlue,
-                  size: 20,
-                ),
-                const SizedBox(width: AppTokens.space12),
-                Expanded(
-                  child: Text(
+            Icon(LucideIcons.bell, color: accent, size: 20),
+            const SizedBox(width: AppTokens.space12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
                     AppCopy.text('uif174705b'),
                     style: AppTokens.titleMd.copyWith(
                       color: AppTokens.textFor(context),
-                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                ),
-                AppIconButton(
-                  icon: LucideIcons.x,
-                  iconSize: 16,
-                  size: 28,
-                  onTap: _dismiss,
-                ),
-              ],
-            ),
-            const SizedBox(height: AppTokens.space8),
-            Text(
-              AppCopy.text('ui1d350ed9'),
-              style: AppTokens.body.copyWith(
-                color: AppTokens.mutedTextFor(context),
+                  const SizedBox(height: 2),
+                  Text(
+                    AppCopy.text('ui1d350ed9'),
+                    style: AppTokens.bodyMd.copyWith(color: muted),
+                  ),
+                  const SizedBox(height: AppTokens.space4),
+                  Wrap(
+                    spacing: AppTokens.space16,
+                    children: [
+                      _BannerAction(
+                        label: AppCopy.text('ui8614a9ee'),
+                        style: actionStyle,
+                        onTap: _enable,
+                      ),
+                      _BannerAction(
+                        label: AppCopy.text('uif7f62b49'),
+                        style: actionStyle.copyWith(color: muted),
+                        onTap: _dismiss,
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: AppTokens.space12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                AppButton(
-                  label: AppCopy.text('uif7f62b49'),
-                  variant: AppButtonVariant.secondary,
-                  onTap: _dismiss,
-                  size: AppButtonSize.sm,
-                ),
-                const SizedBox(width: AppTokens.space8),
-                AppButton(
-                  label: AppCopy.text('ui8614a9ee'),
-                  onTap: _enable,
-                  size: AppButtonSize.sm,
-                ),
-              ],
+            const SizedBox(width: AppTokens.space8),
+            Semantics(
+              button: true,
+              label: AppCopy.text('uif7f62b49'),
+              child: InkResponse(
+                onTap: _dismiss,
+                radius: 18,
+                child: Icon(LucideIcons.x, size: 18, color: muted),
+              ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _BannerAction extends StatelessWidget {
+  const _BannerAction({
+    required this.label,
+    required this.style,
+    required this.onTap,
+  });
+
+  final String label;
+  final TextStyle style;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppTokens.r8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
+        child: Text(label, style: style),
       ),
     );
   }
