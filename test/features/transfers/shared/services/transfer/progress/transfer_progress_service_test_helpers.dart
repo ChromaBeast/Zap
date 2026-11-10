@@ -208,6 +208,28 @@ class _MockFirebaseFirestore extends Mock implements FirebaseFirestore {}
 
 void registerTransferProgressKeepaliveTests() {
   group('TransferProgressService keepalive integration', () {
+    test('does not send a keepalive for the final progress update', () async {
+      final db = _WriteTrackingFirebaseDatabase();
+      final sessionService = _FakeTransferSessionService();
+      final service = TransferProgressService(
+        db: db,
+        sessionService: sessionService,
+        authService: _FakeAuthService(),
+      );
+
+      await service.createProgressNode(
+        transferId: 'transfer-1',
+        recipientUid: 'recipient-1',
+        fileName: 'sample.txt',
+        fileSize: 42,
+      );
+      sessionService.keepAliveCalls.clear();
+      await service.updateProgress('transfer-1', 1.0);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(sessionService.keepAliveCalls, isEmpty);
+    });
+
     test('uses progress writes as session keepalive heartbeats', () async {
       final db = _WriteTrackingFirebaseDatabase();
       final sessionService = _FakeTransferSessionService();
