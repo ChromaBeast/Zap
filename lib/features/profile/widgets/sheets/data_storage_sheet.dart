@@ -1,7 +1,7 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -72,19 +72,19 @@ class _StatsGrid extends StatelessWidget {
           label: AppCopy.text('ui2f9e56fd'),
           value: '$totalFiles files',
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         _StatRow(
           icon: Icons.upload_outlined,
           label: AppCopy.text('ui8ff341c9'),
           value: FileSizeFormatter.format(totalBytesSent),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         _StatRow(
           icon: Icons.download_outlined,
           label: AppCopy.text('ui1ebf690'),
           value: FileSizeFormatter.format(totalBytesReceived),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         _StatRow(
           icon: Icons.storage_outlined,
           label: AppCopy.text('uife7aeb98'),
@@ -104,40 +104,31 @@ class _StatRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = Theme.of(context).scaffoldBackgroundColor;
-    final iconBg = AppTheme.primaryColor.withValues(alpha: 0.1);
-    final textColor = Theme.of(context).colorScheme.onSurface;
-    final subtitleColor = textColor.withValues(alpha: 0.55);
-
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(14),
+        color: AppTokens.cardFor(context),
+        borderRadius: BorderRadius.circular(AppTokens.r16),
+        border: Border.all(color: AppTokens.subtleBorderFor(context)),
       ),
       child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: iconBg,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: AppTheme.primaryColor, size: 18),
-          ),
-          const SizedBox(width: 14),
+          AppSettingsIconTile(icon: icon),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               label,
-              style: TextStyle(color: subtitleColor, fontSize: 14),
+              style: AppTokens.titleMd.copyWith(
+                fontWeight: FontWeight.w400,
+                color: AppTokens.mutedTextFor(context),
+              ),
             ),
           ),
           Text(
             value,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: textColor,
-              fontSize: 14,
+            style: AppTokens.titleMd.copyWith(
+              color: AppTokens.textFor(context),
+              fontFeatures: AppTokens.tabularNums,
             ),
           ),
         ],

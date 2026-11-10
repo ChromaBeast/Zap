@@ -177,7 +177,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Profile'), findsOneWidget);
-    expect(find.text('Settings'), findsOneWidget);
+    expect(find.byTooltip('Settings'), findsOneWidget);
     expect(find.text('Log out'), findsOneWidget);
   });
 }

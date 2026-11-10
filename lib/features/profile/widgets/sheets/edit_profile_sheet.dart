@@ -147,8 +147,8 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
         Text(
           AppCopy.text('uib4bb78d9'),
           style: AppTokens.bodyMd.copyWith(
-            fontWeight: FontWeight.bold,
-            color: AppTokens.textFor(context),
+            fontWeight: FontWeight.w600,
+            color: AppTokens.mutedTextFor(context),
           ),
         ),
         const SizedBox(height: AppTokens.space8),
@@ -172,9 +172,9 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: isSelected
-                          ? _colorValue(_selectedBg)
-                          : Colors.transparent,
-                      width: 2.5,
+                          ? AppTokens.accentFor(context)
+                          : AppTokens.subtleBorderFor(context),
+                      width: isSelected ? 2.5 : 1,
                     ),
                   ),
                   padding: const EdgeInsets.all(6),
@@ -196,8 +196,8 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
         Text(
           AppCopy.text('ui6e3c0713'),
           style: AppTokens.bodyMd.copyWith(
-            fontWeight: FontWeight.bold,
-            color: AppTokens.textFor(context),
+            fontWeight: FontWeight.w600,
+            color: AppTokens.mutedTextFor(context),
           ),
         ),
         const SizedBox(height: AppTokens.space8),
@@ -222,7 +222,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: isSelected
-                          ? (isDark ? Colors.white : Colors.black87)
+                          ? AppTokens.textFor(context)
                           : Colors.transparent,
                       width: 2.5,
                     ),

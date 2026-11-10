@@ -153,24 +153,27 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
         top: false,
         child: Container(
           constraints: BoxConstraints(maxHeight: Zap.height * 0.75),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
           decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+            color: AppTokens.elevatedSurfaceFor(context),
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(AppTokens.r28),
+            ),
           ),
           child: Column(
             children: [
-              Text(
-                title,
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-              ),
+              const BottomSheetDragHandle(),
+              AppSheetHeader(title: title),
               const SizedBox(height: 12),
               Expanded(
                 child: items.isEmpty
                     ? Center(child: Text(emptyMessage))
                     : ListView.separated(
                         itemCount: items.length,
-                        separatorBuilder: (_, __) => const Divider(height: 1),
+                        separatorBuilder: (_, __) => Container(
+                          height: 1,
+                          color: AppTokens.subtleBorderFor(context),
+                        ),
                         itemBuilder: (_, index) => tileBuilder(items[index]),
                       ),
               ),
