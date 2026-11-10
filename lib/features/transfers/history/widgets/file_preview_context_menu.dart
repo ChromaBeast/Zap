@@ -47,9 +47,8 @@ class FilePreviewContextMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final dialogBg = isDark ? AppTokens.raisedDark : AppTokens.raised;
+    final dialogBg = AppTokens.elevatedSurfaceFor(context);
+    final hairline = AppTokens.subtleBorderFor(context);
     final path = item.filePath;
     final fileExists =
         path != null && path.isNotEmpty && File(path).existsSync();
@@ -64,12 +63,11 @@ class FilePreviewContextMenu extends StatelessWidget {
             Container(
               decoration: BoxDecoration(
                 color: dialogBg,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                    color: theme.dividerColor.withValues(alpha: 0.08)),
+                borderRadius: BorderRadius.circular(AppTokens.r28),
+                border: Border.all(color: hairline),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(AppTokens.r28),
                 child: Column(
                   children: [
                     if (fileExists && FileTypeUtils.isImage(item.fileName))
@@ -83,7 +81,7 @@ class FilePreviewContextMenu extends StatelessWidget {
                       Container(
                         height: 120,
                         width: double.infinity,
-                        color: theme.dividerColor.withValues(alpha: 0.03),
+                        color: AppTokens.cardFor(context),
                         child: Icon(
                           FileTypeUtils.isVideo(item.fileName)
                               ? Icons.play_circle_fill_rounded
@@ -91,7 +89,7 @@ class FilePreviewContextMenu extends StatelessWidget {
                                   ? Icons.audiotrack_rounded
                                   : Icons.insert_drive_file_outlined,
                           size: 48,
-                          color: theme.colorScheme.primary,
+                          color: AppTokens.accentFor(context),
                         ),
                       ),
                     Padding(
@@ -101,17 +99,16 @@ class FilePreviewContextMenu extends StatelessWidget {
                         children: [
                           Text(
                             item.fileName,
-                            style: theme.textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.bold),
+                            style: AppTokens.titleMd
+                                .copyWith(color: AppTokens.textFor(context)),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 4),
                           Text(
                             '${FileSizeFormatter.format(item.fileSize)} • ${item.isSender ? "Sent to" : "Received from"} ${item.userOrDeviceName}',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurface
-                                  .withValues(alpha: 0.55),
+                            style: AppTokens.bodyMd.copyWith(
+                              color: AppTokens.mutedTextFor(context),
                             ),
                           ),
                         ],
@@ -125,9 +122,8 @@ class FilePreviewContextMenu extends StatelessWidget {
             Container(
               decoration: BoxDecoration(
                 color: dialogBg,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                    color: theme.dividerColor.withValues(alpha: 0.08)),
+                borderRadius: BorderRadius.circular(AppTokens.r20),
+                border: Border.all(color: hairline),
               ),
               child: Column(
                 children: [
@@ -190,9 +186,9 @@ class FilePreviewContextMenu extends StatelessWidget {
     required VoidCallback onTap,
     bool isDestructive = false,
   }) {
-    final theme = Theme.of(context);
-    final color =
-        isDestructive ? AppTokens.signalRose : theme.colorScheme.onSurface;
+    final color = isDestructive
+        ? AppTokens.dangerFor(context)
+        : AppTokens.textFor(context);
 
     return InkWell(
       onTap: onTap,
@@ -200,7 +196,7 @@ class FilePreviewContextMenu extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: color.withValues(alpha: 0.8)),
+            Icon(icon, size: 20, color: color),
             const SizedBox(width: 14),
             Text(
               label,

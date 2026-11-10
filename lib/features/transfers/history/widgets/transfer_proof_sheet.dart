@@ -4,6 +4,7 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
+import 'package:zap/features/transfers/history/widgets/history_style.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/surfaces/bottom_sheet_drag_handle.dart';
@@ -59,7 +60,6 @@ class TransferProofSheet extends StatelessWidget {
     final totalBytes =
         entries.fold<int>(0, (sum, entry) => sum + entry.fileSize);
     final batchMode = entries.length > 1;
-    final theme = Theme.of(context);
     final primaryEntry = entries.first;
 
     final status = primaryEntry.status.toLowerCase();
@@ -73,8 +73,9 @@ class TransferProofSheet extends StatelessWidget {
       child: Container(
         constraints: BoxConstraints(maxHeight: Zap.height * 0.85),
         decoration: BoxDecoration(
-          color: theme.scaffoldBackgroundColor,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          color: AppTokens.elevatedSurfaceFor(context),
+          borderRadius:
+              const BorderRadius.vertical(top: Radius.circular(AppTokens.r28)),
         ),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         child: Column(
@@ -82,30 +83,24 @@ class TransferProofSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const BottomSheetDragHandle(),
-            Text(
+            _buildHeader(
+              context,
+              isFailed,
               batchMode
                   ? AppCopy.text('ui8300979f')
                   : AppCopy.text('uiee83229e'),
-              style: theme.textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w700),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppTokens.space20),
             Flexible(
               child: Container(
-                decoration: BoxDecoration(
-                  color: theme.cardColor,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                      color: theme.dividerColor.withValues(alpha: 0.08)),
-                ),
-                padding: const EdgeInsets.all(20),
+                decoration: historyCardDecoration(context),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppTokens.space16, vertical: 6),
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
                   child: Column(
                     children: [
-                      _buildHeader(theme, totalBytes, isFailed),
-                      const SizedBox(height: 20),
-                      _buildPillInfo(theme, primaryEntry),
+                      _buildPillInfo(context, primaryEntry, totalBytes),
                       if (isFailed) ...[
                         const SizedBox(height: 12),
                         AppSignalBuilder(() {
@@ -121,8 +116,10 @@ class TransferProofSheet extends StatelessWidget {
                         }),
                       ],
                       if (batchMode) ...[
-                        const Divider(height: 32),
-                        _buildFileList(theme, entries),
+                        Divider(
+                            height: 32,
+                            color: AppTokens.subtleBorderFor(context)),
+                        _buildFileList(context, entries),
                       ],
                     ],
                   ),
@@ -137,75 +134,102 @@ class TransferProofSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(ThemeData theme, int totalBytes, bool isFailed) {
+  Widget _buildHeader(BuildContext context, bool isFailed, String subtitle) {
+    final tone = isFailed ? HistoryTone.danger : HistoryTone.success;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: (isFailed ? AppTokens.signalRose : AppTokens.successStrong)
-                .withValues(alpha: 0.12),
-          ),
-          child: Icon(
-            isFailed ? Icons.error_outline_rounded : Icons.check_circle_rounded,
-            color: isFailed ? AppTokens.signalRose : AppTokens.successStrong,
-            size: 36,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          FileSizeFormatter.format(totalBytes),
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.5,
-            fontFeatures: AppTokens.tabularNums,
+        Center(
+          child: Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: tone.tint(context),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              isFailed
+                  ? Icons.error_outline_rounded
+                  : Icons.check_circle_outline_rounded,
+              color: tone.fg(context),
+              size: 30,
+            ),
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppTokens.space16),
         Text(
           isFailed ? AppCopy.text('ui8f6e8163') : AppCopy.text('uic5f11e28'),
-          style: theme.textTheme.labelMedium?.copyWith(
-            color: isFailed ? AppTokens.signalRose : AppTokens.successStrong,
-            fontWeight: FontWeight.w700,
+          textAlign: TextAlign.center,
+          style: AppTokens.displayMd.copyWith(
+            color: AppTokens.textFor(context),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          subtitle,
+          textAlign: TextAlign.center,
+          style: AppTokens.bodyMd.copyWith(
+            color: AppTokens.mutedTextFor(context),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildPillInfo(ThemeData theme, TransferHistoryTableData entry) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: theme.dividerColor.withValues(alpha: 0.03),
-        borderRadius: BorderRadius.circular(16),
-      ),
+  Widget _buildPillInfo(
+      BuildContext context, TransferHistoryTableData entry, int totalBytes) {
+    return Column(
+      children: [
+        _row(
+          context,
+          entry.isSender
+              ? AppCopy.text('ui1b927d2')
+              : AppCopy.text('ui72ad2498'),
+          entry.userOrDeviceName,
+        ),
+        _row(context, AppCopy.text('uia6478e7c'),
+            FileSizeFormatter.format(totalBytes)),
+      ],
+    );
+  }
+
+  /// Key 13 secondary / value 13/500, right-aligned.
+  Widget _row(BuildContext context, String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.space8),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-              entry.isSender
-                  ? AppCopy.text('ui1b927d2')
-                  : AppCopy.text('ui72ad2498'),
-              style: theme.textTheme.bodyMedium),
-          Text(
-            entry.userOrDeviceName,
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(fontWeight: FontWeight.bold),
+          Text(label,
+              style: AppTokens.bodyMd.copyWith(
+                color: AppTokens.mutedTextFor(context),
+              )),
+          const SizedBox(width: AppTokens.space12),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTokens.bodyMd.copyWith(
+                fontWeight: FontWeight.w500,
+                color: AppTokens.textFor(context),
+                fontFeatures: AppTokens.tabularNums,
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildFileList(ThemeData theme, List<TransferHistoryTableData> list) {
+  Widget _buildFileList(
+      BuildContext context, List<TransferHistoryTableData> list) {
     return ListView.separated(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: list.length,
-      separatorBuilder: (_, __) => const Divider(height: 16),
+      separatorBuilder: (_, __) =>
+          Divider(height: 16, color: AppTokens.subtleBorderFor(context)),
       itemBuilder: (context, index) {
         final entry = list[index];
         return Row(
@@ -214,18 +238,21 @@ class TransferProofSheet extends StatelessWidget {
             Expanded(
               child: Text(
                 entry.fileName,
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: AppTokens.bodyMd.copyWith(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: AppTokens.textFor(context),
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppTokens.space12),
             Text(
               FileSizeFormatter.format(entry.fileSize),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+              style: AppTokens.bodyMd.copyWith(
+                fontSize: 13,
+                color: AppTokens.mutedTextFor(context),
                 fontFeatures: AppTokens.tabularNums,
               ),
             ),

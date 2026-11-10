@@ -35,8 +35,6 @@ class HistoryCategoryChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Container(
       // Min-height so chips can grow at larger text scales instead of
       // clipping labels like 'Music & Audio'.
@@ -53,7 +51,7 @@ class HistoryCategoryChips extends StatelessWidget {
             for (final category in HistoryCategory.values) ...[
               if (category != HistoryCategory.values.first)
                 const SizedBox(width: 8),
-              _categoryChip(theme, category),
+              _categoryChip(context, category),
             ],
           ],
         ),
@@ -61,21 +59,22 @@ class HistoryCategoryChips extends StatelessWidget {
     );
   }
 
-  Widget _categoryChip(ThemeData theme, HistoryCategory category) {
+  /// Filter chip: neutral pill, selected = inverted ink (theme-driven).
+  Widget _categoryChip(BuildContext context, HistoryCategory category) {
     final isSelected = controller.filterState.value.category == category;
+    final fg = isSelected
+        ? AppTokens.backgroundFor(context)
+        : AppTokens.mutedTextFor(context);
     return ChoiceChip(
       showCheckmark: false,
-      avatar: Icon(
-        _getCategoryIcon(category),
-        size: 16,
-        color: isSelected ? Colors.white : theme.colorScheme.onSurface.withValues(alpha: 0.6),
-      ),
+      avatar: Icon(_getCategoryIcon(category), size: 16, color: fg),
       label: Text(
         _getCategoryLabel(category),
         style: TextStyle(
-          fontWeight: FontWeight.w700,
+          fontFamily: AppTokens.fontFamily,
+          fontWeight: FontWeight.w500,
           fontSize: 13,
-          color: isSelected ? Colors.white : theme.colorScheme.onSurface.withValues(alpha: 0.8),
+          color: isSelected ? fg : AppTokens.textFor(context),
         ),
       ),
       selected: isSelected,
@@ -86,17 +85,16 @@ class HistoryCategoryChips extends StatelessWidget {
           );
         }
       },
-      selectedColor: AppTokens.signalBlue,
-      backgroundColor: theme.cardColor,
+      selectedColor: AppTokens.textFor(context),
+      backgroundColor: AppTokens.cardFor(context),
       elevation: 0,
       pressElevation: 0,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+      shape: StadiumBorder(
         side: BorderSide(
           color: isSelected
               ? Colors.transparent
-              : theme.dividerColor.withValues(alpha: 0.08),
+              : AppTokens.subtleBorderFor(context),
         ),
       ),
     );
