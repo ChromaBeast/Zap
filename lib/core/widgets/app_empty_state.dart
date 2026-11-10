@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/core/widgets/app_button.dart';
 
 class AppEmptyState extends StatelessWidget {
   final Widget? icon;
@@ -35,18 +34,18 @@ class AppEmptyState extends StatelessWidget {
     final resolvedTitle = headline ?? title ?? '';
     final resolvedSubtitle = subtext ?? subtitle ?? '';
     if (iconWidget == null && iconData != null) {
-      final primaryColor = Theme.of(context).colorScheme.primary;
+      // Empty State: 72px neutral circle, muted icon, no glow.
       iconWidget = Container(
-        padding: const EdgeInsets.all(AppTokens.space24),
+        width: 72,
+        height: 72,
         decoration: BoxDecoration(
           color: AppTokens.elevatedFor(context),
           shape: BoxShape.circle,
-          boxShadow: AppTokens.glow(primaryColor, 18),
         ),
         child: Icon(
           iconData,
-          size: 48,
-          color: primaryColor,
+          size: 30,
+          color: AppTokens.mutedTextFor(context),
         ),
       );
     }
@@ -71,7 +70,7 @@ class AppEmptyState extends StatelessWidget {
                 children: [
                   if (iconWidget != null) ...[
                     iconWidget,
-                    const SizedBox(height: AppTokens.space24),
+                    const SizedBox(height: AppTokens.space20),
                   ],
                   Text(
                     resolvedTitle,
@@ -82,25 +81,24 @@ class AppEmptyState extends StatelessWidget {
                   ),
                   if (resolvedSubtitle.isNotEmpty) ...[
                     const SizedBox(height: AppTokens.space8),
-                    Text(
-                      resolvedSubtitle,
-                      style: AppTokens.body.copyWith(
-                        color: AppTokens.mutedTextFor(context),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 300),
+                      child: Text(
+                        resolvedSubtitle,
+                        style: AppTokens.body.copyWith(
+                          color: AppTokens.mutedTextFor(context),
+                        ),
+                        textAlign: TextAlign.center,
                       ),
-                      textAlign: TextAlign.center,
                     ),
                   ],
                   if (action != null) ...[
-                    const SizedBox(height: AppTokens.space32),
+                    const SizedBox(height: AppTokens.space24),
                     action!,
                   ],
                   if (actionLabel != null && onAction != null) ...[
-                    const SizedBox(height: AppTokens.space32),
-                    AppButton(
-                      label: actionLabel!,
-                      onTap: onAction,
-                      variant: AppButtonVariant.primary,
-                    ),
+                    const SizedBox(height: AppTokens.space24),
+                    _TonalAction(label: actionLabel!, onTap: onAction!),
                   ],
                 ],
               ),
@@ -109,5 +107,41 @@ class AppEmptyState extends StatelessWidget {
         ),
       );
     });
+  }
+}
+
+/// Compact tonal button: accent tint fill, accent label.
+class _TonalAction extends StatelessWidget {
+  const _TonalAction({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppTokens.signalBlue
+          .withValues(alpha: AppTokens.isDark(context) ? 0.18 : 0.12),
+      borderRadius: BorderRadius.circular(AppTokens.r12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppTokens.r12),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 40),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.space16, vertical: 10),
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: AppTokens.titleMd.copyWith(
+                fontSize: 14,
+                color: AppTokens.accentFor(context),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
