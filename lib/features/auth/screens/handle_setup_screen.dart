@@ -1,5 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_toast.dart';
@@ -73,6 +74,10 @@ class _HandleSetupScreenState extends State<HandleSetupScreen> {
     return AuthShell(
       title: AppCopy.text('uiddea5a0d'),
       subtitle: AppCopy.text('uif86cc04a'),
+      heroIcon: LucideIcons.user,
+      heroTone: AppTokens.isDark(context)
+          ? AppTokens.signalPurple
+          : AppTokens.friendStrong,
       form: Form(
         key: _formKey,
         child: Column(
@@ -95,8 +100,15 @@ class _HandleSetupScreenState extends State<HandleSetupScreen> {
                 if (_handleAvailable && !_isSaving) _claimHandle();
               },
             ),
-            const SizedBox(height: AppTokens.space24),
+            const SizedBox(height: AppTokens.space32),
             AuthButton(
+              icon: Icon(
+                LucideIcons.arrow_right,
+                size: 20,
+                color: _handleAvailable && !_isSaving
+                    ? Colors.white
+                    : AppTokens.mutedTextFor(context),
+              ),
               label: AppCopy.text('uiab43d664'),
               isLoading: _isSaving,
               onTap: _handleAvailable && !_isSaving ? _claimHandle : null,

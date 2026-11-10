@@ -66,6 +66,8 @@ class FakeFriendsFeatureState extends Fake
   @override
   final incomingRequests = <FriendRequest>[].signal;
   @override
+  final outgoingRequests = <FriendRequest>[].signal;
+  @override
   bool get isLoading => false;
   @override
   final listQuery = ''.signal;

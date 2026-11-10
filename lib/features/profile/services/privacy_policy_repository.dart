@@ -50,7 +50,8 @@ class PrivacyPolicyRepository {
     }
     try {
       final client = _clientFactory()..connectionTimeout = timeout;
-      final request = await client.getUrl(Uri.parse(remoteUrl)).timeout(timeout);
+      final request =
+          await client.getUrl(Uri.parse(remoteUrl)).timeout(timeout);
       final response = await request.close().timeout(timeout);
 
       if (response.statusCode == HttpStatus.ok) {

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/core/widgets/app_avatar.dart';
 import 'package:zap/core/widgets/app_button.dart';
 
 /// Nearby device row with OS badge, signal bars, and action button.
@@ -42,7 +41,7 @@ class AppDeviceTile extends StatelessWidget {
     final osIcon = _iconForOs(os);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+      borderRadius: BorderRadius.circular(AppTokens.r16),
       child: AnimatedContainer(
         duration: AppMotion.quick,
         curve: AppMotion.ease,
@@ -51,19 +50,24 @@ class AppDeviceTile extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: selected
-              ? AppTokens.signalBlue.withValues(alpha: 0.08)
+              ? AppTokens.signalBlue
+                  .withValues(alpha: AppTokens.isDark(context) ? 0.16 : 0.1)
               : Colors.transparent,
-          border: Border(
-            left: BorderSide(
-              color: selected ? AppTokens.signalBlue : Colors.transparent,
-              width: 3,
-            ),
-          ),
+          borderRadius: BorderRadius.circular(AppTokens.r16),
         ),
         child: Row(
           children: [
-            AppAvatar(size: compact ? 36 : 44, fallbackIcon: osIcon),
-            const SizedBox(width: AppTokens.space16),
+            Container(
+              width: compact ? 40 : 48,
+              height: compact ? 40 : 48,
+              decoration: BoxDecoration(
+                color: AppTokens.elevatedFor(context),
+                borderRadius: BorderRadius.circular(AppTokens.r12),
+              ),
+              child: Icon(osIcon,
+                  size: compact ? 20 : 24, color: AppTokens.textFor(context)),
+            ),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,8 +177,9 @@ class _SignalBars extends StatelessWidget {
           height: 6 + index * 3,
           margin: const EdgeInsets.only(right: 2),
           decoration: BoxDecoration(
-            color:
-                active ? AppTokens.signalGreen : AppTokens.borderFor(context),
+            color: active
+                ? AppTokens.successFor(context)
+                : AppTokens.borderFor(context),
             borderRadius: BorderRadius.circular(AppTokens.radiusFull),
           ),
         );

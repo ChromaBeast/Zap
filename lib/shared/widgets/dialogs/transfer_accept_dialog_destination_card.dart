@@ -2,6 +2,7 @@ import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
@@ -28,28 +29,28 @@ class TransferAcceptDestinationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final labelStyle = AppTokens.label.copyWith(
+      fontSize: 11,
+      fontWeight: FontWeight.w600,
+      letterSpacing: AppTokens.trackingCaps,
+      color: AppTokens.mutedTextFor(context),
+    );
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppTokens.space12),
       decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: theme.dividerColor.withValues(alpha: 0.82)),
+        color: AppTokens.cardFor(context),
+        borderRadius: BorderRadius.circular(AppTokens.r16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            AppCopy.text('uif1c67ab1'),
-            style: theme.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          Text(AppCopy.text('uif1c67ab1').toUpperCase(), style: labelStyle),
           const SizedBox(height: 8),
           AppListTile(
-            leading: const Icon(Icons.folder_outlined),
+            leading: Icon(Icons.folder_open_outlined,
+                color: AppTokens.mutedTextFor(context)),
             title: kIsWeb ? 'Browser Downloads' : destinationDirectory,
             subtitle: kIsWeb
                 ? 'Your browser chooses where to save files and handles duplicate names.'
@@ -65,7 +66,7 @@ class TransferAcceptDestinationCard extends StatelessWidget {
                         ? AppCopy.text('ui254f60a5')
                         : AppCopy.text('uia1de2fdd'),
                     size: AppButtonSize.small,
-                    variant: AppButtonVariant.secondary,
+                    variant: AppButtonVariant.ghost,
                   )
                 : kIsWeb
                     ? null
@@ -73,12 +74,7 @@ class TransferAcceptDestinationCard extends StatelessWidget {
           ),
           if (!kIsWeb) ...[
             const SizedBox(height: 8),
-            Text(
-              AppCopy.text('uief87c8fb'),
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+            Text(AppCopy.text('uief87c8fb').toUpperCase(), style: labelStyle),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,

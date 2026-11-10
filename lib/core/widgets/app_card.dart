@@ -39,20 +39,32 @@ class AppCard extends StatefulWidget {
 class _ZapCardState extends State<AppCard> {
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(
-      widget.borderRadius ??
-          (widget.elevated ? M3EShapes.largeIncreased : M3EShapes.large),
-    );
+    // Design system card: 20 radius, neutral surface, hairline border, flat.
+    // Elevated cards (sheets/popovers) sit on the elevated surface with a
+    // soft shadow. A `glow` is rendered as an accent-tinted border, not a halo.
+    final radius = BorderRadius.circular(widget.borderRadius ?? AppTokens.r20);
     final fill = widget.color ??
         (widget.elevated
-            ? AppTokens.elevatedFor(context)
+            ? AppTokens.elevatedSurfaceFor(context)
             : AppTokens.cardFor(context));
-    final shadow = widget.elevated ? AppTokens.shadowMd : AppTokens.shadowSm;
+    final shadow = widget.elevated ? AppTokens.shadowSm : const <BoxShadow>[];
+    final restingBorder = widget.borderColor ??
+        (widget.glow?.withValues(alpha: 0.45) ??
+            AppTokens.subtleBorderFor(context));
 
-    Widget surface({required bool pressed, required bool focused}) {
-      final showBorder = focused || widget.borderColor != null;
+    Widget surface({
+      required bool pressed,
+      required bool focused,
+      bool hovered = false,
+    }) {
+      final hoverFill = hovered
+          ? Color.alphaBlend(
+              (AppTokens.isDark(context) ? Colors.white : Colors.black)
+                  .withValues(alpha: 0.04),
+              fill)
+          : fill;
       return AnimatedScale(
-        scale: pressed ? 0.97 : 1,
+        scale: pressed ? 0.98 : 1,
         curve: AppMotion.spring,
         duration: M3EMotion.short3,
         child: AnimatedContainer(
@@ -61,34 +73,13 @@ class _ZapCardState extends State<AppCard> {
           clipBehavior: widget.clipBehavior,
           padding: widget.padding ?? const EdgeInsets.all(AppTokens.space16),
           decoration: BoxDecoration(
-            color: fill,
+            color: hoverFill,
             borderRadius: radius,
-            border: showBorder
-                ? Border.all(
-                    color: focused
-                        ? AppTokens.signalBlue.withValues(alpha: 0.7)
-                        : widget.borderColor!,
-                  )
-                : null,
-            boxShadow: [
-              ...shadow,
-              if (widget.glow != null)
-                BoxShadow(
-                  color: widget.glow!.withValues(alpha: 0.20),
-                  blurRadius: 34,
-                  spreadRadius: -2,
-                ),
-            ],
-            gradient: widget.glow == null
-                ? null
-                : RadialGradient(
-                    center: const Alignment(0, -0.15),
-                    radius: 1.2,
-                    colors: [
-                      widget.glow!.withValues(alpha: 0.16),
-                      fill,
-                    ],
-                  ),
+            border: Border.all(
+              color: focused ? AppTokens.signalBlue : restingBorder,
+              width: focused ? 2 : 1,
+            ),
+            boxShadow: shadow,
           ),
           child: widget.child,
         ),
@@ -111,7 +102,8 @@ class _ZapCardState extends State<AppCard> {
           onTap: widget.onTap,
           builder: (context,
               {required hovered, required pressed, required focused}) {
-            return surface(pressed: pressed, focused: focused);
+            return surface(
+                pressed: pressed, focused: focused, hovered: hovered);
           },
         ),
       ),

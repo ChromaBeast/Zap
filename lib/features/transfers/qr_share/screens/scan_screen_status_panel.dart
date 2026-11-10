@@ -2,7 +2,13 @@ part of 'scan_screen.dart';
 
 extension _ScanScreenStatusPanel on _ScanScreenState {
   Widget _buildStatusPanel() {
-    return AppGlassCard(
+    return Container(
+      padding: const EdgeInsets.all(AppTokens.space16),
+      decoration: BoxDecoration(
+        color: AppTokens.elevatedSurfaceFor(context),
+        borderRadius: BorderRadius.circular(AppTokens.r20),
+        border: Border.all(color: AppTokens.subtleBorderFor(context)),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -15,7 +21,8 @@ extension _ScanScreenStatusPanel on _ScanScreenState {
             const SizedBox(height: AppTokens.space8),
             Text(
               AppCopy.text('ui21350d43'),
-              style: AppTokens.bodyMd.copyWith(color: AppTokens.inkPrimaryDk),
+              style: AppTokens.bodyMd
+                  .copyWith(color: AppTokens.mutedTextFor(context)),
             ),
           ] else if (_errorMessage != null) ...[
             AppStatusBadge(
@@ -44,24 +51,28 @@ extension _ScanScreenStatusPanel on _ScanScreenState {
             ),
           ] else ...[
             Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const AppProgressIndicator(
-                  size: 14,
+                AppProgressIndicator(
+                  size: 16,
                   strokeWidth: 2,
-                  color: AppTokens.signalBlue,
+                  color: AppTokens.accentFor(context),
                 ),
                 const SizedBox(width: AppTokens.space12),
-                Text(
-                  AppCopy.text('uicba1427f'),
-                  style:
-                      AppTokens.bodyMd.copyWith(color: AppTokens.inkPrimaryDk),
+                Expanded(
+                  child: Text(
+                    AppCopy.text('uicba1427f'),
+                    style: AppTokens.bodyMd.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppTokens.textFor(context),
+                    ),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: AppTokens.space16),
+            const SizedBox(height: AppTokens.space12),
             AppButton(
               label: AppCopy.text('ui14f08730'),
+              icon: LucideIcons.keyboard,
               variant: AppButtonVariant.secondary,
               fullWidth: true,
               onTap: _showManualEntrySheet,

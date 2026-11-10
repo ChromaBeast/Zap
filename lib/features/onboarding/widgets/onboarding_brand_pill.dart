@@ -1,110 +1,92 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/features/auth/widgets/auth_brand_mark.dart';
 import 'package:zap/l10n/app_localizations.dart';
 
-/// Top bar with centered Brand Pill (inspired by reference video's top pill) and Skip action.
+/// Onboarding top bar: Zap brand mark on the left, "Skip" on the right
+/// (hidden on the last page).
 class OnboardingBrandPill extends StatelessWidget {
   const OnboardingBrandPill({
     super.key,
     required this.isLastPage,
     this.textColor,
     required this.onSkip,
+    this.showBrand = true,
   });
 
   final bool isLastPage;
   final Color? textColor;
   final VoidCallback onSkip;
+  final bool showBrand;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTokens.isDark(context);
+    return SizedBox(
+      height: 52,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppTokens.space20),
+        child: Row(
+          children: [
+            if (showBrand) const AuthBrandMark(logoSize: 32),
+            const Spacer(),
+            OnboardingSkipButton(
+              visible: !isLastPage,
+              color: textColor,
+              onSkip: onSkip,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact accent "Skip" link.
+class OnboardingSkipButton extends StatelessWidget {
+  const OnboardingSkipButton({
+    super.key,
+    required this.visible,
+    required this.onSkip,
+    this.color,
+  });
+
+  final bool visible;
+  final VoidCallback onSkip;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final skipColor = textColor ?? AppTokens.mutedTextFor(context);
-
-    final pillBg = isDark
-        ? const Color(0xFF1E1F30).withValues(alpha: 0.95)
-        : const Color(0xFF111224).withValues(alpha: 0.95);
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-          horizontal: AppTokens.space24, vertical: AppTokens.space12),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // Centered Brand Pill
-          Container(
-            padding: const EdgeInsets.symmetric(
-                horizontal: AppTokens.space16, vertical: 7),
-            decoration: BoxDecoration(
-              color: pillBg,
-              borderRadius: BorderRadius.circular(AppTokens.rFull),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.15),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF7C900),
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Color(0xFFF7C900),
-                        blurRadius: 6,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  AppCopy.text('uife2079dc'),
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // Skip Action on right
-          Align(
-            alignment: Alignment.centerRight,
-            child: AnimatedOpacity(
-              opacity: isLastPage ? 0.0 : 1.0,
-              duration: const Duration(milliseconds: 200),
-              child: IgnorePointer(
-                ignoring: isLastPage,
-                child: GestureDetector(
-                  onTap: onSkip,
-                  behavior: HitTestBehavior.opaque,
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                    child: Text(
-                      l10n?.onboardingSkip ?? AppCopy.text('uic197c7e2'),
-                      style: TextStyle(
-                        color: skipColor.withValues(alpha: 0.85),
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                      ),
+    return AnimatedOpacity(
+      opacity: visible ? 1.0 : 0.0,
+      duration: const Duration(milliseconds: 200),
+      child: IgnorePointer(
+        ignoring: !visible,
+        child: Semantics(
+          button: true,
+          child: InkWell(
+            onTap: onSkip,
+            borderRadius: BorderRadius.circular(AppTokens.r12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    l10n?.onboardingSkip ?? AppCopy.text('uic197c7e2'),
+                    style: AppTokens.bodyMd.copyWith(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: color ?? AppTokens.accentFor(context),
                     ),
                   ),
                 ),
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }

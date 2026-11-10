@@ -13,7 +13,7 @@ class AuthInlineLink extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.color,
-    this.fontSize = 13.5,
+    this.fontSize = 13,
   });
 
   @override
@@ -31,8 +31,8 @@ class AuthInlineLink extends StatelessWidget {
           child: Text(
             label,
             style: AppTokens.bodyMd.copyWith(
-              color: color ?? AppTokens.signalBlue,
-              fontWeight: FontWeight.w700,
+              color: color ?? AppTokens.accentFor(context),
+              fontWeight: FontWeight.w600,
               fontSize: fontSize,
             ),
           ),

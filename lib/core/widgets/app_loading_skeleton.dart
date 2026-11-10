@@ -49,7 +49,7 @@ class _ZapLoadingSkeletonState extends State<AppLoadingSkeleton>
 
   @override
   Widget build(BuildContext context) {
-    final base = AppTokens.elevatedFor(context);
+    final base = AppTokens.cardFor(context);
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
@@ -65,7 +65,7 @@ class _ZapLoadingSkeletonState extends State<AppLoadingSkeleton>
               stops: const [0.1, 0.5, 0.90],
               colors: [
                 base,
-                AppTokens.cardFor(context).withValues(alpha: 0.65),
+                AppTokens.subtleBorderFor(context),
                 base,
               ],
               transform: _SlidingGradientTransform(_controller.value),

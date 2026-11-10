@@ -14,59 +14,53 @@ class _VisibilityTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selected = value == groupValue;
+    final accent = AppTokens.accentFor(context);
     return InkWell(
       onTap: onChanged == null ? null : () => onChanged!(value),
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(AppTokens.r16),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          borderRadius: BorderRadius.circular(18),
+          color: selected
+              ? accent.withValues(alpha: 0.08)
+              : AppTokens.cardFor(context),
+          borderRadius: BorderRadius.circular(AppTokens.r16),
           border: Border.all(
-            color: selected
-                ? Theme.of(context).colorScheme.primary
-                : Theme.of(context).dividerColor,
+            color: selected ? accent : AppTokens.subtleBorderFor(context),
+            width: selected ? 2 : 1,
           ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(top: 2),
+              padding: const EdgeInsets.only(top: 1),
               child: Icon(
                 selected
                     ? Icons.radio_button_checked_rounded
                     : Icons.radio_button_off_rounded,
-                color: selected
-                    ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.42),
+                size: 22,
+                color: selected ? accent : AppTokens.tertiaryTextFor(context),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     value.label,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                    style: AppTokens.titleMd.copyWith(
+                      color: AppTokens.textFor(context),
+                    ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                   Text(
                     value.description,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withValues(alpha: 0.62),
-                          height: 1.4,
-                        ),
+                    style: AppTokens.bodyMd.copyWith(
+                      color: AppTokens.mutedTextFor(context),
+                      height: 1.4,
+                    ),
                   ),
                 ],
               ),
@@ -95,19 +89,18 @@ class _BlockedUserTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
-        borderRadius: BorderRadius.circular(18),
+        color: AppTokens.cardFor(context),
+        borderRadius: BorderRadius.circular(AppTokens.r16),
+        border: Border.all(color: AppTokens.subtleBorderFor(context)),
       ),
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor:
-                Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
+            backgroundColor: AppTokens.elevatedFor(context),
             child: Text(
               initial,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.w700,
+              style: AppTokens.titleMd.copyWith(
+                color: AppTokens.textFor(context),
               ),
             ),
           ),
@@ -118,20 +111,16 @@ class _BlockedUserTile extends StatelessWidget {
               children: [
                 Text(
                   user.primaryLabel,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                  style: AppTokens.titleMd.copyWith(
+                    color: AppTokens.textFor(context),
+                  ),
                 ),
                 if (user.email.trim().isNotEmpty)
                   Text(
                     user.email,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withValues(alpha: 0.62),
-                        ),
+                    style: AppTokens.bodyMd.copyWith(
+                      color: AppTokens.mutedTextFor(context),
+                    ),
                   ),
               ],
             ),
@@ -139,7 +128,7 @@ class _BlockedUserTile extends StatelessWidget {
           AppButton(
             onTap: onUnblock,
             label: AppCopy.text('ui987c7d5f'),
-            variant: AppButtonVariant.ghost,
+            variant: AppButtonVariant.secondary,
             size: AppButtonSize.sm,
           ),
         ],

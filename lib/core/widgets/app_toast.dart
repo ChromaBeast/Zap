@@ -21,21 +21,21 @@ class AppToast {
         title: message,
         detail: detail,
         icon: LucideIcons.circle_check,
-        iconColor: AppTokens.signalGreen,
+        iconColor: AppTokens.successTint,
       );
 
   static void error(String message, {String? detail}) => _show(
         title: message,
         detail: detail,
         icon: LucideIcons.triangle_alert,
-        iconColor: AppTokens.signalRose,
+        iconColor: const Color(0xFFFFB4AB),
       );
 
   static void info(String message, {String? detail}) => _show(
         title: message,
         detail: detail,
         icon: LucideIcons.info,
-        iconColor: AppTokens.signalBlue,
+        iconColor: null,
       );
 
   static void loading(String message, {String? detail}) => _show(
@@ -49,7 +49,7 @@ class AppToast {
     required String title,
     String? detail,
     required IconData icon,
-    required Color iconColor,
+    required Color? iconColor,
   }) {
     final ctx = Zap.context;
     if (ctx == null) return;
@@ -58,18 +58,19 @@ class AppToast {
     }
     if (Zap.isSnackbarOpen) Zap.closeCurrentSnackbar();
 
+    // Inverted surface: near-black ink in light mode, raised neutral in dark.
     final isDark = Zap.isDarkMode;
-    final bg = isDark ? AppTokens.surfaceDark : AppTokens.surface;
-    final fg = AppTokens.textFor(ctx);
-    final border = AppTokens.borderFor(ctx);
+    final bg = isDark ? AppTokens.raisedDark : AppTokens.inkPrimary;
+    final fg = isDark ? AppTokens.inkPrimaryDk : AppTokens.bg;
+    final border = isDark ? AppTokens.border : Colors.transparent;
     final hasDetail = detail != null && detail.isNotEmpty;
 
     Zap.rawSnackbar(
       snackStyle: SnackStyle.floating,
       snackPosition: SnackPosition.bottom,
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 28),
-      borderRadius: 12,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      borderRadius: 16,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       backgroundColor: bg,
       borderColor: border,
       borderWidth: 1,
@@ -89,7 +90,7 @@ class AppToast {
       messageText: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(icon, color: iconColor, size: 20),
+          Icon(icon, color: iconColor ?? fg, size: 20),
           const SizedBox(width: AppTokens.space12),
           Expanded(
             child: Column(
@@ -99,11 +100,11 @@ class AppToast {
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w600,
+                    fontFamily: AppTokens.fontFamily,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
                     color: fg,
-                    height: 1.2,
-                    letterSpacing: 0.1,
+                    height: 1.5,
                   ),
                 ),
                 if (hasDetail) ...[
@@ -111,9 +112,10 @@ class AppToast {
                   Text(
                     detail,
                     style: TextStyle(
-                      fontSize: 13,
-                      color: fg.withValues(alpha: 0.7),
-                      height: 1.35,
+                      fontFamily: AppTokens.fontFamily,
+                      fontSize: 12,
+                      color: fg.withValues(alpha: 0.78),
+                      height: 1.4,
                     ),
                   ),
                 ],

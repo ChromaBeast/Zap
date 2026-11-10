@@ -99,6 +99,10 @@ Widget _transferProgressActionButton({
     onTap: onPressed,
     label: label ?? '',
     size: AppButtonSize.small,
-    variant: isPrimary ? AppButtonVariant.primary : AppButtonVariant.secondary,
+    // Cancel is the common running-transfer action; keep it quiet so the
+    // card's progress, not the button, leads (Figma shows a plain dismiss).
+    variant: isPrimary && !(label ?? '').toLowerCase().startsWith('cancel')
+        ? AppButtonVariant.primary
+        : AppButtonVariant.secondary,
   );
 }

@@ -44,7 +44,7 @@ class _ZapListTileState extends State<AppListTile> {
         children: [
           if (widget.leading != null) ...[
             widget.leading!,
-            const SizedBox(width: AppTokens.space16),
+            const SizedBox(width: AppTokens.space12),
           ],
           Expanded(
             child: Column(
@@ -57,18 +57,18 @@ class _ZapListTileState extends State<AppListTile> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTokens.titleMd.copyWith(
-                        color:
-                            widget.titleColor ?? AppTokens.textFor(context),
+                        color: widget.titleColor ?? AppTokens.textFor(context),
                       ),
                     ),
                 if (widget.subtitle != null) ...[
-                  const SizedBox(height: AppTokens.space4),
+                  const SizedBox(height: AppTokens.space2),
                   Text(
                     widget.subtitle!,
-                    maxLines: 2,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTokens.bodyMd.copyWith(
                       color: AppTokens.mutedTextFor(context),
+                      height: 1.4,
                     ),
                   ),
                 ],
@@ -76,7 +76,7 @@ class _ZapListTileState extends State<AppListTile> {
             ),
           ),
           if (widget.trailing != null) ...[
-            const SizedBox(width: AppTokens.space16),
+            const SizedBox(width: AppTokens.space12),
             widget.trailing!,
           ],
         ],
@@ -93,10 +93,12 @@ class _ZapListTileState extends State<AppListTile> {
           onTap: widget.onTap,
           builder: (context,
               {required hovered, required pressed, required focused}) {
-            return AnimatedScale(
-              scale: pressed ? 0.98 : 1,
+            return AnimatedContainer(
               duration: AppMotion.quick,
-              curve: AppMotion.spring,
+              curve: AppMotion.ease,
+              color: pressed || hovered || focused
+                  ? AppTokens.elevatedFor(context).withValues(alpha: 0.6)
+                  : Colors.transparent,
               child: tileContent,
             );
           },
@@ -112,13 +114,12 @@ class _ZapListTileState extends State<AppListTile> {
         content,
         Padding(
           padding: EdgeInsets.only(
-            left:
-                widget.leading != null ? AppTokens.space64 : AppTokens.space16,
-            right: AppTokens.space16,
+            // Align with the title: 16 padding + 40 leading tile + 12 gap.
+            left: widget.leading != null ? 68 : AppTokens.space16,
           ),
           child: Container(
             height: 1,
-            color: AppTokens.elevatedFor(context).withValues(alpha: 0.7),
+            color: AppTokens.subtleBorderFor(context),
           ),
         ),
       ],

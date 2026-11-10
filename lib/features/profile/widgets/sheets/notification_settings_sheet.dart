@@ -9,8 +9,9 @@ import 'package:zap/features/transfers/shared/services/notification/notification
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
-import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/core/widgets/app_sheet_header.dart';
+import 'package:zap/shared/widgets/surfaces/bottom_sheet_drag_handle.dart';
 import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
 
 part 'notification_settings_sheet_status.dart';
@@ -81,9 +82,9 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                 const SizedBox(height: 16),
                 Text(
                   AppCopy.text('uif9528907'),
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        height: 1.45,
-                      ),
+                  style: AppTokens.bodyMd.copyWith(
+                    color: AppTokens.mutedTextFor(context),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 _NotificationPreferenceCard(
@@ -104,7 +105,8 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                                 requestAlertsEnabled: value,
                               ),
                     ),
-                    const Divider(height: 1),
+                    Container(
+                        height: 1, color: AppTokens.subtleBorderFor(context)),
                     _NotificationPreferenceTile(
                       title: AppCopy.text('ui84605b6d'),
                       subtitle: AppCopy.text('ui5d8a3798'),
@@ -119,7 +121,8 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                                 progressAlertsEnabled: value,
                               ),
                     ),
-                    const Divider(height: 1),
+                    Container(
+                        height: 1, color: AppTokens.subtleBorderFor(context)),
                     _NotificationPreferenceTile(
                       title: AppCopy.text('ui970e09a8'),
                       subtitle: AppCopy.text('uibd5cf30d'),
@@ -209,19 +212,21 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                               ),
                     ),
                     if (preferences.friendOverridesEnabled) ...[
-                      const Divider(height: 1),
+                      Container(
+                          height: 1, color: AppTokens.subtleBorderFor(context)),
                       AppListTile(
                         leading: const Icon(Icons.people_outline_rounded),
                         title: AppCopy.text('ui25d3a27d'),
                         subtitle: AppCopy.text('ui8d39bbdf',
                             [(preferences.friendOverrides.length).toString()]),
-                        trailing: const Icon(Icons.chevron_right_rounded),
+                        trailing: const AppSettingsChevron(),
                         onTap: _isBusy
                             ? null
                             : () => _showFriendOverridesSheet(context),
                       ),
                     ],
-                    const Divider(height: 1),
+                    Container(
+                        height: 1, color: AppTokens.subtleBorderFor(context)),
                     _NotificationPreferenceTile(
                       title: AppCopy.text('ui5c7cd9d8'),
                       subtitle: AppCopy.text('ui3e9afb6a'),
@@ -237,13 +242,15 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                               ),
                     ),
                     if (preferences.deviceOverridesEnabled) ...[
-                      const Divider(height: 1),
+                      Container(
+                          height: 1, color: AppTokens.subtleBorderFor(context)),
                       AppListTile(
-                        leading: const Icon(Icons.devices_outlined),
+                        leading: const AppSettingsIconTile(
+                            icon: Icons.devices_outlined),
                         title: AppCopy.text('ui97aa1d3'),
                         subtitle: AppCopy.text('ui8d39bbdf',
                             [(preferences.deviceOverrides.length).toString()]),
-                        trailing: const Icon(Icons.chevron_right_rounded),
+                        trailing: const AppSettingsChevron(),
                         onTap: _isBusy
                             ? null
                             : () => _showDeviceOverridesSheet(context),
@@ -257,9 +264,9 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                   const SizedBox(height: 16),
                   Text(
                     AppCopy.text('ui97c1cc57'),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          height: 1.45,
-                        ),
+                    style: AppTokens.bodyMd.copyWith(
+                      color: AppTokens.mutedTextFor(context),
+                    ),
                   ),
                 ],
                 if (_actionLabel(permissionState) != null) ...[

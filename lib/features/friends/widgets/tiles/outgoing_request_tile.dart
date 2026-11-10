@@ -1,9 +1,10 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
-import 'package:zap/app/theme/app_theme.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/features/friends/models/friend_request_model.dart';
 import 'package:zap/features/friends/widgets/tiles/friend_tile_components.dart';
 
+/// Figma "Friend Tile" (Type=Outgoing): Pending pill and a cancel ✕.
 class OutgoingRequestTile extends StatelessWidget {
   final FriendRequest request;
   final VoidCallback? onCancel;
@@ -16,7 +17,6 @@ class OutgoingRequestTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final primaryLabel = request.toDisplayName.trim().isNotEmpty
         ? request.toDisplayName.trim()
         : request.toIdentifier.trim().isNotEmpty
@@ -28,67 +28,30 @@ class OutgoingRequestTile extends StatelessWidget {
         ? request.toIdentifier.trim()
         : request.toEmail.trim();
 
-    return FriendCardSurface(
-      borderColor: theme.dividerColor.withValues(alpha: 0.85),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+      child: Row(
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              FriendInitialAvatar(
-                label: primaryLabel,
-                isOnline: false,
-                accent: AppTheme.primaryColor,
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        primaryLabel,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        identifier.isNotEmpty && identifier != primaryLabel
-                            ? AppCopy.text(
-                                'ui75995d2b', [(identifier).toString()])
-                            : AppCopy.text('ui3352afdc'),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.62),
-                          fontWeight: FontWeight.w600,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+          FriendAvatar(label: primaryLabel),
+          const SizedBox(width: 12),
+          Expanded(
+            child: FriendTileText(
+              title: primaryLabel,
+              subtitle: identifier.isNotEmpty && identifier != primaryLabel
+                  ? identifier
+                  : null,
+            ),
           ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: FriendActionButton(
-                  icon: Icons.cancel_outlined,
-                  label: AppCopy.text('ui35afca3b'),
-                  onPressed: onCancel,
-                  destructive: true,
-                ),
-              ),
-            ],
+          const SizedBox(width: 8),
+          FriendStatusPill(
+            label: AppCopy.text('ui3352afdc'),
+            tone: FriendPillTone.neutral,
+          ),
+          const SizedBox(width: 4),
+          FriendIconButton(
+            icon: LucideIcons.x,
+            tooltip: AppCopy.text('ui35afca3b'),
+            onPressed: onCancel,
           ),
         ],
       ),

@@ -5,6 +5,7 @@ import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
+import 'package:zap/features/transfers/shared/widgets/common/home_icon_tile.dart';
 import 'package:zap/shared/state/zap.dart';
 
 class FirstTransferCard extends StatelessWidget {
@@ -20,93 +21,61 @@ class FirstTransferCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTokens.isDark(context);
-
+    final muted = AppTokens.mutedTextFor(context);
     return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTokens.space20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppTokens.r20),
         color: AppTokens.cardFor(context),
-        border: Border.all(color: AppTokens.borderFor(context)),
-        boxShadow: AppTokens.shadowSm,
+        border: Border.all(color: AppTokens.subtleBorderFor(context)),
       ),
-      child: AppGlassCard(
-        opacity: isDark ? 0.30 : 0.50,
-        padding: const EdgeInsets.all(AppTokens.space20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppTokens.signalBlue.withValues(alpha: 0.14),
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    LucideIcons.zap,
-                    color: AppTokens.signalBlue,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: AppTokens.space12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppCopy.text('ui34f48578'),
-                        style: AppTokens.titleLg.copyWith(
-                          color: AppTokens.textFor(context),
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: AppTokens.trackingTight,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        AppCopy.text('uibbd12f21'),
-                        style: AppTokens.label.copyWith(
-                          color: AppTokens.mutedTextFor(context),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const HomeIconTile(icon: LucideIcons.zap, size: 48),
+          const SizedBox(height: AppTokens.space12),
+          Text(
+            AppCopy.text('uibbd12f21'),
+            style: AppTokens.bodyMd.copyWith(
+              color: AppTokens.accentFor(context),
+              fontWeight: FontWeight.w500,
             ),
-            const SizedBox(height: AppTokens.space16),
-            Text(
-              AppCopy.text('uib71d4612'),
-              style: AppTokens.bodyMd.copyWith(
-                color: AppTokens.textFor(context).withValues(alpha: 0.85),
-                height: 1.45,
-                fontWeight: FontWeight.w400,
+          ),
+          const SizedBox(height: AppTokens.space12),
+          Text(
+            AppCopy.text('ui34f48578'),
+            style: AppTokens.displayMd.copyWith(
+              color: AppTokens.textFor(context),
+            ),
+          ),
+          const SizedBox(height: AppTokens.space12),
+          Text(
+            AppCopy.text('uib71d4612'),
+            style: AppTokens.body.copyWith(color: muted, height: 1.6),
+          ),
+          const SizedBox(height: AppTokens.space12),
+          Row(
+            children: [
+              Expanded(
+                child: AppButton(
+                  label: AppCopy.text('ui766a583e'),
+                  icon: LucideIcons.send,
+                  onTap: _startTransfer,
+                ),
               ),
-            ),
-            const SizedBox(height: AppTokens.space20),
-            Row(
-              children: [
-                Expanded(
-                  child: AppButton(
-                    label: AppCopy.text('ui766a583e'),
-                    icon: LucideIcons.arrow_right,
-                    onTap: _startTransfer,
-                    size: AppButtonSize.sm,
-                  ),
-                ),
-                const SizedBox(width: AppTokens.space8),
-                AppIconButton(
+              const SizedBox(width: 10),
+              Expanded(
+                child: AppButton(
+                  label: AppCopy.text('uif629ec3e'),
                   icon: LucideIcons.list_checks,
-                  tooltip: AppCopy.text('uif629ec3e'),
+                  variant: AppButtonVariant.secondary,
                   onTap: () => Zap.toNamed(AppRoutes.setupChecklist),
                 ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
