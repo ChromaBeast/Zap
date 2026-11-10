@@ -42,12 +42,22 @@ class HandleSetupFields extends StatelessWidget {
           textInputAction: textInputAction,
           onFieldSubmitted: onFieldSubmitted,
         ),
-        const SizedBox(height: AppTokens.space12),
-        AppToggle(
-          value: handleSearchEnabled,
-          onChanged: enabled ? onSearchEnabledChanged : null,
-          label: AppCopy.text('ui56a785a9'),
-          subtitle: AppCopy.text('uid450faf4'),
+        const SizedBox(height: AppTokens.space16),
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppTokens.space16,
+            vertical: 14,
+          ),
+          decoration: BoxDecoration(
+            color: AppTokens.cardFor(context),
+            borderRadius: BorderRadius.circular(AppTokens.r16),
+          ),
+          child: AppToggle(
+            value: handleSearchEnabled,
+            onChanged: enabled ? onSearchEnabledChanged : null,
+            label: AppCopy.text('ui56a785a9'),
+            subtitle: AppCopy.text('uid450faf4'),
+          ),
         ),
       ],
     );

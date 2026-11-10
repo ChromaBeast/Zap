@@ -1,16 +1,17 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/controllers/auth_update_gate_state.dart';
+import 'package:zap/features/auth/widgets/auth_button.dart';
+import 'package:zap/features/auth/widgets/auth_hero_icon.dart';
 
 /// Forced-update / Shorebird restart gate shown before authentication.
 ///
-/// Deliberately a standalone full-screen gate rather than an [AuthCard]
-/// layout, but it speaks the same design language: breathe ambient behind a
-/// glass panel lit by a single signal-blue accent, token typography, and
-/// [AppButton] actions. The old hand-rolled surface-to-primary gradient is
-/// subsumed by the ambient wash, which is already signal-blue and dark-aware.
+/// A calm, centred status screen: an 88px tinted hero icon, title, message, a
+/// small accent status line, the actions, and the current version pinned to
+/// the bottom.
 class AuthUpdateGateScreen extends StatelessWidget {
   const AuthUpdateGateScreen({
     super.key,
@@ -21,71 +22,47 @@ class AuthUpdateGateScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppScaffold(
-      ambient: AmbientMode.breathe,
-      ambientColor: AppTokens.signalBlue,
-      body: Center(
-        child: SingleChildScrollView(
+    final accent = AppTokens.accentFor(context);
+    return Scaffold(
+      backgroundColor: AppTokens.backgroundFor(context),
+      body: SafeArea(
+        child: LayoutBuilder(
           // Scrollable so a long localized message or large text scale can
           // never clip the actions off a small screen.
-          padding: const EdgeInsets.symmetric(vertical: AppTokens.space24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: AppCard(
-              elevated: true,
-              borderRadius: AppTokens.radiusXl,
-              padding: const EdgeInsets.all(AppTokens.space24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _UpdateHeader(state: state),
-                  const SizedBox(height: AppTokens.space24),
-                  Text(
-                    state.title,
-                    textAlign: TextAlign.center,
-                    style: AppTokens.displayLg.copyWith(
-                      color: AppTokens.textFor(context),
-                    ),
-                  ),
-                  const SizedBox(height: AppTokens.space12),
-                  Text(
-                    state.message,
-                    textAlign: TextAlign.center,
-                    style: AppTokens.body.copyWith(
-                      color: AppTokens.mutedTextFor(context),
-                    ),
-                  ),
-                  const SizedBox(height: AppTokens.space16),
-                  _VersionChip(versionLabel: state.currentVersionLabel),
-                  const SizedBox(height: AppTokens.space24),
-                  if (state.isChecking)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: AppTokens.space16),
-                      child: Center(child: AppProgressIndicator()),
-                    ),
-                  AppButton(
-                    label: state.primaryActionLabel,
-                    variant: AppButtonVariant.primary,
-                    // Loading takes over only where the action is unavailable
-                    // anyway, so tap availability matches the previous
-                    // enabled/disabled FilledButton in every combination.
-                    isLoading: state.isChecking && !state.primaryActionEnabled,
-                    onTap: state.primaryActionEnabled
-                        ? state.onPrimaryAction
-                        : null,
-                    fullWidth: true,
-                  ),
-                  if (state.showSecondaryAction) ...[
-                    const SizedBox(height: AppTokens.space12),
-                    AppButton(
-                      label: state.secondaryActionLabel!,
-                      variant: AppButtonVariant.ghost,
-                      onTap: state.onSecondaryAction,
-                      fullWidth: true,
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTokens.space24,
+              vertical: AppTokens.space24,
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: 440,
+                  minHeight: (constraints.maxHeight - AppTokens.space48)
+                      .clamp(0.0, double.infinity),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: AppTokens.space24),
+                    _body(context, accent),
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppTokens.space32),
+                      child: Text(
+                        state.currentVersionLabel.isEmpty
+                            ? AppCopy.text('uiedd06259')
+                            : AppCopy.text('ui1609c444',
+                                [(state.currentVersionLabel).toString()]),
+                        textAlign: TextAlign.center,
+                        style: AppTokens.bodyMd.copyWith(
+                          fontWeight: FontWeight.w500,
+                          color: AppTokens.mutedTextFor(context),
+                        ),
+                      ),
                     ),
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -93,75 +70,80 @@ class AuthUpdateGateScreen extends StatelessWidget {
       ),
     );
   }
-}
 
-class _UpdateHeader extends StatelessWidget {
-  const _UpdateHeader({required this.state});
-
-  final AuthUpdateGateState state;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _body(BuildContext context, Color accent) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          width: 76,
-          height: 76,
-          decoration: BoxDecoration(
-            color: AppTokens.signalBlue.withValues(alpha: 0.12),
-            shape: BoxShape.circle,
+        Center(
+          child: AuthHeroIcon(
+            icon: state.isBlockingUpdate
+                ? LucideIcons.download
+                : LucideIcons.refresh_cw,
+            size: 88,
           ),
-          child: Icon(
-            state.isBlockingUpdate
-                ? Icons.system_update_alt_rounded
-                : Icons.sync,
-            size: 38,
-            color: AppTokens.signalBlue,
+        ),
+        const SizedBox(height: AppTokens.space24),
+        Semantics(
+          header: true,
+          child: Text(
+            state.title,
+            textAlign: TextAlign.center,
+            style: AppTokens.displayMd.copyWith(
+              color: AppTokens.textFor(context),
+            ),
           ),
         ),
         const SizedBox(height: AppTokens.space12),
         Text(
-          state.isBlockingUpdate
-              ? AppCopy.text('uia9789e95')
-              : AppCopy.text('ui642d8934'),
+          state.message,
           textAlign: TextAlign.center,
-          style: AppTokens.bodyMd.copyWith(
-            color: AppTokens.signalBlue,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _VersionChip extends StatelessWidget {
-  const _VersionChip({required this.versionLabel});
-
-  final String versionLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppTokens.space16,
-          vertical: AppTokens.space8,
-        ),
-        decoration: BoxDecoration(
-          color: AppTokens.elevatedFor(context),
-          borderRadius: BorderRadius.circular(AppTokens.rFull),
-        ),
-        child: Text(
-          versionLabel.isEmpty
-              ? AppCopy.text('uiedd06259')
-              : AppCopy.text('ui1609c444', [(versionLabel).toString()]),
-          style: AppTokens.bodyMd.copyWith(
+          style: AppTokens.body.copyWith(
             color: AppTokens.mutedTextFor(context),
-            fontWeight: FontWeight.w700,
           ),
         ),
-      ),
+        const SizedBox(height: AppTokens.space16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (state.isChecking) ...[
+              AppProgressIndicator(size: 14, strokeWidth: 2, color: accent),
+              const SizedBox(width: AppTokens.space8),
+            ],
+            Flexible(
+              child: Text(
+                state.isBlockingUpdate
+                    ? AppCopy.text('uia9789e95')
+                    : AppCopy.text('ui642d8934'),
+                textAlign: TextAlign.center,
+                style: AppTokens.bodyMd.copyWith(
+                  color: accent,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppTokens.space32),
+        AuthButton(
+          label: state.primaryActionLabel,
+          // Loading takes over only where the action is unavailable anyway, so
+          // tap availability matches the previous enabled/disabled button in
+          // every combination.
+          isLoading: state.isChecking && !state.primaryActionEnabled,
+          onTap: state.primaryActionEnabled ? state.onPrimaryAction : null,
+        ),
+        if (state.showSecondaryAction) ...[
+          const SizedBox(height: AppTokens.space12),
+          AppButton(
+            label: state.secondaryActionLabel!,
+            variant: AppButtonVariant.ghost,
+            onTap: state.onSecondaryAction,
+            fullWidth: true,
+          ),
+        ],
+      ],
     );
   }
 }

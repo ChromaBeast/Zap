@@ -23,7 +23,7 @@ class AuthFooterLink extends StatelessWidget {
   final String actionLabel;
   final VoidCallback onTap;
 
-  /// Defaults to [AppTokens.signalBlue].
+  /// Defaults to [AppTokens.accentFor].
   final Color? actionColor;
 
   @override
@@ -43,6 +43,7 @@ class AuthFooterLink extends StatelessWidget {
           label: actionLabel,
           onTap: onTap,
           color: actionColor,
+          fontSize: 15,
         ),
       ],
     );
