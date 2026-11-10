@@ -38,7 +38,7 @@ class SignupPasswordFields extends StatelessWidget {
           hint: '••••••••',
           controller: passwordController,
           focusNode: passwordFocus,
-          prefixIcon: Icon(LucideIcons.lock, size: 18, color: iconColor),
+          prefixIcon: Icon(LucideIcons.lock, size: 20, color: iconColor),
           obscure: true,
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.newPassword],
@@ -60,7 +60,7 @@ class SignupPasswordFields extends StatelessWidget {
           focusNode: confirmFocus,
           fieldKey: confirmKey,
           prefixIcon:
-              Icon(LucideIcons.shield_check, size: 18, color: iconColor),
+              Icon(LucideIcons.shield_check, size: 20, color: iconColor),
           obscure: true,
           textInputAction: TextInputAction.done,
           autofillHints: const [AutofillHints.newPassword],

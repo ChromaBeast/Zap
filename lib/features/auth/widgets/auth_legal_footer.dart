@@ -9,33 +9,27 @@ class AuthLegalFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppTokens.bodyMd.copyWith(
-      color: AppTokens.mutedTextFor(context),
+    final style = AppTokens.bodyMd.copyWith(
       fontSize: 12,
+      fontWeight: FontWeight.w500,
+      color: AppTokens.mutedTextFor(context),
     );
 
     return Wrap(
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text(AppCopy.text('ui6f2c7466'), style: muted),
+        Text(AppCopy.text('ui6f2c7466'), style: style),
         Semantics(
           link: true,
           child: InkWell(
             onTap: SupportActions.openPrivacyPolicy,
             borderRadius: BorderRadius.circular(AppTokens.r8),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppTokens.space4,
-                vertical: AppTokens.space4,
-              ),
+              padding: const EdgeInsets.all(AppTokens.space4),
               child: Text(
                 AppCopy.text('ui2526541f'),
-                style: AppTokens.bodyMd.copyWith(
-                  color: AppTokens.signalBlue,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                ),
+                style: style.copyWith(color: AppTokens.accentFor(context)),
               ),
             ),
           ),

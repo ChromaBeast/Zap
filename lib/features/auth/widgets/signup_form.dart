@@ -2,7 +2,6 @@ import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zap/app/routes/app_routes.dart';
-import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/auth/services/account_handle_service.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
@@ -159,7 +158,7 @@ class _SignupFormState extends State<SignupForm> {
                   setState(() => _handleSearchEnabled = val),
               handleService: _handleService,
             ),
-            const SizedBox(height: AppTokens.space16),
+            const SizedBox(height: 14),
             SignupPasswordFields(
               passwordController: _passwordController,
               confirmPasswordController: _confirmPasswordController,
@@ -169,7 +168,7 @@ class _SignupFormState extends State<SignupForm> {
               strength: _strength,
               onSubmit: _handleSignup,
             ),
-            const SizedBox(height: AppTokens.space16),
+            const SizedBox(height: 14),
             SignupActions(
               agreeTerms: _agreeTerms,
               onAgreeTermsChanged: (v) => setState(() => _agreeTerms = v),

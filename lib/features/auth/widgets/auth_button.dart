@@ -26,15 +26,22 @@ class AuthButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onTap != null && !isLoading;
-    final primaryColor = backgroundColor ?? AppTokens.signalBlue;
+    final primaryColor = backgroundColor ?? AppTokens.primaryDark;
 
-    final bg = isOutlined ? AppTokens.elevatedFor(context) : primaryColor;
-    final fg = isOutlined ? AppTokens.textFor(context) : Colors.white;
-    final border = isOutlined
-        ? Border.all(
-            color: AppTokens.borderFor(context),
-            width: 1.2,
-          )
+    // Disabled buttons drop to a quiet sunken fill with muted ink rather than
+    // a washed-out blue, matching the design system's disabled state.
+    final bg = !enabled && !isLoading
+        ? AppTokens.elevatedFor(context)
+        : isOutlined
+            ? AppTokens.cardFor(context)
+            : primaryColor;
+    final fg = !enabled && !isLoading
+        ? AppTokens.mutedTextFor(context)
+        : isOutlined
+            ? AppTokens.textFor(context)
+            : Colors.white;
+    final border = isOutlined && enabled
+        ? Border.all(color: AppTokens.borderFor(context))
         : null;
 
     return AppPressable(
@@ -46,19 +53,9 @@ class AuthButton extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 52),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            color: enabled ? bg : bg.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(16),
+            color: hovered && enabled ? Color.lerp(bg, fg, 0.06) : bg,
+            borderRadius: BorderRadius.circular(AppTokens.r16),
             border: border,
-            boxShadow: !isOutlined && enabled
-                ? [
-                    BoxShadow(
-                      color:
-                          primaryColor.withValues(alpha: pressed ? 0.20 : 0.12),
-                      blurRadius: pressed ? 8 : 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ]
-                : null,
           ),
           alignment: Alignment.center,
           child: AnimatedScale(
@@ -85,8 +82,8 @@ class AuthButton extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: AppTokens.body.copyWith(
                           color: fg,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
                         ),
                       )),
                     ],

@@ -7,7 +7,7 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/auth/widgets/auth_button.dart';
-import 'package:zap/features/auth/widgets/auth_footer_link.dart';
+import 'package:zap/features/auth/widgets/auth_back_link.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
 import 'package:zap/features/auth/widgets/auth_text_field.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -68,41 +68,21 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           ? AppCopy.text(
               'uidcd01328', [(_emailController.text.trim()).toString()])
           : AppCopy.text('ui1742ce50'),
+      showLegalFooter: false,
+      leading: AuthBackLink(
+        label: AppCopy.text('ui5b7ba2af'),
+        onTap: _backToLogin,
+      ),
+      heroIcon: _sentSuccess ? LucideIcons.mail_check : LucideIcons.lock,
+      heroTone: _sentSuccess ? AppTokens.successFor(context) : null,
       form: _sentSuccess ? _sentBody() : _formBody(),
-      footer: _sentSuccess
-          ? null
-          : AuthFooterLink(
-              actionLabel: 'Back to sign in',
-              onTap: _backToLogin,
-            ),
     );
   }
 
   Widget _sentBody() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Center(
-          child: Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: AppTokens.signalGreen.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              LucideIcons.mail_check,
-              size: 40,
-              color: AppTokens.signalGreen,
-            ),
-          ),
-        ),
-        const SizedBox(height: AppTokens.space32),
-        AuthButton(
-          label: AppCopy.text('ui5b7ba2af'),
-          onTap: _backToLogin,
-        ),
-      ],
+    return AuthButton(
+      label: AppCopy.text('ui5b7ba2af'),
+      onTap: _backToLogin,
     );
   }
 
@@ -121,7 +101,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               hint: AppCopy.text('ui94e61966'),
               controller: _emailController,
               focusNode: _emailFocus,
-              prefixIcon: Icon(LucideIcons.mail, size: 18, color: iconColor),
+              prefixIcon: Icon(LucideIcons.mail, size: 20, color: iconColor),
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.done,
               autofillHints: const [
@@ -137,8 +117,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 return null;
               },
             ),
-            const SizedBox(height: AppTokens.space24),
+            const SizedBox(height: AppTokens.space32),
             AuthButton(
+              icon: const Icon(LucideIcons.send, size: 20, color: Colors.white),
               label: AppCopy.text('uie10f2988'),
               isLoading: _isLoading,
               onTap: _handleReset,
