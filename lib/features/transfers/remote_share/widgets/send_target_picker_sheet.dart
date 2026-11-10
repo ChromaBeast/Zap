@@ -104,7 +104,8 @@ class _SendTargetPickerBody extends StatelessWidget {
                         onRetryDiscovery: discovery.startWatchingNearby,
                       ),
                     ),
-                    _PickerTargets(controller: controller),
+                    _PickerTargets(
+                        controller: controller, discovery: discovery),
                   ],
                 ),
               ),
