@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/features/transfers/shared/widgets/common/home_icon_tile.dart';
 
 /// Readable recipient row with pointer and keyboard activation.
 class CircularTargetCard extends StatelessWidget {
@@ -20,66 +21,97 @@ class CircularTargetCard extends StatelessWidget {
     final subtitle =
         guidance == null || guidance.isEmpty ? role : '$role · $guidance';
     final status = target.isOnline ? 'Available' : 'Offline';
-    final statusColor = target.isOnline
-        ? AppTokens.signalGreen
-        : AppTokens.mutedTextFor(context);
+    final online = target.isOnline;
+    final dotColor = online
+        ? AppTokens.successFor(context)
+        : AppTokens.tertiaryTextFor(context);
+    final radius = BorderRadius.circular(AppTokens.r20);
+    final Widget leading = target.kind == PickerTargetKind.friend
+        ? AppAvatar(
+            imageUrl: target.imageUrl,
+            initials: target.initials ?? 'U',
+            statusColor: dotColor,
+            size: 48)
+        : HomeIconTile(
+            icon: target.type == 'laptop'
+                ? LucideIcons.laptop
+                : LucideIcons.smartphone,
+            size: 48,
+            iconSize: 24,
+            tone: online ? HomeTone.teal : HomeTone.neutral,
+            foreground: online
+                ? AppTokens.textFor(context)
+                : AppTokens.tertiaryTextFor(context),
+          );
+    final Widget trailing =
+        target.isOwnDevice && !online && target.onRemoveTap != null
+            ? PopupMenuButton<String>(
+                tooltip: AppCopy.text('uiManageSavedDevice'),
+                onSelected: (_) => target.onRemoveTap!(),
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: 'remove',
+                    child: Text(AppCopy.text('uiRemoveSavedDevice')),
+                  ),
+                ],
+              )
+            : Icon(LucideIcons.chevron_right,
+                size: 20, color: AppTokens.tertiaryTextFor(context));
     return Semantics(
       button: true,
       label: '${target.name}, $subtitle, $status',
-      child: AppCard(
-        onTap: target.onTap,
-        padding: const EdgeInsets.all(12),
-        child: Row(children: [
-          if (target.kind == PickerTargetKind.friend)
-            AppAvatar(
-                imageUrl: target.imageUrl,
-                initials: target.initials ?? 'U',
-                statusColor: statusColor,
-                size: 40)
-          else
-            SizedBox(
-              width: 40,
-              height: 40,
-              child: Icon(
-                  target.type == 'laptop'
-                      ? LucideIcons.laptop
-                      : LucideIcons.smartphone,
-                  size: 28,
-                  color: statusColor),
-            ),
-          const SizedBox(width: 12),
-          Expanded(
-              child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(target.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTokens.titleMd
-                      .copyWith(color: AppTokens.textFor(context))),
-              const SizedBox(height: 4),
-              Text(subtitle,
-                  style: AppTokens.bodyMd
-                      .copyWith(color: AppTokens.mutedTextFor(context))),
-            ],
-          )),
-          const SizedBox(width: 8),
-          if (target.isOwnDevice &&
-              !target.isOnline &&
-              target.onRemoveTap != null)
-            PopupMenuButton<String>(
-              tooltip: AppCopy.text('uiManageSavedDevice'),
-              onSelected: (_) => target.onRemoveTap!(),
-              itemBuilder: (_) => [
-                PopupMenuItem(
-                  value: 'remove',
-                  child: Text(AppCopy.text('uiRemoveSavedDevice')),
+      child: Material(
+        color: AppTokens.cardFor(context),
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: AppTokens.subtleBorderFor(context)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: target.onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+            child: Row(children: [
+              Opacity(opacity: online ? 1 : 0.6, child: leading),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Opacity(
+                  opacity: online ? 1 : 0.6,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(target.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTokens.titleMd
+                              .copyWith(color: AppTokens.textFor(context))),
+                      const SizedBox(height: 4),
+                      Row(children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                              color: dotColor, shape: BoxShape.circle),
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTokens.bodyMd.copyWith(
+                                  color: AppTokens.mutedTextFor(context))),
+                        ),
+                      ]),
+                    ],
+                  ),
                 ),
-              ],
-            )
-          else
-            const Icon(LucideIcons.chevron_right, size: 20),
-        ]),
+              ),
+              const SizedBox(width: 8),
+              trailing,
+            ]),
+          ),
+        ),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 
 class HomeWarmupSectionStack extends StatelessWidget {
   const HomeWarmupSectionStack({super.key});
@@ -40,7 +41,7 @@ class HomeWarmupPlaceholderSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final surface = theme.cardColor;
+    final surface = AppTokens.cardFor(context);
     final lineColor = theme.colorScheme.onSurface.withValues(alpha: 0.08);
 
     return Container(
@@ -48,10 +49,8 @@ class HomeWarmupPlaceholderSection extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: theme.colorScheme.onSurface.withValues(alpha: 0.08),
-        ),
+        borderRadius: BorderRadius.circular(AppTokens.r20),
+        border: Border.all(color: AppTokens.subtleBorderFor(context)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,10 +60,11 @@ class HomeWarmupPlaceholderSection extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(14),
+                  color: AppTokens.accentFor(context).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppTokens.r12),
                 ),
-                child: Icon(icon, color: theme.colorScheme.primary, size: 20),
+                child:
+                    Icon(icon, color: AppTokens.accentFor(context), size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
