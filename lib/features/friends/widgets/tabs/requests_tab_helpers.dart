@@ -1,5 +1,7 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/features/friends/widgets/tiles/friend_tile_components.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 
 Future<void> confirmBulkAction(
@@ -24,55 +26,50 @@ Future<void> confirmBulkAction(
   }
 }
 
-class SectionHeader extends StatelessWidget {
-  final String title;
-  final int count;
-  final Widget? trailing;
-
-  const SectionHeader({
+/// Accept all (tonal) and Decline all (text) — Figma Requests header.
+class BulkRequestActions extends StatelessWidget {
+  const BulkRequestActions({
     super.key,
-    required this.title,
-    required this.count,
-    this.trailing,
+    required this.onAcceptAll,
+    required this.onDeclineAll,
   });
+
+  final VoidCallback onAcceptAll;
+  final VoidCallback onDeclineAll;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            title,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
-            ),
+    return Semantics(
+      container: true,
+      label: AppCopy.text('ui3171a39a'),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FriendTonalButton(
+            label: AppCopy.text('uid0efcbee'),
+            onPressed: onAcceptAll,
           ),
-        ),
-        const SizedBox(width: 12),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: theme.cardColor,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: theme.dividerColor.withValues(alpha: 0.75),
+          const SizedBox(width: 4),
+          TextButton(
+            onPressed: onDeclineAll,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 40),
+              fixedSize: const Size.fromHeight(40),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              foregroundColor: AppTokens.accentFor(context),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppTokens.r12),
+              ),
+              textStyle: AppTokens.label.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0,
+              ),
             ),
+            child: Text(AppCopy.text('ui60937e5e')),
           ),
-          child: Text(
-            '$count',
-            style: theme.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        if (trailing != null) ...[
-          const SizedBox(width: 8),
-          trailing!,
         ],
-      ],
+      ),
     );
   }
 }

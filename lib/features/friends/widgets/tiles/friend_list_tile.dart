@@ -1,15 +1,19 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
-import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/features/friends/widgets/tiles/friend_tile_components.dart';
 
+/// Figma "Friend Tile" (Type=Friend / Friend offline).
 class FriendListTile extends StatelessWidget {
   final Friend friend;
   final VoidCallback? onTap;
   final VoidCallback? onRemove;
   final VoidCallback? onToggleFavorite;
+  final VoidCallback? onSend;
+  final bool selected;
 
   const FriendListTile({
     super.key,
@@ -17,63 +21,65 @@ class FriendListTile extends StatelessWidget {
     this.onTap,
     this.onRemove,
     this.onToggleFavorite,
+    this.onSend,
+    this.selected = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return AppSignalBuilder(() {
-      final label = _friendLabel(friend);
+      final label = friendLabel(friend);
+      final online = friend.isOnline.value;
       final email = friend.friendEmail.trim();
-      final showEmail = friend.friendDisplayName.trim().isEmpty;
+      final subtitle =
+          online ? (email == label ? null : email) : AppCopy.text('uif42ffecf');
+      final radius = BorderRadius.circular(AppTokens.r16);
 
       return Material(
-        color: Colors.transparent,
+        color: selected
+            ? AppTokens.signalBlue.withValues(alpha: 0.1)
+            : Colors.transparent,
+        borderRadius: radius,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppTokens.r18),
+          borderRadius: radius,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
             child: Row(
               children: [
-                _FriendManagementAvatar(
-                  label: label,
-                  isOnline: friend.isOnline.value,
-                  photoUrl: friend.photoUrl,
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        label,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      if (showEmail) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          email,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurface
-                                .withValues(alpha: 0.62),
-                            fontWeight: FontWeight.w500,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ],
+                Semantics(
+                  label: online ? null : AppCopy.text('uif42ffecf'),
+                  child: FriendAvatar(
+                    label: label,
+                    photoUrl: friend.photoUrl,
+                    online: online,
                   ),
                 ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FriendTileText(title: label, subtitle: subtitle),
+                ),
+                if (friend.isFavorite) ...[
+                  Icon(
+                    Icons.star_rounded,
+                    size: 16,
+                    color: AppTokens.warningStrong,
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                if (onSend != null)
+                  FriendIconButton(
+                    icon: LucideIcons.send,
+                    tooltip: AppCopy.text('ui13788018'),
+                    onPressed: onSend,
+                  ),
                 PopupMenuButton<String>(
                   tooltip: AppCopy.text('ui3074e04b'),
+                  icon: Icon(
+                    LucideIcons.ellipsis,
+                    size: 20,
+                    color: AppTokens.textFor(context),
+                  ),
                   onSelected: (value) {
                     if (value == 'favorite') {
                       onToggleFavorite?.call();
@@ -104,37 +110,7 @@ class FriendListTile extends StatelessWidget {
   }
 }
 
-class _FriendManagementAvatar extends StatelessWidget {
-  const _FriendManagementAvatar({
-    required this.label,
-    required this.isOnline,
-    this.photoUrl,
-  });
-
-  final String label;
-  final bool isOnline;
-  final String? photoUrl;
-
-  @override
-  Widget build(BuildContext context) {
-    final avatar = AppAvatar(
-      size: 48,
-      imageUrl: photoUrl,
-      initials: label.isNotEmpty ? label[0].toUpperCase() : '?',
-      statusColor: isOnline ? AppTokens.signalGreen : Colors.grey,
-    );
-    if (isOnline) return avatar;
-    return Semantics(
-      label: AppCopy.text('uif42ffecf'),
-      child: Tooltip(
-        message: AppCopy.text('uif42ffecf'),
-        child: avatar,
-      ),
-    );
-  }
-}
-
-String _friendLabel(Friend friend) {
+String friendLabel(Friend friend) {
   if (friend.friendDisplayName.trim().isNotEmpty) {
     return friend.friendDisplayName.trim();
   }

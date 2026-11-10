@@ -2,26 +2,14 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
-// A palette of muted, brand-adjacent hues used for deterministic avatar
-// backgrounds. These are intentionally de-saturated so text initials remain
-// legible at all times.
-const _avatarPalette = [
-  Color(0xFF1E4D8C), // muted navy-blue
-  Color(0xFF1A5C4A), // muted teal-green
-  Color(0xFF7A3A1E), // muted amber-brown
-  Color(0xFF4A2080), // muted indigo
-  Color(0xFF5A1A3A), // muted rose-plum
-  Color(0xFF2A4A30), // muted forest
-  Color(0xFF3A3A1E), // muted olive
-  Color(0xFF1E3A5A), // muted steel-blue
-];
+/// Figma "Avatar": initials sit on the soft friend tint with the text-safe
+/// friend ink, so every person reads as the same purple "friend" tone.
+Color _initialsTintFor(BuildContext context) => AppTokens.isDark(context)
+    ? AppTokens.signalPurple.withValues(alpha: 0.18)
+    : const Color(0xFFF5E8FD);
 
-/// Returns a stable color derived from [seed] by hashing its characters.
-Color _deterministicColor(String seed) {
-  if (seed.isEmpty) return _avatarPalette.first;
-  final hash = seed.runes.fold<int>(0, (v, r) => v * 31 + r);
-  return _avatarPalette[hash.abs() % _avatarPalette.length];
-}
+Color _initialsInkFor(BuildContext context) =>
+    AppTokens.isDark(context) ? AppTokens.signalPurple : AppTokens.friendStrong;
 
 class AppAvatar extends StatelessWidget {
   final String? imageUrl;
@@ -29,9 +17,9 @@ class AppAvatar extends StatelessWidget {
   final double size;
   final Color? statusColor;
   final IconData? fallbackIcon;
-  /// When provided, used as the avatar background.
-  /// When null and [imageUrl] is also null, a deterministic color is derived
-  /// from [initials] so every user gets a consistent, distinct background.
+
+  /// When provided, used as the avatar background (initials render white).
+  /// When null and [imageUrl] is also null, the friend tint is used.
   final Color? bgColor;
 
   const AppAvatar({
@@ -75,9 +63,7 @@ class AppAvatar extends StatelessWidget {
       final bgParam = uri?.queryParameters['bg'];
       resolvedBg = _getBgColor(context, bgParam);
     } else if (imageUrl == null || imageUrl!.isEmpty) {
-      // Derive a deterministic color from the initials so every user gets a
-      // distinct, consistent avatar background instead of the same neutral grey.
-      resolvedBg = _deterministicColor(initials ?? '');
+      resolvedBg = _initialsTintFor(context);
     } else {
       resolvedBg = AppTokens.elevatedFor(context);
     }
@@ -94,7 +80,7 @@ class AppAvatar extends StatelessWidget {
 
     if (statusColor == null) return avatarContainer;
 
-    final badgeSize = size * 0.28;
+    final badgeSize = (size * 0.275).clamp(9.0, 22.0);
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -108,7 +94,10 @@ class AppAvatar extends StatelessWidget {
             decoration: BoxDecoration(
               color: statusColor,
               shape: BoxShape.circle,
-              border: Border.all(color: AppTokens.cardFor(context), width: 2),
+              border: Border.all(
+                color: AppTokens.cardFor(context),
+                width: size >= 64 ? 3 : 2,
+              ),
             ),
           ),
         ),
@@ -129,7 +118,8 @@ class AppAvatar extends StatelessWidget {
             width: size,
             height: size,
             fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) => _buildFallback(context),
+            errorBuilder: (context, error, stackTrace) =>
+                _buildFallback(context),
           ),
         );
       }
@@ -146,15 +136,15 @@ class AppAvatar extends StatelessWidget {
       );
     }
     if (initials != null && initials!.isNotEmpty) {
-      // Always render initials in white — the deterministic bg is dark enough
-      // to ensure legibility.
       return Center(
         child: Text(
           initials!.toUpperCase(),
           style: AppTokens.label.copyWith(
-            color: Colors.white,
-            fontSize: size * 0.36,
-            fontWeight: FontWeight.w700,
+            color: bgColor != null ? Colors.white : _initialsInkFor(context),
+            fontSize: size * 0.375,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0,
+            height: 1,
           ),
         ),
       );
@@ -167,7 +157,7 @@ class AppAvatar extends StatelessWidget {
       child: Icon(
         fallbackIcon ?? Icons.person_rounded,
         size: size * 0.5,
-        color: Colors.white70,
+        color: bgColor != null ? Colors.white70 : _initialsInkFor(context),
       ),
     );
   }
