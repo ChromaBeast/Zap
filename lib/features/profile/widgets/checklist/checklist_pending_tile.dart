@@ -94,8 +94,8 @@ class _ChecklistPendingTileState extends State<ChecklistPendingTile> {
         shape: BoxShape.circle,
         color: AppTokens.elevatedFor(context),
       ),
-      child: Icon(widget.item.icon,
-          size: 18, color: AppTokens.textFor(context)),
+      child:
+          Icon(widget.item.icon, size: 18, color: AppTokens.textFor(context)),
     );
   }
 }
