@@ -54,7 +54,6 @@ class HomeHeaderVisibility extends StatelessWidget {
     final device = Zap.maybeFind<DeviceService>(logOnFailure: false);
     if (device == null) return const SizedBox.shrink();
 
-    final theme = Theme.of(context);
     final mutedText = AppTokens.mutedTextFor(context);
 
     return AppSignalBuilder(() {
@@ -69,7 +68,7 @@ class HomeHeaderVisibility extends StatelessWidget {
               height: 8,
               decoration: BoxDecoration(
                 color: isVisible
-                    ? AppTokens.signalGreen
+                    ? AppTokens.successFor(context)
                     : mutedText.withValues(alpha: 0.6),
                 shape: BoxShape.circle,
               ),
@@ -80,9 +79,10 @@ class HomeHeaderVisibility extends StatelessWidget {
               isVisible
                   ? AppCopy.text('uicb7a044f')
                   : AppCopy.text('uidbaec539'),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: isVisible ? mutedText : AppTokens.signalBlue,
+              style: AppTokens.bodyMd.copyWith(
+                color: isVisible ? mutedText : AppTokens.accentFor(context),
                 fontWeight: FontWeight.w500,
+                height: 1.5,
               ),
             )),
             if (!isVisible) ...[
@@ -90,7 +90,7 @@ class HomeHeaderVisibility extends StatelessWidget {
               Icon(
                 LucideIcons.chevron_right,
                 size: 13,
-                color: AppTokens.signalBlue.withValues(alpha: 0.7),
+                color: AppTokens.accentFor(context),
               ),
             ],
           ],

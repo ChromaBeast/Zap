@@ -49,12 +49,7 @@ class _ZapStatusBadgeState extends State<AppStatusBadge>
 
   @override
   Widget build(BuildContext context) {
-    final color = switch (widget.status) {
-      AppStatus.success => AppTokens.signalGreen,
-      AppStatus.warning => AppTokens.signalAmber,
-      AppStatus.error => AppTokens.signalRose,
-      AppStatus.pending => Theme.of(context).colorScheme.primary,
-    };
+    final color = AppStatusChip.colorFor(context, widget.status);
     final fallback = switch (widget.status) {
       AppStatus.success => 'Complete',
       AppStatus.warning => 'Warning',
@@ -97,7 +92,6 @@ class _ZapStatusBadgeState extends State<AppStatusBadge>
                 decoration: BoxDecoration(
                   color: color,
                   shape: BoxShape.circle,
-                  boxShadow: AppTokens.glow(color, 12),
                 ),
               ),
             ],
@@ -106,8 +100,12 @@ class _ZapStatusBadgeState extends State<AppStatusBadge>
         const SizedBox(width: AppTokens.space8),
         Text(
           widget.label ?? fallback,
-          style:
-              AppTokens.label.copyWith(color: AppTokens.mutedTextFor(context)),
+          style: TextStyle(
+            fontFamily: AppTokens.fontFamily,
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: AppTokens.mutedTextFor(context),
+          ),
         ),
       ],
     );

@@ -8,11 +8,7 @@ class ActiveTransfersLoadingSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final cardBg = isDark
-        ? AppTokens.surfaceDark.withValues(alpha: 0.65)
-        : AppTokens.surface.withValues(alpha: 0.85);
+    final cardBg = AppTokens.cardFor(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -21,18 +17,17 @@ class ActiveTransfersLoadingSection extends StatelessWidget {
           padding: const EdgeInsets.only(left: 4, bottom: AppTokens.space12),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 LucideIcons.arrow_left_right,
-                color: AppTokens.signalBlue,
+                color: AppTokens.accentFor(context),
                 size: 20,
               ),
               const SizedBox(width: 8),
               Expanded(
                   child: Text(
                 AppCopy.text('ui9a76fea7'),
-                style: AppTokens.titleMd.copyWith(
+                style: AppTokens.titleLg.copyWith(
                   color: AppTokens.textFor(context),
-                  fontWeight: FontWeight.w700,
                 ),
               )),
             ],
@@ -46,20 +41,17 @@ class ActiveTransfersLoadingSection extends StatelessWidget {
               padding: const EdgeInsets.all(AppTokens.space16),
               decoration: BoxDecoration(
                 color: cardBg,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: theme.dividerColor.withValues(alpha: 0.1),
-                  width: 1.2,
-                ),
+                borderRadius: BorderRadius.circular(AppTokens.r20),
+                border: Border.all(color: AppTokens.subtleBorderFor(context)),
               ),
               child: Row(
                 children: [
                   Container(
-                    width: 32,
-                    height: 32,
+                    width: 48,
+                    height: 48,
                     decoration: BoxDecoration(
                       color: AppTokens.elevatedFor(context),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppTokens.r12),
                     ),
                   ),
                   const SizedBox(width: 12),
