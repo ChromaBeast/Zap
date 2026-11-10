@@ -11,12 +11,12 @@ class SettingsSectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 0),
       child: Text(
         title.toUpperCase(),
         style: AppTokens.label.copyWith(
           letterSpacing: AppTokens.trackingCaps,
-          color: color ?? AppTokens.mutedTextFor(context),
+          color: color ?? AppTokens.tertiaryTextFor(context),
         ),
       ),
     );

@@ -33,7 +33,8 @@ class ChecklistProgressBanner extends StatelessWidget {
     final ringColor = completion >= 1.0
         ? AppTokens.successFor(context)
         : AppTokens.accentFor(context);
-    final bgColor = AppTokens.elevatedSurfaceFor(context);
+    final bgColor = AppTokens.accentFor(context)
+        .withValues(alpha: isDark ? 0.18 : 0.10);
     final textColor = AppTokens.textFor(context);
 
     return Container(
@@ -45,7 +46,6 @@ class ChecklistProgressBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(AppTokens.r16),
-        border: Border.all(color: AppTokens.subtleBorderFor(context)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -66,7 +66,7 @@ class ChecklistProgressBanner extends StatelessWidget {
             child: AppProgressRing(
               value: completion,
               size: 52,
-              strokeWidth: 4.5,
+              strokeWidth: 5,
               color: ringColor,
               backgroundColor: isDark ? AppTokens.raisedDark : AppTokens.raised,
               child: Text(

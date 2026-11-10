@@ -62,61 +62,8 @@ class StorageCard extends StatelessWidget {
               fontSize: 13,
             ),
           ),
-          const SizedBox(height: AppTokens.space16),
-          Container(height: 1, color: AppTokens.subtleBorderFor(context)),
-          const SizedBox(height: AppTokens.space16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildCompactStat(
-                context,
-                icon: Icons.people_outline_rounded,
-                count: friendCount,
-                label: AppCopy.text('ui63cc7b7a'),
-              ),
-              Container(
-                width: 1,
-                height: 24,
-                color: AppTokens.subtleBorderFor(context),
-              ),
-              _buildCompactStat(
-                context,
-                icon: Icons.devices_rounded,
-                count: deviceCount,
-                label: AppCopy.text('ui27acf320'),
-              ),
-            ],
-          ),
         ],
       ),
-    );
-  }
-
-  Widget _buildCompactStat(
-    BuildContext context, {
-    required IconData icon,
-    required int count,
-    required String label,
-  }) {
-    return Row(
-      children: [
-        Icon(icon, size: 18, color: AppTokens.mutedTextFor(context)),
-        const SizedBox(width: 8),
-        Text(
-          '$count',
-          style: AppTokens.titleMd.copyWith(
-            fontWeight: FontWeight.bold,
-            color: AppTokens.textFor(context),
-          ),
-        ),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: AppTokens.bodyMd.copyWith(
-            color: AppTokens.mutedTextFor(context),
-          ),
-        ),
-      ],
     );
   }
 }
