@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/database/database.dart';
 
-IconData _getFileTypeIcon(String fileName) {
+IconData historyFileTypeIcon(String fileName) {
   final ext = fileName.split('.').last.toLowerCase();
   switch (ext) {
     case 'jpg':
@@ -93,7 +93,6 @@ class _HistoryFileIconState extends State<HistoryFileIcon> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final item = widget.item;
     final path = item.filePath;
     final fileExists = _fileExists;
@@ -114,71 +113,22 @@ class _HistoryFileIconState extends State<HistoryFileIcon> {
         cacheWidth: 132,
       );
     } else if (isVideo) {
+      final (fg, bg) = historyFileTone(context, ext, false);
       iconWidget = Container(
-        color: Colors.black.withValues(alpha: 0.3),
-        child: const Center(
-          child: Icon(
-            Icons.play_arrow_rounded,
-            color: Colors.white,
-            size: 24,
-          ),
-        ),
-      );
-    } else if (isPdf) {
-      iconWidget = Container(
-        color: AppTokens.signalRose.withValues(alpha: 0.1),
-        child: const Center(
-          child: Icon(
-            Icons.picture_as_pdf_outlined,
-            color: AppTokens.signalRose,
-            size: 22,
-          ),
+        color: bg,
+        child: Center(
+          child: Icon(Icons.play_arrow_rounded, color: fg, size: 24),
         ),
       );
     } else {
-      final iconData = _getFileTypeIcon(item.fileName);
-      Color bgTint;
-      Color iconColor;
-
-      if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic'].contains(ext)) {
-        bgTint = AppTokens.signalPurple.withValues(alpha: 0.08);
-        iconColor = AppTokens.signalPurple;
-      } else if (['mp4', 'mkv', 'mov', 'avi', 'webm'].contains(ext)) {
-        bgTint = AppTokens.signalRose.withValues(alpha: 0.08);
-        iconColor = AppTokens.signalRose;
-      } else if (['mp3', 'wav', 'm4a', 'aac', 'flac'].contains(ext)) {
-        bgTint = AppTokens.signalAmber.withValues(alpha: 0.08);
-        iconColor = AppTokens.signalAmber;
-      } else if ([
-        'pdf',
-        'doc',
-        'docx',
-        'txt',
-        'csv',
-        'xls',
-        'xlsx',
-        'ppt',
-        'pptx',
-        'md'
-      ].contains(ext)) {
-        bgTint = AppTokens.signalBlue.withValues(alpha: 0.08);
-        iconColor = AppTokens.signalBlue;
-      } else if (['zip', 'rar', '7z', 'tar', 'gz'].contains(ext)) {
-        bgTint = AppTokens.signalAmber.withValues(alpha: 0.12);
-        iconColor = AppTokens.signalAmber;
-      } else if (ext == 'apk') {
-        bgTint = AppTokens.signalGreen.withValues(alpha: 0.08);
-        iconColor = AppTokens.signalGreen;
-      } else {
-        bgTint = AppTokens.mutedTextFor(context).withValues(alpha: 0.08);
-        iconColor = AppTokens.mutedTextFor(context);
-      }
-
+      final (fg, bg) = historyFileTone(context, ext, isPdf);
       iconWidget = Container(
-        color: bgTint,
+        color: bg,
         child: Icon(
-          iconData,
-          color: iconColor,
+          isPdf
+              ? Icons.picture_as_pdf_outlined
+              : historyFileTypeIcon(item.fileName),
+          color: fg,
           size: 22,
         ),
       );
@@ -204,11 +154,12 @@ class _HistoryFileIconState extends State<HistoryFileIcon> {
           child: Container(
             padding: const EdgeInsets.all(2.5),
             decoration: BoxDecoration(
-              color:
-                  item.isSender ? AppTokens.signalBlue : AppTokens.signalGreen,
+              color: item.isSender
+                  ? AppTokens.accentFor(context)
+                  : AppTokens.successFor(context),
               shape: BoxShape.circle,
               border: Border.all(
-                color: theme.cardColor,
+                color: AppTokens.cardFor(context),
                 width: 1.5,
               ),
             ),
@@ -224,4 +175,30 @@ class _HistoryFileIconState extends State<HistoryFileIcon> {
       ],
     );
   }
+}
+
+/// Tone tint + AA-safe tone icon colour for a file extension.
+(Color, Color) historyFileTone(BuildContext context, String ext, bool isPdf) {
+  final dark = AppTokens.isDark(context);
+  final alpha = dark ? 0.18 : 0.12;
+  (Color, Color) pair(Color strong, Color signal) =>
+      (dark ? signal : strong, signal.withValues(alpha: alpha));
+  if (isPdf || ['mp4', 'mkv', 'mov', 'avi', 'webm'].contains(ext)) {
+    return pair(AppTokens.dangerStrong, AppTokens.signalRose);
+  }
+  if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic'].contains(ext)) {
+    return pair(AppTokens.friendStrong, AppTokens.signalPurple);
+  }
+  if (['mp3', 'wav', 'm4a', 'aac', 'flac', 'zip', 'rar', '7z', 'tar', 'gz']
+      .contains(ext)) {
+    return pair(AppTokens.warningStrong, AppTokens.signalAmber);
+  }
+  if (['doc', 'docx', 'txt', 'csv', 'xls', 'xlsx', 'ppt', 'pptx', 'md']
+      .contains(ext)) {
+    return pair(AppTokens.primaryDark, AppTokens.signalBlue);
+  }
+  if (ext == 'apk') {
+    return pair(AppTokens.successStrong, AppTokens.signalGreen);
+  }
+  return (AppTokens.mutedTextFor(context), AppTokens.elevatedFor(context));
 }

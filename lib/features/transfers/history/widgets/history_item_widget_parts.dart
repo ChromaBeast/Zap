@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/features/transfers/history/widgets/history_style.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 
-
-
+/// File name (Title M) over a muted "peer · time" line (13/400).
 class HistoryItemText extends StatelessWidget {
   const HistoryItemText({
     super.key,
@@ -20,8 +21,7 @@ class HistoryItemText extends StatelessWidget {
     final peerPart = peerName.isNotEmpty
         ? (item.isSender ? 'Sent to $peerName' : 'Received from $peerName')
         : direction;
-    final sizeLabel = FileSizeFormatter.format(item.fileSize);
-    final subtitle = '$peerPart  •  $sizeLabel';
+    final subtitle = '$peerPart · ${historyTimeLabel(item.timestamp)}';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -29,19 +29,18 @@ class HistoryItemText extends StatelessWidget {
       children: [
         Text(
           item.fileName,
-          style: AppTokens.bodyLg.copyWith(
-            fontWeight: FontWeight.w700,
+          style: AppTokens.titleMd.copyWith(
             color: AppTokens.textFor(context),
           ),
           overflow: TextOverflow.ellipsis,
           maxLines: 1,
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 2),
         Text(
           subtitle,
           style: AppTokens.bodyMd.copyWith(
             color: AppTokens.mutedTextFor(context),
-            fontSize: 12,
+            fontSize: 13,
           ),
           overflow: TextOverflow.ellipsis,
           maxLines: 1,
@@ -51,60 +50,83 @@ class HistoryItemText extends StatelessWidget {
   }
 }
 
-class HistoryItemMeta extends StatelessWidget {
-  const HistoryItemMeta({
+/// "10:42" for today and yesterday (the section label carries the day),
+/// otherwise a short date.
+String historyTimeLabel(DateTime timestamp, {DateTime? now}) {
+  final local = timestamp.toLocal();
+  final ref = now ?? DateTime.now();
+  final today = DateTime(ref.year, ref.month, ref.day);
+  final day = DateTime(local.year, local.month, local.day);
+  if (!day.isBefore(today.subtract(const Duration(days: 1)))) {
+    return DateFormat.Hm().format(local);
+  }
+  return DateFormat.MMMd().format(local);
+}
+
+/// Right column: size (12/500 tertiary) above the status pill.
+class HistoryItemTrailing extends StatelessWidget {
+  const HistoryItemTrailing({
     super.key,
-    required this.item,
-    required this.statusColor,
-    required this.statusText,
+    required this.sizeBytes,
+    required this.statusLabel,
+    required this.tone,
   });
 
-  final TransferHistoryTableData item;
-  final Color statusColor;
-  final String statusText;
+  final int sizeBytes;
+  final String statusLabel;
+  final HistoryTone tone;
 
   @override
   Widget build(BuildContext context) {
-    final cleanStatus = item.status.toLowerCase();
-    final isSuccess = cleanStatus == 'completed' || cleanStatus == 'success';
-    final isFailed = cleanStatus == 'failed';
-    
-    final Color badgeColor = isSuccess 
-        ? AppTokens.signalGreen 
-        : (isFailed ? AppTokens.signalRose : AppTokens.signalAmber);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: badgeColor.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: badgeColor.withValues(alpha: 0.25),
-          width: 1,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(
+          FileSizeFormatter.format(sizeBytes),
+          style: AppTokens.label.copyWith(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0,
+            color: AppTokens.tertiaryTextFor(context),
+            fontFeatures: AppTokens.tabularNums,
+          ),
         ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            isSuccess 
-                ? Icons.check_circle_outline_rounded 
-                : (isFailed ? Icons.error_outline_rounded : Icons.cancel_outlined),
-            size: 11,
-            color: badgeColor,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            statusText,
-            style: AppTokens.label.copyWith(
-              color: badgeColor,
-              fontWeight: FontWeight.w700,
-              fontSize: 10,
-            ),
-          ),
-        ],
-      ),
+        const SizedBox(height: 6),
+        HistoryStatusPill(label: statusLabel, tone: tone),
+      ],
     );
   }
 }
 
+/// Select-mode check: 22px circle, filled deep blue with a white check.
+class HistorySelectCheckbox extends StatelessWidget {
+  const HistorySelectCheckbox({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final bool value;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Transform.scale(
+      scale: 1.1,
+      child: Checkbox(
+        value: value,
+        onChanged: (_) => onChanged(),
+        shape: const CircleBorder(),
+        activeColor: AppTokens.isDark(context)
+            ? AppTokens.signalBlue
+            : AppTokens.primaryDark,
+        checkColor: Colors.white,
+        side: BorderSide(
+          color: AppTokens.borderFor(context),
+          width: 1.5,
+        ),
+      ),
+    );
+  }
+}

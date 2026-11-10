@@ -1,6 +1,8 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/utils/file_type_utils.dart';
 import 'package:zap/features/transfers/history/screens/file_preview_video_widget.dart';
@@ -65,19 +67,49 @@ class _FilePreviewScreenState extends State<FilePreviewScreen> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         elevation: 0,
-        leading: AppIconButton(
-          icon: Icons.arrow_back_ios_new_rounded,
-          color: Colors.white,
-          backgroundColor: Colors.transparent,
-          onTap: () => Zap.back(),
-        ),
-        title: Text(
-          currentItem.fileName,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
+        scrolledUnderElevation: 0,
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: AppTokens.space16),
+          child: Center(
+            child: AppIconButton(
+              icon: Icons.close_rounded,
+              iconSize: 20,
+              color: AppTokens.inkPrimaryDk,
+              backgroundColor: Colors.white.withValues(alpha: 0.12),
+              onTap: () => Zap.back(),
+            ),
           ),
+        ),
+        titleSpacing: AppTokens.space12,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              currentItem.fileName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: AppTokens.fontFamily,
+                color: AppTokens.inkPrimaryDk,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            Text(
+              '${FileSizeFormatter.format(currentItem.fileSize)} · '
+              '${currentItem.isSender ? 'Sent to' : 'Received from'} '
+              '${currentItem.userOrDeviceName}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: AppTokens.fontFamily,
+                color: AppTokens.inkSecDk,
+                fontSize: 13,
+              ),
+            ),
+          ],
         ),
       ),
       body: Stack(
@@ -142,17 +174,27 @@ class _ErrorPreviewState extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Icon(
-          Icons.insert_drive_file_outlined,
-          color: Colors.white54,
-          size: 64,
+        Container(
+          width: 72,
+          height: 72,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(AppTokens.r20),
+          ),
+          child: const Icon(
+            Icons.insert_drive_file_outlined,
+            color: AppTokens.inkSecDk,
+            size: 32,
+          ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppTokens.space16),
         Text(
           message,
+          textAlign: TextAlign.center,
           style: const TextStyle(
-            color: Colors.white70,
-            fontSize: 14,
+            fontFamily: AppTokens.fontFamily,
+            color: AppTokens.inkPrimaryDk,
+            fontSize: 15,
             fontWeight: FontWeight.w500,
           ),
         ),
