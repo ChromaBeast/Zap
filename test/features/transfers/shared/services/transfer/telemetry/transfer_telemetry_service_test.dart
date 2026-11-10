@@ -26,5 +26,24 @@ void main() {
         ['d', 'c', 'b'],
       );
     });
+
+    test('records completed and success as successful outcomes', () {
+      final service = TransferTelemetryService();
+
+      service.start('a');
+      service.start('b');
+      service.start('c');
+      service.end('a', 'completed');
+      service.end('b', 'success');
+      service.end('c', 'failed');
+
+      final outcomes = {
+        for (final e in service.getRecentEvents(limit: 3))
+          e.transferId: e.outcome,
+      };
+      expect(outcomes['a'], TelemetryTransferOutcome.success);
+      expect(outcomes['b'], TelemetryTransferOutcome.success);
+      expect(outcomes['c'], TelemetryTransferOutcome.failed);
+    });
   });
 }
