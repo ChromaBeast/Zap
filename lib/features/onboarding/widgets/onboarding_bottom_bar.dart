@@ -2,10 +2,12 @@ import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_button.dart';
+import 'package:zap/features/auth/widgets/auth_button.dart';
 import 'package:zap/l10n/app_localizations.dart';
 import 'package:zap/features/onboarding/widgets/onboarding_page_indicators.dart';
 
-/// Bottom bar with indicators, primary continue CTA and checklist option.
+/// Phone footer: page dots, the primary CTA and, on the last page, the
+/// "Run setup checklist" link.
 class OnboardingBottomBar extends StatelessWidget {
   const OnboardingBottomBar({
     super.key,
@@ -28,53 +30,82 @@ class OnboardingBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final isLastPage = pageIndex == pageCount - 1;
 
     return Center(
-        child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppTokens.space24,
-                AppTokens.space12,
-                AppTokens.space24,
-                AppTokens.space24,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppTokens.space20,
+            AppTokens.space4,
+            AppTokens.space20,
+            AppTokens.space16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: OnboardingPageIndicators(
+                  count: pageCount,
+                  scrollOffset: scrollOffset,
+                  accentColor: accentColor,
+                ),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Indicators
-                  OnboardingPageIndicators(
-                    count: pageCount,
-                    scrollOffset: scrollOffset,
-                    accentColor: accentColor,
-                  ),
-                  const SizedBox(height: AppTokens.space20),
-                  // Primary CTA Button
-                  AppButton(
-                    label: isLastPage
-                        ? (l10n?.onboardingFinish ?? AppCopy.text('uie83ca5ee'))
-                        : (l10n?.onboardingContinue ??
-                            AppCopy.text('uiab43d664')),
-                    fullWidth: true,
-                    onTap: isLastPage ? onFinish : onNext,
-                  ),
-                  // Setup Checklist Sub-action on last page
-                  if (isLastPage) ...[
-                    const SizedBox(height: AppTokens.space12),
-                    AppButton(
-                      label: l10n?.onboardingSetupChecklist ??
+              const SizedBox(height: AppTokens.space20),
+              OnboardingPrimaryButton(
+                isLastPage: isLastPage,
+                onNext: onNext,
+                onFinish: onFinish,
+              ),
+              if (isLastPage) ...[
+                const SizedBox(height: AppTokens.space8),
+                AppButton(
+                  label:
+                      AppLocalizations.of(context)?.onboardingSetupChecklist ??
                           AppCopy.text('ui65f50b6b'),
-                      variant: AppButtonVariant.ghost,
-                      size: AppButtonSize.sm,
-                      fullWidth: true,
-                      foregroundColor: AppTokens.signalBlue,
-                      onTap: onSetupChecklist,
-                    ),
-                  ],
-                ],
-              ),
-            )));
+                  variant: AppButtonVariant.ghost,
+                  fullWidth: true,
+                  foregroundColor: AppTokens.accentFor(context),
+                  onTap: onSetupChecklist,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Continue" / "Get started" call to action.
+class OnboardingPrimaryButton extends StatelessWidget {
+  const OnboardingPrimaryButton({
+    super.key,
+    required this.isLastPage,
+    required this.onNext,
+    required this.onFinish,
+    this.fullWidth = true,
+  });
+
+  final bool isLastPage;
+  final VoidCallback onNext;
+  final VoidCallback onFinish;
+  final bool fullWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final label = isLastPage
+        ? (l10n?.onboardingFinish ?? AppCopy.text('uie83ca5ee'))
+        : (l10n?.onboardingContinue ?? AppCopy.text('uiab43d664'));
+    final onTap = isLastPage ? onFinish : onNext;
+    // AuthButton fills its width; AppButton's fullWidth keeps the pill at its
+    // intrinsic width.
+    final button = fullWidth
+        ? AuthButton(label: label, onTap: onTap)
+        : AppButton(label: label, onTap: onTap);
+    return button;
   }
 }
