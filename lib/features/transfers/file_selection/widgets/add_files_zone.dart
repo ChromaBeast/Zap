@@ -1,8 +1,12 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_button.dart';
+import 'package:zap/features/transfers/file_selection/widgets/dashed_drop_border.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
 
 /// Opens the native picker; this surface does not accept OS file drops.
 class AddFilesZone extends StatelessWidget {
@@ -10,42 +14,93 @@ class AddFilesZone extends StatelessWidget {
   final RemoteShareWorkflow controller;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppTokens.space20,
-          vertical: AppTokens.space12,
+  Widget build(BuildContext context) {
+    final tint = AppTokens.signalBlue
+        .withValues(alpha: AppTokens.isDark(context) ? 0.12 : 0.10);
+    void pickAny() => controller.pickFiles(type: FileType.any);
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTokens.space16,
+        vertical: AppTokens.space8,
+      ),
+      child: CustomPaint(
+        foregroundPainter: DashedDropBorder(
+          color: AppTokens.signalBlue,
+          radius: AppTokens.r20,
         ),
         child: Material(
-          color: AppTokens.cardFor(context),
-          borderRadius: BorderRadius.circular(AppTokens.r16),
+          color: tint,
+          borderRadius: BorderRadius.circular(AppTokens.r20),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: () => controller.pickFiles(type: FileType.any),
-            focusColor: Theme.of(context).colorScheme.primaryContainer,
+            onTap: pickAny,
+            focusColor: AppTokens.signalBlue.withValues(alpha: 0.16),
             child: Padding(
-              padding: const EdgeInsets.all(AppTokens.space24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.create_new_folder_outlined,
-                      size: 32, color: AppTokens.textFor(context)),
-                  const SizedBox(height: AppTokens.space12),
-                  Text(AppCopy.text('ui138f40b0'),
-                      style: AppTokens.titleLg.copyWith(
-                        color: AppTokens.textFor(context),
-                      )),
-                  const SizedBox(height: AppTokens.space4),
-                  Text(
-                    AppCopy.text('ui43efba47'),
-                    textAlign: TextAlign.center,
-                    style: AppTokens.bodyMd.copyWith(
-                      color: AppTokens.mutedTextFor(context),
+              padding: const EdgeInsets.fromLTRB(
+                AppTokens.space20,
+                28,
+                AppTokens.space20,
+                28,
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: AppTokens.primaryDark,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(LucideIcons.upload,
+                          size: 24, color: Colors.white),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: AppTokens.space16),
+                    Text(AppCopy.text('ui138f40b0'),
+                        style: AppTokens.titleLg.copyWith(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: AppTokens.textFor(context),
+                        )),
+                    const SizedBox(height: AppTokens.space8),
+                    Text(
+                      AppCopy.text('ui43efba47'),
+                      textAlign: TextAlign.center,
+                      style: AppTokens.bodyMd.copyWith(
+                        color: AppTokens.mutedTextFor(context),
+                      ),
+                    ),
+                    const SizedBox(height: AppTokens.space16),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: AppTokens.space8,
+                      runSpacing: AppTokens.space8,
+                      children: [
+                        AppButton(
+                          label: AppCopy.text('uidd45c7bb'),
+                          icon: LucideIcons.plus,
+                          size: AppButtonSize.sm,
+                          onTap: pickAny,
+                        ),
+                        if (CapabilityDetector.hasDirectoryPickerSupport())
+                          AppButton(
+                            label: AppCopy.text('ui542fed8a'),
+                            icon: LucideIcons.folder,
+                            variant: AppButtonVariant.secondary,
+                            size: AppButtonSize.sm,
+                            onTap: controller.pickFolder,
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 }
