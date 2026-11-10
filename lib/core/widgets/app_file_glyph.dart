@@ -7,7 +7,12 @@ class AppFileGlyph extends StatelessWidget {
   final String? fileName;
   final String? mimeType;
   final double size;
+
+  /// Kept for API compatibility; the redesign draws no halos.
   final bool glow;
+
+  /// Draws the glyph on a radius-12 tone-tint tile (redesign icon tile).
+  final bool tile;
 
   const AppFileGlyph({
     super.key,
@@ -15,11 +20,26 @@ class AppFileGlyph extends StatelessWidget {
     this.mimeType,
     this.size = 40,
     this.glow = true,
+    this.tile = false,
   });
+
+  /// AA-safe tone for [color] on the current brightness.
+  static Color toneFor(BuildContext context, Color color) {
+    if (AppTokens.isDark(context)) return color;
+    if (color == AppTokens.signalPurple) return AppTokens.friendStrong;
+    if (color == AppTokens.signalAmber) return AppTokens.warningStrong;
+    if (color == AppTokens.signalGreen) return AppTokens.successStrong;
+    if (color == AppTokens.tealSignal) return AppTokens.nearbyStrong;
+    return AppTokens.primaryDark;
+  }
+
+  static Color toneOf(BuildContext context, String? name, String? mime) =>
+      toneFor(context, _resolveGlyph(name, mime).$2);
 
   @override
   Widget build(BuildContext context) {
-    final (icon, color) = _resolveGlyph(fileName, mimeType);
+    final (icon, raw) = _resolveGlyph(fileName, mimeType);
+    final color = toneFor(context, raw);
 
     return Semantics(
       label: AppCopy.text('uia0fee571'),
@@ -27,11 +47,13 @@ class AppFileGlyph extends StatelessWidget {
         width: size,
         height: size,
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          boxShadow: glow ? AppTokens.glow(color, size * 0.48) : null,
-        ),
-        child: Icon(icon, color: color, size: size * 0.62),
+        decoration: tile
+            ? BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(AppTokens.r12),
+              )
+            : null,
+        child: Icon(icon, color: color, size: size * (tile ? 0.5 : 0.62)),
       ),
     );
   }
@@ -67,7 +89,7 @@ class AppFileGlyph extends StatelessWidget {
           '.wmv',
           '.m4v'
         ])) {
-      return (LucideIcons.video, AppTokens.signalAmber);
+      return (LucideIcons.video, AppTokens.signalBlue);
     }
     if (combined.startsWith('audio/') ||
         _hasExt(combined, const [
@@ -83,7 +105,7 @@ class AppFileGlyph extends StatelessWidget {
       return (LucideIcons.music, AppTokens.signalGreen);
     }
     if (combined.contains('pdf') || _hasExt(combined, const ['.pdf'])) {
-      return (LucideIcons.file_text, AppTokens.signalBlue);
+      return (LucideIcons.file_text, AppTokens.tealSignal);
     }
     if (_hasExt(combined, const ['.xls', '.xlsx', '.csv', '.numbers'])) {
       return (LucideIcons.file_spreadsheet, AppTokens.signalGreen);
@@ -115,7 +137,7 @@ class AppFileGlyph extends StatelessWidget {
     if (combined.contains('document') ||
         combined.contains('text') ||
         _hasExt(combined, const ['.doc', '.docx', '.txt', '.rtf', '.md'])) {
-      return (LucideIcons.file_text, AppTokens.signalBlue);
+      return (LucideIcons.file_text, AppTokens.tealSignal);
     }
 
     return (LucideIcons.file, AppTokens.signalBlue);

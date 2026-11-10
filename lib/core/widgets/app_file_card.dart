@@ -89,48 +89,46 @@ class _ZapFileCardState extends State<AppFileCard> {
             child: AnimatedContainer(
               duration: AppMotion.hoverDuration,
               curve: AppMotion.ease,
-              padding: const EdgeInsets.all(AppTokens.space12),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.space8,
+                vertical: AppTokens.space8,
+              ),
               decoration: BoxDecoration(
-                color: AppTokens.elevatedFor(context),
+                color: lifted
+                    ? AppTokens.cardFor(context)
+                    : AppTokens.cardFor(context).withValues(alpha: 0),
                 borderRadius: BorderRadius.circular(AppTokens.r16),
-                border: Border.all(color: AppTokens.borderFor(context)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: lifted ? 0.18 : 0.08),
-                    blurRadius: lifted ? 26 : 12,
-                    offset: Offset(0, lifted ? 12 : 5),
-                  ),
-                  if (visualState == AppFileCardState.dropped)
-                    BoxShadow(
-                      color: AppTokens.signalGreen.withValues(alpha: 0.24),
-                      blurRadius: 24,
-                    ),
-                ],
+                border: Border.all(
+                  color: visualState == AppFileCardState.dropped
+                      ? AppTokens.successFor(context)
+                      : dragging
+                          ? AppTokens.subtleBorderFor(context)
+                          : AppTokens.subtleBorderFor(context)
+                              .withValues(alpha: 0),
+                ),
               ),
               child: Row(
                 children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: AppTokens.cardFor(context),
-                      borderRadius: BorderRadius.circular(AppTokens.r12),
-                      border: Border.all(
-                        color:
-                            AppTokens.borderFor(context).withValues(alpha: 0.6),
-                      ),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(AppTokens.r12),
-                      child: widget.thumbnail ??
-                          const Icon(
+                  SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: widget.thumbnail ??
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color:
+                                AppTokens.signalPurple.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(AppTokens.r12),
+                          ),
+                          child: Icon(
                             LucideIcons.file,
-                            color: AppTokens.signalPurple,
+                            color: AppTokens.isDark(context)
+                                ? AppTokens.signalPurple
+                                : AppTokens.friendStrong,
                             size: 22,
                           ),
-                    ),
+                        ),
                   ),
-                  const SizedBox(width: AppTokens.space12),
+                  const SizedBox(width: AppTokens.space16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,25 +139,19 @@ class _ZapFileCardState extends State<AppFileCard> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTokens.titleMd.copyWith(
-                            fontSize: 14,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
                             color: textPrimary,
                           ),
                         ),
-                        const SizedBox(height: AppTokens.space4),
-                        Wrap(
-                          spacing: AppTokens.space8,
-                          runSpacing: AppTokens.space4,
-                          children: [
-                            _FileMeta(label: widget.size, color: textSecondary),
-                            if ((widget.date ?? '').isNotEmpty)
-                              _FileMeta(
-                                  label: widget.date!, color: textSecondary),
-                            if ((widget.type ?? '').isNotEmpty)
-                              _FileMeta(
-                                label: widget.type!,
-                                color: AppTokens.signalPurple,
-                              ),
+                        const SizedBox(height: AppTokens.space2),
+                        _MetaLine(
+                          parts: [
+                            if ((widget.type ?? '').isNotEmpty) widget.type!,
+                            widget.size,
+                            if ((widget.date ?? '').isNotEmpty) widget.date!,
                           ],
+                          color: textSecondary,
                         ),
                       ],
                     ),
@@ -167,14 +159,14 @@ class _ZapFileCardState extends State<AppFileCard> {
                   if (widget.onRemove != null) ...[
                     const SizedBox(width: AppTokens.space8),
                     IconButton(
-                      icon: const Icon(LucideIcons.x, size: 18),
+                      icon: const Icon(LucideIcons.x, size: 20),
                       onPressed: widget.onRemove,
                       tooltip: AppCopy.text('uiabcd3a39'),
                       constraints: const BoxConstraints(
                         minWidth: 44,
                         minHeight: 44,
                       ),
-                      color: textSecondary,
+                      color: textPrimary,
                     ),
                   ],
                 ],
@@ -184,6 +176,23 @@ class _ZapFileCardState extends State<AppFileCard> {
         ),
       ),
     );
+  }
+}
+
+class _MetaLine extends StatelessWidget {
+  const _MetaLine({required this.parts, required this.color});
+
+  final List<String> parts;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final children = <Widget>[];
+    for (var i = 0; i < parts.length; i++) {
+      if (i > 0) children.add(_FileMeta(label: ' · ', color: color));
+      children.add(Flexible(child: _FileMeta(label: parts[i], color: color)));
+    }
+    return Row(children: children);
   }
 }
 
@@ -197,7 +206,7 @@ class _FileMeta extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       label,
-      style: AppTokens.label.copyWith(color: color),
+      style: AppTokens.bodyMd.copyWith(fontSize: 13, color: color),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );

@@ -16,15 +16,18 @@ class _SheetTitleBlock extends StatelessWidget {
       children: [
         Text(
           title,
-          style: Zap.textTheme.titleLarge?.copyWith(
+          style: AppTokens.titleLg.copyWith(
+            fontSize: 22,
             fontWeight: FontWeight.w700,
+            color: AppTokens.textFor(context),
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppTokens.space2),
         Text(
           subtitle,
-          style: Zap.textTheme.bodyMedium?.copyWith(
-            color: Zap.theme.colorScheme.onSurface.withValues(alpha: 0.68),
+          style: AppTokens.bodyMd.copyWith(
+            fontSize: 13,
+            color: AppTokens.mutedTextFor(context),
           ),
         ),
       ],
@@ -32,6 +35,7 @@ class _SheetTitleBlock extends StatelessWidget {
   }
 }
 
+/// Uppercase overline section label (NEARBY / FRIENDS / MY DEVICES).
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader({required this.title});
 
@@ -40,38 +44,13 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      title,
-      style: Zap.textTheme.labelLarge?.copyWith(
-        fontWeight: FontWeight.w700,
-        color: Zap.theme.colorScheme.onSurface.withValues(alpha: 0.78),
+      title.toUpperCase(),
+      style: AppTokens.label.copyWith(
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+        letterSpacing: AppTokens.trackingCaps,
+        color: AppTokens.mutedTextFor(context),
       ),
-    );
-  }
-}
-
-class _HeaderActionChip extends StatelessWidget {
-  const _HeaderActionChip({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ActionChip(
-      avatar: Icon(icon, size: 18),
-      label: Text(label),
-      onPressed: onTap,
-      side: BorderSide(color: Zap.theme.dividerColor),
-      backgroundColor: Zap.theme.cardColor,
-      labelStyle: Zap.textTheme.labelLarge?.copyWith(
-        fontWeight: FontWeight.w700,
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
     );
   }
 }
@@ -94,13 +73,14 @@ class _TargetGridSection extends StatelessWidget {
         return SliverMainAxisGroup(
           slivers: [
             SliverToBoxAdapter(child: _SectionHeader(title: title)),
-            const SliverToBoxAdapter(child: SizedBox(height: 12)),
+            const SliverToBoxAdapter(child: SizedBox(height: AppTokens.space8)),
             SliverPadding(
-              padding: const EdgeInsets.only(bottom: 22),
+              padding: const EdgeInsets.only(bottom: AppTokens.space16),
               sliver: SliverList.separated(
                 itemCount: childCount,
                 itemBuilder: itemBuilder,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                separatorBuilder: (_, __) =>
+                    const SizedBox(height: AppTokens.space8),
               ),
             ),
           ],
@@ -125,10 +105,10 @@ class _RemoteDeviceListSection extends StatelessWidget {
       slivers: [
         SliverToBoxAdapter(
             child: _SectionHeader(title: AppCopy.text('ui17b9f9c'))),
-        const SliverToBoxAdapter(child: SizedBox(height: 12)),
+        const SliverToBoxAdapter(child: SizedBox(height: AppTokens.space8)),
         SliverList.separated(
           itemCount: devices.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 10),
+          separatorBuilder: (_, __) => const SizedBox(height: AppTokens.space8),
           itemBuilder: (context, index) {
             final device = devices[index];
             return _RemoteDeviceRow(
@@ -137,7 +117,7 @@ class _RemoteDeviceListSection extends StatelessWidget {
             );
           },
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: 22)),
+        const SliverToBoxAdapter(child: SizedBox(height: AppTokens.space8)),
       ],
     );
   }

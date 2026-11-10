@@ -1,6 +1,8 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
@@ -21,179 +23,102 @@ import 'package:zap/features/transfers/shared/widgets/sections/device_picker_emp
 
 part 'send_target_picker_sheet_tiles.dart';
 part 'send_target_picker_sheet_target_tiles.dart';
+part 'send_target_picker_sheet_sections.dart';
+
+/// Width at which the recipient sheet becomes a centered dialog.
+const double _dialogBreakpoint = 840;
 
 Future<void> showSendTargetPickerSheet(
   RemoteShareWorkflow controller, {
   required bool allowChangeFiles,
 }) {
-  final discovery = Zap.find<OfflineNearbyService>();
-  final friendsService = Zap.find<FriendsService>();
-  final targetPrefs = Zap.find<SendTargetPreferencesService>();
-  final currentUid = Zap.find<AuthService>().currentUser?.uid;
+  final context = Zap.context;
+  final wide =
+      context != null && MediaQuery.sizeOf(context).width >= _dialogBreakpoint;
+  final body = _SendTargetPickerBody(
+    controller: controller,
+    allowChangeFiles: allowChangeFiles,
+    dialog: wide,
+  );
+  if (wide) {
+    return Zap.dialog<void>(
+      Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        insetPadding: const EdgeInsets.all(AppTokens.space24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: body,
+        ),
+      ),
+    );
+  }
+  return Zap.bottomSheet(body, isScrollControlled: true);
+}
 
-  final query = ''.signal;
+class _SendTargetPickerBody extends StatelessWidget {
+  const _SendTargetPickerBody({
+    required this.controller,
+    required this.allowChangeFiles,
+    required this.dialog,
+  });
 
-  return Zap.bottomSheet(
-    Builder(
-        builder: (context) => Padding(
-            padding: EdgeInsets.only(
-                bottom: MediaQuery.viewInsetsOf(context).bottom),
-            child: SafeArea(
-              top: false,
-              child: Container(
-                constraints: BoxConstraints(maxHeight: Zap.height * 0.85),
-                decoration: BoxDecoration(
-                  color: Zap.theme.bottomSheetTheme.backgroundColor ??
-                      Zap.theme.cardColor,
-                  borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(28)),
-                ),
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+  final RemoteShareWorkflow controller;
+  final bool allowChangeFiles;
+  final bool dialog;
+
+  @override
+  Widget build(BuildContext context) {
+    final discovery = Zap.find<OfflineNearbyService>();
+    final radius = dialog
+        ? BorderRadius.circular(AppTokens.r28)
+        : const BorderRadius.vertical(top: Radius.circular(AppTokens.r28));
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        top: false,
+        child: Container(
+          constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.85),
+          decoration: BoxDecoration(
+            color: AppTokens.elevatedSurfaceFor(context),
+            borderRadius: radius,
+          ),
+          padding: EdgeInsets.fromLTRB(
+              AppTokens.space16,
+              dialog ? AppTokens.space20 : 10,
+              AppTokens.space16,
+              AppTokens.space16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Flexible(
                 child: CustomScrollView(
+                  shrinkWrap: true,
                   slivers: [
                     SliverToBoxAdapter(
-                        child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const BottomSheetDragHandle(),
-                        AppSignalBuilder(() {
-                          final count = controller.selectedFiles.length;
-                          final primaryName = count == 1
-                              ? controller.selectedFiles.first.name
-                              : '$count files';
-                          return _SheetTitleBlock(
-                            title: AppCopy.text('ui7a1a59cc'),
-                            subtitle: count == 0
-                                ? AppCopy.text('ui792e2160')
-                                : AppCopy.text(
-                                    'ui31d6d95d', [(primaryName).toString()]),
-                          );
-                        }),
-                        const SizedBox(height: 14),
-                        AppSignalBuilder(() => TransferModeSelector(
-                              mode: controller.sendMode.value,
-                              onRetryDiscovery: discovery.startWatchingNearby,
-                              onChanged: (value) =>
-                                  controller.sendMode.value = value,
-                            )),
-                        const SizedBox(height: 14),
-                        Wrap(
-                          spacing: 10,
-                          runSpacing: 10,
-                          children: [
-                            if (allowChangeFiles)
-                              _HeaderActionChip(
-                                icon: LucideIcons.plus,
-                                label: AppCopy.text('uic627bfbe'),
-                                onTap: () async {
-                                  await controller.pickFilesForSend(
-                                    replaceSelection: true,
-                                    allowRecentSuggestions: false,
-                                  );
-                                },
-                              ),
-                            _HeaderActionChip(
-                              icon: LucideIcons.scan_line,
-                              label: AppCopy.text('ui334aaf1b'),
-                              onTap: () {
-                                Zap.back();
-                                Zap.toNamed(AppRoutes.scanQr);
-                              },
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 18),
-                        TextField(
-                          onChanged: (value) => query.value = value,
-                          decoration: InputDecoration(
-                            labelText: AppCopy.text('ui95bc003f'),
-                            prefixIcon: const Icon(LucideIcons.search),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-                    )),
-                    AppSignalBuilder(() {
-                      final devices = targetPrefs.sortDevices(
-                        controller.deviceService.myDevices
-                            .where((device) =>
-                                device.id !=
-                                    controller.deviceService.currentDeviceId &&
-                                device.isInstalledAppDevice)
-                            .toList(),
-                        ownerUid: currentUid,
-                      );
-                      final friends =
-                          targetPrefs.sortFriends(friendsService.friends);
-                      final peers =
-                          controller.sendMode.value == TransferSendMode.remote
-                              ? <OfflineNearbyPeer>[]
-                              : discovery.nearbyPeers.toList(growable: false);
-                      final filteredDevices = _filterByQuery(
-                        devices,
-                        query: query.value,
-                        titleFor: (device) => '${device.name} ${device.os}',
-                      );
-                      final filteredFriends = _filterByQuery(
-                        friends,
-                        query: query.value,
-                        titleFor: (friend) =>
-                            '${friend.friendDisplayName} ${friend.friendEmail}',
-                      );
-                      final filteredPeers = _filterByQuery(
-                        peers,
-                        query: query.value,
-                        titleFor: (peer) => peer.displayName,
-                      );
-
-                      if (filteredDevices.isEmpty &&
-                          filteredFriends.isEmpty &&
-                          filteredPeers.isEmpty) {
-                        return SliverToBoxAdapter(
-                            child: DevicePickerEmptyCard(
-                                mode: controller.sendMode.value));
-                      }
-
-                      return SliverMainAxisGroup(
-                        slivers: [
-                          if (filteredPeers.isNotEmpty)
-                            _TargetGridSection(
-                              title: AppCopy.text('ui301a1bca'),
-                              childCount: filteredPeers.length,
-                              itemBuilder: (context, index) =>
-                                  _NearbyTargetGridItem(
-                                peer: filteredPeers[index],
-                                controller: controller,
-                              ),
-                            ),
-                          if (filteredFriends.isNotEmpty)
-                            _TargetGridSection(
-                              title: AppCopy.text('ui63cc7b7a'),
-                              childCount: filteredFriends.length,
-                              itemBuilder: (context, index) =>
-                                  _FriendTargetGridItem(
-                                friend: filteredFriends[index],
-                                controller: controller,
-                              ),
-                            ),
-                          if (filteredDevices.isNotEmpty)
-                            _RemoteDeviceListSection(
-                              devices: filteredDevices,
-                              controller: controller,
-                            ),
-                          const SliverToBoxAdapter(child: SizedBox(height: 32)),
-                        ],
-                      );
-                    }),
+                      child: _PickerHeader(
+                        controller: controller,
+                        showHandle: !dialog,
+                        onRetryDiscovery: discovery.startWatchingNearby,
+                      ),
+                    ),
+                    _PickerTargets(controller: controller),
                   ],
                 ),
               ),
-            ))),
-    isScrollControlled: true,
-  );
+              const SizedBox(height: AppTokens.space12),
+              _PickerFooter(
+                controller: controller,
+                allowChangeFiles: allowChangeFiles,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 List<T> _filterByQuery<T>(
