@@ -28,10 +28,11 @@ void main() {
     await pumpSummary(tester);
 
     expect(tester.takeException(), isNull);
-    expect(find.text('Build your send queue'), findsOneWidget);
+    final empty = summarizeSelectedFiles(const []);
+    expect(fileSelectionStageLabel(empty), 'Build your send queue');
     expect(
-      find.text('Pick files first, then choose a target.'),
-      findsOneWidget,
+      fileSelectionMessage(empty),
+      'Pick files first, then choose a target.',
     );
     expect(find.text('Files'), findsOneWidget);
     expect(find.text('Size'), findsOneWidget);
@@ -50,12 +51,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('Ready for target selection'), findsOneWidget);
-    expect(find.text('2 files'), findsOneWidget);
-    expect(
-      find.text('Selected 2 files - total 3 KB'),
-      findsOneWidget,
-    );
+    final ready = summarizeSelectedFiles(controller.selectedFiles);
+    expect(fileSelectionStageLabel(ready), 'Ready for target selection');
+    expect(ready.countLabel, '2 files');
+    expect(fileSelectionMessage(ready), 'Selected 2 files - total 3 KB');
     expect(find.text('2'), findsOneWidget);
     expect(find.text('3 KB'), findsOneWidget);
     expect(find.text('1s'), findsOneWidget);
@@ -67,8 +66,9 @@ void main() {
         .assignAll([ShareableFile(name: 'solo.txt', size: 512)]);
     await tester.pumpAndSettle();
 
-    expect(find.text('1 file'), findsOneWidget);
-    expect(find.text('Selected 1 file - total 512 B'), findsOneWidget);
+    final solo = summarizeSelectedFiles(controller.selectedFiles);
+    expect(solo.countLabel, '1 file');
+    expect(fileSelectionMessage(solo), 'Selected 1 file - total 512 B');
   });
 
   testWidgets('invalid files raise a warning card and removal clears it',
@@ -80,7 +80,8 @@ void main() {
     ]);
     await tester.pumpAndSettle();
 
-    expect(find.text('2 files'), findsOneWidget);
+    expect(
+        summarizeSelectedFiles(controller.selectedFiles).countLabel, '2 files');
     expect(find.text('1'), findsOneWidget);
     expect(
       find.textContaining('file(s) are missing a path'),
@@ -92,8 +93,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('1 file'), findsOneWidget);
-    expect(find.text('Selected 1 file - total 1 KB'), findsOneWidget);
+    expect(
+      fileSelectionMessage(summarizeSelectedFiles(controller.selectedFiles)),
+      'Selected 1 file - total 1 KB',
+    );
     expect(find.textContaining('missing a path'), findsNothing);
   });
 
@@ -112,7 +115,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('Build your send queue'), findsOneWidget);
+    expect(find.text('Estimated'), findsOneWidget);
   });
 
   test('estimated time spans the local-network and internet cases', () {

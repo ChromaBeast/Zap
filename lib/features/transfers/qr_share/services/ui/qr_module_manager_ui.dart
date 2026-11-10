@@ -14,18 +14,16 @@ extension QRModuleManagerUI on QRModuleManager {
     var confirmed = false;
     await Zap.dialog(
       AppConfirmDialog(
-        titleText:
-            AppCopy.text('ui330fe8a5', [(target.displayName).toString()]),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              AppCopy.text('ui86b3c8a8'),
+        title: _ConfirmSendTitle(
+          title: AppCopy.text('ui330fe8a5', [target.displayName]),
+        ),
+        content: _ConfirmSendDetails(
+          lines: [
+            (
+              LucideIcons.laptop,
+              AppCopy.text('ui7d564449', [target.displayName])
             ),
-            const SizedBox(height: 12),
-            Text(AppCopy.text('ui7d564449', [(target.displayName).toString()])),
-            Text(AppCopy.text('ui58007d04', [(target.shortUid).toString()])),
+            (LucideIcons.user, AppCopy.text('ui58007d04', [target.shortUid])),
           ],
         ),
         secondaryLabel: AppCopy.text('ui35afca3b'),
@@ -85,7 +83,6 @@ extension QRModuleManagerUI on QRModuleManager {
               decoration: InputDecoration(
                 labelText: AppCopy.text('uicbc2fe2'),
                 hintText: AppCopy.text('uief97074d'),
-                border: OutlineInputBorder(),
               ),
               maxLines: 3,
             ),

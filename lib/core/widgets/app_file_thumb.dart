@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_file_glyph.dart';
 
 /// File thumbnail with MIME/extension fallback icon.
 ///
@@ -39,19 +40,15 @@ class AppFileThumb extends StatelessWidget {
     }
 
     final icon = _iconFor(fileName, mimeType);
-    final primaryColor = Theme.of(context).colorScheme.primary;
+    final tone = AppFileGlyph.toneOf(context, fileName, mimeType);
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: primaryColor.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        border: Border.all(
-          color: primaryColor.withValues(alpha: 0.22),
-        ),
-        boxShadow: AppTokens.glow(primaryColor, 12),
+        color: tone.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppTokens.r12),
       ),
-      child: Icon(icon, color: primaryColor, size: size * 0.45),
+      child: Icon(icon, color: tone, size: size * 0.5),
     );
   }
 
