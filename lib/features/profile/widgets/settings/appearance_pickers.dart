@@ -32,22 +32,14 @@ class LanguagePickerSheet extends ConsumerWidget {
       children: languages.map((lang) {
         final isSelected = currentLang == lang.code;
 
-        return AppListTile(
+        return _PickerOption(
+          selected: isSelected,
+          icon: Icons.language_rounded,
+          title: lang.label,
           onTap: () {
             localeService.setLocale(Locale(lang.code));
             Navigator.pop(context);
           },
-          leading: Icon(
-            Icons.language_rounded,
-            color: isSelected
-                ? AppTokens.signalBlue
-                : AppTokens.mutedTextFor(context),
-          ),
-          title: lang.label,
-          trailing: isSelected
-              ? const Icon(Icons.check_circle_rounded,
-                  color: AppTokens.signalBlue)
-              : null,
         );
       }).toList(),
     );
@@ -93,27 +85,67 @@ class ThemePickerSheet extends ConsumerWidget {
       children: themes.map((t) {
         final isSelected = currentSelection == t.selection;
 
-        return AppListTile(
+        return _PickerOption(
+          selected: isSelected,
+          icon: t.icon,
+          title: t.selection.label,
+          subtitle: t.subtitle,
           onTap: () {
             ctrl.setSelection(t.selection);
             Navigator.pop(context);
           },
-          leading: Icon(
-            t.icon,
-            color: isSelected
-                ? AppTokens.signalBlue
-                : AppTokens.mutedTextFor(context),
-          ),
-          title: t.selection.label,
-          subtitle: t.subtitle,
-          trailing: isSelected
-              ? const Icon(
-                  Icons.check_circle_rounded,
-                  color: AppTokens.signalBlue,
-                )
-              : null,
         );
       }).toList(),
+    );
+  }
+}
+
+/// Selectable option card used by the theme and language sheets.
+class _PickerOption extends StatelessWidget {
+  final bool selected;
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final VoidCallback onTap;
+
+  const _PickerOption({
+    required this.selected,
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = AppTokens.accentFor(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppTokens.space8),
+      child: Material(
+        color: selected
+            ? accent.withValues(alpha: AppTokens.isDark(context) ? 0.18 : 0.10)
+            : AppTokens.cardFor(context),
+        borderRadius: BorderRadius.circular(AppTokens.r16),
+        clipBehavior: Clip.antiAlias,
+        child: AppListTile(
+          onTap: onTap,
+          leading: selected
+              ? Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: AppTokens.primaryDark,
+                    borderRadius: BorderRadius.circular(AppTokens.r12),
+                  ),
+                  child: Icon(icon, size: 20, color: Colors.white),
+                )
+              : AppSettingsIconTile(icon: icon),
+          title: title,
+          subtitle: subtitle,
+          trailing:
+              selected ? Icon(Icons.check_circle_rounded, color: accent) : null,
+        ),
+      ),
     );
   }
 }

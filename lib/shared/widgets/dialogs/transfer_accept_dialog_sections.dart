@@ -1,5 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
@@ -56,8 +57,7 @@ class TransferAcceptContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final subtitleColor = theme.colorScheme.onSurface.withValues(alpha: 0.62);
+    final subtitleColor = AppTokens.mutedTextFor(context);
 
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 520),
@@ -71,7 +71,27 @@ class TransferAcceptContent extends StatelessWidget {
               summaryName: summaryName,
               sizeLabel: sizeLabel,
             ),
-            const SizedBox(height: 14),
+            if (fileOptions.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              _FileListHeader(
+                selectedCount: selectedFileIds.length,
+                totalCount: fileOptions.length,
+                subtitleColor: subtitleColor,
+              ),
+              const SizedBox(height: 10),
+              _buildFileList(),
+              const SizedBox(height: 6),
+              Text(
+                AppCopy.text('ui3f51462b',
+                    [(FileSizeFormatter.format(selectedBytes)).toString()]),
+                style: AppTokens.bodyMd.copyWith(
+                  fontSize: 12,
+                  color: subtitleColor,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+            const SizedBox(height: AppTokens.space12),
             TransferAcceptDestinationCard(
               destinationDirectory: destinationDirectory,
               availableBytes: availableBytes,
@@ -92,43 +112,22 @@ class TransferAcceptContent extends StatelessWidget {
                   controlAffinity: ListTileControlAffinity.leading,
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                  tileColor: AppTokens.cardFor(context),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(
-                      color: theme.dividerColor.withValues(alpha: 0.72),
-                    ),
+                    borderRadius: BorderRadius.circular(AppTokens.r16),
                   ),
                   title: Text(
                     rememberSenderLabel!,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                    style: AppTokens.bodyMd.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppTokens.textFor(context),
                     ),
                   ),
                   subtitle: Text(
                     AppCopy.text('uic6e4fcbf'),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: subtitleColor,
-                    ),
+                    style: AppTokens.bodyMd
+                        .copyWith(fontSize: 12, color: subtitleColor),
                   ),
-                ),
-              ),
-            ],
-            if (fileOptions.isNotEmpty) ...[
-              const SizedBox(height: 14),
-              _FileListHeader(
-                selectedCount: selectedFileIds.length,
-                totalCount: fileOptions.length,
-                subtitleColor: subtitleColor,
-              ),
-              const SizedBox(height: 10),
-              _buildFileList(),
-              const SizedBox(height: 6),
-              Text(
-                AppCopy.text('ui3f51462b',
-                    [(FileSizeFormatter.format(selectedBytes)).toString()]),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: subtitleColor,
-                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -191,23 +190,26 @@ class _FileListHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Row(
       children: [
         Expanded(
           child: Text(
-            AppCopy.text('ui823681e8'),
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
+            AppCopy.text('ui823681e8').toUpperCase(),
+            style: AppTokens.label.copyWith(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              letterSpacing: AppTokens.trackingCaps,
+              color: subtitleColor,
             ),
           ),
         ),
         Text(
           AppCopy.text('uie7855fa0',
               [(selectedCount).toString(), (totalCount).toString()]),
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: subtitleColor,
-            fontWeight: FontWeight.w700,
+          style: AppTokens.bodyMd.copyWith(
+            fontSize: 12,
+            color: AppTokens.accentFor(context),
+            fontWeight: FontWeight.w600,
           ),
         ),
       ],

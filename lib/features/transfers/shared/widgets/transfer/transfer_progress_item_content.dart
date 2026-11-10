@@ -35,21 +35,27 @@ Widget _buildTransferProgressContent({
   );
 
   final accentColor = phase == TransferUiPhase.failed
-      ? AppTokens.signalRose
+      ? AppTokens.dangerFor(context)
       : phase == TransferUiPhase.cancelled
           ? AppTokens.mutedTextFor(context)
           : barColor;
 
-  final badgeBg = isTerminal
-      ? (phase == TransferUiPhase.completed
-          ? AppTokens.successTint
-          : cs.errorContainer)
-      : cs.primaryContainer;
+  final failedLike =
+      phase == TransferUiPhase.failed || phase == TransferUiPhase.cancelled;
   final badgeFg = isTerminal
       ? (phase == TransferUiPhase.completed
-          ? AppTokens.successStrong
-          : cs.error)
-      : cs.primary;
+          ? AppTokens.successFor(context)
+          : failedLike && phase == TransferUiPhase.failed
+              ? AppTokens.dangerFor(context)
+              : AppTokens.mutedTextFor(context))
+      : AppTokens.accentFor(context);
+  final badgeBg = isTerminal
+      ? (phase == TransferUiPhase.completed
+          ? AppTokens.successFor(context).withValues(alpha: 0.14)
+          : phase == TransferUiPhase.failed
+              ? AppTokens.dangerFor(context).withValues(alpha: 0.12)
+              : AppTokens.elevatedFor(context))
+      : AppTokens.accentFor(context).withValues(alpha: 0.12);
   final badgeLabel = phase == TransferUiPhase.completed
       ? AppCopy.text('ui8dd31791')
       : phase == TransferUiPhase.failed
@@ -62,29 +68,14 @@ Widget _buildTransferProgressContent({
                       ? AppCopy.text('ui86e0e3ee')
                       : phase.label;
 
-  final isDark = Theme.of(context).brightness == Brightness.dark;
-  final cardBg = isDark
-      ? AppTokens.surfaceDark.withValues(alpha: 0.65)
-      : AppTokens.surface.withValues(alpha: 0.85);
-
   final showMetrics = !isTerminal;
 
   return Container(
     padding: const EdgeInsets.all(AppTokens.space16),
     decoration: BoxDecoration(
-      color: cardBg,
-      borderRadius: BorderRadius.circular(AppTokens.r16),
-      border: Border.all(
-        color: accentColor.withValues(alpha: 0.22),
-        width: 1.2,
-      ),
-      boxShadow: [
-        BoxShadow(
-          color: accentColor.withValues(alpha: 0.08),
-          blurRadius: 16,
-          offset: const Offset(0, 4),
-        ),
-      ],
+      color: AppTokens.cardFor(context),
+      borderRadius: BorderRadius.circular(AppTokens.r20),
+      border: Border.all(color: AppTokens.subtleBorderFor(context)),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,9 +86,9 @@ Widget _buildTransferProgressContent({
             _TransferProgressItemIcon(
               fileName: transfer.fileName,
               accentColor: accentColor,
-              size: 44.0,
+              size: 48.0,
             ),
-            const SizedBox(width: AppTokens.space12),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -110,31 +101,15 @@ Widget _buildTransferProgressContent({
                         transfer.fileName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: cs.onSurface,
+                        style: AppTokens.titleMd.copyWith(
+                          color: AppTokens.textFor(context),
                         ),
                       ),
                       const SizedBox(height: AppTokens.space4),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: badgeBg,
-                          borderRadius: BorderRadius.circular(AppTokens.r20),
-                        ),
-                        child: Text(
-                          badgeLabel,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: badgeFg,
-                            fontFeatures: AppTokens.tabularNums,
-                          ),
-                        ),
+                      _TransferStatusPill(
+                        label: badgeLabel,
+                        foreground: badgeFg,
+                        background: badgeBg,
                       ),
                     ],
                   ),
@@ -143,9 +118,8 @@ Widget _buildTransferProgressContent({
                     _buildTransferSubtitle(transfer),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: cs.onSurfaceVariant,
+                    style: AppTokens.bodyMd.copyWith(
+                      color: AppTokens.mutedTextFor(context),
                       fontFeatures: AppTokens.tabularNums,
                     ),
                   ),
@@ -167,4 +141,50 @@ Widget _buildTransferProgressContent({
       ],
     ),
   );
+}
+
+/// Status pill: dot + 12/500 label on a tone tint.
+class _TransferStatusPill extends StatelessWidget {
+  const _TransferStatusPill({
+    required this.label,
+    required this.foreground,
+    required this.background,
+  });
+
+  final String label;
+  final Color foreground;
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(AppTokens.rFull),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration:
+                BoxDecoration(color: foreground, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: AppTokens.fontFamily,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: foreground,
+              fontFeatures: AppTokens.tabularNums,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

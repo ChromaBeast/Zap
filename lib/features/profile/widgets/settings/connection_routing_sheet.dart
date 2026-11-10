@@ -6,6 +6,7 @@ import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_bottom_sheet.dart';
 import 'package:zap/core/widgets/app_button.dart';
+import 'package:zap/core/widgets/app_settings_tile.dart';
 import 'package:zap/core/widgets/app_text_field.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 
@@ -91,7 +92,7 @@ class _ConnectionRoutingSheetState extends State<ConnectionRoutingSheet> {
           icon: LucideIcons.shield_check,
         ),
         const SizedBox(height: AppTokens.space24),
-        const Divider(),
+        Container(height: 1, color: AppTokens.subtleBorderFor(context)),
         const SizedBox(height: AppTokens.space16),
         AppTextField(
           label: AppCopy.text('uieaa9a274'),
@@ -115,6 +116,7 @@ class _ConnectionRoutingSheetState extends State<ConnectionRoutingSheet> {
     required IconData icon,
   }) {
     final isSelected = _routingMode == mode;
+    final accent = AppTokens.accentFor(context);
 
     return InkWell(
       onTap: () => setState(() => _routingMode = mode),
@@ -124,26 +126,21 @@ class _ConnectionRoutingSheetState extends State<ConnectionRoutingSheet> {
         padding: const EdgeInsets.all(AppTokens.space16),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppTokens.signalPurple.withValues(alpha: 0.08)
-              : AppTokens.elevatedFor(context),
+              ? accent.withValues(alpha: 0.08)
+              : AppTokens.cardFor(context),
           borderRadius: BorderRadius.circular(AppTokens.r16),
           border: Border.all(
-            color: isSelected
-                ? AppTokens.signalPurple
-                : AppTokens.borderFor(context),
-            width: 1.5,
+            color: isSelected ? accent : AppTokens.subtleBorderFor(context),
+            width: isSelected ? 2 : 1,
           ),
         ),
         child: Row(
           children: [
-            Icon(
-              icon,
-              color: isSelected
-                  ? AppTokens.signalPurple
-                  : AppTokens.mutedTextFor(context),
-              size: 24,
+            AppSettingsIconTile(
+              icon: icon,
+              color: isSelected ? null : AppTokens.mutedTextFor(context),
             ),
-            const SizedBox(width: AppTokens.space16),
+            const SizedBox(width: AppTokens.space12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,45 +148,51 @@ class _ConnectionRoutingSheetState extends State<ConnectionRoutingSheet> {
                   Text(
                     title,
                     style: AppTokens.titleMd.copyWith(
-                      fontWeight: FontWeight.bold,
                       color: AppTokens.textFor(context),
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                   Text(
                     subtitle,
                     style: AppTokens.bodyMd.copyWith(
                       color: AppTokens.mutedTextFor(context),
+                      height: 1.4,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: AppTokens.space8),
-            Container(
-              width: 20,
-              height: 20,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: isSelected
-                      ? AppTokens.signalPurple
-                      : AppTokens.borderFor(context),
-                  width: 2,
-                ),
-                color: isSelected ? AppTokens.signalPurple : Colors.transparent,
-              ),
-              child: isSelected
-                  ? const Icon(
-                      Icons.check,
-                      size: 12,
-                      color: Colors.white,
-                    )
-                  : null,
-            ),
+            const SizedBox(width: AppTokens.space12),
+            _RoutingRadio(selected: isSelected),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _RoutingRadio extends StatelessWidget {
+  final bool selected;
+
+  const _RoutingRadio({required this.selected});
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = AppTokens.accentFor(context);
+    return Container(
+      width: 22,
+      height: 22,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: selected ? accent : AppTokens.borderFor(context),
+          width: 2,
+        ),
+        color: selected ? accent : Colors.transparent,
+      ),
+      child: selected
+          ? const Icon(Icons.check, size: 14, color: Colors.white)
+          : null,
     );
   }
 }

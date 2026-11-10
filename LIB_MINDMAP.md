@@ -2,8 +2,8 @@
 
 Auto-generated per-file mind map for the `lib/` folder. Descriptions are inferred from filenames and directory context; verify by opening the file for details.
 
-Regenerated: 2026-11-05 13:40:57Z
-Scanned: 730 files under `lib/`
+Regenerated: 2026-11-10 02:45:14Z
+Scanned: 741 files under `lib/`
 
 
 ## **(root)/**
@@ -120,13 +120,18 @@ Scanned: 730 files under `lib/`
 - `lib/features/auth/services/auth/auth_service.dart` — Service: business logic or system integration
 - `lib/features/auth/services/auth/auth_service_handle.dart` — Service: business logic or system integration
 - `lib/features/auth/services/auth/auth_service_session_invalidation.dart` — Service: business logic or system integration
-- `lib/features/auth/widgets/auth_background.dart` — UI Widget(s)
+- `lib/features/auth/widgets/auth_back_link.dart` — UI Widget(s)
+- `lib/features/auth/widgets/auth_brand_mark.dart` — UI Widget(s)
+- `lib/features/auth/widgets/auth_brand_panel.dart` — UI Widget(s)
 - `lib/features/auth/widgets/auth_button.dart` — UI Widget(s)
 - `lib/features/auth/widgets/auth_checkbox.dart` — UI Widget(s)
+- `lib/features/auth/widgets/auth_error_banner.dart` — UI Widget(s)
 - `lib/features/auth/widgets/auth_footer_link.dart` — UI Widget(s)
 - `lib/features/auth/widgets/auth_header.dart` — UI Widget(s)
+- `lib/features/auth/widgets/auth_hero_icon.dart` — UI Widget(s)
 - `lib/features/auth/widgets/auth_inline_link.dart` — UI Widget(s)
 - `lib/features/auth/widgets/auth_legal_footer.dart` — UI Widget(s)
+- `lib/features/auth/widgets/auth_or_divider.dart` — UI Widget(s)
 - `lib/features/auth/widgets/auth_shell.dart` — UI Widget(s)
 - `lib/features/auth/widgets/auth_text_field.dart` — UI Widget(s)
 - `lib/features/auth/widgets/auth_wrapper.dart` — UI Widget(s)
@@ -382,6 +387,8 @@ Scanned: 730 files under `lib/`
 - `lib/features/transfers/shared/services/transfer/automation/transfer_automation_service_queue.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/automation/transfer_automation_service_rules.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/automation/transfer_automation_service_storage.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/telemetry/connection_timing_report.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/telemetry/connection_timing_reporter.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/telemetry/transfer_diagnostics_policy.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/telemetry/transfer_performance_reporting_service.dart` — Service: business logic or system integration
@@ -623,13 +630,17 @@ Scanned: 730 files under `lib/`
 - `lib/features/friends/widgets/tiles/friend_tile_components.dart` — UI Widget(s)
 - `lib/features/friends/widgets/tiles/outgoing_request_tile.dart` — UI Widget(s)
 - `lib/features/onboarding/models/onboarding_page_data.dart` — Data model (plain data structures)
+- `lib/features/onboarding/screens/onboarding_desktop_view.dart` — Screen / Page UI
 - `lib/features/onboarding/screens/onboarding_screen.dart` — Screen / Page UI
+- `lib/features/onboarding/widgets/onboarding_analytics_toggle.dart` — UI Widget(s)
 - `lib/features/onboarding/widgets/onboarding_badge_pill.dart` — UI Widget(s)
 - `lib/features/onboarding/widgets/onboarding_bottom_bar.dart` — UI Widget(s)
 - `lib/features/onboarding/widgets/onboarding_brand_pill.dart` — UI Widget(s)
+- `lib/features/onboarding/widgets/onboarding_desktop_card.dart` — UI Widget(s)
 - `lib/features/onboarding/widgets/onboarding_hero_card.dart` — UI Widget(s)
 - `lib/features/onboarding/widgets/onboarding_page_content.dart` — UI Widget(s)
 - `lib/features/onboarding/widgets/onboarding_page_indicators.dart` — UI Widget(s)
+- `lib/features/onboarding/widgets/onboarding_tone.dart` — UI Widget(s)
 - `lib/features/onboarding/widgets/previews/onboarding_discovery_preview.dart` — UI Widget(s)
 - `lib/features/onboarding/widgets/previews/onboarding_files_preview.dart` — UI Widget(s)
 - `lib/features/onboarding/widgets/previews/onboarding_security_preview.dart` — UI Widget(s)

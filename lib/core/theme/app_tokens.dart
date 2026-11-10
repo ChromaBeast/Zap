@@ -28,21 +28,32 @@ class AppTokens {
 
   // Derived state tints. Strong green for small badge text/icons where
   // signalGreen lacks contrast on light surfaces; tint for badge fills.
-  static const Color successStrong = Color(0xFF16A34A);
+  static const Color successStrong = Color(0xFF166534);
   static const Color successTint = Color(0xFFDCFCE7);
   static const Color tealSignal = Color(0xFF00B8A9);
 
-  // Text.
+  // Text-safe (WCAG AA) signal shades for light surfaces.
+  static const Color dangerStrong = Color(0xFFB42318);
+  static const Color warningStrong = Color(0xFFB45309);
+  static const Color nearbyStrong = Color(0xFF00796F);
+  static const Color friendStrong = Color(0xFF8E3BBE);
+
+  // Text. Every level meets WCAG AA (4.5:1) on bg, surface and raised.
   static const Color inkPrimary = Color(0xFF1A1916);
-  static const Color inkSecondary = Color(0xFF6B6860);
-  static const Color inkTertiary = Color(0xFFADAA9F);
+  static const Color inkSecondary = Color(0xFF59564F);
+  static const Color inkTertiary = Color(0xFF6B6860);
   static const Color inkPrimaryDk = Color(0xFFF5F3EF);
   static const Color inkSecDk = Color(0xFF9E9B95);
-  static const Color inkTerDk = Color(0xFF7A7770);
+  static const Color inkTerDk = Color(0xFF8C8981);
 
   // Compatibility aliases used by the older app layer.
   static const Color primary = signalBlue;
-  static const Color primaryDark = Color(0xFF2267D3);
+
+  /// Deep blue: white text on it is 6:1; as text on light surfaces ≥4.9:1.
+  static const Color primaryDark = Color(0xFF1F5FC4);
+
+  /// Text/icons placed on a [signalBlue] fill in dark mode (5.4:1).
+  static const Color onSignalBlue = Color(0xFF0A1A33);
   static const Color success = signalGreen;
   static const Color warning = signalAmber;
   static const Color error = signalRose;
@@ -254,6 +265,25 @@ class AppTokens {
 
   static Color tertiaryTextFor(BuildContext context) =>
       isDark(context) ? inkTerDk : inkTertiary;
+
+  /// Blue for text and small icons: [primaryDark] on light, [signalBlue] on
+  /// dark. Raw [signalBlue] is only ~3:1 on light surfaces.
+  static Color accentFor(BuildContext context) =>
+      isDark(context) ? signalBlue : primaryDark;
+
+  /// Surfaces for sheets, dialogs and popovers.
+  static Color elevatedSurfaceFor(BuildContext context) =>
+      isDark(context) ? raisedDark : Colors.white;
+
+  /// Hairline dividers and quiet card outlines.
+  static Color subtleBorderFor(BuildContext context) =>
+      isDark(context) ? const Color(0xFF2C2B27) : const Color(0xFFE4E0D7);
+
+  static Color successFor(BuildContext context) =>
+      isDark(context) ? signalGreen : successStrong;
+
+  static Color dangerFor(BuildContext context) =>
+      isDark(context) ? signalRose : dangerStrong;
 
   static Color borderFor(BuildContext context) =>
       isDark(context) ? border : lightBorder;

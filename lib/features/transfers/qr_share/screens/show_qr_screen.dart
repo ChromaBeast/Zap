@@ -12,6 +12,7 @@ import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/zap.dart';
 
 part 'show_qr_not_ready_view.dart';
+part 'show_qr_identity_card.dart';
 
 class ShowQrScreen extends StatefulWidget {
   const ShowQrScreen({super.key});
@@ -30,15 +31,18 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
     final qrData = _connectionData();
 
     return AppScaffold(
-      ambient: AmbientMode.pulse,
-      ambientColor: AppTokens.signalBlue,
+      ambient: AmbientMode.none,
       padding: EdgeInsets.zero,
       safeArea: false,
       appBar: AppAppBar(
-        titleText: AppCopy.text('uicc19f4c0'),
+        title: _TitleBlock(
+          title: AppCopy.text('uicc19f4c0'),
+          subtitle: AppCopy.text('qrScanToConnect'),
+        ),
         actions: [
           AppIconButton(
             icon: LucideIcons.share_2,
+            tooltip: AppCopy.text('uia15f37e4'),
             onTap: () {
               if (qrData.data != null) {
                 Clipboard.setData(ClipboardData(text: qrData.data!));
@@ -52,44 +56,48 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            // Budget for code row + details toggle + gaps so the scannable
-            // code always fits on screen, including short landscape phones.
-            const reservedHeight = 236.0;
+            // Budget for identity row, copy button, details toggle and gaps
+            // so the scannable code fits on screen, even in landscape.
+            const reservedHeight = 300.0;
             final qrSize = math
                 .min(
-                  (constraints.maxHeight - reservedHeight).clamp(180.0, 320.0),
-                  constraints.maxWidth - 48,
+                  (constraints.maxHeight - reservedHeight).clamp(180.0, 300.0),
+                  constraints.maxWidth - 80,
                 )
                 .toDouble();
-            return Center(
+            return Align(
+              alignment: Alignment.topCenter,
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: AppTokens.space24, vertical: AppTokens.space12),
-                child: qrData.data == null
-                    ? _buildNotReadyState(qrData)
-                    : Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          AppEntranceStagger(
-                            delay: Duration.zero,
-                            child: AppQRDisplay(
-                                data: qrData.data!,
-                                size: qrSize,
-                                branded: true),
-                          ),
-                          const SizedBox(height: AppTokens.space32),
-                          AppEntranceStagger(
-                            delay: const Duration(milliseconds: 100),
-                            child: _buildConnectionCodeRow(
-                                qrData.deviceId, qrData.data),
-                          ),
-                          const SizedBox(height: AppTokens.space24),
-                          AppEntranceStagger(
-                            delay: const Duration(milliseconds: 200),
-                            child: _buildDetailsExpandable(qrData.data!),
-                          ),
-                        ],
-                      ),
+                    horizontal: AppTokens.space16, vertical: AppTokens.space8),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: qrData.data == null
+                      ? _buildNotReadyState(qrData)
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            AppEntranceStagger(
+                              delay: Duration.zero,
+                              child: _QrIdentityCard(
+                                qrData: qrData,
+                                qrSize: qrSize,
+                              ),
+                            ),
+                            const SizedBox(height: AppTokens.space16),
+                            AppEntranceStagger(
+                              delay: const Duration(milliseconds: 100),
+                              child: _buildConnectionCodeRow(
+                                  qrData.deviceId, qrData.data),
+                            ),
+                            const SizedBox(height: AppTokens.space8),
+                            AppEntranceStagger(
+                              delay: const Duration(milliseconds: 200),
+                              child: _buildDetailsExpandable(qrData.data!),
+                            ),
+                          ],
+                        ),
+                ),
               ),
             );
           },
@@ -99,66 +107,49 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
   }
 
   Widget _buildConnectionCodeRow(String deviceId, String? fullData) {
-    final code = deviceId.length > 8
-        ? deviceId.substring(0, 8).toUpperCase()
-        : deviceId.toUpperCase();
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Flexible(
-          child: Text(
-            code,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTokens.titleMd.copyWith(
-              fontFamily: 'monospace',
-              letterSpacing: AppTokens.trackingCode,
-              fontWeight: FontWeight.w700,
-              color: AppTokens.textFor(context),
-            ),
-          ),
-        ),
-        const SizedBox(width: AppTokens.space12),
-        AnimatedSwitcher(
-          duration: AppMotion.quick,
-          child: AppIconButton(
-            key: ValueKey(_copied),
-            icon: _copied ? LucideIcons.check : LucideIcons.copy,
-            tooltip: AppCopy.text('uia15f37e4'),
-            onTap: () => _copy(fullData ?? deviceId),
-            glow: false,
-          ),
-        ),
-      ],
+    return AppButton(
+      variant: AppButtonVariant.secondary,
+      fullWidth: true,
+      icon: _copied ? LucideIcons.check : LucideIcons.copy,
+      label: AppCopy.text('uia15f37e4'),
+      onTap: () => _copy(fullData ?? deviceId),
     );
   }
 
   Widget _buildDetailsExpandable(String data) {
+    final accent = AppTokens.accentFor(context);
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppButton(
-          variant: AppButtonVariant.ghost,
-          label: _showDetails
-              ? AppCopy.text('ui8aa23e3f')
-              : AppCopy.text('uidc152062'),
-          onTap: () => setState(() => _showDetails = !_showDetails),
+        TextButton.icon(
+          onPressed: () => setState(() => _showDetails = !_showDetails),
+          iconAlignment: IconAlignment.end,
+          icon: Icon(
+            _showDetails ? LucideIcons.chevron_up : LucideIcons.chevron_down,
+            size: 18,
+            color: accent,
+          ),
+          label: Text(
+            _showDetails
+                ? AppCopy.text('ui8aa23e3f')
+                : AppCopy.text('uidc152062'),
+            style: AppTokens.bodyMd.copyWith(
+              color: accent,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
         AnimatedSize(
           duration: AppMotion.quick,
           curve: AppMotion.ease,
           child: _showDetails
               ? Padding(
-                  padding: const EdgeInsets.only(top: AppTokens.space16),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 480),
-                      child: AppCard(
-                        child: SelectableText(
-                          data,
-                          style: AppTokens.bodyMd.copyWith(
-                            color: AppTokens.textFor(context),
-                          ),
-                        ),
+                  padding: const EdgeInsets.only(top: AppTokens.space8),
+                  child: AppCard(
+                    child: SelectableText(
+                      data,
+                      style: AppTokens.bodyMd.copyWith(
+                        color: AppTokens.textFor(context),
                       ),
                     ),
                   ),

@@ -6,6 +6,7 @@ import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/features/app_shell/widgets/home_header_button.dart';
 import 'package:zap/features/app_shell/widgets/home_header_letter_reveal.dart';
 import 'package:zap/features/app_shell/widgets/home_header_visibility.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
@@ -33,9 +34,9 @@ class HomeHeader extends ConsumerWidget {
 
       return Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppTokens.space20,
-          AppTokens.space20,
-          AppTokens.space20,
+          AppTokens.space16,
+          AppTokens.space8,
+          AppTokens.space16,
           AppTokens.space12,
         ),
         child: Row(
@@ -43,10 +44,11 @@ class HomeHeader extends ConsumerWidget {
             GestureDetector(
               onTap: () => Zap.toNamed(AppRoutes.profile),
               child: AppAvatar(
-                size: 48,
+                size: 56,
                 imageUrl: user?.photoURL,
                 initials: name.isEmpty ? 'Z' : name.substring(0, 1),
-                statusColor: isVisible ? AppTokens.signalGreen : mutedText,
+                statusColor:
+                    isVisible ? AppTokens.successFor(context) : mutedText,
               ),
             ),
             const SizedBox(width: AppTokens.space12),
@@ -57,9 +59,8 @@ class HomeHeader extends ConsumerWidget {
                 children: [
                   LetterReveal(
                     text: 'Hey, $name',
-                    style: AppTokens.titleLg.copyWith(
+                    style: AppTokens.displayMd.copyWith(
                       color: AppTokens.textFor(context),
-                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -67,42 +68,18 @@ class HomeHeader extends ConsumerWidget {
                 ],
               ),
             ),
-            AppIconButton(
+            const SizedBox(width: AppTokens.space12),
+            HomeHeaderButton(
+              icon: LucideIcons.bell,
+              tooltip: AppCopy.text('ui381d190f'),
+              unreadCount: unreadCount,
+              onTap: () => Zap.toNamed(AppRoutes.notifications),
+            ),
+            const SizedBox(width: AppTokens.space12),
+            HomeHeaderButton(
               icon: LucideIcons.settings,
               tooltip: AppCopy.text('ui4b058728'),
               onTap: () => Zap.toNamed(AppRoutes.settings),
-            ),
-            const SizedBox(width: AppTokens.space4),
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                AppIconButton(
-                  icon: LucideIcons.bell,
-                  tooltip: AppCopy.text('ui381d190f'),
-                  onTap: () => Zap.toNamed(AppRoutes.notifications),
-                ),
-                if (unreadCount > 0)
-                  Positioned(
-                    right: -2,
-                    top: -2,
-                    child: Container(
-                      width: 18,
-                      height: 18,
-                      alignment: Alignment.center,
-                      decoration: const BoxDecoration(
-                        color: AppTokens.signalRose,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(
-                        unreadCount > 9 ? '9+' : '$unreadCount',
-                        style: AppTokens.label.copyWith(
-                          color: Colors.white,
-                          fontSize: 9,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
             ),
           ],
         ),

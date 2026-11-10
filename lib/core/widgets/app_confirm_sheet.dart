@@ -45,53 +45,63 @@ class AppConfirmSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final signal = destructive
-        ? AppTokens.signalRose
-        : Theme.of(context).colorScheme.primary;
+        ? AppTokens.dangerFor(context)
+        : AppTokens.accentFor(context);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
+        Align(
+          alignment: Alignment.centerLeft,
           child: Container(
-            width: 56,
-            height: 56,
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
               color: signal.withValues(alpha: 0.12),
               shape: BoxShape.circle,
-              boxShadow: AppTokens.glow(signal, 24),
             ),
             child: Icon(
               destructive ? LucideIcons.triangle_alert : LucideIcons.info,
               color: signal,
+              size: 22,
             ),
           ),
         ),
         const SizedBox(height: AppTokens.space16),
         Text(
           body,
-          textAlign: TextAlign.center,
-          style:
-              AppTokens.body.copyWith(color: AppTokens.mutedTextFor(context)),
+          style: AppTokens.body.copyWith(
+            color: AppTokens.mutedTextFor(context),
+            height: 1.5,
+          ),
         ),
         const SizedBox(height: AppTokens.space24),
-        AppButton(
-          label: confirmLabel,
-          variant: destructive
-              ? AppButtonVariant.destructive
-              : AppButtonVariant.primary,
-          fullWidth: true,
-          onTap: () {
-            Navigator.of(context).pop();
-            onConfirm();
-          },
-        ),
-        const SizedBox(height: AppTokens.space8),
-        AppButton(
-          label: AppCopy.text('ui35afca3b'),
-          variant: AppButtonVariant.ghost,
-          fullWidth: true,
-          onTap: () => Navigator.of(context).pop(),
+        Row(
+          children: [
+            Expanded(
+              child: AppButton(
+                label: AppCopy.text('ui35afca3b'),
+                variant: AppButtonVariant.secondary,
+                fullWidth: true,
+                onTap: () => Navigator.of(context).pop(),
+              ),
+            ),
+            const SizedBox(width: AppTokens.space12),
+            Expanded(
+              child: AppButton(
+                label: confirmLabel,
+                variant: destructive
+                    ? AppButtonVariant.destructive
+                    : AppButtonVariant.primary,
+                fullWidth: true,
+                onTap: () {
+                  Navigator.of(context).pop();
+                  onConfirm();
+                },
+              ),
+            ),
+          ],
         ),
       ],
     );

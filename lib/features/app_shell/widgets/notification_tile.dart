@@ -4,7 +4,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/core/widgets/app_card.dart';
+import 'package:zap/features/transfers/shared/widgets/common/home_icon_tile.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/state/zap.dart';
 
@@ -17,45 +17,25 @@ class NotificationTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final notificationService = ref.read(systemNoticeServiceProvider);
 
-    IconData getIcon() {
-      switch (notice.type) {
-        case 'friend_request':
-          return LucideIcons.user_check;
-        case 'transfer_failed':
-          return LucideIcons.circle_alert;
-        case 'transfer_completed':
-          return LucideIcons.circle_check;
-        default:
-          return LucideIcons.info;
-      }
-    }
+    final (icon, tone) = switch (notice.type) {
+      'friend_request' => (LucideIcons.user_plus, HomeTone.purple),
+      'transfer_failed' => (LucideIcons.circle_alert, HomeTone.danger),
+      'transfer_completed' => (LucideIcons.download, HomeTone.green),
+      _ => (LucideIcons.info, HomeTone.neutral),
+    };
+    final unread = !notice.isRead;
+    final radius = BorderRadius.circular(AppTokens.r20);
 
-    Color getIconColor(BuildContext context) {
-      switch (notice.type) {
-        case 'friend_request':
-          return Theme.of(context).colorScheme.primary;
-        case 'transfer_failed':
-          return AppTokens.signalRose;
-        case 'transfer_completed':
-          return AppTokens.signalGreen;
-        default:
-          return AppTokens.mutedTextFor(context);
-      }
-    }
-
-    final iconColor = getIconColor(context);
-    final primaryColor = Theme.of(context).colorScheme.primary;
-
-    return AppCard(
-      color: notice.isRead
-          ? AppTokens.cardFor(context).withValues(alpha: 0.72)
-          : AppTokens.cardFor(context),
-      borderColor: notice.isRead
-          ? AppTokens.borderFor(context).withValues(alpha: 0.45)
-          : primaryColor.withValues(alpha: 0.22),
-      padding: EdgeInsets.zero,
+    return Material(
+      color: unread ? AppTokens.cardFor(context) : Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: unread
+            ? BorderSide(color: AppTokens.subtleBorderFor(context))
+            : BorderSide.none,
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppTokens.radiusLg),
         onTap: () async {
           await notificationService.markAsRead(notice.id);
 
@@ -72,60 +52,63 @@ class NotificationTile extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.all(AppTokens.space8),
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: iconColor.withValues(alpha: 0.12),
+                  color: HomeToneColors.tint(context, tone),
                   shape: BoxShape.circle,
-                  boxShadow:
-                      notice.isRead ? null : AppTokens.glow(iconColor, 14),
                 ),
-                child: Icon(
-                  getIcon(),
-                  color: iconColor,
-                  size: 20,
-                ),
+                child: Icon(icon,
+                    size: 20, color: HomeToneColors.foreground(context, tone)),
               ),
-              const SizedBox(width: AppTokens.space16),
+              const SizedBox(width: AppTokens.space12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
                           child: Text(
                             notice.title,
                             style: AppTokens.titleMd.copyWith(
                               color: AppTokens.textFor(context),
-                              fontWeight: notice.isRead
-                                  ? FontWeight.w500
-                                  : FontWeight.w700,
                             ),
                           ),
                         ),
-                        if (!notice.isRead)
+                        const SizedBox(width: AppTokens.space8),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            _formatTime(notice.timestamp),
+                            style: TextStyle(
+                              fontFamily: AppTokens.fontFamily,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: AppTokens.tertiaryTextFor(context),
+                            ),
+                          ),
+                        ),
+                        if (unread) ...[
+                          const SizedBox(width: AppTokens.space8),
                           Container(
                             width: 8,
                             height: 8,
-                            decoration: BoxDecoration(
-                                color: primaryColor,
+                            margin: const EdgeInsets.only(top: 2),
+                            decoration: const BoxDecoration(
+                                color: AppTokens.signalBlue,
                                 shape: BoxShape.circle),
                           ),
+                        ],
                       ],
                     ),
-                    const SizedBox(height: AppTokens.space4),
+                    const SizedBox(height: 2),
                     Text(
                       notice.message,
                       style: AppTokens.bodyMd.copyWith(
                         color: AppTokens.mutedTextFor(context),
-                      ),
-                    ),
-                    const SizedBox(height: AppTokens.space8),
-                    Text(
-                      _formatTime(notice.timestamp),
-                      style: AppTokens.label.copyWith(
-                        color: AppTokens.tertiaryTextFor(context),
                       ),
                     ),
                   ],

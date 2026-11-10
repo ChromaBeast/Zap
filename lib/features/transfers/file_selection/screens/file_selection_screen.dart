@@ -8,6 +8,7 @@ import 'package:zap/features/transfers/file_selection/widgets/category_chips_row
 import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
 import 'package:zap/features/transfers/file_selection/widgets/selected_files_list.dart';
 import 'package:zap/features/transfers/file_selection/widgets/sticky_bottom_bar.dart';
+import 'package:zap/features/transfers/file_selection/widgets/file_selection_side_panel.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -49,6 +50,8 @@ class FileSelectionScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.watch(remoteShareWorkflowProvider);
+    final wide =
+        MediaQuery.sizeOf(context).width >= fileSelectionWideBreakpoint;
     return AppSignalBuilder(
       () => PopScope(
         canPop: controller.selectedFiles.isEmpty,
@@ -59,29 +62,47 @@ class FileSelectionScreen extends ConsumerWidget {
         child: AppScaffold(
           ambient: AmbientMode.none,
           padding: EdgeInsets.zero,
-          bottomNavigationBar: StickyBottomBar(controller: controller),
+          bottomNavigationBar:
+              wide ? null : StickyBottomBar(controller: controller),
           appBar: AppAppBar(
-            titleText: AppCopy.text('ui4dce18e'),
+            title: _HeaderTitle(controller: controller),
             leading: AppIconButton(
               icon: Icons.arrow_back,
               onTap: () => _closeSelectionScreen(context, controller),
             ),
+            actions: [
+              if (controller.selectedFiles.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(right: AppTokens.space12),
+                  child: AppIconButton(
+                    icon: Icons.add,
+                    tooltip: AppCopy.text('uidd45c7bb'),
+                    onTap: () => controller.pickFiles(),
+                  ),
+                ),
+            ],
           ),
-          body: ResponsiveContent(
-            padding: EdgeInsets.zero,
-            child: NestedScrollView(
+          body: _layout(
+            wide: wide,
+            controller: controller,
+            list: NestedScrollView(
               headerSliverBuilder: (context, innerScrolled) => [
                 SliverToBoxAdapter(
                     child: Column(children: [
-                  CategoryChipsRow(controller: controller),
-                  AddFilesZone(controller: controller),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppTokens.space20,
+                  if (controller.selectedFiles.isEmpty)
+                    AddFilesZone(controller: controller)
+                  else if (!wide)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppTokens.space16,
+                        AppTokens.space8,
+                        AppTokens.space16,
+                        0,
+                      ),
+                      child:
+                          FileSelectionComposerSummary(controller: controller),
                     ),
-                    child: FileSelectionComposerSummary(controller: controller),
-                  ),
-                  const SizedBox(height: AppTokens.space8),
+                  CategoryChipsRow(controller: controller),
                 ])),
               ],
               body: SelectedFilesList(controller: controller, expand: false),
@@ -89,6 +110,59 @@ class FileSelectionScreen extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+Widget _layout({
+  required bool wide,
+  required RemoteShareWorkflow controller,
+  required Widget list,
+}) {
+  if (!wide) return ResponsiveContent(padding: EdgeInsets.zero, child: list);
+  return Row(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Expanded(
+        child: Padding(
+          padding: const EdgeInsets.only(left: AppTokens.space24),
+          child: list,
+        ),
+      ),
+      const SizedBox(width: AppTokens.space16),
+      FileSelectionSidePanel(controller: controller),
+    ],
+  );
+}
+
+class _HeaderTitle extends StatelessWidget {
+  const _HeaderTitle({required this.controller});
+
+  final RemoteShareWorkflow controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final summary = summarizeSelectedFiles(controller.selectedFiles);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          AppCopy.text('ui4dce18e'),
+          style: AppTokens.titleLg.copyWith(
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            color: AppTokens.textFor(context),
+          ),
+        ),
+        Text(
+          fileSelectionStageLabel(summary),
+          style: AppTokens.bodyMd.copyWith(
+            fontSize: 13,
+            color: AppTokens.mutedTextFor(context),
+          ),
+        ),
+      ],
     );
   }
 }

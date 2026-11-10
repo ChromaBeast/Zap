@@ -4,6 +4,7 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/app_shell/models/nav_badge_state.dart';
 import 'package:zap/features/app_shell/widgets/main_screen_destinations.dart';
 import 'package:zap/l10n/app_copy.dart';
+import 'package:zap/shared/utils/asset_directory.dart';
 
 /// Native flush desktop sidebar for macOS and Windows.
 class MainScreenNavRail extends StatelessWidget {
@@ -27,76 +28,77 @@ class MainScreenNavRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = AppTokens.isDark(context);
-    final foreground = Theme.of(context).colorScheme.onSurface;
     final destinations = mainScreenDestinations(badges);
+    final accent = AppTokens.accentFor(context);
 
-    final borderColor = foreground.withValues(alpha: isDark ? 0.08 : 0.07);
-    final sidebarBg = isDark ? AppTokens.surfaceDark : AppTokens.surface;
-
+    // Design: surface sidebar, hairline right border, logo + wordmark header,
+    // 12-radius tinted indicator, accent active item, ink inactive labels.
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: sidebarBg,
+        color: AppTokens.cardFor(context),
         border: Border(
-          right: BorderSide(color: borderColor, width: 1.0),
+          right: BorderSide(color: AppTokens.subtleBorderFor(context)),
         ),
       ),
       child: NavigationRail(
         extended: expanded,
-        minWidth: 68,
-        minExtendedWidth: 232,
+        minWidth: 80,
+        minExtendedWidth: 248,
         selectedIndex: selectedIndex,
         onDestinationSelected: onTabSelected,
         labelType: NavigationRailLabelType.none,
         indicatorShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppTokens.r8),
+          borderRadius: BorderRadius.circular(AppTokens.r12),
         ),
-        indicatorColor: isDark
-            ? AppTokens.signalBlue.withValues(alpha: 0.16)
-            : AppTokens.signalBlue.withValues(alpha: 0.12),
+        indicatorColor:
+            AppTokens.signalBlue.withValues(alpha: isDark ? 0.2 : 0.12),
         scrollable: true,
         groupAlignment: -1,
         backgroundColor: Colors.transparent,
         useIndicator: true,
-        leading: SizedBox(
-          width: expanded ? 208 : 56,
-          child: Row(
-            children: [
-              if (expanded) ...[
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Text(
-                    'Zap',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+        leading: Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 16),
+          child: SizedBox(
+            width: expanded ? 224 : 56,
+            child: Row(
+              mainAxisAlignment:
+                  expanded ? MainAxisAlignment.start : MainAxisAlignment.center,
+              children: [
+                if (expanded) ...[
+                  const SizedBox(width: 8),
+                  Image.asset(AssetDirectory.logoTransparent,
+                      width: 36, height: 36),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Zap',
+                      style: AppTokens.titleLg.copyWith(
+                        color: AppTokens.textFor(context),
+                      ),
+                    ),
                   ),
+                ],
+                IconButton(
+                  tooltip: AppCopy.text(
+                      expanded ? 'uiSidebarCollapse' : 'uiSidebarExpand'),
+                  onPressed: onToggleExpanded,
+                  icon: expanded
+                      ? const Icon(LucideIcons.panel_left_close, size: 20)
+                      : Image.asset(AssetDirectory.logoTransparent,
+                          width: 36, height: 36),
                 ),
               ],
-              IconButton(
-                tooltip: AppCopy.text(
-                    expanded ? 'uiSidebarCollapse' : 'uiSidebarExpand'),
-                onPressed: onToggleExpanded,
-                icon: Icon(expanded
-                    ? LucideIcons.panel_left_close
-                    : LucideIcons.panel_left_open),
-              ),
-            ],
+            ),
           ),
         ),
-        selectedIconTheme: const IconThemeData(
-          color: AppTokens.signalBlue,
-          size: 20,
-        ),
+        selectedIconTheme: IconThemeData(color: accent, size: 20),
         unselectedIconTheme: IconThemeData(
-          color: isDark ? AppTokens.inkSecDk : AppTokens.inkSecondary,
+          color: AppTokens.mutedTextFor(context),
           size: 20,
         ),
-        selectedLabelTextStyle: AppTokens.titleMd.copyWith(
-          color: isDark ? AppTokens.inkPrimaryDk : AppTokens.signalBlue,
-        ),
-        unselectedLabelTextStyle: AppTokens.titleMd.copyWith(
-          fontWeight: FontWeight.w500,
-          color: isDark ? AppTokens.inkSecDk : AppTokens.inkSecondary,
+        selectedLabelTextStyle: AppTokens.titleMd.copyWith(color: accent),
+        unselectedLabelTextStyle: AppTokens.body.copyWith(
+          color: AppTokens.textFor(context),
         ),
         destinations: [
           for (final destination in destinations)
@@ -125,7 +127,8 @@ class MainScreenNavRail extends StatelessWidget {
                               vertical: 10,
                             ),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(AppTokens.r8),
+                              borderRadius:
+                                  BorderRadius.circular(AppTokens.r12),
                             ),
                           ),
                           onPressed: onQuickActions,

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/core/widgets/widgets.dart';
 
 class BulkActionBar extends StatelessWidget {
   final int count;
@@ -27,34 +26,84 @@ class BulkActionBar extends StatelessWidget {
       offset: visible ? Offset.zero : const Offset(0, 1.5),
       duration: AppMotion.normal,
       curve: AppMotion.spring,
-      child: Padding(
-        padding: const EdgeInsets.all(AppTokens.space16),
-        child: AppCard(
-          elevated: true,
-          borderRadius: AppTokens.r20,
-          child: Row(
-            children: [
-              Text(
-                AppCopy.text('ui3826ddde', [(count).toString()]),
-                style: AppTokens.titleMd.copyWith(
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppTokens.elevatedSurfaceFor(context),
+          border: Border(
+            top: BorderSide(color: AppTokens.subtleBorderFor(context)),
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.space8, vertical: AppTokens.space8),
+            child: Row(
+              children: [
+                _BulkAction(
+                  icon: LucideIcons.rotate_cw,
+                  label: AppCopy.text('ui121c8c1e'),
                   color: AppTokens.textFor(context),
+                  onTap: onResend,
                 ),
-              ),
-              const Spacer(),
-              AppIconButton(
-                icon: LucideIcons.rotate_ccw,
-                onTap: onResend,
-              ),
-              const SizedBox(width: AppTokens.space8),
-              AppIconButton(
-                icon: LucideIcons.trash,
-                onTap: onRemove,
-              ),
-              const SizedBox(width: AppTokens.space8),
-              AppIconButton(
-                icon: LucideIcons.file_x,
-                onTap: onDelete,
-                glow: true,
+                _BulkAction(
+                  icon: LucideIcons.archive,
+                  label: AppCopy.text('ui21a5901d'),
+                  color: AppTokens.textFor(context),
+                  onTap: onRemove,
+                ),
+                _BulkAction(
+                  icon: LucideIcons.trash,
+                  label: AppCopy.text('ui5797ea6a'),
+                  color: AppTokens.dangerFor(context),
+                  onTap: onDelete,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Icon 22 over a 12/500 caption label.
+class _BulkAction extends StatelessWidget {
+  const _BulkAction({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppTokens.r12),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppTokens.space8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 22, color: color),
+              const SizedBox(height: AppTokens.space4),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTokens.label.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0,
+                  color: color,
+                ),
               ),
             ],
           ),

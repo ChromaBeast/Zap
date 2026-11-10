@@ -1,7 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
@@ -14,6 +13,7 @@ import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
 import 'transfer_mode_selector.dart';
+import 'package:zap/features/transfers/shared/widgets/common/home_icon_tile.dart';
 import 'device_picker_card.dart';
 import 'saved_device_removal.dart';
 import 'device_picker_targets.dart';
@@ -137,41 +137,36 @@ class DevicePickerSection extends StatelessWidget {
         ));
       }
 
-      return AppCard(
-        padding: const EdgeInsets.all(AppTokens.space16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TransferModeSelector(
+      final selector = TransferModeSelector(
+          mode: mode,
+          onRetryDiscovery: discovery?.startWatchingNearby,
+          onChanged: (value) => remoteWorkflow.sendMode.value = value);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (allTargets.isEmpty)
+            DevicePickerEmptyCard(
                 mode: mode,
-                onRetryDiscovery: discovery?.startWatchingNearby,
-                onChanged: (value) => remoteWorkflow.sendMode.value = value),
-            const SizedBox(height: AppTokens.space20),
-            if (allTargets.isEmpty)
-              DevicePickerEmptyCard(
-                  mode: mode,
-                  onUseRemote: () =>
-                      remoteWorkflow.sendMode.value = TransferSendMode.remote)
-            else ...[
-              Text(AppCopy.text('ui7a1a59cc'),
-                  style: AppTokens.titleMd.copyWith(
-                      color: AppTokens.textFor(context),
-                      fontWeight: FontWeight.w600)),
-              const SizedBox(height: AppTokens.space12),
-              LayoutBuilder(builder: (context, constraints) {
-                final columns = constraints.maxWidth >= 640 ? 2 : 1;
-                final rowWidth =
-                    (constraints.maxWidth - (columns - 1) * 12) / columns;
-                return Wrap(spacing: 12, runSpacing: 12, children: [
-                  for (final target in allTargets)
-                    SizedBox(
-                        width: rowWidth,
-                        child: CircularTargetCard(target: target)),
-                ]);
-              }),
-            ],
+                onUseRemote: () =>
+                    remoteWorkflow.sendMode.value = TransferSendMode.remote)
+          else ...[
+            HomeSectionHeader(title: AppCopy.text('ui7a1a59cc')),
+            const SizedBox(height: 10),
+            LayoutBuilder(builder: (context, constraints) {
+              final columns = constraints.maxWidth >= 440 ? 2 : 1;
+              final rowWidth =
+                  (constraints.maxWidth - (columns - 1) * 12) / columns;
+              return Wrap(spacing: 12, runSpacing: 10, children: [
+                for (final target in allTargets)
+                  SizedBox(
+                      width: rowWidth,
+                      child: CircularTargetCard(target: target)),
+              ]);
+            }),
           ],
-        ),
+          const SizedBox(height: AppTokens.space20),
+          selector,
+        ],
       );
     });
   }

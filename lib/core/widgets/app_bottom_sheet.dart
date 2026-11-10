@@ -1,10 +1,13 @@
-import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_dialog_surface.dart';
+import 'package:zap/core/widgets/app_sheet_header.dart';
+import 'package:zap/shared/widgets/surfaces/bottom_sheet_drag_handle.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
+
+/// Width of the centred dialog a sheet becomes on desktop/wide layouts.
+const double _dialogMaxWidth = 520;
 
 class AppBottomSheet extends StatelessWidget {
   final String? title;
@@ -43,8 +46,9 @@ class AppBottomSheet extends StatelessWidget {
           elevation: 0,
           insetPadding:
               const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          // Desktop: sheets become centred ~520px dialogs.
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: appSheetMaxWidth(context)),
+            constraints: const BoxConstraints(maxWidth: _dialogMaxWidth),
             child: AppDialogSurface(
               title: title,
               actions: actions,
@@ -97,64 +101,25 @@ class AppBottomSheet extends StatelessWidget {
   Widget _buildSurface(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppTokens.cardFor(context),
+        color: AppTokens.elevatedSurfaceFor(context),
         borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(AppTokens.r32),
+          top: Radius.circular(AppTokens.r28),
         ),
         boxShadow: AppTokens.shadowMd,
       ),
       padding: EdgeInsets.only(
-        top: AppTokens.space16,
-        left: AppTokens.space16,
-        right: AppTokens.space16,
+        top: handle ? 0 : AppTokens.space20,
+        left: AppTokens.space24,
+        right: AppTokens.space24,
         bottom: MediaQuery.of(context).viewInsets.bottom + AppTokens.space24,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (handle) ...[
-            Center(
-              child: Container(
-                width: 48,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppTokens.elevatedFor(context),
-                  borderRadius: BorderRadius.circular(AppTokens.rFull),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppTokens.space16),
-          ],
+          if (handle) const BottomSheetDragHandle(),
           if (title != null) ...[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    title!,
-                    style: AppTokens.titleLg.copyWith(
-                      color: AppTokens.textFor(context),
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  width: 44,
-                  height: 44,
-                  child: IconButton(
-                    tooltip: AppCopy.text('uicd86acc3'),
-                    icon: const Icon(LucideIcons.x, size: 20),
-                    color: AppTokens.mutedTextFor(context),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 44,
-                      minHeight: 44,
-                    ),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ),
-              ],
-            ),
+            AppSheetHeader(title: title!),
             const SizedBox(height: AppTokens.space16),
           ],
           Flexible(child: SingleChildScrollView(child: child)),
