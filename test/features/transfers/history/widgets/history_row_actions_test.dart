@@ -34,7 +34,8 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     final item = _item('report.pdf', path: '/saved/report.pdf');
     await _pump(tester, HistoryItemWidget(item: item));
-    expect(find.text('Sent to Pixel  •  1 KB'), findsOneWidget);
+    expect(find.textContaining('Sent to Pixel · '), findsOneWidget);
+    expect(find.text('1 KB'), findsOneWidget);
     expect(find.text('Completed'), findsOneWidget);
     for (final action in ['Open', 'Reveal', 'Remove from history']) {
       await tester.tap(find.byTooltip('More actions'));
@@ -83,7 +84,7 @@ void main() {
     history.bulkState.value = const HistoryBulkSelectionState(enabled: true);
     Future<void> pump() => _pump(tester, HistoryItemWidget(item: item));
     await pump();
-    expect(find.text('Sent  •  1 KB'), findsOneWidget);
+    expect(find.textContaining('Sent · '), findsOneWidget);
     expect(find.byTooltip('More actions'), findsNothing);
     await tester.tap(find.text('pending.txt'));
     expect(history.bulkState.value.ids, {'pending.txt'});
@@ -119,16 +120,16 @@ void main() {
         item.id: TransferHistoryMetadata(historyId: item.id, batchId: 'batch'),
     };
     await _pump(tester, HistoryTimelineList(history: history.history));
-    expect(find.text('Today'), findsOneWidget);
-    expect(find.text('Yesterday'), findsOneWidget);
-    expect(find.text('Earlier'), findsOneWidget);
+    expect(find.text('TODAY'), findsOneWidget);
+    expect(find.text('YESTERDAY'), findsOneWidget);
+    expect(find.text('EARLIER'), findsOneWidget);
     expect(find.text('2 files'), findsOneWidget);
     expect(find.text('one.txt'), findsNothing);
     expect(find.text('two.txt'), findsNothing);
-    expect(tester.getTopLeft(find.text('Today')).dy,
-        lessThan(tester.getTopLeft(find.text('Yesterday')).dy));
-    expect(tester.getTopLeft(find.text('Yesterday')).dy,
-        lessThan(tester.getTopLeft(find.text('Earlier')).dy));
+    expect(tester.getTopLeft(find.text('TODAY')).dy,
+        lessThan(tester.getTopLeft(find.text('YESTERDAY')).dy));
+    expect(tester.getTopLeft(find.text('YESTERDAY')).dy,
+        lessThan(tester.getTopLeft(find.text('EARLIER')).dy));
     expect(tester.takeException(), isNull);
   });
 

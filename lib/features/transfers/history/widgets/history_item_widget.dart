@@ -6,7 +6,9 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/history/widgets/history_file_icon.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/transfers/history/widgets/history_item_widget_parts.dart';
+import 'package:zap/features/transfers/history/widgets/history_style.dart';
 import 'package:zap/shared/services/system/history/history_presentation.dart';
 import 'package:zap/shared/utils/file_type_utils.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -24,9 +26,16 @@ enum _HistoryItemAction {
 class HistoryItemWidget extends StatelessWidget {
   final TransferHistoryTableData item;
 
+  /// Desktop split view: when set, tapping selects the row for the detail
+  /// pane instead of opening the file.
+  final ValueChanged<TransferHistoryTableData>? onSelect;
+  final bool highlighted;
+
   const HistoryItemWidget({
     super.key,
     required this.item,
+    this.onSelect,
+    this.highlighted = false,
   });
 
   @override
@@ -36,77 +45,67 @@ class HistoryItemWidget extends StatelessWidget {
     final presentation =
         historyStatusPresentationForEntry(item, metadata: metadata);
     final hasFile = item.filePath?.isNotEmpty == true;
-    final cardColor = Theme.of(context).cardColor;
-    final borderColor =
-        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08);
-    final subtitleColor =
-        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
-    final statusColor = presentation.color;
-    final statusText = presentation.label;
+    final subtitleColor = AppTokens.mutedTextFor(context);
     final bulk = controller.bulkState.value;
     final selected = bulk.ids.contains(item.id);
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 18,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: () => _handleTap(context, controller, bulk),
-          onLongPress: () {
-            HapticFeedback.mediumImpact();
-            if (bulk.enabled) {
-              controller.toggleBulkEntry(item.id);
-            } else {
-              FilePreviewContextMenu.show(context, item, controller);
-            }
-          },
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                HistoryFileIcon(item: item),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: HistoryItemText(item: item),
+    final tinted = selected || highlighted;
+
+    // Flat row: the grouped section card (mobile) or the list pane (desktop)
+    // supplies the surface; selection shows as an accent tint.
+    return Material(
+      color: tinted ? HistoryTone.info.tint(context) : Colors.transparent,
+      borderRadius:
+          onSelect != null ? BorderRadius.circular(AppTokens.r16) : null,
+      clipBehavior: onSelect != null ? Clip.antiAlias : Clip.none,
+      child: InkWell(
+        onTap: () => _handleTap(context, controller, bulk),
+        onLongPress: () {
+          HapticFeedback.mediumImpact();
+          if (bulk.enabled) {
+            controller.toggleBulkEntry(item.id);
+          } else {
+            FilePreviewContextMenu.show(context, item, controller);
+          }
+        },
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(bulk.enabled ? 6 : 14, 12, 4, 12),
+          child: Row(
+            children: [
+              if (bulk.enabled)
+                HistorySelectCheckbox(
+                  value: selected,
+                  onChanged: () => controller.toggleBulkEntry(item.id),
                 ),
-                const SizedBox(width: 12),
-                HistoryItemMeta(
-                  item: item,
-                  statusColor: statusColor,
-                  statusText: statusText,
-                ),
-                const SizedBox(width: 4),
-                if (bulk.enabled)
-                  Checkbox(
-                    value: selected,
-                    onChanged: (_) => controller.toggleBulkEntry(item.id),
-                  )
-                else
-                  PopupMenuButton<_HistoryItemAction>(
-                    tooltip: AppCopy.text('ui3074e04b'),
-                    icon: Icon(Icons.more_horiz_rounded, color: subtitleColor),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18)),
-                    onSelected: (action) =>
-                        _handleAction(context, controller, action),
-                    itemBuilder: (context) => _buildMenuItems(hasFile),
+              HistoryFileIcon(item: item),
+              const SizedBox(width: AppTokens.space12),
+              Expanded(child: HistoryItemText(item: item)),
+              const SizedBox(width: AppTokens.space8),
+              HistoryItemTrailing(
+                sizeBytes: item.fileSize,
+                statusLabel: presentation.label,
+                tone: historyToneForColor(presentation.color),
+              ),
+              if (!bulk.enabled)
+                PopupMenuButton<_HistoryItemAction>(
+                  tooltip: AppCopy.text('ui3074e04b'),
+                  padding: EdgeInsets.zero,
+                  iconSize: 20,
+                  constraints: const BoxConstraints(minWidth: 180),
+                  icon: Icon(Icons.more_vert_rounded, color: subtitleColor),
+                  color: AppTokens.elevatedSurfaceFor(context),
+                  elevation: 2,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppTokens.r16),
+                    side: BorderSide(color: AppTokens.subtleBorderFor(context)),
                   ),
-              ],
-            ),
+                  onSelected: (action) =>
+                      _handleAction(context, controller, action),
+                  itemBuilder: (context) => _buildMenuItems(hasFile),
+                )
+              else
+                const SizedBox(width: 10),
+            ],
           ),
         ),
       ),
@@ -117,6 +116,10 @@ class HistoryItemWidget extends StatelessWidget {
       BuildContext context, HistoryFeatureState controller, dynamic bulk) {
     if (bulk.enabled) {
       controller.toggleBulkEntry(item.id);
+      return;
+    }
+    if (onSelect != null) {
+      onSelect!(item);
       return;
     }
     FileTypeUtils.handleTap(item, controller);

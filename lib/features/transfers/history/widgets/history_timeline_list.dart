@@ -8,7 +8,16 @@ import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 class HistoryTimelineList extends StatelessWidget {
   final List<TransferHistoryTableData> history;
 
-  const HistoryTimelineList({super.key, required this.history});
+  /// Desktop split view: row taps select for the detail pane.
+  final ValueChanged<TransferHistoryTableData>? onSelect;
+  final String? selectedId;
+
+  const HistoryTimelineList({
+    super.key,
+    required this.history,
+    this.onSelect,
+    this.selectedId,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -16,6 +25,8 @@ class HistoryTimelineList extends StatelessWidget {
     final rows = buildHistoryTimelineRows(
       history: history,
       controller: controller,
+      onSelect: onSelect,
+      selectedId: selectedId,
     );
 
     return LayoutBuilder(
@@ -27,7 +38,7 @@ class HistoryTimelineList extends StatelessWidget {
               maxWidth: appContentMaxWidth(constraints.maxWidth),
             ),
             child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
               itemCount: rows.length,
               itemBuilder: (context, index) {
                 return rows[index].build(context);
