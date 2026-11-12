@@ -13,6 +13,7 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_payload_message.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/cancel/transfer_cancel_router.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transport_transfer_support.dart';
 import 'package:zap/shared/models/active_transfer.dart';
@@ -42,10 +43,16 @@ class NearbyNativeTransportService extends AppResource {
     AuthService? authService,
     DeviceService? deviceService,
     Nearby? nearby,
+    TransferCancelRouter? cancelRouter,
   })  : _authService = authService ?? Zap.find<AuthService>(),
         _deviceService = deviceService ?? Zap.find<DeviceService>(),
-        _nearby = nearby ?? Nearby();
+        _nearby = nearby ?? Nearby(),
+        _cancelRouter = cancelRouter {
+    cancelRouter?.register('nearby_native', _cancelRoute);
+  }
 
+  final TransferCancelRouter? _cancelRouter;
+  late final TransferCanceller _cancelRoute = cancelOwnedTransfer;
   static const _serviceId = 'com.sheersh.zap.nearby';
   static const Strategy _strategy = Strategy.P2P_CLUSTER;
 
@@ -94,6 +101,7 @@ class NearbyNativeTransportService extends AppResource {
 
   @override
   void onClose() {
+    _cancelRouter?.unregister('nearby_native', _cancelRoute);
     TransportTransferSupport.releaseTransfers(activeTransfers);
     _authSub?.cancel();
     unawaited(stop());

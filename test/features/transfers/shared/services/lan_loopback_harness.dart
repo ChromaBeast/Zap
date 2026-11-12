@@ -9,6 +9,7 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/cancel/transfer_cancel_router.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/models/device_model.dart';
@@ -75,12 +76,17 @@ class LoopbackPrefs extends Fake implements ReceivePreferencesService {
 
 class LoopbackStorage extends StorageHealthService {
   bool enoughSpace = true;
+
+  /// While set, the receiver holds every offer before deciding on it.
+  Completer<void>? hold;
   @override
   Future<StorageHealthResult> checkIncomingCapacity({
     required String directoryPath,
     required int bytesNeeded,
-  }) async =>
-      StorageHealthResult(writable: true, enoughSpace: enoughSpace);
+  }) async {
+    await hold?.future;
+    return StorageHealthResult(writable: true, enoughSpace: enoughSpace);
+  }
 }
 
 DeviceModel _deviceModel(String id, {int? port}) => DeviceModel(
@@ -106,7 +112,12 @@ class LanLoopback {
   final LanDirectTransportService sender;
   final LanDirectTransportService receiver;
 
-  static Future<LanLoopback> start() async {
+  /// [senderCancelRouter] and [receiverCancelRouter] stand in for the
+  /// routers each side's app would inject.
+  static Future<LanLoopback> start({
+    TransferCancelRouter? senderCancelRouter,
+    TransferCancelRouter? receiverCancelRouter,
+  }) async {
     Zap.testMode = true;
     await Zap.reset();
     final directory = await Directory.systemTemp.createTemp('zap_lan_e2e');
@@ -119,11 +130,13 @@ class LanLoopback {
       authService: _Auth(),
       deviceService: _Device('receiver', [senderDevice]),
       bindServer: () => ServerSocket.bind(InternetAddress.loopbackIPv4, 0),
+      cancelRouter: receiverCancelRouter,
     );
     await receiver.startHosting();
     final sender = LanDirectTransportService(
       authService: _Auth(),
       deviceService: _Device('sender', const []),
+      cancelRouter: senderCancelRouter,
     );
     return LanLoopback._(directory, prefs, storage, sender, receiver);
   }
@@ -177,7 +190,8 @@ class LanLoopback {
 
 class RawLanPeer {
   RawLanPeer(this.socket) {
-    socket.listen(_buffer.addAll, onDone: () => _closed = true);
+    socket.listen(_buffer.addAll,
+        onDone: () => _closed = true, onError: (Object _) => _closed = true);
   }
 
   final Socket socket;

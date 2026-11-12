@@ -1,6 +1,18 @@
 part of 'offline_nearby_service.dart';
 
 extension OfflineNearbyTransferCancellation on OfflineNearbyService {
+  /// [TransferCancelRouter] entry: cancels [transferId] if it is a live
+  /// transfer or an accepted incoming file of this service.
+  Future<bool> _cancelOwnedTransfer(String transferId) async {
+    final live =
+        activeTransfers.any((t) => t.id == transferId && !t.phase.isTerminal);
+    final accepted = _acceptedRequests.values
+        .any((request) => request.files.containsKey(transferId));
+    if (!live && !accepted) return false;
+    await _cancelTransferById(transferId);
+    return true;
+  }
+
   Future<void> _cancelTransferById(String transferId) async {
     // 1. Try to find the transfer in activeTransfers and trigger its action if it has one.
     ActiveTransfer? transfer;

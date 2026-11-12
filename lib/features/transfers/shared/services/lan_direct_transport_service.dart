@@ -14,6 +14,7 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/lan_discovery_service.dart';
 import 'package:zap/features/transfers/shared/services/lan_socket_frame.dart';
 import 'package:zap/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/cancel/transfer_cancel_router.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_helpers.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
@@ -53,10 +54,14 @@ class LanDirectTransportService extends AppResource {
     DeviceService? deviceService,
     AuthService? authService,
     Future<ServerSocket> Function()? bindServer,
+    TransferCancelRouter? cancelRouter,
   })  : _deviceService = deviceService ?? Zap.find<DeviceService>(),
         _authService = authService ?? Zap.find<AuthService>(),
         _bindServer =
-            bindServer ?? (() => ServerSocket.bind(InternetAddress.anyIPv4, 0));
+            bindServer ?? (() => ServerSocket.bind(InternetAddress.anyIPv4, 0)),
+        _cancelRouter = cancelRouter {
+    cancelRouter?.register('lan_direct', _cancelRoute);
+  }
 
   static const _protocolVersion = 1;
   static const _defaultChunkSize = 256 * 1024;
@@ -79,6 +84,9 @@ class LanDirectTransportService extends AppResource {
   final Map<String, TransferProgressWindowSampler> _progressSamplers = {};
   final Map<String, Socket> _activeSockets = {};
   final Map<String, int> _lastNotificationMs = {};
+  final Set<String> _cancelledTransferIds = {};
+  final TransferCancelRouter? _cancelRouter;
+  late final TransferCanceller _cancelRoute = cancelOwnedTransfer;
   final Queue<Completer<void>> _incomingQueue = Queue<Completer<void>>();
   int _activeIncomingSockets = 0;
 
@@ -92,9 +100,29 @@ class LanDirectTransportService extends AppResource {
   int? get hostingPort => _server?.port;
   int get protocolVersion => _protocolVersion;
 
+  /// Cancels [transferId] if this transport is still moving it; returns
+  /// whether it did. Used by [TransferCancelRouter].
+  Future<bool> cancelOwnedTransfer(String transferId) async {
+    final live = _find(transferId)?.phase.isTerminal == false;
+    if (!live && !_activeSockets.containsKey(transferId)) return false;
+    await cancelTransfer(transferId);
+    return true;
+  }
+
   Future<void> cancelTransfer(String transferId) async {
     TransportTransferSupport.releaseTransfers(
         activeTransfers.where((item) => item.id == transferId));
+    final transfer = _find(transferId);
+    if (transfer != null && !transfer.phase.isTerminal) {
+      // Remembered so the socket error the destroy below causes ends the
+      // card, history and notification as cancelled rather than failed.
+      _cancelledTransferIds.add(transferId);
+      _putTransfer(transfer.copyWith(
+        status: 'Cancelled',
+        phase: TransferUiPhase.cancelled,
+        detail: AppCopy.text('ui35eb80b5'),
+      ));
+    }
     final socket = _activeSockets.remove(transferId);
     _lastNotificationMs.remove(transferId);
     if (socket != null) {
@@ -125,6 +153,7 @@ class LanDirectTransportService extends AppResource {
 
   @override
   void onClose() {
+    _cancelRouter?.unregister('lan_direct', _cancelRoute);
     TransportTransferSupport.releaseTransfers(activeTransfers);
     _authSub?.cancel();
     _progressSamplers.clear();
