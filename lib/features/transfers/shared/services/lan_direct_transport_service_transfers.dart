@@ -142,21 +142,25 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
     required String detail,
   }) async {
     _lastNotificationMs.remove(transferId);
-    _putTransfer(_find(transferId)!.copyWith(
-      status: 'Failed',
-      phase: TransferUiPhase.failed,
-      detail: detail,
-    ));
     _progressSamplers.remove(transferId);
+    final cancelled = _cancelledTransferIds.remove(transferId);
+    if (!cancelled) {
+      _putTransfer(_find(transferId)!.copyWith(
+        status: 'Failed',
+        phase: TransferUiPhase.failed,
+        detail: detail,
+      ));
+    }
     await _writeHistory(
       transferId: transferId,
       fileName: file.name,
       fileSize: file.size,
       userOrDeviceName: targetLabel,
       isSender: true,
-      status: 'failed',
+      status: cancelled ? 'cancelled' : 'failed',
       filePath: file.path,
     );
+    if (cancelled) return;
     await TransportTransferSupport.notifyFailed(
       transferId: transferId,
       fileName: file.name,

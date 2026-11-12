@@ -1,6 +1,16 @@
 part of 'nearby_native_transport_service.dart';
 
 extension NearbyNativeTransportCancel on NearbyNativeTransportService {
+  /// Cancels [transferId] if one of this transport's payloads carries it;
+  /// returns whether it did. Used by [TransferCancelRouter].
+  Future<bool> cancelOwnedTransfer(String transferId) async {
+    final owned =
+        _outgoingTransfers.values.any((t) => t.transferId == transferId) ||
+            _incomingMetas.values.any((m) => m.transferId == transferId);
+    if (owned) await cancelTransfer(transferId);
+    return owned;
+  }
+
   Future<void> cancelTransfer(String transferId) async {
     // 1. Check outgoing transfers
     for (final entry in _outgoingTransfers.entries) {

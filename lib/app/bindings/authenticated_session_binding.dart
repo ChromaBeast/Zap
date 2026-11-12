@@ -15,6 +15,7 @@ import 'package:zap/features/transfers/shared/services/share/share_service.dart'
 import 'package:zap/features/transfers/shared/services/smart_transfer_route_planner.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/automation/transfer_automation_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/cancel/transfer_cancel_router.dart';
 import 'package:zap/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transfer_feature_flags_service.dart';
@@ -38,11 +39,15 @@ import 'package:zap/shared/services/system/storage/storage_health_service.dart';
 class AuthenticatedSessionBinding extends AppModule {
   static bool _deferredTasksScheduled = false;
 
+  /// Shared by every transport and [NotificationService] in this isolate so
+  /// a notification Cancel reaches whichever transport owns the transfer.
+  static final transferCancelRouter = TransferCancelRouter();
+
   @override
   void dependencies() {
-    _putIfMissing(AppDatabase(), permanent: true);
-    _lazyPutIfMissing(() => WebRTCManager());
-    _putIfMissing(DeviceService(), permanent: true);
+    _putIfMissing(AppDatabase.new, permanent: true);
+    _lazyPutIfMissing(() => WebRTCManager(cancelRouter: transferCancelRouter));
+    _putIfMissing(DeviceService.new, permanent: true);
 
     _lazyPutIfMissing(() => TransferSessionService());
     _lazyPutIfMissing(() => TransferSessionReservationService());
@@ -68,14 +73,17 @@ class AuthenticatedSessionBinding extends AppModule {
     if (CapabilityDetector.hasLanTransportSupport()) {
       if (!Zap.isRegistered<LanDirectTransportService>()) {
         Zap.lazyPut<LanDirectTransportService>(
-          () => LanDirectTransportService(),
+          () => LanDirectTransportService(cancelRouter: transferCancelRouter),
           fenix: true,
         );
       }
-      _putIfMissing(LanDiscoveryService(), permanent: true);
+      _putIfMissing(LanDiscoveryService.new, permanent: true);
     }
     if (CapabilityDetector.hasNearbyDiscoverySupport()) {
-      _putIfMissing(NearbyNativeTransportService(), permanent: true);
+      _putIfMissing(
+          () =>
+              NearbyNativeTransportService(cancelRouter: transferCancelRouter),
+          permanent: true);
     }
     if (!Zap.isRegistered<SmartTransferRoutePlanner>()) {
       Zap.lazyPut<SmartTransferRoutePlanner>(
@@ -112,7 +120,8 @@ class AuthenticatedSessionBinding extends AppModule {
 
     _lazyPutIfMissing(() => QRModuleManager());
     if (!Zap.isRegistered<NotificationService>()) {
-      Zap.lazyPut<NotificationService>(() => NotificationService(),
+      Zap.lazyPut<NotificationService>(
+          () => NotificationService(cancelRouter: transferCancelRouter),
           fenix: true);
     }
     if (!Zap.isRegistered<ShareService>()) {
@@ -120,7 +129,9 @@ class AuthenticatedSessionBinding extends AppModule {
     }
 
     if (CapabilityDetector.hasNearbyDiscoverySupport()) {
-      _putIfMissing(LocalNearbyService(), permanent: true);
+      _putIfMissing(
+          () => LocalNearbyService(cancelRouter: transferCancelRouter),
+          permanent: true);
     }
 
     _scheduleDeferredTasks();
@@ -195,9 +206,11 @@ class AuthenticatedSessionBinding extends AppModule {
     });
   }
 
-  void _putIfMissing<T>(T dependency, {bool permanent = false}) {
+  /// Builds only when missing: a transport registers its cancel route when
+  /// constructed, so a discarded duplicate must never be built.
+  void _putIfMissing<T>(T Function() create, {bool permanent = false}) {
     if (!Zap.isRegistered<T>()) {
-      Zap.put<T>(dependency, permanent: permanent);
+      Zap.put<T>(create(), permanent: permanent);
     }
   }
 
