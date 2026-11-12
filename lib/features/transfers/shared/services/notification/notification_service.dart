@@ -26,7 +26,7 @@ import 'package:zap/firebase_options.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/background/background_transfer_job_store.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
-import 'package:zap/features/transfers/shared/services/transfer/state/transfer_state_manager.dart';
+import 'package:zap/features/transfers/shared/services/transfer/cancel/transfer_cancel_router.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 
 part 'service/notification_service_init.dart';
@@ -115,7 +115,9 @@ class NotificationService extends AppResource {
         backgroundMessageRegistrar,
     void Function(String token)? tokenSyncOverride,
     bool skipPlatformInitializationForTesting = false,
+    TransferCancelRouter? cancelRouter,
   })  : _storage = storage ?? GetStorage(),
+        _cancelRouter = cancelRouter,
         _fcm = messaging ??
             (skipPlatformInitializationForTesting || kIsWeb
                 ? null
@@ -149,6 +151,10 @@ class NotificationService extends AppResource {
 
   final GetStorage _storage;
 
+  /// Routes the Cancel action on a progress notification to the transport
+  /// that owns the transfer.
+  final TransferCancelRouter? _cancelRouter;
+
   void _syncToken(String token) {
     final tokenSyncOverride = _tokenSyncOverride;
     if (tokenSyncOverride != null) {
@@ -162,6 +168,11 @@ class NotificationService extends AppResource {
   static void resetLifecycleForTesting() {
     _backgroundHandlerRegistered = false;
   }
+
+  @visibleForTesting
+  Future<void> handleNotificationResponseForTesting(
+          NotificationResponse details) =>
+      _handleNotificationResponse(details);
 
   @visibleForTesting
   static int deterministicNotificationId(String key) =>
