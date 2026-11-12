@@ -215,22 +215,25 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
     required String senderLabel,
   }) async {
     _lastNotificationMs.remove(transferId);
-    _putTransfer(
-      _find(transferId)!.copyWith(
+    _progressSamplers.remove(transferId);
+    // A local cancel already set the card; the socket error is its echo.
+    final cancelled = _cancelledTransferIds.remove(transferId);
+    if (!cancelled) {
+      _putTransfer(_find(transferId)!.copyWith(
         status: 'Failed',
         phase: TransferUiPhase.failed,
         detail: detail,
-      ),
-    );
-    _progressSamplers.remove(transferId);
+      ));
+    }
     await _writeHistory(
       transferId: transferId,
       fileName: fileName,
       fileSize: fileSize,
       userOrDeviceName: senderLabel,
       isSender: false,
-      status: 'failed',
+      status: cancelled ? 'cancelled' : 'failed',
     );
+    if (cancelled) return;
     await TransportTransferSupport.notifyFailed(
       transferId: transferId,
       fileName: fileName,

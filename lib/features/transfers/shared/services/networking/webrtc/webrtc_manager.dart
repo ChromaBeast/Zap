@@ -53,6 +53,7 @@ import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/shared/services/lan_discovery_service.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/features/transfers/shared/services/notification/models/transfer_notification_stage.dart';
+import 'package:zap/features/transfers/shared/services/transfer/cancel/transfer_cancel_router.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
@@ -102,6 +103,7 @@ part 'transfer/webrtc_transfer_sender_history.dart';
 part 'transfer/webrtc_transfer_receiver.dart';
 part 'transfer/webrtc_transfer_receiver_control.dart';
 part 'transfer/webrtc_transfer_receiver_cancel.dart';
+part 'transfer/webrtc_transfer_cancel_route.dart';
 part 'transfer/webrtc_transfer_receiver_disk.dart';
 part 'transfer/webrtc_transfer_receiver_web.dart';
 part 'transfer/webrtc_transfer_receiver_history.dart';
@@ -133,12 +135,18 @@ class WebRTCManager extends AppResource
     TurnCredentialsService? turnCredentialsService,
     Future<RTCPeerConnection> Function(Map<String, dynamic>)?
         peerConnectionFactory,
+    TransferCancelRouter? cancelRouter,
   })  : _auth = auth,
         _db = db ?? FirebaseDatabase.instance,
         _peerConnectionFactory = peerConnectionFactory ?? createPeerConnection,
-        _turnCredentialsService = turnCredentialsService {
+        _turnCredentialsService = turnCredentialsService,
+        _cancelRouter = cancelRouter {
     _signaling = signaling;
+    cancelRouter?.register('webrtc', _cancelRoute);
   }
+
+  final TransferCancelRouter? _cancelRouter;
+  late final TransferCanceller _cancelRoute = _cancelRoutedTransfer;
 
   @override
   void onInit() {
@@ -190,6 +198,7 @@ class WebRTCManager extends AppResource
 
   @override
   void dispose() {
+    _cancelRouter?.unregister('webrtc', _cancelRoute);
     _closePreparedPeerConnection();
     _authSub?.cancel();
     _networkSubscription?.cancel();

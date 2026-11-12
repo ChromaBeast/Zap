@@ -48,6 +48,7 @@ import 'package:zap/shared/services/system/storage/secure_storage_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/shared/services/system/storage/storage_health_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/cancel/transfer_cancel_router.dart';
 import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_diagnostics_policy.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
@@ -115,9 +116,18 @@ class LocalNearbyService extends AppResource
   final SecureStorageService _secureStorage = Zap.find<SecureStorageService>();
   StreamSubscription? _authSub;
 
-  LocalNearbyService({AuthService? auth, DeviceService? deviceService})
-      : _auth = auth ?? Zap.find<AuthService>(),
-        _deviceService = deviceService ?? Zap.find<DeviceService>();
+  LocalNearbyService({
+    AuthService? auth,
+    DeviceService? deviceService,
+    TransferCancelRouter? cancelRouter,
+  })  : _auth = auth ?? Zap.find<AuthService>(),
+        _deviceService = deviceService ?? Zap.find<DeviceService>(),
+        _cancelRouter = cancelRouter {
+    cancelRouter?.register('offline_nearby', _cancelRoute);
+  }
+
+  final TransferCancelRouter? _cancelRouter;
+  late final TransferCanceller _cancelRoute = _cancelOwnedTransfer;
 
   final isDiscoverable = false.signal;
   final remainingSeconds = 0.signal;
@@ -271,6 +281,7 @@ class LocalNearbyService extends AppResource
 
   @override
   void onClose() {
+    _cancelRouter?.unregister('offline_nearby', _cancelRoute);
     _cipherPool?.dispose();
     _cipherPool = null;
     _offlineNearbyOnClose(this);

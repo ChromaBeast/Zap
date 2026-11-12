@@ -138,7 +138,6 @@
   "lib/features/transfers/shared/services/notification/service/notification_service_message_data.dart": 2,
   "lib/features/transfers/shared/services/notification/service/notification_service_permissions.dart": 1,
   "lib/features/transfers/shared/services/notification/service/notification_service_token.dart": 2,
-  "lib/features/transfers/shared/services/notification/service/notification_service_transfer_request_actions.dart": 1,
   "lib/features/transfers/shared/services/notification/service/notification_transfer_actions.dart": 1,
   "lib/features/transfers/shared/services/share/share_service.dart": 2,
   "lib/features/transfers/shared/services/smart_transfer_coordinator.dart": 4,

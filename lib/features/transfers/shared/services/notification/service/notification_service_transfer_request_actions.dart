@@ -23,9 +23,16 @@ extension NotificationServiceTransferRequestActions on NotificationService {
       if (actionId == NotificationService.cancelTransferActionId) {
         if (payload is TransferActivityNotificationPayload) {
           final transferId = payload.transferId;
-          await cancelTransferNotification(transferId);
-          if (Zap.isRegistered<TransferStateManager>()) {
-            await Zap.find<TransferStateManager>().cancelTransfer(transferId);
+          try {
+            await cancelTransferNotification(transferId);
+          } catch (error) {
+            // Dismissal is cosmetic; the transfer must still be cancelled.
+            Zap.log(
+                'NotificationService: dismiss before cancel failed: $error');
+          }
+          final cancelled = await _cancelRouter?.cancel(transferId) ?? false;
+          if (!cancelled) {
+            Zap.log('NotificationService: no transport owns $transferId');
           }
         }
         return;
