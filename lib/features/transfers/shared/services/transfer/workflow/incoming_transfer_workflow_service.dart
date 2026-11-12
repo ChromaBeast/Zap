@@ -58,7 +58,10 @@ class IncomingTransferWorkflowService extends AppResource {
       try {
         if (_runtime.promptFriendIncomingRequestDialog()) return true;
         if (_runtime.promptRemoteIncomingRequestDialog()) return true;
-      } catch (_) {}
+      } catch (e) {
+        // Retried below, but a prompt that keeps throwing must be visible.
+        Zap.log('IncomingTransferWorkflowService: prompt attempt $i failed: $e');
+      }
       await Future.delayed(delay);
     }
     return false;
