@@ -41,6 +41,7 @@ class SendHttp extends Fake implements HttpClient {
   SendHttp(this.acceptedIds);
   final List<String> Function() acceptedIds;
   bool reject = false;
+  String? refusalCode;
   Object? requestError;
   Object? uploadError;
   int uploads = 0;
@@ -57,6 +58,11 @@ class SendHttp extends Fake implements HttpClient {
   Future<HttpClientRequest> postUrl(Uri url) async {
     if (url.path.endsWith('request') && requestError != null) {
       throw requestError!;
+    }
+    if (url.path.endsWith('request') && refusalCode != null) {
+      return _Request(
+          () => jsonEncode({'accepted': false, 'error': refusalCode}),
+          statusCode: HttpStatus.forbidden);
     }
     return _Request(() => url.path.endsWith('request')
         ? jsonEncode({'acceptedFileIds': reject ? [] : acceptedIds()})
@@ -80,21 +86,23 @@ class _Headers extends Fake implements HttpHeaders {
 }
 
 class _Request extends Fake implements HttpClientRequest {
-  _Request(this.body);
+  _Request(this.body, {this.statusCode = HttpStatus.ok});
   final String Function() body;
+  final int statusCode;
   @override
   HttpHeaders get headers => _Headers();
   @override
   void write(Object? object) {}
   @override
-  Future<HttpClientResponse> close() async => _Response(body());
+  Future<HttpClientResponse> close() async =>
+      _Response(body(), statusCode);
 }
 
 class _Response extends Stream<List<int>> implements HttpClientResponse {
-  _Response(this.body);
+  _Response(this.body, this.statusCode);
   final String body;
   @override
-  int get statusCode => HttpStatus.ok;
+  final int statusCode;
   @override
   StreamSubscription<List<int>> listen(void Function(List<int>)? onData,
           {Function? onError, void Function()? onDone, bool? cancelOnError}) =>

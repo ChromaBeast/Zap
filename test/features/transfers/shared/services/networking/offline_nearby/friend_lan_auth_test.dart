@@ -36,4 +36,27 @@ void main() {
     expect(valid(record(recipientDeviceId: 'other')), isFalse);
     expect(valid(record(expiresAt: 999)), isFalse);
   });
+
+  test('names the failing check without identifiers', () {
+    String? reason(TransferSessionRecord session) => friendLanSessionRejection(
+          session,
+          senderUid: 'alice',
+          senderDeviceId: 'phone',
+          recipientUid: 'bob',
+          recipientDeviceId: 'laptop',
+          nowMs: 1000,
+        );
+    expect(reason(record()), isNull);
+    expect(reason(record(senderUid: 'mallory')), 'sender-uid-mismatch');
+    expect(reason(record(recipientDeviceId: 'other')),
+        'recipient-device-mismatch');
+    expect(reason(record(expiresAt: 999)), 'session-expired');
+  });
+
+  test('refusal code separates user decline from receiver refusal', () {
+    expect(nearbyRefusalCode(409, '{"accepted":false}'), isNull);
+    expect(nearbyRefusalCode(403, '{"error":"sender-mismatch"}'),
+        'sender-mismatch');
+    expect(nearbyRefusalCode(500, ''), 'http-500');
+  });
 }

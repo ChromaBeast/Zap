@@ -73,6 +73,15 @@ void main() {
     expect(http.uploads, 0);
   });
 
+  test('receiver refusal reports its code and stays safe for fallback',
+      () async {
+    http.refusalCode = 'friend-session-invalid';
+    final result = await send(friend: true);
+    expect(result.status, NearbySendStatus.safeFailure);
+    expect(result.detail, contains('friend-session-invalid'));
+    expect(http.uploads, 0);
+  });
+
   test('dismissed sender verification is terminal before upload', () async {
     final result = await send();
     expect(result.status, NearbySendStatus.cancelled);
