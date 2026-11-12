@@ -152,7 +152,7 @@ class LanLoopback {
     if (await directory.exists()) await directory.delete(recursive: true);
   }
 
-  /// Leftover partial or progress files in the receiver's temp folder.
+  /// Leftover partial files in the receiver's temp folder.
   List<String> tempLeftovers() {
     final temp = Directory('$inbox/.zap-temp');
     if (!temp.existsSync()) return const [];

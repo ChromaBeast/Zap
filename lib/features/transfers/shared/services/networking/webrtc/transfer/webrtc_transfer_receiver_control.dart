@@ -94,13 +94,20 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
         );
         final file = File(resolution.tempPath);
         try {
-          if (!await file.parent.exists()) {
-            await file.parent.create(recursive: true);
-          }
-        } catch (_) {}
+          await file.parent.create(recursive: true);
+          session.fileSink = await file.open(
+              mode:
+                  session.receivedBytes > 0 ? FileMode.append : FileMode.write);
+        } on FileSystemException catch (error) {
+          // This method is fire-and-forget; an escaped error would leave the
+          // sender waiting for an accept that never comes. Decline instead.
+          Zap.log('Incoming temp file unavailable (${error.osError})');
+          _logTransferState('receive_temp_open_failed',
+              transferId: session.incomingTransferId);
+          rejectIncomingTransfer(transferSessionId: transferSessionId);
+          return;
+        }
         session.incomingTempPath = resolution.tempPath;
-        session.fileSink = await file.open(
-            mode: session.receivedBytes > 0 ? FileMode.append : FileMode.write);
       }
     }
 

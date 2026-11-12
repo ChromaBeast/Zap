@@ -26,6 +26,9 @@ This repo should optimize for change safety, not just static analyzer green.
 - `flutter analyze lib`
 - `flutter test`
 - `dart run scripts/check_dart_file_lengths.dart`
+- `dart run scripts/check_zap_locator_usage.dart` (locator ratchet)
+- `dart run scripts/check_empty_catches.dart` (empty-catch ratchet; explain
+  intentional swallows in a comment inside the block)
 - focused module tests for `functions/social_nudge`
 - pull request CI under `.github/workflows/pr_checks.yml`
 
