@@ -63,6 +63,9 @@ jobs:
       - name: Check Zap locator does not grow
         run: dart run scripts/check_zap_locator_usage.dart
 
+      - name: Check empty catch blocks do not grow
+        run: dart run scripts/check_empty_catches.dart
+
       - name: Analyze Flutter app
         run: flutter analyze lib
 

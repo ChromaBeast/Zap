@@ -1,5 +1,11 @@
 # Transfer Architecture Analysis & Optimization Report
 
+> **Status check (2026-11-12).** Section 6 was originally written as a
+> changelog and drifted from the code. It has been corrected against `lib/`:
+> the transfer pipeline and LAN connection pool were removed as dead code, and
+> `TransferStateManager` is not wired into any transport. Treat the rest of this
+> report as historical analysis and verify against the code before acting on it.
+
 ## Executive Summary
 
 This document provides a comprehensive analysis of the Zap file transfer architecture, identifying areas for improvement to achieve a native-like experience that surpasses Blip. The analysis covers performance bottlenecks, jank areas, cost optimizations, and architectural flaws.
@@ -387,28 +393,26 @@ Add TTL to recovery jobs (24-48 hours), auto-cleanup.
    - Modified: `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_matching.dart`
    - Changed timeout from 1200ms/1500ms to 2500ms for all peer discovery
 
-### Phase 2 (High - Week 2) ✅ COMPLETED
-1. ✅ Implement file preparation pipelining
-   - Created: `lib/features/transfers/shared/services/transfer/pipeline/transfer_pipeline.dart`
-   - Added `TransferPipeline` class for parallel file preparation
-   - Added `TransferFileQueue` for producer/consumer pattern
-   - Supports buffered preparation ahead of transfer
+### Phase 2 (High - Week 2) — partly superseded
+1. ✖ File preparation pipelining — `TransferPipeline`/`TransferFileQueue` were
+   added, never wired in, and removed as dead code (commit `952a8f84`). The
+   LAN sender instead hashes file N+1 while sending file N
+   (`lan_direct_transport_service_send.dart`, `checksumFutures`).
 
-2. ✅ Add connection pooling for LAN transfers
-   - Created: `lib/features/transfers/shared/services/lan_connection_pool.dart`
-   - Added `LanConnectionPool` class with connection reuse
-   - Automatic cleanup of expired/idle connections
-   - Reduces TCP slow-start penalty
+2. ✖ LAN connection pooling — `LanConnectionPool` was added, never wired in,
+   and removed (commit `8cacd25c`). A LAN batch already reuses one socket for
+   every file in the batch.
 
 3. ⏳ Optimize encryption to background isolate (deferred to Phase 4)
 
-### Phase 3 (Medium - Week 3-4) ✅ COMPLETED
-1. ✅ Create centralized transfer state manager
-   - Created: `lib/features/transfers/shared/services/transfer/state/transfer_state_manager.dart`
-   - Added `TransferStateManager` for unified transfer tracking
-   - Event stream for UI updates
-   - Cross-service transfer source tracking
-   - Cancellation support
+### Phase 3 (Medium - Week 3-4) — not delivered
+1. ⚠ Centralized transfer state manager — the class exists
+   (`transfer/state/transfer_state_manager.dart`, with unit tests) but is never
+   registered and no transport reports into it. Each transport still keeps its
+   own active-transfer list (see 4.1). Its only caller, the notification
+   **Cancel** action (`notification_service_transfer_request_actions.dart`),
+   is guarded by `Zap.isRegistered`, so that button currently dismisses the
+   notification without cancelling the transfer.
 
 2. ⏳ Implement bandwidth adaptation (deferred)
 3. ⏳ Add transfer prioritization (deferred)
@@ -434,9 +438,11 @@ Add TTL to recovery jobs (24-48 hours), auto-cleanup.
 
 ### Advantages Over Blip
 1. Multiple transport routes (LAN, Nearby, WebRTC)
-2. End-to-end encryption on all routes
+2. Payload encryption on all routes (WebRTC's key exchange is not yet
+   authenticated to the accounts; see `webrtc-transfer-crypto-followups.md`)
 3. Automatic route selection
-4. Resume capability
+4. Resume capability on WebRTC (LAN Direct restarts each file; sender
+   transfer IDs are per attempt)
 
 ### Areas to Match/Exceed Blip
 1. **Speed** - Blip uses unencrypted direct transfer; need to optimize encryption

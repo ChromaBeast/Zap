@@ -184,5 +184,22 @@ void main() {
       expect(File('${lan.inbox}/movie.mp4').existsSync(), isFalse);
       expect(lan.tempLeftovers(), isEmpty);
     });
+
+    test('an unopenable temp file fails the card instead of hanging',
+        () async {
+      // A directory squatting on the partial's path makes the open throw.
+      Directory('${lan.inbox}/.zap-temp/raw_locked.bin.part')
+          .createSync(recursive: true);
+      final peer = await lan.connectRaw();
+
+      final decision = await peer.offer('locked.bin', randomBytes(1024));
+      expect(decision['action'], 'receive');
+      expect(decision['offset'], 0);
+
+      final failed = await lan.receiverReaches(TransferUiPhase.failed);
+      expect(failed.fileName, 'locked.bin');
+      expect(File('${lan.inbox}/locked.bin').existsSync(), isFalse);
+      peer.socket.destroy();
+    });
   });
 }
