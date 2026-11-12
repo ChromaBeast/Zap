@@ -188,7 +188,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
         for (final item in activeTransfers
             .where((t) => batchTransferIds.contains(t.id))
             .toList()) {
-          if (item.phase != TransferUiPhase.completed) {
+          if (!item.phase.isTerminal) {
             _putTransfer(item.copyWith(
               status: 'Failed',
               phase: TransferUiPhase.failed,
@@ -197,6 +197,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
           }
         }
       }
+      _cancelledTransferIds.removeAll(batchTransferIds);
       if (started) throw LanDirectTransferStartedException(error);
       rethrow;
     } finally {

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
+import 'package:zap/features/transfers/shared/services/transfer/cancel/transfer_cancel_router.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
@@ -26,7 +27,10 @@ class RecordingTransferHistory extends Fake implements HistoryService {
 }
 
 class TransferHarness {
-  final peerHarness = PeerHarness();
+  TransferHarness({TransferCancelRouter? cancelRouter})
+      : peerHarness = PeerHarness(cancelRouter: cancelRouter);
+
+  final PeerHarness peerHarness;
   final history = RecordingTransferHistory();
   late Directory directory;
   late ReceivePreferencesService preferences;
@@ -44,8 +48,7 @@ class TransferHarness {
     );
     Zap.put<ReceivePreferencesService>(preferences);
     Zap.put<HistoryService>(history);
-    channel =
-        (await peerHarness.connect(targetUserId: targetUserId)).channel;
+    channel = (await peerHarness.connect(targetUserId: targetUserId)).channel;
     channel.open();
   }
 

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:zap/features/transfers/shared/services/transfer/cancel/transfer_cancel_router.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/turn/turn_credentials_service.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -142,7 +143,8 @@ class PeerHarness {
   PeerHarness(
       {String uid = 'me',
       bool failCreation = false,
-      TurnCredentialsService? turnCredentialsService}) {
+      TurnCredentialsService? turnCredentialsService,
+      TransferCancelRouter? cancelRouter}) {
     logs.install();
     Zap.testMode = true;
     manager = WebRTCManager(
@@ -157,6 +159,7 @@ class PeerHarness {
         peers.add(peer);
         return peer;
       },
+      cancelRouter: cancelRouter,
     );
   }
 

@@ -42,6 +42,11 @@ extension LanDirectTransportServiceTransferSupport
       TransportTransferSupport.findTransfer(activeTransfers, id);
 
   void _putTransfer(ActiveTransfer transfer) {
+    // Progress still in flight when a cancel lands must not revive the card.
+    if (_cancelledTransferIds.contains(transfer.id) &&
+        transfer.phase != TransferUiPhase.cancelled) {
+      return;
+    }
     TransportTransferSupport.upsertTransfer(activeTransfers, transfer,
         onInterrupted: (_) => unawaited(cancelTransfer(transfer.id)));
   }

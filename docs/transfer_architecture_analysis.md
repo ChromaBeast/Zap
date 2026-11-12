@@ -298,7 +298,8 @@ await _waitForBufferedAmountBelow(
 - Difficult to implement global transfer queue
 
 **Recommendation:**
-Create a centralized `TransferStateManager` that all services report to.
+Create a centralized transfer state store that all services report to.
+(Cancellation alone is already routed by `TransferCancelRouter`; see Phase 3.)
 
 ### 4.2 **No Transfer Prioritization**
 
@@ -403,12 +404,18 @@ Add TTL to recovery jobs (24-48 hours), auto-cleanup.
 3. ⏳ Optimize encryption to background isolate (deferred to Phase 4)
 
 ### Phase 3 (Medium - Week 3-4) ✅ COMPLETED
-1. ✅ Create centralized transfer state manager
-   - Created: `lib/features/transfers/shared/services/transfer/state/transfer_state_manager.dart`
-   - Added `TransferStateManager` for unified transfer tracking
-   - Event stream for UI updates
-   - Cross-service transfer source tracking
-   - Cancellation support
+1. ⚠️ Centralized transfer state manager — superseded
+   - `TransferStateManager` was added but never registered and no transport
+     reported into it, so the notification Cancel action only dismissed the
+     notification. It has been removed.
+   - Cancellation is now routed by
+     `lib/features/transfers/shared/services/transfer/cancel/transfer_cancel_router.dart`:
+     LAN Direct, WebRTC, nearby native and offline nearby each register a
+     canceller (injected through their constructors by
+     `AuthenticatedSessionBinding` and the background isolate), and
+     `NotificationService` hands the Cancel action's `transferId` to it.
+   - A unified transfer list/event stream (4.1) is still open; each transport
+     keeps its own `activeTransfers`.
 
 2. ⏳ Implement bandwidth adaptation (deferred)
 3. ⏳ Add transfer prioritization (deferred)

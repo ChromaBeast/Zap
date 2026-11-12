@@ -12,6 +12,7 @@ import 'package:zap/firebase_options.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/cancel/transfer_cancel_router.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
@@ -78,14 +79,17 @@ void backgroundTransferMain(ServiceInstance service) async {
   Zap.put<TransferHistoryMetadataService>(historyMetadataService,
       permanent: true);
 
+  // The notification Cancel action must reach transfers this isolate owns.
+  final cancelRouter = TransferCancelRouter();
   final webrtcManager = WebRTCManager(
     auth: authService,
     db: firebaseDb,
+    cancelRouter: cancelRouter,
   );
   Zap.put<WebRTCManager>(webrtcManager, permanent: true);
 
   // Put NotificationService so WebRTCManager can find it, but don't call its UI init()
-  final notificationService = NotificationService();
+  final notificationService = NotificationService(cancelRouter: cancelRouter);
   Zap.put<NotificationService>(notificationService, permanent: true);
 
   // Trigger runner to consume pending accept jobs
