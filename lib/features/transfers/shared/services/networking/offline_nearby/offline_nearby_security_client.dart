@@ -52,7 +52,10 @@ extension OfflineNearbySecurityClient on OfflineNearbyService {
     final body = await utf8.decoder.bind(response).join();
     client.close(force: true);
     if (response.statusCode != HttpStatus.ok || body.isEmpty) {
-      return const _OfflineNearbyRequestResponse(acceptedIds: <String>{});
+      return _OfflineNearbyRequestResponse(
+        acceptedIds: const <String>{},
+        error: nearbyRefusalCode(response.statusCode, body),
+      );
     }
     final data = Map<String, dynamic>.from(jsonDecode(body) as Map);
     return _OfflineNearbyRequestResponse(
@@ -94,4 +97,20 @@ extension OfflineNearbySecurityClient on OfflineNearbyService {
     client.close(force: true);
     throw StateError('Nearby verification timed out');
   }
+}
+
+/// Why a receiver refused a request, or null when its user declined
+/// (409 with no error code, which older receivers also send).
+String? nearbyRefusalCode(int statusCode, String body) {
+  String? error;
+  try {
+    final data = jsonDecode(body);
+    final code = data is Map ? data['error'] : null;
+    if (code is String) error = code;
+  } on FormatException {
+    error = null;
+  }
+  if (error != null && error.isNotEmpty) return error;
+  if (statusCode == HttpStatus.conflict) return null;
+  return 'http-$statusCode';
 }

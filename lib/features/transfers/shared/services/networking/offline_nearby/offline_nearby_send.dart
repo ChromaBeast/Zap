@@ -98,6 +98,24 @@ extension OfflineNearbySend on OfflineNearbyService {
         files: requestFiles,
       ).timeout(handshakeTimeout);
       final acceptedIds = response.acceptedIds;
+      final refusal = response.error;
+      if (acceptedIds.isEmpty && refusal != null) {
+        // Refused before its user was asked, so nothing reached them and
+        // another transport may still deliver the batch.
+        Zap.log('OfflineNearby: receiver refused request ($refusal)');
+        for (final desc in descriptors) {
+          _updateTransfer(desc.transferId,
+              status: 'Failed (nearby)', detail: 'Receiver refused: $refusal');
+          _clearNearbyRecovery([desc.transferId]);
+          _scheduleTransferCleanup(desc.transferId);
+        }
+        if (!silentFailure) {
+          AppToast.error(AppCopy.text('ui55c5943a'),
+              detail: 'Receiver refused: $refusal');
+        }
+        return NearbySendResult(NearbySendStatus.safeFailure,
+            detail: 'Receiver refused: $refusal');
+      }
       if (acceptedIds.isEmpty) {
         for (final desc in descriptors) {
           _updateTransfer(desc.transferId, status: 'Rejected');

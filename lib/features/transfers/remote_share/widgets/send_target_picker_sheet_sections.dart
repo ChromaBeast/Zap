@@ -108,10 +108,15 @@ class _PickerTargetsState extends State<_PickerTargets> {
             .toList(),
         ownerUid: currentUid,
       );
-      final friends = targetPrefs.sortFriends(friendsService.friends);
       final peers = controller.sendMode.value == TransferSendMode.remote
           ? <OfflineNearbyPeer>[]
           : discovery.nearbyPeers.toList(growable: false);
+      // A friend found on this network is listed once, under Nearby.
+      final nearbyUids = peers.map((peer) => peer.uid).toSet();
+      final friends = targetPrefs
+          .sortFriends(friendsService.friends)
+          .where((friend) => !nearbyUids.contains(friend.friendUserId))
+          .toList(growable: false);
       final filteredDevices = _filterByQuery(devices,
           query: query, titleFor: (device) => '${device.name} ${device.os}');
       final filteredFriends = _filterByQuery(friends,

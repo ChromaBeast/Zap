@@ -78,9 +78,7 @@ extension OfflineNearbyServer on OfflineNearbyService {
             sessionId: friendSessionId,
           );
       if (friendSessionId != null && authorization == null) {
-        await _writeJson(request.response, HttpStatus.forbidden,
-            {'accepted': false, 'error': 'friend-session-invalid'});
-        return;
+        throw const _OfflineNearbyRequestRefused('friend-session-invalid');
       }
       final session = await _createSecureSession(
         requestId, senderPublicKey,
@@ -99,9 +97,7 @@ extension OfflineNearbyServer on OfflineNearbyService {
       final senderName = decrypted['senderName'] as String? ?? 'Nearby device';
       final senderUid = decrypted['senderUid'] as String?;
       if (authorization != null && senderUid != claimedSenderUid) {
-        await _writeJson(request.response, HttpStatus.forbidden,
-            {'accepted': false, 'error': 'sender-mismatch'});
-        return;
+        throw const _OfflineNearbyRequestRefused('sender-mismatch');
       }
       final files = ((decrypted['files'] as List?) ?? const [])
           .whereType<Map>()
@@ -113,9 +109,7 @@ extension OfflineNearbyServer on OfflineNearbyService {
           (session.friendAcceptedTransferIds == null ||
               files.isEmpty || files.any((file) =>
                   !session.friendAcceptedTransferIds!.contains(file.transferId)))) {
-        await _writeJson(request.response, HttpStatus.forbidden,
-            {'accepted': false, 'error': 'file-not-accepted'});
-        return;
+        throw const _OfflineNearbyRequestRefused('file-not-accepted');
       }
       if (files.any((file) => file.deferredSha256 && file.sha256 != null)) {
         await _writeJson(request.response, HttpStatus.badRequest,
@@ -165,17 +159,21 @@ extension OfflineNearbyServer on OfflineNearbyService {
         {'accepted': false, 'error': error.errorCode},
       );
     } on _OfflineNearbySecurityException catch (error) {
+      Zap.log('OfflineNearby: request security check failed (${error.errorCode})');
       await _writeJson(
         request.response,
         HttpStatus.badRequest,
         {'accepted': false, 'error': error.errorCode},
       );
-    } on Object {
-      await _writeJson(
-        request.response,
-        HttpStatus.badRequest,
-        {'accepted': false, 'error': 'invalid-request'},
-      );
+    } on _OfflineNearbyRequestRefused catch (refusal) {
+      Zap.log('OfflineNearby: refused incoming request (${refusal.errorCode})');
+      await _writeJson(request.response, HttpStatus.forbidden,
+          {'accepted': false, 'error': refusal.errorCode});
+    } on Object catch (error) {
+      // Type only: messages can carry file paths or peer addresses.
+      Zap.log('OfflineNearby: incoming request failed (${error.runtimeType})');
+      await _writeJson(request.response, HttpStatus.badRequest,
+          {'accepted': false, 'error': 'invalid-request'});
     }
   }
 

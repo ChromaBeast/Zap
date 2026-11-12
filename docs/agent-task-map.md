@@ -51,7 +51,7 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 
 - Workflow: `lib/features/transfers/local_share/controllers/local_share_workflow.dart`.
 - Discovery: `lib/features/transfers/shared/services/lan_discovery_service.dart`;
-  helpers: `lib/features/transfers/shared/services/networking/discovery/`.
+  nearby presence: `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_discovery*.dart`.
 - Transports: `lib/features/transfers/shared/services/lan_direct_transport_service.dart`,
   `lib/features/transfers/shared/services/nearby_native_transport_service.dart`,
   `lib/features/transfers/shared/services/networking/offline_nearby/`.
