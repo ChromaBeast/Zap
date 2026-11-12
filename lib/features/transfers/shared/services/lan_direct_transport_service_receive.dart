@@ -120,53 +120,35 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
         );
         return;
       }
+      // Sender transfer IDs are fresh per attempt (`lan_<micros>_<index>`) and
+      // partials are discarded on failure, so every receive starts at byte 0.
+      // `offset` stays in the frame for wire compatibility with older senders.
       final tempFile = File(resolved.tempPath);
-      final progressFile = File('${resolved.tempPath}.progress');
-      try {
-        await tempFile.parent.create(recursive: true);
-      } catch (_) {}
-      final storedProgress = await _readReceiveProgress(progressFile);
-      final existing =
-          storedProgress ??
-          (await tempFile.exists() ? await tempFile.length() : 0);
-      final offset = existing > size ? 0 : existing;
-      if (existing > size && await tempFile.exists()) {
-        await tempFile.delete();
-        if (await progressFile.exists()) await progressFile.delete();
-      }
       _putTransfer(
         ActiveTransfer(
           routeLabel: 'LAN Direct',
           id: transferId,
           fileName: fileName,
           status: 'Receiving over local network…',
-          progress: size == 0 ? 0 : offset / size,
+          progress: 0,
           isDownload: true,
           phase: TransferUiPhase.transferring,
           detail: AppCopy.text('uid740be84'),
         ),
       );
       await _notifyStart(transferId, fileName, true, 'Route: LAN socket');
-      await _writeFrame(socket, {'action': 'receive', 'offset': offset});
+      await _writeFrame(socket, {'action': 'receive', 'offset': 0});
       final startedAt = DateTime.now();
-      final output = await _openReceiveFile(
-        tempFile: tempFile,
-        size: size,
-        offset: offset,
-      );
       final digest = expectedSha256 == null || expectedSha256.isEmpty
           ? null
           : _LanDigestAccumulator();
-      if (digest != null && offset > 0) {
-        await for (final prefix in tempFile.openRead(0, offset)) {
-          digest.add(prefix);
-        }
-      }
-      var written = offset;
+      var written = 0;
       var lastProgressMs = DateTime.now().millisecondsSinceEpoch;
-      var lastProgressWrite = offset;
+      RandomAccessFile? output;
       try {
-        await output.setPosition(written);
+        // Opened inside the try so an unwritable destination still fails the
+        // card instead of leaving it "Receiving…".
+        output = await _openReceiveFile(tempFile);
         while (written < size) {
           final remaining = size - written;
           final readSize = remaining < LanDirectTransportService._fastChunkSize
@@ -182,10 +164,6 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
           digest?.add(chunk);
           await output.writeFrom(chunk);
           written += chunk.length;
-          if (written == size || written - lastProgressWrite >= 1024 * 1024) {
-            await _writeReceiveProgress(progressFile, written);
-            lastProgressWrite = written;
-          }
           final nowMs = DateTime.now().millisecondsSinceEpoch;
           if (written >= size || nowMs - lastProgressMs >= 100) {
             lastProgressMs = nowMs;
@@ -202,8 +180,8 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
       } catch (error) {
         // A dropped socket mid-file must still end the card, history and
         // notification; otherwise it stays "Receiving…" forever.
-        await output.close();
-        await _discardPartial(tempFile, progressFile);
+        await output?.close();
+        await _discardPartial(tempFile);
         await _failReceive(
           transferId: transferId,
           fileName: fileName,
@@ -222,7 +200,7 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
           actualSha256: digest?.close(),
         );
       } catch (error) {
-        await _discardPartial(tempFile, progressFile);
+        await _discardPartial(tempFile);
         await _failReceive(
           transferId: transferId,
           fileName: fileName,
@@ -236,7 +214,6 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
         });
         return;
       }
-      if (await progressFile.exists()) await progressFile.delete();
       // Acknowledge before history, notifications and auto-open so slow
       // post-processing cannot push the sender past its result timeout.
       await _writeFrame(socket, {

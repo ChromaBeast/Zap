@@ -144,6 +144,18 @@ void main() {
         [1, 2, 3]);
   });
 
+  test('an unopenable temp file rejects instead of leaving the sender waiting',
+      () async {
+    harness.plan();
+    // A directory squatting on the partial's path makes the open throw.
+    await Directory('${harness.directory.path}/.zap-temp/file.part')
+        .create(recursive: true);
+    harness.metadata();
+    await harness.waitForMessage('reject');
+    expect(harness.controlMessages.map((m) => m['type']),
+        isNot(contains('accept')));
+  });
+
   test('pre-metadata chunks are buffered then written in arrival order',
       () async {
     harness.plan();
