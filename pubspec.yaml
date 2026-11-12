@@ -53,7 +53,7 @@ dependencies:
   share_plus: ^13.1.0
   firebase_remote_config: ^7.0.1
   in_app_update: ^5.0.0
-  url_launcher: ^6.3.2
+  url_launcher: ^6.3.3
   flutter_background_service: ^5.0.13
   nearby_connections: ^4.3.0
   nsd: ^5.0.1
