@@ -173,11 +173,21 @@ class _OfflineNearbyRequestResponse {
     required this.acceptedIds,
     this.deferredSha256 = false,
     this.deferredSha256Proof,
+    this.error,
   });
 
   final Set<String> acceptedIds;
   final bool deferredSha256;
   final String? deferredSha256Proof;
+
+  /// Receiver refusal code; null when the receiver's user declined.
+  final String? error;
+}
+
+/// Thrown while admitting a request to refuse it without asking the user.
+class _OfflineNearbyRequestRefused implements Exception {
+  const _OfflineNearbyRequestRefused(this.errorCode);
+  final String errorCode;
 }
 
 class _OfflineNearbyEncryptedPayload {

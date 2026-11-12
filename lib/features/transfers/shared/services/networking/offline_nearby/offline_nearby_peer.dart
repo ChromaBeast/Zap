@@ -24,6 +24,10 @@ class LocalNearbyPeer {
   bool get isExpired => DateTime.now().isAfter(expiresAt);
   String get key => '$uid::$deviceId::$address::$port';
   bool get isNearbyVisible => visibility == 'nearby';
+
+  /// Friend presence is only parsed when the sender is an accepted friend,
+  /// so these peers can be listed and reached over friend LAN sessions.
+  bool get isFriendVisible => visibility == 'friend';
 }
 
 typedef OfflineNearbyPeer = LocalNearbyPeer;

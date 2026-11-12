@@ -100,7 +100,8 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     }
 
     if (admission.shouldReject) {
-      return null;
+      // e.g. unauthorized_sender: not same account and not in friends list.
+      throw _OfflineNearbyRequestRefused(admission.reason);
     }
 
     final decision = await TransferAcceptDialog.show(
