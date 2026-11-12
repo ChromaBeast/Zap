@@ -1,38 +1,22 @@
 part of 'lan_direct_transport_service.dart';
 
 extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
-  Future<RandomAccessFile> _openReceiveFile({
-    required File tempFile,
-    required int size,
-    required int offset,
-  }) async {
-    try {
-      if (!await tempFile.parent.exists()) {
-        await tempFile.parent.create(recursive: true);
-      }
-    } catch (_) {}
-    if (offset > 0) {
-      return tempFile.open(mode: FileMode.append);
-    }
+  /// The temp directory is created by [_resolveIncomingPaths]; a failure to
+  /// create or open here must surface so the receive is marked failed.
+  Future<RandomAccessFile> _openReceiveFile(File tempFile) async {
+    await tempFile.parent.create(recursive: true);
     return tempFile.open(mode: FileMode.write);
   }
 
   /// Sender transfer IDs are fresh per attempt, so a partial file can never be
   /// resumed; keeping it would only leak storage in `.zap-temp`.
-  Future<void> _discardPartial(File tempFile, File progressFile) async {
-    for (final file in [tempFile, progressFile]) {
-      try {
-        if (await file.exists()) await file.delete();
-      } catch (_) {}
-    }
-  }
-
-  Future<int?> _readReceiveProgress(File progressFile) async {
+  Future<void> _discardPartial(File tempFile) async {
     try {
-      if (!await progressFile.exists()) return null;
-      return int.tryParse((await progressFile.readAsString()).trim());
-    } catch (_) {
-      return null;
+      if (await tempFile.exists()) await tempFile.delete();
+    } on FileSystemException catch (error) {
+      // Best effort: the transfer has already failed. Log only the OS error —
+      // the exception's own message carries the user's file path.
+      Zap.log('LanDirectTransport: partial cleanup failed (${error.osError})');
     }
   }
 
@@ -66,12 +50,6 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
     if (_activeIncomingSockets > 0) {
       _activeIncomingSockets -= 1;
     }
-  }
-
-  Future<void> _writeReceiveProgress(File progressFile, int written) async {
-    try {
-      await progressFile.writeAsString(written.toString(), flush: false);
-    } catch (_) {}
   }
 
   Future<_ResolvedIncoming> _resolveIncomingPaths({
