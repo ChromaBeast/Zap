@@ -2,13 +2,17 @@ part of 'lan_direct_transport_service.dart';
 
 extension LanDirectTransportServiceReceive on LanDirectTransportService {
   Future<void> _handleIncomingSocket(Socket socket) async {
+    socket.setOption(SocketOption.tcpNoDelay, true);
     final reader = _SocketReader(socket);
     try {
       final hello = await reader.readFrame(
         timeout: LanDirectTransportService._frameTimeout,
       );
+      final helloVersion = (hello['version'] as num?)?.toInt() ?? 0;
+      final offered = (hello['maxVersion'] as num?)?.toInt() ?? helloVersion;
       if (hello.type != 'hello' ||
-          hello['version'] != LanDirectTransportService._protocolVersion ||
+          helloVersion < LanDirectTransportService._helloVersion ||
+          helloVersion > LanDirectTransportService._protocolVersion ||
           hello['targetDeviceId'] != _deviceService.currentDeviceId) {
         await _writeFrame(socket, {
           'accepted': false,
@@ -35,6 +39,8 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
       await _writeFrame(socket, {
         'accepted': true,
         'senderDeviceId': _deviceService.currentDeviceId,
+        'version': (offered > helloVersion ? offered : helloVersion)
+            .clamp(helloVersion, LanDirectTransportService._protocolVersion),
         if (queuePosition > 0) 'queuePosition': queuePosition,
       });
 
@@ -85,7 +91,9 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
       }
       final relativePath = frame.raw['relativePath'] as String?;
       final size = (frame.raw['size'] as num?)?.toInt() ?? frame.fileSize ?? 0;
-      final expectedSha256 = frame.raw['sha256'] as String?;
+      var expectedSha256 = frame.raw['sha256'] as String?;
+      // v2 senders hash while sending and deliver the digest after the bytes.
+      final trailerHash = frame.raw['hash'] == 'trailer';
       final prefs = Zap.find<ReceivePreferencesService>();
       final destination = await prefs.initialDirectory();
       final storage = await Zap.find<StorageHealthService>()
@@ -139,9 +147,10 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
       await _notifyStart(transferId, fileName, true, 'Route: LAN socket');
       await _writeFrame(socket, {'action': 'receive', 'offset': 0});
       final startedAt = DateTime.now();
-      final digest = expectedSha256 == null || expectedSha256.isEmpty
-          ? null
-          : _LanDigestAccumulator();
+      final digest =
+          trailerHash || (expectedSha256 != null && expectedSha256.isNotEmpty)
+              ? StreamingFileDigest()
+              : null;
       var written = 0;
       var lastProgressMs = DateTime.now().millisecondsSinceEpoch;
       RandomAccessFile? output;
@@ -151,9 +160,9 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
         output = await _openReceiveFile(tempFile);
         while (written < size) {
           final remaining = size - written;
-          final readSize = remaining < LanDirectTransportService._fastChunkSize
+          final readSize = remaining < LanDirectTransportService._chunkSize
               ? remaining
-              : LanDirectTransportService._fastChunkSize;
+              : LanDirectTransportService._chunkSize;
           final chunk = await reader.readBytes(
             readSize,
             timeout: const Duration(seconds: 30),
@@ -161,7 +170,7 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
           if (chunk.isEmpty) {
             throw StateError('Socket closed before all bytes were received.');
           }
-          digest?.add(chunk);
+          await digest?.add(chunk);
           await output.writeFrom(chunk);
           written += chunk.length;
           final nowMs = DateTime.now().millisecondsSinceEpoch;
@@ -177,9 +186,21 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
             );
           }
         }
+        if (trailerHash) {
+          final trailer = await reader.readFrame(
+            timeout: LanDirectTransportService.resultTimeoutFor(size),
+          );
+          expectedSha256 = trailer['sha256'] as String?;
+          if (trailer.type != 'file_trailer' ||
+              expectedSha256 == null ||
+              expectedSha256.isEmpty) {
+            throw StateError('Sender did not supply a checksum.');
+          }
+        }
       } catch (error) {
         // A dropped socket mid-file must still end the card, history and
         // notification; otherwise it stays "Receiving…" forever.
+        digest?.dispose();
         await output?.close();
         await _discardPartial(tempFile);
         await _failReceive(
@@ -197,7 +218,7 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
         savedPath = await _finalizeIncoming(
           resolved: resolved,
           expectedSha256: expectedSha256,
-          actualSha256: digest?.close(),
+          actualSha256: await digest?.finish(),
         );
       } catch (error) {
         await _discardPartial(tempFile);

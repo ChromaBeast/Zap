@@ -111,6 +111,24 @@ extension OfflineNearbyTransferCancellation on OfflineNearbyService {
   }) async {
     if (!await _confirmNearbyCancellation(file.fileName)) return;
     if (Zap.isDialogOpen ?? false) Zap.back();
+    await _performNearbyIncomingCancel(
+        requestId: requestId, accepted: accepted, file: file);
+  }
+
+  /// A streamed receive cleans up concurrently with the cancel path.
+  Future<void> _deleteIfPresent(File file) async {
+    try {
+      if (await file.exists()) await file.delete();
+    } on Object {
+      // Already removed by the other cleanup.
+    }
+  }
+
+  Future<void> _performNearbyIncomingCancel({
+    required String requestId,
+    required _OfflineNearbyAcceptedRequest accepted,
+    required _OfflineNearbyRequestFile file,
+  }) async {
     _markNearbyTransferCancelled(file.transferId);
     _markNearbyTransferUiCancelled(
       file.transferId,
@@ -118,7 +136,7 @@ extension OfflineNearbyTransferCancellation on OfflineNearbyService {
     );
     final resolution = await _resolveReceiveResolution(accepted, file);
     final tempFile = File(resolution.tempPath);
-    if (await tempFile.exists()) await tempFile.delete();
+    await _deleteIfPresent(tempFile);
     Zap.find<ReceivePreferencesService>().completeTransfer(file.transferId);
     accepted.completeTransfer(file.transferId);
     if (accepted.isEmpty) {
@@ -143,6 +161,16 @@ extension OfflineNearbyTransferCancellation on OfflineNearbyService {
   }) async {
     if (!await _confirmNearbyCancellation(desc.file.name)) return;
     if (Zap.isDialogOpen ?? false) Zap.back();
+    await _performNearbyOutgoingCancel(
+        peer: peer, session: session, requestId: requestId, desc: desc);
+  }
+
+  Future<void> _performNearbyOutgoingCancel({
+    required OfflineNearbyPeer peer,
+    required _OfflineNearbySecureSession session,
+    required String requestId,
+    required _OfflineNearbyOutgoingFile desc,
+  }) async {
     _markNearbyTransferCancelled(desc.transferId);
     _markNearbyTransferUiCancelled(
       desc.transferId,

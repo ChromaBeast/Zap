@@ -157,6 +157,8 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
         sdpType: offer.type ?? 'offer',
         supportsCandidateBatching: webRtcSupportsCandidateBatching,
         supportsNegotiatedDc: session.remoteSupportsNegotiatedDataChannel,
+        transferFeatures:
+            parseWebRtcTransferFeatures(webRtcLocalTransferFeatures),
       ),
     );
     _logTransferState('offer_sent', transferId: transferSessionId);
@@ -198,6 +200,8 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
         sdpType: offer.type ?? 'offer',
         supportsCandidateBatching: webRtcSupportsCandidateBatching,
         supportsNegotiatedDc: webRtcSupportsNegotiatedDataChannel,
+        transferFeatures:
+            parseWebRtcTransferFeatures(webRtcLocalTransferFeatures),
       ),
     );
     _logTransferState('ice_restart_offer_sent', data: {

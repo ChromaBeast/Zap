@@ -21,8 +21,16 @@ bool _shouldSkipDirectTransferChecksum(
   return sameLocalNetwork && myUid != null && myUid == targetUid;
 }
 
+/// Hashes [entry] in the background. A value that lands before its send starts
+/// is recorded so the metadata can carry it directly.
 void _primeDirectTransferChecksum(_DirectTransferBatchEntry entry) {
-  entry.checksumFuture ??= TransferChecksum.sha256ForShareableFile(entry.file);
+  if (entry.checksumFuture != null) return;
+  final future = TransferChecksum.sha256ForShareableFile(entry.file);
+  entry.checksumFuture = future;
+  future.then(
+    (checksum) => entry.checksumSha256 ??= checksum,
+    onError: (Object _) => null,
+  );
 }
 
 Future<String?> _resolveDirectTransferChecksum(
