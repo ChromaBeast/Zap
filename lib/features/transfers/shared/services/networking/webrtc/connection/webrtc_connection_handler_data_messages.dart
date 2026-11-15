@@ -57,6 +57,7 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
           await _handleIncomingMetadata(metadata,
               transferSessionId: transferSessionId);
         } else if (messageType == 'end') {
+          await _applyIncomingEndTrailer(session, data);
           session.endSignalPending = true;
           Zap.log('WebRTC: end received, checking if finalization is ready');
           _logTransferState('receive_end_pending',
@@ -210,8 +211,7 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
                       .inMilliseconds,
               });
         }
-        await _handleIncomingChunk(chunk,
-            transferSessionId: transferSessionId);
+        await _handleIncomingChunk(chunk, transferSessionId: transferSessionId);
       } finally {
         session.pendingWriteBytes -= frameBytes;
         if (session.pendingWriteBytes < 0) session.pendingWriteBytes = 0;

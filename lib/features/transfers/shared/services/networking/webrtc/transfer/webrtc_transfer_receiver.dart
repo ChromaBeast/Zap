@@ -24,6 +24,8 @@ extension WebRTCTransferReceiver on WebRTCManager {
           ?.stageContentKind(metadata.transferId!, metadata.contentKind);
     }
     session.incomingSha256 = metadata.sha256;
+    session.incomingHashInEnd = metadata.hashInEnd;
+    if (_rejectUnsupportedStreamCompression(session, metadata)) return;
     session.expectedSize = metadata.size;
     session.incomingTransferId = metadata.transferId;
     session.isCompressed = metadata.compressed;
@@ -156,7 +158,9 @@ extension WebRTCTransferReceiver on WebRTCManager {
     }
   }
 
-  Future<void> _handleIncomingChunk(Uint8List chunk,
+  /// Stores bytes of the original file; see `_handleIncomingChunk`, which
+  /// inflates streamed-gzip frames before they get here.
+  Future<void> _storeIncomingChunk(Uint8List chunk,
       {String? transferSessionId, bool finalizeIfReady = true}) async {
     final session = transferSessionId == null
         ? _session
@@ -254,6 +258,7 @@ extension WebRTCTransferReceiver on WebRTCManager {
     return session.fileSink != null &&
         session.incomingTransferId != null &&
         session.endSignalPending &&
+        _incomingWireBytesComplete(session) &&
         (session.expectedSize == 0
             ? session.receivedBytes == 0
             : session.receivedBytes >= session.expectedSize);
@@ -279,16 +284,5 @@ extension WebRTCTransferReceiver on WebRTCManager {
         transferId: session.incomingTransferId);
     await _flushDecryptedBuffer(session);
     await _finalizeFile(transferSessionId: transferSessionId);
-  }
-
-  Future<void> _flushDecryptedBuffer(WebRTCTransferSession session) async {
-    if (session.decryptedWriteBuffer.isEmpty) return;
-    final chunk = session.decryptedWriteBuffer.takeBytes();
-    final sink = session.fileSink;
-    if (sink is RandomAccessFile) {
-      await sink.writeFrom(chunk);
-    } else if (sink is IOSink) {
-      await sink.addStream(Stream.value(chunk));
-    }
   }
 }

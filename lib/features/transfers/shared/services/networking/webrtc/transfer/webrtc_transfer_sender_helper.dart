@@ -43,7 +43,6 @@ extension WebRTCTransferSenderHelper on WebRTCManager {
     required String? relativePath,
     required String? sha256,
     required String? sourcePath,
-    required bool shouldCompress,
   }) async {
     if (size < 0) throw ArgumentError.value(size, 'size');
     if (transferSessionId != null) {
@@ -88,7 +87,6 @@ extension WebRTCTransferSenderHelper on WebRTCManager {
     _logTransferState('send_started', transferId: transferId, data: {
       'fileName': name,
       'fileSize': size,
-      'compressed': shouldCompress,
     });
     session.outgoingStartedAt = DateTime.now();
     session.outgoingFirstByteAt = null;

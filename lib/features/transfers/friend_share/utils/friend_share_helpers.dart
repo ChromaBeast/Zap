@@ -171,9 +171,19 @@ extension FriendShareHelpers on FriendShareWorkflow {
     return 'fs_${base}_$_transferSequence$suffix';
   }
 
+  /// Starts hashing in the background as soon as a file is queued. Nothing
+  /// waits for it before connecting: sendData either sends it in the metadata
+  /// (older peers, awaited there) or streams its own digest into `end` and only
+  /// falls back to this one on resume. A value that lands early is recorded so
+  /// the metadata can carry it directly.
   void _primeChecksum(_BatchFileDescriptor descriptor) {
-    descriptor.checksumFuture ??=
-        TransferChecksum.sha256ForShareableFile(descriptor.file);
+    if (descriptor.checksumFuture != null) return;
+    final future = TransferChecksum.sha256ForShareableFile(descriptor.file);
+    descriptor.checksumFuture = future;
+    future.then(
+      (checksum) => descriptor.checksumSha256 ??= checksum,
+      onError: (Object _) => null,
+    );
   }
 
   Future<String?> _ensureChecksum(_BatchFileDescriptor descriptor) async {
