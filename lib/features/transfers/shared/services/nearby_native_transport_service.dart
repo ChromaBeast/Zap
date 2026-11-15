@@ -11,6 +11,7 @@ import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_payload_message.dart';
+import 'package:zap/features/transfers/shared/services/nearby_native_strategy.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/cancel/transfer_cancel_router.dart';
@@ -29,6 +30,7 @@ import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 
 part 'nearby_native_transport_service_cancel.dart';
+part 'nearby_native_transport_service_exclusive.dart';
 part 'nearby_native_transport_service_connection.dart';
 part 'nearby_native_transport_service_payload.dart';
 part 'nearby_native_transport_service_peers.dart';
@@ -44,9 +46,13 @@ class NearbyNativeTransportService extends AppResource {
     DeviceService? deviceService,
     Nearby? nearby,
     TransferCancelRouter? cancelRouter,
+    Strategy? strategy,
+    NearbyPermissions? permissions,
   })  : _authService = authService ?? Zap.find<AuthService>(),
         _deviceService = deviceService ?? Zap.find<DeviceService>(),
         _nearby = nearby ?? Nearby(),
+        _strategy = strategy ?? resolveNearbyStrategy(),
+        _permissions = permissions ?? const NearbyPermissions(),
         _cancelRouter = cancelRouter {
     cancelRouter?.register('nearby_native', _cancelRoute);
   }
@@ -54,7 +60,11 @@ class NearbyNativeTransportService extends AppResource {
   final TransferCancelRouter? _cancelRouter;
   late final TransferCanceller _cancelRoute = cancelOwnedTransfer;
   static const _serviceId = 'com.sheersh.zap.nearby';
-  static const Strategy _strategy = Strategy.P2P_CLUSTER;
+
+  /// Defaults to P2P_CLUSTER; only debug/profile builds can override it.
+  final Strategy _strategy;
+  final NearbyPermissions _permissions;
+  final _radio = _NearbyRadioState();
 
   final AuthService _authService;
   final DeviceService _deviceService;
@@ -122,23 +132,7 @@ class NearbyNativeTransportService extends AppResource {
         displayName: user.displayName ?? user.email?.split('@').first ?? 'Zap',
       );
       try {
-        await _nearby.stopAdvertising();
-        await _nearby.stopDiscovery();
-        await _nearby.startAdvertising(
-          endpointName,
-          _strategy,
-          onConnectionInitiated: _onConnectionInitiated,
-          onConnectionResult: _onConnectionResult,
-          onDisconnected: _onDisconnected,
-          serviceId: _serviceId,
-        );
-        await _nearby.startDiscovery(
-          endpointName,
-          _strategy,
-          onEndpointFound: _onEndpointFound,
-          onEndpointLost: _onEndpointLost,
-          serviceId: _serviceId,
-        );
+        await _startRadios(endpointName);
         _started = true;
       } catch (error) {
         _started = false;
@@ -162,6 +156,7 @@ class NearbyNativeTransportService extends AppResource {
     } catch (_) {}
     _peerCache.clear();
     _connectedEndpoints.clear();
+    _radio.payloadClocks.clear();
     nearbyPeers.clear();
   }
 
@@ -185,25 +180,6 @@ class NearbyNativeTransportService extends AppResource {
     Duration timeout = const Duration(milliseconds: 2500),
   }) {
     return _waitForPeer(() => _findPeerForUser(uid), timeout);
-  }
-
-  Future<LocalNearbyPeer?> _waitForPeer(
-    LocalNearbyPeer? Function() find,
-    Duration timeout,
-  ) async {
-    final found = Completer<void>();
-    // Subscribe before checking, so a peer discovered in between is not missed.
-    final subscription = nearbyPeers.stream.listen((_) {
-      if (!found.isCompleted && find() != null) found.complete();
-    });
-    try {
-      if (find() == null) {
-        await found.future.timeout(timeout, onTimeout: () {});
-      }
-    } finally {
-      await subscription.cancel();
-    }
-    return find();
   }
 
   Future<bool> sendFilesToPeer(
