@@ -124,9 +124,8 @@ extension FriendShareSenderBatchSupport on FriendShareWorkflow {
     }
 
     try {
-      // Checksums were primed before the request was sent. Await them here —
-      // after the friend accepted — so the isolates had maximum time to finish.
-      await Future.wait(acceptedDescriptors.map(_ensureChecksum));
+      // Checksums were primed before the request was sent; sendData decides
+      // per peer whether it has to wait for them (see _primeChecksum).
       await _establishConnectionAndSend(
         friendUid,
         deviceId,
