@@ -397,8 +397,15 @@ Add TTL to recovery jobs (24-48 hours), auto-cleanup.
 ### Phase 2 (High - Week 2) — partly superseded
 1. ✖ File preparation pipelining — `TransferPipeline`/`TransferFileQueue` were
    added, never wired in, and removed as dead code (commit `952a8f84`). The
-   LAN sender instead hashes file N+1 while sending file N
-   (`lan_direct_transport_service_send.dart`, `checksumFutures`).
+   LAN sender no longer pre-hashes at all for protocol v2 receivers: it hashes
+   on a worker isolate while sending (`StreamingFileDigest`,
+   `lan_direct_transport_service_send_bytes.dart`) and sends the digest in a
+   `file_trailer` frame after the bytes; the receiver hashes incoming bytes on
+   its own worker isolate. The hello frame still says `version: 1` and offers
+   `maxVersion: 2`, so v1 receivers keep working; for them the sender still
+   pre-hashes file N+1 while sending file N (`checksumFutures`). Loopback,
+   cold 1 GB file: first byte 5.8 s → 0.14 s, total 12.2 s → 7.3 s
+   (`lan_direct_throughput_benchmark_test.dart`, run with `--run-skipped`).
 
 2. ✖ LAN connection pooling — `LanConnectionPool` was added, never wired in,
    and removed (commit `8cacd25c`). A LAN batch already reuses one socket for
@@ -444,8 +451,10 @@ Add TTL to recovery jobs (24-48 hours), auto-cleanup.
 
 ### Advantages Over Blip
 1. Multiple transport routes (LAN, Nearby, WebRTC)
-2. Payload encryption on all routes (WebRTC's key exchange is not yet
-   authenticated to the accounts; see `webrtc-transfer-crypto-followups.md`)
+2. Payload encryption on the nearby and WebRTC routes (WebRTC's key exchange
+   is not yet authenticated to the accounts; see
+   `webrtc-transfer-crypto-followups.md`). LAN Direct is same-account only and
+   sends plaintext over TCP.
 3. Automatic route selection
 4. Resume capability on WebRTC (LAN Direct restarts each file; sender
    transfer IDs are per attempt)
