@@ -15,6 +15,7 @@ extension WebRTCTransferSenderPayload on WebRTCManager {
     final size = progress.size;
     final sendTuning = _sendTuningForProfile(session.connectionProfile);
     final chunkSize = sendTuning.chunkSize;
+    final window = sendTuning.newWindow();
     var firstChunkLogged = false;
 
     void throwIfCancelled() {
@@ -65,8 +66,9 @@ extension WebRTCTransferSenderPayload on WebRTCManager {
 
       await _waitForBufferedAmountBelow(
         channel,
-        highWaterMark: sendTuning.highWaterMark,
-        lowWaterMark: sendTuning.lowWaterMark,
+        highWaterMark: window.highWaterMark,
+        lowWaterMark: window.lowWaterMark,
+        onDrained: window.recordDrain,
       );
 
       throwIfCancelled();
@@ -99,7 +101,11 @@ extension WebRTCTransferSenderPayload on WebRTCManager {
             });
       }
 
-      progress.logIfDue(const {});
+      progress.logIfDue({
+        'highWaterMark': window.highWaterMark,
+        if (window.drainBytesPerSecond != null)
+          'drainBytesPerSecond': window.drainBytesPerSecond!.round(),
+      });
       progress.notify(force: progress.sent >= size);
     }
 
@@ -111,6 +117,7 @@ extension WebRTCTransferSenderPayload on WebRTCManager {
 
       await for (final chunk in source) {
         throwIfCancelled();
+        progress.wirePulled += chunk.length;
         var chunkOffset = 0;
         while (chunkOffset < chunk.length) {
           final space = chunkSize - bytesInBuffer;
