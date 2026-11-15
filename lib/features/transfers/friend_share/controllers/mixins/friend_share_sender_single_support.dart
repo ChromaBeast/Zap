@@ -137,10 +137,8 @@ extension FriendShareSenderSingleSupport on FriendShareWorkflow {
       return;
     }
 
-    // Ensure the background checksum is resolved before we open the data
-    // channel. The isolate was primed at send-time and has had at least the
-    // acceptance wait + ICE negotiation time to finish.
-    await _ensureChecksum(descriptor);
+    // The checksum primed at send time is resolved by sendData, which only
+    // waits for it when the peer cannot take a trailer digest.
     await _establishConnectionAndSend(
       friendUid,
       deviceId,

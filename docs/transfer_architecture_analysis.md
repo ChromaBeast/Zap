@@ -66,6 +66,25 @@ static Future<String?> sha256ForFilePath(String path) async {
 - Show "Calculating integrity..." with a progress indicator
 - Stream the file once for both checksum and transfer (read once, hash while sending)
 
+**WebRTC route — done (2026-11-15): trailer digest.** Both peers advertise
+`transferFeatures` (comma-separated string) in their offer/answer; a peer that
+lists `trailerHash` gets metadata with `hashInEnd: true` and no `sha256`, and
+the digest arrives in `end` (sealed with the transfer key under app-layer
+encryption, context `end:<transferId>`). `sendData` takes `computeSha256`
+instead of a pre-awaited digest:
+- From offset 0 each source chunk feeds a `WebRTCIsolateIncrementalDigest` as it
+  is read; the receiver's `_startIncomingDigest` now also starts on `hashInEnd`.
+- On resume the stream covers only the tail, so the caller's full-file hash
+  (usually already primed and cached) runs beside the send.
+- If the streaming worker falls behind its 16 MB queue, the sender re-hashes
+  the file before `end`: slower, never unverified.
+- A missing, malformed or undecryptable trailer fails the file like a mismatch.
+- Peers without the feature, and web senders (no isolates), keep the pre-hash
+  in metadata. Remote-share batches skip priming the next file's hash when the
+  peer takes trailers; friend share no longer awaits the hash before
+  connecting. Files: `webrtc_transfer_sender_integrity.dart`,
+  `webrtc_transfer_trailer.dart`.
+
 ---
 
 ### 2.2 **CRITICAL: Sequential File Processing in Batch Transfers**
@@ -247,6 +266,31 @@ await _waitForBufferedAmountBelow(
 - Implement leaky-bucket pacing based on measured throughput
 - Use dynamic buffer thresholds based on RTT
 - Pre-queue chunks to avoid blocking
+
+**Done (2026-11-15): adaptive window and streamed compression.**
+- `WebRTCAdaptiveSendWindow` (`webrtc_adaptive_send_window.dart`) replaces the
+  fixed high-water mark. Each blocking wait in
+  `_waitForBufferedAmountBelow` reports bytes drained over elapsed time. The
+  window targets 250 ms of the smoothed drain rate and moves at most ×2 or ½
+  per sample. Low mark is high/4.
+- Floors and ceilings per profile (`webrtc_transfer_sender_tuning.dart`): LAN
+  4–15 MB, balanced 1–15 MB, relay 256 KB–8 MB. The start values are the old
+  fixed marks, clamped. 15 MB stays under libwebrtc's 16 MiB send-queue limit.
+  Receiver backpressure marks still derive from the start values.
+  `send_progress` logs `highWaterMark` and `drainBytesPerSecond`.
+- Streamed gzip (level 1) is negotiated as `gzipStream` (not advertised on
+  web). It is used only for text, data, log and source types above 64 KB, and
+  never on `lanOptimized` or a `localNetwork` route (`webRtcShouldCompress`).
+  Metadata carries `streamCompression: gzip` with the original `size`.
+  `compressed` stays false, because that legacy flag declares the compressed
+  size up front, which a stream cannot know.
+- The receiver inflates each frame before storing it
+  (`webrtc_transfer_receiver_inflate.dart`), so byte counts, resume offsets,
+  AAD `fileSize` and the incremental digest all stay in original-file bytes.
+  `end` reports `wireBytes`, and finalization waits for it. Output past the
+  declared size, or corrupt gzip, fails the receive.
+- Not measured: real SCTP throughput and the CPU cost of gzip on the root
+  isolate. Tests use a fake channel with a simulated drain rate.
 
 ---
 
