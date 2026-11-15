@@ -64,7 +64,8 @@ extension OfflineNearbySend on OfflineNearbyService {
     final settledIds = <String>{};
     try {
       _rememberNearbyRecovery(peer, descriptors);
-      final deferredSha256 = await _supportsDeferredSha256(peer);
+      final capabilities = await _fetchPeerCapabilities(peer);
+      final deferredSha256 = capabilities.deferredSha256;
       final requestFiles = <Map<String, dynamic>>[];
       for (final desc in descriptors) {
         if (!deferredSha256) {
@@ -182,10 +183,7 @@ extension OfflineNearbySend on OfflineNearbyService {
         try {
           attempt.payloadAttempted();
           onTransferStarted?.call();
-          final nextChunkIndex =
-              await _queryResumeChunkIndex(peer, session, desc.transferId);
-          await _uploadToPeer(peer, session, desc, nextChunkIndex,
-              deferredSha256: deferredSha256);
+          await _transferAcceptedFile(peer, session, desc, capabilities);
           settledIds.add(desc.transferId);
         } on _OfflineNearbyTransferCancelledException catch (e) {
           attempt.cancelled();

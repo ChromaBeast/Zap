@@ -221,29 +221,3 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
     );
   }
 }
-
-class _LanDigestAccumulator {
-  _LanDigestAccumulator() {
-    _input = sha256.startChunkedConversion(_sink);
-  }
-
-  final _LanDigestSink _sink = _LanDigestSink();
-  late final Sink<List<int>> _input;
-
-  void add(List<int> bytes) => _input.add(bytes);
-
-  String? close() {
-    _input.close();
-    return _sink.value?.toString();
-  }
-}
-
-class _LanDigestSink implements Sink<Digest> {
-  Digest? value;
-
-  @override
-  void add(Digest digest) => value = digest;
-
-  @override
-  void close() {}
-}

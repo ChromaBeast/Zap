@@ -8,7 +8,9 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
     required DuplicateNamePolicy duplicatePolicy,
     required String? expectedSha256,
     required String? precomputedSha256,
+    bool streamIntact = true,
   }) async {
+    if (!streamIntact) return false;
     final stagedFile = File(
       '${finalFile.path}.zap-${DateTime.now().microsecondsSinceEpoch}.part',
     );
@@ -155,6 +157,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
             duplicatePolicy: resolution.duplicatePolicy,
             expectedSha256: resolution.expectedSha256,
             precomputedSha256: await _finishIncomingDigest(session),
+            streamIntact: _closeIncomingInflater(session),
           );
           if (!saved) {
             status = 'failed';
@@ -251,7 +254,9 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
         fileSizeBytes: session.expectedSize,
         durationMs: session.incomingFirstByteAt == null
             ? null
-            : DateTime.now().difference(session.incomingFirstByteAt!).inMilliseconds,
+            : DateTime.now()
+                .difference(session.incomingFirstByteAt!)
+                .inMilliseconds,
         isSender: false,
       ));
       for (final listener in List.of(_transferFinalizedListeners)) {
@@ -259,6 +264,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
       }
     }
     session.isCompressed = false;
+    _resetIncomingStreamFeatures(session);
     session.incomingTempPath = null;
     session.incomingFirstByteAt = null;
     session.incomingFinalizeStartedAt = null;

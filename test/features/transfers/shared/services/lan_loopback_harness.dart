@@ -149,7 +149,17 @@ class LanLoopback {
   Future<void> dispose() async {
     await receiver.stopHosting();
     await Zap.reset();
-    if (await directory.exists()) await directory.delete(recursive: true);
+    // A receiver released mid-test (e.g. a held offer whose sender cancelled)
+    // may still be creating its temp folder; retry rather than fail teardown.
+    for (var attempt = 0;; attempt++) {
+      try {
+        if (await directory.exists()) await directory.delete(recursive: true);
+        return;
+      } on FileSystemException {
+        if (attempt >= 20) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    }
   }
 
   /// Leftover partial files in the receiver's temp folder.

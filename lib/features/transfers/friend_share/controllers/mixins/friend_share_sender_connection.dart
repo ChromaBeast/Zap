@@ -42,6 +42,7 @@ extension FriendShareSenderConnection on FriendShareWorkflow {
           size: desc.file.size,
           relativePath: desc.file.normalizedRelativePath,
           sha256: desc.checksumSha256,
+          computeSha256: () => _ensureChecksum(desc),
           sourcePath: desc.file.path,
           createStream: desc.file.openRead,
         );

@@ -43,8 +43,9 @@ extension OfflineNearbyServer on OfflineNearbyService {
 
   Future<void> _handleServerRequest(HttpRequest request) async {
     final path = request.uri.path;
+    _debugCountRoute(path);
     if (request.method == 'GET' && path == '/nearby/capabilities') {
-      await _writeJson(request.response, HttpStatus.ok, {'deferredSha256': true});
+      await _writeJson(request.response, HttpStatus.ok, _capabilitiesJson());
     } else if (request.method == 'POST' && path == '/nearby/request') {
       await _handleIncomingRequest(request);
     } else if (request.method == 'POST' && path == '/nearby/confirm') {
@@ -55,6 +56,8 @@ extension OfflineNearbyServer on OfflineNearbyService {
       await _handleResumeRequest(request);
     } else if (request.method == 'PUT' && path == '/nearby/upload') {
       await _handleIncomingUpload(request);
+    } else if (request.method == 'PUT' && path == '/nearby/upload-stream') {
+      await _handleIncomingUploadStream(request);
     } else {
       await _writeJson(request.response, HttpStatus.notFound, {'ok': false, 'error': 'not-found'});
     }

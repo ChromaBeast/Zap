@@ -5,7 +5,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:path/path.dart' as p;
@@ -18,6 +17,7 @@ import 'package:zap/features/transfers/shared/services/transfer/cancel/transfer_
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_helpers.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/streaming_file_digest.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/verified_file_replace.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transport_transfer_support.dart';
 import 'package:zap/shared/models/active_transfer.dart';
@@ -37,6 +37,7 @@ part 'lan_direct_transport_service_transfer_support.dart';
 part 'lan_direct_transport_service_receive_io.dart';
 part 'lan_direct_transport_service_socket.dart';
 part 'lan_direct_transport_service_send.dart';
+part 'lan_direct_transport_service_send_bytes.dart';
 part 'lan_direct_transport_service_prepare.dart';
 
 /// A batch that has begun must not be sent again on another transport.
@@ -63,10 +64,14 @@ class LanDirectTransportService extends AppResource {
     cancelRouter?.register('lan_direct', _cancelRoute);
   }
 
-  static const _protocolVersion = 1;
-  static const _defaultChunkSize = 256 * 1024;
-  static const _fastChunkSize = 1024 * 1024;
-  static const _throughputUpgradeThresholdBps = 100 * 1024 * 1024;
+  /// v2 adds the trailer hash: the sender hashes while it sends and delivers
+  /// the digest in a `file_trailer` frame instead of pre-hashing the file.
+  static const _protocolVersion = 2;
+
+  /// What the hello frame carries as `version`. Receivers older than v2 accept
+  /// only an exact 1, so newer senders say 1 and offer more in `maxVersion`.
+  static const _helloVersion = 1;
+  static const _chunkSize = 1024 * 1024;
   static const maxConcurrentIncoming = 3;
   static const _frameTimeout = Duration(seconds: 5);
   static const _maxUnflushedBytes = 8 * 1024 * 1024;

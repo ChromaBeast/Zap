@@ -66,6 +66,25 @@ static Future<String?> sha256ForFilePath(String path) async {
 - Show "Calculating integrity..." with a progress indicator
 - Stream the file once for both checksum and transfer (read once, hash while sending)
 
+**WebRTC route — done (2026-11-15): trailer digest.** Both peers advertise
+`transferFeatures` (comma-separated string) in their offer/answer; a peer that
+lists `trailerHash` gets metadata with `hashInEnd: true` and no `sha256`, and
+the digest arrives in `end` (sealed with the transfer key under app-layer
+encryption, context `end:<transferId>`). `sendData` takes `computeSha256`
+instead of a pre-awaited digest:
+- From offset 0 each source chunk feeds a `WebRTCIsolateIncrementalDigest` as it
+  is read; the receiver's `_startIncomingDigest` now also starts on `hashInEnd`.
+- On resume the stream covers only the tail, so the caller's full-file hash
+  (usually already primed and cached) runs beside the send.
+- If the streaming worker falls behind its 16 MB queue, the sender re-hashes
+  the file before `end`: slower, never unverified.
+- A missing, malformed or undecryptable trailer fails the file like a mismatch.
+- Peers without the feature, and web senders (no isolates), keep the pre-hash
+  in metadata. Remote-share batches skip priming the next file's hash when the
+  peer takes trailers; friend share no longer awaits the hash before
+  connecting. Files: `webrtc_transfer_sender_integrity.dart`,
+  `webrtc_transfer_trailer.dart`.
+
 ---
 
 ### 2.2 **CRITICAL: Sequential File Processing in Batch Transfers**
@@ -248,6 +267,31 @@ await _waitForBufferedAmountBelow(
 - Use dynamic buffer thresholds based on RTT
 - Pre-queue chunks to avoid blocking
 
+**Done (2026-11-15): adaptive window and streamed compression.**
+- `WebRTCAdaptiveSendWindow` (`webrtc_adaptive_send_window.dart`) replaces the
+  fixed high-water mark. Each blocking wait in
+  `_waitForBufferedAmountBelow` reports bytes drained over elapsed time. The
+  window targets 250 ms of the smoothed drain rate and moves at most ×2 or ½
+  per sample. Low mark is high/4.
+- Floors and ceilings per profile (`webrtc_transfer_sender_tuning.dart`): LAN
+  4–15 MB, balanced 1–15 MB, relay 256 KB–8 MB. The start values are the old
+  fixed marks, clamped. 15 MB stays under libwebrtc's 16 MiB send-queue limit.
+  Receiver backpressure marks still derive from the start values.
+  `send_progress` logs `highWaterMark` and `drainBytesPerSecond`.
+- Streamed gzip (level 1) is negotiated as `gzipStream` (not advertised on
+  web). It is used only for text, data, log and source types above 64 KB, and
+  never on `lanOptimized` or a `localNetwork` route (`webRtcShouldCompress`).
+  Metadata carries `streamCompression: gzip` with the original `size`.
+  `compressed` stays false, because that legacy flag declares the compressed
+  size up front, which a stream cannot know.
+- The receiver inflates each frame before storing it
+  (`webrtc_transfer_receiver_inflate.dart`), so byte counts, resume offsets,
+  AAD `fileSize` and the incremental digest all stay in original-file bytes.
+  `end` reports `wireBytes`, and finalization waits for it. Output past the
+  declared size, or corrupt gzip, fails the receive.
+- Not measured: real SCTP throughput and the CPU cost of gzip on the root
+  isolate. Tests use a fake channel with a simulated drain rate.
+
 ---
 
 ## 3. Cost Optimizations (Read/Write Reduction)
@@ -397,8 +441,15 @@ Add TTL to recovery jobs (24-48 hours), auto-cleanup.
 ### Phase 2 (High - Week 2) — partly superseded
 1. ✖ File preparation pipelining — `TransferPipeline`/`TransferFileQueue` were
    added, never wired in, and removed as dead code (commit `952a8f84`). The
-   LAN sender instead hashes file N+1 while sending file N
-   (`lan_direct_transport_service_send.dart`, `checksumFutures`).
+   LAN sender no longer pre-hashes at all for protocol v2 receivers: it hashes
+   on a worker isolate while sending (`StreamingFileDigest`,
+   `lan_direct_transport_service_send_bytes.dart`) and sends the digest in a
+   `file_trailer` frame after the bytes; the receiver hashes incoming bytes on
+   its own worker isolate. The hello frame still says `version: 1` and offers
+   `maxVersion: 2`, so v1 receivers keep working; for them the sender still
+   pre-hashes file N+1 while sending file N (`checksumFutures`). Loopback,
+   cold 1 GB file: first byte 5.8 s → 0.14 s, total 12.2 s → 7.3 s
+   (`lan_direct_throughput_benchmark_test.dart`, run with `--run-skipped`).
 
 2. ✖ LAN connection pooling — `LanConnectionPool` was added, never wired in,
    and removed (commit `8cacd25c`). A LAN batch already reuses one socket for
@@ -444,8 +495,10 @@ Add TTL to recovery jobs (24-48 hours), auto-cleanup.
 
 ### Advantages Over Blip
 1. Multiple transport routes (LAN, Nearby, WebRTC)
-2. Payload encryption on all routes (WebRTC's key exchange is not yet
-   authenticated to the accounts; see `webrtc-transfer-crypto-followups.md`)
+2. Payload encryption on the nearby and WebRTC routes (WebRTC's key exchange
+   is not yet authenticated to the accounts; see
+   `webrtc-transfer-crypto-followups.md`). LAN Direct is same-account only and
+   sends plaintext over TCP.
 3. Automatic route selection
 4. Resume capability on WebRTC (LAN Direct restarts each file; sender
    transfer IDs are per attempt)
@@ -463,3 +516,37 @@ Add TTL to recovery jobs (24-48 hours), auto-cleanup.
 ### Positive Patterns
 - Clean separation of transport implementations
 - Good use of extension methods for code organization
+
+## 9. Measuring Nearby Connections strategies (two Android phones)
+
+`NearbyNativeTransportService` ships with `P2P_CLUSTER`. `P2P_POINT_TO_POINT`
+is designed for the highest-bandwidth link but allows one connection at a time,
+and both phones must use the same strategy to discover each other, so it cannot
+replace the default until it is measured. Release builds ignore the switch.
+
+Throughput for either strategy is **unmeasured** until this is run.
+
+**Build** (debug or profile only, same value on both phones):
+
+```bash
+flutter run --dart-define=ZAP_NEARBY_STRATEGY=point_to_point   # or cluster / star
+```
+
+**Procedure**
+
+1. Turn Wi-Fi off on both phones (Bluetooth and location on) so Nearby cannot
+   fall back to a shared access point; repeat once with both on the same Wi-Fi.
+2. Use one large file (about 500 MB to 1 GB), the same file for every run.
+3. Install the cluster build on both, send A to B, then B to A. Repeat 3 times.
+4. Install the point-to-point build on both and repeat steps 3.
+5. Filter logs with `adb logcat | grep NearbyNativeTransport`.
+
+**Record** (per run): strategy, direction, file size, Wi-Fi on/off, distance,
+phone models and Android versions, and from the log lines:
+`connection ... connectMs=` (connect latency) and
+`payload ... seconds=... MiB/s=...` (per-payload throughput). The plugin does
+not expose Nearby's bandwidth or medium upgrade events, so the medium is
+inferred: roughly 20+ MiB/s suggests a Wi-Fi Direct or hotspot upgrade, a few
+MiB/s or less suggests Bluetooth. Also note failures, reconnects and whether
+discovery resumed after a transfer (point-to-point pauses advertising and
+discovery while linked and restarts them on disconnect).
