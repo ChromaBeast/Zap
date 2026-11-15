@@ -136,13 +136,17 @@ Map<String, dynamic>? _offlineNearbyParsePresencePayload(List<int> bytes) {
   }
 }
 
+/// v2 and v3 apps interoperate: v3 only adds capability-negotiated streaming.
+bool _isSupportedPresenceVersion(Object? v) =>
+    v is int && v >= 2 && v <= LocalNearbyService._protocolVersion;
+
 LocalNearbyPeer? _offlineNearbyPeerFromPayload(
   LocalNearbyService service,
   Map<String, dynamic> payload,
   String address,
 ) {
   if (payload['type'] != 'presence' ||
-      payload['v'] != LocalNearbyService._protocolVersion) {
+      !_isSupportedPresenceVersion(payload['v'])) {
     return null;
   }
   final uid = payload['uid'] as String? ?? '';

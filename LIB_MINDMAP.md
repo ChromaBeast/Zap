@@ -2,8 +2,8 @@
 
 Auto-generated per-file mind map for the `lib/` folder. Descriptions are inferred from filenames and directory context; verify by opening the file for details.
 
-Regenerated: 2026-11-12 02:00:59Z
-Scanned: 765 files under `lib/`
+Regenerated: 2026-11-15 16:44:41Z
+Scanned: 769 files under `lib/`
 
 
 ## **(root)/**
@@ -246,10 +246,12 @@ Scanned: 765 files under `lib/`
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive_finalize.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive_paths.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive_secure.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive_stream.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive_upload.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_recovery.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_request_payload.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_secure_upload.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_secure_upload_stream.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_security_client.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_security_crypto.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_security_dialogs.dart` — Service: business logic or system integration
@@ -260,6 +262,8 @@ Scanned: 765 files under `lib/`
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_server_confirm.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service_lifecycle.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_stream_debug.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_stream_frames.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_transfer_cancellation.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_transfers.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart` — Service: business logic or system integration

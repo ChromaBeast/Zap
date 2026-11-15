@@ -38,7 +38,7 @@ extension OfflineNearbyDiscoveryPresence on OfflineNearbyService {
         }
         final payload = utf8.encode(jsonEncode({
           'type': 'presence',
-          'v': OfflineNearbyService._protocolVersion,
+          'v': _nearbyPresenceWireVersion,
           'uid': user.uid,
           'displayName': displayName,
           'deviceId': deviceId,

@@ -55,7 +55,13 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 - Transports: `lib/features/transfers/shared/services/lan_direct_transport_service.dart`,
   `lib/features/transfers/shared/services/nearby_native_transport_service.dart`,
   `lib/features/transfers/shared/services/networking/offline_nearby/`.
-- Tests: `test/features/transfers/shared/services/networking/offline_nearby/`;
+- Nearby compat v3 streamed upload (one PUT `/nearby/upload-stream` per file,
+  negotiated via `/nearby/capabilities`; v2 per-chunk `/nearby/upload` kept):
+  frame codec `offline_nearby_stream_frames.dart`, sender
+  `offline_nearby_secure_upload_stream.dart`, receiver
+  `offline_nearby_receive_stream.dart`, test hooks `offline_nearby_stream_debug.dart`.
+- Tests: `test/features/transfers/shared/services/networking/offline_nearby/`
+  (`offline_nearby_stream_test.dart` + `_harness.dart` run both ends over loopback);
   `test/features/transfers/shared/services/lan_direct_hosting_test.dart`.
 - Security changes: first read `docs/security_audit_nearby_transport.md`.
   Discovery diagnosis: `docs/lan_nsd_verification.md`.
