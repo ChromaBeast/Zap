@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 part 'webrtc_signaling_candidate_models.dart';
 
 class WebRTCSignalParseException implements Exception {
@@ -78,12 +80,16 @@ const bool webRtcSupportsNegotiatedDataChannel = true;
 /// The peer accepts `hashInEnd` metadata and reads the SHA-256 from `end`.
 const String webRtcFeatureTrailerHash = 'trailerHash';
 
+/// The peer inflates `streamCompression: gzip` payloads frame by frame.
+const String webRtcFeatureGzipStream = 'gzipStream';
+
 /// Transfer features this build can receive. Advertised in offers and answers
 /// as a comma-separated string (an RTDB list round-trips as a map), so an older
 /// peer simply never sees a feature it does not know and gets today's wire
-/// format.
+/// format. Web has no zlib, so it cannot inflate a streamed payload.
 String get webRtcLocalTransferFeatures => [
       webRtcFeatureTrailerHash,
+      if (!kIsWeb) webRtcFeatureGzipStream,
     ].join(',');
 
 Set<String> parseWebRtcTransferFeatures(Object? raw) {

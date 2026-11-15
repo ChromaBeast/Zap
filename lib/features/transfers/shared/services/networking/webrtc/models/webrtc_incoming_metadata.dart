@@ -12,6 +12,11 @@ class IncomingTransferMetadata {
   /// The digest arrives in `end` rather than here; see `webRtcFeatureTrailerHash`.
   final bool hashInEnd;
 
+  /// `gzip` when the payload is a gzip stream inflated on arrival; [size] is
+  /// still the original file size. Distinct from the legacy [compressed] flag,
+  /// whose [size] is the compressed size and which is inflated only on save.
+  final String? streamCompression;
+
   const IncomingTransferMetadata({
     required this.fileName,
     required this.size,
@@ -20,6 +25,7 @@ class IncomingTransferMetadata {
     this.relativePath,
     this.sha256,
     this.hashInEnd = false,
+    this.streamCompression,
     this.contentKind = ShareContentKind.file,
   });
 
@@ -30,6 +36,7 @@ class IncomingTransferMetadata {
     final rawCompressed = data['compressed'];
     final rawRelativePath = data['relativePath'];
     final rawSha256 = data['sha256'];
+    final rawStreamCompression = data['streamCompression'];
 
     if (rawName is! String || rawName.trim().isEmpty) {
       throw FormatException(
@@ -51,6 +58,10 @@ class IncomingTransferMetadata {
         (rawSha256 is! String || rawSha256.trim().isEmpty)) {
       throw FormatException('Incoming transfer metadata has an invalid sha256');
     }
+    if (rawStreamCompression != null && rawStreamCompression is! String) {
+      throw FormatException(
+          'Incoming transfer metadata has an invalid streamCompression');
+    }
     if (rawCompressed != null && rawCompressed is! bool) {
       throw FormatException(
           'Incoming transfer metadata has an invalid compressed flag');
@@ -65,6 +76,7 @@ class IncomingTransferMetadata {
       relativePath: rawRelativePath as String?,
       sha256: rawSha256 as String?,
       hashInEnd: data['hashInEnd'] == true,
+      streamCompression: rawStreamCompression as String?,
     );
   }
 }

@@ -8,7 +8,9 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
     required DuplicateNamePolicy duplicatePolicy,
     required String? expectedSha256,
     required String? precomputedSha256,
+    bool streamIntact = true,
   }) async {
+    if (!streamIntact) return false;
     final stagedFile = File(
       '${finalFile.path}.zap-${DateTime.now().microsecondsSinceEpoch}.part',
     );
@@ -155,6 +157,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
             duplicatePolicy: resolution.duplicatePolicy,
             expectedSha256: resolution.expectedSha256,
             precomputedSha256: await _finishIncomingDigest(session),
+            streamIntact: _closeIncomingInflater(session),
           );
           if (!saved) {
             status = 'failed';
