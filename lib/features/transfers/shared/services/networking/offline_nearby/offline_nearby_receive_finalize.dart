@@ -69,13 +69,9 @@ extension OfflineNearbyReceiveFinalize on OfflineNearbyService {
     final tempFile = File(resolution.tempPath);
     if (savedPath != null && savedPath.isNotEmpty) {
       final finalFile = File(savedPath);
-      if (await finalFile.exists()) {
-        await finalFile.delete();
-      }
+      await _deleteIfPresent(finalFile);
     }
-    if (await tempFile.exists()) {
-      await tempFile.delete();
-    }
+    await _deleteIfPresent(tempFile);
     _markNearbyTransferCancelled(transferId);
     _markNearbyTransferUiCancelled(
       transferId,
