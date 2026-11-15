@@ -75,11 +75,32 @@ abstract class WebRTCSignalMessage {
 const bool webRtcSupportsCandidateBatching = true;
 const bool webRtcSupportsNegotiatedDataChannel = true;
 
+/// The peer accepts `hashInEnd` metadata and reads the SHA-256 from `end`.
+const String webRtcFeatureTrailerHash = 'trailerHash';
+
+/// Transfer features this build can receive. Advertised in offers and answers
+/// as a comma-separated string (an RTDB list round-trips as a map), so an older
+/// peer simply never sees a feature it does not know and gets today's wire
+/// format.
+String get webRtcLocalTransferFeatures => [
+      webRtcFeatureTrailerHash,
+    ].join(',');
+
+Set<String> parseWebRtcTransferFeatures(Object? raw) {
+  if (raw is! String || raw.isEmpty) return const <String>{};
+  return raw
+      .split(',')
+      .map((feature) => feature.trim())
+      .where((feature) => feature.isNotEmpty)
+      .toSet();
+}
+
 class WebRTCOfferSignal extends WebRTCSignalMessage {
   final String sdp;
   final String sdpType;
   final bool supportsCandidateBatching;
   final bool supportsNegotiatedDc;
+  final Set<String> transferFeatures;
 
   const WebRTCOfferSignal({
     required super.senderId,
@@ -90,6 +111,7 @@ class WebRTCOfferSignal extends WebRTCSignalMessage {
     required this.sdpType,
     this.supportsCandidateBatching = false,
     this.supportsNegotiatedDc = false,
+    this.transferFeatures = const <String>{},
   }) : super(type: 'offer');
 
   factory WebRTCOfferSignal.fromMap(Map<String, dynamic> data) {
@@ -105,6 +127,7 @@ class WebRTCOfferSignal extends WebRTCSignalMessage {
           WebRTCSignalMessage._readBool(data, 'supportsCandidateBatching'),
       supportsNegotiatedDc:
           WebRTCSignalMessage._readBool(data, 'supportsNegotiatedDc'),
+      transferFeatures: parseWebRtcTransferFeatures(data['transferFeatures']),
     );
   }
 
@@ -116,6 +139,8 @@ class WebRTCOfferSignal extends WebRTCSignalMessage {
       'sdpType': sdpType,
       'supportsCandidateBatching': supportsCandidateBatching,
       'supportsNegotiatedDc': supportsNegotiatedDc,
+      if (transferFeatures.isNotEmpty)
+        'transferFeatures': transferFeatures.join(','),
     };
   }
 }
@@ -125,6 +150,7 @@ class WebRTCAnswerSignal extends WebRTCSignalMessage {
   final String sdpType;
   final bool supportsCandidateBatching;
   final bool supportsNegotiatedDc;
+  final Set<String> transferFeatures;
 
   const WebRTCAnswerSignal({
     required super.senderId,
@@ -135,6 +161,7 @@ class WebRTCAnswerSignal extends WebRTCSignalMessage {
     required this.sdpType,
     this.supportsCandidateBatching = false,
     this.supportsNegotiatedDc = false,
+    this.transferFeatures = const <String>{},
   }) : super(type: 'answer');
 
   factory WebRTCAnswerSignal.fromMap(Map<String, dynamic> data) {
@@ -150,6 +177,7 @@ class WebRTCAnswerSignal extends WebRTCSignalMessage {
           WebRTCSignalMessage._readBool(data, 'supportsCandidateBatching'),
       supportsNegotiatedDc:
           WebRTCSignalMessage._readBool(data, 'supportsNegotiatedDc'),
+      transferFeatures: parseWebRtcTransferFeatures(data['transferFeatures']),
     );
   }
 
@@ -161,6 +189,8 @@ class WebRTCAnswerSignal extends WebRTCSignalMessage {
       'sdpType': sdpType,
       'supportsCandidateBatching': supportsCandidateBatching,
       'supportsNegotiatedDc': supportsNegotiatedDc,
+      if (transferFeatures.isNotEmpty)
+        'transferFeatures': transferFeatures.join(','),
     };
   }
 }

@@ -183,6 +183,8 @@ extension WebRTCSignalingHandler on WebRTCManager {
           sdpType: answer.type ?? 'answer',
           supportsCandidateBatching: webRtcSupportsCandidateBatching,
           supportsNegotiatedDc: webRtcSupportsNegotiatedDataChannel,
+          transferFeatures:
+              parseWebRtcTransferFeatures(webRtcLocalTransferFeatures),
         ),
       );
       _logTransferState('answer_sent', transferId: sessionId);

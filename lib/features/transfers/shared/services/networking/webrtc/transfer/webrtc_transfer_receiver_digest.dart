@@ -4,11 +4,12 @@ extension WebRTCTransferReceiverDigest on WebRTCManager {
   /// Starts hashing the incoming bytes as they arrive, so finalization does not
   /// have to read the saved file back to verify it.
   ///
-  /// Only worth doing — and only correct — when all four hold: a checksum was
-  /// supplied to compare against, isolates are available, the transfer starts at
-  /// byte zero (a resumed transfer's prefix is already on disk and was never
-  /// hashed), and the payload is not compressed (the saved file is decompressed,
-  /// so it is not the byte stream that arrives here). Every other case keeps the
+  /// Only worth doing — and only correct — when all four hold: there is a
+  /// checksum to compare against (supplied now, or promised in `end` by
+  /// `hashInEnd`), isolates are available, the transfer starts at byte zero (a
+  /// resumed transfer's prefix is already on disk and was never hashed), and
+  /// the payload is not legacy-compressed (that saved file is decompressed, so
+  /// it is not the byte stream that arrives here). Every other case keeps the
   /// read-and-hash fallback.
   void _startIncomingDigest(
     WebRTCTransferSession session, {
@@ -17,9 +18,9 @@ extension WebRTCTransferReceiverDigest on WebRTCManager {
   }) {
     session.incomingDigest?.dispose();
     session.incomingDigest = null;
+    final hasExpected = expectedSha256 != null && expectedSha256.isNotEmpty;
     if (kIsWeb ||
-        expectedSha256 == null ||
-        expectedSha256.isEmpty ||
+        (!hasExpected && !session.incomingHashInEnd) ||
         resumeOffset > 0 ||
         session.isCompressed) {
       return;

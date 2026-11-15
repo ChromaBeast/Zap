@@ -251,7 +251,9 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
         fileSizeBytes: session.expectedSize,
         durationMs: session.incomingFirstByteAt == null
             ? null
-            : DateTime.now().difference(session.incomingFirstByteAt!).inMilliseconds,
+            : DateTime.now()
+                .difference(session.incomingFirstByteAt!)
+                .inMilliseconds,
         isSender: false,
       ));
       for (final listener in List.of(_transferFinalizedListeners)) {
@@ -259,6 +261,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
       }
     }
     session.isCompressed = false;
+    _resetIncomingStreamFeatures(session);
     session.incomingTempPath = null;
     session.incomingFirstByteAt = null;
     session.incomingFinalizeStartedAt = null;

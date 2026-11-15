@@ -26,7 +26,11 @@ Future<bool> _sendDirectTransferEntries(
       targetUid: runtime.targetUid,
       sameLocalNetwork: connection.sameLocalNetwork,
     );
-    if (!skipChecksum && i + 1 < runtime.entries.length) {
+    // A peer that reads trailer digests gets one hashed during the send, so
+    // pre-hashing the next file would only compete with it for the disk.
+    final trailerHash = !skipChecksum &&
+        controller._webRTCManager.peerSupportsTrailerHash(connection.sessionId);
+    if (!skipChecksum && !trailerHash && i + 1 < runtime.entries.length) {
       _primeDirectTransferChecksum(runtime.entries[i + 1]);
     }
 
@@ -35,18 +39,17 @@ Future<bool> _sendDirectTransferEntries(
     controller._setLiveCancelAction(entry.transferId);
 
     try {
-      String? checksumSha256;
-      if (!skipChecksum) {
+      Future<String?> computeChecksum() async {
         try {
-          checksumSha256 = await _resolveDirectTransferChecksum(entry);
+          return await _resolveDirectTransferChecksum(entry);
         } catch (e) {
-          checksumSha256 = null;
           Zap.log('Direct transfer checksum failed for ${entry.file.name}: $e');
           controller._telemetry.event(
             entry.transferId,
             'checksum_failed',
             data: {'error': e.toString()},
           );
+          return null;
         }
       }
 
@@ -59,7 +62,8 @@ Future<bool> _sendDirectTransferEntries(
         'connectionProfile': connection.connectionProfile.name,
         'batchSize': runtime.entries.length,
         'batchIndex': i + 1,
-        'checksumEnabled': checksumSha256 != null,
+        'checksumEnabled': !skipChecksum,
+        'trailerHash': trailerHash,
       });
 
       final finalization = await controller._webRTCManager.sendData(
@@ -69,7 +73,8 @@ Future<bool> _sendDirectTransferEntries(
         name: entry.file.name,
         size: entry.file.size,
         relativePath: entry.file.normalizedRelativePath,
-        sha256: checksumSha256,
+        sha256: skipChecksum ? null : entry.checksumSha256,
+        computeSha256: skipChecksum ? null : computeChecksum,
         sourcePath: entry.file.path,
         createStream: (offset) => _createDirectTransferStream(entry, offset),
       );
