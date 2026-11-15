@@ -1,6 +1,25 @@
 part of 'nearby_native_transport_service.dart';
 
 extension NearbyNativeTransportServicePeers on NearbyNativeTransportService {
+  Future<LocalNearbyPeer?> _waitForPeer(
+    LocalNearbyPeer? Function() find,
+    Duration timeout,
+  ) async {
+    final found = Completer<void>();
+    // Subscribe before checking, so a peer discovered in between is not missed.
+    final subscription = nearbyPeers.stream.listen((_) {
+      if (!found.isCompleted && find() != null) found.complete();
+    });
+    try {
+      if (find() == null) {
+        await found.future.timeout(timeout, onTimeout: () {});
+      }
+    } finally {
+      await subscription.cancel();
+    }
+    return find();
+  }
+
   LocalNearbyPeer? _findPeerForDevice({
     required String uid,
     required String deviceId,
