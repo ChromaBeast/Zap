@@ -94,6 +94,10 @@ class _Request extends Fake implements HttpClientRequest {
   @override
   void write(Object? object) {}
   @override
+  set contentLength(int length) {}
+  @override
+  void add(List<int> data) {}
+  @override
   Future<HttpClientResponse> close() async =>
       _Response(body(), statusCode);
 }

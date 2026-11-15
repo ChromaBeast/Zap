@@ -12,6 +12,7 @@ import 'dart:io'
         File,
         FileMode,
         HttpClient,
+        HttpClientResponse,
         HttpHeaders,
         HttpRequest,
         HttpResponse,
@@ -26,7 +27,7 @@ import 'package:drift/drift.dart' as d;
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:crypto/crypto.dart' as legacy_crypto;
 import 'package:cryptography/cryptography.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -63,6 +64,7 @@ import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_request_payload.dart';
 import 'offline_nearby_cipher_pool.dart';
+import 'offline_nearby_stream_frames.dart';
 
 part 'offline_nearby_internal_models.dart';
 part 'offline_nearby_peer.dart';
@@ -87,6 +89,9 @@ part 'offline_nearby_http_request.dart';
 part 'offline_nearby_send.dart';
 part 'offline_nearby_send_support.dart';
 part 'offline_nearby_secure_upload.dart';
+part 'offline_nearby_secure_upload_stream.dart';
+part 'offline_nearby_receive_stream.dart';
+part 'offline_nearby_stream_debug.dart';
 part 'offline_nearby_server.dart';
 part 'offline_nearby_server_confirm.dart';
 part 'offline_nearby_transfers.dart';
@@ -101,7 +106,7 @@ class LocalNearbyService extends AppResource
   static const _broadcastInterval = Duration(seconds: 2);
   static const _peerGracePeriod = Duration(seconds: 5);
   static const _discoveryPort = 41541;
-  static const _protocolVersion = 2;
+  static const _protocolVersion = 3;
   static const _maxTransfers = 25;
   static const _chunkSize = 1024 * 1024;
   static const _maxUploadPayloadBytes = 2 * 1024 * 1024;
