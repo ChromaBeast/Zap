@@ -79,7 +79,7 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
       _OfflineNearbySecureSession session,
       _OfflineNearbyOutgoingFile desc,
       int nextChunkIndex,
-      {required bool deferredSha256}) async {
+      {required bool deferredSha256, bool streaming = false}) async {
     final filePath = desc.file.path;
     if (filePath == null || filePath.isEmpty) {
       throw StateError('Nearby transfer requires a local file path');
@@ -106,14 +106,16 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
           hashInput.add(prefix);
         }
       }
-      Future<
-          ({
-            _OfflineNearbyEncryptedPayload payload,
-            int plainSize,
-            int start,
-            List<int> plainBytes
-          })>? pendingNext;
-      if (nextChunkIndex < totalChunks) {
+      Future<_EncryptedChunk>? pendingNext;
+      if (streaming) {
+        if (nextChunkIndex < totalChunks) {
+          await _streamFileToPeer(
+              peer, session, desc, raf, nextChunkIndex, totalChunks,
+              deferredSha256: deferredSha256,
+              digestSink: digestSink,
+              hashInput: hashInput);
+        }
+      } else if (nextChunkIndex < totalChunks) {
         pendingNext = _readAndEncryptChunk(
           raf,
           session,
@@ -124,7 +126,7 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
       }
 
       for (var chunkIndex = nextChunkIndex;
-          chunkIndex < totalChunks;
+          !streaming && chunkIndex < totalChunks;
           chunkIndex += 1) {
         if (_isNearbyTransferCancelled(desc.transferId)) {
           throw _OfflineNearbyTransferCancelledException(
@@ -203,7 +205,11 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
       _scheduleTransferCleanup(desc.transferId);
     } finally {
       if (digestSink.value == null) hashInput.close();
-      await raf.close();
+      try {
+        await raf.close();
+      } on Object {
+        // Keep the upload error; a leaked prefetch may still hold the file.
+      }
       client.close(force: true);
     }
   }
@@ -241,11 +247,15 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
                     .convert(utf8.encode('sha256:$transferId:$finalSha256'))
                     .bytes));
       }
-      request.write(jsonEncode(payload.toJson()));
+      // dart:io sends chunked bodies unless the length is set, and the
+      // receiver rejects requests without a Content-Length.
+      final body = utf8.encode(jsonEncode(payload.toJson()));
+      request.contentLength = body.length;
+      request.add(body);
       final response = await request.close();
-      final body = await utf8.decoder.bind(response).join();
+      final responseBody = await utf8.decoder.bind(response).join();
       if (response.statusCode == HttpStatus.conflict &&
-          body.contains('cancelled')) {
+          responseBody.contains('cancelled')) {
         throw _OfflineNearbyTransferCancelledException(
           transferId: transferId,
           actor: 'receiver',
@@ -253,7 +263,8 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
         );
       }
       if (response.statusCode != HttpStatus.ok) {
-        throw StateError(body.isEmpty ? 'Nearby upload failed' : body);
+        throw StateError(
+            responseBody.isEmpty ? 'Nearby upload failed' : responseBody);
       }
     } finally {
       // client is managed and closed by the caller
