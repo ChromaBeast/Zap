@@ -24,6 +24,7 @@ extension WebRTCTransferReceiver on WebRTCManager {
           ?.stageContentKind(metadata.transferId!, metadata.contentKind);
     }
     session.incomingSha256 = metadata.sha256;
+    session.incomingHashInEnd = metadata.hashInEnd;
     session.expectedSize = metadata.size;
     session.incomingTransferId = metadata.transferId;
     session.isCompressed = metadata.compressed;

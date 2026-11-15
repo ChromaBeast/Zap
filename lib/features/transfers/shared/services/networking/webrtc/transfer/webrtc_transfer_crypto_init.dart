@@ -33,6 +33,7 @@ extension WebRTCTransferCryptoInit on WebRTCManager {
     ShareContentKind contentKind = ShareContentKind.file,
     String? relativePath,
     String? sha256,
+    bool hashInEnd = false,
   }) async {
     final metadata = <String, dynamic>{
       if (contentKind != ShareContentKind.file) 'contentKind': contentKind.name,
@@ -43,6 +44,7 @@ extension WebRTCTransferCryptoInit on WebRTCManager {
       'compressed': shouldCompress,
       if (relativePath != null) 'relativePath': relativePath,
       if (sha256 != null) 'sha256': sha256,
+      if (hashInEnd) 'hashInEnd': true,
     };
     final cryptoState = session.cryptoState;
     if (cryptoState == null || cryptoState.transferId != transferId) {

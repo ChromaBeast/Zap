@@ -21,6 +21,10 @@ class WebRTCTransferSession {
   bool allowPrivateHostCandidates = true;
   bool remoteSupportsCandidateBatching = false;
   bool remoteSupportsNegotiatedDataChannel = false;
+
+  /// Transfer features the remote advertised in its offer or answer; see
+  /// `webRtcLocalTransferFeatures`. Empty for peers that predate the field.
+  Set<String> remoteTransferFeatures = const <String>{};
   WebRTCConnectionProfile connectionProfile = WebRTCConnectionProfile.balanced;
   String? lastReceivedOfferSdp;
   String? lastSelectedIcePairLogKey;
@@ -48,6 +52,9 @@ class WebRTCTransferSession {
   String? incomingSha256;
   String? incomingTempPath;
   bool isCompressed = false;
+
+  /// The sender put the SHA-256 in `end` instead of the metadata.
+  bool incomingHashInEnd = false;
   final webReceivedChunks = WebRTCBrowserReceiveBuffer();
   bool endSignalPending = false;
   final List<Uint8List> bufferedIncomingChunks = [];
@@ -90,7 +97,8 @@ class WebRTCTransferSession {
   final BytesBuilder decryptedWriteBuffer = BytesBuilder(copy: false);
 
   /// Running SHA-256 over the incoming bytes, in file order. Only created when
-  /// the sender supplied a checksum and the transfer is hashable on the fly —
+  /// the sender supplied a checksum (or promised one in `end`) and the
+  /// transfer is hashable on the fly —
   /// see `_startIncomingDigest`. Null means verification falls back to reading
   /// the saved file.
   WebRTCIncrementalDigest? incomingDigest;

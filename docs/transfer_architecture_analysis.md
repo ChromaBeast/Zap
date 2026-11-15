@@ -66,6 +66,25 @@ static Future<String?> sha256ForFilePath(String path) async {
 - Show "Calculating integrity..." with a progress indicator
 - Stream the file once for both checksum and transfer (read once, hash while sending)
 
+**WebRTC route — done (2026-11-15): trailer digest.** Both peers advertise
+`transferFeatures` (comma-separated string) in their offer/answer; a peer that
+lists `trailerHash` gets metadata with `hashInEnd: true` and no `sha256`, and
+the digest arrives in `end` (sealed with the transfer key under app-layer
+encryption, context `end:<transferId>`). `sendData` takes `computeSha256`
+instead of a pre-awaited digest:
+- From offset 0 each source chunk feeds a `WebRTCIsolateIncrementalDigest` as it
+  is read; the receiver's `_startIncomingDigest` now also starts on `hashInEnd`.
+- On resume the stream covers only the tail, so the caller's full-file hash
+  (usually already primed and cached) runs beside the send.
+- If the streaming worker falls behind its 16 MB queue, the sender re-hashes
+  the file before `end`: slower, never unverified.
+- A missing, malformed or undecryptable trailer fails the file like a mismatch.
+- Peers without the feature, and web senders (no isolates), keep the pre-hash
+  in metadata. Remote-share batches skip priming the next file's hash when the
+  peer takes trailers; friend share no longer awaits the hash before
+  connecting. Files: `webrtc_transfer_sender_integrity.dart`,
+  `webrtc_transfer_trailer.dart`.
+
 ---
 
 ### 2.2 **CRITICAL: Sequential File Processing in Batch Transfers**
