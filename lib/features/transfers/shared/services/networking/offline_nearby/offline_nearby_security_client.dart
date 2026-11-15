@@ -1,23 +1,6 @@
 part of 'offline_nearby_service.dart';
 
 extension OfflineNearbySecurityClient on OfflineNearbyService {
-  Future<bool> _supportsDeferredSha256(OfflineNearbyPeer peer) async {
-    final client = HttpClient();
-    try {
-      final request = await client.getUrl(
-        Uri.http('${peer.address}:${peer.port}', '/nearby/capabilities'),
-      );
-      final response = await request.close();
-      if (response.statusCode != HttpStatus.ok) return false;
-      final body = await utf8.decoder.bind(response).join();
-      return (jsonDecode(body) as Map)['deferredSha256'] == true;
-    } catch (_) {
-      return false;
-    } finally {
-      client.close(force: true);
-    }
-  }
-
   Future<_OfflineNearbyRequestResponse> _sendNearbyRequest(
     OfflineNearbyPeer peer, {
     required String requestId,

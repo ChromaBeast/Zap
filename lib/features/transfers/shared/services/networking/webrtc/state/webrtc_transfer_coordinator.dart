@@ -54,6 +54,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     session.remoteUserId = data.senderId;
     session.remoteSupportsCandidateBatching = data.supportsCandidateBatching;
     session.remoteSupportsNegotiatedDataChannel = data.supportsNegotiatedDc;
+    session.remoteTransferFeatures = data.transferFeatures;
     if (GetStorage().read<String>('connection_routing_mode') !=
             'privacy_relay' &&
         Zap.isRegistered<LanDiscoveryService>() &&
@@ -138,6 +139,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
 
     session!.remoteSupportsCandidateBatching = data.supportsCandidateBatching;
     session.remoteSupportsNegotiatedDataChannel = data.supportsNegotiatedDc;
+    session.remoteTransferFeatures = data.transferFeatures;
     _logTransferState('answer_received', transferId: transferId);
     final answer = RTCSessionDescription(data.sdp, data.sdpType);
     await _handleAnswer(answer, transferSessionId: transferId);

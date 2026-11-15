@@ -64,6 +64,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
 
   void _onPayloadTransferUpdate(
       String endpointId, PayloadTransferUpdate update) {
+    _trackPayloadSpeed(update);
     final outgoing = _outgoingTransfers[update.id];
     if (outgoing != null) {
       if (update.status == PayloadStatus.IN_PROGRESS) {

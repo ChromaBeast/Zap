@@ -1,6 +1,17 @@
 part of '../webrtc_manager.dart';
 
 extension WebRTCTransferSender on WebRTCManager {
+  /// Sends one file over the session's data channel.
+  ///
+  /// [sha256] is a digest the caller already has; it goes in the metadata as
+  /// it always has. Otherwise [computeSha256] says how to get one: a peer that
+  /// reads trailer digests gets it in `end`, computed while the file is sent,
+  /// so the first byte never waits for a hash; an older peer, or a web sender,
+  /// waits for it up front as before. With neither, the file is unverified.
+  ///
+  /// Text-like files are gzip-streamed to peers that can inflate them, except
+  /// on LAN links; see [webRtcShouldCompress]. The digest is always over the
+  /// original bytes.
   Future<WebRTCTransferFinalization> sendData({
     required String name,
     required int size,
@@ -9,10 +20,10 @@ extension WebRTCTransferSender on WebRTCManager {
     String? transferSessionId,
     String? relativePath,
     String? sha256,
+    Future<String?> Function()? computeSha256,
     String? sourcePath,
     ShareContentKind contentKind = ShareContentKind.file,
   }) async {
-    const shouldCompress = false;
     final prep = await _prepareOutgoingSession(
       name: name,
       size: size,
@@ -21,30 +32,50 @@ extension WebRTCTransferSender on WebRTCManager {
       relativePath: relativePath,
       sha256: sha256,
       sourcePath: sourcePath,
-      shouldCompress: shouldCompress,
     );
     final session = prep.session;
     final channel = prep.channel;
     final effectiveTransferId = prep.effectiveTransferId;
+    // The legacy `compressed` flag stays false: it declares the compressed
+    // size up front, which a stream cannot know. Streamed gzip is negotiated.
+    final streamCompress = !kIsWeb &&
+        webRtcShouldCompress(
+          fileName: name,
+          size: size,
+          profile: session.connectionProfile,
+          route: session.activeConnectionRoute,
+          peerSupportsGzipStream:
+              session.remoteTransferFeatures.contains(webRtcFeatureGzipStream),
+        );
     Zap.maybeFind<TransferHistoryMetadataService>()
         ?.stageContentKind(effectiveTransferId, contentKind);
 
+    final integrity = await _resolveOutgoingIntegrity(
+      session,
+      sha256: sha256,
+      computeSha256: computeSha256,
+      transferId: transferId,
+      transferSessionId: transferSessionId,
+    );
     final metadataMessage = await _buildOutgoingMetadataMessage(
       session,
       contentKind: contentKind,
       transferId: effectiveTransferId,
       name: name,
       size: size,
-      shouldCompress: shouldCompress,
+      shouldCompress: false,
       relativePath: relativePath,
-      sha256: sha256,
+      sha256: integrity.metadataSha256,
+      hashInEnd: integrity.hashInEnd,
+      streamCompression: streamCompress ? webRtcStreamCompressionGzip : null,
     );
     channel.send(RTCDataChannelMessage(jsonEncode(metadataMessage)));
     Zap.log('Metadata sent, waiting for acceptance...');
     _logTransferState('metadata_sent', transferId: transferId, data: {
       'fileName': name,
       'fileSize': size,
-      'compressed': shouldCompress,
+      'compressed': streamCompress,
+      'hashMode': integrity.mode.name,
     });
 
     final offset = await _waitForAcceptance(
@@ -53,236 +84,71 @@ extension WebRTCTransferSender on WebRTCManager {
       transferSessionId: transferSessionId,
       size: size,
     );
+    final progress = _OutgoingProgress(
+      this,
+      channel: channel,
+      size: size,
+      offset: offset,
+      transferId: transferId,
+      progressId: transferId ?? transferSessionId,
+      compressed: streamCompress,
+    );
 
-    int sent = offset;
-    int lastLoggedSent = offset;
-    int lastProgressLogMs = 0;
-    var firstChunkLogged = false;
-    // Throttle notification and RTDB progress callbacks.
-    int lastProgressNotifyMs = 0;
-    const progressNotifyIntervalMs = 100;
-    // _logTransferState is not cheap — a payload build, a sanitize pass, a
-    // Crashlytics breadcrumb and a telemetry record each time — so the interval
-    // between progress records has to be bounded in time, not in bytes. The old
-    // every-10-MB rule fired ten times a second on a fast LAN link.
-    const progressLogIntervalMs = 2000;
-    final sendTuning = _sendTuningForProfile(session.connectionProfile);
-    final chunkSize = sendTuning.chunkSize;
-    final highWaterMark = sendTuning.highWaterMark;
-    final lowWaterMark = sendTuning.lowWaterMark;
-    final stream = createStream(offset);
-
-    bool shouldLogProgress() {
-      if (sent == size) return true;
-      if (size <= 0) return false;
-      final currentProgress = sent / size;
-      final previousProgress = lastLoggedSent / size;
-      final crossedQuartile =
-          (currentProgress >= 0.25 && previousProgress < 0.25) ||
-              (currentProgress >= 0.50 && previousProgress < 0.50) ||
-              (currentProgress >= 0.75 && previousProgress < 0.75);
-      final nowMs = DateTime.now().millisecondsSinceEpoch;
-      final due = crossedQuartile ||
-          (sent > lastLoggedSent &&
-              nowMs - lastProgressLogMs >= progressLogIntervalMs);
-      if (due) lastProgressLogMs = nowMs;
-      return due;
-    }
-
-    final progressId = transferId ?? transferSessionId;
-
-    // `sent` counts plaintext bytes handed to channel.send, and the SCTP send
-    // buffer can hold megabytes of those before the peer sees any of them —
-    // reporting it directly drives the sender's UI to 100% while the receiver
-    // is still writing. Netting out bufferedAmount tracks bytes actually on the
-    // wire. bufferedAmount counts encrypted frames (20 bytes of length + MAC
-    // per chunk), so this under-reports by ~0.008% of a 256 KB chunk while
-    // frames are queued; the clamp absorbs that and the drain-loop flush below
-    // delivers the exact 1.0.
-    //
-    void notifyProgress({required bool force}) {
-      if (size <= 0 || progressId == null) return;
-      final nowMs = DateTime.now().millisecondsSinceEpoch;
-      if (!force && nowMs - lastProgressNotifyMs < progressNotifyIntervalMs) {
-        return;
-      }
-      lastProgressNotifyMs = nowMs;
-      final onWire = sent - (channel.bufferedAmount ?? 0);
-      final progress = (onWire / size).clamp(0.0, 1.0);
-      for (final listener in List.of(_progressListeners)) {
-        listener(progressId, progress);
-      }
-    }
-
-    void throwIfCancelled() {
-      if (transferSessionId == null) return;
-      _throwIfTransferCancelled(
-        transferSessionId,
-        transferId: transferId ?? transferSessionId,
-      );
-    }
-
-    // Encryption runs on the cipher pool's isolates, so several chunks can be
-    // ciphering while earlier frames are still being handed to the channel.
-    final cipherConcurrency = session.cryptoState?.cipherPool?.concurrency ?? 1;
-    final maxInFlight = cipherConcurrency + 1;
-    final inFlight = <_PendingOutgoingChunk>[];
-    final freeBuffers = <Uint8List>[];
-
-    Uint8List takeBuffer() => freeBuffers.isNotEmpty
-        ? freeBuffers.removeLast()
-        : Uint8List(chunkSize);
-
-    void dispatchChunk(Uint8List plainChunk, {Uint8List? recyclableBuffer}) {
-      // _buildOutgoingBinaryChunk assigns the chunk index synchronously, so
-      // dispatch order fixes frame order even though the futures resolve out of
-      // order.
-      inFlight.add(_PendingOutgoingChunk(
-        frame: _buildOutgoingBinaryChunk(
-          session,
-          plainChunk: plainChunk,
-          transferId: effectiveTransferId,
-          fileSize: size,
-        ),
-        plainLength: plainChunk.length,
-        recyclableBuffer: recyclableBuffer,
-      ));
-    }
-
-    Future<void> sendOldestChunk() async {
-      final pending = inFlight.removeAt(0);
-      throwIfCancelled();
-
-      if (session.isPausedByRemote) {
-        Zap.log('FlowControl: Sender paused by remote. Waiting for resume...');
-        session.flowControlCompleter ??= Completer<void>();
-        await session.flowControlCompleter!.future;
-        Zap.log('FlowControl: Sender resumed by remote.');
-      }
-
-      await _waitForBufferedAmountBelow(
-        channel,
-        highWaterMark: highWaterMark,
-        lowWaterMark: lowWaterMark,
-      );
-
-      throwIfCancelled();
-
-      final frame = await pending.frame;
-      await channel.send(RTCDataChannelMessage.fromBinary(frame));
-
-      // Safe to reuse only now: with encryption off the frame *is* the buffer,
-      // and the channel has taken its own copy by the time send completes.
-      final recyclable = pending.recyclableBuffer;
-      if (recyclable != null && freeBuffers.length < maxInFlight) {
-        freeBuffers.add(recyclable);
-      }
-
-      sent += pending.plainLength;
-
-      if (!firstChunkLogged) {
-        firstChunkLogged = true;
-        session.outgoingFirstByteAt = DateTime.now();
-        _logTransferState('send_first_binary_chunk',
-            transferId: transferId,
-            data: {
-              'chunkBytes': pending.plainLength,
-              'sentBytes': sent,
-              'fileSize': size,
-              if (session.outgoingStartedAt != null)
-                'elapsedMs': session.outgoingFirstByteAt!
-                    .difference(session.outgoingStartedAt!)
-                    .inMilliseconds,
-            });
-      }
-
-      if (shouldLogProgress()) {
-        _logTransferState('send_progress', transferId: transferId, data: {
-          'sentBytes': sent,
-          'fileSize': size,
-          'bufferedAmount': channel.bufferedAmount,
-        });
-        lastLoggedSent = sent;
-      }
-
-      notifyProgress(force: sent >= size);
-    }
-
-    var buffer = takeBuffer();
-    var bytesInBuffer = 0;
-    var sourceBytes = offset;
-
+    final String? finalSha256;
+    integrity.begin(offset);
     try {
-      var lastYieldMs = DateTime.now().millisecondsSinceEpoch;
-
-      await for (final chunk in stream) {
-        throwIfCancelled();
-
-        sourceBytes += chunk.length;
-        if (sourceBytes > size) {
-          throw StateError('Source exceeds its declared size.');
-        }
-        var chunkOffset = 0;
-        while (chunkOffset < chunk.length) {
-          final space = chunkSize - bytesInBuffer;
-          final toCopy = chunk.length - chunkOffset < space
-              ? chunk.length - chunkOffset
-              : space;
-          buffer.setRange(
-              bytesInBuffer, bytesInBuffer + toCopy, chunk, chunkOffset);
-          bytesInBuffer += toCopy;
-          chunkOffset += toCopy;
-
-          if (bytesInBuffer == chunkSize) {
-            dispatchChunk(buffer, recyclableBuffer: buffer);
-            bytesInBuffer = 0;
-            if (inFlight.length >= maxInFlight) {
-              await sendOldestChunk();
-              final nowMs = DateTime.now().millisecondsSinceEpoch;
-              if (nowMs - lastYieldMs >= 32) {
-                lastYieldMs = nowMs;
-                await Future<void>.delayed(Duration.zero);
-              }
-            }
-            buffer = takeBuffer();
-          }
-        }
-      }
-
-      if (sourceBytes != size) {
-        throw StateError('Source length differs from its declared size.');
-      }
-      if (bytesInBuffer > 0) {
-        dispatchChunk(Uint8List.sublistView(buffer, 0, bytesInBuffer));
-      }
-
-      while (inFlight.isNotEmpty) {
-        await sendOldestChunk();
-      }
-    } finally {
-      // Abandoned on a cancel or read error: drop the frames so their pool
-      // errors do not surface as unhandled async errors.
-      for (final pending in inFlight) {
-        pending.frame.ignore();
-      }
-      inFlight.clear();
-    }
-
-    while ((channel.bufferedAmount ?? 0) > 0) {
-      throwIfCancelled();
-      await _waitForBufferedAmountBelow(
-        channel,
-        highWaterMark: 0,
-        lowWaterMark: 0,
+      final source = _tapOutgoingSource(
+        createStream(offset),
+        size: size,
+        integrity: integrity,
+        progress: progress,
       );
+      await _sendOutgoingPayload(
+        session,
+        channel: channel,
+        // Level 1: a few times faster than the default for most of the gain
+        // on text, and it runs on this isolate beside the send.
+        source: streamCompress
+            ? ZLibEncoder(gzip: true, level: 1).bind(source)
+            : source,
+        progress: progress,
+        effectiveTransferId: effectiveTransferId,
+        transferId: transferId,
+        transferSessionId: transferSessionId,
+      );
+      // Started before the drain so the last of the hashing overlaps it.
+      final digest = integrity.finish();
+      while ((channel.bufferedAmount ?? 0) > 0) {
+        if (transferSessionId != null) {
+          _throwIfTransferCancelled(transferSessionId,
+              transferId: transferId ?? transferSessionId);
+        }
+        await _waitForBufferedAmountBelow(
+          channel,
+          highWaterMark: 0,
+          lowWaterMark: 0,
+        );
+      }
+      progress.notify(force: true);
+      finalSha256 = await digest;
+    } finally {
+      integrity.dispose();
     }
 
-    notifyProgress(force: true);
-
-    await channel.send(RTCDataChannelMessage(jsonEncode({'type': 'end'})));
+    await channel.send(RTCDataChannelMessage(jsonEncode(
+      await _buildOutgoingEndMessage(
+        session,
+        transferId: effectiveTransferId,
+        hashInEnd: integrity.hashInEnd,
+        sha256: finalSha256,
+        wireBytes: streamCompress ? progress.wireSent : null,
+      ),
+    )));
     _logTransferState('send_end_sent', transferId: transferId, data: {
-      'sentBytes': sent,
+      'sentBytes': progress.sent,
       'fileSize': size,
+      if (streamCompress) 'wireBytes': progress.wireSent,
+      if (integrity.hashInEnd) 'trailerDigest': finalSha256 != null,
     });
 
     return _finalizeOutgoingTransfer(
@@ -292,7 +158,7 @@ extension WebRTCTransferSender on WebRTCManager {
       name: name,
       size: size,
       sourcePath: sourcePath,
-      sha256: sha256,
+      sha256: finalSha256,
       effectiveTransferId: effectiveTransferId,
       finalizationCompleter: prep.finalizationCompleter,
     );

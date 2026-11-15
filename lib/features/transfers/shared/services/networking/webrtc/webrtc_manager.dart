@@ -10,7 +10,8 @@ import 'dart:io'
         Platform,
         FileMode,
         FileSystemException,
-        RandomAccessFile;
+        RandomAccessFile,
+        ZLibEncoder;
 import 'package:flutter/foundation.dart'
     show kDebugMode, kIsWeb, visibleForTesting;
 import 'package:flutter/widgets.dart' show WidgetsBinding, AppLifecycleState;
@@ -33,6 +34,9 @@ import 'models/webrtc_transfer_session.dart';
 import 'models/webrtc_transfer_session_store.dart';
 import 'transfer/webrtc_chunk_cipher_pool.dart';
 import 'transfer/webrtc_incremental_digest_isolate.dart';
+import 'transfer/webrtc_adaptive_send_window.dart';
+import 'transfer/webrtc_compression_policy.dart';
+import 'models/webrtc_stream_inflater.dart';
 
 import 'package:zap/shared/utils/web_file_saver.dart'
     if (dart.library.js_interop) 'package:zap/shared/utils/web_file_saver_web.dart'
@@ -96,6 +100,10 @@ part 'connection/webrtc_connection_cleanup.dart';
 part 'transfer/webrtc_transfer_sender.dart';
 part 'transfer/webrtc_transfer_sender_helper.dart';
 part 'transfer/webrtc_transfer_sender_tuning.dart';
+part 'transfer/webrtc_transfer_sender_integrity.dart';
+part 'transfer/webrtc_transfer_sender_progress.dart';
+part 'transfer/webrtc_transfer_sender_payload.dart';
+part 'transfer/webrtc_transfer_trailer.dart';
 part 'transfer/webrtc_transfer_crypto.dart';
 part 'transfer/webrtc_transfer_crypto_init.dart';
 part 'transfer/webrtc_transfer_sender_flow_control.dart';
@@ -109,6 +117,7 @@ part 'transfer/webrtc_transfer_receiver_web.dart';
 part 'transfer/webrtc_transfer_receiver_history.dart';
 part 'transfer/webrtc_transfer_receiver_paths.dart';
 part 'transfer/webrtc_transfer_receiver_digest.dart';
+part 'transfer/webrtc_transfer_receiver_inflate.dart';
 part 'transfer/webrtc_transfer_crypto_helpers.dart';
 part 'transfer/webrtc_transfer_crypto_models.dart';
 part 'signaling/webrtc_session_validation.dart';

@@ -105,23 +105,24 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     final previousPeerConnection = targetSession.peerConnection;
 
     if (previousDataChannel != null) {
-       previousDataChannel.onMessage = null;
-       previousDataChannel.onDataChannelState = null;
-       if (previousDataChannel.state != RTCDataChannelState.RTCDataChannelClosed) {
-         unawaited(previousDataChannel.close());
-       }
-     }
-     if (previousPeerConnection != null) {
-       previousPeerConnection.onConnectionState = null;
-       previousPeerConnection.onIceConnectionState = null;
-       previousPeerConnection.onIceGatheringState = null;
-       previousPeerConnection.onDataChannel = null;
-       previousPeerConnection.onIceCandidate = null;
-       previousPeerConnection.close();
-     }
+      previousDataChannel.onMessage = null;
+      previousDataChannel.onDataChannelState = null;
+      if (previousDataChannel.state !=
+          RTCDataChannelState.RTCDataChannelClosed) {
+        unawaited(previousDataChannel.close());
+      }
+    }
+    if (previousPeerConnection != null) {
+      previousPeerConnection.onConnectionState = null;
+      previousPeerConnection.onIceConnectionState = null;
+      previousPeerConnection.onIceGatheringState = null;
+      previousPeerConnection.onDataChannel = null;
+      previousPeerConnection.onIceCandidate = null;
+      previousPeerConnection.close();
+    }
 
-     targetSession.peerConnection = null;
-     targetSession.dataChannel = null;
+    targetSession.peerConnection = null;
+    targetSession.dataChannel = null;
     if (!preserveSignalingContext) {
       targetSession.activeTransferSessionId = null;
       targetSession.remoteDeviceId = null;
@@ -129,6 +130,7 @@ extension WebRTCConnectionCleanup on WebRTCManager {
       targetSession.remoteDisplayName = null;
       targetSession.lastReceivedOfferSdp = null;
       targetSession.remoteSupportsCandidateBatching = false;
+      targetSession.remoteTransferFeatures = const <String>{};
 
       targetSession.incomingTransferId = null;
       targetSession.incomingFileName = null;
@@ -139,6 +141,7 @@ extension WebRTCConnectionCleanup on WebRTCManager {
       targetSession.receivedBytes = 0;
       targetSession.fileSink = null;
       targetSession.isCompressed = false;
+      _resetIncomingStreamFeatures(targetSession);
       targetSession.webReceivedChunks.clear();
 
       targetSession.outgoingTransferId = null;
@@ -162,7 +165,7 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     targetSession.cryptoTransferId = null;
     targetSession.outgoingChunkIndex = 0;
     targetSession.incomingChunkIndex = 0;
-    
+
     // Clean up flow control fields
     final flowCompleter = targetSession.flowControlCompleter;
     targetSession.flowControlCompleter = null;

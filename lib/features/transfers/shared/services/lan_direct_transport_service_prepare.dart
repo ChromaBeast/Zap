@@ -12,6 +12,9 @@ class PreparedLanConnection {
   }
 
   final String deviceId;
+
+  /// Protocol version agreed in the hello exchange.
+  int version = LanDirectTransportService._helloVersion;
   final Socket socket;
   final _SocketReader _reader;
   final _failure = Completer<void>();
@@ -50,12 +53,16 @@ extension LanDirectTransportServicePrepare on LanDirectTransportService {
     final port = endpoint?.port ?? device.lanDirectPort;
     if (host == null || host.isEmpty || port == null || port <= 0) return null;
     final socket = await Socket.connect(host, port, timeout: connectTimeout);
+    // Control frames are tiny and each one waits for a reply; Nagle would
+    // hold them back for a delayed ACK on every file.
+    socket.setOption(SocketOption.tcpNoDelay, true);
     final reader = _SocketReader(socket);
     final prepared = PreparedLanConnection._(device.id, socket, reader);
     try {
       await _writeFrame(socket, {
         'type': 'hello',
-        'version': LanDirectTransportService._protocolVersion,
+        'version': LanDirectTransportService._helloVersion,
+        'maxVersion': LanDirectTransportService._protocolVersion,
         'senderUid': _authService.currentUser?.uid,
         'senderDeviceId': _deviceService.currentDeviceId,
         'targetDeviceId': device.id,
@@ -70,6 +77,10 @@ extension LanDirectTransportServicePrepare on LanDirectTransportService {
       if (hello['senderDeviceId'] != device.id) {
         throw StateError('Device ID mismatch. Connected to wrong device.');
       }
+      final agreed = (hello['version'] as num?)?.toInt() ??
+          LanDirectTransportService._helloVersion;
+      prepared.version = agreed.clamp(LanDirectTransportService._helloVersion,
+          LanDirectTransportService._protocolVersion);
       return prepared;
     } catch (_) {
       await prepared.dispose();

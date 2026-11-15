@@ -17,8 +17,6 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
     // Collect transfer IDs for this batch so failure scoping stays tight.
     final batchTransferIds = <String>{};
 
-    // Pre-hash the first file concurrently with the socket connect so the
-    // first transfer starts immediately without a blocking hash pass.
     final validFiles = [
       for (final f in files)
         if (f.path != null && f.path!.isNotEmpty) f,
@@ -40,17 +38,6 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
       }
     }
 
-    // checksumFutures[i] is the SHA-256 future for validFiles[i].
-    // We kick off index 0 now; subsequent ones are started inside the loop.
-    final checksumFutures = List<Future<String?>>.filled(
-      validFiles.length,
-      Future.value(null),
-      growable: false,
-    );
-    if (validFiles.isNotEmpty) {
-      checksumFutures[0] = startChecksum(0);
-    }
-
     final prepared = preparedConnection ??
         await prepareDeviceConnection(
           device,
@@ -58,6 +45,19 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
           connectTimeout: connectTimeout,
         );
     if (prepared == null) return false;
+
+    // v2 receivers take the digest after the bytes, so nothing is hashed up
+    // front. For v1, checksumFutures[i] pre-hashes validFiles[i]; file i+1 is
+    // hashed while file i is sent.
+    final trailerHash = prepared.version >= 2;
+    final checksumFutures = List<Future<String?>>.filled(
+      validFiles.length,
+      Future.value(null),
+      growable: false,
+    );
+    if (!trailerHash && validFiles.isNotEmpty) {
+      checksumFutures[0] = startChecksum(0);
+    }
     final socket = prepared.socket;
     final reader = prepared._reader;
     var started = false;
@@ -70,7 +70,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
 
         // Pipeline: start hashing the NEXT file now while we work on the
         // current one. By the time we need it, hashing will likely be done.
-        if (index + 1 < validFiles.length) {
+        if (!trailerHash && index + 1 < validFiles.length) {
           checksumFutures[index + 1] = startChecksum(index + 1);
         }
 
@@ -107,7 +107,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
             if (file.contentKind != ShareContentKind.file)
               'contentKind': file.contentKind.name,
             'size': file.size,
-            'sha256': checksum,
+            if (trailerHash) 'hash': 'trailer' else 'sha256': checksum,
           }));
           final decision = await reader.readFrame(
               timeout: LanDirectTransportService._frameTimeout);
@@ -145,6 +145,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
             transferId: transferId,
             fileName: file.name,
             startedAt: startedAt,
+            trailerHash: trailerHash,
           );
           final result = await reader.readFrame(
               timeout: LanDirectTransportService.resultTimeoutFor(file.size));
@@ -207,71 +208,6 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
         if (started) throw LanDirectTransferStartedException(error);
         rethrow;
       }
-    }
-  }
-
-  Future<void> _sendFileBytesPipelined({
-    required PreparedLanConnection connection,
-    required String filePath,
-    required int fileSize,
-    required int offset,
-    required String transferId,
-    required String fileName,
-    required DateTime startedAt,
-  }) async {
-    final socket = connection.socket;
-    final file = File(filePath);
-    final reader = await file.open();
-    var chunkSize = LanDirectTransportService._defaultChunkSize;
-    var sent = offset;
-    // Throttle: track when we last updated progress to avoid per-chunk async stalls.
-    var lastProgressMs = DateTime.now().millisecondsSinceEpoch;
-    var unflushed = 0;
-
-    try {
-      await reader.setPosition(offset);
-      while (sent < fileSize) {
-        final remaining = fileSize - sent;
-        final readSize = remaining < chunkSize ? remaining : chunkSize;
-        final chunk = await reader.read(readSize);
-        if (chunk.isEmpty) {
-          throw StateError('File ended before all bytes were sent.');
-        }
-
-        // socket.add only queues in Dart memory; disk reads outrun Wi-Fi, so
-        // without a periodic flush the whole file piles up in RAM and progress
-        // races ahead of the wire. Flushing every few MB bounds that backlog.
-        socket.add(chunk);
-        sent += chunk.length;
-        unflushed += chunk.length;
-        if (unflushed >= LanDirectTransportService._maxUnflushedBytes) {
-          await connection.guard(socket.flush());
-          unflushed = 0;
-        }
-
-        // Only update progress at most every 100 ms (or on final byte) to avoid
-        // serialising every chunk write through the notification system.
-        final nowMs = DateTime.now().millisecondsSinceEpoch;
-        if (sent >= fileSize || nowMs - lastProgressMs >= 100) {
-          lastProgressMs = nowMs;
-          final snapshot = await _updateProgress(
-            transferId: transferId,
-            fileName: fileName,
-            isDownload: false,
-            bytesDone: sent,
-            bytesTotal: fileSize,
-            startedAt: startedAt,
-          );
-          if (snapshot.currentSpeedBps >
-              LanDirectTransportService._throughputUpgradeThresholdBps) {
-            chunkSize = LanDirectTransportService._fastChunkSize;
-          }
-        }
-      }
-
-      await connection.guard(socket.flush());
-    } finally {
-      await reader.close();
     }
   }
 }
