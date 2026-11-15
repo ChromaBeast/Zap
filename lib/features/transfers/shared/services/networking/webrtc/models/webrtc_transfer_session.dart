@@ -8,6 +8,7 @@ import 'package:cryptography/cryptography.dart';
 import '../models/webrtc_transfer_models.dart';
 import 'webrtc_chunk_cipher.dart';
 import 'webrtc_incremental_digest.dart';
+import 'webrtc_stream_inflater.dart';
 import 'webrtc_browser_receive_buffer.dart';
 
 class WebRTCTransferSession {
@@ -55,6 +56,14 @@ class WebRTCTransferSession {
 
   /// The sender put the SHA-256 in `end` instead of the metadata.
   bool incomingHashInEnd = false;
+
+  /// Set when the payload arrives as a streamed gzip; inflated per frame.
+  WebRTCStreamInflater? incomingInflater;
+
+  /// Compressed bytes received, and the total the sender's `end` reported.
+  /// Finalization waits for both to match so the gzip trailer is not dropped.
+  int incomingWireBytes = 0;
+  int? expectedWireBytes;
   final webReceivedChunks = WebRTCBrowserReceiveBuffer();
   bool endSignalPending = false;
   final List<Uint8List> bufferedIncomingChunks = [];

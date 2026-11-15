@@ -267,6 +267,31 @@ await _waitForBufferedAmountBelow(
 - Use dynamic buffer thresholds based on RTT
 - Pre-queue chunks to avoid blocking
 
+**Done (2026-11-15): adaptive window and streamed compression.**
+- `WebRTCAdaptiveSendWindow` (`webrtc_adaptive_send_window.dart`) replaces the
+  fixed high-water mark. Each blocking wait in
+  `_waitForBufferedAmountBelow` reports bytes drained over elapsed time. The
+  window targets 250 ms of the smoothed drain rate and moves at most ×2 or ½
+  per sample. Low mark is high/4.
+- Floors and ceilings per profile (`webrtc_transfer_sender_tuning.dart`): LAN
+  4–15 MB, balanced 1–15 MB, relay 256 KB–8 MB. The start values are the old
+  fixed marks, clamped. 15 MB stays under libwebrtc's 16 MiB send-queue limit.
+  Receiver backpressure marks still derive from the start values.
+  `send_progress` logs `highWaterMark` and `drainBytesPerSecond`.
+- Streamed gzip (level 1) is negotiated as `gzipStream` (not advertised on
+  web). It is used only for text, data, log and source types above 64 KB, and
+  never on `lanOptimized` or a `localNetwork` route (`webRtcShouldCompress`).
+  Metadata carries `streamCompression: gzip` with the original `size`.
+  `compressed` stays false, because that legacy flag declares the compressed
+  size up front, which a stream cannot know.
+- The receiver inflates each frame before storing it
+  (`webrtc_transfer_receiver_inflate.dart`), so byte counts, resume offsets,
+  AAD `fileSize` and the incremental digest all stay in original-file bytes.
+  `end` reports `wireBytes`, and finalization waits for it. Output past the
+  declared size, or corrupt gzip, fails the receive.
+- Not measured: real SCTP throughput and the CPU cost of gzip on the root
+  isolate. Tests use a fake channel with a simulated drain rate.
+
 ---
 
 ## 3. Cost Optimizations (Read/Write Reduction)

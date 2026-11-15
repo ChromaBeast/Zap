@@ -8,6 +8,10 @@ extension WebRTCTransferSender on WebRTCManager {
   /// reads trailer digests gets it in `end`, computed while the file is sent,
   /// so the first byte never waits for a hash; an older peer, or a web sender,
   /// waits for it up front as before. With neither, the file is unverified.
+  ///
+  /// Text-like files are gzip-streamed to peers that can inflate them, except
+  /// on LAN links; see [webRtcShouldCompress]. The digest is always over the
+  /// original bytes.
   Future<WebRTCTransferFinalization> sendData({
     required String name,
     required int size,
@@ -20,7 +24,6 @@ extension WebRTCTransferSender on WebRTCManager {
     String? sourcePath,
     ShareContentKind contentKind = ShareContentKind.file,
   }) async {
-    const shouldCompress = false;
     final prep = await _prepareOutgoingSession(
       name: name,
       size: size,
@@ -29,11 +32,21 @@ extension WebRTCTransferSender on WebRTCManager {
       relativePath: relativePath,
       sha256: sha256,
       sourcePath: sourcePath,
-      shouldCompress: shouldCompress,
     );
     final session = prep.session;
     final channel = prep.channel;
     final effectiveTransferId = prep.effectiveTransferId;
+    // The legacy `compressed` flag stays false: it declares the compressed
+    // size up front, which a stream cannot know. Streamed gzip is negotiated.
+    final streamCompress = !kIsWeb &&
+        webRtcShouldCompress(
+          fileName: name,
+          size: size,
+          profile: session.connectionProfile,
+          route: session.activeConnectionRoute,
+          peerSupportsGzipStream:
+              session.remoteTransferFeatures.contains(webRtcFeatureGzipStream),
+        );
     Zap.maybeFind<TransferHistoryMetadataService>()
         ?.stageContentKind(effectiveTransferId, contentKind);
 
@@ -50,17 +63,18 @@ extension WebRTCTransferSender on WebRTCManager {
       transferId: effectiveTransferId,
       name: name,
       size: size,
-      shouldCompress: shouldCompress,
+      shouldCompress: false,
       relativePath: relativePath,
       sha256: integrity.metadataSha256,
       hashInEnd: integrity.hashInEnd,
+      streamCompression: streamCompress ? webRtcStreamCompressionGzip : null,
     );
     channel.send(RTCDataChannelMessage(jsonEncode(metadataMessage)));
     Zap.log('Metadata sent, waiting for acceptance...');
     _logTransferState('metadata_sent', transferId: transferId, data: {
       'fileName': name,
       'fileSize': size,
-      'compressed': shouldCompress,
+      'compressed': streamCompress,
       'hashMode': integrity.mode.name,
     });
 
@@ -77,20 +91,26 @@ extension WebRTCTransferSender on WebRTCManager {
       offset: offset,
       transferId: transferId,
       progressId: transferId ?? transferSessionId,
+      compressed: streamCompress,
     );
 
     final String? finalSha256;
     integrity.begin(offset);
     try {
+      final source = _tapOutgoingSource(
+        createStream(offset),
+        size: size,
+        integrity: integrity,
+        progress: progress,
+      );
       await _sendOutgoingPayload(
         session,
         channel: channel,
-        source: _tapOutgoingSource(
-          createStream(offset),
-          size: size,
-          integrity: integrity,
-          progress: progress,
-        ),
+        // Level 1: a few times faster than the default for most of the gain
+        // on text, and it runs on this isolate beside the send.
+        source: streamCompress
+            ? ZLibEncoder(gzip: true, level: 1).bind(source)
+            : source,
         progress: progress,
         effectiveTransferId: effectiveTransferId,
         transferId: transferId,
@@ -121,11 +141,13 @@ extension WebRTCTransferSender on WebRTCManager {
         transferId: effectiveTransferId,
         hashInEnd: integrity.hashInEnd,
         sha256: finalSha256,
+        wireBytes: streamCompress ? progress.wireSent : null,
       ),
     )));
     _logTransferState('send_end_sent', transferId: transferId, data: {
       'sentBytes': progress.sent,
       'fileSize': size,
+      if (streamCompress) 'wireBytes': progress.wireSent,
       if (integrity.hashInEnd) 'trailerDigest': finalSha256 != null,
     });
 
