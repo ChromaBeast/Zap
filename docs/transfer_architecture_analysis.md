@@ -472,3 +472,37 @@ Add TTL to recovery jobs (24-48 hours), auto-cleanup.
 ### Positive Patterns
 - Clean separation of transport implementations
 - Good use of extension methods for code organization
+
+## 9. Measuring Nearby Connections strategies (two Android phones)
+
+`NearbyNativeTransportService` ships with `P2P_CLUSTER`. `P2P_POINT_TO_POINT`
+is designed for the highest-bandwidth link but allows one connection at a time,
+and both phones must use the same strategy to discover each other, so it cannot
+replace the default until it is measured. Release builds ignore the switch.
+
+Throughput for either strategy is **unmeasured** until this is run.
+
+**Build** (debug or profile only, same value on both phones):
+
+```bash
+flutter run --dart-define=ZAP_NEARBY_STRATEGY=point_to_point   # or cluster / star
+```
+
+**Procedure**
+
+1. Turn Wi-Fi off on both phones (Bluetooth and location on) so Nearby cannot
+   fall back to a shared access point; repeat once with both on the same Wi-Fi.
+2. Use one large file (about 500 MB to 1 GB), the same file for every run.
+3. Install the cluster build on both, send A to B, then B to A. Repeat 3 times.
+4. Install the point-to-point build on both and repeat steps 3.
+5. Filter logs with `adb logcat | grep NearbyNativeTransport`.
+
+**Record** (per run): strategy, direction, file size, Wi-Fi on/off, distance,
+phone models and Android versions, and from the log lines:
+`connection ... connectMs=` (connect latency) and
+`payload ... seconds=... MiB/s=...` (per-payload throughput). The plugin does
+not expose Nearby's bandwidth or medium upgrade events, so the medium is
+inferred: roughly 20+ MiB/s suggests a Wi-Fi Direct or hotspot upgrade, a few
+MiB/s or less suggests Bluetooth. Also note failures, reconnects and whether
+discovery resumed after a transfer (point-to-point pauses advertising and
+discovery while linked and restarts them on disconnect).

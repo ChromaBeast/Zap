@@ -19,6 +19,11 @@ extension NearbyNativeTransportServiceConnection
   }
 
   void _onConnectionInitiated(String id, ConnectionInfo info) {
+    if (_isExclusive && !_admitExclusive(id)) {
+      Zap.log('NearbyNativeTransport: refusing $id, point-to-point is busy');
+      unawaited(_nearby.rejectConnection(id));
+      return;
+    }
     _peerCache[id] ??= LocalNearbyPeer(
       uid: '',
       displayName: 'Nearby Device',
@@ -37,17 +42,21 @@ extension NearbyNativeTransportServiceConnection
   }
 
   void _onConnectionResult(String id, Status status) {
+    _logConnectResult(id, status);
     if (status == Status.CONNECTED) {
       _connectedEndpoints.add(id);
       _connectionWaiters.remove(id)?.complete(true);
+      unawaited(_pauseRadios());
       return;
     }
     _connectedEndpoints.remove(id);
     _connectionWaiters.remove(id)?.complete(false);
+    unawaited(_resumeRadios());
   }
 
   void _onDisconnected(String id) {
     _connectedEndpoints.remove(id);
+    unawaited(_resumeRadios());
     // Transfers that were still in flight on this endpoint can no longer finish.
     for (final entry in _outgoingTransfers.entries
         .where((entry) => entry.value.endpointId == id)
@@ -71,8 +80,13 @@ extension NearbyNativeTransportServiceConnection
     if (_connectedEndpoints.contains(peer.address)) {
       return true;
     }
+    if (_isExclusive && !await _freeForExclusive(peer.address)) {
+      Zap.log('NearbyNativeTransport: another link is in use, not connecting');
+      return false;
+    }
     final waiter = _connectionWaiters[peer.address] ??= Completer<bool>();
     if (!waiter.isCompleted) {
+      _radio.connectClocks[peer.address] = Stopwatch()..start();
       try {
         await _nearby.requestConnection(
           _endpointNameFor(
@@ -102,8 +116,7 @@ extension NearbyNativeTransportServiceConnection
   }
 
   Future<bool> _ensurePermissions() async {
-    if (!Platform.isAndroid) return false;
-    final blocker = await const NearbyPermissions().request();
+    final blocker = await _permissions.request();
     lastBlocker = blocker;
     if (blocker != NearbyBlocker.none) {
       Zap.log('NearbyNativeTransport: not starting, $blocker');
