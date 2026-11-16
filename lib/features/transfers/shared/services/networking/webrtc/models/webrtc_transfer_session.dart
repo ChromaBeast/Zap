@@ -5,6 +5,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:cryptography/cryptography.dart';
 
+import '../lan/webrtc_lan_handshake.dart';
+import '../lan/webrtc_lan_links.dart';
 import '../models/webrtc_transfer_models.dart';
 import 'webrtc_chunk_cipher.dart';
 import 'webrtc_incremental_digest.dart';
@@ -103,6 +105,12 @@ class WebRTCTransferSession {
   int outgoingChunkIndex = 0;
   int incomingChunkIndex = 0;
   PlatformFile? hostedFile;
+
+  /// Encrypted LAN socket fast path for the current transfer, one per side;
+  /// see `lan/`. Null whenever the transfer is on the data channel.
+  WebRTCLanSendLink? lanSend;
+  WebRTCLanRecvLink? lanRecv;
+  WebRTCLanListener? lanListener;
   final BytesBuilder decryptedWriteBuffer = BytesBuilder(copy: false);
 
   /// Running SHA-256 over the incoming bytes, in file order. Only created when

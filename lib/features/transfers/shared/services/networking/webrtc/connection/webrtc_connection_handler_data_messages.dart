@@ -85,6 +85,20 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
           session.transferAcceptanceCompleter?.complete(
             (data['offset'] as num?)?.toInt() ?? 0,
           );
+        } else if (messageType == 'lan_upgrade_offer') {
+          await _handleLanUpgradeOffer(session, data);
+        } else if (messageType == 'lan_ack') {
+          final link = session.lanSend;
+          if (link != null && data['id'] == link.transferId) {
+            link.onAck((data['n'] as num?)?.toInt() ?? 0);
+          }
+        } else if (messageType == 'lan_fallback') {
+          final link = session.lanSend;
+          if (link != null && data['id'] == link.transferId) {
+            link.onFallback((data['next'] as num?)?.toInt() ?? 0);
+          }
+        } else if (messageType == 'lan_flush') {
+          _handleLanFlush(session, data);
         } else if (messageType == 'reject') {
           session.transferAcceptanceCompleter?.completeError('Rejected');
         } else if (messageType == 'cancel') {
@@ -137,6 +151,7 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
     required WebRTCTransferSession session,
     required RTCDataChannel channel,
     required String? transferSessionId,
+    WebRTCChunkCipher? cipher,
   }) {
     if (_sessionCancelMatches(session,
         transferId: session.incomingTransferId)) {
@@ -159,7 +174,7 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
 
     // _decodeIncomingBinaryChunk takes its chunk index synchronously, so
     // dispatch order fixes chunk order even though the futures land out of it.
-    final decrypted = _decodeIncomingBinaryChunk(session, message.binary);
+    final decrypted = _decodeIncomingBinaryChunk(session, message.binary, cipher: cipher);
 
     session.dataQueue = session.dataQueue.then((_) async {
       try {
