@@ -38,6 +38,7 @@ part 'lan_direct_transport_service_transfer_support.dart';
 part 'lan_direct_transport_service_receive_io.dart';
 part 'lan_direct_transport_service_socket.dart';
 part 'lan_direct_transport_service_send.dart';
+part 'lan_direct_transport_service_send_retry.dart';
 part 'lan_direct_transport_service_send_bytes.dart';
 part 'lan_direct_transport_service_send_file.dart';
 part 'lan_direct_transport_service_send_bundle.dart';
@@ -109,6 +110,14 @@ class LanDirectTransportService extends AppResource {
   final Queue<Completer<void>> _incomingQueue = Queue<Completer<void>>();
   int _activeIncomingSockets = 0;
   bool _stalePartialsSwept = false;
+
+  /// Waits before each automatic reconnect after a started batch loses its
+  /// connection; its length is the number of retries.
+  List<Duration> retryDelays = const [
+    Duration(seconds: 1),
+    Duration(seconds: 3),
+    Duration(seconds: 8),
+  ];
 
   StreamSubscription<User?>? _authSub;
   ServerSocket? _server;
