@@ -25,13 +25,23 @@ class _WebRTCOutgoingSessionPrep {
 class _PendingOutgoingChunk {
   _PendingOutgoingChunk({
     required this.frame,
+    required this.plain,
     required this.plainLength,
     this.recyclableBuffer,
+    this.lanIndex,
+    this.counted = false,
   });
 
-  final Future<Uint8List> frame;
+  Future<Uint8List> frame;
+  final Uint8List plain;
   final int plainLength;
   final Uint8List? recyclableBuffer;
+
+  /// Set while the frame is sealed for the LAN socket; null on the channel.
+  int? lanIndex;
+
+  /// Already counted in the progress totals, so a replay is not counted twice.
+  final bool counted;
 }
 
 extension WebRTCTransferSenderHelper on WebRTCManager {
