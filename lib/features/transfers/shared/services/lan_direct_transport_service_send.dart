@@ -1,5 +1,25 @@
 part of 'lan_direct_transport_service.dart';
 
+/// One `sendFilesToDevice` call: the files, the cards it has created, and
+/// whether anything has started (which makes a failure terminal).
+class _LanSendJob {
+  _LanSendJob(this.device, this.files);
+
+  final DeviceModel device;
+  final List<ShareableFile> files;
+  final transferIds = <String>{};
+  final _stamp = DateTime.now().microsecondsSinceEpoch;
+  bool started = false;
+
+  /// Unique per attempt, so cards, notifications and cancel routing never
+  /// collide with an earlier attempt at the same file.
+  String transferIdFor(int index) {
+    final id = 'lan_${_stamp}_$index';
+    transferIds.add(id);
+    return id;
+  }
+}
+
 extension LanDirectTransportServiceSend on LanDirectTransportService {
   Future<bool> sendFilesToDevice(
     DeviceModel device,
@@ -13,181 +33,81 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
         preparedConnection.deviceId != device.id) {
       throw StateError('Prepared LAN connection targets another device.');
     }
-
-    // Collect transfer IDs for this batch so failure scoping stays tight.
-    final batchTransferIds = <String>{};
-
-    final validFiles = [
-      for (final f in files)
-        if (f.path != null && f.path!.isNotEmpty) f,
-    ];
-    if (validFiles.length != files.length) {
+    if (files.any((f) => f.path == null || f.path!.isEmpty)) {
       // Path-less files (content URIs, web bytes) cannot be streamed from disk.
       // Decline the whole batch before anything starts so another transport
       // can carry it instead of silently dropping files.
       await preparedConnection?.dispose();
       return false;
     }
-    final checksumErrors = <int, Object>{};
-    Future<String?> startChecksum(int index) async {
-      try {
-        return await TransferChecksum.sha256ForShareableFile(validFiles[index]);
-      } catch (error) {
-        checksumErrors[index] = error;
-        return null;
-      }
-    }
 
-    final prepared = preparedConnection ??
+    final first = preparedConnection ??
         await prepareDeviceConnection(
           device,
           endpoint: endpoint,
           connectTimeout: connectTimeout,
         );
-    if (prepared == null) return false;
+    if (first == null) return false;
 
-    // v2 receivers take the digest after the bytes, so nothing is hashed up
-    // front. For v1, checksumFutures[i] pre-hashes validFiles[i]; file i+1 is
-    // hashed while file i is sent.
-    final trailerHash = prepared.version >= 2;
-    final checksumFutures = List<Future<String?>>.filled(
-      validFiles.length,
-      Future.value(null),
-      growable: false,
-    );
-    if (!trailerHash && validFiles.isNotEmpty) {
-      checksumFutures[0] = startChecksum(0);
+    final job = _LanSendJob(device, files);
+    // Large files spread across connections (on loopback, three 300 MB files
+    // go ~2x faster on three sockets). Small files and bundles stay on the
+    // first connection: in parallel they ran ~4x slower per file.
+    final small = Queue<List<int>>();
+    final large = Queue<List<int>>();
+    for (final item in _planSendItems(files, bundles: first.version >= 3)) {
+      final isSmall = item.length > 1 ||
+          files[item.single].size <=
+              LanDirectTransportService._bundleFileMaxBytes;
+      (isSmall ? small : large).add(item);
     }
-    final socket = prepared.socket;
-    final reader = prepared._reader;
-    var started = false;
+    final lanes = (small.isEmpty ? 0 : 1) + large.length;
+    final connections = [first];
     try {
-      for (var index = 0; index < validFiles.length; index += 1) {
-        final file = validFiles[index];
-        final transferId =
-            'lan_${DateTime.now().microsecondsSinceEpoch}_$index';
-        batchTransferIds.add(transferId);
+      connections.addAll(await _openExtraConnections(
+        device,
+        endpoint: endpoint,
+        connectTimeout: connectTimeout,
+        count: (lanes < LanDirectTransportService._parallelConnections
+                ? lanes
+                : LanDirectTransportService._parallelConnections) -
+            1,
+      ));
 
-        // Pipeline: start hashing the NEXT file now while we work on the
-        // current one. By the time we need it, hashing will likely be done.
-        if (!trailerHash && index + 1 < validFiles.length) {
-          checksumFutures[index + 1] = startChecksum(index + 1);
+      Object? failure;
+      Future<void> worker(PreparedLanConnection connection) async {
+        final takesSmall = identical(connection, first);
+        while (failure == null) {
+          final queue = takesSmall && small.isNotEmpty ? small : large;
+          if (queue.isEmpty) break;
+          final item = queue.removeFirst();
+          try {
+            if (item.length == 1) {
+              await _sendSingle(connection, job, item.single);
+            } else {
+              await _sendBundle(connection, job, item);
+            }
+          } catch (error) {
+            failure ??= error;
+          }
         }
-
-        _activeSockets[transferId] = socket;
-        TransportTransferSupport.stageContent(transferId, file.contentKind);
-        try {
-          _putTransfer(ActiveTransfer(
-            routeLabel: 'LAN Direct',
-            id: transferId,
-            fileName: file.name,
-            status: 'Sending over local network…',
-            progress: 0,
-            isDownload: false,
-            phase: TransferUiPhase.preparing,
-            targetLabel: device.name,
-            batchIndex: index + 1,
-            batchCount: validFiles.length,
-            detail: AppCopy.text('uid740be84'),
-          ));
-          started = true;
-          await _notifyStart(transferId, file.name, false, 'Route: LAN socket');
-
-          // Await the checksum that was started earlier (usually already done).
-          final checksum = await checksumFutures[index];
-          if (checksumErrors.containsKey(index)) {
-            throw checksumErrors[index]!;
-          }
-
-          await prepared.guard(_writeFrame(socket, {
-            'type': 'file_offer',
-            'transferId': transferId,
-            'fileName': file.name,
-            'relativePath': file.normalizedRelativePath,
-            if (file.contentKind != ShareContentKind.file)
-              'contentKind': file.contentKind.name,
-            'size': file.size,
-            if (trailerHash) 'hash': 'trailer' else 'sha256': checksum,
-          }));
-          final decision = await reader.readFrame(
-              timeout: LanDirectTransportService._frameTimeout);
-          final action = decision['action'] as String?;
-          if (action == 'skip') {
-            await _completeSend(
-              transferId: transferId,
-              file: file,
-              targetLabel: device.name,
-              status: 'skipped',
-              detail:
-                  decision['detail'] as String? ?? AppCopy.text('uif9663874'),
-            );
-            continue;
-          }
-          if (action != 'receive') {
-            final detailMsg = decision['detail'] as String? ??
-                decision['reason'] as String? ??
-                'Recipient rejected the direct LAN route.';
-            await _failSend(
-              transferId: transferId,
-              file: file,
-              targetLabel: device.name,
-              detail: detailMsg,
-            );
-            throw StateError(detailMsg);
-          }
-          final offset = (decision['offset'] as num?)?.toInt() ?? 0;
-          final startedAt = DateTime.now();
-          await _sendFileBytesPipelined(
-            connection: prepared,
-            filePath: file.path!,
-            fileSize: file.size,
-            offset: offset,
-            transferId: transferId,
-            fileName: file.name,
-            startedAt: startedAt,
-            trailerHash: trailerHash,
-          );
-          final result = await reader.readFrame(
-              timeout: LanDirectTransportService.resultTimeoutFor(file.size));
-          final status = result['status'] as String? ?? 'failed';
-          final detail = result['detail'] as String?;
-          if (status == 'completed' || status == 'skipped') {
-            await _completeSend(
-              transferId: transferId,
-              file: file,
-              targetLabel: device.name,
-              status: status,
-              detail: detail ??
-                  (status == "completed"
-                      ? AppCopy.text('ui2b5d3fd5')
-                      : AppCopy.text('uif9663874')),
-            );
-          } else {
-            final detailMsg = detail ?? 'Recipient could not save the file.';
-            await _failSend(
-              transferId: transferId,
-              file: file,
-              targetLabel: device.name,
-              detail: detailMsg,
-            );
-            throw StateError(detailMsg);
-          }
-        } finally {
-          _activeSockets.remove(transferId);
+        if (failure == null) {
+          await connection
+              .guard(_writeFrame(connection.socket, {'type': 'batch_complete'}));
         }
       }
-      await prepared
-          .guard(_writeFrame(socket, const {'type': 'batch_complete'}));
-      return started;
+
+      await Future.wait(connections.map(worker));
+      if (failure != null) throw failure!;
+      return job.started;
     } catch (error) {
       Zap.log('LanDirectTransport: sendFilesToDevice failed: $error');
       // silentFailure only hides failures that happen before anything started,
       // so another transport can take over. A started batch is terminal and
       // must not leave its cards stuck in a sending state.
-      if (started) {
-        // Only mark transfers that belong to THIS batch as failed.
+      if (job.started) {
         for (final item in activeTransfers
-            .where((t) => batchTransferIds.contains(t.id))
+            .where((t) => job.transferIds.contains(t.id))
             .toList()) {
           if (!item.phase.isTerminal) {
             _putTransfer(item.copyWith(
@@ -198,16 +118,82 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
           }
         }
       }
-      _cancelledTransferIds.removeAll(batchTransferIds);
-      if (started) throw LanDirectTransferStartedException(error);
+      _cancelledTransferIds.removeAll(job.transferIds);
+      if (job.started) throw LanDirectTransferStartedException(error);
       rethrow;
     } finally {
-      try {
-        await prepared.dispose();
-      } catch (error) {
-        if (started) throw LanDirectTransferStartedException(error);
-        rethrow;
+      Object? disposeError;
+      for (final connection in connections) {
+        try {
+          await connection.dispose();
+        } catch (error) {
+          disposeError ??= error;
+        }
+      }
+      if (disposeError != null) {
+        if (job.started) throw LanDirectTransferStartedException(disposeError);
+        throw disposeError;
       }
     }
+  }
+
+  /// Groups runs of small files into bundles (v3 receivers only); every other
+  /// file is its own item. Order is kept, so cards fill in roughly in order.
+  List<List<int>> _planSendItems(List<ShareableFile> files,
+      {required bool bundles}) {
+    final items = <List<int>>[];
+    var bundle = <int>[];
+    var bundleBytes = 0;
+    void flush() {
+      if (bundle.isNotEmpty) items.add(bundle);
+      bundle = <int>[];
+      bundleBytes = 0;
+    }
+
+    for (var i = 0; i < files.length; i++) {
+      final size = files[i].size;
+      if (!bundles || size > LanDirectTransportService._bundleFileMaxBytes) {
+        items.add([i]);
+        continue;
+      }
+      if (bundle.length >= LanDirectTransportService._bundleMaxFiles ||
+          bundleBytes + size > LanDirectTransportService._bundleMaxBytes) {
+        flush();
+      }
+      bundle.add(i);
+      bundleBytes += size;
+    }
+    flush();
+    return items;
+  }
+
+  /// Extra sockets let several files move at once and hide the per-file round
+  /// trips. Best effort: a refused, failed or queued connection is dropped and
+  /// the batch carries on with what it has.
+  Future<List<PreparedLanConnection>> _openExtraConnections(
+    DeviceModel device, {
+    required LanDiscoveredEndpoint? endpoint,
+    required Duration connectTimeout,
+    required int count,
+  }) async {
+    if (count <= 0) return const [];
+    final opened = await Future.wait([
+      for (var i = 0; i < count; i++)
+        prepareDeviceConnection(device,
+                endpoint: endpoint, connectTimeout: connectTimeout)
+            .then<PreparedLanConnection?>((c) => c, onError: (_) => null),
+    ]);
+    final usable = <PreparedLanConnection>[];
+    for (final connection in opened) {
+      if (connection == null) continue;
+      if (connection.queued) {
+        // A queued socket would sit behind another sender's batch while our
+        // offer times out. Leave the slot to them.
+        await connection.dispose();
+      } else {
+        usable.add(connection);
+      }
+    }
+    return usable;
   }
 }

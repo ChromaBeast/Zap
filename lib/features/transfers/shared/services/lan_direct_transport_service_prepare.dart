@@ -15,6 +15,10 @@ class PreparedLanConnection {
 
   /// Protocol version agreed in the hello exchange.
   int version = LanDirectTransportService._helloVersion;
+
+  /// The receiver accepted this socket but will serve it only after another
+  /// sender's batch.
+  bool queued = false;
   final Socket socket;
   final _SocketReader _reader;
   final _failure = Completer<void>();
@@ -81,6 +85,7 @@ extension LanDirectTransportServicePrepare on LanDirectTransportService {
           LanDirectTransportService._helloVersion;
       prepared.version = agreed.clamp(LanDirectTransportService._helloVersion,
           LanDirectTransportService._protocolVersion);
+      prepared.queued = hello['queuePosition'] != null;
       return prepared;
     } catch (_) {
       await prepared.dispose();
