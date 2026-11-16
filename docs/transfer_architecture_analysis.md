@@ -292,6 +292,40 @@ await _waitForBufferedAmountBelow(
 - Not measured: real SCTP throughput and the CPU cost of gzip on the root
   isolate. Tests use a fake channel with a simulated drain rate.
 
+### 2.9 Encrypted LAN fast path for friends (WebRTC, native)
+
+A friend transfer on the same Wi-Fi used to stay on SCTP, because LAN Direct is
+same-account and plaintext. Now a session that advertises `lanFastPath` and is
+`lanOptimized` moves file bodies over a direct TCP socket, negotiated on the
+already-keyed data channel. Files are under `webrtc/lan/`.
+
+- Only cross-account (so already app-layer encrypted), native, uncompressed
+  transfers of at least 4 MB are offered. The receiver, just before `accept`,
+  binds a one-shot listener and sends `lan_upgrade_offer {id, host, port,
+  token}` (32 random bytes). Peers without the feature flag never see an offer
+  and run exactly as before.
+- The sender dials within 1.5 s (private/link-local IPv4 hosts only). Each side
+  proves it holds the token with an HMAC, so the token never crosses the plain
+  socket; it is single use, a wrong proof is refused (3 strikes closes the
+  listener) and the listener closes after one connection or 5 s.
+- Socket key = HKDF-SHA256(transfer key, salt = token, info
+  `webrtc-lan-fastpath-v1`), a separate key from the channel's. Frames are the
+  same AES-GCM frames from `WebRTCChunkCipherPool` with the same AAD binding and
+  the shared chunk counter, length-prefixed on the socket. Control messages
+  (metadata, accept, end, cancel) stay on the channel. No trust is added beyond
+  the WebRTC session; follow-up 1 in `webrtc-transfer-crypto-followups.md`
+  (unauthenticated key exchange) is unchanged.
+- Delivery: the receiver sends `lan_ack` every 8 frames; the sender keeps up to
+  32 unacknowledged plaintext chunks. Before `end` the sender sends `lan_flush
+  {n}` and waits for the matching ack, so `end` never overtakes socket data.
+- Fallback: if the dial fails, nothing changes. If the socket drops or stalls
+  (10 s without an ack) the receiver reports `lan_fallback {next}`, its first
+  missing frame; the sender re-seals the unacknowledged chunks under the
+  channel key from index `next` (never previously used under that key) and
+  continues on the channel with the same source stream.
+- Not measured on real hardware. Tests cover upgrade, wrong/reused token,
+  connect-failure fallback, mid-file drop and an old peer.
+
 ---
 
 ## 3. Cost Optimizations (Read/Write Reduction)

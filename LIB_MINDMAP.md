@@ -2,8 +2,8 @@
 
 Auto-generated per-file mind map for the `lib/` folder. Descriptions are inferred from filenames and directory context; verify by opening the file for details.
 
-Regenerated: 2026-11-15 17:44:12Z
-Scanned: 787 files under `lib/`
+Regenerated: 2026-11-16 14:52:25Z
+Scanned: 793 files under `lib/`
 
 
 ## **(root)/**
@@ -338,6 +338,12 @@ Scanned: 787 files under `lib/`
 - `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_transfer_slot.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/turn/turn_credentials_model.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/turn/turn_credentials_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/lan/webrtc_lan_crypto.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/lan/webrtc_lan_frame_socket.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/lan/webrtc_lan_handshake.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/lan/webrtc_lan_links.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/lan/webrtc_lan_receiver.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/lan/webrtc_lan_sender.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_incoming_candidate_router.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_session_validation.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_signaling_candidate_models.dart` — Service: business logic or system integration

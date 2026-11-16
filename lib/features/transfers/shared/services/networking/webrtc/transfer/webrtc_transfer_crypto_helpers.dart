@@ -212,6 +212,7 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
         session.cryptoTransferId != transferId) {
       return;
     }
+    _closeLanLinks(session);
     session.cryptoState?.cipherPool?.dispose();
     session.cryptoState = null;
     session.pendingCryptoKeyPair = null;
