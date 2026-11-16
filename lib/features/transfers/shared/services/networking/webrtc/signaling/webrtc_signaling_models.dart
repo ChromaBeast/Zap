@@ -83,6 +83,10 @@ const String webRtcFeatureTrailerHash = 'trailerHash';
 /// The peer inflates `streamCompression: gzip` payloads frame by frame.
 const String webRtcFeatureGzipStream = 'gzipStream';
 
+/// The peer can move a friend transfer's file bytes over an encrypted direct
+/// TCP socket negotiated on the data channel; see `lan/`.
+const String webRtcFeatureLanFastPath = 'lanFastPath';
+
 /// Transfer features this build can receive. Advertised in offers and answers
 /// as a comma-separated string (an RTDB list round-trips as a map), so an older
 /// peer simply never sees a feature it does not know and gets today's wire
@@ -90,6 +94,7 @@ const String webRtcFeatureGzipStream = 'gzipStream';
 String get webRtcLocalTransferFeatures => [
       webRtcFeatureTrailerHash,
       if (!kIsWeb) webRtcFeatureGzipStream,
+      if (!kIsWeb) webRtcFeatureLanFastPath,
     ].join(',');
 
 Set<String> parseWebRtcTransferFeatures(Object? raw) {

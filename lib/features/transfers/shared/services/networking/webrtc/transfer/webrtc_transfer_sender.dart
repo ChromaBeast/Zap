@@ -133,6 +133,8 @@ extension WebRTCTransferSender on WebRTCManager {
       finalSha256 = await digest;
     } finally {
       integrity.dispose();
+      session.lanSend?.close();
+      session.lanSend = null;
     }
 
     await channel.send(RTCDataChannelMessage(jsonEncode(

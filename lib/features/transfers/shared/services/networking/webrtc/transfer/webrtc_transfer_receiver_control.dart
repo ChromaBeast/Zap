@@ -111,6 +111,8 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
       }
     }
 
+    await _offerLanUpgrade(session, transferSessionId: transferSessionId);
+
     if (session.dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
       session.dataChannel!.send(RTCDataChannelMessage(jsonEncode({
         'type': 'accept',
