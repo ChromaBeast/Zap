@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:path/path.dart' as p;
@@ -38,6 +39,11 @@ part 'lan_direct_transport_service_receive_io.dart';
 part 'lan_direct_transport_service_socket.dart';
 part 'lan_direct_transport_service_send.dart';
 part 'lan_direct_transport_service_send_bytes.dart';
+part 'lan_direct_transport_service_send_file.dart';
+part 'lan_direct_transport_service_send_bundle.dart';
+part 'lan_direct_transport_service_receive_plan.dart';
+part 'lan_direct_transport_service_receive_body.dart';
+part 'lan_direct_transport_service_receive_bundle.dart';
 part 'lan_direct_transport_service_prepare.dart';
 
 /// A batch that has begun must not be sent again on another transport.
@@ -66,7 +72,9 @@ class LanDirectTransportService extends AppResource {
 
   /// v2 adds the trailer hash: the sender hashes while it sends and delivers
   /// the digest in a `file_trailer` frame instead of pre-hashing the file.
-  static const _protocolVersion = 2;
+  /// v3 adds bundles of small files (`bundle_offer`). Resume (`resumeKey` in
+  /// an offer) needs no version: older peers ignore the key.
+  static const _protocolVersion = 3;
 
   /// What the hello frame carries as `version`. Receivers older than v2 accept
   /// only an exact 1, so newer senders say 1 and offer more in `maxVersion`.
@@ -75,6 +83,12 @@ class LanDirectTransportService extends AppResource {
   static const maxConcurrentIncoming = 3;
   static const _frameTimeout = Duration(seconds: 5);
   static const _maxUnflushedBytes = 8 * 1024 * 1024;
+  static const _parallelConnections = 3;
+  static const _bundleFileMaxBytes = 1024 * 1024;
+  static const _bundleMaxBytes = 16 * 1024 * 1024;
+  static const _bundleMaxFiles = 64;
+  static const _maxBundleOffer = 256;
+  static const _partialMaxAge = Duration(days: 7);
 
   /// The receiver verifies the whole file before acknowledging it, so the
   /// wait has to grow with size (budgeting a slow 20 MB/s disk) or very large
@@ -94,6 +108,7 @@ class LanDirectTransportService extends AppResource {
   late final TransferCanceller _cancelRoute = cancelOwnedTransfer;
   final Queue<Completer<void>> _incomingQueue = Queue<Completer<void>>();
   int _activeIncomingSockets = 0;
+  bool _stalePartialsSwept = false;
 
   StreamSubscription<User?>? _authSub;
   ServerSocket? _server;
