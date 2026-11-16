@@ -450,6 +450,14 @@ Add TTL to recovery jobs (24-48 hours), auto-cleanup.
    pre-hashes file N+1 while sending file N (`checksumFutures`). Loopback,
    cold 1 GB file: first byte 5.8 s → 0.14 s, total 12.2 s → 7.3 s
    (`lan_direct_throughput_benchmark_test.dart`, run with `--run-skipped`).
+   Protocol v3 adds bundles: runs of files up to 1 MB (≤ 64 files, ≤ 16 MB)
+   go in one `bundle_offer` with one decision and one result frame instead of
+   two round trips per file (`lan_direct_transport_service_send_bundle.dart`,
+   `_receive_bundle.dart`). Large files are spread over up to three sockets;
+   small files and bundles stay on the first one, because in parallel they
+   ran ~4x slower per file on loopback (cause not yet identified). Loopback:
+   3 × 300 MB 176 → 365 MB/s. Bundles cannot show their gain on loopback,
+   where a round trip costs almost nothing.
 
 2. ✖ LAN connection pooling — `LanConnectionPool` was added, never wired in,
    and removed (commit `8cacd25c`). A LAN batch already reuses one socket for
@@ -500,8 +508,12 @@ Add TTL to recovery jobs (24-48 hours), auto-cleanup.
    `webrtc-transfer-crypto-followups.md`). LAN Direct is same-account only and
    sends plaintext over TCP.
 3. Automatic route selection
-4. Resume capability on WebRTC (LAN Direct restarts each file; sender
-   transfer IDs are per attempt)
+4. Resume on WebRTC and LAN Direct. LAN offers carry a `resumeKey` (SHA-1
+   of the sender's path, relative path, size and mtime); the receiver keys
+   the `.part` file by it, keeps it when an attempt drops (not on cancel or a
+   checksum failure), and answers the next offer with its length as the
+   offset. Partials older than 7 days are swept once per run. Older peers
+   ignore the key and restart from zero.
 
 ### Areas to Match/Exceed Blip
 1. **Speed** - Blip uses unencrypted direct transfer; need to optimize encryption
