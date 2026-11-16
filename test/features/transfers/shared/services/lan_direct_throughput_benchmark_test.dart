@@ -101,6 +101,24 @@ void main() {
         '${hashElapsed.inMilliseconds} ms = ${rate(size, hashElapsed)}');
   });
 
+  test('several large files', () async {
+    const count = 3;
+    final size = largeMb ~/ count * 1024 * 1024;
+    final files = [
+      for (var i = 0; i < count; i++)
+        await writeFile('multi$i.bin', size, Random(10 + i)),
+    ];
+
+    final watch = Stopwatch()..start();
+    final sent = await lan.sender.sendFilesToDevice(lan.target, files);
+    final total = watch.elapsed;
+
+    expect(sent, isTrue);
+    // ignore: avoid_print
+    print('LAN large files: $count x ${size ~/ (1024 * 1024)} MB in '
+        '${total.inMilliseconds} ms = ${rate(size * count, total)}');
+  });
+
   test('many small files', () async {
     final size = smallKb * 1024;
     final random = Random(2);

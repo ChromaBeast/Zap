@@ -13,18 +13,35 @@ import 'package:crypto/crypto.dart';
 /// below [maxOutstandingBytes]. Callers that await it are therefore paced by
 /// the hash instead of queueing the file in memory, and [finish] always yields
 /// a digest.
+///
+/// Small files never pay for an isolate: bytes are held until more than
+/// [inlineLimitBytes] have arrived, and a file that ends below that is hashed
+/// in place, which is cheaper than spawning a worker.
 class StreamingFileDigest {
-  StreamingFileDigest({this.maxOutstandingBytes = 8 * 1024 * 1024}) {
-    _commandPort = _start();
-    // Observed by add()/finish(); must not surface as an unhandled error if
-    // the digest is disposed before either runs.
-    _commandPort.ignore();
+  StreamingFileDigest({
+    this.maxOutstandingBytes = 8 * 1024 * 1024,
+    this.inlineLimitBytes = 1024 * 1024,
+  }) {
     _result.future.ignore();
   }
 
   final int maxOutstandingBytes;
+  final int inlineLimitBytes;
 
-  late final Future<SendPort> _commandPort;
+  final List<Uint8List> _held = [];
+  int _heldBytes = 0;
+  Future<SendPort>? _commandPortFuture;
+
+  Future<SendPort> get _commandPort {
+    final existing = _commandPortFuture;
+    if (existing != null) return existing;
+    final started = _start();
+    // Observed by add()/finish(); must not surface as an unhandled error if
+    // the digest is disposed before either runs.
+    started.ignore();
+    return _commandPortFuture = started;
+  }
+
   final ReceivePort _replyPort = ReceivePort();
   final Completer<String> _result = Completer<String>();
   Completer<void>? _drained;
@@ -66,9 +83,27 @@ class StreamingFileDigest {
   /// Appends [chunk] in file order. The chunk must not be modified afterwards.
   Future<void> add(Uint8List chunk) async {
     if (_finished || _disposed) throw StateError('Digest is closed.');
+    if (_commandPortFuture == null) {
+      _held.add(chunk);
+      _heldBytes += chunk.length;
+      if (_heldBytes <= inlineLimitBytes) return;
+      // Large after all: hand everything held so far to a worker.
+      final port = await _commandPort;
+      for (final held in _held) {
+        _outstandingBytes += held.length;
+        port.send(held);
+      }
+      _held.clear();
+      await _waitForBacklog();
+      return;
+    }
     final port = await _commandPort;
     _outstandingBytes += chunk.length;
     port.send(chunk);
+    await _waitForBacklog();
+  }
+
+  Future<void> _waitForBacklog() async {
     while (_outstandingBytes > maxOutstandingBytes && !_disposed) {
       await (_drained ??= Completer<void>()).future;
     }
@@ -77,6 +112,17 @@ class StreamingFileDigest {
   /// Hex digest of everything added. Releases the worker.
   Future<String> finish() async {
     if (_disposed) throw StateError('Digest is closed.');
+    if (_commandPortFuture == null) {
+      _finished = true;
+      final sink = _DigestSink();
+      final input = sha256.startChunkedConversion(sink);
+      for (final held in _held) {
+        input.add(held);
+      }
+      input.close();
+      dispose();
+      return sink.value.toString();
+    }
     if (!_finished) {
       _finished = true;
       (await _commandPort).send(null);
@@ -96,6 +142,7 @@ class StreamingFileDigest {
       _result.completeError(StateError('Digest disposed.'));
     }
     _wake();
+    _held.clear();
     _replyPort.close();
     _isolate?.kill(priority: Isolate.immediate);
     _isolate = null;

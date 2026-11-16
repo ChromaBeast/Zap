@@ -3,9 +3,10 @@ part of 'lan_direct_transport_service.dart';
 extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
   /// The temp directory is created by [_resolveIncomingPaths]; a failure to
   /// create or open here must surface so the receive is marked failed.
-  Future<RandomAccessFile> _openReceiveFile(File tempFile) async {
+  Future<RandomAccessFile> _openReceiveFile(File tempFile,
+      {bool append = false}) async {
     await tempFile.parent.create(recursive: true);
-    return tempFile.open(mode: FileMode.write);
+    return tempFile.open(mode: append ? FileMode.append : FileMode.write);
   }
 
   /// Sender transfer IDs are fresh per attempt, so a partial file can never be
@@ -20,12 +21,14 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
     }
   }
 
-  int _incomingQueuePosition() {
-    if (_activeIncomingSockets <
+  /// Takes a slot now if one is free.
+  bool _tryReserveIncomingSlot() {
+    if (_activeIncomingSockets >=
         LanDirectTransportService.maxConcurrentIncoming) {
-      return 0;
+      return false;
     }
-    return _incomingQueue.length + 1;
+    _activeIncomingSockets += 1;
+    return true;
   }
 
   Future<void> _acquireIncomingSlot() async {
@@ -54,7 +57,7 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
 
   Future<_ResolvedIncoming> _resolveIncomingPaths({
     required String destinationDirectory,
-    required String transferId,
+    required String tempKey,
     required String fileName,
     required String? relativePath,
     required DuplicateNamePolicy duplicatePolicy,
@@ -89,8 +92,9 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
     }
     final tempPath = p.join(
       tempDirPath,
-      '${TransferStringUtils.sanitizeFilename(transferId)}.part',
+      '${TransferStringUtils.sanitizeFilename(tempKey)}.part',
     );
+    await _sweepStalePartials(tempDirPath);
     if (!await File(basePath).exists()) {
       return _ResolvedIncoming(finalPath: basePath, tempPath: tempPath);
     }
@@ -108,6 +112,26 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
       basePath,
     );
     return _ResolvedIncoming(finalPath: candidate, tempPath: tempPath);
+  }
+
+  /// Resumable partials survive failed attempts; ones nobody came back for
+  /// within [LanDirectTransportService._partialMaxAge] are removed, once per
+  /// app run.
+  Future<void> _sweepStalePartials(String tempDirPath) async {
+    if (_stalePartialsSwept) return;
+    _stalePartialsSwept = true;
+    final cutoff =
+        DateTime.now().subtract(LanDirectTransportService._partialMaxAge);
+    try {
+      await for (final entity in Directory(tempDirPath).list()) {
+        if (entity is! File || !entity.path.endsWith('.part')) continue;
+        if ((await entity.stat()).modified.isBefore(cutoff)) {
+          await entity.delete();
+        }
+      }
+    } on FileSystemException catch (error) {
+      Zap.log('LanDirectTransport: partial sweep failed (${error.osError})');
+    }
   }
 
   Future<String> _finalizeIncoming({
