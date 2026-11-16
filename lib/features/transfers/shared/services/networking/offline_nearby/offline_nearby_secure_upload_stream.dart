@@ -167,7 +167,7 @@ extension OfflineNearbyStreamUpload on OfflineNearbyService {
         await request.addStream(frames());
       } catch (error) {
         if (error is _OfflineNearbyTransferCancelledException) rethrow;
-        await _throwReceiverVerdict(responseFuture, transferId);
+        await _throwReceiverVerdict(responseFuture, peer, session, transferId);
         rethrow;
       }
       final response = await request.close();
@@ -199,6 +199,8 @@ extension OfflineNearbyStreamUpload on OfflineNearbyService {
   /// the socket error.
   Future<void> _throwReceiverVerdict(
     Future<HttpClientResponse> responseFuture,
+    OfflineNearbyPeer peer,
+    _OfflineNearbySecureSession session,
     String transferId,
   ) async {
     final String body;
@@ -208,6 +210,17 @@ extension OfflineNearbyStreamUpload on OfflineNearbyService {
       status = response.statusCode;
       body = await utf8.decoder.bind(response).join();
     } catch (_) {
+      // Closing with unread upload bytes makes the receiver's TCP stack send a
+      // reset, which can discard its answer before we read it. Ask again on a
+      // fresh connection: the resume query reports a cancelled transfer.
+      try {
+        await _queryResumeChunkIndex(peer, session, transferId)
+            .timeout(const Duration(seconds: 2));
+      } on _OfflineNearbyTransferCancelledException {
+        rethrow;
+      } catch (_) {
+        // No verdict available; the caller surfaces the socket error.
+      }
       return;
     }
     _throwForUploadResponse(status, body, transferId);
