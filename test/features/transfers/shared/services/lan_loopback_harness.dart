@@ -234,6 +234,21 @@ class RawLanPeer {
     throw TimeoutException('No frame from receiver');
   }
 
+  /// Reads exactly [length] raw bytes (a file body, not a frame).
+  Future<List<int>> readRaw(int length) async {
+    final deadline = DateTime.now().add(const Duration(seconds: 10));
+    while (DateTime.now().isBefore(deadline)) {
+      if (_buffer.length >= length) {
+        final bytes = _buffer.sublist(0, length);
+        _buffer.removeRange(0, length);
+        return bytes;
+      }
+      if (_closed) throw StateError('Peer closed the connection');
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    throw TimeoutException('No body from peer');
+  }
+
   /// Offers a file and returns the receiver's decision frame.
   Future<Map<String, dynamic>> offer(String name, List<int> bytes,
       {String? sha256Override}) {

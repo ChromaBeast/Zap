@@ -2,8 +2,8 @@
 
 Auto-generated per-file mind map for the `lib/` folder. Descriptions are inferred from filenames and directory context; verify by opening the file for details.
 
-Regenerated: 2026-11-15 16:44:41Z
-Scanned: 769 files under `lib/`
+Regenerated: 2026-11-15 17:44:12Z
+Scanned: 787 files under `lib/`
 
 
 ## **(root)/**
@@ -172,8 +172,14 @@ Scanned: 769 files under `lib/`
 - `lib/features/transfers/shared/services/lan_direct_transport_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/lan_direct_transport_service_prepare.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/lan_direct_transport_service_receive.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/lan_direct_transport_service_receive_body.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/lan_direct_transport_service_receive_bundle.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/lan_direct_transport_service_receive_io.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/lan_direct_transport_service_receive_plan.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/lan_direct_transport_service_send.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/lan_direct_transport_service_send_bundle.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/lan_direct_transport_service_send_bytes.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/lan_direct_transport_service_send_file.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/lan_direct_transport_service_socket.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/lan_direct_transport_service_transfer_support.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/lan_direct_transport_service_transfers.dart` — Service: business logic or system integration
@@ -182,10 +188,12 @@ Scanned: 769 files under `lib/`
 - `lib/features/transfers/shared/services/lan_discovery_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/lan_socket_frame.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/nearby_native_payload_message.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/nearby_native_strategy.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/nearby_native_transport_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/nearby_native_transport_service_cancel.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/nearby_native_transport_service_completion.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/nearby_native_transport_service_connection.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/nearby_native_transport_service_exclusive.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/nearby_native_transport_service_incoming_accept.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/nearby_native_transport_service_models.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/nearby_native_transport_service_payload.dart` — Service: business logic or system integration
@@ -280,7 +288,9 @@ Scanned: 769 files under `lib/`
 - `lib/features/transfers/shared/services/networking/webrtc/connection/webrtc_connection_handler_utils.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/connection/webrtc_connection_handler_wait.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/connection/webrtc_connection_lifecycle.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_adaptive_send_window.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_chunk_cipher_pool.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_compression_policy.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_incremental_digest_isolate.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_cancel_route.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_crypto.dart` — Service: business logic or system integration
@@ -293,16 +303,23 @@ Scanned: 769 files under `lib/`
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_receiver_digest.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_receiver_disk.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_receiver_history.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_receiver_inflate.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_receiver_paths.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_receiver_web.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_sender.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_sender_flow_control.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_sender_helper.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_sender_history.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_sender_integrity.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_sender_payload.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_sender_progress.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_sender_tuning.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_trailer.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_browser_receive_buffer.dart` — Data model (plain data structures)
 - `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_chunk_cipher.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_incoming_metadata.dart` — Data model (plain data structures)
 - `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_incremental_digest.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_stream_inflater.dart` — Data model (plain data structures)
 - `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_admission.dart` — Data model (plain data structures)
 - `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_admission_policy.dart` — Data model (plain data structures)
 - `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_admission_registry.dart` — Data model (plain data structures)
@@ -382,6 +399,7 @@ Scanned: 769 files under `lib/`
 - `lib/features/transfers/shared/services/transfer/requests/transfer_request_service_utils.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/receive/receive_preferences_models.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/receive/streaming_file_digest.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/receive/verified_file_replace.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/workflow/incoming_transfer_workflow_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/workflow/remote_send_workflow_service.dart` — Service: business logic or system integration

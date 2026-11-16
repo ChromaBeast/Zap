@@ -1,7 +1,10 @@
 part of 'lan_direct_transport_service.dart';
 
 extension LanDirectTransportServiceSendBytes on LanDirectTransportService {
-  Future<void> _sendFileBytesPipelined({
+  /// Streams the file from [offset]. With [computeHash] it returns the SHA-256
+  /// of the whole file: hashed on the way out when sending from zero, or read
+  /// in the background alongside the send when resuming.
+  Future<String?> _sendFileBytesPipelined({
     required PreparedLanConnection connection,
     required String filePath,
     required int fileSize,
@@ -9,15 +12,13 @@ extension LanDirectTransportServiceSendBytes on LanDirectTransportService {
     required String transferId,
     required String fileName,
     required DateTime startedAt,
-    bool trailerHash = false,
+    bool computeHash = false,
   }) async {
     final socket = connection.socket;
     final file = File(filePath);
     final reader = await file.open();
-    // The digest must cover the whole file. Receivers never ask for an offset
-    // today; if one ever does, hash the full file in the background instead.
-    final digest = trailerHash && offset == 0 ? StreamingFileDigest() : null;
-    final fullFileHash = trailerHash && offset > 0
+    final digest = computeHash && offset == 0 ? StreamingFileDigest() : null;
+    final fullFileHash = computeHash && offset > 0
         ? TransferChecksum.sha256ForFilePath(filePath, fileSize: fileSize)
         : null;
     fullFileHash?.ignore();
@@ -66,17 +67,11 @@ extension LanDirectTransportServiceSendBytes on LanDirectTransportService {
         }
       }
 
-      if (trailerHash) {
-        final sha256 = digest != null
-            ? await digest.finish()
-            : await fullFileHash;
-        if (sha256 == null) throw StateError('Could not checksum the file.');
-        await connection.guard(_writeFrame(socket, {
-          'type': 'file_trailer',
-          'sha256': sha256,
-        }));
-      }
       await connection.guard(socket.flush());
+      if (!computeHash) return null;
+      final sha256 = digest != null ? await digest.finish() : await fullFileHash;
+      if (sha256 == null) throw StateError('Could not checksum the file.');
+      return sha256;
     } finally {
       digest?.dispose();
       await reader.close();
