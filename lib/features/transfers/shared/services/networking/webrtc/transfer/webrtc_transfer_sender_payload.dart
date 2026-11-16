@@ -37,21 +37,39 @@ extension WebRTCTransferSenderPayload on WebRTCManager {
         ? freeBuffers.removeLast()
         : Uint8List(chunkSize);
 
+    final lanLink = session.lanSend;
+    lanLink?.onRelease = (buffer) {
+      if (freeBuffers.length < maxInFlight) freeBuffers.add(buffer);
+    };
+
     void dispatchChunk(Uint8List plainChunk, {Uint8List? recyclableBuffer}) {
-      // _buildOutgoingBinaryChunk assigns the chunk index synchronously, so
-      // dispatch order fixes frame order even though the futures resolve out of
-      // order.
+      // The chunk index is assigned synchronously, so dispatch order fixes
+      // frame order even though the futures resolve out of order.
+      final lanIndex =
+          _lanLinkActive(session) ? session.outgoingChunkIndex++ : null;
       inFlight.add(_PendingOutgoingChunk(
-        frame: _buildOutgoingBinaryChunk(
-          session,
-          plainChunk: plainChunk,
-          transferId: effectiveTransferId,
-          fileSize: size,
-        ),
+        frame: lanIndex != null
+            ? _buildLanFrame(session, session.lanSend!,
+                plainChunk: plainChunk, chunkIndex: lanIndex, fileSize: size)
+            : _buildOutgoingBinaryChunk(
+                session,
+                plainChunk: plainChunk,
+                transferId: effectiveTransferId,
+                fileSize: size,
+              ),
+        plain: plainChunk,
         plainLength: plainChunk.length,
         recyclableBuffer: recyclableBuffer,
+        lanIndex: lanIndex,
       ));
     }
+
+    Future<void> replayOnChannel() => _lanFallbackToChannel(
+          session,
+          inFlight,
+          transferId: effectiveTransferId,
+          fileSize: size,
+        );
 
     Future<void> sendOldestChunk() async {
       final pending = inFlight.removeAt(0);
@@ -64,25 +82,43 @@ extension WebRTCTransferSenderPayload on WebRTCManager {
         Zap.log('FlowControl: Sender resumed by remote.');
       }
 
-      await _waitForBufferedAmountBelow(
-        channel,
-        highWaterMark: window.highWaterMark,
-        lowWaterMark: window.lowWaterMark,
-        onDrained: window.recordDrain,
-      );
+      final lanIndex = pending.lanIndex;
+      final link = session.lanSend;
+      if (lanIndex != null && link != null) {
+        // Retained until the receiver acks it, so the buffer is released by
+        // the link rather than recycled here.
+        final sent = await link.send(
+          WebRTCLanRetainedChunk(
+            index: lanIndex,
+            plain: pending.plain,
+            recyclable: pending.recyclableBuffer,
+          ),
+          await pending.frame,
+        );
+        if (!sent) await replayOnChannel();
+      } else {
+        await _waitForBufferedAmountBelow(
+          channel,
+          highWaterMark: window.highWaterMark,
+          lowWaterMark: window.lowWaterMark,
+          onDrained: window.recordDrain,
+        );
 
-      throwIfCancelled();
+        throwIfCancelled();
 
-      final frame = await pending.frame;
-      await channel.send(RTCDataChannelMessage.fromBinary(frame));
+        final frame = await pending.frame;
+        await channel.send(RTCDataChannelMessage.fromBinary(frame));
 
-      // Safe to reuse only now: with encryption off the frame *is* the buffer,
-      // and the channel has taken its own copy by the time send completes.
-      final recyclable = pending.recyclableBuffer;
-      if (recyclable != null && freeBuffers.length < maxInFlight) {
-        freeBuffers.add(recyclable);
+        // Safe to reuse only now: with encryption off the frame *is* the
+        // buffer, and the channel has taken its own copy by the time send
+        // completes.
+        final recyclable = pending.recyclableBuffer;
+        if (recyclable != null && freeBuffers.length < maxInFlight) {
+          freeBuffers.add(recyclable);
+        }
       }
 
+      if (pending.counted) return;
       progress.wireSent += pending.plainLength;
 
       if (!firstChunkLogged) {
@@ -134,6 +170,9 @@ extension WebRTCTransferSenderPayload on WebRTCManager {
             bytesInBuffer = 0;
             if (inFlight.length >= maxInFlight) {
               await sendOldestChunk();
+              while (inFlight.length > maxInFlight) {
+                await sendOldestChunk();
+              }
               final nowMs = DateTime.now().millisecondsSinceEpoch;
               if (nowMs - lastYieldMs >= 32) {
                 lastYieldMs = nowMs;
@@ -154,6 +193,13 @@ extension WebRTCTransferSenderPayload on WebRTCManager {
 
       while (inFlight.isNotEmpty) {
         await sendOldestChunk();
+      }
+      if (_lanLinkActive(session) && !await _confirmLanDelivery(session)) {
+        // The socket died with frames unconfirmed: replay them on the channel.
+        await replayOnChannel();
+        while (inFlight.isNotEmpty) {
+          await sendOldestChunk();
+        }
       }
     } finally {
       // Abandoned on a cancel or read error: drop the frames so their pool

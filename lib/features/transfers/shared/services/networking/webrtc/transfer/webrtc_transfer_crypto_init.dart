@@ -106,8 +106,9 @@ extension WebRTCTransferCryptoInit on WebRTCManager {
 
   Future<Uint8List> _decodeIncomingBinaryChunk(
     WebRTCTransferSession session,
-    Uint8List binaryMessage,
-  ) async {
+    Uint8List binaryMessage, {
+    WebRTCChunkCipher? cipher,
+  }) async {
     final cryptoState = session.cryptoState;
     final transferId = session.incomingTransferId;
     if (cryptoState == null ||
@@ -124,7 +125,7 @@ extension WebRTCTransferCryptoInit on WebRTCManager {
     // Assigned synchronously so the caller may dispatch decryption on arrival
     // and still order the writes by index.
     final chunkIndex = session.incomingChunkIndex++;
-    final cipherPool = cryptoState.cipherPool;
+    final cipherPool = cipher ?? cryptoState.cipherPool;
     if (cipherPool != null) {
       _throwIfNonceCounterUnsafe(chunkIndex);
       // Only the 4-byte length header is read here; the pool's worker takes

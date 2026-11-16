@@ -32,6 +32,11 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 - Workflow: `lib/features/transfers/remote_share/controllers/remote_share_workflow.dart`.
 - Picker: `lib/features/transfers/remote_share/widgets/send_target_picker_sheet.dart`.
 - Transport: `lib/features/transfers/shared/services/networking/webrtc/`.
+- Encrypted LAN socket fast path for friends: `webrtc/lan/` (`webrtc_lan_handshake.dart`
+  one-shot listener and dial, `webrtc_lan_frame_socket.dart` framing,
+  `webrtc_lan_links.dart` ack window and fallback state, `webrtc_lan_sender.dart`,
+  `webrtc_lan_receiver.dart`, `webrtc_lan_crypto.dart` manager parts); see §2.9
+  of `docs/transfer_architecture_analysis.md`. Tests: `webrtc_lan_*_test.dart`.
 - Runtime progress: `lib/features/transfers/remote_share/controllers/mixins/remote_share_runtime_mixin.dart`;
   failure/recovery regressions: `docs/transfer_reliability.md`.
 - Tests: `test/features/transfers/remote_share/` or

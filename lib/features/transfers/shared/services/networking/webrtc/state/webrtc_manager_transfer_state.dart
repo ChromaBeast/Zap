@@ -1,6 +1,11 @@
 part of '../webrtc_manager.dart';
 
 mixin _WebRTCManagerTransferState {
+  /// How the receiver finds the address it offers for the LAN socket, and how
+  /// long the sender waits to dial it. Fields so tests can use loopback.
+  Future<String?> Function() lanHostResolver = webRtcLocalLanHost;
+  Duration lanConnectTimeout = webRtcLanConnectTimeout;
+
   final WebRTCTransferSessionStore _sessionStore = WebRTCTransferSessionStore();
 
   WebRTCTransferSession get _session => _sessionStore.currentSession;
