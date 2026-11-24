@@ -44,14 +44,48 @@ class FriendsTab extends StatelessWidget {
       }
 
       if (list.isEmpty) {
-        return ResponsiveContent(
+        final empty = ResponsiveContent(
           child: AppEmptyState(
             icon: const FriendEmptyIcon(icon: LucideIcons.users),
-            headline: 'No friends yet',
-            subtext: 'Add a friend to start sharing.',
+            headline: 'Add your first friend',
+            subtext: 'Share files over the internet with people you trust.',
             actionLabel: 'Add friend',
             onAction: onAddFriend ?? () => context.push(AppRoutes.addFriend),
           ),
+        );
+        // Phones also offer the QR routes, which pair without searching.
+        if (onSelect != null) return empty;
+        return Column(
+          children: [
+            Expanded(child: empty),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                  horizontalPadding, 0, horizontalPadding, bottomPadding),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: AppButton(
+                      label: AppCopy.text('ui334aaf1b'),
+                      icon: LucideIcons.scan_line,
+                      variant: AppButtonVariant.secondary,
+                      compact: true,
+                      onTap: () => context.push(AppRoutes.scanQr),
+                    ),
+                  ),
+                  const SizedBox(width: AppTokens.space12),
+                  Expanded(
+                    child: AppButton(
+                      label: AppCopy.text('uic4e23f84'),
+                      icon: LucideIcons.qr_code,
+                      variant: AppButtonVariant.secondary,
+                      compact: true,
+                      onTap: () => context.push(AppRoutes.showQr),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         );
       }
 

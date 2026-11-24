@@ -89,6 +89,15 @@ class _FakeProfileState extends AppFeatureState implements ProfileFeatureState {
   final totalFiles = 5.signal;
 
   @override
+  final videoBytes = (12 * 1024 * 1024).signal;
+
+  @override
+  final imageBytes = (6 * 1024 * 1024).signal;
+
+  @override
+  final documentBytes = (2 * 1024 * 1024).signal;
+
+  @override
   int get totalBytes => 1024 * 1024 * 20;
 
   @override

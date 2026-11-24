@@ -22,7 +22,7 @@ class HistoryTimelineHeaderRow extends HistoryTimelineRow {
   Widget build(BuildContext context) {
     return HistorySectionLabel(
       label,
-      padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
+      padding: const EdgeInsets.fromLTRB(0, 16, 0, 8),
     );
   }
 }

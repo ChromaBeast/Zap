@@ -1,5 +1,7 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -17,16 +19,20 @@ class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   Future<void> _logout(BuildContext context) async {
-    await AppConfirmSheet.show<void>(
-      context: context,
-      title: AppCopy.text('ui88c6d8b5'),
-      body: AppCopy.text('ui114b5092'),
-      confirmLabel: AppCopy.text('ui88c6d8b5'),
-      destructive: true,
-      onConfirm: () async {
-        await Zap.find<AuthService>().signOut();
-        Zap.offAllNamed(AppRoutes.root);
-      },
+    await Zap.dialog<void>(
+      AppConfirmDialog(
+        icon: LucideIcons.log_out,
+        titleText: AppCopy.text('ui88c6d8b5'),
+        contentText: AppCopy.text('ui114b5092'),
+        secondaryLabel: AppCopy.text('ui35afca3b'),
+        onSecondary: () => Zap.back(),
+        primaryLabel: AppCopy.text('ui88c6d8b5'),
+        onPrimary: () async {
+          Zap.back();
+          await Zap.find<AuthService>().signOut();
+          Zap.offAllNamed(AppRoutes.root);
+        },
+      ),
     );
   }
 
@@ -99,6 +105,9 @@ class ProfileScreen extends ConsumerWidget {
                       totalFiles: profileCtrl.totalFiles.value,
                       friendCount: profileCtrl.friendCount,
                       deviceCount: profileCtrl.deviceCount,
+                      videoBytes: profileCtrl.videoBytes.value,
+                      imageBytes: profileCtrl.imageBytes.value,
+                      documentBytes: profileCtrl.documentBytes.value,
                     ),
                     const SizedBox(height: AppTokens.space16),
 

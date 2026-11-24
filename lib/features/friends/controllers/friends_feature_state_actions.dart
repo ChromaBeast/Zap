@@ -88,6 +88,7 @@ extension FriendsFeatureStateActions on FriendsFeatureState {
   }) async {
     final confirmed = await Zap.dialog<bool>(
       AppConfirmDialog(
+        icon: LucideIcons.user_minus,
         titleText: AppCopy.text('ui690f1139'),
         contentText: AppCopy.text('ui36189d23', [(label).toString()]),
         secondaryLabel: AppCopy.text('ui35afca3b'),

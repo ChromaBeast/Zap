@@ -7,6 +7,7 @@ import 'package:zap/core/theme/app_tokens.dart';
 class BulkActionBar extends StatelessWidget {
   final int count;
   final bool visible;
+  final VoidCallback? onShare;
   final VoidCallback onResend;
   final VoidCallback onRemove;
   final VoidCallback onDelete;
@@ -15,6 +16,7 @@ class BulkActionBar extends StatelessWidget {
     super.key,
     required this.count,
     required this.visible,
+    this.onShare,
     required this.onResend,
     required this.onRemove,
     required this.onDelete,
@@ -40,6 +42,13 @@ class BulkActionBar extends StatelessWidget {
                 horizontal: AppTokens.space8, vertical: AppTokens.space8),
             child: Row(
               children: [
+                if (onShare != null)
+                  _BulkAction(
+                    icon: LucideIcons.share_2,
+                    label: AppCopy.translate('Share'),
+                    color: AppTokens.textFor(context),
+                    onTap: onShare!,
+                  ),
                 _BulkAction(
                   icon: LucideIcons.rotate_cw,
                   label: AppCopy.text('ui121c8c1e'),

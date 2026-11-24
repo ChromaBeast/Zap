@@ -40,7 +40,7 @@ class FriendsScreen extends StatelessWidget {
     final contentBottomPadding = 120.0 + bottomInset;
 
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Scaffold(
         backgroundColor: AppTokens.backgroundFor(context),
         body: SafeArea(
@@ -83,6 +83,12 @@ class FriendsScreen extends StatelessWidget {
                           RequestsTab(
                             controller: controller,
                             bottomPadding: contentBottomPadding,
+                            showOutgoing: false,
+                          ),
+                          RequestsTab(
+                            controller: controller,
+                            bottomPadding: contentBottomPadding,
+                            showIncoming: false,
                           ),
                         ],
                       ),

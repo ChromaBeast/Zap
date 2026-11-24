@@ -124,7 +124,7 @@ void main() {
   });
 
   testWidgets(
-      'TransferProgressItem displays route label in subtitle when transferring',
+      'TransferProgressItem shows the target without the route label when transferring',
       (tester) async {
     await initTheme(tester);
 
@@ -148,7 +148,8 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.textContaining('To Laptop · LAN Direct'), findsOneWidget);
+    expect(find.text('To Laptop'), findsOneWidget);
+    expect(find.textContaining('LAN Direct'), findsNothing);
   });
 
   testWidgets(

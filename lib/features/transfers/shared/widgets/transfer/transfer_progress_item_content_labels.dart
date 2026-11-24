@@ -113,9 +113,5 @@ String _buildTransferSubtitle(ActiveTransfer transfer) {
     base = direction;
   }
 
-  if (transfer.routeLabel != null && transfer.routeLabel!.trim().isNotEmpty) {
-    return '$base · ${transfer.routeLabel!.trim()}';
-  }
-
   return base;
 }
