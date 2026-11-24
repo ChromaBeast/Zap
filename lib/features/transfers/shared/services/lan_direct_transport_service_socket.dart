@@ -83,7 +83,7 @@ class _SocketReader {
         _pendingReads.removeAt(0);
       } else if (_closed) {
         if (!read.completer.isCompleted) {
-          read.completer.completeError(StateError('Socket closed.'));
+          read.completer.completeError(const SocketException('Socket closed.'));
         }
         _pendingReads.removeAt(0);
       } else {

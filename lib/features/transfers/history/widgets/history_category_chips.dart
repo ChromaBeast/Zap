@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
+import 'package:zap/features/transfers/history/models/history_category_match.dart';
 import 'package:zap/features/transfers/history/models/history_filter_models.dart';
+import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
 class HistoryCategoryChips extends StatelessWidget {
@@ -13,13 +15,23 @@ class HistoryCategoryChips extends StatelessWidget {
 
   String _getCategoryLabel(HistoryCategory category) {
     return switch (category) {
-      HistoryCategory.all => 'All files',
-      HistoryCategory.images => 'Photos',
-      HistoryCategory.videos => 'Videos',
+      HistoryCategory.all => AppCopy.text('ui1ed50feb'),
+      HistoryCategory.images => AppCopy.text('ui17ec53cb'),
+      HistoryCategory.videos => AppCopy.text('ui63609fed'),
       HistoryCategory.audio => 'Music & Audio',
       HistoryCategory.documents => 'Documents',
       HistoryCategory.archives => 'Archives',
     };
+  }
+
+  /// Figma shows how many files each category holds next to its name.
+  String _labelWithCount(HistoryCategory category) {
+    final label = _getCategoryLabel(category);
+    if (category == HistoryCategory.all) return label;
+    final count = controller.history.value
+        .where((e) => historyCategoryMatches(e.fileName, category))
+        .length;
+    return count == 0 ? label : '$label  $count';
   }
 
   IconData _getCategoryIcon(HistoryCategory category) {
@@ -44,7 +56,7 @@ class HistoryCategoryChips extends StatelessWidget {
       // under the unbounded height the screen's Column provides.
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -69,7 +81,7 @@ class HistoryCategoryChips extends StatelessWidget {
       showCheckmark: false,
       avatar: Icon(_getCategoryIcon(category), size: 16, color: fg),
       label: Text(
-        _getCategoryLabel(category),
+        _labelWithCount(category),
         style: TextStyle(
           fontFamily: AppTokens.fontFamily,
           fontWeight: FontWeight.w500,

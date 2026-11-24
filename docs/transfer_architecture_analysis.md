@@ -547,7 +547,13 @@ Add TTL to recovery jobs (24-48 hours), auto-cleanup.
    the `.part` file by it, keeps it when an attempt drops (not on cancel or a
    checksum failure), and answers the next offer with its length as the
    offset. Partials older than 7 days are swept once per run. Older peers
-   ignore the key and restart from zero.
+   ignore the key and restart from zero. A LAN batch that has started and
+   then loses its connection (socket error or read timeout) reconnects on its
+   own up to 3 times (1 s, 3 s, 8 s: `retryDelays`), resending only the
+   unfinished files on the same cards, so resumable files continue from the
+   partial. A receiver's refusal, a failed checksum and a cancel are not
+   retried. Known edge: a drop after the receiver saved a file but before
+   its result arrived resends it, and the duplicate-name policy applies.
 
 ### Areas to Match/Exceed Blip
 1. **Speed** - Blip uses unencrypted direct transfer; need to optimize encryption

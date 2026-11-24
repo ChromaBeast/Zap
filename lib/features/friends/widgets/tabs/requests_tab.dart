@@ -11,14 +11,20 @@ import 'package:zap/shared/widgets/surfaces/responsive_content.dart'
 import 'package:zap/core/theme/app_tokens.dart';
 import 'requests_tab_helpers.dart';
 
-/// Received + Sent requests as grouped cards (Figma Friends / Requests).
+/// Received or Sent requests as grouped cards (Figma Friends / Requests).
 class RequestsTab extends StatelessWidget {
   final FriendsFeatureState controller;
   final double bottomPadding;
   final double horizontalPadding;
 
+  /// The Received tab lists incoming requests and the Sent tab outgoing ones.
+  final bool showIncoming;
+  final bool showOutgoing;
+
   const RequestsTab({
     super.key,
+    this.showIncoming = true,
+    this.showOutgoing = true,
     required this.controller,
     this.bottomPadding = 104.0,
     this.horizontalPadding = AppTokens.space16,
@@ -27,8 +33,8 @@ class RequestsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppSignalBuilder(() {
-      final incoming = controller.incomingRequests;
-      final outgoing = controller.outgoingRequests;
+      final incoming = showIncoming ? controller.incomingRequests : const [];
+      final outgoing = showOutgoing ? controller.outgoingRequests : const [];
 
       if (incoming.isEmpty && outgoing.isEmpty) {
         return ResponsiveContent(

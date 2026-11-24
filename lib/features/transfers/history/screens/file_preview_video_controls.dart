@@ -13,7 +13,8 @@ class FilePreviewVideoControls extends StatefulWidget {
   });
 
   @override
-  State<FilePreviewVideoControls> createState() => _FilePreviewVideoControlsState();
+  State<FilePreviewVideoControls> createState() =>
+      _FilePreviewVideoControlsState();
 }
 
 class _FilePreviewVideoControlsState extends State<FilePreviewVideoControls> {
@@ -136,16 +137,20 @@ class _FilePreviewVideoControlsState extends State<FilePreviewVideoControls> {
                       child: SliderTheme(
                         data: SliderTheme.of(context).copyWith(
                           trackHeight: 4,
-                          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-                          overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+                          thumbShape: const RoundSliderThumbShape(
+                              enabledThumbRadius: 6),
+                          overlayShape:
+                              const RoundSliderOverlayShape(overlayRadius: 14),
                         ),
                         child: Slider(
                           activeColor: AppTokens.signalBlue,
                           inactiveColor: Colors.white30,
                           value: progress,
                           onChanged: (val) {
-                            final seekMs = (val * value.duration.inMilliseconds).toInt();
-                            widget.controller.seekTo(Duration(milliseconds: seekMs));
+                            final seekMs =
+                                (val * value.duration.inMilliseconds).toInt();
+                            widget.controller
+                                .seekTo(Duration(milliseconds: seekMs));
                             _startHideTimer();
                           },
                         ),

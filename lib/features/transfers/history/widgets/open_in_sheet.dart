@@ -1,8 +1,11 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/history/widgets/history_style.dart';
+import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
@@ -14,14 +17,19 @@ import 'package:zap/shared/state/zap.dart';
 class OpenInSheet extends StatelessWidget {
   final TransferHistoryTableData item;
 
+  /// Enables the Remove / Delete rows; omitted where history is not in scope.
+  final HistoryFeatureState? controller;
+
   const OpenInSheet({
     super.key,
     required this.item,
+    this.controller,
   });
 
-  static void show(TransferHistoryTableData item) {
+  static void show(TransferHistoryTableData item,
+      {HistoryFeatureState? controller}) {
     Zap.bottomSheet(
-      OpenInSheet(item: item),
+      OpenInSheet(item: item, controller: controller),
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
     );
@@ -55,6 +63,32 @@ class OpenInSheet extends StatelessWidget {
       );
     } catch (e) {
       AppToast.error(AppCopy.text('ui59caa9be'), detail: e.toString());
+    }
+  }
+
+  Future<void> _handleReveal() async {
+    final path = item.filePath;
+    if (path == null || path.isEmpty) {
+      AppToast.error(AppCopy.text('ui500bcacd'));
+      return;
+    }
+    await HistoryFileActionsService().revealPath(path);
+  }
+
+  Future<void> _confirmDelete() async {
+    final confirmed = await Zap.dialog<bool>(
+      AppConfirmDialog(
+        icon: LucideIcons.trash,
+        title: Text(AppCopy.text('uiade3b28d')),
+        primaryLabel: AppCopy.text('ui5797ea6a'),
+        primaryDestructive: true,
+        onPrimary: () => Zap.back(result: true),
+        secondaryLabel: AppCopy.text('ui35afca3b'),
+        onSecondary: () => Zap.back(result: false),
+      ),
+    );
+    if (confirmed == true) {
+      await controller?.removeEntry(item, deleteFile: true);
     }
   }
 
@@ -114,7 +148,8 @@ class OpenInSheet extends StatelessWidget {
             ),
             const SizedBox(height: AppTokens.space16),
             _SheetAction(
-              icon: Icons.north_east_rounded,
+              icon: LucideIcons.arrow_up_right,
+              subtitle: AppCopy.translate('Open with the default app'),
               label: AppCopy.text('uid485938d'),
               onTap: () {
                 Zap.back();
@@ -122,7 +157,8 @@ class OpenInSheet extends StatelessWidget {
               },
             ),
             _SheetAction(
-              icon: Icons.share_outlined,
+              icon: LucideIcons.share_2,
+              subtitle: AppCopy.translate('Send with another app'),
               label: AppCopy.text('ui1236df3e'),
               onTap: () {
                 Zap.back();
@@ -130,13 +166,42 @@ class OpenInSheet extends StatelessWidget {
               },
             ),
             _SheetAction(
-              icon: Icons.info_outline_rounded,
+              icon: LucideIcons.folder_open,
+              subtitle: AppCopy.translate('Show in folder'),
+              label: AppCopy.translate('Reveal'),
+              onTap: () {
+                Zap.back();
+                _handleReveal();
+              },
+            ),
+            _SheetAction(
+              icon: LucideIcons.info,
+              subtitle: AppCopy.translate('File & Transfer Details'),
               label: AppCopy.text('ui136a35ae'),
               onTap: () {
                 Zap.back();
                 Zap.toNamed(AppRoutes.fileDetails, arguments: item);
               },
             ),
+            if (controller != null) ...[
+              _SheetAction(
+                icon: LucideIcons.archive,
+                label: AppCopy.text('ui5f9ef9c3'),
+                onTap: () {
+                  Zap.back();
+                  controller!.removeEntry(item);
+                },
+              ),
+              _SheetAction(
+                icon: LucideIcons.trash,
+                label: AppCopy.text('uiade3b28d'),
+                danger: true,
+                onTap: () {
+                  Zap.back();
+                  _confirmDelete();
+                },
+              ),
+            ],
           ],
         ),
       ),
@@ -150,10 +215,14 @@ class _SheetAction extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    this.subtitle,
+    this.danger = false,
   });
 
   final IconData icon;
   final String label;
+  final String? subtitle;
+  final bool danger;
   final VoidCallback onTap;
 
   @override
@@ -169,18 +238,38 @@ class _SheetAction extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: AppTokens.elevatedFor(context),
+                color: danger
+                    ? AppTokens.dangerFor(context).withValues(alpha: 0.12)
+                    : AppTokens.elevatedFor(context),
                 borderRadius: BorderRadius.circular(AppTokens.r12),
               ),
-              child: Icon(icon, size: 20, color: AppTokens.textFor(context)),
+              child: Icon(icon,
+                  size: 20,
+                  color: danger
+                      ? AppTokens.dangerFor(context)
+                      : AppTokens.textFor(context)),
             ),
             const SizedBox(width: AppTokens.space16),
             Expanded(
-              child: Text(
-                label,
-                style: AppTokens.titleMd.copyWith(
-                  color: AppTokens.textFor(context),
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: AppTokens.titleMd.copyWith(
+                      color: danger
+                          ? AppTokens.dangerFor(context)
+                          : AppTokens.textFor(context),
+                    ),
+                  ),
+                  if (subtitle != null)
+                    Text(
+                      subtitle!,
+                      style: AppTokens.bodyMd.copyWith(
+                        color: AppTokens.mutedTextFor(context),
+                      ),
+                    ),
+                ],
               ),
             ),
           ],

@@ -42,6 +42,8 @@ class AppTabBar extends StatelessWidget {
         onTap: onTap,
         dividerColor: Colors.transparent,
         indicatorSize: TabBarIndicatorSize.tab,
+        // Three tabs with count badges need the room the default 16 px takes.
+        labelPadding: const EdgeInsets.symmetric(horizontal: 4),
         splashBorderRadius: BorderRadius.circular(AppTokens.rFull),
         indicator: BoxDecoration(
           color: AppTokens.elevatedSurfaceFor(context),

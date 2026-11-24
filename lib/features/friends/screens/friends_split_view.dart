@@ -69,6 +69,13 @@ class _FriendsSplitViewState extends State<FriendsSplitView> {
                       controller: _controller,
                       bottomPadding: 24,
                       horizontalPadding: 24,
+                      showOutgoing: false,
+                    ),
+                    RequestsTab(
+                      controller: _controller,
+                      bottomPadding: 24,
+                      horizontalPadding: 24,
+                      showIncoming: false,
                     ),
                   ],
                 ),

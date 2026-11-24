@@ -67,4 +67,21 @@ extension HistoryFeatureStateBulk on HistoryFeatureState {
     AppToast.success(
         AppCopy.text('uic2540667', [(shareableFiles.length).toString()]));
   }
+
+  Future<void> shareSelectedEntries() async {
+    final files = <XFile>[];
+    for (final entry in history) {
+      if (!bulkState.value.ids.contains(entry.id)) continue;
+      final path = entry.filePath;
+      if (path == null || path.isEmpty || !await _fileActions.exists(path)) {
+        continue;
+      }
+      files.add(XFile(path));
+    }
+    if (files.isEmpty) {
+      AppToast.info(AppCopy.text('ui9ed8952'));
+      return;
+    }
+    await SharePlus.instance.share(ShareParams(files: files));
+  }
 }
