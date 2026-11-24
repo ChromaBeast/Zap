@@ -6,7 +6,7 @@ import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/core/widgets/app_confirm_sheet.dart';
+import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/core/widgets/app_empty_state.dart';
 import 'package:zap/shared/widgets/surfaces/app_screen_background.dart';
 import 'package:zap/features/transfers/history/widgets/bulk_action_bar.dart';
@@ -50,15 +50,22 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   void _confirmDeleteSelected(BuildContext context, int count) {
     // Deleting local files is irreversible; confirm first (same as single-item
     // delete in HistoryItemWidget).
-    AppConfirmSheet.show<void>(
-      context: context,
-      title: AppCopy.text('ui7beee351'),
-      body: AppCopy.text('ui91b42fd0', [(count).toString()]),
-      confirmLabel: AppCopy.text('ui5797ea6a'),
-      destructive: true,
-      onConfirm: () => ref
-          .read(historyStateProvider)
-          .removeSelectedEntries(deleteFile: true),
+    Zap.dialog(
+      AppConfirmDialog(
+        icon: LucideIcons.trash,
+        titleText: AppCopy.text('ui7beee351'),
+        contentText: AppCopy.text('ui91b42fd0', [(count).toString()]),
+        secondaryLabel: AppCopy.text('ui35afca3b'),
+        onSecondary: () => Zap.back(),
+        primaryLabel: AppCopy.text('ui5797ea6a'),
+        primaryDestructive: true,
+        onPrimary: () {
+          Zap.back();
+          ref
+              .read(historyStateProvider)
+              .removeSelectedEntries(deleteFile: true);
+        },
+      ),
     );
   }
 
@@ -163,6 +170,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   child: BulkActionBar(
                     count: count,
                     visible: count > 0,
+                    onShare: controller.shareSelectedEntries,
                     onResend: controller.resendSelectedEntries,
                     onRemove: () => controller.removeSelectedEntries(),
                     onDelete: () => _confirmDeleteSelected(context, count),

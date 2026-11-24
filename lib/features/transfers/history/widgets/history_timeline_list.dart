@@ -38,7 +38,7 @@ class HistoryTimelineList extends StatelessWidget {
               maxWidth: appContentMaxWidth(constraints.maxWidth),
             ),
             child: ListView.builder(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
               itemCount: rows.length,
               itemBuilder: (context, index) {
                 return rows[index].build(context);

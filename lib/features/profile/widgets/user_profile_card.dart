@@ -39,7 +39,9 @@ class UserProfileCard extends StatelessWidget {
           size: wide ? 72 : 88,
         );
         final editButton = AppButton(
-          label: AppCopy.text('uic2c76cb1'),
+          // Phones follow Figma's "Edit profile"; the side-by-side layout
+          // is too tight for the longer label at large text sizes.
+          label: AppCopy.text(wide ? 'uic2c76cb1' : 'ui6c31e08c'),
           icon: Icons.person_outline_rounded,
           variant: AppButtonVariant.secondary,
           size: AppButtonSize.sm,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_page_header.dart';
 import 'package:zap/features/transfers/history/widgets/file_details_body.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/database/database.dart';
@@ -19,6 +21,18 @@ class FileDetailsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTokens.backgroundFor(context),
       appBar: AppBar(
+        centerTitle: false,
+        titleSpacing: 12,
+        leadingWidth: 68,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 16),
+          child: Center(
+            child: AppPageHeaderButton(
+              icon: LucideIcons.arrow_left,
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+          ),
+        ),
         title: Text(AppCopy.text('uia2a24532')),
         elevation: 0,
         scrolledUnderElevation: 0,

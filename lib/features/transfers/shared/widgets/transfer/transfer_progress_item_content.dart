@@ -9,6 +9,9 @@ Widget _buildTransferProgressContent({
   final status = transfer.status;
   final phase = transfer.phase;
   final hasAction = transfer.actionLabel != null && transfer.action != null;
+  // Figma shows Cancel as a plain X in the card's corner, not a footer button.
+  final cancelAsClose = hasAction &&
+      (transfer.actionLabel ?? '').toLowerCase().startsWith('cancel');
   final hasSecondaryAction =
       transfer.secondaryActionLabel != null && transfer.secondaryAction != null;
   final isTerminal =
@@ -21,7 +24,7 @@ Widget _buildTransferProgressContent({
     theme: Theme.of(context),
     detail: transfer.detail,
     tertiaryText: AppTokens.tertiaryTextFor(context),
-    hasAction: hasAction,
+    hasAction: hasAction && !cancelAsClose,
     action: transfer.action,
     actionLabel: transfer.actionLabel,
     hasSecondaryAction: hasSecondaryAction,
@@ -68,7 +71,15 @@ Widget _buildTransferProgressContent({
                       ? AppCopy.text('ui86e0e3ee')
                       : phase.label;
 
-  final showMetrics = !isTerminal;
+  final isQueued = phase == TransferUiPhase.waiting &&
+      progress == 0 &&
+      status.toLowerCase().contains('queued');
+  final showMetrics = !isTerminal && !isQueued;
+  // Running transfers show the bar and speed instead of a status chip.
+  final showPill = isTerminal ||
+      isQueued ||
+      progress >= 1.0 ||
+      phase != TransferUiPhase.transferring;
 
   return Container(
     padding: const EdgeInsets.all(AppTokens.space16),
@@ -105,12 +116,14 @@ Widget _buildTransferProgressContent({
                           color: AppTokens.textFor(context),
                         ),
                       ),
-                      const SizedBox(height: AppTokens.space4),
-                      _TransferStatusPill(
-                        label: badgeLabel,
-                        foreground: badgeFg,
-                        background: badgeBg,
-                      ),
+                      if (showPill) ...[
+                        const SizedBox(height: AppTokens.space4),
+                        _TransferStatusPill(
+                          label: badgeLabel,
+                          foreground: badgeFg,
+                          background: badgeBg,
+                        ),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 2),
@@ -126,6 +139,13 @@ Widget _buildTransferProgressContent({
                 ],
               ),
             ),
+            if (cancelAsClose)
+              IconButton(
+                onPressed: transfer.action,
+                tooltip: transfer.actionLabel,
+                icon: Icon(LucideIcons.x,
+                    size: 20, color: AppTokens.textFor(context)),
+              ),
           ],
         ),
         if (showMetrics)

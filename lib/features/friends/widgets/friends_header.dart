@@ -6,7 +6,8 @@ import 'package:zap/core/widgets/app_tab_bar.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/shared/state/zap.dart';
 
-/// Title, subtitle, trailing action and the segmented Friends / Requests tabs.
+/// Title, subtitle, trailing action and the segmented Friends / Received /
+/// Sent tabs.
 class FriendsHeader extends StatelessWidget {
   const FriendsHeader({
     super.key,
@@ -47,12 +48,15 @@ class FriendsHeader extends StatelessWidget {
         final incoming = controller.incomingRequests.length;
         final outgoing = controller.outgoingRequests.length;
         return AppTabBar(
-          tabs: const ['Friends', 'Requests'],
+          tabs: [
+            AppCopy.text('ui63cc7b7a'),
+            AppCopy.text('ui5cf817d2'),
+            AppCopy.text('uie28dfb9f'),
+          ],
           counts: [
             AppTabCount(controller.friends.length),
-            incoming > 0
-                ? AppTabCount(incoming, alert: true)
-                : AppTabCount(outgoing),
+            AppTabCount(incoming, alert: incoming > 0),
+            AppTabCount(outgoing),
           ],
         );
       }),

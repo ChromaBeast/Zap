@@ -31,9 +31,10 @@ void main() {
     expect(find.text('report.pdf'), findsOneWidget);
     expect(find.textContaining('PDF File'), findsOneWidget);
     expect(find.textContaining('2 KB'), findsOneWidget);
-    expect(find.textContaining('Open with'), findsOneWidget);
+    expect(find.text('Open with…'), findsOneWidget);
     expect(find.textContaining('Share file'), findsOneWidget);
     expect(find.textContaining('View details'), findsOneWidget);
+    expect(find.text('Reveal'), findsOneWidget);
   });
 
   testWidgets('open action closes the sheet when the path is unavailable',
@@ -42,7 +43,7 @@ void main() {
     OpenInSheet.show(_item());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('Open with'));
+    await tester.tap(find.text('Open with…'));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
@@ -54,7 +55,7 @@ void main() {
     OpenInSheet.show(_item(filePath: null));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('Open with'));
+    await tester.tap(find.text('Open with…'));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);

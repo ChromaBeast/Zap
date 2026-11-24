@@ -9,6 +9,8 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
+import 'package:zap/features/transfers/history/models/history_category_match.dart';
+import 'package:zap/features/transfers/history/models/history_filter_models.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
 import 'package:zap/core/widgets/app_toast.dart';
@@ -22,6 +24,9 @@ class ProfileFeatureState extends AppFeatureState {
   final totalFiles = 0.signal;
   final totalBytesSent = 0.signal;
   final totalBytesReceived = 0.signal;
+  final videoBytes = 0.signal;
+  final imageBytes = 0.signal;
+  final documentBytes = 0.signal;
   final isUpdatingName = false.signal;
   final appVersion = ''.signal;
 
@@ -62,7 +67,18 @@ class ProfileFeatureState extends AppFeatureState {
     final entries = await _history.getHistory();
     var sent = 0;
     var received = 0;
+    var videos = 0;
+    var images = 0;
+    var documents = 0;
     for (final entry in entries) {
+      if (historyCategoryMatches(entry.fileName, HistoryCategory.videos)) {
+        videos += entry.fileSize;
+      } else if (historyCategoryMatches(entry.fileName, HistoryCategory.images)) {
+        images += entry.fileSize;
+      } else if (historyCategoryMatches(
+          entry.fileName, HistoryCategory.documents)) {
+        documents += entry.fileSize;
+      }
       if (entry.isSender) {
         sent += entry.fileSize;
       } else {
@@ -72,6 +88,9 @@ class ProfileFeatureState extends AppFeatureState {
     totalFiles.value = entries.length;
     totalBytesSent.value = sent;
     totalBytesReceived.value = received;
+    videoBytes.value = videos;
+    imageBytes.value = images;
+    documentBytes.value = documents;
   }
 
   Future<void> updateDisplayName(String name) async {

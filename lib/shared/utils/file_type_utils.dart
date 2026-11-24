@@ -34,7 +34,10 @@ class FileTypeUtils {
   }
 
   static bool isMedia(String fileName) {
-    return isImage(fileName) || isVideo(fileName) || isGif(fileName) || isAudio(fileName);
+    return isImage(fileName) ||
+        isVideo(fileName) ||
+        isGif(fileName) ||
+        isAudio(fileName);
   }
 
   static Future<void> handleTap(
@@ -64,7 +67,7 @@ class FileTypeUtils {
           },
         );
       } else {
-        OpenInSheet.show(item);
+        OpenInSheet.show(item, controller: controller);
       }
     } else {
       TransferProofSheet.showForEntry(item, controller);

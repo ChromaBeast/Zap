@@ -25,9 +25,9 @@ class _FilePreviewImageWidgetState extends State<FilePreviewImageWidget> {
     } else {
       final position = _doubleTapDetails?.localPosition ?? Offset.zero;
       setState(() {
-        _transformationController.value =
-            Matrix4.translationValues(-position.dx * 1.5, -position.dy * 1.5, 0.0) *
-                Matrix4.diagonal3Values(2.5, 2.5, 1.0);
+        _transformationController.value = Matrix4.translationValues(
+                -position.dx * 1.5, -position.dy * 1.5, 0.0) *
+            Matrix4.diagonal3Values(2.5, 2.5, 1.0);
       });
     }
   }

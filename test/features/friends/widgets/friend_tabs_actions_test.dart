@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zap/app/providers/feature_providers.dart';
+import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
@@ -34,8 +37,11 @@ void main() {
     await database.close();
   });
   Future<void> pump(WidgetTester tester, Widget child) =>
-      tester.pumpWidget(MaterialApp(
-          navigatorKey: appRootNavigatorKey, home: Scaffold(body: child)));
+      tester.pumpWidget(ProviderScope(
+        overrides: [historyStateProvider.overrideWithValue(_FakeHistory())],
+        child: MaterialApp(
+            navigatorKey: appRootNavigatorKey, home: Scaffold(body: child)),
+      ));
 
   for (final width in [390.0, 1000.0]) {
     testWidgets(
@@ -171,4 +177,10 @@ class _Controller extends FriendsFeatureState {
   void onInit() {}
   @override
   void onClose() => emailController.dispose();
+}
+
+/// The friend sheet reads the history for its totals; none are needed here.
+class _FakeHistory extends Fake implements HistoryFeatureState {
+  @override
+  final history = <TransferHistoryTableData>[].signal;
 }

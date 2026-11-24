@@ -72,15 +72,18 @@ void main() {
       _transfer('plain-failed', TransferUiPhase.failed),
     ]);
     await pump(tester);
+    // The first three show as full cards, the rest collapse into the queue.
     expect(find.byKey(const ValueKey('item_failed')), findsOneWidget);
-    expect(find.byKey(const ValueKey('queue_remote')), findsOneWidget);
+    expect(find.byKey(const ValueKey('item_remote')), findsOneWidget);
+    expect(find.byKey(const ValueKey('item_verify')), findsOneWidget);
+    expect(find.byKey(const ValueKey('queue_prepare')), findsOneWidget);
     expect(find.textContaining('Queue #2'), findsOneWidget);
     await tester.tap(find.text('Retry').first);
     expect(retries, 1);
-    await tester.tap(find.text('remote.txt'));
+    await tester.tap(find.text('prepare.txt'));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.byKey(const ValueKey('queue_remote')), findsOneWidget);
-    expect(find.text('remote.txt'), findsWidgets);
+    expect(find.byKey(const ValueKey('queue_prepare')), findsOneWidget);
+    expect(find.text('prepare.txt'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
