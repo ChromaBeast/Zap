@@ -1,0 +1,4 @@
+• Faster transfers: files are hashed while they send, small files travel in bundles, and large batches use several connections at once.
+• Friends on the same Wi-Fi now send over an encrypted direct link.
+• Dropped local transfers retry and resume on their own.
+• Refreshed Home, History, Friends and Profile screens: cleaner transfer cards, an Open with menu with Reveal and Delete, Share in bulk select, and a storage breakdown on Profile.
