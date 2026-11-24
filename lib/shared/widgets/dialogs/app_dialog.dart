@@ -12,6 +12,10 @@ class AppDialog extends StatelessWidget {
   final EdgeInsetsGeometry? actionsPadding;
   final MainAxisAlignment? actionsAlignment;
 
+  /// A round badge above the title, and actions of equal width side by side
+  /// (the Figma confirm dialogs).
+  final Widget? icon;
+
   const AppDialog({
     super.key,
     this.title,
@@ -23,6 +27,7 @@ class AppDialog extends StatelessWidget {
     this.titlePadding,
     this.actionsPadding,
     this.actionsAlignment,
+    this.icon,
   })  : assert(title == null || titleText == null),
         assert(content == null || contentText == null);
 
@@ -71,9 +76,16 @@ class AppDialog extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (icon != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                  child: Align(alignment: Alignment.centerLeft, child: icon),
+                ),
               if (titleWidget != null)
                 Padding(
-                  padding: effectiveTitlePadding,
+                  padding: icon != null
+                      ? const EdgeInsets.fromLTRB(24, 12, 24, 0)
+                      : effectiveTitlePadding,
                   child: titleWidget,
                 )
               else
@@ -91,13 +103,20 @@ class AppDialog extends StatelessWidget {
               if (actions != null && actions!.isNotEmpty)
                 Padding(
                   padding: effectiveActionsPadding,
-                  child: Wrap(
-                    alignment: _wrapAlignment(
-                        actionsAlignment ?? MainAxisAlignment.end),
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: actions!,
-                  ),
+                  child: icon != null
+                      ? Row(children: [
+                          for (var i = 0; i < actions!.length; i++) ...[
+                            if (i > 0) const SizedBox(width: 12),
+                            Expanded(child: actions![i]),
+                          ],
+                        ])
+                      : Wrap(
+                          alignment: _wrapAlignment(
+                              actionsAlignment ?? MainAxisAlignment.end),
+                          spacing: 12,
+                          runSpacing: 12,
+                          children: actions!,
+                        ),
                 )
               else
                 const SizedBox(height: 24),

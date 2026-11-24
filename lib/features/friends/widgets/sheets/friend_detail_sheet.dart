@@ -7,6 +7,7 @@ import 'package:zap/core/widgets/app_button.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/widgets/sheets/friend_detail_actions.dart';
+import 'package:zap/features/friends/widgets/sheets/friend_detail_stats.dart';
 import 'package:zap/features/friends/widgets/tiles/friend_tile_components.dart';
 
 /// Friend details: a bottom sheet on mobile (Figma "Friend details sheet")
@@ -139,7 +140,9 @@ class _FriendDetailSheetState extends State<FriendDetailSheet> {
         nameText,
         const SizedBox(height: AppTokens.space8),
         identity,
-        const SizedBox(height: AppTokens.space20),
+        const SizedBox(height: AppTokens.space16),
+        FriendDetailStats(friend: _friend),
+        const SizedBox(height: AppTokens.space16),
         Row(children: [Expanded(child: _shareButton())]),
         const SizedBox(height: AppTokens.space16),
         FriendDetailActionList(actions: _actions()),

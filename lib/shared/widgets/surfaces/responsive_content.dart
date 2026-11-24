@@ -21,7 +21,7 @@ AppWidthSize appWidthSizeFor(double width) {
 double appHorizontalPaddingFor(double width) {
   switch (appWidthSizeFor(width)) {
     case AppWidthSize.compact:
-      return 20;
+      return 16;
     case AppWidthSize.medium:
       return 28;
     case AppWidthSize.expanded:

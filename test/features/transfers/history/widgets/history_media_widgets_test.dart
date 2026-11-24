@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -24,19 +25,19 @@ void main() {
   tearDown(Zap.reset);
 
   testWidgets(
-      'history thumbnails retain type and send direction for absent files',
+      'history thumbnails show the file type for absent files',
       (tester) async {
     const types = {
-      'png': Icons.image_outlined,
-      'heic': Icons.image_outlined,
-      'bmp': Icons.image_outlined,
-      'mp4': Icons.play_arrow_rounded,
-      'mp3': Icons.audiotrack_outlined,
-      'pdf': Icons.picture_as_pdf_outlined,
-      'docx': Icons.description_outlined,
-      'zip': Icons.inventory_2_outlined,
-      'apk': Icons.android_outlined,
-      'bin': Icons.insert_drive_file_outlined,
+      'png': LucideIcons.image,
+      'heic': LucideIcons.image,
+      'bmp': LucideIcons.image,
+      'mp4': LucideIcons.video,
+      'mp3': LucideIcons.music,
+      'pdf': LucideIcons.file_text,
+      'docx': LucideIcons.file_text,
+      'zip': LucideIcons.archive,
+      'apk': LucideIcons.smartphone,
+      'bin': LucideIcons.file,
     };
     for (final entry in types.entries) {
       await tester.pumpWidget(MaterialApp(
@@ -45,11 +46,9 @@ void main() {
         item: _item('file.${entry.key}', sender: entry.key != 'png'),
       ))));
       expect(find.byIcon(entry.value), findsOneWidget);
-      expect(
-          find.byIcon(entry.key == 'png'
-              ? Icons.arrow_downward_rounded
-              : Icons.arrow_upward_rounded),
-          findsOneWidget);
+      // Direction lives in the row subtitle, not on the thumbnail.
+      expect(find.byIcon(Icons.arrow_upward_rounded), findsNothing);
+      expect(find.byIcon(Icons.arrow_downward_rounded), findsNothing);
       expect(tester.takeException(), isNull);
     }
   });

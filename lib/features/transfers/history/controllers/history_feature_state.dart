@@ -4,6 +4,7 @@ import 'package:zap/features/transfers/shared/services/share/share_content_servi
 import 'package:zap/shared/services/device/foreground_service_manager.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart';
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 import 'dart:io' show File;
 
 import 'package:zap/shared/state/zap.dart';
@@ -20,6 +21,7 @@ import 'package:zap/shared/services/system/history/history_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/features/transfers/history/models/history_activity_preview_entry.dart';
 import 'package:zap/features/transfers/history/models/history_filter_models.dart';
+import 'package:zap/features/transfers/history/models/history_category_match.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/core/widgets/app_toast.dart';
@@ -133,43 +135,8 @@ class HistoryFeatureState extends AppFeatureState {
           return false;
         }
       }
-      if (filters.category != HistoryCategory.all) {
-        final ext = entry.fileName.contains('.')
-            ? entry.fileName.split('.').last.toLowerCase()
-            : '';
-        if (filters.category == HistoryCategory.images) {
-          if (!const {'jpg', 'jpeg', 'png', 'webp', 'bmp', 'heic', 'gif'}
-              .contains(ext)) {
-            return false;
-          }
-        } else if (filters.category == HistoryCategory.videos) {
-          if (!const {'mp4', 'mkv', 'mov', 'avi', 'webm'}.contains(ext)) {
-            return false;
-          }
-        } else if (filters.category == HistoryCategory.audio) {
-          if (!const {'mp3', 'wav', 'm4a', 'aac', 'flac'}.contains(ext)) {
-            return false;
-          }
-        } else if (filters.category == HistoryCategory.documents) {
-          if (!const {
-            'pdf',
-            'doc',
-            'docx',
-            'txt',
-            'csv',
-            'xls',
-            'xlsx',
-            'ppt',
-            'pptx',
-            'md'
-          }.contains(ext)) {
-            return false;
-          }
-        } else if (filters.category == HistoryCategory.archives) {
-          if (!const {'zip', 'rar', '7z', 'tar', 'gz'}.contains(ext)) {
-            return false;
-          }
-        }
+      if (!historyCategoryMatches(entry.fileName, filters.category)) {
+        return false;
       }
       return true;
     }).toList(growable: false);

@@ -26,7 +26,7 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
     this.leading,
     this.actions = const [],
     this.bottom,
-    this.padding = const EdgeInsets.fromLTRB(20, 16, 20, 8),
+    this.padding = const EdgeInsets.fromLTRB(16, 16, 16, 8),
     this.bottomSpacing = 14,
     this.bottomHeight = 0,
     this.implyLeading = false,

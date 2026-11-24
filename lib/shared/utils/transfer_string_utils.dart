@@ -20,8 +20,9 @@ class TransferStringUtils {
 
   static final _unsafeFilenameChars = RegExp(r'[/\\<>:"|?*\x00-\x1F\x7F]');
   static final _trailingDotsAndSpaces = RegExp(r'[. ]+$');
-  static final _windowsReservedName =
-      RegExp(r'^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$', caseSensitive: false);
+  static final _windowsReservedName = RegExp(
+      r'^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$',
+      caseSensitive: false);
 
   /// Sanitizes a filename to prevent path traversal and remove illegal characters.
   ///

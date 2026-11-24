@@ -134,11 +134,13 @@ class _FilePreviewAudioWidgetState extends State<FilePreviewAudioWidget>
               children: [
                 Text(
                   _formatDuration(_position),
-                  style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: Colors.white70),
                 ),
                 Text(
                   _formatDuration(_duration),
-                  style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: Colors.white70),
                 ),
               ],
             ),

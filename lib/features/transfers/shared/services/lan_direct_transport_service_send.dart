@@ -14,10 +14,12 @@ class _LanSendJob {
   /// Unique per attempt, so cards, notifications and cancel routing never
   /// collide with an earlier attempt at the same file.
   String transferIdFor(int index) {
-    final id = 'lan_${_stamp}_$index';
+    final id = idAt(index);
     transferIds.add(id);
     return id;
   }
+
+  String idAt(int index) => 'lan_${_stamp}_$index';
 }
 
 extension LanDirectTransportServiceSend on LanDirectTransportService {
@@ -49,13 +51,31 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
         );
     if (first == null) return false;
 
-    final job = _LanSendJob(device, files);
+    return _sendWithRetry(
+      _LanSendJob(device, files),
+      first,
+      endpoint: endpoint,
+      connectTimeout: connectTimeout,
+    );
+  }
+
+  /// One pass over [indices] on [first] plus any extra sockets. Failures are
+  /// thrown as they are; `_sendWithRetry` decides whether to go again.
+  Future<bool> _sendAttempt(
+    _LanSendJob job,
+    List<int> indices,
+    PreparedLanConnection first, {
+    required LanDiscoveredEndpoint? endpoint,
+    required Duration connectTimeout,
+  }) async {
+    final files = job.files;
     // Large files spread across connections (on loopback, three 300 MB files
     // go ~2x faster on three sockets). Small files and bundles stay on the
     // first connection: in parallel they ran ~4x slower per file.
     final small = Queue<List<int>>();
     final large = Queue<List<int>>();
-    for (final item in _planSendItems(files, bundles: first.version >= 3)) {
+    for (final item
+        in _planSendItems(files, indices, bundles: first.version >= 3)) {
       final isSmall = item.length > 1 ||
           files[item.single].size <=
               LanDirectTransportService._bundleFileMaxBytes;
@@ -65,7 +85,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
     final connections = [first];
     try {
       connections.addAll(await _openExtraConnections(
-        device,
+        job.device,
         endpoint: endpoint,
         connectTimeout: connectTimeout,
         count: (lanes < LanDirectTransportService._parallelConnections
@@ -100,27 +120,6 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
       await Future.wait(connections.map(worker));
       if (failure != null) throw failure!;
       return job.started;
-    } catch (error) {
-      Zap.log('LanDirectTransport: sendFilesToDevice failed: $error');
-      // silentFailure only hides failures that happen before anything started,
-      // so another transport can take over. A started batch is terminal and
-      // must not leave its cards stuck in a sending state.
-      if (job.started) {
-        for (final item in activeTransfers
-            .where((t) => job.transferIds.contains(t.id))
-            .toList()) {
-          if (!item.phase.isTerminal) {
-            _putTransfer(item.copyWith(
-              status: 'Failed',
-              phase: TransferUiPhase.failed,
-              detail: AppCopy.text('ui32ab404a', [(error).toString()]),
-            ));
-          }
-        }
-      }
-      _cancelledTransferIds.removeAll(job.transferIds);
-      if (job.started) throw LanDirectTransferStartedException(error);
-      rethrow;
     } finally {
       Object? disposeError;
       for (final connection in connections) {
@@ -130,16 +129,13 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
           disposeError ??= error;
         }
       }
-      if (disposeError != null) {
-        if (job.started) throw LanDirectTransferStartedException(disposeError);
-        throw disposeError;
-      }
+      if (disposeError != null) throw disposeError;
     }
   }
 
   /// Groups runs of small files into bundles (v3 receivers only); every other
   /// file is its own item. Order is kept, so cards fill in roughly in order.
-  List<List<int>> _planSendItems(List<ShareableFile> files,
+  List<List<int>> _planSendItems(List<ShareableFile> files, List<int> indices,
       {required bool bundles}) {
     final items = <List<int>>[];
     var bundle = <int>[];
@@ -150,7 +146,7 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
       bundleBytes = 0;
     }
 
-    for (var i = 0; i < files.length; i++) {
+    for (final i in indices) {
       final size = files[i].size;
       if (!bundles || size > LanDirectTransportService._bundleFileMaxBytes) {
         items.add([i]);

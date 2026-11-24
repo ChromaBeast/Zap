@@ -2,8 +2,8 @@
 
 Auto-generated per-file mind map for the `lib/` folder. Descriptions are inferred from filenames and directory context; verify by opening the file for details.
 
-Regenerated: 2026-11-16 14:52:25Z
-Scanned: 793 files under `lib/`
+Regenerated: 2026-11-16 15:33:13Z
+Scanned: 794 files under `lib/`
 
 
 ## **(root)/**
@@ -180,6 +180,7 @@ Scanned: 793 files under `lib/`
 - `lib/features/transfers/shared/services/lan_direct_transport_service_send_bundle.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/lan_direct_transport_service_send_bytes.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/lan_direct_transport_service_send_file.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/lan_direct_transport_service_send_retry.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/lan_direct_transport_service_socket.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/lan_direct_transport_service_transfer_support.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/lan_direct_transport_service_transfers.dart` — Service: business logic or system integration

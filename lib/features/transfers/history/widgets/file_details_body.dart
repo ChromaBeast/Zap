@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -10,6 +11,7 @@ import 'package:zap/features/transfers/history/controllers/history_feature_state
 import 'package:zap/features/transfers/history/models/transfer_proof_export.dart';
 import 'package:zap/features/transfers/history/widgets/file_details_hero.dart';
 import 'package:zap/features/transfers/history/widgets/file_details_parts.dart';
+import 'package:zap/features/transfers/history/widgets/history_file_icon.dart';
 import 'package:zap/features/transfers/history/widgets/history_status_diagnostic_card.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/features/transfers/shared/widgets/share_content_preview.dart';
@@ -58,15 +60,11 @@ class FileDetailsBody extends StatelessWidget {
           const SizedBox(height: AppTokens.space20),
           FileDetailsSection(title: AppCopy.text('uic6ad2d39'), children: [
             FileDetailRow(
-                label: AppCopy.text('uife07306'),
-                value: item.fileName,
-                onCopy: () => _copy(item.fileName)),
-            FileDetailRow(
                 label: AppCopy.text('uia6478e7c'),
                 value: FileSizeFormatter.format(item.fileSize)),
             FileDetailRow(
                 label: AppCopy.text('uid155d06d'),
-                value: item.fileName.split('.').last.toUpperCase()),
+                value: _typeLabel(item.fileName)),
             FileDetailRow(
               label: AppCopy.text('ui84aecf35'),
               value: exists
@@ -98,11 +96,10 @@ class FileDetailsBody extends StatelessWidget {
                     : AppCopy.text('uifb1b510')),
             FileDetailRow(
                 label: AppCopy.text('ui3d8e8284'),
-                value: item.userOrDeviceName,
-                onCopy: () => _copy(item.userOrDeviceName)),
+                value: item.userOrDeviceName),
             FileDetailRow(
                 label: AppCopy.text('ui282db3b3'),
-                value: item.timestamp.toLocal().toString()),
+                value: _whenLabel(item.timestamp)),
             if (metadata != null) ...[
               FileDetailRow(
                   label: AppCopy.text('ui6ed44af3'),
@@ -120,6 +117,34 @@ class FileDetailsBody extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// "Video (MP4)": the category, then the extension, as in the designs.
+  static String _typeLabel(String fileName) {
+    final ext = fileName.contains('.') ? fileName.split('.').last : '';
+    final kind = switch (historyFileCategory(ext.toLowerCase())) {
+      HistoryFileKind.image => 'Image',
+      HistoryFileKind.video => 'Video',
+      HistoryFileKind.audio => 'Audio',
+      HistoryFileKind.document => 'Document',
+      HistoryFileKind.archive => 'Archive',
+      HistoryFileKind.other => 'File',
+    };
+    final label = AppCopy.translate(kind);
+    return ext.isEmpty ? label : '$label (${ext.toUpperCase()})';
+  }
+
+  /// "Today, 10:42" / "Yesterday, 09:05" / "Mar 3, 14:11".
+  static String _whenLabel(DateTime timestamp) {
+    final at = timestamp.toLocal();
+    final now = DateTime.now();
+    final day = DateTime(at.year, at.month, at.day);
+    final today = DateTime(now.year, now.month, now.day);
+    final time = DateFormat.Hm().format(at);
+    final diff = today.difference(day).inDays;
+    if (diff == 0) return '${AppCopy.translate('Today')}, $time';
+    if (diff == 1) return '${AppCopy.translate('Yesterday')}, $time';
+    return '${DateFormat.MMMd().format(at)}, $time';
   }
 
   void _copy(String text) {

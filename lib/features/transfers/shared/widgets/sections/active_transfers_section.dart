@@ -6,6 +6,7 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/shared/widgets/common/home_icon_tile.dart';
 import 'package:zap/features/transfers/shared/widgets/promoted_notifications_banner.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_loading_section.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_notice.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_source.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_desktop_split.dart';
 import 'package:zap/features/transfers/shared/widgets/transfer/transfer_progress_item.dart';
@@ -70,12 +71,15 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
           return priority == 0 ? a.key.compareTo(b.key) : priority;
         });
       final sorted = ordered.map((entry) => entry.value).toList();
+      final running = sorted.where((t) => !t.phase.isTerminal).length;
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const PromotedNotificationsBanner(),
-          HomeSectionHeader(title: AppCopy.text('ui58fd874f')),
+          if (AppPlatform.isIOS && running > 0)
+            ActiveTransfersNotice(count: running),
+          HomeSectionHeader(title: AppCopy.text('ui9a76fea7')),
           const SizedBox(height: AppTokens.space12),
           _TransferGroupList(
             transfers: sorted,
@@ -113,6 +117,10 @@ int _transferPriority(ActiveTransfer transfer) {
   }
 }
 
+/// Phones show this many transfers as full cards; the rest collapse so a
+/// long queue does not push Send files off screen.
+const _fullCardsOnPhone = 3;
+
 class _TransferGroupList extends StatelessWidget {
   const _TransferGroupList({
     required this.transfers,
@@ -145,7 +153,7 @@ class _TransferGroupList extends StatelessWidget {
                 context,
                 Duration(milliseconds: 60 * index),
               ),
-              child: compactQueue && index > 0
+              child: compactQueue && index >= _fullCardsOnPhone
                   ? _CompactTransferRow(transfer: transfer)
                   : TransferProgressItem(
                       key: ValueKey('item_${transfer.id}'),

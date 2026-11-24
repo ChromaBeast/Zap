@@ -2,6 +2,7 @@ import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'friends_search_helper.dart';
 import 'debounced_search_runner.dart';
