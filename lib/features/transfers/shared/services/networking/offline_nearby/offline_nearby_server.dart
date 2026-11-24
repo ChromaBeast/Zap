@@ -59,7 +59,8 @@ extension OfflineNearbyServer on OfflineNearbyService {
     } else if (request.method == 'PUT' && path == '/nearby/upload-stream') {
       await _handleIncomingUploadStream(request);
     } else {
-      await _writeJson(request.response, HttpStatus.notFound, {'ok': false, 'error': 'not-found'});
+      await _writeJson(request.response, HttpStatus.notFound,
+          {'ok': false, 'error': 'not-found'});
     }
   }
 
@@ -73,18 +74,20 @@ extension OfflineNearbyServer on OfflineNearbyService {
       final senderPublicKey = data['senderPublicKey'] as String? ?? '';
       final friendSessionId = data['friendSessionId'] as String?;
       final claimedSenderUid = data['senderUid'] as String? ?? '';
-      final authorization = friendSessionId == null ? null :
-          await _loadFriendLanAuthorization(
-            senderUid: claimedSenderUid,
-            senderDeviceId: data['senderDeviceId'] as String? ?? '',
-            targetDeviceId: data['targetDeviceId'] as String? ?? '',
-            sessionId: friendSessionId,
-          );
+      final authorization = friendSessionId == null
+          ? null
+          : await _loadFriendLanAuthorization(
+              senderUid: claimedSenderUid,
+              senderDeviceId: data['senderDeviceId'] as String? ?? '',
+              targetDeviceId: data['targetDeviceId'] as String? ?? '',
+              sessionId: friendSessionId,
+            );
       if (friendSessionId != null && authorization == null) {
         throw const _OfflineNearbyRequestRefused('friend-session-invalid');
       }
       final session = await _createSecureSession(
-        requestId, senderPublicKey,
+        requestId,
+        senderPublicKey,
         friendSecret: authorization?.secret,
         friendPreaccepted: authorization?.preaccepted ?? false,
         friendAcceptedTransferIds: authorization?.acceptedTransferIds,
@@ -110,8 +113,9 @@ extension OfflineNearbyServer on OfflineNearbyService {
           .toList(growable: false);
       if (session.friendPreaccepted &&
           (session.friendAcceptedTransferIds == null ||
-              files.isEmpty || files.any((file) =>
-                  !session.friendAcceptedTransferIds!.contains(file.transferId)))) {
+              files.isEmpty ||
+              files.any((file) => !session.friendAcceptedTransferIds!
+                  .contains(file.transferId)))) {
         throw const _OfflineNearbyRequestRefused('file-not-accepted');
       }
       if (files.any((file) => file.deferredSha256 && file.sha256 != null)) {
@@ -162,7 +166,8 @@ extension OfflineNearbyServer on OfflineNearbyService {
         {'accepted': false, 'error': error.errorCode},
       );
     } on _OfflineNearbySecurityException catch (error) {
-      Zap.log('OfflineNearby: request security check failed (${error.errorCode})');
+      Zap.log(
+          'OfflineNearby: request security check failed (${error.errorCode})');
       await _writeJson(
         request.response,
         HttpStatus.badRequest,
@@ -187,10 +192,15 @@ extension OfflineNearbyServer on OfflineNearbyService {
     final file = accepted?.fileForTransfer(transferId);
     final session = await _verifiedSecureSession(request, requestId);
     if (accepted == null || file == null || session == null) {
+      // A finished cancel drops the request and its session, so a sender whose
+      // upload socket was reset still needs the verdict, not a 404.
+      final cancelled = _isNearbyTransferCancelled(transferId);
       await _writeJson(
         request.response,
-        HttpStatus.notFound,
-        {'ok': false, 'offset': 0},
+        cancelled ? HttpStatus.conflict : HttpStatus.notFound,
+        cancelled
+            ? {'ok': false, 'error': 'cancelled'}
+            : {'ok': false, 'offset': 0},
       );
       return;
     }
@@ -278,7 +288,8 @@ extension OfflineNearbyServer on OfflineNearbyService {
     }
   }
 
-  Future<void> _writeJson(HttpResponse response, int statusCode, Map<String, dynamic> data) async {
+  Future<void> _writeJson(
+      HttpResponse response, int statusCode, Map<String, dynamic> data) async {
     response.statusCode = statusCode;
     response.headers.contentType = ContentType.json;
     response.write(jsonEncode(data));
