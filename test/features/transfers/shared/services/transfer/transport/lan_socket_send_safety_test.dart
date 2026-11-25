@@ -85,8 +85,15 @@ void main() {
         ipAddress: '127.0.0.1',
         lanDirectPort: server.port,
         lanDirectEnabled: true);
+    // The receiver drops every connection after the offer, so each retry
+    // fails the same way; keep the retries but not the production back-off.
     final service = LanDirectTransportService(
-        authService: _Auth(), deviceService: _Devices());
+        authService: _Auth(), deviceService: _Devices())
+      ..retryDelays = const [
+        Duration(milliseconds: 10),
+        Duration(milliseconds: 10),
+        Duration(milliseconds: 10),
+      ];
     transport = LanSocketTransferTransport(
         lanTransport: service, lanDiscoveryService: null);
     job = AutoTransferJob(
