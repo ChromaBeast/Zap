@@ -63,6 +63,48 @@ extension OfflineNearbyReceiveSecure on OfflineNearbyService {
     return session;
   }
 
+  Future<void> _handleResumeRequest(HttpRequest request) async {
+    final requestId = request.uri.queryParameters['requestId'] ?? '';
+    final transferId = request.uri.queryParameters['transferId'] ?? '';
+    // A finished cancel drops the request and its session, so a sender whose
+    // upload socket was reset still needs the verdict, not a 404. Check this
+    // before _verifiedSecureSession, which answers a missing session itself.
+    if (!_secureSessions.containsKey(requestId)) {
+      await _writeResumeMiss(request, transferId);
+      return;
+    }
+    final session = await _verifiedSecureSession(request, requestId);
+    if (session == null) return; // already answered
+    final accepted = _acceptedRequests[requestId];
+    final file = accepted?.fileForTransfer(transferId);
+    if (accepted == null || file == null) {
+      await _writeResumeMiss(request, transferId);
+      return;
+    }
+    if (session.isTransferCancelled(transferId)) {
+      await _writeJson(request.response, HttpStatus.conflict,
+          {'ok': false, 'error': 'cancelled'});
+      return;
+    }
+    final resolution = await _resolveReceiveResolution(accepted, file);
+    final nextChunkIndex =
+        await _nextChunkIndexForTemp(File(resolution.tempPath), file.fileSize);
+    await _writeJson(request.response, HttpStatus.ok,
+        {'ok': true, 'nextChunkIndex': nextChunkIndex});
+  }
+
+  /// Nothing to resume: a cancelled transfer says so, anything else restarts.
+  Future<void> _writeResumeMiss(HttpRequest request, String transferId) {
+    final cancelled = _isNearbyTransferCancelled(transferId);
+    return _writeJson(
+      request.response,
+      cancelled ? HttpStatus.conflict : HttpStatus.notFound,
+      cancelled
+          ? {'ok': false, 'error': 'cancelled'}
+          : {'ok': false, 'offset': 0},
+    );
+  }
+
   Future<_OfflineNearbyEncryptedPayload> _readEncryptedUpload(
     HttpRequest request,
   ) async {

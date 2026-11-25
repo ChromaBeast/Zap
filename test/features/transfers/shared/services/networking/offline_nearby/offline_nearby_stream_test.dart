@@ -132,5 +132,17 @@ void main() {
       expect(await h.received(), isEmpty);
       expect(h.temp(offer.transferId).existsSync(), isFalse);
     });
+
+    // A finished receiver cancel drops the secure session; the resume query
+    // must still answer "cancelled" once, without a second header write.
+    test('resume query after the receiver dropped the session says cancelled',
+        () async {
+      final source = await h.makeFile(2 * _mb);
+      final offer = await h.offer(source);
+      await h.receiver.debugCancelIncoming(offer.requestId, offer.transferId);
+      await expectLater(h.send(offer), throwsA(predicate(_isCancelled)));
+      expect(h.receiver.debugRouteHits[_streamPath], isNull);
+      expect(await h.received(), isEmpty);
+    });
   });
 }

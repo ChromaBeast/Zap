@@ -185,44 +185,6 @@ extension OfflineNearbyServer on OfflineNearbyService {
     }
   }
 
-  Future<void> _handleResumeRequest(HttpRequest request) async {
-    final requestId = request.uri.queryParameters['requestId'] ?? '';
-    final transferId = request.uri.queryParameters['transferId'] ?? '';
-    final accepted = _acceptedRequests[requestId];
-    final file = accepted?.fileForTransfer(transferId);
-    final session = await _verifiedSecureSession(request, requestId);
-    if (accepted == null || file == null || session == null) {
-      // A finished cancel drops the request and its session, so a sender whose
-      // upload socket was reset still needs the verdict, not a 404.
-      final cancelled = _isNearbyTransferCancelled(transferId);
-      await _writeJson(
-        request.response,
-        cancelled ? HttpStatus.conflict : HttpStatus.notFound,
-        cancelled
-            ? {'ok': false, 'error': 'cancelled'}
-            : {'ok': false, 'offset': 0},
-      );
-      return;
-    }
-    if (session.isTransferCancelled(transferId)) {
-      await _writeJson(
-        request.response,
-        HttpStatus.conflict,
-        {'ok': false, 'error': 'cancelled'},
-      );
-      return;
-    }
-    final resolution = await _resolveReceiveResolution(accepted, file);
-    final tempFile = File(resolution.tempPath);
-    final nextChunkIndex =
-        await _nextChunkIndexForTemp(tempFile, file.fileSize);
-    await _writeJson(
-      request.response,
-      HttpStatus.ok,
-      {'ok': true, 'nextChunkIndex': nextChunkIndex},
-    );
-  }
-
   Future<void> _handleCancelRequest(HttpRequest request) async {
     try {
       final data = await _readJsonRequest(
