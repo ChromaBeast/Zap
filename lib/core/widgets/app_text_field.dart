@@ -122,7 +122,7 @@ class _ZapTextFieldState extends State<AppTextField> {
           tooltip: _obscureText
               ? AppCopy.text('ui500e3555')
               : AppCopy.text('uicd577cde'),
-          visualDensity: VisualDensity.compact,
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           icon: Icon(
             _obscureText ? LucideIcons.eye_off : LucideIcons.eye,
             size: 20,
@@ -146,102 +146,111 @@ class _ZapTextFieldState extends State<AppTextField> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (widget.label != null) ...[
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  widget.label!,
-                  style: AppTokens.bodyMd.copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: muted,
+          // The field itself carries the label for screen readers below.
+          ExcludeSemantics(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    widget.label!,
+                    style: AppTokens.bodyMd.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: muted,
+                    ),
                   ),
                 ),
-              ),
-              if (widget.isRequired)
-                Text(
-                  ' *',
-                  style: AppTokens.bodyMd.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: danger,
+                if (widget.isRequired)
+                  Text(
+                    ' *',
+                    style: AppTokens.bodyMd.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: danger,
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: AppTokens.space8),
         ],
-        TextFormField(
-          key: widget.fieldKey,
-          focusNode: _focusNode,
-          controller: widget.controller,
-          obscureText: _obscureText,
-          textAlignVertical: TextAlignVertical.center,
-          keyboardType: widget.keyboardType,
-          textInputAction: widget.textInputAction,
-          autofillHints: widget.enabled ? widget.autofillHints : null,
-          onChanged: widget.onChanged,
-          onFieldSubmitted: widget.onFieldSubmitted,
-          validator: widget.validator == null ? null : _validate,
-          autovalidateMode: widget.autovalidateMode,
-          readOnly: widget.readOnly,
-          enabled: widget.enabled,
-          onTap: widget.onTap,
-          cursorColor: AppTokens.accentFor(context),
-          style: AppTokens.body.copyWith(color: AppTokens.textFor(context)),
-          decoration: InputDecoration(
-            hintText: widget.hint,
-            hintStyle: AppTokens.body.copyWith(color: muted),
-            errorText: widget.errorText,
-            errorMaxLines: 3,
-            errorStyle: AppTokens.bodyMd.copyWith(color: danger),
-            helperText: widget.helperText,
-            helperMaxLines: 3,
-            helperStyle: AppTokens.bodyMd.copyWith(
-              color: AppTokens.tertiaryTextFor(context),
-            ),
-            prefixIcon: widget.prefixIcon == null
-                ? null
-                : Padding(
-                    padding: const EdgeInsets.only(
-                      left: AppTokens.space16,
-                      right: AppTokens.space12,
-                    ),
-                    child: Align(
-                      widthFactor: 1,
-                      heightFactor: 1,
-                      child: IconTheme.merge(
-                        data: IconThemeData(color: muted, size: 20),
-                        child: widget.prefixIcon!,
+        Semantics(
+          label: widget.label,
+          child: TextFormField(
+            key: widget.fieldKey,
+            // Keep the error/status line under the field visible above the
+            // keyboard when the field scrolls into view.
+            scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
+            focusNode: _focusNode,
+            controller: widget.controller,
+            obscureText: _obscureText,
+            textAlignVertical: TextAlignVertical.center,
+            keyboardType: widget.keyboardType,
+            textInputAction: widget.textInputAction,
+            autofillHints: widget.enabled ? widget.autofillHints : null,
+            onChanged: widget.onChanged,
+            onFieldSubmitted: widget.onFieldSubmitted,
+            validator: widget.validator == null ? null : _validate,
+            autovalidateMode: widget.autovalidateMode,
+            readOnly: widget.readOnly,
+            enabled: widget.enabled,
+            onTap: widget.onTap,
+            cursorColor: AppTokens.accentFor(context),
+            style: AppTokens.body.copyWith(color: AppTokens.textFor(context)),
+            decoration: InputDecoration(
+              hintText: widget.hint,
+              hintStyle: AppTokens.body.copyWith(color: muted),
+              errorText: widget.errorText,
+              errorMaxLines: 3,
+              errorStyle: AppTokens.bodyMd.copyWith(color: danger),
+              helperText: widget.helperText,
+              helperMaxLines: 3,
+              helperStyle: AppTokens.bodyMd.copyWith(
+                color: AppTokens.tertiaryTextFor(context),
+              ),
+              prefixIcon: widget.prefixIcon == null
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.only(
+                        left: AppTokens.space16,
+                        right: AppTokens.space12,
+                      ),
+                      child: Align(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: IconTheme.merge(
+                          data: IconThemeData(color: muted, size: 20),
+                          child: widget.prefixIcon!,
+                        ),
                       ),
                     ),
-                  ),
-            prefixIconConstraints: const BoxConstraints(minHeight: 48),
-            suffixIcon: trailing.isEmpty
-                ? null
-                : Padding(
-                    padding: const EdgeInsets.only(right: AppTokens.space12),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: trailing,
+              prefixIconConstraints: const BoxConstraints(minHeight: 48),
+              suffixIcon: trailing.isEmpty
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.only(right: AppTokens.space12),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: trailing,
+                      ),
                     ),
-                  ),
-            suffixIconConstraints: const BoxConstraints(minHeight: 48),
-            filled: true,
-            fillColor: widget.enabled ? fill : fill.withValues(alpha: 0.55),
-            isDense: true,
-            // 14 + a 24px line (15 * 1.6) + 14 = the 52px field height.
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: AppTokens.space16,
-              vertical: 14,
+              suffixIconConstraints: const BoxConstraints(minHeight: 48),
+              filled: true,
+              fillColor: widget.enabled ? fill : fill.withValues(alpha: 0.55),
+              isDense: true,
+              // 14 + a 24px line (15 * 1.6) + 14 = the 52px field height.
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.space16,
+                vertical: 14,
+              ),
+              border: _border(restingBorder, 1),
+              enabledBorder:
+                  _border(hasError ? danger : restingBorder, hasError ? 2 : 1),
+              disabledBorder: _border(restingBorder.withValues(alpha: 0.5), 1),
+              focusedBorder:
+                  _border(hasError ? danger : AppTokens.accentFor(context), 2),
+              errorBorder: _border(danger, 2),
+              focusedErrorBorder: _border(danger, 2),
             ),
-            border: _border(restingBorder, 1),
-            enabledBorder:
-                _border(hasError ? danger : restingBorder, hasError ? 2 : 1),
-            disabledBorder: _border(restingBorder.withValues(alpha: 0.5), 1),
-            focusedBorder:
-                _border(hasError ? danger : AppTokens.accentFor(context), 2),
-            errorBorder: _border(danger, 2),
-            focusedErrorBorder: _border(danger, 2),
           ),
         ),
       ],

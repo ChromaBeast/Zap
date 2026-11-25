@@ -1,3 +1,4 @@
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/shared/utils/asset_directory.dart';
 
@@ -52,10 +53,8 @@ class _AppLoadingState extends State<AppLoading>
           Text(
             widget.message!,
             style: TextStyle(
-              color: Theme.of(context)
-                  .colorScheme
-                  .onSurface
-                  .withValues(alpha: 0.55),
+              // Muted token keeps readable contrast on the dark splash.
+              color: AppTokens.mutedTextFor(context),
               fontWeight: FontWeight.w500,
             ),
           ),

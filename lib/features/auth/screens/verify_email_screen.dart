@@ -23,6 +23,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
     with WidgetsBindingObserver {
   final AuthService _authService = Zap.find<AuthService>();
   bool _isChecking = false;
+  bool _stillUnverified = false;
   int _cooldownSeconds = 0;
   Timer? _cooldownTimer;
 
@@ -90,6 +91,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
       }
       if (showSuccessToast) {
         AppToast.info(AppCopy.text('ui39cc21f6'));
+        // Keep the guidance on screen; the toast alone is easy to miss.
+        setState(() => _stillUnverified = true);
       }
     } catch (error) {
       final f = authFeedbackMessage(error,
@@ -139,12 +142,25 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
                     style: AppTokens.body.copyWith(
                       color: AppTokens.textFor(context),
                     ),
-                    overflow: TextOverflow.ellipsis,
+                    // Wrap so the full address can be checked.
+                    softWrap: true,
                   ),
                 ),
               ],
             ),
           ),
+          if (_stillUnverified) ...[
+            const SizedBox(height: AppTokens.space12),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                AppCopy.text('uiVerifyEmailPending'),
+                style: AppTokens.bodyMd.copyWith(
+                  color: AppTokens.mutedTextFor(context),
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: AppTokens.space32),
           AuthButton(
             icon: const Icon(
@@ -166,13 +182,26 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
           ),
         ],
       ),
-      footer: AuthFooterLink(
-        actionLabel: 'Sign out',
-        actionColor: AppTokens.dangerFor(context),
-        onTap: () async {
-          await _authService.signOut();
-          await Zap.offAllNamed(AppRoutes.login);
-        },
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AuthFooterLink(
+            prompt: AppCopy.text('uiVerifyEmailWrongAddress'),
+            actionLabel: AppCopy.text('uiVerifyEmailUseDifferent'),
+            onTap: () async {
+              await _authService.signOut();
+              await Zap.offAllNamed(AppRoutes.signup);
+            },
+          ),
+          AuthFooterLink(
+            actionLabel: 'Sign out',
+            actionColor: AppTokens.dangerFor(context),
+            onTap: () async {
+              await _authService.signOut();
+              await Zap.offAllNamed(AppRoutes.login);
+            },
+          ),
+        ],
       ),
     );
   }

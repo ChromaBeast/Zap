@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/transfers/history/widgets/history_style.dart';
 import 'package:zap/shared/database/database.dart';
+import 'package:zap/features/transfers/history/models/history_peer_label.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 
 /// File name (Title M) over a muted "peer · time" line (13/400).
@@ -10,13 +11,17 @@ class HistoryItemText extends StatelessWidget {
   const HistoryItemText({
     super.key,
     required this.item,
+    this.peerName,
   });
 
   final TransferHistoryTableData item;
 
+  /// Resolved peer label; defaults to the stored name with raw ids hidden.
+  final String? peerName;
+
   @override
   Widget build(BuildContext context) {
-    final peerName = item.userOrDeviceName.trim();
+    final peerName = this.peerName ?? historyPeerLabel(item.userOrDeviceName);
     final direction = item.isSender ? 'Sent' : 'Received';
     final peerPart = peerName.isNotEmpty
         ? (item.isSender ? 'Sent to $peerName' : 'Received from $peerName')
@@ -33,7 +38,7 @@ class HistoryItemText extends StatelessWidget {
             color: AppTokens.textFor(context),
           ),
           overflow: TextOverflow.ellipsis,
-          maxLines: 1,
+          maxLines: 2,
         ),
         const SizedBox(height: 2),
         Text(
@@ -43,7 +48,7 @@ class HistoryItemText extends StatelessWidget {
             fontSize: 13,
           ),
           overflow: TextOverflow.ellipsis,
-          maxLines: 1,
+          maxLines: 2,
         ),
       ],
     );

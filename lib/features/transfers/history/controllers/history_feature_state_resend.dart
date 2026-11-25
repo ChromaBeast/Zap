@@ -1,6 +1,16 @@
 part of 'history_feature_state.dart';
 
 extension HistoryFeatureStateResend on HistoryFeatureState {
+  Iterable<DeviceModel> get _ownDevices => Zap.isRegistered<DeviceService>()
+      ? Zap.find<DeviceService>().myDevices
+      : const <DeviceModel>[];
+
+  /// History row peer label with own-device ids mapped to device names.
+  String peerLabelFor(String raw) => historyPeerLabel(
+        raw,
+        devices: _ownDevices.map((d) => (id: d.id, name: d.name)),
+      );
+
   Future<void> resendEntry(TransferHistoryTableData item) async {
     if (!await _hasFile(item)) {
       AppToast.info(AppCopy.text('uia8594442'));
@@ -64,9 +74,9 @@ extension HistoryFeatureStateResend on HistoryFeatureState {
         _metadataService.metadataForBatch(batchId).firstOrNull;
 
     if (firstMetadata?.targetKind == TransferTargetKind.device) {
-      final device = Zap.find<DeviceService>().myDevices.firstWhereOrNull(
-            (candidate) => candidate.id == firstMetadata?.targetDeviceId,
-          );
+      final device = _ownDevices.firstWhereOrNull(
+        (candidate) => candidate.id == firstMetadata?.targetDeviceId,
+      );
       if (device != null) {
         AppToast.info(AppCopy.text('ui56056156', [(device.name).toString()]));
         await remoteShare.sendFilesToDeviceBatch(shareableFiles, device);

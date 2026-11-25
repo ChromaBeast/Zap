@@ -17,7 +17,8 @@ class SetupSettingsCard extends StatefulWidget {
 
 class _SetupSettingsCardState extends State<SetupSettingsCard> {
   final PermissionService _permissions = Zap.find<PermissionService>();
-  double _completion = 0.0;
+  static const _totalSteps = 5;
+  int _completeSteps = 0;
 
   @override
   void initState() {
@@ -45,7 +46,7 @@ class _SetupSettingsCardState extends State<SetupSettingsCard> {
 
     if (mounted) {
       setState(() {
-        _completion = complete / 5.0;
+        _completeSteps = complete;
       });
     }
   }
@@ -58,12 +59,21 @@ class _SetupSettingsCardState extends State<SetupSettingsCard> {
         icon: Icons.checklist_rounded,
         title: AppCopy.text('ui65f50b6b'),
         subtitle: AppCopy.text('uia2e83a6c'),
-        trailing: AppProgressRing(
-          value: _completion,
-          size: 20,
-          color: _completion == 1.0
-              ? AppTokens.successFor(context)
-              : AppTokens.accentFor(context),
+        // A static count reads as status; a tiny partial ring looked like a
+        // spinner that never stopped and had no accessible name.
+        trailing: Semantics(
+          label: AppCopy.text(
+              'ui917dae9', [_completeSteps.toString(), _totalSteps.toString()]),
+          excludeSemantics: true,
+          child: _completeSteps >= _totalSteps
+              ? Icon(Icons.check_circle_rounded,
+                  size: 20, color: AppTokens.successFor(context))
+              : Text(
+                  '$_completeSteps/$_totalSteps',
+                  style: AppTokens.label.copyWith(
+                    color: AppTokens.mutedTextFor(context),
+                  ),
+                ),
         ),
         onTap: () async {
           await context.push(AppRoutes.setupChecklist);

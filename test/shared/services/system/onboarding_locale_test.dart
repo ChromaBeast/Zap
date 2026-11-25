@@ -48,14 +48,35 @@ void main() {
     await storage.write('app.locale', 'hi_IN');
     service = LocaleService(storage: storage)..onInit();
     expect(service.locale.value, const Locale('hi'));
-    expect(service.supportedLocales, [const Locale('en'), const Locale('hi')]);
+    expect(service.supportedLocales,
+        [const Locale('en'), const Locale('hi'), const Locale('ar')]);
+    service.onClose();
+  });
+
+  test('without a saved choice the device language is used when supported',
+      () async {
+    var service = LocaleService(
+      storage: storage,
+      deviceLocales: () => const [Locale('fr'), Locale('ar', 'EG')],
+    )..onInit();
+    expect(service.locale.value, const Locale('ar'));
+    expect(storage.read<String>('app.locale'), isNull);
+    service.onClose();
+    service = LocaleService(
+      storage: storage,
+      deviceLocales: () => const [Locale('fr')],
+    )..onInit();
+    expect(service.locale.value, const Locale('en'));
     service.onClose();
   });
 
   test(
       'locale writes supported choice and normalizes unsupported choices to English',
       () async {
-    final service = LocaleService(storage: storage)..onInit();
+    final service = LocaleService(
+      storage: storage,
+      deviceLocales: () => const [Locale('en')],
+    )..onInit();
     await service.setLocale(const Locale('en', 'US'));
     expect(storage.read<String>('app.locale'), 'en');
     await service.setLocale(const Locale('fr'));

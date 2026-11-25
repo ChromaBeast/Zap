@@ -24,7 +24,8 @@ class LanguagePickerSheet extends ConsumerWidget {
 
     final languages = [
       (code: 'en', label: AppCopy.text('ui1b9ae0bb')),
-      (code: 'hi', label: 'हिंदी')
+      (code: 'hi', label: 'हिंदी'),
+      (code: 'ar', label: 'العربية'),
     ];
 
     return Column(

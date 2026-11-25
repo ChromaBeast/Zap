@@ -1,8 +1,8 @@
+import 'package:zap/core/theme/app_directional_icons.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
@@ -61,39 +61,43 @@ class HomeHeaderVisibility extends StatelessWidget {
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => _handleTap(context, isVisible),
-        child: Row(
-          children: [
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: isVisible
-                    ? AppTokens.successFor(context)
-                    : mutedText.withValues(alpha: 0.6),
-                shape: BoxShape.circle,
+        // 48dp minimum touch target for the status chip.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: isVisible
+                      ? AppTokens.successFor(context)
+                      : mutedText.withValues(alpha: 0.6),
+                  shape: BoxShape.circle,
+                ),
               ),
-            ),
-            const SizedBox(width: 6),
-            Flexible(
-                child: Text(
-              isVisible
-                  ? AppCopy.text('uicb7a044f')
-                  : AppCopy.text('uidbaec539'),
-              style: AppTokens.bodyMd.copyWith(
-                color: isVisible ? mutedText : AppTokens.accentFor(context),
-                fontWeight: FontWeight.w500,
-                height: 1.5,
-              ),
-            )),
-            if (!isVisible) ...[
-              const SizedBox(width: 3),
-              Icon(
-                LucideIcons.chevron_right,
-                size: 13,
-                color: AppTokens.accentFor(context),
-              ),
+              const SizedBox(width: 6),
+              Flexible(
+                  child: Text(
+                isVisible
+                    ? AppCopy.text('uicb7a044f')
+                    : AppCopy.text('uidbaec539'),
+                style: AppTokens.bodyMd.copyWith(
+                  color: isVisible ? mutedText : AppTokens.accentFor(context),
+                  fontWeight: FontWeight.w500,
+                  height: 1.5,
+                ),
+              )),
+              if (!isVisible) ...[
+                const SizedBox(width: 3),
+                Icon(
+                  AppDirectionalIcons.chevronRight,
+                  size: 13,
+                  color: AppTokens.accentFor(context),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       );
     });

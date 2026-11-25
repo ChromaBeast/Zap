@@ -26,8 +26,8 @@ class HomeHeaderButton extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: SizedBox(
-          width: 44,
-          height: 44,
+          width: 48,
+          height: 48,
           child: Icon(icon, size: 20, color: AppTokens.textFor(context)),
         ),
       ),

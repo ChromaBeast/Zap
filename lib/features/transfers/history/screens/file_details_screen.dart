@@ -1,5 +1,5 @@
+import 'package:zap/core/theme/app_directional_icons.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_page_header.dart';
 import 'package:zap/features/transfers/history/widgets/file_details_body.dart';
@@ -28,7 +28,7 @@ class FileDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.only(left: 16),
           child: Center(
             child: AppPageHeaderButton(
-              icon: LucideIcons.arrow_left,
+              icon: AppDirectionalIcons.arrowLeft,
               onPressed: () => Navigator.of(context).maybePop(),
             ),
           ),

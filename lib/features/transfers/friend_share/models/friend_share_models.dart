@@ -25,10 +25,15 @@ class _QueuedFriendTransfer {
   final String friendUid;
   final String? friendName;
   final Completer<void> completer;
+
+  /// True when the user already accepted the offline-recipient prompt before
+  /// the job was queued, so preflight must not ask a second time.
+  final bool offlineConfirmed;
   _QueuedFriendTransfer({
     required this.descriptors,
     required this.friendUid,
     this.friendName,
     required this.completer,
+    this.offlineConfirmed = false,
   });
 }

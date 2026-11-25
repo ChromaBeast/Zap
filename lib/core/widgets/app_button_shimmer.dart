@@ -109,7 +109,9 @@ class _ButtonLabel extends StatelessWidget {
         Flexible(
           child: Text(
             label,
-            maxLines: 1,
+            // Large text wraps to a second line before truncating.
+            maxLines: 2,
+            textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
             style: AppTokens.label.copyWith(
               color: color,

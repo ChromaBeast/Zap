@@ -46,9 +46,10 @@ class ThemeSettingsState extends AppFeatureState {
 
   void _loadSaved() {
     final saved = _box.read<String>(_prefKey);
-    if (saved != null) {
-      _selection.value = _resolveSavedSelection(saved);
-    }
+    // Until the user picks a theme, start from the device's light/dark mode.
+    _selection.value = saved != null
+        ? _resolveSavedSelection(saved)
+        : _systemDefaultSelection();
     final savedDevMode = _box.read<bool>(_devModePrefKey);
     if (savedDevMode != null) {
       _showDeveloperDiagnostics.value = savedDevMode;
@@ -57,10 +58,12 @@ class ThemeSettingsState extends AppFeatureState {
   }
 
   Future<void> setSelection(AppThemeSelection selection) async {
-    if (_selection.value == selection) return;
-
-    _selection.value = selection;
-    update();
+    // An explicit pick is saved even when it matches the device default, so
+    // the app stops following the device after the user chooses.
+    if (_selection.value != selection) {
+      _selection.value = selection;
+      update();
+    }
     await _box.write(_prefKey, selection.name);
   }
 

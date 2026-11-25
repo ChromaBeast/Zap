@@ -1055,6 +1055,9 @@ String _appCopy(String key, List<String> arguments, AppLocalizations locale) => 
   'uid4e6f803' => locale.uid4e6f803,
   'uiSenderCancelled' => locale.uiSenderCancelled,
   'uiChooseReceiveFolder' => locale.uiChooseReceiveFolder,
+  'uiVerifyEmailPending' => locale.uiVerifyEmailPending,
+  'uiVerifyEmailWrongAddress' => locale.uiVerifyEmailWrongAddress,
+  'uiVerifyEmailUseDifferent' => locale.uiVerifyEmailUseDifferent,
   _ => key,
 };
 const _appCopySourceKeys = <String, String>{
@@ -2023,4 +2026,7 @@ const _appCopySourceKeys = <String, String>{
   "Share with your devices and friends over the internet.": 'uid4e6f803',
   "Sender cancelled": 'uiSenderCancelled',
   "Choose where to save received files": 'uiChooseReceiveFolder',
+  "Not verified yet. Open the link in the email we sent, then check again. It can take a minute, so check your spam folder too.": 'uiVerifyEmailPending',
+  "Wrong address?": 'uiVerifyEmailWrongAddress',
+  "Use a different email": 'uiVerifyEmailUseDifferent',
 };

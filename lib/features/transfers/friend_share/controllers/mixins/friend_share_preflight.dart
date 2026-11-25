@@ -2,7 +2,7 @@ part of '../friend_share_workflow.dart';
 
 extension FriendSharePreflight on FriendShareWorkflow {
   Future<bool> _preflightSend(ShareableFile file, String friendUid,
-      {String? friendName}) async {
+      {String? friendName, bool offlineConfirmed = false}) async {
     if (file.size < 0) {
       AppToast.error(AppCopy.text('uiee58d1e6'),
           detail: AppCopy.text('uic554a193'));
@@ -35,7 +35,7 @@ extension FriendSharePreflight on FriendShareWorkflow {
       }
 
       final isOnline = _friendsService.isFriendOnline(friendUid);
-      if (!isOnline) {
+      if (!isOnline && !offlineConfirmed) {
         final label = friendName ??
             (friend.friendDisplayName.isNotEmpty
                 ? friend.friendDisplayName
@@ -52,7 +52,7 @@ extension FriendSharePreflight on FriendShareWorkflow {
   }
 
   Future<bool> _preflightBatchSend(List<ShareableFile> files, String friendUid,
-      {String? friendName}) async {
+      {String? friendName, bool offlineConfirmed = false}) async {
     if (files.isEmpty) return false;
     var totalSize = 0;
     for (final file in files) {
@@ -95,7 +95,7 @@ extension FriendSharePreflight on FriendShareWorkflow {
       }
 
       final isOnline = _friendsService.isFriendOnline(friendUid);
-      if (!isOnline) {
+      if (!isOnline && !offlineConfirmed) {
         final label = friendName ??
             (friend.friendDisplayName.isNotEmpty
                 ? friend.friendDisplayName
@@ -111,6 +111,29 @@ extension FriendSharePreflight on FriendShareWorkflow {
     }
   }
 
+  /// The offline-recipient prompt to show before a job is queued, or `null`
+  /// when the friend is online or presence is not known yet (preflight then
+  /// decides). Synchronous so online sends are queued without a delay.
+  Future<bool>? _offlinePromptBeforeQueue(
+      String friendUid, String? friendName) {
+    try {
+      _friendsService.ensureListening();
+      final friend = _friendsService.friends
+          .firstWhereOrNull((f) => f.friendUserId == friendUid);
+      if (friend == null || _friendsService.isFriendOnline(friendUid)) {
+        return null;
+      }
+      final label = friendName ??
+          (friend.friendDisplayName.isNotEmpty
+              ? friend.friendDisplayName
+              : friend.friendEmail);
+      return _confirmOfflineSend(label);
+    } catch (e) {
+      Zap.log('FriendShare: offline check before queue skipped: $e');
+      return null;
+    }
+  }
+
   Future<bool> _confirmOfflineSend(String friendLabel) async {
     final result = await Zap.dialog<bool>(
       AppDialog(
@@ -119,13 +142,11 @@ extension FriendSharePreflight on FriendShareWorkflow {
         actions: [
           AppButton(
             label: AppCopy.text('ui35afca3b'),
-            variant: AppButtonVariant.ghost,
-            size: AppButtonSize.sm,
+            variant: AppButtonVariant.secondary,
             onTap: () => Zap.back(result: false),
           ),
           AppButton(
             label: AppCopy.text('ui95b82514'),
-            size: AppButtonSize.sm,
             onTap: () => Zap.back(result: true),
           ),
         ],

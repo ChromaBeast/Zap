@@ -6,14 +6,19 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:get_storage/get_storage.dart';
 
 class LocaleService extends AppResource {
-  LocaleService({GetStorage? storage}) : _storage = storage ?? GetStorage();
+  LocaleService({GetStorage? storage, List<Locale> Function()? deviceLocales})
+      : _storage = storage ?? GetStorage(),
+        _deviceLocales =
+            deviceLocales ?? (() => PlatformDispatcher.instance.locales);
 
   static const _localeKey = 'app.locale';
   final GetStorage _storage;
+  final List<Locale> Function() _deviceLocales;
 
   final supportedLocales = const <Locale>[
     Locale('en'),
     Locale('hi'),
+    Locale('ar'),
   ];
 
   final locale = const Locale('en').signal;
@@ -30,6 +35,14 @@ class LocaleService extends AppResource {
               .any((value) => value.languageCode == restored.languageCode)
           ? Locale(restored.languageCode)
           : const Locale('en');
+    } else {
+      // No choice saved yet: follow the device language when supported.
+      final device = _deviceLocales().firstWhere(
+        (value) => supportedLocales
+            .any((supported) => supported.languageCode == value.languageCode),
+        orElse: () => const Locale('en'),
+      );
+      locale.value = Locale(device.languageCode);
     }
     AppCopy.language = locale.value.languageCode;
   }
