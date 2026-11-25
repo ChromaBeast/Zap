@@ -139,6 +139,8 @@ extension OfflineNearbyTransfers on OfflineNearbyService {
     VoidCallback? primaryAction,
     String? secondaryLabel,
     VoidCallback? secondaryAction,
+    TransferActionKind? primaryKind,
+    TransferActionKind? secondaryKind,
   }) {
     final index = activeTransfers.indexWhere((item) => item.id == transferId);
     if (index == -1) return;
@@ -152,6 +154,8 @@ extension OfflineNearbyTransfers on OfflineNearbyService {
       action: primaryAction,
       secondaryActionLabel: secondaryLabel,
       secondaryAction: secondaryAction,
+      actionKind: primaryKind,
+      secondaryActionKind: secondaryKind,
     );
   }
 

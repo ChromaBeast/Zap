@@ -28,6 +28,7 @@ extension FriendShareSenderSingleFailureSupport on FriendShareWorkflow {
     required String status,
     required String detail,
     required String telemetryEnd,
+    TransferFailureReason? failureReason,
     Map<String, Object?>? telemetryData,
     bool cancelProgress = true,
     bool scheduleCleanup = false,
@@ -39,6 +40,7 @@ extension FriendShareSenderSingleFailureSupport on FriendShareWorkflow {
       transferId,
       status: status,
       detail: detail,
+      failureReason: failureReason,
       phase: status.toLowerCase().contains('failed')
           ? TransferUiPhase.failed
           : status.toLowerCase().contains('cancel')

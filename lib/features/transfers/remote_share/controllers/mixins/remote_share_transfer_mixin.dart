@@ -82,7 +82,8 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
       int? batchCount,
       int? transferredBytes,
       int? totalBytes,
-      TransferUiPhase? phase}) {
+      TransferUiPhase? phase,
+      TransferFailureReason? failureReason}) {
     final idx = _activeRemoteTransfers.indexWhere((t) => t.id == transferId);
     if (idx == -1) return;
     if (progress != null) {
@@ -110,6 +111,7 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
           ? null
           : _remoteTransferEtaFor(this, transferId, progress),
       phase: phase,
+      failureReason: failureReason,
     );
     if ((status != null && status != previousStatus) ||
         (detail != null && detail != previousDetail) ||
@@ -132,7 +134,9 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
       {String? primaryLabel,
       VoidCallback? primaryAction,
       String? secondaryLabel,
-      VoidCallback? secondaryAction}) {
+      VoidCallback? secondaryAction,
+      TransferActionKind? primaryKind,
+      TransferActionKind? secondaryKind}) {
     final idx = _activeRemoteTransfers.indexWhere((t) => t.id == transferId);
     if (idx == -1) return;
     final current = _activeRemoteTransfers[idx];
@@ -147,6 +151,8 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
           action: primaryAction,
           secondaryActionLabel: secondaryLabel,
           secondaryAction: secondaryAction,
+          actionKind: primaryKind,
+          secondaryActionKind: secondaryKind,
         );
   }
 

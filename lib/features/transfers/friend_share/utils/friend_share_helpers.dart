@@ -54,6 +54,7 @@ extension FriendShareHelpers on FriendShareWorkflow {
     int? totalBytes,
     Duration? etaRemaining,
     TransferUiPhase? phase,
+    TransferFailureReason? failureReason,
   }) {
     final t = _transfers[id];
     if (t == null) return;
@@ -76,6 +77,7 @@ extension FriendShareHelpers on FriendShareWorkflow {
       totalBytes: totalBytes,
       etaRemaining: etaRemaining,
       phase: phase,
+      failureReason: failureReason,
     );
   }
 
@@ -115,7 +117,9 @@ extension FriendShareHelpers on FriendShareWorkflow {
       {String? primaryLabel,
       VoidCallback? primaryAction,
       String? secondaryLabel,
-      VoidCallback? secondaryAction}) {
+      VoidCallback? secondaryAction,
+      TransferActionKind? primaryKind,
+      TransferActionKind? secondaryKind}) {
     final t = _transfers[id];
     if (t == null) return;
     final hasPrimary = primaryLabel != null && primaryAction != null;
@@ -128,15 +132,19 @@ extension FriendShareHelpers on FriendShareWorkflow {
             action: primaryAction,
             secondaryActionLabel: secondaryLabel,
             secondaryAction: secondaryAction,
+            actionKind: primaryKind,
+            secondaryActionKind: secondaryKind,
           );
     }
   }
 
-  void _setAction(String id, {String? label, VoidCallback? action}) {
+  void _setAction(String id,
+      {String? label, VoidCallback? action, TransferActionKind? kind}) {
     _setActions(
       id,
       primaryLabel: label,
       primaryAction: action,
+      primaryKind: kind,
     );
   }
 

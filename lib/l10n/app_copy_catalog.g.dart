@@ -1053,6 +1053,8 @@ String _appCopy(String key, List<String> arguments, AppLocalizations locale) => 
   'ui3c9d5e71' => locale.ui3c9d5e71(arguments.length > 0 ? arguments[0] : ''),
   'ui7a2e4b90' => locale.ui7a2e4b90(arguments.length > 0 ? arguments[0] : ''),
   'uid4e6f803' => locale.uid4e6f803,
+  'uiSenderCancelled' => locale.uiSenderCancelled,
+  'uiChooseReceiveFolder' => locale.uiChooseReceiveFolder,
   _ => key,
 };
 const _appCopySourceKeys = <String, String>{
@@ -2019,4 +2021,6 @@ const _appCopySourceKeys = <String, String>{
   "Yesterday": 'ui93ae68c7',
   "Select folder to share": 'uif0a1b2c3',
   "Share with your devices and friends over the internet.": 'uid4e6f803',
+  "Sender cancelled": 'uiSenderCancelled',
+  "Choose where to save received files": 'uiChooseReceiveFolder',
 };

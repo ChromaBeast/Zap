@@ -94,6 +94,7 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
     }
     final quickAccept = receivePrefs.quickAccept;
     final TransferAcceptDecision? decision;
+    var senderGone = false;
     if (quickAccept) {
       decision = TransferAcceptDecision(
         acceptedFileIds: [transferId],
@@ -103,6 +104,13 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       );
     } else {
       final sizeLabel = _humanFileSize(size);
+      // The sender cancelling finalizes this transfer id before it starts.
+      final offer = TransferOfferWatch()
+        ..watchListener<WebRTCTransferFinalization>(
+          add: _webRTCManager.addTransferFinalizedListener,
+          remove: _webRTCManager.removeTransferFinalizedListener,
+          isGoneEvent: (finalization) => finalization.transferId == transferId,
+        );
       decision = await TransferAcceptDialog.show(
         titleText: AppCopy.text('uiaf565765'),
         senderLabel: 'Device: ${senderDevice?.name ?? deviceId}',
@@ -118,7 +126,15 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
         initialDirectory: effectiveInitialDirectory,
         initialDuplicatePolicy: receivePrefs.duplicatePolicy,
         availableBytes: initialHealth.availableBytes,
+        dismissWhen: offer.gone,
       );
+      senderGone = offer.isGone;
+      offer.dispose();
+    }
+    if (decision == null && senderGone) {
+      // The sender's cancel already finalized this row; nothing to reject.
+      _scheduleCleanup(transferId);
+      return;
     }
     if (decision == null) {
       _webRTCManager.rejectIncomingTransfer();

@@ -10,8 +10,8 @@ Widget _buildTransferProgressContent({
   final phase = transfer.phase;
   final hasAction = transfer.actionLabel != null && transfer.action != null;
   // Figma shows Cancel as a plain X in the card's corner, not a footer button.
-  final cancelAsClose = hasAction &&
-      (transfer.actionLabel ?? '').toLowerCase().startsWith('cancel');
+  final cancelAsClose =
+      hasAction && transfer.actionKind == TransferActionKind.cancel;
   final hasSecondaryAction =
       transfer.secondaryActionLabel != null && transfer.secondaryAction != null;
   final isTerminal =
@@ -27,6 +27,7 @@ Widget _buildTransferProgressContent({
     hasAction: hasAction && !cancelAsClose,
     action: transfer.action,
     actionLabel: transfer.actionLabel,
+    actionKind: transfer.actionKind,
     hasSecondaryAction: hasSecondaryAction,
     secondaryAction: transfer.secondaryAction,
     secondaryActionLabel: transfer.secondaryActionLabel,
@@ -37,43 +38,22 @@ Widget _buildTransferProgressContent({
     fallbackSecondaryAction: recovery.secondaryAction,
   );
 
-  final accentColor = phase == TransferUiPhase.failed
-      ? AppTokens.dangerFor(context)
-      : phase == TransferUiPhase.cancelled
-          ? AppTokens.mutedTextFor(context)
-          : barColor;
+  final isQueuedStatus = status.toLowerCase().contains('queued');
+  final badge = _transferBadgeStyle(
+    context,
+    phase: phase,
+    isTerminal: isTerminal,
+    accent: barColor,
+    runningLabel: isQueuedStatus
+        ? AppCopy.text('ui9e437c74')
+        : progress >= 1.0 && phase == TransferUiPhase.transferring
+            ? AppCopy.text('ui86e0e3ee')
+            : phase.label,
+  );
+  final accentColor = badge.accent;
 
-  final failedLike =
-      phase == TransferUiPhase.failed || phase == TransferUiPhase.cancelled;
-  final badgeFg = isTerminal
-      ? (phase == TransferUiPhase.completed
-          ? AppTokens.successFor(context)
-          : failedLike && phase == TransferUiPhase.failed
-              ? AppTokens.dangerFor(context)
-              : AppTokens.mutedTextFor(context))
-      : AppTokens.accentFor(context);
-  final badgeBg = isTerminal
-      ? (phase == TransferUiPhase.completed
-          ? AppTokens.successFor(context).withValues(alpha: 0.14)
-          : phase == TransferUiPhase.failed
-              ? AppTokens.dangerFor(context).withValues(alpha: 0.12)
-              : AppTokens.elevatedFor(context))
-      : AppTokens.accentFor(context).withValues(alpha: 0.12);
-  final badgeLabel = phase == TransferUiPhase.completed
-      ? AppCopy.text('ui8dd31791')
-      : phase == TransferUiPhase.failed
-          ? AppCopy.text('ui5579c3d4')
-          : phase == TransferUiPhase.cancelled
-              ? AppCopy.text('uia62b09bc')
-              : status.toLowerCase().contains('queued')
-                  ? AppCopy.text('ui9e437c74')
-                  : progress >= 1.0 && phase == TransferUiPhase.transferring
-                      ? AppCopy.text('ui86e0e3ee')
-                      : phase.label;
-
-  final isQueued = phase == TransferUiPhase.waiting &&
-      progress == 0 &&
-      status.toLowerCase().contains('queued');
+  final isQueued =
+      phase == TransferUiPhase.waiting && progress == 0 && isQueuedStatus;
   final showMetrics = !isTerminal && !isQueued;
   // Running transfers show the bar and speed instead of a status chip.
   final showPill = isTerminal ||
@@ -119,9 +99,9 @@ Widget _buildTransferProgressContent({
                       if (showPill) ...[
                         const SizedBox(height: AppTokens.space4),
                         _TransferStatusPill(
-                          label: badgeLabel,
-                          foreground: badgeFg,
-                          background: badgeBg,
+                          label: badge.label,
+                          foreground: badge.foreground,
+                          background: badge.background,
                         ),
                       ],
                     ],
@@ -161,6 +141,71 @@ Widget _buildTransferProgressContent({
       ],
     ),
   );
+}
+
+typedef _TransferBadgeStyle = ({
+  String label,
+  Color foreground,
+  Color background,
+  Color accent,
+});
+
+/// Pill colours/label and icon accent for one phase. Terminal phases have
+/// fixed styling; a running row (or a terminal *status* string on a running
+/// phase) uses the accent tint with [runningLabel].
+_TransferBadgeStyle _transferBadgeStyle(
+  BuildContext context, {
+  required TransferUiPhase phase,
+  required bool isTerminal,
+  required Color accent,
+  required String runningLabel,
+}) {
+  final muted = AppTokens.mutedTextFor(context);
+  switch (phase) {
+    case TransferUiPhase.completed:
+      final success = AppTokens.successFor(context);
+      return (
+        label: AppCopy.text('ui8dd31791'),
+        foreground: success,
+        background: success.withValues(alpha: 0.14),
+        accent: accent,
+      );
+    case TransferUiPhase.failed:
+      final danger = AppTokens.dangerFor(context);
+      return (
+        label: AppCopy.text('ui5579c3d4'),
+        foreground: danger,
+        background: danger.withValues(alpha: 0.12),
+        accent: danger,
+      );
+    case TransferUiPhase.cancelled:
+      return (
+        label: AppCopy.text('uia62b09bc'),
+        foreground: muted,
+        background: AppTokens.elevatedFor(context),
+        accent: muted,
+      );
+    case TransferUiPhase.preparing:
+    case TransferUiPhase.waiting:
+    case TransferUiPhase.transferring:
+    case TransferUiPhase.verifying:
+      if (isTerminal) {
+        // Terminal status text on a non-terminal phase: neutral styling.
+        return (
+          label: runningLabel,
+          foreground: muted,
+          background: AppTokens.elevatedFor(context),
+          accent: accent,
+        );
+      }
+      final tone = AppTokens.accentFor(context);
+      return (
+        label: runningLabel,
+        foreground: tone,
+        background: tone.withValues(alpha: 0.12),
+        accent: accent,
+      );
+  }
 }
 
 /// Status pill: dot + 12/500 label on a tone tint.

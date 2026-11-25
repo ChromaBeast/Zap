@@ -14,6 +14,7 @@ LocalNearbyService localNearbyService(Ref ref) {
 @Riverpod(keepAlive: true)
 void authenticatedSessionServices(Ref ref) {
   Zap.log('Auth lifecycle: authenticated-session services bootstrap');
+  final feedback = ref.watch(transferFeedbackServiceProvider);
   ref
     ..watch(webRtcManagerProvider)
     ..watch(deviceServiceProvider)
@@ -21,7 +22,6 @@ void authenticatedSessionServices(Ref ref) {
     ..watch(transferSessionReservationServiceProvider)
     ..watch(transferTransportOverrideServiceProvider)
     ..watch(transferFeatureFlagsServiceProvider)
-    ..watch(transferFeedbackServiceProvider)
     ..watch(receivePreferencesServiceProvider)
     ..watch(sendTargetPreferencesServiceProvider)
     ..watch(transferAutomationServiceProvider)
@@ -51,6 +51,14 @@ void authenticatedSessionServices(Ref ref) {
       ..watch(nearbyNativeTransportServiceProvider)
       ..watch(localNearbyServiceProvider);
   }
+  // Feedback follows the transports' rows, so it fires off-screen too.
+  registeredAppResource<TransferFeedbackCoordinator>(
+    ref,
+    () => TransferFeedbackCoordinator(
+      sources: activeTransferFeedbackSources(),
+      feedback: () => feedback,
+    ),
+  );
 
   _scheduleSessionDeferredTasks(ref);
 }

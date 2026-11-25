@@ -3592,4 +3592,10 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get uid4e6f803 =>
       'इंटरनेट पर अपने डिवाइस और दोस्तों के साथ शेयर करें।';
+
+  @override
+  String get uiSenderCancelled => 'भेजने वाले ने रद्द कर दिया';
+
+  @override
+  String get uiChooseReceiveFolder => 'चुनें कि प्राप्त फ़ाइलें कहाँ सहेजें';
 }

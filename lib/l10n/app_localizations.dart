@@ -6619,6 +6619,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share with your devices and friends over the internet.'**
   String get uid4e6f803;
+
+  /// No description provided for @uiSenderCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender cancelled'**
+  String get uiSenderCancelled;
+
+  /// No description provided for @uiChooseReceiveFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where to save received files'**
+  String get uiChooseReceiveFolder;
 }
 
 class _AppLocalizationsDelegate

@@ -3552,4 +3552,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get uid4e6f803 =>
       'Share with your devices and friends over the internet.';
+
+  @override
+  String get uiSenderCancelled => 'Sender cancelled';
+
+  @override
+  String get uiChooseReceiveFolder => 'Choose where to save received files';
 }

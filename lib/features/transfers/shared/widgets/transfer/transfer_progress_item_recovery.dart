@@ -6,10 +6,13 @@ part of 'transfer_progress_item.dart';
   String? secondaryLabel,
   VoidCallback? secondaryAction,
 }) _deriveFallbackRecoveryAction(ActiveTransfer transfer) {
-  final raw = '${transfer.status} ${transfer.detail ?? ''}'.toLowerCase();
-  final hasPermissionIssue = raw.contains('permission');
-  final hasTimeoutIssue = raw.contains('timeout') || raw.contains('timed out');
-  final hasChecksumIssue = raw.contains('checksum') || raw.contains('verify');
+  // Producers state the reason; text matching only covers rows without one
+  // (e.g. cancelled rows), and only on the untranslated source text.
+  final reason = transfer.failureReason ??
+      inferTransferFailureReason('${transfer.status} ${transfer.detail ?? ''}');
+  final hasPermissionIssue = reason == TransferFailureReason.permission;
+  final hasTimeoutIssue = reason == TransferFailureReason.timeout;
+  final hasChecksumIssue = reason == TransferFailureReason.checksum;
   final needsRecovery = transfer.phase == TransferUiPhase.failed ||
       transfer.phase == TransferUiPhase.cancelled;
   if (!needsRecovery) {
