@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:zap/shared/models/transfer_action_kind.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
+
+export 'package:zap/shared/models/transfer_action_kind.dart'
+    show TransferActionKind, TransferFailureReason;
 
 class ActiveTransfer {
   final String id;
@@ -28,6 +32,16 @@ class ActiveTransfer {
   final String? secondaryActionLabel;
   final VoidCallback? secondaryAction;
 
+  /// What [action] does. Inferred from [actionLabel] when not given.
+  final TransferActionKind? actionKind;
+
+  /// What [secondaryAction] does. Inferred from its label when not given.
+  final TransferActionKind? secondaryActionKind;
+
+  /// Why the transfer failed. Producers set it where the failure happens;
+  /// otherwise a failed row infers it from its raw status/detail text.
+  final TransferFailureReason? failureReason;
+
   ActiveTransfer({
     required this.id,
     required this.fileName,
@@ -51,7 +65,36 @@ class ActiveTransfer {
     this.action,
     this.secondaryActionLabel,
     this.secondaryAction,
-  }) : phase = phase ?? inferTransferUiPhase(status);
+    TransferActionKind? actionKind,
+    TransferActionKind? secondaryActionKind,
+    TransferFailureReason? failureReason,
+  })  : phase = phase ?? inferTransferUiPhase(status),
+        actionKind = actionLabel == null
+            ? null
+            : actionKind ?? inferTransferActionKind(actionLabel),
+        secondaryActionKind = secondaryActionLabel == null
+            ? null
+            : secondaryActionKind ??
+                inferTransferActionKind(secondaryActionLabel),
+        failureReason = failureReason ??
+            _inferFailureReason(
+              phase ?? inferTransferUiPhase(status),
+              status,
+              detail,
+            );
+
+  static TransferFailureReason? _inferFailureReason(
+    TransferUiPhase phase,
+    String status,
+    String? detail,
+  ) {
+    if (phase != TransferUiPhase.failed) return null;
+    return inferTransferFailureReason('$status ${detail ?? ''}') ??
+        TransferFailureReason.other;
+  }
+
+  bool get _failureReasonWasInferred =>
+      failureReason == _inferFailureReason(phase, status, detail);
 
   ActiveTransfer copyWith({
     String? fileName,
@@ -75,8 +118,14 @@ class ActiveTransfer {
     VoidCallback? action,
     String? secondaryActionLabel,
     VoidCallback? secondaryAction,
+    TransferActionKind? actionKind,
+    TransferActionKind? secondaryActionKind,
+    TransferFailureReason? failureReason,
     bool clearActions = false,
   }) {
+    final keepActionKind = actionLabel == null && actionKind == null;
+    final keepSecondaryKind =
+        secondaryActionLabel == null && secondaryActionKind == null;
     return ActiveTransfer(
       id: id,
       fileName: fileName ?? this.fileName,
@@ -104,6 +153,17 @@ class ActiveTransfer {
           : (secondaryActionLabel ?? this.secondaryActionLabel),
       secondaryAction:
           clearActions ? null : (secondaryAction ?? this.secondaryAction),
+      actionKind:
+          clearActions ? null : (keepActionKind ? this.actionKind : actionKind),
+      secondaryActionKind: clearActions
+          ? null
+          : (keepSecondaryKind
+              ? this.secondaryActionKind
+              : secondaryActionKind),
+      // An explicit reason survives later status/detail edits; an inferred
+      // one is recomputed from the new text.
+      failureReason: failureReason ??
+          (_failureReasonWasInferred ? null : this.failureReason),
     );
   }
 }

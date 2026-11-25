@@ -24,7 +24,7 @@ class TransferModeSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final muted = AppTokens.mutedTextFor(context);
     if (!CapabilityDetector.hasLanTransportSupport()) {
-      return Text('Share with your devices and friends over the internet.',
+      return Text(AppCopy.text('uid4e6f803'),
           style: AppTokens.bodyMd.copyWith(color: muted));
     }
     final accent = AppTokens.accentFor(context);

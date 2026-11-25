@@ -33,19 +33,7 @@ extension HistoryFeatureStateAutoResume on HistoryFeatureState {
 
     for (final device in devices) {
       if (device.isRecentlyActive) {
-        final matches = history.where((entry) {
-          if (!autoResumeIds.contains(entry.id)) return false;
-          final status = entry.status.toLowerCase();
-          final isFailed = status == 'failed' ||
-              status == 'cancelled' ||
-              status == 'timedout' ||
-              status == 'timeout';
-          if (!isFailed) return false;
-
-          final metadata = metadataFor(entry);
-          return metadata?.targetDeviceId == device.id ||
-              entry.userOrDeviceName.toLowerCase() == device.name.toLowerCase();
-        }).toList();
+        final matches = autoResumeMatchesForDevice(device);
 
         for (final match in matches) {
           toggleAutoResume(match.id);
@@ -61,20 +49,7 @@ extension HistoryFeatureStateAutoResume on HistoryFeatureState {
 
     for (final friend in friends) {
       if (friend.isOnline.value) {
-        final matches = history.where((entry) {
-          if (!autoResumeIds.contains(entry.id)) return false;
-          final status = entry.status.toLowerCase();
-          final isFailed = status == 'failed' ||
-              status == 'cancelled' ||
-              status == 'timedout' ||
-              status == 'timeout';
-          if (!isFailed) return false;
-
-          final metadata = metadataFor(entry);
-          return metadata?.targetUid == friend.friendUserId ||
-              entry.userOrDeviceName.toLowerCase() ==
-                  friend.friendDisplayName.toLowerCase();
-        }).toList();
+        final matches = autoResumeMatchesForFriend(friend);
 
         for (final match in matches) {
           toggleAutoResume(match.id);
@@ -84,5 +59,62 @@ extension HistoryFeatureStateAutoResume on HistoryFeatureState {
         }
       }
     }
+  }
+
+  /// Auto-resume rows that should resend now that [device] is back.
+  List<TransferHistoryTableData> autoResumeMatchesForDevice(
+      DeviceModel device) {
+    return _autoResumeMatches(
+      (metadata) => metadata?.targetDeviceId,
+      peerId: device.id,
+      peerName: device.name,
+    );
+  }
+
+  /// Auto-resume rows that should resend now that [friend] is online.
+  List<TransferHistoryTableData> autoResumeMatchesForFriend(Friend friend) {
+    return _autoResumeMatches(
+      (metadata) => metadata?.targetUid,
+      peerId: friend.friendUserId,
+      peerName: friend.friendDisplayName,
+    );
+  }
+
+  List<TransferHistoryTableData> _autoResumeMatches(
+    String? Function(TransferHistoryMetadata? metadata) storedIdOf, {
+    required String peerId,
+    required String peerName,
+  }) {
+    return history.where((entry) {
+      if (!autoResumeIds.contains(entry.id)) return false;
+      final metadata = metadataFor(entry);
+      if (!_isRetryable(entry, metadata)) return false;
+      return _matchesPeer(
+        entry,
+        storedId: storedIdOf(metadata),
+        peerId: peerId,
+        peerName: peerName,
+      );
+    }).toList();
+  }
+
+  bool _isRetryable(
+    TransferHistoryTableData entry,
+    TransferHistoryMetadata? metadata,
+  ) {
+    return historyOutcomeForEntry(entry, metadata: metadata)?.isRetryable ??
+        false;
+  }
+
+  /// A stored peer id is authoritative: two devices can share a name. The
+  /// display name is only a fallback for rows recorded without an id.
+  bool _matchesPeer(
+    TransferHistoryTableData entry, {
+    required String? storedId,
+    required String peerId,
+    required String peerName,
+  }) {
+    if (storedId != null && storedId.isNotEmpty) return storedId == peerId;
+    return entry.userOrDeviceName.toLowerCase() == peerName.toLowerCase();
   }
 }

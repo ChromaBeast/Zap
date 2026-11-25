@@ -1,6 +1,7 @@
 import 'package:zap/shared/state/zap.dart';
 import 'package:drift/drift.dart';
 import 'package:zap/shared/database/database.dart';
+import 'package:zap/shared/models/transfer_outcome.dart';
 import 'package:zap/shared/services/system/storage/sensitive_data_cipher_service.dart';
 
 part 'history_service_crypto.dart';
@@ -10,6 +11,10 @@ class HistoryService extends AppResource {
   final SensitiveDataCipherService _cipher;
   bool _historyProtectionMigrationCompleted = false;
   final Map<String, _HistoryRowCacheEntry> _decryptedRowCache = {};
+
+  /// Grows with the largest page watched so paging deeper into history does
+  /// not re-decrypt every row on each table change.
+  int _decryptedRowCacheCapacity = 200;
 
   HistoryService({
     AppDatabase? db,
@@ -81,8 +86,7 @@ class HistoryService extends AppResource {
       {int limit = 50}) async* {
     final db = await _ensureDatabase();
     yield* (db.select(db.transferHistoryTable)
-          ..where((tbl) =>
-              tbl.status.isIn(const ['completed', 'failed', 'cancelled']))
+          ..where((tbl) => tbl.status.isIn(terminalTransferOutcomeTokens))
           ..orderBy([
             (t) =>
                 OrderingTerm(expression: t.timestamp, mode: OrderingMode.desc)

@@ -6547,6 +6547,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drop files to send'**
   String get ui5d0f1e01;
+
+  /// No description provided for @ui32d7a557.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get ui32d7a557;
+
+  /// No description provided for @uif050c067.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get uif050c067;
+
+  /// No description provided for @uid29421ef.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get uid29421ef;
+
+  /// No description provided for @uic7dd223e.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches your search or filters.'**
+  String get uic7dd223e;
+
+  /// No description provided for @ui240d53c9.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get ui240d53c9;
+
+  /// No description provided for @ui4c107cc7.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching older transfers…'**
+  String get ui4c107cc7;
+
+  /// No description provided for @uie7c0775e.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get uie7c0775e;
+
+  /// No description provided for @ui93ae68c7.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get ui93ae68c7;
+
+  /// No description provided for @uif0a1b2c3.
+  ///
+  /// In en, this message translates to:
+  /// **'Select folder to share'**
+  String get uif0a1b2c3;
+
+  /// No description provided for @ui3c9d5e71.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped {p0} unreadable item(s)'**
+  String ui3c9d5e71(String p0);
+
+  /// No description provided for @ui7a2e4b90.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning folder… {p0} files'**
+  String ui7a2e4b90(String p0);
+
+  /// No description provided for @uid4e6f803.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with your devices and friends over the internet.'**
+  String get uid4e6f803;
+
+  /// No description provided for @uiSenderCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sender cancelled'**
+  String get uiSenderCancelled;
+
+  /// No description provided for @uiChooseReceiveFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where to save received files'**
+  String get uiChooseReceiveFolder;
 }
 
 class _AppLocalizationsDelegate

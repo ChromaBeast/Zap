@@ -85,6 +85,7 @@ part 'mixins/remote_share_friend_send_transfer_mixin.dart';
 part 'mixins/remote_share_device_send_mixin.dart';
 part 'mixins/remote_share_picker_target_flow.dart';
 part 'mixins/remote_share_picker_file_selection.dart';
+part 'mixins/remote_share_picker_folder_scan.dart';
 part 'mixins/remote_share_picker_mixin.dart';
 part 'mixins/remote_share_dialogs_mixin.dart';
 part 'mixins/remote_share_dialog_helpers.dart';
@@ -115,6 +116,7 @@ class RemoteShareWorkflow extends AppFeatureState
         _RemoteShareDeviceSendMixin,
         _RemoteSharePickerTargetFlowMixin,
         _RemoteSharePickerFileSelectionMixin,
+        _RemoteSharePickerFolderScanMixin,
         _RemoteSharePickerMixin,
         _RemoteShareDialogsMixin,
         _RemoteShareExternalShareMixin

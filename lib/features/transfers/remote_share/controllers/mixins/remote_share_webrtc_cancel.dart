@@ -16,6 +16,7 @@ mixin _RemoteShareWebRTCCancel on _RemoteShareStateMixin {
     _setTransferActions(
       transferId,
       secondaryLabel: AppCopy.text('ui35afca3b'),
+      secondaryKind: TransferActionKind.cancel,
       secondaryAction: () {
         unawaited(_showCancelTransferDialog(transferId));
       },

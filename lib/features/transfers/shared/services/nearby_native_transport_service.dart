@@ -78,6 +78,9 @@ class NearbyNativeTransportService extends AppResource {
   final Map<String, Completer<bool>> _connectionWaiters = {};
   final Map<int, _OutgoingNearbyTransfer> _outgoingTransfers = {};
   final Map<int, _IncomingNearbyMeta> _incomingMetas = {};
+
+  /// Open accept dialogs by payload id, closed when the payload is abandoned.
+  final Map<int, TransferOfferWatch> _pendingAcceptOffers = {};
   final Map<int, String> _incomingUris = {};
   final Set<int> _incomingCompletedPayloads = <int>{};
   final Set<int> _finalizingPayloads = <int>{};

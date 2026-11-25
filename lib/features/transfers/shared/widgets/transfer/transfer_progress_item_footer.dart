@@ -8,6 +8,7 @@ Widget? _buildTransferProgressFooter({
   required bool hasAction,
   required VoidCallback? action,
   required String? actionLabel,
+  required TransferActionKind? actionKind,
   required bool hasSecondaryAction,
   required VoidCallback? secondaryAction,
   required String? secondaryActionLabel,
@@ -45,6 +46,8 @@ Widget? _buildTransferProgressFooter({
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
+      // Cancel is the common running-transfer action; keep it quiet so the
+      // card's progress, not the button, leads (Figma shows a plain dismiss).
       if (hasAction || hasSecondaryAction) ...[
         const SizedBox(height: 10),
         Wrap(
@@ -70,7 +73,7 @@ Widget? _buildTransferProgressFooter({
                 context: context,
                 onPressed: action,
                 label: actionLabel,
-                isPrimary: true,
+                isPrimary: actionKind != TransferActionKind.cancel,
                 accent: accent,
               ),
             if (!hasAction && hasFallbackAction)
@@ -99,10 +102,7 @@ Widget _transferProgressActionButton({
     onTap: onPressed,
     label: label ?? '',
     size: AppButtonSize.small,
-    // Cancel is the common running-transfer action; keep it quiet so the
-    // card's progress, not the button, leads (Figma shows a plain dismiss).
-    variant: isPrimary && !(label ?? '').toLowerCase().startsWith('cancel')
-        ? AppButtonVariant.primary
-        : AppButtonVariant.secondary,
+    variant:
+        isPrimary ? AppButtonVariant.primary : AppButtonVariant.secondary,
   );
 }

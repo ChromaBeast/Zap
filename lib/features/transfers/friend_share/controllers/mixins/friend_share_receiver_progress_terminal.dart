@@ -136,6 +136,11 @@ void _handleFriendShareProgressWatchError(
     status: 'Transfer unavailable',
     detail: detail,
     phase: TransferUiPhase.failed,
+    failureReason: error is TimeoutException
+        ? TransferFailureReason.timeout
+        : controller._progressService.isPermissionDeniedReadError(error)
+            ? TransferFailureReason.permission
+            : TransferFailureReason.other,
   );
   controller._scheduleCleanup(localTransferId);
   controller._telemetry.end(localTransferId, 'failed', data: {

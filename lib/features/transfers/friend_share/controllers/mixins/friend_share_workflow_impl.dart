@@ -44,6 +44,9 @@ class FriendShareWorkflow extends AppFeatureState {
   final _transfers = <String, ActiveTransfer>{}.signal;
   List<ActiveTransfer> get transfers => _transfers.values.toList();
 
+  /// Notifies whenever [transfers] changes, for non-widget observers.
+  Listenable get transfersListenable => _transfers;
+
   // Incoming request dialogs.
   final Set<String> _handledRequestIds = {};
   final Set<String> _requestActionsInFlight = {};

@@ -4,9 +4,9 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/shared/models/active_transfer.dart';
+import 'package:zap/shared/models/transfer_action_kind.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/app/theme/app_theme.dart';
-import 'package:zap/features/transfers/shared/services/transfer/feedback/transfer_feedback_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_helpers.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -29,18 +29,6 @@ class TransferProgressItem extends StatefulWidget {
 }
 
 class _TransferProgressItemState extends State<TransferProgressItem> {
-  // Bounded to prevent unbounded memory growth across a long session.
-  static const int _maxFeedbackIds = 500;
-  static final Set<String> _startedFeedbackIds = <String>{};
-  static final Set<String> _terminalFeedbackIds = <String>{};
-
-  static void _trackId(Set<String> set, String id) {
-    if (set.length >= _maxFeedbackIds) set.clear();
-    set.add(id);
-  }
-
-  late TransferUiPhase _lastPhase;
-  late double _lastProgress;
   final TransferProgressWindowSampler _metricsSampler =
       TransferProgressWindowSampler();
   TransferProgressSnapshot? _sampledMetrics;
@@ -50,85 +38,23 @@ class _TransferProgressItemState extends State<TransferProgressItem> {
   @override
   void initState() {
     super.initState();
-    _lastPhase = widget.transfer.phase;
-    _lastProgress = widget.transfer.progress;
     _recordMetrics(widget.transfer);
-    _notifyStartedIfNeeded(widget.transfer);
   }
 
+  // Haptics and sounds come from TransferFeedbackCoordinator, which watches
+  // the transports directly; this card only renders.
   @override
   void didUpdateWidget(covariant TransferProgressItem oldWidget) {
     super.didUpdateWidget(oldWidget);
     final transfer = widget.transfer;
     if (transfer.id != oldWidget.transfer.id) {
-      _lastPhase = transfer.phase;
-      _lastProgress = transfer.progress;
       _metricsSampler.reset();
       _sampledMetrics = null;
       _firstMetricAt = null;
       _lastTransferredBytes = null;
-      _recordMetrics(transfer);
-      _notifyStartedIfNeeded(transfer);
-      return;
     }
-
     _recordMetrics(transfer);
-    _notifyStartedIfNeeded(transfer);
-    if (!_isTerminal(oldWidget.transfer) && _isTerminal(transfer)) {
-      _notifyTerminal(transfer);
-    }
-    if (_lastPhase != TransferUiPhase.verifying &&
-        transfer.phase == TransferUiPhase.verifying) {
-      _feedback?.onConnectionEstablished();
-    }
-    if (_lastProgress < 0.5 && transfer.progress >= 0.5) {
-      _feedback?.onTransferProgress();
-    }
-    _lastPhase = transfer.phase;
-    _lastProgress = transfer.progress;
   }
-
-  TransferFeedbackService? get _feedback =>
-      Zap.maybeFind<TransferFeedbackService>();
-
-  void _notifyStartedIfNeeded(ActiveTransfer transfer) {
-    if (_isTerminal(transfer) || _startedFeedbackIds.contains(transfer.id)) {
-      return;
-    }
-    _trackId(_startedFeedbackIds, transfer.id);
-    _feedback?.onTransferStarted();
-  }
-
-  void _notifyTerminal(ActiveTransfer transfer) {
-    if (_terminalFeedbackIds.contains(transfer.id)) return;
-    _trackId(_terminalFeedbackIds, transfer.id);
-    switch (transfer.phase) {
-      case TransferUiPhase.completed:
-        if ((transfer.batchCount ?? 1) > 1) {
-          _feedback?.onBatchCompleted(transfer.batchCount ?? 1);
-        } else if (transfer.isDownload) {
-          _feedback?.onFileReceived();
-        } else {
-          _feedback?.onTransferCompleted();
-        }
-        break;
-      case TransferUiPhase.failed:
-        _feedback?.onTransferFailed();
-        break;
-      case TransferUiPhase.cancelled:
-        _feedback?.onTransferCancelled();
-        break;
-      case TransferUiPhase.preparing:
-      case TransferUiPhase.waiting:
-      case TransferUiPhase.transferring:
-      case TransferUiPhase.verifying:
-        break;
-    }
-  }
-
-  bool _isTerminal(ActiveTransfer transfer) =>
-      transfer.phase.isTerminal ||
-      TransferStringUtils.isTerminalStatus(transfer.status);
 
   void _recordMetrics(ActiveTransfer transfer) {
     final bytes = transfer.transferredBytes;

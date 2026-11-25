@@ -88,6 +88,13 @@ Future<void> _handleRemoteShareAcceptDialog(
     );
     return;
   }
+  // The sender cancelling finalizes this transfer id before it starts.
+  final offer = TransferOfferWatch()
+    ..watchListener<WebRTCTransferFinalization>(
+      add: controller._webRTCManager.addTransferFinalizedListener,
+      remove: controller._webRTCManager.removeTransferFinalizedListener,
+      isGoneEvent: (finalization) => finalization.transferId == transferId,
+    );
   final decision = await TransferAcceptDialog.show(
     titleText: AppCopy.text('uia20e7220'),
     senderLabel: senderLabel,
@@ -105,9 +112,12 @@ Future<void> _handleRemoteShareAcceptDialog(
     initialDirectory: initialDirectory,
     initialDuplicatePolicy: receivePrefs.duplicatePolicy,
     availableBytes: initialHealth.availableBytes,
+    dismissWhen: offer.gone,
   );
+  final senderGone = offer.isGone;
+  offer.dispose();
   if (decision == null) {
-    controller._webRTCManager.rejectIncomingTransfer();
+    if (!senderGone) controller._webRTCManager.rejectIncomingTransfer();
     return;
   }
 

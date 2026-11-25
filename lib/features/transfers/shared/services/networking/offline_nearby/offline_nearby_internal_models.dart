@@ -118,6 +118,9 @@ class _OfflineNearbySecureSession {
   bool verified = false;
   final Map<String, _OfflineNearbyTransferCancellation> cancelledTransfers = {};
 
+  /// Called after a transfer is newly marked cancelled.
+  void Function()? onTransferCancelled;
+
   bool markTransferCancelled(
     String transferId, {
     required String actor,
@@ -129,6 +132,7 @@ class _OfflineNearbySecureSession {
       reason: reason,
       cancelledAt: DateTime.now(),
     );
+    onTransferCancelled?.call();
     return true;
   }
 
