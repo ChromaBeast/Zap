@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:zap/shared/utils/platform_detector.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/shared/services/system/desktop/desktop_integration_service.dart';
@@ -94,6 +94,18 @@ class ForegroundServiceManager {
     }).catchError((Object error) {
       Zap.log('Background protection failed: $error');
     });
+  }
+
+  /// Forgets every lease and pending native call without running callbacks.
+  /// The bundled test run shares one isolate across test files, and a call
+  /// queued inside a finished widget test's fake clock never completes.
+  @visibleForTesting
+  static void resetForTesting() {
+    _leases.clear();
+    _operations = Future.value();
+    _iosTaskId = null;
+    _nativeRunning = false;
+    _appUpdatePending = false;
   }
 
   /// Releases all protection and informs each transport to retain recovery state.
