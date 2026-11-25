@@ -4,10 +4,11 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
   Future<void> _handleIncomingUpload(HttpRequest request) async {
     final requestId = request.uri.queryParameters['requestId'] ?? '';
     final transferId = request.uri.queryParameters['transferId'] ?? '';
+    final session = await _verifiedSecureSession(request, requestId);
+    if (session == null) return; // already answered
     final accepted = _acceptedRequests[requestId];
     final file = accepted?.fileForTransfer(transferId);
-    final session = await _verifiedSecureSession(request, requestId);
-    if (accepted == null || file == null || session == null) {
+    if (accepted == null || file == null) {
       await _writeJson(
         request.response,
         HttpStatus.notFound,
