@@ -97,6 +97,7 @@ class _DirectTransferBatchRuntime {
     required String status,
     required String detail,
     required String telemetryEnd,
+    TransferFailureReason? failureReason,
     String? toastTitle,
     String? toastDetail,
   }) async {
@@ -114,6 +115,7 @@ class _DirectTransferBatchRuntime {
       sameLocalNetworkHint: sameLocalNetworkHint,
       status: status,
       detail: detail,
+      failureReason: failureReason,
       telemetryEnd: telemetryEnd,
     );
     if (toastTitle != null) {

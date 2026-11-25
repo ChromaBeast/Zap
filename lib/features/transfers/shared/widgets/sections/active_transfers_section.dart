@@ -64,13 +64,7 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
 
       if (combined.isEmpty) return const SizedBox.shrink();
 
-      final ordered = combined.asMap().entries.toList()
-        ..sort((a, b) {
-          final priority =
-              _transferPriority(a.value).compareTo(_transferPriority(b.value));
-          return priority == 0 ? a.key.compareTo(b.key) : priority;
-        });
-      final sorted = ordered.map((entry) => entry.value).toList();
+      final sorted = orderActiveTransfers(combined);
       final running = sorted.where((t) => !t.phase.isTerminal).length;
 
       return Column(
@@ -93,28 +87,26 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
   }
 }
 
-int _transferPriority(ActiveTransfer transfer) {
-  if (transfer.action != null &&
-      transfer.actionLabel?.toLowerCase().startsWith('cancel') != true &&
+/// Insertion order, except rows waiting on the user rise to the top and
+/// finished rows sink. Phase changes while running never move a row, so a
+/// card does not jump under the user's finger as it progresses.
+@visibleForTesting
+List<ActiveTransfer> orderActiveTransfers(List<ActiveTransfer> transfers) {
+  final ordered = transfers.asMap().entries.toList()
+    ..sort((a, b) {
+      final band = _orderBand(a.value).compareTo(_orderBand(b.value));
+      return band == 0 ? a.key.compareTo(b.key) : band;
+    });
+  return [for (final entry in ordered) entry.value];
+}
+
+int _orderBand(ActiveTransfer transfer) {
+  final needsUser = transfer.action != null &&
+      transfer.actionKind != TransferActionKind.cancel &&
       (transfer.phase == TransferUiPhase.waiting ||
-          transfer.phase == TransferUiPhase.failed)) {
-    return 0;
-  }
-  switch (transfer.phase) {
-    case TransferUiPhase.transferring:
-      return 1;
-    case TransferUiPhase.verifying:
-      return 2;
-    case TransferUiPhase.preparing:
-      return 3;
-    case TransferUiPhase.waiting:
-      return 4;
-    case TransferUiPhase.failed:
-      return 5;
-    case TransferUiPhase.completed:
-    case TransferUiPhase.cancelled:
-      return 6;
-  }
+          transfer.phase == TransferUiPhase.failed);
+  if (needsUser) return 0;
+  return transfer.phase.isTerminal ? 2 : 1;
 }
 
 /// Phones show this many transfers as full cards; the rest collapse so a
@@ -180,9 +172,10 @@ class _CompactTransferRow extends StatelessWidget {
       transfer.phase.label,
       if (transfer.phase == TransferUiPhase.waiting &&
           (transfer.queuePosition ?? 0) > 0)
-        'Queue #${transfer.queuePosition}',
+        AppCopy.text('uiQueuePosition', ['${transfer.queuePosition}']),
       if (transfer.progress > 0) '$percent%',
-      if (action != null && !action.toLowerCase().startsWith('cancel')) action,
+      if (action != null && transfer.actionKind != TransferActionKind.cancel)
+        action,
     ].join(' · ');
     return ExpansionTile(
       key: ValueKey('queue_${transfer.id}'),

@@ -95,6 +95,8 @@ mixin _LocalShareStateMixin on AppFeatureState {
     VoidCallback? primaryAction,
     String? secondaryLabel,
     VoidCallback? secondaryAction,
+    TransferActionKind? primaryKind,
+    TransferActionKind? secondaryKind,
   }) {
     final transfer = _transfers[id];
     if (transfer == null) return;
@@ -111,6 +113,8 @@ mixin _LocalShareStateMixin on AppFeatureState {
           action: primaryAction,
           secondaryActionLabel: secondaryLabel,
           secondaryAction: secondaryAction,
+          actionKind: primaryKind,
+          secondaryActionKind: secondaryKind,
         );
   }
 

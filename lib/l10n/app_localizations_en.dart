@@ -3511,4 +3511,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ui5d0f1e01 => 'Drop files to send';
+
+  @override
+  String get uiSenderCancelled => 'Sender cancelled';
+
+  @override
+  String get uiChooseReceiveFolder => 'Choose where to save received files';
 }

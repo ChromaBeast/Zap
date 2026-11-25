@@ -128,6 +128,7 @@ extension FriendShareSenderSingle on FriendShareWorkflow {
         friendName: friendName,
         status: 'Failed (connect)',
         detail: AppCopy.text('uif93b3e8e'),
+        failureReason: TransferFailureReason.timeout,
         telemetryEnd: 'timeout',
         scheduleCleanup: true,
         toastTitle: 'Connection timed out',

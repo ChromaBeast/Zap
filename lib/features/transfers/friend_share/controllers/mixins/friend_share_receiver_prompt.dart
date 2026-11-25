@@ -66,6 +66,7 @@ Future<void> _promptFriendShareRequestAcceptance(
   }
   final quickAccept = receivePrefs.quickAccept;
   final TransferAcceptDecision? decision;
+  var senderGone = false;
   if (quickAccept) {
     decision = TransferAcceptDecision(
       acceptedFileIds: files
@@ -76,6 +77,7 @@ Future<void> _promptFriendShareRequestAcceptance(
       rememberSenderTrust: false,
     );
   } else {
+    final offer = _watchFriendShareOffer(controller, request);
     decision = await TransferAcceptDialog.show(
       titleText: files.length > 1
           ? AppCopy.text('ui1aeb17a2')
@@ -101,7 +103,16 @@ Future<void> _promptFriendShareRequestAcceptance(
           ? null
           : 'Always accept from ${request.senderName ?? 'this friend'}',
       initialRememberSender: receivePrefs.isFriendTrusted(request.senderId),
+      dismissWhen: offer.gone,
     );
+    senderGone = offer.isGone;
+    offer.dispose();
+  }
+  if (decision == null && senderGone) {
+    // Nothing to decline: the sender withdrew it or it expired.
+    controller._handledRequestIds.add(request.id);
+    controller._transfers.remove(requestTransferId);
+    return;
   }
   if (decision == null) {
     if (!controller._requestActionsInFlight.add(request.id)) {
@@ -180,4 +191,22 @@ Future<void> _promptFriendShareRequestAcceptance(
   );
   controller._setActions(requestTransferId);
   await controller._acceptRequest(request, acceptedFiles: selectedFiles);
+}
+
+/// Closes the accept dialog when the request record leaves "pending"
+/// (sender cancelled, claimed elsewhere) or its expiry passes.
+TransferOfferWatch _watchFriendShareOffer(
+  FriendShareWorkflow controller,
+  TransferRequest request,
+) {
+  final offer = TransferOfferWatch()..expireAt(request.expiresAt);
+  final recipientUid =
+      request.recipientUid ?? controller._authService.currentUser?.uid;
+  if (recipientUid != null) {
+    offer.watch<TransferRequest?>(
+      controller._requestService.watchRequest(recipientUid, request.id),
+      (next) => next == null || !next.isPending,
+    );
+  }
+  return offer;
 }

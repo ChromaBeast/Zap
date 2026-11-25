@@ -1746,5 +1746,7 @@
   },
   "ui502b7d7a": "Keep Zap open until this finishes",
   "ui1aed6aaa": "iOS pauses transfers about 30 seconds after you leave the app.",
-  "ui5d0f1e01": "Drop files to send"
+  "ui5d0f1e01": "Drop files to send",
+  "uiSenderCancelled": "Sender cancelled",
+  "uiChooseReceiveFolder": "Choose where to save received files"
 }

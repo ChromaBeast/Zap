@@ -3551,4 +3551,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ui5d0f1e01 => 'भेजने के लिए फ़ाइलें यहाँ छोड़ें';
+
+  @override
+  String get uiSenderCancelled => 'भेजने वाले ने रद्द कर दिया';
+
+  @override
+  String get uiChooseReceiveFolder => 'चुनें कि प्राप्त फ़ाइलें कहाँ सहेजें';
 }

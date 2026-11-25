@@ -87,6 +87,7 @@ extension OfflineNearbyReceive on OfflineNearbyService {
         _setTransferActions(
           file.transferId,
           primaryLabel: AppCopy.text('ui35afca3b'),
+          primaryKind: TransferActionKind.cancel,
           primaryAction: () {
             unawaited(_cancelNearbyIncomingTransfer(
               requestId: requestId,
@@ -104,6 +105,7 @@ extension OfflineNearbyReceive on OfflineNearbyService {
       throw _OfflineNearbyRequestRefused(admission.reason);
     }
 
+    final offer = _watchOfflineNearbyOffer(secureSession, files);
     final decision = await TransferAcceptDialog.show(
       titleText: files.length > 1
           ? AppCopy.text('ui1aeb17a2')
@@ -126,7 +128,9 @@ extension OfflineNearbyReceive on OfflineNearbyService {
       initialDirectory: initialDirectory,
       initialDuplicatePolicy: receivePrefs.duplicatePolicy,
       availableBytes: initialHealth.availableBytes,
+      dismissWhen: offer.gone,
     );
+    offer.dispose();
     if (decision == null) return null;
 
     final acceptedFiles = files
@@ -215,4 +219,19 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     if (acceptedRequest.files.isEmpty) return null;
     return acceptedRequest;
   }
+}
+
+/// Closes the accept dialog once the sender has cancelled every offered file.
+TransferOfferWatch _watchOfflineNearbyOffer(
+  _OfflineNearbySecureSession session,
+  List<_OfflineNearbyRequestFile> files,
+) {
+  final offer = TransferOfferWatch();
+  session.onTransferCancelled = () {
+    if (files.every((file) => session.isTransferCancelled(file.transferId))) {
+      offer.markGone();
+    }
+  };
+  offer.onDispose(() => session.onTransferCancelled = null);
+  return offer;
 }

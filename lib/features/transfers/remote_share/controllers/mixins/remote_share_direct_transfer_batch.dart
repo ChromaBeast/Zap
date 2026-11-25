@@ -242,6 +242,7 @@ Future<void> _sendDirectFilesToTargetBatch(
       failedEntries: runtime.remainingEntries(),
       status: 'Failed (connect)',
       detail: AppCopy.text('uif93b3e8e'),
+      failureReason: TransferFailureReason.timeout,
       telemetryEnd: 'timeout',
       toastTitle: 'Connection timed out',
       toastDetail: 'Check your network and try again.',

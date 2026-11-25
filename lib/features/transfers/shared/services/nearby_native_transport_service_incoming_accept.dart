@@ -54,6 +54,8 @@ extension NearbyNativeTransportServiceIncomingAccept
       return null;
     }
 
+    final offer = TransferOfferWatch();
+    _pendingAcceptOffers[meta.payloadId] = offer;
     final decision = await TransferAcceptDialog.show(
       titleText: AppCopy.text('ui2a951d42'),
       senderLabel: senderLabel,
@@ -74,7 +76,12 @@ extension NearbyNativeTransportServiceIncomingAccept
       rememberSenderLabel: senderUid == myUid || senderUid == null
           ? null
           : 'Always auto-accept from this sender',
+      dismissWhen: offer.gone,
     );
+    if (identical(_pendingAcceptOffers[meta.payloadId], offer)) {
+      _pendingAcceptOffers.remove(meta.payloadId);
+    }
+    offer.dispose();
     if (decision == null ||
         !decision.acceptedFileIds.contains(meta.transferId)) {
       return null;
