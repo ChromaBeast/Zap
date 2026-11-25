@@ -1,0 +1,6 @@
+• History shows all your transfers, with "No matches" and Clear filters when a search finds nothing.
+• Skipped files no longer show as Failed.
+• Completion sound and vibration play even with many transfers running or when you are on another tab.
+• The incoming file prompt closes if the sender cancels.
+• Folders with unreadable items still share, and large folders show scan progress.
+• Fixed LAN and nearby transfers that could hang or show an error instead of "Cancelled".
