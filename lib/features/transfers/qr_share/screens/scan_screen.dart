@@ -1,3 +1,4 @@
+import 'package:zap/core/theme/app_directional_icons.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:math' as math;
 
@@ -150,7 +151,7 @@ class _ScanScreenState extends State<ScanScreen> {
                 child: AppAppBar(
                   titleText: AppCopy.text('ui7a27ff7d'),
                   leading: AppIconButton(
-                    icon: LucideIcons.arrow_left,
+                    icon: AppDirectionalIcons.arrowLeft,
                     onTap: () => Zap.back(result: false),
                   ),
                   actions: [

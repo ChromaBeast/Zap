@@ -111,7 +111,8 @@ void main() {
         matching: find.byWidgetPredicate((widget) =>
             widget is Scrollable &&
             widget.axisDirection == AxisDirection.down));
-    for (final label in ['Nearby phone', 'Friend 0', 'Last Windows laptop']) {
+    // Same order as Home: nearby, own devices, then friends.
+    for (final label in ['Nearby phone', 'Last Windows laptop', 'Friend 5']) {
       await tester.scrollUntilVisible(find.text(label), 100,
           scrollable: scrollable);
       await tester.pumpAndSettle();
@@ -119,14 +120,16 @@ void main() {
           find.ancestor(
               of: find.text(label), matching: find.byType(CircularTargetCard)),
           findsOneWidget);
+      if (label == 'Last Windows laptop') {
+        expect(
+            find.text('My device · Open Zap on this device'), findsOneWidget);
+      }
     }
     final lastRow = find.ancestor(
-        of: find.text('Last Windows laptop'),
-        matching: find.byType(CircularTargetCard));
+        of: find.text('Friend 5'), matching: find.byType(CircularTargetCard));
     await tester.ensureVisible(lastRow);
     await tester.pumpAndSettle();
     expect(tester.getRect(lastRow).bottom, lessThanOrEqualTo(616));
-    expect(find.text('My device · Open Zap on this device'), findsOneWidget);
     expect(tester.takeException(), isNull);
     appRootNavigatorKey.currentState!.pop();
     await tester.pumpAndSettle();

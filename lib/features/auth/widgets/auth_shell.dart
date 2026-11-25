@@ -125,6 +125,10 @@ class _FormColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     const vertical = AppTokens.space16;
     final horizontal = split ? AppTokens.space48 : AppTokens.space24;
+    // Short phones (e.g. 320x640 at large text) need tighter gaps so the
+    // submit and footer actions stay on screen.
+    final compact = MediaQuery.sizeOf(context).height < 720;
+    final sectionGap = compact ? AppTokens.space20 : AppTokens.space32;
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -139,7 +143,7 @@ class _FormColumn extends StatelessWidget {
           heroTone: shell.heroTone,
           centered: shell.centered,
         ),
-        const SizedBox(height: AppTokens.space32),
+        SizedBox(height: sectionGap),
         shell.form,
         if (shell.footer != null) ...[
           const SizedBox(height: AppTokens.space24),
@@ -171,7 +175,7 @@ class _FormColumn extends StatelessWidget {
                   if (split || shell.centered)
                     const SizedBox(height: AppTokens.space16),
                   Padding(
-                    padding: const EdgeInsets.only(bottom: AppTokens.space32),
+                    padding: EdgeInsets.only(bottom: sectionGap),
                     child: content,
                   ),
                   if (shell.showLegalFooter)

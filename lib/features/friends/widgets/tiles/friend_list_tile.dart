@@ -48,7 +48,9 @@ class FriendListTile extends StatelessWidget {
             child: Row(
               children: [
                 Semantics(
-                  label: online ? null : AppCopy.text('uif42ffecf'),
+                  label: online
+                      ? AppCopy.text('uibc3b88aa')
+                      : AppCopy.text('uif42ffecf'),
                   child: FriendAvatar(
                     label: label,
                     photoUrl: friend.photoUrl,
@@ -64,6 +66,7 @@ class FriendListTile extends StatelessWidget {
                     Icons.star_rounded,
                     size: 16,
                     color: AppTokens.warningStrong,
+                    semanticLabel: AppCopy.text('ui7c6c19ed'),
                   ),
                   const SizedBox(width: 4),
                 ],

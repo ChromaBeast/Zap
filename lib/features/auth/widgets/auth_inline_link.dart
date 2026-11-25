@@ -23,17 +23,25 @@ class AuthInlineLink extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppTokens.r8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTokens.space4,
-            vertical: AppTokens.space4,
-          ),
-          child: Text(
-            label,
-            style: AppTokens.bodyMd.copyWith(
-              color: color ?? AppTokens.accentFor(context),
-              fontWeight: FontWeight.w600,
-              fontSize: fontSize,
+        // 48dp minimum touch target around the short link text.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTokens.space4,
+              vertical: AppTokens.space4,
+            ),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(
+                label,
+                style: AppTokens.bodyMd.copyWith(
+                  color: color ?? AppTokens.accentFor(context),
+                  fontWeight: FontWeight.w600,
+                  fontSize: fontSize,
+                ),
+              ),
             ),
           ),
         ),

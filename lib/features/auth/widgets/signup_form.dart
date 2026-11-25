@@ -37,7 +37,7 @@ class _SignupFormState extends State<SignupForm> {
   final _confirmKey = GlobalKey<FormFieldState<String>>();
   final _strength = ValueNotifier<double>(0);
   bool _isLoading = false,
-      _agreeTerms = true,
+      _agreeTerms = false,
       _handleAvailable = false,
       _handleSearchEnabled = true,
       _accountCreated = false;

@@ -1,0 +1,6 @@
+• Arabic language with right-to-left layout. Zap now follows your phone's language and light/dark setting until you pick one.
+• Sending to an offline friend asks first, before anything is queued.
+• History shows device names instead of long IDs.
+• Clearer email verification, with a way to use a different address.
+• Bigger tap targets, better screen reader labels and fixes for large text.
+• Fixed onboarding sometimes closing the app.

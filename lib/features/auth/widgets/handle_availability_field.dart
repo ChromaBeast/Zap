@@ -166,6 +166,9 @@ class _HandleAvailabilityFieldState extends State<HandleAvailabilityField> {
         Semantics(
           liveRegion: true,
           label: _message,
+          // The label already carries the status; the spinner must not add
+          // a stray "0%" value.
+          excludeSemantics: true,
           child: Row(
             children: [
               if (_status == HandleAvailabilityStatus.checking)

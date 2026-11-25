@@ -1,8 +1,8 @@
+import 'package:zap/core/theme/app_directional_icons.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
 class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -36,7 +36,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
     if (leadingWidget == null && canPop) {
       leadingWidget = IconButton(
         tooltip: AppCopy.text('uic2954bc2'),
-        icon: const Icon(LucideIcons.chevron_left, size: 24),
+        icon: const Icon(AppDirectionalIcons.chevronLeft, size: 24),
         onPressed: () => Navigator.maybePop(context),
       );
     }

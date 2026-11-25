@@ -144,6 +144,13 @@ class _PickerTargetsState extends State<_PickerTargets> {
                 controller: controller,
               ),
             ),
+          // Same order as Home: own devices before friends, so they are not
+          // hidden below a long friends grid.
+          if (filteredDevices.isNotEmpty)
+            _RemoteDeviceListSection(
+              devices: filteredDevices,
+              controller: controller,
+            ),
           if (filteredFriends.isNotEmpty)
             _TargetGridSection(
               title: AppCopy.text('ui63cc7b7a'),
@@ -152,11 +159,6 @@ class _PickerTargetsState extends State<_PickerTargets> {
                 friend: filteredFriends[index],
                 controller: controller,
               ),
-            ),
-          if (filteredDevices.isNotEmpty)
-            _RemoteDeviceListSection(
-              devices: filteredDevices,
-              controller: controller,
             ),
         ],
       );

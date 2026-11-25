@@ -6,7 +6,7 @@ import 'package:zap/features/auth/widgets/auth_inline_link.dart';
 ///
 /// Replaces three different ones: a zero-padding [TextButton] on login, a ghost
 /// [AppButton] on forgot-password, and a [TextButton] carrying an inline
-/// [TextStyle] on verify-email. The action is a 44px tap target announced as a
+/// [TextStyle] on verify-email. The action is a 48px tap target announced as a
 /// button via [AuthInlineLink], and the row wraps instead of overflowing at
 /// large text scales.
 class AuthFooterLink extends StatelessWidget {

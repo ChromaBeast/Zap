@@ -1,3 +1,4 @@
+import 'package:zap/core/theme/app_directional_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -124,7 +125,7 @@ class _StripBody extends StatelessWidget {
                           .copyWith(color: AppTokens.mutedTextFor(context)),
                     ),
                     const SizedBox(width: AppTokens.space4),
-                    Icon(LucideIcons.chevron_right,
+                    Icon(AppDirectionalIcons.chevronRight,
                         size: 16, color: AppTokens.mutedTextFor(context)),
                   ],
                 ),

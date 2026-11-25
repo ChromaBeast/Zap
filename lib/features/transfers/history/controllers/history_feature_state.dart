@@ -22,6 +22,7 @@ import 'package:zap/features/transfers/shared/services/transfer/history/transfer
 import 'package:zap/features/transfers/history/models/history_activity_preview_entry.dart';
 import 'package:zap/features/transfers/history/models/history_filter_models.dart';
 import 'package:zap/features/transfers/history/models/history_category_match.dart';
+import 'package:zap/features/transfers/history/models/history_peer_label.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/models/transfer_outcome.dart';
 import 'package:zap/shared/services/system/history/history_presentation.dart';

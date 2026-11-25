@@ -15,8 +15,11 @@ class AppearanceSettingsCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ctrl = ref.watch(themeSettingsProvider);
     final locale = ref.watch(localeServiceProvider);
-    final activeLangName =
-        locale.locale.value.languageCode == 'hi' ? 'हिंदी' : 'English';
+    final activeLangName = switch (locale.locale.value.languageCode) {
+      'hi' => 'हिंदी',
+      'ar' => 'العربية',
+      _ => 'English',
+    };
 
     return AppCard(
       padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),

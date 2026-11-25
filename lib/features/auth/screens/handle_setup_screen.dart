@@ -1,3 +1,4 @@
+import 'package:zap/core/theme/app_directional_icons.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -103,7 +104,7 @@ class _HandleSetupScreenState extends State<HandleSetupScreen> {
             const SizedBox(height: AppTokens.space32),
             AuthButton(
               icon: Icon(
-                LucideIcons.arrow_right,
+                AppDirectionalIcons.arrowRight,
                 size: 20,
                 color: _handleAvailable && !_isSaving
                     ? Colors.white

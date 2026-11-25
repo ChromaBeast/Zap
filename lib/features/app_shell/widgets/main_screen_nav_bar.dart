@@ -23,8 +23,9 @@ class MainScreenNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = mainScreenDestinations(badges);
 
-    // Design: full-width bar on the elevated surface with a top hairline,
-    // equal-width tabs and the Share action kept at the trailing edge.
+    // Design: full-width bar on the elevated surface with a top hairline and
+    // equal-width slots; Share is the trailing slot, labelled like the tabs so
+    // it does not read as a button covering a fourth tab.
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppTokens.elevatedSurfaceFor(context),
@@ -37,7 +38,7 @@ class MainScreenNavBar extends StatelessWidget {
         minimum: const EdgeInsets.only(bottom: AppTokens.space8),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-              AppTokens.space8, AppTokens.space8, AppTokens.space12, 0),
+              AppTokens.space8, AppTokens.space8, AppTokens.space8, 0),
           child: Row(
             children: [
               for (var index = 0; index < items.length; index++)
@@ -50,7 +51,7 @@ class MainScreenNavBar extends StatelessWidget {
                     onTap: () => onTabSelected(index),
                   ),
                 ),
-              _NavBarShareButton(onTap: onQuickActions),
+              Expanded(child: _NavBarShareButton(onTap: onQuickActions)),
             ],
           ),
         ),
@@ -150,15 +151,36 @@ class _NavBarShareButton extends StatelessWidget {
         child: GestureDetector(
           onTap: onTap,
           behavior: HitTestBehavior.opaque,
-          child: Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: AppTokens.primaryDark,
-              borderRadius: BorderRadius.circular(AppTokens.r16),
+          child: SizedBox(
+            height: 56,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 64,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: AppTokens.primaryDark,
+                    borderRadius: BorderRadius.circular(AppTokens.rFull),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Icon(LucideIcons.plus,
+                      color: Colors.white, size: 22),
+                ),
+                const SizedBox(height: AppTokens.space4),
+                Text(
+                  mainScreenShareLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTokens.bodyMd.copyWith(
+                    color: AppTokens.textFor(context),
+                    fontSize: 12,
+                    height: 1.2,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
-            alignment: Alignment.center,
-            child: const Icon(LucideIcons.plus, color: Colors.white, size: 24),
           ),
         ),
       ),
