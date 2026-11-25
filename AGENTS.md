@@ -64,8 +64,14 @@ For Dart changes, run `flutter analyze lib` (never bare `flutter analyze`) and
 `dart run scripts/check_dart_file_lengths.dart`.
 Before committing app changes, run the full suite once. CI order:
 file lengths → locator and empty-catch ratchets (`scripts/check_*.dart`) →
-`flutter analyze lib` → `flutter test --coverage` →
+`flutter analyze lib` → bundled tests (`dart run scripts/generate_test_bundle.dart`,
+then `flutter test --coverage test/_bundle/*_bundle.dart`) →
 `dart run scripts/check_coverage.dart`. CI uses Flutter 3.47.7.
+The bundle runs every VM test file in a few shared isolates; a failure is
+reported under the file's path as a group name, so re-run that file alone.
+A test file that leaks global state: reset it in
+`test/support/test_bundle_isolation.dart` or list the file in the script's
+`_ownIsolate`. Never edit or commit the generated `test/_bundle/`.
 Cloud function changes: run `npm test` in `functions/social_nudge`.
 Use `flutter pub get` only when dependency/setup work requires it; regenerate
 code with `dart run build_runner build --delete-conflicting-outputs` as needed.

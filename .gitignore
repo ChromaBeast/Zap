@@ -32,6 +32,8 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+# Test bundle entrypoints written by scripts/generate_test_bundle.dart.
+/test/_bundle/
 
 # Browser database build metadata and compiler sidecars.
 /web/sqlite3.wasm

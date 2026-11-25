@@ -22,6 +22,49 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Skips the browser and functions jobs when a PR cannot affect them.
+  # Manual (workflow_dispatch) runs always run every job.
+  changes:
+    name: Detect changed areas
+    timeout-minutes: 5
+    runs-on: [self-hosted, macOS]
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      browser: ${{ github.event_name != 'pull_request' || steps.filter.outputs.browser == 'true' }}
+      functions: ${{ github.event_name != 'pull_request' || steps.filter.outputs.functions == 'true' }}
+    steps:
+      - name: Filter changed paths
+        id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            browser:
+              - '.github/workflows/pr_checks.yml'
+              - 'lib/**'
+              - 'web/**'
+              - 'assets/**'
+              - 'l10n.yaml'
+              - 'pubspec.yaml'
+              - 'pubspec.lock'
+              - 'scripts/prepare_web.dart'
+              - 'scripts/build_web.dart'
+              - 'test/shared/browser_platform_file.dart'
+              - 'test/shared/models/shareable_file_browser_test.dart'
+              - 'test/shared/utils/transfer_checksum_browser_test.dart'
+              - 'test/shared/utils/browser_runtime_test.dart'
+              - 'test/features/transfers/shared/services/networking/webrtc/peer_test_support.dart'
+              - 'test/features/transfers/shared/services/networking/webrtc/webrtc_browser_*_test.dart'
+            functions:
+              - '.github/workflows/pr_checks.yml'
+              - 'functions/**'
+              - 'firebase.json'
+              - 'firestore.rules'
+              - 'firestore.indexes.json'
+              - 'database.rules.json'
+
   verify:
     name: Analyze, Test, and Guardrails
     # A hung step would otherwise hold the single self-hosted runner for
@@ -69,14 +112,22 @@ jobs:
       - name: Analyze Flutter app
         run: flutter analyze lib
 
+      # Compiling ~230 test files one by one dominated this step, so the
+      # generator bundles them into a few shard entrypoints that compile once
+      # and run in parallel (see scripts/generate_test_bundle.dart). Failures
+      # are still reported under each source file's path.
       - name: Run tests with coverage
-        run: flutter test --coverage
+        run: |
+          dart run scripts/generate_test_bundle.dart
+          flutter test --coverage test/_bundle/*_bundle.dart
 
       - name: Enforce coverage threshold
         run: dart run scripts/check_coverage.dart
 
   browser:
     name: Browser transfers and compilation
+    needs: changes
+    if: needs.changes.outputs.browser == 'true'
     # flutter test hangs instead of exiting when Chrome fails to launch.
     timeout-minutes: 20
     # GitHub-hosted runners are blocked by Actions billing; run on the
@@ -129,6 +180,8 @@ jobs:
 
   functions:
     name: Cloud Functions and Security Rules
+    needs: changes
+    if: needs.changes.outputs.functions == 'true'
     timeout-minutes: 20
     runs-on: [self-hosted, macOS]
     defaults:
