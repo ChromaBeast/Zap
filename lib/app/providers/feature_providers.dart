@@ -15,6 +15,7 @@ import 'package:zap/features/transfers/history/controllers/history_feature_state
 import 'package:zap/features/transfers/local_share/controllers/local_share_workflow.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_coordinator.dart';
+import 'package:zap/features/transfers/shared/services/transfer/feedback/transfer_feedback_coordinator.dart';
 import 'package:zap/features/transfers/shared/services/transfer_workflow_warmup_service.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/services/system/history/history_service.dart';
@@ -75,6 +76,7 @@ FriendShareWorkflow friendShareWorkflow(Ref ref) {
     ..watch(friendShareRuntimeServiceProvider);
   final workflow =
       registeredAppResource<FriendShareWorkflow>(ref, FriendShareWorkflow.new);
+  TransferFeedbackCoordinator.bindRegisteredSources();
   return workflow;
 }
 
@@ -83,6 +85,7 @@ RemoteShareWorkflow remoteShareWorkflow(Ref ref) {
   ref.watch(authenticatedSessionServicesProvider);
   final workflow =
       registeredAppResource<RemoteShareWorkflow>(ref, RemoteShareWorkflow.new);
+  TransferFeedbackCoordinator.bindRegisteredSources();
   return workflow;
 }
 

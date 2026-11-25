@@ -1,0 +1,6 @@
+• History shows all your transfers, not just the latest 50, and says "No matches" with a Clear filters button when a search finds nothing.
+• Skipped files no longer show as Failed.
+• Completion sound and vibration now play even with many transfers running or when you are on another tab.
+• The incoming file prompt closes on its own if the sender cancels.
+• Folders with unreadable items still share, and large folders show scan progress.
+• More of the app is translated into Hindi.

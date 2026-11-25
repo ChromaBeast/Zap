@@ -4,6 +4,7 @@ import 'dart:io' show Platform;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/shared/state/zap.dart';
 
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
@@ -13,6 +14,7 @@ import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_models.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_sections.dart';
 
 export 'transfer_accept_dialog_models.dart';
+export 'transfer_accept_offer_watch.dart';
 export 'transfer_accept_dialog_verification_code.dart';
 
 class TransferAcceptDialog extends StatefulWidget {
@@ -28,6 +30,8 @@ class TransferAcceptDialog extends StatefulWidget {
     this.availableBytes,
     this.rememberSenderLabel,
     this.initialRememberSender = false,
+    this.dismissWhen,
+    this.dismissedMessage,
   });
 
   final String titleText;
@@ -41,6 +45,17 @@ class TransferAcceptDialog extends StatefulWidget {
   final String? rememberSenderLabel;
   final bool initialRememberSender;
 
+  /// Completes when the offer goes away (sender cancelled, request expired).
+  /// The dialog then closes itself with a null decision and a toast.
+  final Future<void>? dismissWhen;
+
+  /// Toast shown on [dismissWhen]; defaults to "Sender cancelled".
+  final String? dismissedMessage;
+
+  /// Shows the [dismissWhen] toast; replaceable so tests can observe it.
+  @visibleForTesting
+  static void Function(String message) showDismissedToast = AppToast.info;
+
   static Future<TransferAcceptDecision?> show({
     required String titleText,
     required String senderLabel,
@@ -52,6 +67,8 @@ class TransferAcceptDialog extends StatefulWidget {
     int? availableBytes,
     String? rememberSenderLabel,
     bool initialRememberSender = false,
+    Future<void>? dismissWhen,
+    String? dismissedMessage,
   }) {
     return Zap.dialog<TransferAcceptDecision>(
       TransferAcceptDialog(
@@ -65,6 +82,8 @@ class TransferAcceptDialog extends StatefulWidget {
         availableBytes: availableBytes,
         rememberSenderLabel: rememberSenderLabel,
         initialRememberSender: initialRememberSender,
+        dismissWhen: dismissWhen,
+        dismissedMessage: dismissedMessage,
       ),
       barrierDismissible: false,
     );
@@ -91,6 +110,27 @@ class _TransferAcceptDialogState extends State<TransferAcceptDialog> {
         .where((file) => file.initiallySelected)
         .map((file) => file.id)
         .toSet();
+    widget.dismissWhen?.then(
+      (_) => _dismissBySender(),
+      // A failed watch means "unknown", not "cancelled": leave it open.
+      onError: (Object error) =>
+          Zap.log('TransferAcceptDialog: dismiss watch failed: $error'),
+    );
+  }
+
+  bool _closed = false;
+
+  void _close([TransferAcceptDecision? decision]) {
+    if (_closed || !mounted) return;
+    _closed = true;
+    Navigator.of(context).pop(decision);
+  }
+
+  void _dismissBySender() {
+    if (_closed || !mounted) return;
+    _close();
+    TransferAcceptDialog.showDismissedToast(
+        widget.dismissedMessage ?? AppCopy.text('uiSenderCancelled'));
   }
 
   int get _selectedBytes {
@@ -104,7 +144,7 @@ class _TransferAcceptDialogState extends State<TransferAcceptDialog> {
     setState(() => _isPickingDirectory = true);
     try {
       final path = await FilePicker.getDirectoryPath(
-        dialogTitle: 'Choose where to save received files',
+        dialogTitle: AppCopy.text('uiChooseReceiveFolder'),
         initialDirectory:
             _supportsInitialDirectory() ? _destinationDirectory : null,
       );
@@ -149,8 +189,8 @@ class _TransferAcceptDialogState extends State<TransferAcceptDialog> {
 
   void _submit() {
     if (_selectedFileIds.isEmpty) return;
-    Zap.back(
-      result: TransferAcceptDecision(
+    _close(
+      TransferAcceptDecision(
         acceptedFileIds: _selectedFileIds.toList(growable: false),
         destinationDirectory: _destinationDirectory,
         duplicatePolicy: _duplicatePolicy,
@@ -186,11 +226,14 @@ class _TransferAcceptDialogState extends State<TransferAcceptDialog> {
             setState(() => _rememberSender = value),
       ),
       secondaryLabel: AppCopy.text('uicb4844e6'),
-      onSecondary: () => Zap.back(),
-      primaryLabel: _selectedFileIds.isEmpty
-          ? AppCopy.text('ui4dce18e')
-          : AppCopy.text('ui744f18ca'),
-      onPrimary: _submit,
+      onSecondary: _close,
+      // Disabled, not relabelled, while nothing is selected.
+      primaryAction: AppButton(
+        key: const ValueKey('transfer_accept_primary'),
+        onTap: _selectedFileIds.isEmpty ? null : _submit,
+        label: AppCopy.text('ui744f18ca'),
+        variant: AppButtonVariant.primary,
+      ),
     );
   }
 }

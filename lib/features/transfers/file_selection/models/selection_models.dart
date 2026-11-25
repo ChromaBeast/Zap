@@ -26,6 +26,14 @@ class SelectionDedupeSummary {
   final List<String> skippedNames;
 }
 
+/// Progress of a folder enumeration started from the file picker.
+class FolderScanState {
+  const FolderScanState({this.isScanning = false, this.filesFound = 0});
+
+  final bool isScanning;
+  final int filesFound;
+}
+
 class SelectionPreviewState {
   const SelectionPreviewState({
     this.file,

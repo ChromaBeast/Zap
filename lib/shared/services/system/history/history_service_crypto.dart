@@ -32,6 +32,9 @@ extension HistoryServiceCrypto on HistoryService {
   Future<List<TransferHistoryTableData>> _decryptRows(
     List<TransferHistoryTableData> rows,
   ) {
+    if (rows.length + 50 > _decryptedRowCacheCapacity) {
+      _decryptedRowCacheCapacity = rows.length + 50;
+    }
     return Future.wait(rows.map(_decryptCachedRow));
   }
 
@@ -44,7 +47,7 @@ extension HistoryServiceCrypto on HistoryService {
     final value = _decryptRow(row);
     final entry = _HistoryRowCacheEntry(row, value);
     _decryptedRowCache[row.id] = entry;
-    if (_decryptedRowCache.length > 200) {
+    if (_decryptedRowCache.length > _decryptedRowCacheCapacity) {
       _decryptedRowCache.remove(_decryptedRowCache.keys.first);
     }
     try {
@@ -139,7 +142,10 @@ extension HistoryServiceCrypto on HistoryService {
           : Value(userOrDeviceName),
       isSender: entry.isSender,
       timestamp: entry.timestamp,
-      status: entry.status,
+      // Store canonical outcome tokens so SQL filters see one spelling.
+      status: entry.status.present
+          ? Value(canonicalTransferStatus(entry.status.value))
+          : entry.status,
       filePath:
           entry.filePath.present ? Value<String?>(filePath) : entry.filePath,
     );

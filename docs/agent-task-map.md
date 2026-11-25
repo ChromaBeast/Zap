@@ -90,6 +90,9 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 - Entry: `lib/features/transfers/file_selection/screens/file_selection_screen.dart`.
 - Tests: `test/features/transfers/file_selection/`.
 - Follow selection models/widgets before exploring networking.
+- Picking/merging files: `remote_share/controllers/mixins/remote_share_picker_file_selection.dart`;
+  folder scan with progress/cancel: `remote_share_picker_folder_scan.dart`
+  (enumeration in `ShareableFile.fromDirectory`).
 - Text/link composer: `lib/features/transfers/shared/widgets/text_share_composer.dart`;
   content validation and managed sources: `services/share/share_content_service.dart`.
   Typed metadata: `lib/shared/models/share_content_kind.dart`, recovery/history

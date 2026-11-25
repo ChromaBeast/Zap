@@ -23,6 +23,8 @@ class _SocketReader {
   static const _resumeBufferedBytes = 2 * 1024 * 1024;
 
   _SocketReader(Socket socket) {
+    // Only senders watch it; the receiver must not surface it as uncaught.
+    _peerGone.future.ignore();
     _subscription = socket.listen((List<int> data) {
       final bytes = data is Uint8List ? data : Uint8List.fromList(data);
       _chunks.addLast(bytes);
@@ -32,10 +34,22 @@ class _SocketReader {
     }, onDone: () {
       _closed = true;
       _checkBuffer();
+      _signalPeerGone(const SocketException('Connection closed by peer.'));
     }, onError: (Object error, StackTrace _) {
       _error = error;
       _checkBuffer();
+      _signalPeerGone(error);
     });
+  }
+
+  /// Fails when the peer ends or breaks the connection; never for [close].
+  /// A sender watches it because a flush to a peer that closed cleanly can
+  /// wait forever without `socket.done` reporting an error.
+  Future<void> get peerGone => _peerGone.future;
+  final _peerGone = Completer<void>();
+
+  void _signalPeerGone(Object error) {
+    if (!_peerGone.isCompleted) _peerGone.completeError(error);
   }
 
   late final StreamSubscription<List<int>> _subscription;

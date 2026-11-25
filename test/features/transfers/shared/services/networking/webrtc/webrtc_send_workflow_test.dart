@@ -131,8 +131,8 @@ void main() {
           transferSessionId: 'session',
           createStream: (_) => const Stream.empty());
       expect(result.status, status);
-      expect(harness.history.rows.single.status.value,
-          status == 'skipped' ? 'completed' : status);
+      // Skipped is recorded as skipped (a success, labelled "Skipped").
+      expect(harness.history.rows.single.status.value, status);
     });
   }
 

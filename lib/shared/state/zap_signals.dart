@@ -67,6 +67,15 @@ class AppSignalList<E> extends ListBase<E> with ChangeNotifier {
   final List<E> _items;
   final StreamController<List<E>> _streamController =
       StreamController<List<E>>.broadcast();
+  int _revision = 0;
+
+  /// Bumped on every mutation. [value] returns a fresh unmodifiable copy on
+  /// each read, so callers caching derived data key on this instead of
+  /// list identity.
+  int get revision {
+    _ReactiveTracker.current?.add(this);
+    return _revision;
+  }
 
   @override
   void dispose() {
@@ -154,7 +163,11 @@ class AppSignalList<E> extends ListBase<E> with ChangeNotifier {
   void refresh() => _changed();
 
   void _changed() {
-    _streamController.add(value);
+    _revision += 1;
+    // Only build a snapshot copy when someone is listening to the stream.
+    if (_streamController.hasListener) {
+      _streamController.add(List<E>.unmodifiable(_items));
+    }
     notifyListeners();
   }
 }

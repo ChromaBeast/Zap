@@ -116,8 +116,10 @@ void main() {
 
   test('gives up after the last retry and fails the card', () async {
     final file = await outgoing('movie.bin', 6 * 1024 * 1024, 4);
+    // Each retry resumes from the receiver's partial, so the cut must stay
+    // well below a third of the file or three attempts can finish it.
     final proxy = await _DroppingProxy.start(lan.port,
-        dropAfter: 2 * 1024 * 1024, dropCount: 99);
+        dropAfter: 512 * 1024, dropCount: 99);
 
     await expectLater(
       lan.sender.sendFilesToDevice(lan.targetOn(proxy.port), [file]),

@@ -51,4 +51,84 @@ void main() {
         items.single.copyWith(relativePath: '', sourceRoot: '/root');
     expect(changed.normalizedRelativePath, 'note.txt');
   });
+
+  test('unreadable subfolders are skipped and reported by their own path',
+      () async {
+    final directory = await Directory.systemTemp.createTemp('zap_unreadable');
+    final locked = Directory('${directory.path}/locked');
+    await locked.create();
+    await File('${locked.path}/secret.txt').writeAsString('secret');
+    await File('${directory.path}/open.txt').writeAsString('open');
+    await Process.run('chmod', ['000', locked.path]);
+    addTearDown(() async {
+      await Process.run('chmod', ['755', locked.path]);
+      await directory.delete(recursive: true);
+    });
+
+    final unreadable = <String>[];
+    final files = await ShareableFile.fromDirectory(directory.path,
+        onUnreadable: unreadable.add);
+    expect(files.map((f) => f.displayPath), ['open.txt']);
+    expect(unreadable, isNotEmpty);
+    expect(unreadable.every((path) => path.contains('locked')), isTrue);
+    expect(unreadable, isNot(contains(directory.path)));
+    await expectLater(ShareableFile.fromDirectory(directory.path),
+        throwsA(isA<FileSystemException>()));
+  }, skip: Platform.isWindows ? 'POSIX permissions only' : false);
+
+  test('batched stats keep case-insensitive ordering and report progress',
+      () async {
+    final directory = await Directory.systemTemp.createTemp('zap_batches');
+    addTearDown(() => directory.delete(recursive: true));
+    await Directory('${directory.path}/Sub').create();
+    final expected = <String>[];
+    for (var i = 0; i < 150; i++) {
+      final name = '${i.isEven ? 'F' : 'f'}${i.toString().padLeft(3, '0')}';
+      final relative = i % 3 == 0 ? 'Sub/$name' : name;
+      await File('${directory.path}/$relative').writeAsString('x' * (i % 7));
+      expected.add(relative);
+    }
+    expected.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+
+    final progress = <int>[];
+    final files = await ShareableFile.fromDirectory(directory.path,
+        statBatchSize: 7, onProgress: progress.add);
+    expect(files.map((f) => f.displayPath), expected);
+    expect(progress.last, 150);
+    for (var i = 1; i < progress.length; i++) {
+      expect(progress[i], greaterThanOrEqualTo(progress[i - 1]));
+    }
+    expect(progress.length, greaterThan(2));
+    final defaultBatch = await ShareableFile.fromDirectory(directory.path);
+    expect(defaultBatch.map((f) => f.displayPath), expected);
+    expect(defaultBatch.map((f) => f.size), files.map((f) => f.size));
+  });
+
+  test('a cancelled folder scan stops with DirectoryScanCancelledException',
+      () async {
+    final directory = await Directory.systemTemp.createTemp('zap_cancel');
+    addTearDown(() => directory.delete(recursive: true));
+    for (var i = 0; i < 20; i++) {
+      await File('${directory.path}/f$i').writeAsString('$i');
+    }
+    var cancelled = false;
+    await expectLater(
+        ShareableFile.fromDirectory(directory.path,
+            statBatchSize: 4,
+            onProgress: (_) => cancelled = true,
+            isCancelled: () => cancelled),
+        throwsA(isA<DirectoryScanCancelledException>()));
+  });
+
+  test('duplicate selection reports every skipped file, even shared names',
+      () {
+    final kept = ShareableFile(name: 'a.txt', size: 1, path: '/x/a.txt');
+    final dup = ShareableFile(name: 'a.txt', size: 1, path: '/x/./a.txt');
+    final other = ShareableFile(name: 'b.txt', size: 1, path: '/x/b.txt');
+    final skipped = <ShareableFile>[];
+    final unique = uniqueShareableFiles([dup, other],
+        existing: [kept], onSkipped: skipped.add);
+    expect(unique, [other]);
+    expect(skipped, [dup]);
+  });
 }

@@ -125,27 +125,49 @@ class ShareableFile {
     return Future.wait(files.map(fromPlatformFile));
   }
 
-  static Future<List<ShareableFile>> fromDirectory(String directoryPath,
-      {void Function(String)? onUnreadable}) async {
+  /// Lists every regular file below [directoryPath] (links are not followed),
+  /// sorted case-insensitively by relative path.
+  ///
+  /// With [onUnreadable], entries that cannot be listed or stat'ed are skipped
+  /// and reported by their own path; without it the first error is rethrown.
+  /// [onProgress] receives the number of files found so far, and a scan whose
+  /// [isCancelled] returns true throws [DirectoryScanCancelledException].
+  static Future<List<ShareableFile>> fromDirectory(
+    String directoryPath, {
+    void Function(String path)? onUnreadable,
+    void Function(int filesFound)? onProgress,
+    bool Function()? isCancelled,
+    int statBatchSize = 64,
+  }) async {
+    void checkCancelled() {
+      if (isCancelled?.call() ?? false) throw DirectoryScanCancelledException();
+    }
+
     final root = Directory(directoryPath);
     if (!await root.exists()) {
       return const <ShareableFile>[];
     }
+    final batchSize = statBatchSize < 1 ? 1 : statBatchSize;
 
     final fileEntities = <File>[];
     final entities = root.list(recursive: true, followLinks: false);
     await for (final entity in onUnreadable == null
         ? entities
-        : entities.handleError((Object error) => onUnreadable(directoryPath))) {
+        : entities.handleError((Object error) => onUnreadable(
+            error is FileSystemException && error.path != null
+                ? error.path!
+                : directoryPath))) {
+      checkCancelled();
       if (entity is File) {
         fileEntities.add(entity);
+        if (fileEntities.length % batchSize == 0) {
+          onProgress?.call(fileEntities.length);
+        }
       }
     }
+    onProgress?.call(fileEntities.length);
 
-    // Parallelize file.length() stats and ShareableFile building
-    final items = await Future.wait(fileEntities.map((entity) async {
-      final fileName = p.basename(entity.path);
-      final relativePath = p.relative(entity.path, from: root.path);
+    Future<ShareableFile?> build(File entity) async {
       int size;
       try {
         size = await entity.length();
@@ -155,30 +177,41 @@ class ShareableFile {
         return null;
       }
       return ShareableFile(
-        name: fileName,
+        name: p.basename(entity.path),
         size: size,
         path: entity.path,
-        relativePath: relativePath,
+        relativePath: p.relative(entity.path, from: root.path),
         sourceRoot: root.path,
       );
-    }));
-
-    // Sort with cached lowercase normalizedRelativePath keys
-    final readableItems = items.whereType<ShareableFile>().toList();
-    final cachedKeys = <ShareableFile, String>{};
-    for (final item in readableItems) {
-      cachedKeys[item] = item.normalizedRelativePath.toLowerCase();
     }
 
-    readableItems.sort((a, b) {
-      final keyA = cachedKeys[a]!;
-      final keyB = cachedKeys[b]!;
-      final byPath = keyA.compareTo(keyB);
+    // Stat in bounded batches so huge folders do not queue one pending
+    // future per file.
+    final keyed = <({String key, ShareableFile item})>[];
+    for (var start = 0; start < fileEntities.length; start += batchSize) {
+      checkCancelled();
+      final end = (start + batchSize).clamp(0, fileEntities.length);
+      final batch =
+          await Future.wait(fileEntities.getRange(start, end).map(build));
+      for (final item in batch) {
+        if (item == null) continue;
+        keyed.add((key: item.normalizedRelativePath.toLowerCase(), item: item));
+      }
+    }
+
+    keyed.sort((a, b) {
+      final byPath = a.key.compareTo(b.key);
       if (byPath != 0) return byPath;
-      return a.size.compareTo(b.size);
+      return a.item.size.compareTo(b.item.size);
     });
-    return readableItems;
+    return [for (final entry in keyed) entry.item];
   }
+}
+
+/// Thrown by [ShareableFile.fromDirectory] when its scan is cancelled.
+class DirectoryScanCancelledException implements Exception {
+  @override
+  String toString() => 'DirectoryScanCancelledException';
 }
 
 String shareableFileSelectionKey(ShareableFile item) {
@@ -192,9 +225,12 @@ String shareableFileSelectionKey(ShareableFile item) {
   return 'fallback:${item.normalizedRelativePath}:${item.size}';
 }
 
+/// Drops files whose selection key is already in [existing] or earlier in
+/// [files]; each dropped file is passed to [onSkipped].
 List<ShareableFile> uniqueShareableFiles(
   Iterable<ShareableFile> files, {
   Iterable<ShareableFile> existing = const [],
+  void Function(ShareableFile file)? onSkipped,
 }) {
   final seenKeys = existing.map(shareableFileSelectionKey).toSet();
   final uniqueFiles = <ShareableFile>[];
@@ -203,6 +239,8 @@ List<ShareableFile> uniqueShareableFiles(
     final key = shareableFileSelectionKey(file);
     if (seenKeys.add(key)) {
       uniqueFiles.add(file);
+    } else {
+      onSkipped?.call(file);
     }
   }
 

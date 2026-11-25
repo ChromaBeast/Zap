@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:zap/shared/database/connection/connection.dart' as impl;
+import 'package:zap/shared/database/history_status_migration.dart';
 import 'package:zap/shared/database/tables/friend_tables.dart';
 import 'package:zap/shared/database/tables/notification_tables.dart';
 
@@ -12,7 +13,8 @@ class TransferHistoryTable extends Table {
   TextColumn get userOrDeviceName => text()();
   BoolColumn get isSender => boolean()();
   DateTimeColumn get timestamp => dateTime()();
-  TextColumn get status => text()(); // 'completed', 'failed', 'cancelled'
+  // Canonical TransferOutcome token ('completed', 'skipped', 'failed', ...).
+  TextColumn get status => text()();
   TextColumn get filePath => text().nullable()();
 
   @override
@@ -24,7 +26,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? impl.openConnection());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -59,6 +61,10 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 5) {
             await m.createTable(systemNoticesTable);
+          }
+          if (from < 6) {
+            // Legacy builds wrote mixed-case / alternate status spellings.
+            await normalizeHistoryStatuses(this, transferHistoryTable);
           }
         },
       );

@@ -137,6 +137,8 @@ class FakeRemoteShareWorkflow extends Fake
   final selectionSortMode = SelectionSortMode.dateAdded.signal;
   @override
   final sendMode = TransferSendMode.auto.signal;
+  @override
+  final folderScanState = const FolderScanState().signal;
 }
 
 class FakeFriendShareWorkflow extends Fake

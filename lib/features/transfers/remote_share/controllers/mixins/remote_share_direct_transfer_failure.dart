@@ -11,11 +11,12 @@ void _failDirectTransferEntries(
   required bool? sameLocalNetworkHint,
   required String status,
   required String detail,
+  TransferFailureReason? failureReason,
   required String telemetryEnd,
 }) {
   for (final entry in entries) {
     controller._updateTransfer(entry.transferId,
-        status: status, detail: detail);
+        status: status, detail: detail, failureReason: failureReason);
     controller._updateRemoteRecovery([entry.transferId],
         status: status, detail: detail);
     _scheduleDirectTransferRetry(

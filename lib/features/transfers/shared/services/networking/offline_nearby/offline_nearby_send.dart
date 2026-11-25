@@ -139,6 +139,7 @@ extension OfflineNearbySend on OfflineNearbyService {
         _setTransferActions(
           desc.transferId,
           primaryLabel: AppCopy.text('ui35afca3b'),
+          primaryKind: TransferActionKind.cancel,
           primaryAction: () {
             unawaited(_cancelNearbyOutgoingTransfer(
               peer: peer,

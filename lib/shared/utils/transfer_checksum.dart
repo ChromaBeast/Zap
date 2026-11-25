@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io' show File;
-import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
@@ -10,9 +9,10 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'transfer_checksum_cache.dart';
+import 'transfer_checksum_isolate.dart';
 
-/// Progress callback for checksum calculation
-typedef ChecksumProgressCallback = void Function(double progress);
+export 'transfer_checksum_isolate.dart'
+    show ChecksumProgressCallback, checksumIsolateProgressIntervalBytes;
 
 class TransferChecksum {
   const TransferChecksum._();
@@ -68,7 +68,8 @@ class TransferChecksum {
     int fileSize = 0,
     ChecksumProgressCallback? onProgress,
   }) async {
-    final digestSink = _DigestSink();
+    final reporter = ChecksumProgressReporter(onProgress);
+    final digestSink = ChecksumDigestSink();
     final inputSink = sha256.startChunkedConversion(digestSink);
     var bytesRead = 0;
     var lastYield = DateTime.now();
@@ -76,9 +77,7 @@ class TransferChecksum {
       await for (final chunk in stream) {
         inputSink.add(chunk);
         bytesRead += chunk.length;
-        if (fileSize > 0 && onProgress != null) {
-          onProgress((bytesRead / fileSize).clamp(0.0, 1.0));
-        }
+        reporter.reportBytes(bytesRead, fileSize);
         if (kIsWeb &&
             DateTime.now().difference(lastYield).inMilliseconds >= 16) {
           await Future<void>.delayed(Duration.zero);
@@ -88,20 +87,25 @@ class TransferChecksum {
     } finally {
       inputSink.close();
     }
-    onProgress?.call(1.0);
+    reporter.complete();
     return digestSink.value?.toString();
   }
 
   /// Calculates SHA256 for a file at the given path.
   ///
   /// For large files, this automatically uses a background isolate to prevent
-  /// blocking the main thread. Progress updates are provided via [onProgress].
+  /// blocking the main thread. Progress updates are provided via [onProgress]:
+  /// strictly increasing values, ending with exactly one 1.0. Results are
+  /// cached by path, size and modification time whether or not progress is
+  /// requested; a cache hit (or joining an in-flight calculation) reports only
+  /// the final 1.0.
   static Future<String?> sha256ForFilePath(
     String path, {
     bool useIsolate = true,
     int isolateThresholdBytes = 10 * 1024 * 1024,
     ChecksumProgressCallback? onProgress,
     int? fileSize,
+    int isolateProgressIntervalBytes = checksumIsolateProgressIntervalBytes,
   }) async {
     final file = File(path);
     if (!await file.exists()) return null;
@@ -109,13 +113,15 @@ class TransferChecksum {
     final size = stat.size;
     final key =
         '${await file.resolveSymbolicLinks()}|$size|${stat.modified.microsecondsSinceEpoch}';
+    final reporter = ChecksumProgressReporter(onProgress);
     Future<String?> calculate() async {
       final value = await _calculateFileHash(
         path,
         size,
         useIsolate: useIsolate,
         isolateThresholdBytes: isolateThresholdBytes,
-        onProgress: onProgress,
+        isolateProgressIntervalBytes: isolateProgressIntervalBytes,
+        reporter: reporter,
       );
       final after = await file.stat();
       if (after.size != size || after.modified != stat.modified) {
@@ -124,10 +130,8 @@ class TransferChecksum {
       return value;
     }
 
-    final digest = await (onProgress == null
-        ? _cache.getOrCompute(key, calculate)
-        : calculate());
-    onProgress?.call(1.0);
+    final digest = await _cache.getOrCompute(key, calculate);
+    reporter.complete();
     return digest;
   }
 
@@ -136,64 +140,43 @@ class TransferChecksum {
     int size, {
     required bool useIsolate,
     required int isolateThresholdBytes,
-    ChecksumProgressCallback? onProgress,
+    required int isolateProgressIntervalBytes,
+    required ChecksumProgressReporter reporter,
   }) async {
-    final file = File(path);
-
     // Use isolate for large files to prevent UI jank
     if (useIsolate && size >= isolateThresholdBytes) {
-      return _sha256InIsolate(path, size, onProgress);
+      return _sha256InIsolate(
+          path, size, reporter, isolateProgressIntervalBytes);
     }
 
     // For small files, calculate directly
-    if (onProgress != null) {
-      return _sha256WithProgress(path, size, onProgress);
+    if (reporter.isActive) {
+      return _sha256WithProgress(path, size, reporter);
     }
 
-    final digest = await sha256.bind(file.openRead()).first;
+    final digest = await sha256.bind(File(path).openRead()).first;
     return digest.toString();
   }
 
-  /// Calculates SHA256 in a background isolate.
+  /// Calculates SHA256 in a background isolate, forwarding its progress.
   static Future<String?> _sha256InIsolate(
     String path,
     int fileSize,
-    ChecksumProgressCallback? onProgress,
+    ChecksumProgressReporter reporter,
+    int progressIntervalBytes,
   ) async {
     try {
-      final result = await Isolate.run(() {
-        final file = File(path);
-        if (!file.existsSync()) return null;
-
-        final digestSink = _DigestSink();
-        final inputSink = sha256.startChunkedConversion(digestSink);
-        final accessFile = file.openSync();
-
-        try {
-          final buffer = Uint8List(64 * 1024);
-          while (true) {
-            final bytesRead = accessFile.readIntoSync(buffer);
-            if (bytesRead <= 0) break;
-            if (bytesRead < buffer.length) {
-              inputSink.add(buffer.sublist(0, bytesRead));
-            } else {
-              inputSink.add(buffer);
-            }
-          }
-        } finally {
-          inputSink.close();
-          accessFile.closeSync();
-        }
-
-        return digestSink.value?.toString();
-      });
-
-      onProgress?.call(1.0);
-      return result;
+      return await sha256FileInIsolate(
+        path,
+        progressIntervalBytes: progressIntervalBytes,
+        onBytesRead: reporter.isActive
+            ? (bytesRead) => reporter.reportBytes(bytesRead, fileSize)
+            : null,
+      );
     } catch (error) {
       Zap.log('TransferChecksum: isolate calculation failed: $error');
-      if (onProgress != null) {
-        return _sha256WithProgress(path, fileSize, onProgress);
+      if (reporter.isActive) {
+        return _sha256WithProgress(path, fileSize, reporter);
       }
       final file = File(path);
       if (!await file.exists()) return null;
@@ -206,21 +189,19 @@ class TransferChecksum {
   static Future<String?> _sha256WithProgress(
     String path,
     int fileSize,
-    ChecksumProgressCallback onProgress,
+    ChecksumProgressReporter reporter,
   ) async {
     final file = File(path);
     if (!await file.exists()) return null;
 
-    final digestSink = _DigestSink();
+    final digestSink = ChecksumDigestSink();
     final inputSink = sha256.startChunkedConversion(digestSink);
     var bytesRead = 0;
 
     await for (final chunk in file.openRead()) {
       inputSink.add(chunk);
       bytesRead += chunk.length;
-      if (fileSize > 0) {
-        onProgress(bytesRead / fileSize);
-      }
+      reporter.reportBytes(bytesRead, fileSize);
     }
 
     inputSink.close();
@@ -244,16 +225,4 @@ class TransferChecksum {
     final bytes = file.readAsBytesSync();
     return sha256.convert(bytes).toString();
   }
-}
-
-class _DigestSink implements Sink<Digest> {
-  Digest? value;
-
-  @override
-  void add(Digest data) {
-    value = data;
-  }
-
-  @override
-  void close() {}
 }

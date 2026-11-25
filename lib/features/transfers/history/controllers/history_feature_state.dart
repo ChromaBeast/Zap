@@ -23,6 +23,8 @@ import 'package:zap/features/transfers/history/models/history_activity_preview_e
 import 'package:zap/features/transfers/history/models/history_filter_models.dart';
 import 'package:zap/features/transfers/history/models/history_category_match.dart';
 import 'package:zap/shared/database/database.dart';
+import 'package:zap/shared/models/transfer_outcome.dart';
+import 'package:zap/shared/services/system/history/history_presentation.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
@@ -31,10 +33,24 @@ part 'history_feature_state_resend.dart';
 part 'history_feature_state_activity.dart';
 part 'history_feature_state_bulk.dart';
 part 'history_feature_state_autoresume.dart';
+part 'history_feature_state_filter.dart';
+part 'history_feature_state_paging.dart';
 
 class HistoryFeatureState extends AppFeatureState {
-  static const int _historyLimit = 50;
+  static const int _pageSize = 50;
+  static const int _searchChunkSize = 200;
   static const int _recentHistoryLimit = 100;
+
+  // Paging: the watched window grows by [_pageSize] on scroll, and by
+  // [_searchChunkSize] while a search/filter needs the older rows.
+  int _historyLimit = _pageSize;
+  bool _historyExhausted = false;
+  bool _closed = false;
+  Completer<bool>? _pageLoaded;
+  StreamSubscription<String>? _searchSub;
+  StreamSubscription<HistoryFilterState>? _filterSub;
+  final isLoadingMore = false.signal;
+  final isSearchingOlder = false.signal;
 
   final HistoryService _historyService = Zap.find<HistoryService>();
   final HistoryFileActionsService _fileActions = HistoryFileActionsService();
@@ -56,28 +72,29 @@ class HistoryFeatureState extends AppFeatureState {
   final bulkState = const HistoryBulkSelectionState().signal;
 
   // The getter is read several times per build and per tap; reuse the last
-  // result while its inputs are unchanged. The route filter also depends on
-  // metadata that is not tracked here, so it is never cached.
+  // result while its inputs are unchanged. `history.value` is a fresh copy on
+  // every read, so the cache keys on the list's revision. The route filter
+  // also depends on metadata that is not tracked here, so it is never cached.
   List<TransferHistoryTableData>? _filteredCache;
-  List<TransferHistoryTableData>? _filteredSource;
+  int? _filteredRevision;
   String? _filteredQuery;
   HistoryFilterState? _filteredFilters;
 
   List<TransferHistoryTableData> get filteredHistory {
     final q = searchQuery.value.trim().toLowerCase();
     final filters = filterState.value;
-    final source = history.value;
+    final revision = history.revision;
     final cache = _filteredCache;
     if (cache != null &&
-        identical(source, _filteredSource) &&
+        revision == _filteredRevision &&
         q == _filteredQuery &&
         identical(filters, _filteredFilters)) {
       return cache;
     }
-    final result = _computeFilteredHistory(source, q, filters);
+    final result = _computeFilteredHistory(history.value, q, filters);
     if (filters.route.trim().isEmpty) {
       _filteredCache = result;
-      _filteredSource = source;
+      _filteredRevision = revision;
       _filteredQuery = q;
       _filteredFilters = filters;
     } else {
@@ -86,61 +103,9 @@ class HistoryFeatureState extends AppFeatureState {
     return result;
   }
 
-  List<TransferHistoryTableData> _computeFilteredHistory(
-      List<TransferHistoryTableData> source,
-      String q,
-      HistoryFilterState filters) {
-    return source.where((entry) {
-      if (q.isNotEmpty &&
-          !entry.fileName.toLowerCase().contains(q) &&
-          !entry.userOrDeviceName.toLowerCase().contains(q)) {
-        return false;
-      }
-      if (filters.direction == HistoryDirectionFilter.sent && !entry.isSender) {
-        return false;
-      }
-      if (filters.direction == HistoryDirectionFilter.received &&
-          entry.isSender) {
-        return false;
-      }
-      final status = entry.status.toLowerCase();
-      if (filters.status == HistoryStatusFilter.success &&
-          status != 'completed' &&
-          status != 'accepted') {
-        return false;
-      }
-      if (filters.status == HistoryStatusFilter.failed &&
-          status != 'failed' &&
-          status != 'cancelled' &&
-          status != 'timedout' &&
-          status != 'timeout') {
-        return false;
-      }
-      if (filters.status == HistoryStatusFilter.pending &&
-          status != 'pending' &&
-          status != 'inprogress' &&
-          status != 'transferring') {
-        return false;
-      }
-      if (filters.from != null && entry.timestamp.isBefore(filters.from!)) {
-        return false;
-      }
-      if (filters.to != null && entry.timestamp.isAfter(filters.to!)) {
-        return false;
-      }
-      if (filters.route.trim().isNotEmpty) {
-        final metadata = metadataFor(entry);
-        final routeLabel = metadata?.routeLabel.toLowerCase() ?? '';
-        if (!routeLabel.contains(filters.route.trim().toLowerCase())) {
-          return false;
-        }
-      }
-      if (!historyCategoryMatches(entry.fileName, filters.category)) {
-        return false;
-      }
-      return true;
-    }).toList(growable: false);
-  }
+  /// True when search or any filter narrows the list.
+  bool get isNarrowed =>
+      searchQuery.value.trim().isNotEmpty || filterState.value.isActive;
 
   HistoryAnalyticsSnapshot get analytics =>
       HistoryAnalyticsSnapshot.fromEntries(filteredHistory);
@@ -150,10 +115,13 @@ class HistoryFeatureState extends AppFeatureState {
     super.onInit();
     _bindHistoryStreams();
     _initAutoResumeListeners();
+    _listenForNarrowing();
   }
 
   Future<void> loadHistory() async {
-    history.value = await _historyService.getHistory(limit: _historyLimit);
+    final rows = await _historyService.getHistory(limit: _historyLimit);
+    _historyExhausted = rows.length < _historyLimit;
+    history.value = rows;
   }
 
   Future<void> loadRecentTerminalHistory() async {
@@ -184,6 +152,12 @@ class HistoryFeatureState extends AppFeatureState {
 
   void clearFilters() {
     filterState.value = const HistoryFilterState();
+  }
+
+  /// Clears search and filters (the filtered-zero empty state's action).
+  void clearSearchAndFilters() {
+    searchQuery.value = '';
+    clearFilters();
   }
 
   void refreshHistory() {
@@ -230,18 +204,8 @@ class HistoryFeatureState extends AppFeatureState {
   }
 
   void _bindHistoryStreams() {
-    _historySubscription?.cancel();
     _recentHistorySubscription?.cancel();
-
-    _historySubscription =
-        _historyService.watchHistory(limit: _historyLimit).listen(
-      (entries) {
-        history.assignAll(entries);
-      },
-      onError: (Object error, StackTrace stackTrace) {
-        Zap.log('HistoryFeatureState: history stream failed: $error');
-      },
-    );
+    _bindHistoryWindow();
 
     _recentHistorySubscription =
         _historyService.watchTerminalHistory(limit: _recentHistoryLimit).listen(
@@ -256,7 +220,10 @@ class HistoryFeatureState extends AppFeatureState {
 
   @override
   void onClose() {
+    _closed = true;
     _historySubscription?.cancel();
+    _searchSub?.cancel();
+    _filterSub?.cancel();
     _recentHistorySubscription?.cancel();
     _devicesResumeSub?.cancel();
     _friendsResumeSub?.cancel();

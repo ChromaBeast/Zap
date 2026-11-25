@@ -17,6 +17,9 @@ mixin _RemoteShareStateMixin on AppFeatureState {
 
   final _activeRemoteTransfers = <ActiveTransfer>[].signal;
   List<ActiveTransfer> get activeRemoteTransfers => _activeRemoteTransfers;
+
+  /// Notifies whenever [activeRemoteTransfers] changes.
+  Listenable get activeRemoteTransfersListenable => _activeRemoteTransfers;
   final sendMode = TransferSendMode.auto.signal;
   final selectedFiles = <ShareableFile>[].signal;
   final selectionSortMode = SelectionSortMode.name.signal;
@@ -51,13 +54,16 @@ mixin _RemoteShareStateMixin on AppFeatureState {
       int? batchCount,
       int? transferredBytes,
       int? totalBytes,
-      TransferUiPhase? phase});
+      TransferUiPhase? phase,
+      TransferFailureReason? failureReason});
   void _setTransferActions(
     String transferId, {
     String? primaryLabel,
     VoidCallback? primaryAction,
     String? secondaryLabel,
     VoidCallback? secondaryAction,
+    TransferActionKind? primaryKind,
+    TransferActionKind? secondaryKind,
   });
   void _setLiveCancelAction(String transferId);
   void _handleTransferFinalized(WebRTCTransferFinalization finalization);
