@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/history/history_presentation.dart';
@@ -49,5 +51,53 @@ void main() {
     );
 
     expect(presentation.label, 'Completed');
+  });
+
+  test('skipped shows a neutral Skipped label, not Failed', () {
+    final presentation = historyStatusPresentationForEntry(
+      entry(status: 'skipped'),
+    );
+
+    expect(presentation.label, 'Skipped');
+    expect(presentation.icon, Icons.skip_next_rounded);
+    expect(presentation.color, isNot(AppTheme.errorColor));
+  });
+
+  test('legacy capitalised statuses still map to their outcome', () {
+    expect(historyStatusPresentationForStatus('Completed').label, 'Completed');
+    expect(historyStatusPresentationForStatus('timeout').label, 'Timed out');
+    expect(historyStatusPresentationForStatus('Rejected').label, 'Rejected');
+    expect(historyStatusPresentationForStatus('Cancelled').label, 'Cancelled');
+  });
+
+  test('unknown metadata status falls back to the row status', () {
+    final presentation = historyStatusPresentationForEntry(
+      entry(status: 'skipped'),
+      metadata: const TransferHistoryMetadata(
+        historyId: 'history-1',
+        status: 'Sending…',
+      ),
+    );
+
+    expect(presentation.label, 'Skipped');
+  });
+
+  test('unrecognised statuses keep the Failed presentation', () {
+    expect(historyStatusPresentationForStatus('weird').label, 'Failed');
+  });
+
+  test('historyEntryIsTerminal recognises every outcome', () {
+    for (final status in [
+      'completed',
+      'skipped',
+      'failed',
+      'cancelled',
+      'timedout',
+      'Rejected',
+    ]) {
+      expect(historyEntryIsTerminal(entry(status: status)), isTrue,
+          reason: status);
+    }
+    expect(historyEntryIsTerminal(entry(status: 'pending')), isFalse);
   });
 }

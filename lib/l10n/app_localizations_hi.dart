@@ -3551,4 +3551,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ui5d0f1e01 => 'भेजने के लिए फ़ाइलें यहाँ छोड़ें';
+
+  @override
+  String get ui32d7a557 => 'छोड़ा गया';
+
+  @override
+  String get uif050c067 => 'अस्वीकार किया गया';
+
+  @override
+  String get uid29421ef => 'कोई मिलान नहीं';
+
+  @override
+  String get uic7dd223e => 'आपकी खोज या फ़िल्टर से कुछ भी मेल नहीं खाता।';
+
+  @override
+  String get ui240d53c9 => 'फ़िल्टर हटाएँ';
+
+  @override
+  String get ui4c107cc7 => 'पुराने स्थानांतरण खोजे जा रहे हैं…';
+
+  @override
+  String get uie7c0775e => 'आज';
+
+  @override
+  String get ui93ae68c7 => 'कल';
 }

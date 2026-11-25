@@ -1746,5 +1746,13 @@
   },
   "ui502b7d7a": "Keep Zap open until this finishes",
   "ui1aed6aaa": "iOS pauses transfers about 30 seconds after you leave the app.",
-  "ui5d0f1e01": "Drop files to send"
+  "ui5d0f1e01": "Drop files to send",
+  "ui32d7a557": "Skipped",
+  "uif050c067": "Rejected",
+  "uid29421ef": "No matches",
+  "uic7dd223e": "Nothing matches your search or filters.",
+  "ui240d53c9": "Clear filters",
+  "ui4c107cc7": "Searching older transfers…",
+  "uie7c0775e": "Today",
+  "ui93ae68c7": "Yesterday"
 }

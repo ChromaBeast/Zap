@@ -100,7 +100,10 @@ void main() {
     seed(state, [
       entry('ok', status: 'completed'),
       entry('accepted', status: 'Accepted'),
+      entry('legacy-ok', status: 'Completed'),
+      entry('skip', status: 'skipped'),
       entry('boom', status: 'failed'),
+      entry('no', status: 'Rejected'),
       entry('bye', status: 'cancelled'),
       entry('t-out', status: 'timedout'),
       entry('timeout', status: 'timeout'),
@@ -113,13 +116,14 @@ void main() {
     state.updateFilters(
       const HistoryFilterState(status: HistoryStatusFilter.success),
     );
-    expect(state.filteredHistory.map((e) => e.id).toSet(), {'ok', 'accepted'});
+    expect(state.filteredHistory.map((e) => e.id).toSet(),
+        {'ok', 'accepted', 'legacy-ok', 'skip'});
 
     state.updateFilters(
       const HistoryFilterState(status: HistoryStatusFilter.failed),
     );
     expect(state.filteredHistory.map((e) => e.id).toSet(),
-        {'boom', 'bye', 't-out', 'timeout'});
+        {'boom', 'no', 'bye', 't-out', 'timeout'});
     state.updateFilters(
       const HistoryFilterState(status: HistoryStatusFilter.pending),
     );
@@ -252,8 +256,8 @@ void main() {
     final state = buildState();
     seed(state, [entry('1')]);
     state.recentTerminalHistory.add(entry('2'));
-    Zap.find<TransferHistoryMetadataService>()
-        .attachToHistory('1', fallback: const TransferHistoryMetadata(
+    Zap.find<TransferHistoryMetadataService>().attachToHistory('1',
+        fallback: const TransferHistoryMetadata(
           historyId: '1',
         ));
 

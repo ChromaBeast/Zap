@@ -19,6 +19,32 @@ class HistoryHeader extends ConsumerStatefulWidget {
 
 class _HistoryHeaderState extends ConsumerState<HistoryHeader> {
   bool _searching = false;
+  final TextEditingController _searchText = TextEditingController();
+  AppSubscription? _querySub;
+
+  @override
+  void initState() {
+    super.initState();
+    // Keep the field in step with query changes made elsewhere (the
+    // filtered-zero "Clear filters" action, the search route handoff).
+    _querySub = listenSignal<String>(
+      ref.read(historyStateProvider).searchQuery,
+      _syncSearchField,
+    );
+  }
+
+  void _syncSearchField(String query) {
+    if (!mounted) return;
+    if (_searchText.text != query) _searchText.text = query;
+    if (query.isNotEmpty && !_searching) setState(() => _searching = true);
+  }
+
+  @override
+  void dispose() {
+    _querySub?.dispose();
+    _searchText.dispose();
+    super.dispose();
+  }
 
   void _toggleSearch(HistoryFeatureState controller) {
     setState(() => _searching = !_searching);
@@ -89,6 +115,7 @@ class _HistoryHeaderState extends ConsumerState<HistoryHeader> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: TextField(
                 autofocus: true,
+                controller: _searchText,
                 onChanged: (value) => controller.searchQuery.value = value,
                 decoration: InputDecoration(
                   hintText: AppCopy.translate('Search history'),

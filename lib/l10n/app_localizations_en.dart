@@ -3511,4 +3511,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ui5d0f1e01 => 'Drop files to send';
+
+  @override
+  String get ui32d7a557 => 'Skipped';
+
+  @override
+  String get uif050c067 => 'Rejected';
+
+  @override
+  String get uid29421ef => 'No matches';
+
+  @override
+  String get uic7dd223e => 'Nothing matches your search or filters.';
+
+  @override
+  String get ui240d53c9 => 'Clear filters';
+
+  @override
+  String get ui4c107cc7 => 'Searching older transfers…';
+
+  @override
+  String get uie7c0775e => 'Today';
+
+  @override
+  String get ui93ae68c7 => 'Yesterday';
 }

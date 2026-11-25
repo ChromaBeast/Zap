@@ -70,17 +70,27 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   }
 
   Widget _emptyState(HistoryFeatureState controller) {
+    // History exists but search/filters hide all of it: say so and offer a
+    // way back, unless older rows are still being scanned for matches.
+    if (controller.history.isNotEmpty) {
+      if (controller.isSearchingOlder.value) {
+        return const Center(child: HistorySearchingIndicator());
+      }
+      return AppEmptyState(
+        title: AppCopy.text('uid29421ef'),
+        subtitle: AppCopy.text('uic7dd223e'),
+        iconData: LucideIcons.search,
+        actionLabel: AppCopy.text('ui240d53c9'),
+        onAction: controller.clearSearchAndFilters,
+      );
+    }
     return AppEmptyState(
       title: AppCopy.text('uie7409664'),
       subtitle: AppCopy.text('uifd8a0849'),
       iconData: LucideIcons.rotate_ccw_clock,
-      // Only a truly empty history gets the send nudge;
-      // an empty filter result needs no call to action.
-      actionLabel:
-          controller.history.isEmpty ? AppCopy.text('ui34f48578') : null,
-      onAction: controller.history.isEmpty
-          ? () => Zap.maybeFind<RemoteShareWorkflow>()?.beginUnifiedSendFlow()
-          : null,
+      actionLabel: AppCopy.text('ui34f48578'),
+      onAction: () =>
+          Zap.maybeFind<RemoteShareWorkflow>()?.beginUnifiedSendFlow(),
     );
   }
 
