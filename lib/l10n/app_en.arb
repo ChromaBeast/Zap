@@ -1746,5 +1746,33 @@
   },
   "ui502b7d7a": "Keep Zap open until this finishes",
   "ui1aed6aaa": "iOS pauses transfers about 30 seconds after you leave the app.",
-  "ui5d0f1e01": "Drop files to send"
+  "ui5d0f1e01": "Drop files to send",
+  "ui32d7a557": "Skipped",
+  "uif050c067": "Rejected",
+  "uid29421ef": "No matches",
+  "uic7dd223e": "Nothing matches your search or filters.",
+  "ui240d53c9": "Clear filters",
+  "ui4c107cc7": "Searching older transfers…",
+  "uie7c0775e": "Today",
+  "ui93ae68c7": "Yesterday",
+  "uif0a1b2c3": "Select folder to share",
+  "ui3c9d5e71": "Skipped {p0} unreadable item(s)",
+  "@ui3c9d5e71": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui7a2e4b90": "Scanning folder… {p0} files",
+  "@ui7a2e4b90": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uid4e6f803": "Share with your devices and friends over the internet.",
+  "uiSenderCancelled": "Sender cancelled",
+  "uiChooseReceiveFolder": "Choose where to save received files"
 }

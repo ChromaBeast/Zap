@@ -4,11 +4,16 @@ class PreparedLanConnection {
   PreparedLanConnection._(this.deviceId, this.socket, this._reader) {
     // A write to a peer that has gone away fails only on `done`, and flush()
     // then never completes. Observe it so sends fail instead of hanging.
-    socket.done.then((_) {}, onError: (Object error) {
-      _broken = true;
-      if (!_failure.isCompleted) _failure.completeError(error);
-    });
+    socket.done.then((_) {}, onError: _markBroken);
+    // A peer that closes cleanly leaves `done` pending while flush() waits
+    // forever; the read side seeing the close is the reliable signal.
+    _reader.peerGone.then((_) {}, onError: _markBroken);
     _failure.future.ignore();
+  }
+
+  void _markBroken(Object error) {
+    _broken = true;
+    if (!_failure.isCompleted) _failure.completeError(error);
   }
 
   final String deviceId;

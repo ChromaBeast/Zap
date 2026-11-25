@@ -106,6 +106,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
 
   /// Drops everything held for an incoming payload that will never finish.
   Future<void> _abandonIncoming(int payloadId, String detail) async {
+    _pendingAcceptOffers.remove(payloadId)?.markGone();
     final meta = _incomingMetas.remove(payloadId);
     final uri = _incomingUris.remove(payloadId);
     _incomingCompletedPayloads.remove(payloadId);
@@ -136,6 +137,8 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       meta,
       receivePrefs: receivePrefs,
     );
+    // Abandoned while the dialog was open: already failed and discarded.
+    if (!_incomingMetas.containsKey(payloadId)) return;
     if (accepted == null) {
       await _sendResult(
         meta.endpointId,

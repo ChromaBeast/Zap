@@ -114,6 +114,51 @@ void main() {
     await workflow.pickFolder();
     expect(workflow.selectedFiles, hasLength(1));
   });
+  test('folder selection skips unreadable subfolders instead of failing',
+      () async {
+    final dir = await Directory.systemTemp.createTemp('zap_unreadable_pick');
+    final locked = Directory('${dir.path}/locked');
+    await locked.create();
+    await File('${locked.path}/hidden').writeAsString('x');
+    await File('${dir.path}/visible').writeAsString('abc');
+    await Process.run('chmod', ['000', locked.path]);
+    addTearDown(() async {
+      await Process.run('chmod', ['755', locked.path]);
+      await dir.delete(recursive: true);
+    });
+    picker.directory = dir.path;
+    await workflow.pickFolder(replaceSelection: true);
+    expect(workflow.selectedFiles.single.name, 'visible');
+    expect(workflow.folderScanState.value.isScanning, isFalse);
+  }, skip: Platform.isWindows ? 'POSIX permissions only' : false);
+  test('cancelling a folder scan keeps the previous selection', () async {
+    final dir = await Directory.systemTemp.createTemp('zap_cancel_pick');
+    addTearDown(() => dir.delete(recursive: true));
+    for (var i = 0; i < 200; i++) {
+      await File('${dir.path}/f$i').writeAsString('$i');
+    }
+    picker.directory = dir.path;
+    workflow.replaceSelectedFiles([file]);
+    final pending = workflow.pickFolder(replaceSelection: true);
+    void cancelOnStart() {
+      if (workflow.folderScanState.value.isScanning) {
+        workflow.cancelFolderScan();
+      }
+    }
+
+    workflow.folderScanState.addListener(cancelOnStart);
+    await pending;
+    workflow.folderScanState.removeListener(cancelOnStart);
+    expect(workflow.selectedFiles.single, same(file));
+    expect(workflow.folderScanState.value.isScanning, isFalse);
+  });
+  test('dedupe summary names duplicates that share a kept file name', () {
+    final dup = ShareableFile(name: 'a.txt', size: 3, path: '/tmp/./a.txt');
+    workflow.replaceSelectedFiles([file, dup]);
+    final summary = workflow.selectionDedupeSummary.value;
+    expect(summary.skippedCount, 1);
+    expect(summary.skippedNames, ['a.txt']);
+  });
   test(
       'device send clears successful selection and preserves files when send fails',
       () async {

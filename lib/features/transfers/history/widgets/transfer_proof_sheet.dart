@@ -6,6 +6,7 @@ import 'package:zap/features/transfers/history/controllers/history_feature_state
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/features/transfers/history/widgets/history_style.dart';
 import 'package:zap/shared/database/database.dart';
+import 'package:zap/shared/models/transfer_outcome.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/surfaces/bottom_sheet_drag_handle.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -62,11 +63,8 @@ class TransferProofSheet extends StatelessWidget {
     final batchMode = entries.length > 1;
     final primaryEntry = entries.first;
 
-    final status = primaryEntry.status.toLowerCase();
-    final isFailed = status == 'failed' ||
-        status == 'cancelled' ||
-        status == 'timedout' ||
-        status == 'timeout';
+    final isFailed =
+        parseTransferOutcome(primaryEntry.status)?.isFailure ?? false;
 
     return SafeArea(
       top: false,

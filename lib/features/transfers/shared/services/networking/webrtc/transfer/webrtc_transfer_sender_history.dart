@@ -3,8 +3,11 @@ part of '../webrtc_manager.dart';
 extension WebRTCTransferSenderHistory on WebRTCManager {
   String _historyStatusForFinalization(
       WebRTCTransferFinalization finalization) {
-    if (finalization.isCancelled) return 'cancelled';
-    return finalization.isFailed ? 'failed' : 'completed';
+    if (finalization.isCancelled) return TransferOutcome.cancelled.token;
+    if (finalization.isSkipped) return TransferOutcome.skipped.token;
+    return finalization.isFailed
+        ? TransferOutcome.failed.token
+        : TransferOutcome.completed.token;
   }
 
   Future<void> _writeOutgoingTransferHistory({

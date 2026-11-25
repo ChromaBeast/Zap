@@ -150,6 +150,7 @@ Scanned: 794 files under `lib/`
 - `lib/features/transfers/file_selection/widgets/dashed_drop_border.dart` — UI Widget(s)
 - `lib/features/transfers/file_selection/widgets/file_selection_composer_summary.dart` — UI Widget(s)
 - `lib/features/transfers/file_selection/widgets/file_selection_side_panel.dart` — UI Widget(s)
+- `lib/features/transfers/file_selection/widgets/folder_scan_indicator.dart` — UI Widget(s)
 - `lib/features/transfers/file_selection/widgets/selected_files_list.dart` — UI Widget(s)
 - `lib/features/transfers/file_selection/widgets/sticky_bottom_bar.dart` — UI Widget(s)
 - `lib/features/transfers/qr_share/screens/scan_screen.dart` — Screen / Page UI
@@ -166,7 +167,6 @@ Scanned: 794 files under `lib/`
 - `lib/features/transfers/qr_share/services/scanner/qr_scanner_manager.dart` — Service: business logic or system integration
 - `lib/features/transfers/local_share/controllers/local_share_workflow.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/local_share/controllers/mixins/local_share_receiver_mixin.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/local_share/controllers/mixins/local_share_sender_mixin.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/local_share/controllers/mixins/local_share_state_mixin.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/local_share/controllers/mixins/local_share_webrtc_mixin.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/shared/services/lan_direct_transport_service.dart` — Service: business logic or system integration
@@ -545,6 +545,7 @@ Scanned: 794 files under `lib/`
 - `lib/features/transfers/remote_share/controllers/mixins/remote_share_friend_send_transfer_mixin.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/remote_share/controllers/mixins/remote_share_nudge_mixin.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/remote_share/controllers/mixins/remote_share_picker_file_selection.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_picker_folder_scan.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/remote_share/controllers/mixins/remote_share_picker_mixin.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/remote_share/controllers/mixins/remote_share_picker_target_flow.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/remote_share/controllers/mixins/remote_share_preflight_mixin.dart` — Controller: manages feature state and actions
@@ -729,6 +730,7 @@ Scanned: 794 files under `lib/`
 - `lib/shared/utils/platform_detector.dart` — Implementation file (Dart)
 - `lib/shared/utils/transfer_checksum.dart` — Implementation file (Dart)
 - `lib/shared/utils/transfer_checksum_cache.dart` — Implementation file (Dart)
+- `lib/shared/utils/transfer_checksum_isolate.dart` — Implementation file (Dart)
 - `lib/shared/utils/transfer_string_utils.dart` — Implementation file (Dart)
 - `lib/shared/utils/transfer_time_estimate.dart` — Implementation file (Dart)
 - `lib/shared/utils/web_file_saver.dart` — Implementation file (Dart)

@@ -23,6 +23,7 @@ mixin _LocalShareWebRTCMixin
     _setActions(
       transferId,
       secondaryLabel: AppCopy.text('ui35afca3b'),
+      secondaryKind: TransferActionKind.cancel,
       secondaryAction: () {
         unawaited(_showCancelTransferDialog(transferId));
       },

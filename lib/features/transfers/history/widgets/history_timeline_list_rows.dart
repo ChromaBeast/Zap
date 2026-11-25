@@ -4,6 +4,7 @@ import 'package:zap/features/transfers/history/controllers/history_feature_state
 import 'package:zap/features/transfers/history/widgets/history_batch_item_widget.dart';
 import 'package:zap/features/transfers/history/widgets/history_item_widget.dart';
 import 'package:zap/features/transfers/history/widgets/history_style.dart';
+import 'package:zap/features/transfers/history/widgets/history_timeline_sections.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/shared/database/database.dart';
 
@@ -65,39 +66,52 @@ class HistoryTimelineBatchRow extends HistoryTimelineRow {
   }
 }
 
-/// One date section's rows. Mobile: a single surface card (r20) with hairline
-/// dividers. Desktop split (flat): rows on the pane background.
-class HistoryTimelineGroupRow extends HistoryTimelineRow {
-  const HistoryTimelineGroupRow(this.rows, {this.flat = false});
+/// One entry of a date section, built lazily by the list. Mobile: a slice of
+/// the section's surface card (r20) — the first slice carries the top
+/// corners, the last the bottom ones, and a hairline separates slices.
+/// Desktop split (flat): rows on the pane background.
+class HistoryTimelineSectionItemRow extends HistoryTimelineRow {
+  const HistoryTimelineSectionItemRow(
+    this.row, {
+    required this.isFirst,
+    required this.isLast,
+    this.flat = false,
+  });
 
-  final List<HistoryTimelineRow> rows;
+  final HistoryTimelineRow row;
+  final bool isFirst;
+  final bool isLast;
   final bool flat;
 
   @override
   Widget build(BuildContext context) {
     if (flat) {
-      return Column(
-        children: [
-          for (final row in rows)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: row.build(context),
-            ),
-        ],
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: row.build(context),
       );
     }
-    final divider = AppTokens.subtleBorderFor(context);
+    final card = historyCardDecoration(context);
+    final side = BorderSide(color: AppTokens.subtleBorderFor(context));
+    const radius = Radius.circular(AppTokens.r20);
+    final borderRadius = BorderRadius.vertical(
+      top: isFirst ? radius : Radius.zero,
+      bottom: isLast ? radius : Radius.zero,
+    );
     return Container(
-      decoration: historyCardDecoration(context),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0) Divider(height: 1, thickness: 1, color: divider),
-            rows[i].build(context),
-          ],
-        ],
+      decoration: BoxDecoration(
+        color: card.color,
+        borderRadius: borderRadius,
+        // The bottom side of every non-last slice doubles as the divider.
+        border: Border(
+          left: side,
+          right: side,
+          top: isFirst ? side : BorderSide.none,
+          bottom: side,
+        ),
       ),
+      clipBehavior: Clip.antiAlias,
+      child: row.build(context),
     );
   }
 }
@@ -109,40 +123,32 @@ class HistoryTimelineSectionGapRow extends HistoryTimelineRow {
   Widget build(BuildContext context) => const SizedBox(height: 12);
 }
 
+/// Flattens the timeline into one row per header / entry so the ListView
+/// only builds what is on screen.
 List<HistoryTimelineRow> buildHistoryTimelineRows({
   required List<TransferHistoryTableData> history,
   required HistoryFeatureState controller,
   ValueChanged<TransferHistoryTableData>? onSelect,
   String? selectedId,
+  DateTime? now,
 }) {
-  final grouped = <String, List<TransferHistoryTableData>>{};
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  final yesterday = today.subtract(const Duration(days: 1));
-
-  for (final item in history) {
-    final date = item.timestamp;
-    final day = DateTime(date.year, date.month, date.day);
-    final key =
-        day == today ? 'Today' : (day == yesterday ? 'Yesterday' : 'Earlier');
-    grouped.putIfAbsent(key, () => []).add(item);
-  }
-
-  final orderedKeys =
-      ['Today', 'Yesterday', 'Earlier'].where(grouped.containsKey).toList();
-
+  final sections = groupHistoryIntoSections(history, now: now);
+  final flat = onSelect != null;
   final rows = <HistoryTimelineRow>[];
-  for (var sectionIndex = 0;
-      sectionIndex < orderedKeys.length;
-      sectionIndex++) {
-    final key = orderedKeys[sectionIndex];
-    final items = grouped[key]!;
-    rows.add(HistoryTimelineHeaderRow(key));
-    rows.add(HistoryTimelineGroupRow(
-      _buildSectionRows(items, controller, onSelect, selectedId),
-      flat: onSelect != null,
-    ));
-    if (sectionIndex < orderedKeys.length - 1) {
+  for (var sectionIndex = 0; sectionIndex < sections.length; sectionIndex++) {
+    final section = sections[sectionIndex];
+    final entries =
+        _buildSectionRows(section.items, controller, onSelect, selectedId);
+    rows.add(HistoryTimelineHeaderRow(section.label));
+    for (var i = 0; i < entries.length; i++) {
+      rows.add(HistoryTimelineSectionItemRow(
+        entries[i],
+        isFirst: i == 0,
+        isLast: i == entries.length - 1,
+        flat: flat,
+      ));
+    }
+    if (sectionIndex < sections.length - 1) {
       rows.add(const HistoryTimelineSectionGapRow());
     }
   }

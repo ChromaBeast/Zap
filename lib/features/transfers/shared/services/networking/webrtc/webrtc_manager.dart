@@ -1,6 +1,7 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'package:zap/shared/models/shareable_file.dart';
+import 'package:zap/shared/models/transfer_outcome.dart';
 import 'dart:convert';
 import 'dart:io'
     show

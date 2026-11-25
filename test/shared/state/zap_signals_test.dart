@@ -37,6 +37,26 @@ void main() {
     await source.close();
   });
 
+  test('list revision bumps on every mutation and is tracked by builders',
+      () async {
+    final list = AppSignalList<int>([1]);
+    final start = list.revision;
+    list.add(2);
+    list[0] = 5;
+    list.assignAll([3]);
+    list.refresh();
+    expect(list.revision, start + 4);
+    // Reads alone never bump it, and value is still a fresh snapshot.
+    expect(list.value, [3]);
+    expect(list.revision, start + 4);
+    expect(identical(list.value, list.value), isFalse);
+    var notified = 0;
+    list.addListener(() => notified++);
+    list.clear();
+    expect(notified, 1);
+    list.dispose();
+  });
+
   test('list mutations publish immutable snapshots that do not change later',
       () async {
     final list = AppSignalList<int>([1]);

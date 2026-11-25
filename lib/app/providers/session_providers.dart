@@ -17,7 +17,9 @@ import 'package:zap/features/transfers/shared/services/targets/send_target_prefe
 import 'package:zap/features/transfers/shared/services/transfer/automation/transfer_automation_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/feedback/transfer_feedback_coordinator.dart';
 import 'package:zap/features/transfers/shared/services/transfer/feedback/transfer_feedback_service.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_source.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/orchestration/transfer_orchestration_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart';

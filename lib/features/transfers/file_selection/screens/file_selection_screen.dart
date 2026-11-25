@@ -6,6 +6,7 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/file_selection/widgets/add_files_zone.dart';
 import 'package:zap/features/transfers/file_selection/widgets/category_chips_row.dart';
 import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
+import 'package:zap/features/transfers/file_selection/widgets/folder_scan_indicator.dart';
 import 'package:zap/features/transfers/file_selection/widgets/selected_files_list.dart';
 import 'package:zap/features/transfers/file_selection/widgets/sticky_bottom_bar.dart';
 import 'package:zap/features/transfers/file_selection/widgets/file_selection_side_panel.dart';
@@ -102,6 +103,7 @@ class FileSelectionScreen extends ConsumerWidget {
                       child:
                           FileSelectionComposerSummary(controller: controller),
                     ),
+                  FolderScanIndicator(controller: controller),
                   CategoryChipsRow(controller: controller),
                 ])),
               ],

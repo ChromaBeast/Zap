@@ -4,15 +4,12 @@ mixin _LocalShareStateMixin on AppFeatureState {
   abstract final WebRTCManager _webRTCManager;
   abstract final AuthService _authService;
   abstract final DeviceService _deviceService;
-  abstract final TransferSessionService _sessionService;
 
   final _transfers = <String, ActiveTransfer>{}.signal;
   List<ActiveTransfer> get transfers => _transfers.values.toList();
   final Map<String, String> _transferSessionIds = {};
 
-  final Map<String, DateTime> _lastNudgeTimes = {};
   final Map<String, DateTime> _transferStartedAt = {};
-  static const int _nudgeDebounceSeconds = 30;
 
   Duration? _etaRemainingForProgress(String transferId, double progress) {
     final startedAt = _transferStartedAt[transferId];
@@ -95,6 +92,8 @@ mixin _LocalShareStateMixin on AppFeatureState {
     VoidCallback? primaryAction,
     String? secondaryLabel,
     VoidCallback? secondaryAction,
+    TransferActionKind? primaryKind,
+    TransferActionKind? secondaryKind,
   }) {
     final transfer = _transfers[id];
     if (transfer == null) return;
@@ -111,6 +110,8 @@ mixin _LocalShareStateMixin on AppFeatureState {
           action: primaryAction,
           secondaryActionLabel: secondaryLabel,
           secondaryAction: secondaryAction,
+          actionKind: primaryKind,
+          secondaryActionKind: secondaryKind,
         );
   }
 
