@@ -3511,4 +3511,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ui5d0f1e01 => 'Drop files to send';
+
+  @override
+  String get uif0a1b2c3 => 'Select folder to share';
+
+  @override
+  String ui3c9d5e71(String p0) {
+    return 'Skipped $p0 unreadable item(s)';
+  }
+
+  @override
+  String ui7a2e4b90(String p0) {
+    return 'Scanning folder… $p0 files';
+  }
+
+  @override
+  String get uid4e6f803 =>
+      'Share with your devices and friends over the internet.';
 }

@@ -1041,6 +1041,10 @@ String _appCopy(String key, List<String> arguments, AppLocalizations locale) => 
   'ui502b7d7a' => locale.ui502b7d7a,
   'ui1aed6aaa' => locale.ui1aed6aaa,
   'ui5d0f1e01' => locale.ui5d0f1e01,
+  'uif0a1b2c3' => locale.uif0a1b2c3,
+  'ui3c9d5e71' => locale.ui3c9d5e71(arguments.length > 0 ? arguments[0] : ''),
+  'ui7a2e4b90' => locale.ui7a2e4b90(arguments.length > 0 ? arguments[0] : ''),
+  'uid4e6f803' => locale.uid4e6f803,
   _ => key,
 };
 const _appCopySourceKeys = <String, String>{
@@ -1997,4 +2001,6 @@ const _appCopySourceKeys = <String, String>{
   "Keep Zap open until this finishes": 'ui502b7d7a',
   "iOS pauses transfers about 30 seconds after you leave the app.": 'ui1aed6aaa',
   "Drop files to send": 'ui5d0f1e01',
+  "Select folder to share": 'uif0a1b2c3',
+  "Share with your devices and friends over the internet.": 'uid4e6f803',
 };

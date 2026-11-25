@@ -38,48 +38,6 @@ mixin _RemoteSharePickerFileSelectionMixin
     }
   }
 
-  Future<void> pickFolder({bool replaceSelection = false}) async {
-    if (kIsWeb) {
-      AppToast.info(
-        AppCopy.text('uie1be7ddb'),
-        detail: AppCopy.text('uia55cd584'),
-      );
-      return;
-    }
-
-    try {
-      final directoryPath = await FilePicker.getDirectoryPath(
-        dialogTitle: 'Select folder to share',
-      );
-      if (directoryPath == null || directoryPath.isEmpty) return;
-      final folderFiles = await ShareableFile.fromDirectory(directoryPath);
-      if (folderFiles.isEmpty) {
-        AppToast.info(
-          AppCopy.text('ui52b8bfaa'),
-          detail: AppCopy.text('uiaa3f8ce0'),
-        );
-        return;
-      }
-      _mergeSelectedFiles(
-        folderFiles,
-        replaceSelection: replaceSelection,
-      );
-      AppToast.success(
-        AppCopy.text('ui58742b43'),
-        detail: AppCopy.text('uiec8c7db2', [
-          (folderFiles.length).toString(),
-          (directoryPath.split(Platform.pathSeparator).last).toString()
-        ]),
-      );
-    } catch (e) {
-      ErrorFeedbackMapper.showToast(
-        e,
-        fallbackTitle: AppCopy.text('ui939972b6'),
-        fallbackDetail: AppCopy.text('uif99572e0'),
-      );
-    }
-  }
-
   @override
   void replaceSelectedFiles(Iterable<ShareableFile> files) {
     _mergeSelectedFiles(
@@ -96,19 +54,18 @@ mixin _RemoteSharePickerFileSelectionMixin
     if (replaceSelection) {
       selectedFiles.clear();
     }
+    final skippedFiles = <ShareableFile>[];
     final uniqueFiles = uniqueShareableFiles(
       incoming,
       existing: replaceSelection ? const [] : selectedFiles,
+      onSkipped: skippedFiles.add,
     );
-    final skippedCount = incoming.length - uniqueFiles.length;
+    final skippedCount = skippedFiles.length;
     if (skippedCount > 0) {
       selectionDedupeSummary.value = SelectionDedupeSummary(
         skippedCount: skippedCount,
-        skippedNames: incoming
-            .map((file) => file.name)
-            .toSet()
-            .difference(uniqueFiles.map((file) => file.name).toSet())
-            .toList(growable: false),
+        skippedNames:
+            skippedFiles.map((file) => file.name).toList(growable: false),
       );
       AppToast.info(
         AppCopy.text('uicc0eb1a', [(skippedCount).toString()]),
