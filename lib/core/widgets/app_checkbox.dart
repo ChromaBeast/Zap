@@ -74,14 +74,18 @@ class AppCheckbox extends StatelessWidget {
               AppHaptics.fire(AppHapticTier.selection);
               onChanged!(!value);
             },
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          IgnorePointer(child: control),
-          const SizedBox(width: AppTokens.space8),
-          Flexible(child: effectiveLabel),
-        ],
+      // The whole labelled row is the 48dp touch target.
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            IgnorePointer(child: control),
+            const SizedBox(width: AppTokens.space8),
+            Flexible(child: effectiveLabel),
+          ],
+        ),
       ),
     );
   }

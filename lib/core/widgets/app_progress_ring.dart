@@ -30,6 +30,7 @@ class AppProgressRing extends StatelessWidget {
     return Semantics(
       label: AppCopy.text('ui1a36a166'),
       value: '${(clamped * 100).round()}%',
+      excludeSemantics: true,
       child: Container(
         width: size,
         height: size,

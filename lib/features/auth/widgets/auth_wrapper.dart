@@ -55,28 +55,35 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
         return AuthUpdateGateScreen(state: mandatoryUpdateState);
       }
 
-      final shorebirdRestartState =
-          shorebird == null || !shorebird.showRestartPrompt.value
-              ? null
-              : resolveAuthUpdateGateState(
-                  isVisible: true,
-                  isChecking: false,
-                  isBlockingUpdate: false,
-                  currentVersionLabel: appUpdate.currentVersionLabel,
-                  title: AppCopy.text('ui24546606'),
-                  message: shorebird.nextPatchVersion.value > 0
-                      ? AppCopy.text('ui98f5003c',
-                          [(shorebird.nextPatchVersion.value).toString()])
-                      : AppCopy.text('uic309c973'),
-                  primaryActionLabel: 'Restart app',
-                  canDismiss: true,
-                  primaryActionEnabled: true,
-                  onPrimaryAction: () {
-                    unawaited(shorebird.restartApp());
-                  },
-                  secondaryActionLabel: 'Later',
-                  onSecondaryAction: shorebird.dismissRestartPrompt,
-                );
+      final onboarding = Zap.find<OnboardingService>();
+      // A downloaded patch can report "restart required" a moment after
+      // launch. Swapping onboarding for the restart gate then put "Restart
+      // app" under the user's finger on Continue/Skip, closing the app. The
+      // patch still applies on the next launch, so wait until onboarding is
+      // done before offering the restart.
+      final shorebirdRestartState = shorebird == null ||
+              !shorebird.showRestartPrompt.value ||
+              onboarding.shouldShow()
+          ? null
+          : resolveAuthUpdateGateState(
+              isVisible: true,
+              isChecking: false,
+              isBlockingUpdate: false,
+              currentVersionLabel: appUpdate.currentVersionLabel,
+              title: AppCopy.text('ui24546606'),
+              message: shorebird.nextPatchVersion.value > 0
+                  ? AppCopy.text('ui98f5003c',
+                      [(shorebird.nextPatchVersion.value).toString()])
+                  : AppCopy.text('uic309c973'),
+              primaryActionLabel: 'Restart app',
+              canDismiss: true,
+              primaryActionEnabled: true,
+              onPrimaryAction: () {
+                unawaited(shorebird.restartApp());
+              },
+              secondaryActionLabel: 'Later',
+              onSecondaryAction: shorebird.dismissRestartPrompt,
+            );
       if (shorebirdRestartState != null) {
         return AuthUpdateGateScreen(state: shorebirdRestartState);
       }
@@ -92,7 +99,6 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
         return const VerifyEmailScreen();
       }
 
-      final onboarding = Zap.find<OnboardingService>();
       if (onboarding.shouldShow()) {
         return const OnboardingScreen();
       }

@@ -1,3 +1,4 @@
+import 'package:zap/core/theme/app_directional_icons.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/features/transfers/shared/widgets/common/home_icon_tile.dart';
@@ -145,7 +146,7 @@ class _ShareActionTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(LucideIcons.chevron_right,
+                Icon(AppDirectionalIcons.chevronRight,
                     size: 20, color: AppTokens.tertiaryTextFor(context)),
               ],
             ),

@@ -79,7 +79,12 @@ class HistoryItemWidget extends StatelessWidget {
                 ),
               HistoryFileIcon(item: item),
               const SizedBox(width: AppTokens.space12),
-              Expanded(child: HistoryItemText(item: item)),
+              Expanded(
+                child: HistoryItemText(
+                  item: item,
+                  peerName: controller.peerLabelFor(item.userOrDeviceName),
+                ),
+              ),
               const SizedBox(width: AppTokens.space8),
               HistoryItemTrailing(
                 sizeBytes: item.fileSize,

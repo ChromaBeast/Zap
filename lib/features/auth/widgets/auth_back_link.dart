@@ -1,5 +1,5 @@
+import 'package:zap/core/theme/app_directional_icons.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
 /// "← Back to sign in" row shown at the top of secondary auth screens.
@@ -20,11 +20,11 @@ class AuthBackLink extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppTokens.r12),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
+            constraints: const BoxConstraints(minHeight: 48),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(LucideIcons.arrow_left, size: 20, color: color),
+                Icon(AppDirectionalIcons.arrowLeft, size: 20, color: color),
                 const SizedBox(width: AppTokens.space8),
                 Flexible(
                   child: Text(

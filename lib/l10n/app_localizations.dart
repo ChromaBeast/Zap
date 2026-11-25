@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_ar.dart';
 import 'app_localizations_en.dart';
 import 'app_localizations_hi.dart';
 
@@ -94,6 +95,7 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
     Locale('en'),
     Locale('hi')
   ];
@@ -6631,6 +6633,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose where to save received files'**
   String get uiChooseReceiveFolder;
+
+  /// No description provided for @uiVerifyEmailPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified yet. Open the link in the email we sent, then check again. It can take a minute, so check your spam folder too.'**
+  String get uiVerifyEmailPending;
+
+  /// No description provided for @uiVerifyEmailWrongAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong address?'**
+  String get uiVerifyEmailWrongAddress;
+
+  /// No description provided for @uiVerifyEmailUseDifferent.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different email'**
+  String get uiVerifyEmailUseDifferent;
 }
 
 class _AppLocalizationsDelegate
@@ -6644,7 +6664,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'hi'].contains(locale.languageCode);
+      <String>['ar', 'en', 'hi'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -6653,6 +6673,8 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
     case 'en':
       return AppLocalizationsEn();
     case 'hi':

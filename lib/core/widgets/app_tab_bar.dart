@@ -65,7 +65,7 @@ class AppTabBar extends StatelessWidget {
         tabs: [
           for (var i = 0; i < tabs.length; i++)
             Tab(
-              height: 40,
+              height: 48,
               child: _TabLabel(
                 label: tabs[i],
                 count: counts != null && i < counts!.length ? counts![i] : null,

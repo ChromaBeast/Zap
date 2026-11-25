@@ -1774,5 +1774,8 @@
   },
   "uid4e6f803": "Share with your devices and friends over the internet.",
   "uiSenderCancelled": "Sender cancelled",
-  "uiChooseReceiveFolder": "Choose where to save received files"
+  "uiChooseReceiveFolder": "Choose where to save received files",
+  "uiVerifyEmailPending": "Not verified yet. Open the link in the email we sent, then check again. It can take a minute, so check your spam folder too.",
+  "uiVerifyEmailWrongAddress": "Wrong address?",
+  "uiVerifyEmailUseDifferent": "Use a different email"
 }

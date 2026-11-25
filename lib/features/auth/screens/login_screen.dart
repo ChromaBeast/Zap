@@ -128,14 +128,16 @@ class _LoginScreenState extends State<LoginScreen> {
                 },
               ),
               const SizedBox(height: AppTokens.space12),
-              Row(
+              // Wrap so large text moves "Forgot password?" onto its own line
+              // instead of squeezing "Remember me" a few letters per line.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Expanded(
-                    child: AuthCheckbox(
-                      value: _rememberMe,
-                      onChanged: (v) => setState(() => _rememberMe = v),
-                      labelText: AppCopy.text('ui844e6efc'),
-                    ),
+                  AuthCheckbox(
+                    value: _rememberMe,
+                    onChanged: (v) => setState(() => _rememberMe = v),
+                    labelText: AppCopy.text('ui844e6efc'),
                   ),
                   AuthInlineLink(
                     label: AppCopy.text('uie2619568'),
@@ -143,7 +145,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: AppTokens.space32),
+              // The Remember me row is a 48dp target, so less gap is needed.
+              const SizedBox(height: AppTokens.space16),
               AuthButton(
                 label: AppCopy.text('ui744be623'),
                 isLoading: _isLoading,

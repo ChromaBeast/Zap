@@ -54,18 +54,29 @@ class HistoryCategoryChips extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       // Plain scroll view + Row: unlike a shrinkWrap list this stays valid
       // under the unbounded height the screen's Column provides.
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final category in HistoryCategory.values) ...[
-              if (category != HistoryCategory.values.first)
-                const SizedBox(width: 8),
-              _categoryChip(context, category),
+      // Trailing fade signals that more chips scroll into view.
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (bounds) => const LinearGradient(
+          begin: AlignmentDirectional.centerStart,
+          end: AlignmentDirectional.centerEnd,
+          colors: [Colors.black, Colors.black, Colors.transparent],
+          stops: [0, 0.9, 1],
+        ).createShader(bounds, textDirection: Directionality.of(context)),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          // Extra end space so the last chip clears the fade at full scroll.
+          padding: const EdgeInsetsDirectional.only(start: 16, end: 40),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final category in HistoryCategory.values) ...[
+                if (category != HistoryCategory.values.first)
+                  const SizedBox(width: 8),
+                _categoryChip(context, category),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

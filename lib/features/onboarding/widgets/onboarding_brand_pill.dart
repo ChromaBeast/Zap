@@ -69,7 +69,7 @@ class OnboardingSkipButton extends StatelessWidget {
             onTap: onSkip,
             borderRadius: BorderRadius.circular(AppTokens.r12),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+              constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Center(

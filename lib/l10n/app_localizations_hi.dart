@@ -3598,4 +3598,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get uiChooseReceiveFolder => 'चुनें कि प्राप्त फ़ाइलें कहाँ सहेजें';
+
+  @override
+  String get uiVerifyEmailPending =>
+      'अभी तक सत्यापित नहीं हुआ। हमारे भेजे गए ईमेल में दिया लिंक खोलें, फिर दोबारा जाँचें। इसमें एक मिनट लग सकता है, इसलिए अपना स्पैम फ़ोल्डर भी देखें।';
+
+  @override
+  String get uiVerifyEmailWrongAddress => 'गलत पता?';
+
+  @override
+  String get uiVerifyEmailUseDifferent => 'कोई दूसरा ईमेल इस्तेमाल करें';
 }

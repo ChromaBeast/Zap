@@ -55,7 +55,16 @@ class AppToggle extends StatelessWidget {
     );
 
     if (label == null && subtitle == null) {
-      return control;
+      // The 32dp track keeps a 48dp touch target around it.
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: _toggle,
+        child: SizedBox(
+          height: 48,
+          child: Align(widthFactor: 1, child: control),
+        ),
+      );
     }
 
     return _buildLabelled(context, control);
@@ -81,35 +90,38 @@ class AppToggle extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _toggle,
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (label != null)
-                  Text(
-                    label!,
-                    style: AppTokens.titleMd.copyWith(
-                      color: AppTokens.textFor(context),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (label != null)
+                    Text(
+                      label!,
+                      style: AppTokens.titleMd.copyWith(
+                        color: AppTokens.textFor(context),
+                      ),
                     ),
-                  ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: AppTokens.space2),
-                  Text(
-                    subtitle!,
-                    style: AppTokens.bodyMd.copyWith(
-                      color: AppTokens.mutedTextFor(context),
-                      height: 1.4,
+                  if (subtitle != null) ...[
+                    const SizedBox(height: AppTokens.space2),
+                    Text(
+                      subtitle!,
+                      style: AppTokens.bodyMd.copyWith(
+                        color: AppTokens.mutedTextFor(context),
+                        height: 1.4,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-          const SizedBox(width: AppTokens.space12),
-          IgnorePointer(child: control),
-        ],
+            const SizedBox(width: AppTokens.space12),
+            IgnorePointer(child: control),
+          ],
+        ),
       ),
     );
   }

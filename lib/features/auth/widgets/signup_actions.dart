@@ -30,7 +30,7 @@ class SignupActions extends StatelessWidget {
           onChanged: onAgreeTermsChanged,
           labelText: AppCopy.text('ui49614039'),
         ),
-        const SizedBox(height: AppTokens.space32),
+        const SizedBox(height: AppTokens.space20),
         AuthButton(
           label: AppCopy.text('ui50dc6622'),
           isLoading: isLoading,
