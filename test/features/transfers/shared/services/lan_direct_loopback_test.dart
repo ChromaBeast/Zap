@@ -133,6 +133,13 @@ void main() {
       socket.destroy();
     });
     final target = lan.targetOn(server.port);
+    // Every reconnect hits the same dropping receiver; keep all three retries
+    // but skip the production back-off (1s + 3s + 8s).
+    lan.sender.retryDelays = const [
+      Duration(milliseconds: 10),
+      Duration(milliseconds: 10),
+      Duration(milliseconds: 10),
+    ];
 
     await expectLater(
       lan.sender.sendFilesToDevice(
