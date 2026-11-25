@@ -2,9 +2,11 @@ part of '../friend_share_workflow.dart';
 
 extension FriendShareSenderSingle on FriendShareWorkflow {
   Future<void> sendToFriend(ShareableFile file, String friendUid,
-      {String? friendName, String? transferId}) async {
-    final preflightOk =
-        await _preflightSend(file, friendUid, friendName: friendName);
+      {String? friendName,
+      String? transferId,
+      bool offlineConfirmed = false}) async {
+    final preflightOk = await _preflightSend(file, friendUid,
+        friendName: friendName, offlineConfirmed: offlineConfirmed);
     if (!preflightOk) return;
 
     final effectiveId = transferId ?? _newTransferId();
@@ -67,8 +69,7 @@ extension FriendShareSenderSingle on FriendShareWorkflow {
       _update(effectiveId, detail: AppCopy.text('ui3688ca7f'));
       AppToast.loading(AppCopy.text('ui34a5f472'));
 
-      final result =
-          await _waitForAcceptance(
+      final result = await _waitForAcceptance(
         friendUid,
         requestId,
         effectiveId,

@@ -36,6 +36,11 @@ extension FriendShareQueue on FriendShareWorkflow {
       return;
     }
 
+    // Ask about an offline recipient before anything is shown as queued, so
+    // a declined prompt leaves no transfer card behind.
+    final offlinePrompt = _offlinePromptBeforeQueue(friendUid, friendName);
+    if (offlinePrompt != null && !await offlinePrompt) return;
+
     final descriptors = _buildDescriptors(files, friendLabel: friendLabel);
     final completer = Completer<void>();
     _sendQueue.add(_QueuedFriendTransfer(
@@ -43,6 +48,7 @@ extension FriendShareQueue on FriendShareWorkflow {
       friendUid: friendUid,
       friendName: friendName,
       completer: completer,
+      offlineConfirmed: offlinePrompt != null,
     ));
 
     _markQueuedTransfers(descriptors);
@@ -80,13 +86,16 @@ extension FriendShareQueue on FriendShareWorkflow {
         if (descriptors.length == 1) {
           final desc = descriptors.first;
           await sendToFriend(desc.file, job.friendUid,
-              friendName: job.friendName, transferId: desc.transferId);
+              friendName: job.friendName,
+              transferId: desc.transferId,
+              offlineConfirmed: job.offlineConfirmed);
         } else {
           await sendBatchToFriend(
             descriptors.map((d) => d.file).toList(),
             job.friendUid,
             friendName: job.friendName,
             transferIds: descriptors.map((d) => d.transferId).toList(),
+            offlineConfirmed: job.offlineConfirmed,
           );
         }
       } catch (e) {

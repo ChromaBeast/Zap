@@ -41,14 +41,19 @@ class HomeHeader extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            GestureDetector(
-              onTap: () => Zap.toNamed(AppRoutes.profile),
-              child: AppAvatar(
-                size: 56,
-                imageUrl: user?.photoURL,
-                initials: name.isEmpty ? 'Z' : name.substring(0, 1),
-                statusColor:
-                    isVisible ? AppTokens.successFor(context) : mutedText,
+            Semantics(
+              button: true,
+              label: AppCopy.text('uicd17328e'),
+              excludeSemantics: true,
+              child: GestureDetector(
+                onTap: () => Zap.toNamed(AppRoutes.profile),
+                child: AppAvatar(
+                  size: 56,
+                  imageUrl: user?.photoURL,
+                  initials: name.isEmpty ? 'Z' : name.substring(0, 1),
+                  statusColor:
+                      isVisible ? AppTokens.successFor(context) : mutedText,
+                ),
               ),
             ),
             const SizedBox(width: AppTokens.space12),

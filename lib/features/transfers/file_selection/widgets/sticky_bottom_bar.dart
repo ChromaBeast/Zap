@@ -1,3 +1,4 @@
+import 'package:zap/core/theme/app_directional_icons.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -104,7 +105,7 @@ class StickyBottomBar extends StatelessWidget {
           height: 52,
           child: AppButton(
             variant: AppButtonVariant.primary,
-            icon: hasFiles ? LucideIcons.arrow_right : LucideIcons.plus,
+            icon: hasFiles ? AppDirectionalIcons.arrowRight : LucideIcons.plus,
             label: hasFiles
                 ? AppCopy.text('uib7b36609')
                 : AppCopy.text('uidd45c7bb'),

@@ -1,5 +1,5 @@
+import 'package:zap/core/theme/app_directional_icons.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
 /// One detail action (favorite / remove / block).
@@ -57,7 +57,7 @@ class FriendDetailActionList extends StatelessWidget {
                         ),
                       ),
                       Icon(
-                        LucideIcons.chevron_right,
+                        AppDirectionalIcons.chevronRight,
                         size: 18,
                         color: AppTokens.mutedTextFor(context),
                       ),

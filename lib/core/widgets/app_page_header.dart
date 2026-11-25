@@ -1,5 +1,5 @@
+import 'package:zap/core/theme/app_directional_icons.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
 /// Large in-page header block with title, optional subtitle, and trailing
@@ -112,7 +112,7 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
     }
 
     return AppPageHeaderButton(
-      icon: LucideIcons.arrow_left,
+      icon: AppDirectionalIcons.arrowLeft,
       onPressed: onBack ?? () => Navigator.of(context).maybePop(),
     );
   }

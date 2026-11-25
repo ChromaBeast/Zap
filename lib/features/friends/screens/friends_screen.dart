@@ -1,3 +1,4 @@
+import 'package:zap/core/theme/app_directional_icons.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -58,7 +59,7 @@ class FriendsScreen extends StatelessWidget {
                       controller: controller,
                       leading: canPop
                           ? AppPageHeaderButton(
-                              icon: LucideIcons.arrow_left,
+                              icon: AppDirectionalIcons.arrowLeft,
                               onPressed: Zap.back,
                             )
                           : null,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:zap/core/theme/app_directional_icons.dart';
 import 'package:zap/core/widgets/app_avatar.dart';
 import 'package:zap/core/widgets/app_button.dart';
 import 'package:zap/core/widgets/app_dropdown.dart';
@@ -141,7 +141,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.copy));
     await tester.tap(find.byIcon(Icons.share));
     expect(actions, 2);
-    await tester.tap(find.byIcon(LucideIcons.arrow_left));
+    await tester.tap(find.byIcon(AppDirectionalIcons.arrowLeft));
     await tester.pumpAndSettle();
     expect(find.text('Open'), findsOneWidget);
   });

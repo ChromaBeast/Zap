@@ -28,7 +28,7 @@ class AppSheetHeader extends StatelessWidget {
   }
 }
 
-/// 36px round close button on the raised fill, with a 44px hit target.
+/// 36px round close button on the raised fill, with a 48px hit target.
 class AppSheetCloseButton extends StatelessWidget {
   final VoidCallback onPressed;
 
@@ -37,12 +37,12 @@ class AppSheetCloseButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 44,
-      height: 44,
+      width: 48,
+      height: 48,
       child: IconButton(
         tooltip: AppCopy.text('uicd86acc3'),
         padding: EdgeInsets.zero,
-        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         onPressed: onPressed,
         icon: Container(
           width: 36,

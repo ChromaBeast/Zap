@@ -3558,4 +3558,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uiChooseReceiveFolder => 'Choose where to save received files';
+
+  @override
+  String get uiVerifyEmailPending =>
+      'Not verified yet. Open the link in the email we sent, then check again. It can take a minute, so check your spam folder too.';
+
+  @override
+  String get uiVerifyEmailWrongAddress => 'Wrong address?';
+
+  @override
+  String get uiVerifyEmailUseDifferent => 'Use a different email';
 }

@@ -1,3 +1,4 @@
+import 'package:zap/core/theme/app_directional_icons.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -133,7 +134,7 @@ class _HeroSendCard extends StatelessWidget {
                     ),
                     const SizedBox(width: AppTokens.space8),
                     const Icon(
-                      LucideIcons.arrow_right,
+                      AppDirectionalIcons.arrowRight,
                       color: Colors.white,
                       size: 22,
                     ),

@@ -3,10 +3,12 @@ part of '../friend_share_workflow.dart';
 extension FriendShareSenderBatch on FriendShareWorkflow {
   /// Initiate a batch transfer (single request, single accept, multiple files).
   Future<void> sendBatchToFriend(List<ShareableFile> files, String friendUid,
-      {String? friendName, List<String>? transferIds}) async {
+      {String? friendName,
+      List<String>? transferIds,
+      bool offlineConfirmed = false}) async {
     if (files.isEmpty) return;
-    final preflightOk =
-        await _preflightBatchSend(files, friendUid, friendName: friendName);
+    final preflightOk = await _preflightBatchSend(files, friendUid,
+        friendName: friendName, offlineConfirmed: offlineConfirmed);
     if (!preflightOk) return;
 
     final lockSeed = (transferIds != null && transferIds.isNotEmpty)

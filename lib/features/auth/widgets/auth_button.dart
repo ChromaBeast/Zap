@@ -63,6 +63,7 @@ class AuthButton extends StatelessWidget {
             duration: AppMotion.quick,
             child: isLoading
                 ? AppProgressIndicator(
+                    semanticsLabel: label,
                     size: 22,
                     strokeWidth: 2.5,
                     color: fg,

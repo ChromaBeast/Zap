@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -25,43 +27,45 @@ class AuthUpdateGateScreen extends StatelessWidget {
     final accent = AppTokens.accentFor(context);
     return Scaffold(
       backgroundColor: AppTokens.backgroundFor(context),
-      body: SafeArea(
-        child: LayoutBuilder(
-          // Scrollable so a long localized message or large text scale can
-          // never clip the actions off a small screen.
-          builder: (context, constraints) => SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppTokens.space24,
-              vertical: AppTokens.space24,
-            ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: 440,
-                  minHeight: (constraints.maxHeight - AppTokens.space48)
-                      .clamp(0.0, double.infinity),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: AppTokens.space24),
-                    _body(context, accent),
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppTokens.space32),
-                      child: Text(
-                        state.currentVersionLabel.isEmpty
-                            ? AppCopy.text('uiedd06259')
-                            : AppCopy.text('ui1609c444',
-                                [(state.currentVersionLabel).toString()]),
-                        textAlign: TextAlign.center,
-                        style: AppTokens.bodyMd.copyWith(
-                          fontWeight: FontWeight.w500,
-                          color: AppTokens.mutedTextFor(context),
+      body: _ArrivalTapGuard(
+        child: SafeArea(
+          child: LayoutBuilder(
+            // Scrollable so a long localized message or large text scale can
+            // never clip the actions off a small screen.
+            builder: (context, constraints) => SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.space24,
+                vertical: AppTokens.space24,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: 440,
+                    minHeight: (constraints.maxHeight - AppTokens.space48)
+                        .clamp(0.0, double.infinity),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: AppTokens.space24),
+                      _body(context, accent),
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppTokens.space32),
+                        child: Text(
+                          state.currentVersionLabel.isEmpty
+                              ? AppCopy.text('uiedd06259')
+                              : AppCopy.text('ui1609c444',
+                                  [(state.currentVersionLabel).toString()]),
+                          textAlign: TextAlign.center,
+                          style: AppTokens.bodyMd.copyWith(
+                            fontWeight: FontWeight.w500,
+                            color: AppTokens.mutedTextFor(context),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -146,4 +150,39 @@ class AuthUpdateGateScreen extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Ignores taps for a moment after the gate appears, so a tap aimed at the
+/// screen it replaced (e.g. onboarding's Continue) cannot hit "Restart app".
+class _ArrivalTapGuard extends StatefulWidget {
+  const _ArrivalTapGuard({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ArrivalTapGuard> createState() => _ArrivalTapGuardState();
+}
+
+class _ArrivalTapGuardState extends State<_ArrivalTapGuard> {
+  static const _delay = Duration(milliseconds: 700);
+  bool _armed = false;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(_delay, () {
+      if (mounted) setState(() => _armed = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      AbsorbPointer(absorbing: !_armed, child: widget.child);
 }
