@@ -1049,6 +1049,10 @@ String _appCopy(String key, List<String> arguments, AppLocalizations locale) => 
   'ui4c107cc7' => locale.ui4c107cc7,
   'uie7c0775e' => locale.uie7c0775e,
   'ui93ae68c7' => locale.ui93ae68c7,
+  'uif0a1b2c3' => locale.uif0a1b2c3,
+  'ui3c9d5e71' => locale.ui3c9d5e71(arguments.length > 0 ? arguments[0] : ''),
+  'ui7a2e4b90' => locale.ui7a2e4b90(arguments.length > 0 ? arguments[0] : ''),
+  'uid4e6f803' => locale.uid4e6f803,
   _ => key,
 };
 const _appCopySourceKeys = <String, String>{
@@ -2013,4 +2017,6 @@ const _appCopySourceKeys = <String, String>{
   "Searching older transfers…": 'ui4c107cc7',
   "Today": 'uie7c0775e',
   "Yesterday": 'ui93ae68c7',
+  "Select folder to share": 'uif0a1b2c3',
+  "Share with your devices and friends over the internet.": 'uid4e6f803',
 };

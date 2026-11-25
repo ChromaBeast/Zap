@@ -6595,6 +6595,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yesterday'**
   String get ui93ae68c7;
+
+  /// No description provided for @uif0a1b2c3.
+  ///
+  /// In en, this message translates to:
+  /// **'Select folder to share'**
+  String get uif0a1b2c3;
+
+  /// No description provided for @ui3c9d5e71.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped {p0} unreadable item(s)'**
+  String ui3c9d5e71(String p0);
+
+  /// No description provided for @ui7a2e4b90.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning folder… {p0} files'**
+  String ui7a2e4b90(String p0);
+
+  /// No description provided for @uid4e6f803.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with your devices and friends over the internet.'**
+  String get uid4e6f803;
 }
 
 class _AppLocalizationsDelegate

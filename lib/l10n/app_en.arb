@@ -1754,5 +1754,23 @@
   "ui240d53c9": "Clear filters",
   "ui4c107cc7": "Searching older transfers…",
   "uie7c0775e": "Today",
-  "ui93ae68c7": "Yesterday"
+  "ui93ae68c7": "Yesterday",
+  "uif0a1b2c3": "Select folder to share",
+  "ui3c9d5e71": "Skipped {p0} unreadable item(s)",
+  "@ui3c9d5e71": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui7a2e4b90": "Scanning folder… {p0} files",
+  "@ui7a2e4b90": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uid4e6f803": "Share with your devices and friends over the internet."
 }

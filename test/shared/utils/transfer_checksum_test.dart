@@ -57,8 +57,9 @@ void main() {
     final directory =
         await Directory.systemTemp.createTemp('zap-hash-mutation');
     addTearDown(() => directory.delete(recursive: true));
-    final file =
-        await File('${directory.path}/payload').writeAsString('original');
+    // Several read chunks, so progress fires while hashing is under way.
+    final file = await File('${directory.path}/payload')
+        .writeAsString('original' * 32 * 1024);
     var changed = false;
     await expectLater(
         TransferChecksum.sha256ForFilePath(file.path, useIsolate: false,

@@ -3575,4 +3575,21 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ui93ae68c7 => 'कल';
+
+  @override
+  String get uif0a1b2c3 => 'शेयर करने के लिए फ़ोल्डर चुनें';
+
+  @override
+  String ui3c9d5e71(String p0) {
+    return '$p0 न पढ़े जा सकने वाले आइटम छोड़े गए';
+  }
+
+  @override
+  String ui7a2e4b90(String p0) {
+    return 'फ़ोल्डर स्कैन हो रहा है… $p0 फ़ाइलें';
+  }
+
+  @override
+  String get uid4e6f803 =>
+      'इंटरनेट पर अपने डिवाइस और दोस्तों के साथ शेयर करें।';
 }
