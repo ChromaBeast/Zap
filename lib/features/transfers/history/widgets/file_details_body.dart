@@ -18,6 +18,8 @@ import 'package:zap/features/transfers/shared/widgets/share_content_preview.dart
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/models/share_content_kind.dart';
+import 'package:zap/shared/models/transfer_outcome.dart';
+import 'package:zap/shared/services/system/history/history_presentation.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 
@@ -39,11 +41,8 @@ class FileDetailsBody extends StatelessWidget {
     final metadata = controller.metadataFor(item);
     final path = item.filePath ?? '';
     final exists = path.isNotEmpty && File(path).existsSync();
-    final status = item.status.toLowerCase();
-    final isFailed = status == 'failed' ||
-        status == 'cancelled' ||
-        status == 'timedout' ||
-        status == 'timeout';
+    final outcome = historyOutcomeForEntry(item, metadata: metadata);
+    final isFailed = outcome?.isRetryable ?? false;
 
     return SingleChildScrollView(
       padding: padding,
@@ -53,7 +52,8 @@ class FileDetailsBody extends StatelessWidget {
           FileDetailsHero(item: item, metadata: metadata),
           // The hero carries status and route; the diagnostic card adds the
           // failure/cancel explanation when there is one.
-          if (status != 'completed' || (metadata?.detail ?? '').isNotEmpty) ...[
+          if (outcome != TransferOutcome.completed ||
+              (metadata?.detail ?? '').isNotEmpty) ...[
             const SizedBox(height: AppTokens.space12),
             HistoryStatusDiagnosticCard(item: item, metadata: metadata),
           ],

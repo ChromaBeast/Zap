@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/features/transfers/history/models/history_filter_models.dart';
@@ -122,14 +123,18 @@ void main() {
     await _pump(tester, HistoryTimelineList(history: history.history));
     expect(find.text('TODAY'), findsOneWidget);
     expect(find.text('YESTERDAY'), findsOneWidget);
-    expect(find.text('EARLIER'), findsOneWidget);
+    // Older entries are grouped under their month, e.g. "NOVEMBER 2026".
+    final monthLabel = DateFormat.yMMMM()
+        .format(now.subtract(const Duration(days: 10)))
+        .toUpperCase();
+    expect(find.text(monthLabel), findsOneWidget);
     expect(find.text('2 files'), findsOneWidget);
     expect(find.text('one.txt'), findsNothing);
     expect(find.text('two.txt'), findsNothing);
     expect(tester.getTopLeft(find.text('TODAY')).dy,
         lessThan(tester.getTopLeft(find.text('YESTERDAY')).dy));
     expect(tester.getTopLeft(find.text('YESTERDAY')).dy,
-        lessThan(tester.getTopLeft(find.text('EARLIER')).dy));
+        lessThan(tester.getTopLeft(find.text(monthLabel)).dy));
     expect(tester.takeException(), isNull);
   });
 

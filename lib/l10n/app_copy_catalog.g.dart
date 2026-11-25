@@ -1041,6 +1041,14 @@ String _appCopy(String key, List<String> arguments, AppLocalizations locale) => 
   'ui502b7d7a' => locale.ui502b7d7a,
   'ui1aed6aaa' => locale.ui1aed6aaa,
   'ui5d0f1e01' => locale.ui5d0f1e01,
+  'ui32d7a557' => locale.ui32d7a557,
+  'uif050c067' => locale.uif050c067,
+  'uid29421ef' => locale.uid29421ef,
+  'uic7dd223e' => locale.uic7dd223e,
+  'ui240d53c9' => locale.ui240d53c9,
+  'ui4c107cc7' => locale.ui4c107cc7,
+  'uie7c0775e' => locale.uie7c0775e,
+  'ui93ae68c7' => locale.ui93ae68c7,
   _ => key,
 };
 const _appCopySourceKeys = <String, String>{
@@ -1997,4 +2005,12 @@ const _appCopySourceKeys = <String, String>{
   "Keep Zap open until this finishes": 'ui502b7d7a',
   "iOS pauses transfers about 30 seconds after you leave the app.": 'ui1aed6aaa',
   "Drop files to send": 'ui5d0f1e01',
+  "Skipped": 'ui32d7a557',
+  "Rejected": 'uif050c067',
+  "No matches": 'uid29421ef',
+  "Nothing matches your search or filters.": 'uic7dd223e',
+  "Clear filters": 'ui240d53c9',
+  "Searching older transfers…": 'ui4c107cc7',
+  "Today": 'uie7c0775e',
+  "Yesterday": 'ui93ae68c7',
 };

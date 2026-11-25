@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/shared/database/database.dart';
+import 'package:zap/shared/models/transfer_outcome.dart';
 
 class HistoryStatusPresentation {
   const HistoryStatusPresentation({
@@ -16,12 +17,26 @@ class HistoryStatusPresentation {
   final IconData icon;
 }
 
+/// The outcome of a history row; metadata (when present) is more specific
+/// than the stored row status.
+TransferOutcome? historyOutcomeForEntry(
+  TransferHistoryTableData item, {
+  TransferHistoryMetadata? metadata,
+}) {
+  final metadataStatus = metadata?.status;
+  if (metadataStatus != null && metadataStatus.trim().isNotEmpty) {
+    final fromMetadata = parseTransferOutcome(metadataStatus);
+    if (fromMetadata != null) return fromMetadata;
+  }
+  return parseTransferOutcome(item.status);
+}
+
 HistoryStatusPresentation historyStatusPresentationForEntry(
   TransferHistoryTableData item, {
   TransferHistoryMetadata? metadata,
 }) {
-  return historyStatusPresentationForStatus(
-    metadata?.status ?? item.status,
+  return historyStatusPresentationForOutcome(
+    historyOutcomeForEntry(item, metadata: metadata),
   );
 }
 
@@ -40,48 +55,48 @@ HistoryStatusPresentation historyStatusPresentationForBatch(
 }
 
 HistoryStatusPresentation historyStatusPresentationForStatus(String status) {
-  final normalized = status.trim().toLowerCase();
-  if (normalized.contains('cancel')) {
-    return HistoryStatusPresentation(
-      label: AppCopy.text('uia62b09bc'),
-      color: Colors.orange,
-      icon: Icons.block_rounded,
-    );
-  }
-  if (normalized.contains('timeout') || normalized.contains('timed out')) {
-    return HistoryStatusPresentation(
-      label: AppCopy.text('uif7eb6dc4'),
-      color: AppTheme.errorColor,
-      icon: Icons.schedule_rounded,
-    );
-  }
-  if (normalized.startsWith('completed') ||
-      normalized == 'done' ||
-      normalized.contains('saved')) {
-    return HistoryStatusPresentation(
-      label: AppCopy.text('uiec88aab2'),
-      color: Colors.green,
-      icon: Icons.check_circle_rounded,
-    );
-  }
-  return HistoryStatusPresentation(
-    label: AppCopy.text('ui5579c3d4'),
-    color: AppTheme.errorColor,
-    icon: Icons.error_rounded,
-  );
+  return historyStatusPresentationForOutcome(parseTransferOutcome(status));
+}
+
+/// Unknown outcomes keep the historical "Failed" presentation.
+HistoryStatusPresentation historyStatusPresentationForOutcome(
+  TransferOutcome? outcome,
+) {
+  return switch (outcome) {
+    TransferOutcome.completed => HistoryStatusPresentation(
+        label: AppCopy.text('uiec88aab2'),
+        color: Colors.green,
+        icon: Icons.check_circle_rounded,
+      ),
+    TransferOutcome.skipped => HistoryStatusPresentation(
+        label: AppCopy.text('ui32d7a557'),
+        color: Colors.blueGrey,
+        icon: Icons.skip_next_rounded,
+      ),
+    TransferOutcome.cancelled => HistoryStatusPresentation(
+        label: AppCopy.text('uia62b09bc'),
+        color: Colors.orange,
+        icon: Icons.block_rounded,
+      ),
+    TransferOutcome.timedOut => HistoryStatusPresentation(
+        label: AppCopy.text('uif7eb6dc4'),
+        color: AppTheme.errorColor,
+        icon: Icons.schedule_rounded,
+      ),
+    TransferOutcome.rejected => HistoryStatusPresentation(
+        label: AppCopy.text('uif050c067'),
+        color: AppTheme.errorColor,
+        icon: Icons.do_not_disturb_on_rounded,
+      ),
+    TransferOutcome.failed || null => HistoryStatusPresentation(
+        label: AppCopy.text('ui5579c3d4'),
+        color: AppTheme.errorColor,
+        icon: Icons.error_rounded,
+      ),
+  };
 }
 
 bool historyEntryIsTerminal(TransferHistoryTableData item,
     {TransferHistoryMetadata? metadata}) {
-  final status = metadata?.status ?? item.status;
-  final normalized = status.trim().toLowerCase();
-  return normalized.startsWith('completed') ||
-      normalized == 'done' ||
-      normalized.contains('saved') ||
-      normalized.contains('cancel') ||
-      normalized.startsWith('failed') ||
-      normalized.startsWith('rejected') ||
-      normalized.startsWith('no response') ||
-      normalized.startsWith('rate limited') ||
-      normalized.contains('timed out');
+  return historyOutcomeForEntry(item, metadata: metadata) != null;
 }

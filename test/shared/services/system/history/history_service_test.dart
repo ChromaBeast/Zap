@@ -159,4 +159,42 @@ void main() {
 
     await expectation;
   });
+
+  test('addEntry stores canonical status tokens', () async {
+    await service.addEntry(TransferHistoryTableCompanion.insert(
+      id: 'legacy-1',
+      fileName: 'a.txt',
+      fileSize: 1,
+      userOrDeviceName: 'Peer',
+      isSender: false,
+      timestamp: DateTime(2026, 4, 5, 13),
+      status: 'Rejected',
+    ));
+
+    final raw = await database.select(database.transferHistoryTable).get();
+    expect(raw.single.status, 'rejected');
+  });
+
+  test('watchTerminalHistory includes skipped and excludes pending', () async {
+    Future<void> add(String id, String status, int minute) {
+      return service.addEntry(TransferHistoryTableCompanion.insert(
+        id: id,
+        fileName: '$id.txt',
+        fileSize: 1,
+        userOrDeviceName: 'Peer',
+        isSender: true,
+        timestamp: DateTime(2026, 4, 5, 14, minute),
+        status: status,
+      ));
+    }
+
+    await add('done', 'completed', 1);
+    await add('skip', 'skipped', 2);
+    await add('late', 'timeout', 3);
+    await add('wip', 'pending', 4);
+
+    final entries = await service.watchTerminalHistory(limit: 10).first;
+    expect(entries.map((e) => e.id), ['late', 'skip', 'done']);
+    expect(entries.first.status, 'timedout');
+  });
 }

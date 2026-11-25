@@ -2,6 +2,7 @@ import 'package:zap/l10n/app_copy.dart';
 import 'dart:io';
 import 'dart:async';
 import 'package:zap/shared/models/share_content_kind.dart';
+import 'package:zap/shared/models/transfer_outcome.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/shared/services/device/foreground_service_manager.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
@@ -94,8 +95,8 @@ class TransportTransferSupport {
         sourcePath: isSender ? filePath : null,
         status: status);
 
-    final isSuccess = status.toLowerCase() == 'completed' ||
-        status.toLowerCase() == 'accepted';
+    // Skipped (file already present) is a success: no failure notice.
+    final isSuccess = parseTransferOutcome(status)?.isSuccess ?? false;
     if (!isSuccess && Zap.isRegistered<sys.SystemNoticeService>()) {
       final noticeService = Zap.find<sys.SystemNoticeService>();
       final message = isSender

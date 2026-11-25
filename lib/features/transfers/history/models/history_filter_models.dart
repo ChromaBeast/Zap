@@ -1,4 +1,5 @@
 import 'package:zap/shared/database/database.dart';
+import 'package:zap/shared/models/transfer_outcome.dart';
 
 enum HistoryDirectionFilter {
   all,
@@ -38,6 +39,15 @@ class HistoryFilterState {
   final String route;
   final DateTime? from;
   final DateTime? to;
+
+  /// True when any filter narrows the list (search is tracked separately).
+  bool get isActive =>
+      direction != HistoryDirectionFilter.all ||
+      status != HistoryStatusFilter.all ||
+      category != HistoryCategory.all ||
+      route.trim().isNotEmpty ||
+      from != null ||
+      to != null;
 
   HistoryFilterState copyWith({
     HistoryDirectionFilter? direction,
@@ -120,13 +130,11 @@ class HistoryAnalyticsSnapshot {
         received += 1;
       }
       bytes += entry.fileSize;
-      final status = entry.status.toLowerCase();
-      if (status == 'completed' || status == 'accepted') {
+      final outcome = parseTransferOutcome(entry.status);
+      // Pending or unrecognised rows count toward neither bucket.
+      if (outcome?.isSuccess == true) {
         success += 1;
-      } else if (status == 'failed' ||
-          status == 'cancelled' ||
-          status == 'timedout' ||
-          status == 'timeout') {
+      } else if (outcome != null) {
         failed += 1;
       }
       if (entry.timestamp.isAfter(currentWindowStart)) {

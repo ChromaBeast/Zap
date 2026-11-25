@@ -1,9 +1,10 @@
-import 'package:zap/l10n/app_copy.dart';
 import 'package:flutter/material.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/transfers/history/widgets/history_style.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/shared/database/database.dart';
+import 'package:zap/shared/models/transfer_outcome.dart';
+import 'package:zap/shared/services/system/history/history_presentation.dart';
 
 class HistoryStatusDiagnosticCard extends StatelessWidget {
   const HistoryStatusDiagnosticCard({
@@ -17,28 +18,22 @@ class HistoryStatusDiagnosticCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = item.status.trim().toLowerCase();
-    final isCompleted = status == 'completed';
-    final isCancelled = status == 'cancelled';
-    final isFailed = status == 'failed' ||
-        status.contains('failed') ||
-        status.contains('timeout');
+    final outcome = historyOutcomeForEntry(item, metadata: metadata);
+    final isSuccess = outcome?.isSuccess ?? false;
+    final isCancelled = outcome == TransferOutcome.cancelled;
+    final isNeutral = isCancelled || outcome == TransferOutcome.skipped;
 
-    final tone = isCompleted
+    final tone = outcome == TransferOutcome.completed
         ? HistoryTone.success
-        : (isCancelled ? HistoryTone.neutral : HistoryTone.danger);
+        : (isNeutral ? HistoryTone.neutral : HistoryTone.danger);
     final fg = tone.fg(context);
 
-    final statusText = isCompleted
-        ? AppCopy.text('uiec88aab2')
-        : (isCancelled
-            ? AppCopy.text('uia62b09bc')
-            : AppCopy.text('ui5579c3d4'));
+    final statusText = historyStatusPresentationForOutcome(outcome).label;
 
     final detail = metadata?.detail ??
         (isCancelled
             ? 'Transfer was cancelled.'
-            : (isFailed ? 'Transfer failed to complete.' : null));
+            : (isSuccess ? null : 'Transfer failed to complete.'));
 
     final route = metadata?.routeLabel ?? '';
     return Container(
@@ -59,11 +54,13 @@ class HistoryStatusDiagnosticCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppTokens.r12),
             ),
             child: Icon(
-              isCompleted
+              outcome == TransferOutcome.completed
                   ? Icons.check_circle_outline_rounded
-                  : (isCancelled
-                      ? Icons.cancel_outlined
-                      : Icons.error_outline_rounded),
+                  : (outcome == TransferOutcome.skipped
+                      ? Icons.skip_next_outlined
+                      : (isCancelled
+                          ? Icons.cancel_outlined
+                          : Icons.error_outline_rounded)),
               color: fg,
               size: 22,
             ),
