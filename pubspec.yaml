@@ -15,72 +15,76 @@ dependencies:
     sdk: flutter
 
   # Core
-  path_provider: ^2.1.5
+  path_provider: ^2.1.6
 
   # Remote Path
-  firebase_core: ^5.1.0
-  firebase_analytics: ^13.0.1
-  firebase_database: ^13.0.1
-  cloud_firestore: ^7.1.0
-  cloud_functions: ^7.0.1
-  flutter_webrtc: ^1.4.1
-  firebase_auth: ^7.0.1
-  file_picker: ^13.1.0
-  flutter_riverpod: ^3.3.2
-  riverpod_annotation: ^4.0.0
-  go_router: ^18.0.1
-  device_info_plus: ^13.1.0
-  package_info_plus: ^10.1.0
-  network_info_plus: ^8.1.0
-  crypto: ^3.0.7
+  firebase_core: ^5.2.0
+  firebase_analytics: ^13.1.0
+  firebase_database: ^13.1.0
+  cloud_firestore: ^7.2.0
+  cloud_functions: ^7.1.0
+  flutter_webrtc: ^1.7.0
+  firebase_auth: ^7.1.0
+  file_picker: ^13.4.1
+  flutter_riverpod: ^3.5.0
+  riverpod_annotation: ^4.0.8
+  go_router: ^18.1.4
+  device_info_plus: ^13.3.0
+  package_info_plus: ^10.2.2
+  network_info_plus: ^8.2.2
+  crypto: ^3.0.8
   cryptography: ^2.9.0
-  uuid: ^4.5.3
-  web: ^1.1.1
-  firebase_messaging: ^17.0.1
-  flutter_local_notifications: ^23.0.0
+  uuid: ^4.6.0
+  web: ^1.1.2
+  firebase_messaging: ^17.1.0
+  flutter_local_notifications: ^23.0.4
   share_handler: ^0.0.25
-  mobile_scanner: ^7.2.0
+  mobile_scanner: ^7.5.0
   qr_flutter: ^4.1.0
-  permission_handler: ^13.0.1
-  intl: ^0.20.2
+  permission_handler: ^13.0.2
+  intl: ^0.20.3
   path: ^1.9.1
-  drift: ^2.33.0
+  drift: ^2.35.4
   local_notifier: ^0.1.6
-  shared_preferences: ^2.5.5
+  shared_preferences: ^2.5.6
   get_storage: ^2.1.1
-  flutter_secure_storage: ^11.0.0
-  shorebird_code_push: ^2.0.6
-  share_plus: ^13.1.0
-  firebase_remote_config: ^7.0.1
+  flutter_secure_storage: ^11.2.0
+  shorebird_code_push: ^2.0.7
+  share_plus: ^13.3.1
+  firebase_remote_config: ^7.1.0
   in_app_update: ^5.0.0
-  url_launcher: ^6.3.2
-  flutter_background_service: ^5.0.13
+  url_launcher: ^6.3.3
+  flutter_background_service: ^5.1.0
   nearby_connections: ^4.3.0
   nsd: ^5.0.1
-  material_3_expressive: ^1.2.0
-  firebase_crashlytics: ^6.0.1
-  flutter_lucide: ^1.48.0
+  material_3_expressive: ^1.2.3
+  firebase_crashlytics: ^6.1.0
+  flutter_lucide: ^1.84.0
   integration_test:
     sdk: flutter
-  video_player: ^2.12.0
+  video_player: ^2.14.1
   audioplayers: ^6.8.1
-  cached_network_image: ^4.0.2
-  firebase_performance: ^0.12.1
+  cached_network_image: ^4.0.7
+  firebase_performance: ^0.12.2
   desktop_drop: ^0.8.0
-  firebase_app_check: ^0.5.1
+  firebase_app_check: ^0.5.2
   connectivity_plus: ^7.3.2
+  material_ui: ^1.11.1
+  cupertino_ui: ^1.1.7
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  mockito: ^5.6.4
-  drift_dev: ^2.35.2
+  mockito: ^5.8.1
+  drift_dev: ^2.35.3
   build_runner: ^2.16.2
-  riverpod_generator: ^4.0.4
+  riverpod_generator: ^4.0.10
   fake_async: ^1.3.3
-  path_provider_platform_interface: ^2.1.2
+  path_provider_platform_interface: ^2.1.3
 
+  firebase_core_platform_interface: any
+  cross_file: any
 flutter:
   generate: true
   uses-material-design: true

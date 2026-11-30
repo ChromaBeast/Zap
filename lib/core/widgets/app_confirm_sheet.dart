@@ -1,5 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_bottom_sheet.dart';
@@ -62,7 +62,7 @@ class AppConfirmSheet extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Icon(
-              destructive ? LucideIcons.triangle_alert : LucideIcons.info,
+              destructive ? LucideIcons.triangle_exclamation_point : LucideIcons.info,
               color: signal,
               size: 22,
             ),

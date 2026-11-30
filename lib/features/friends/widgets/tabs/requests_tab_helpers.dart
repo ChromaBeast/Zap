@@ -1,5 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/friends/widgets/tiles/friend_tile_components.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';

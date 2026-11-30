@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/onboarding/models/onboarding_page_data.dart';
 import 'package:zap/features/onboarding/widgets/onboarding_badge_pill.dart';

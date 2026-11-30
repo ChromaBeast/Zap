@@ -1,5 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
@@ -102,7 +102,7 @@ class AppFileGlyph extends StatelessWidget {
           '.opus',
           '.wma'
         ])) {
-      return (LucideIcons.music, AppTokens.signalGreen);
+      return (LucideIcons.eighth_notes, AppTokens.signalGreen);
     }
     if (combined.contains('pdf') || _hasExt(combined, const ['.pdf'])) {
       return (LucideIcons.file_text, AppTokens.tealSignal);

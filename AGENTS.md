@@ -66,7 +66,7 @@ Before committing app changes, run the full suite once. CI order:
 file lengths → locator and empty-catch ratchets (`scripts/check_*.dart`) →
 `flutter analyze lib` → bundled tests (`dart run scripts/generate_test_bundle.dart`,
 then `flutter test --coverage test/_bundle/*_bundle.dart`) →
-`dart run scripts/check_coverage.dart`. CI uses Flutter 3.47.7.
+`dart run scripts/check_coverage.dart`. CI uses Flutter 3.50.1.
 The bundle runs every VM test file in a few shared isolates; a failure is
 reported under the file's path as a group name, so re-run that file alone.
 A test file that leaks global state: reset it in

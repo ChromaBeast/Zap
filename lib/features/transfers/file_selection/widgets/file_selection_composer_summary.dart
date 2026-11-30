@@ -1,5 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -168,7 +168,7 @@ class _InvalidFilesNotice extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(LucideIcons.triangle_alert, size: 18, color: danger),
+                Icon(LucideIcons.triangle_exclamation_point, size: 18, color: danger),
                 const SizedBox(width: AppTokens.space8),
                 Expanded(
                   child: Text(

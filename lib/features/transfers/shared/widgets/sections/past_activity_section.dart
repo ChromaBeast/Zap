@@ -1,5 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
@@ -80,7 +80,7 @@ class _RecentActivityRow extends StatelessWidget {
     const docs = {'pdf', 'doc', 'docx', 'txt', 'md', 'rtf'};
     if (images.contains(ext)) return (LucideIcons.image, HomeTone.blue);
     if (videos.contains(ext)) return (LucideIcons.video, HomeTone.purple);
-    if (audio.contains(ext)) return (LucideIcons.music, HomeTone.purple);
+    if (audio.contains(ext)) return (LucideIcons.eighth_notes, HomeTone.purple);
     if (archives.contains(ext)) {
       return (LucideIcons.file_archive, HomeTone.amber);
     }

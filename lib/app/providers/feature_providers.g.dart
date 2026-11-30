@@ -307,7 +307,7 @@ final class FriendShareWorkflowProvider extends $FunctionalProvider<
 }
 
 String _$friendShareWorkflowHash() =>
-    r'33960db01dec71a37f6a2d1660c5d1df3b155915';
+    r'272ad69adcc5a53af3b4507a5d2f312b0e32bbf4';
 
 @ProviderFor(remoteShareWorkflow)
 final remoteShareWorkflowProvider = RemoteShareWorkflowProvider._();
@@ -351,7 +351,7 @@ final class RemoteShareWorkflowProvider extends $FunctionalProvider<
 }
 
 String _$remoteShareWorkflowHash() =>
-    r'dad7f48776af8c32c69a54294fe317b27499c311';
+    r'5042ead040b10480e0e345e0644b044c1d79ef4f';
 
 @ProviderFor(localShareWorkflow)
 final localShareWorkflowProvider = LocalShareWorkflowProvider._();
@@ -698,7 +698,7 @@ final class AppShellServicesProvider
   }
 }
 
-String _$appShellServicesHash() => r'32af1f4abfe6e97be8ad4534a8f9c97135e4132a';
+String _$appShellServicesHash() => r'2a68d98283911704c20913230dfb8114e11ba343';
 
 @ProviderFor(profileServices)
 final profileServicesProvider = ProfileServicesProvider._();

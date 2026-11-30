@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/widgets/tiles/friend_list_tile.dart';

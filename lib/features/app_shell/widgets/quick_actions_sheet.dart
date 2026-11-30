@@ -3,7 +3,7 @@ import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/features/transfers/shared/widgets/common/home_icon_tile.dart';
 import 'package:zap/features/transfers/shared/widgets/text_share_composer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/core/theme/app_tokens.dart';
