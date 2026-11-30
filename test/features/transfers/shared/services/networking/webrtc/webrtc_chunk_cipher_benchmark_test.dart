@@ -11,6 +11,9 @@ import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/transfer/webrtc_chunk_cipher_pool.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/transfer/webrtc_native_chunk_cipher.dart';
+
+import '../../../../../../support/native_crypto_test_support.dart';
 
 /// Measures the two AES-256-GCM chunk paths the WebRTC transfer has used, so the
 /// throughput claims behind the cipher pool are reproducible without a device.
@@ -111,6 +114,44 @@ void main() {
     print('pool(${pool.concurrency} workers) '
         'decrypt: ${rate(totalBytes, decryptWatch.elapsed)}');
   });
+
+  test('native (Rust) cipher reports throughput', () async {
+    final native = WebRTCNativeChunkCipher.tryCreate(keyBytes,
+        libraryPath: nativeCryptoLibraryPath())!;
+    addTearDown(native.dispose);
+
+    final encryptWatch = Stopwatch()..start();
+    final frames = <Uint8List>[
+      for (var i = 0; i < chunkCount; i++)
+        await native.encryptFrame(
+          plainChunk: plainChunks[i],
+          nonce: nonceFor(i),
+          aad: aadFor(i, chunkSize),
+        ),
+    ];
+    encryptWatch.stop();
+
+    final decryptWatch = Stopwatch()..start();
+    final plains = <Uint8List>[
+      for (var i = 0; i < chunkCount; i++)
+        await native.decryptFrame(
+          frame: frames[i],
+          nonce: nonceFor(i),
+          aad: aadFor(i, chunkSize),
+        ),
+    ];
+    decryptWatch.stop();
+
+    for (var i = 0; i < chunkCount; i++) {
+      expect(plains[i], equals(plainChunks[i]), reason: 'chunk $i round-trip');
+    }
+    // ignore: avoid_print
+    print('native (1 isolate) encrypt: '
+        '${rate(totalBytes, encryptWatch.elapsed)}');
+    // ignore: avoid_print
+    print('native (1 isolate) decrypt: '
+        '${rate(totalBytes, decryptWatch.elapsed)}');
+  }, skip: nativeCryptoSkipReason());
 
   test('per-chunk Isolate.run baseline reports throughput', () async {
     final encryptWatch = Stopwatch()..start();

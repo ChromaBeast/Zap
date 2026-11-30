@@ -136,3 +136,6 @@ flutter_*.log
 
 # Local marketing/video render output.
 /brag-output/
+
+# Rust build output
+native/**/target/

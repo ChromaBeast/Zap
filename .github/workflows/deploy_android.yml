@@ -150,9 +150,19 @@ jobs:
           echo "keyAlias=$ANDROID_KEY_ALIAS" >> android/key.properties
           echo "storeFile=upload-keystore.jks" >> android/key.properties
 
+      # zap_crypto (Rust AES-GCM) is cross-compiled by android/app/build.gradle.kts.
+      - name: Set up Rust with Android targets
+        if: env.RELEASE == 'true'
+        uses: ./.github/actions/setup-rust
+        with:
+          targets: aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+
       - name: Build and Deploy with Fastlane
         if: env.RELEASE == 'true'
         working-directory: android
+        env:
+          # Fail the release instead of shipping without native crypto.
+          ZAP_REQUIRE_NATIVE_CRYPTO: '1'
         run: bundle exec fastlane internal
 
       - name: Clean up sensitive release credentials
@@ -161,3 +171,7 @@ jobs:
           rm -f android/app/upload-keystore.jks
           rm -f android/fastlane/api-key.json
           rm -f android/key.properties
+
+      - name: Clean up Rust
+        if: always() && env.RELEASE == 'true'
+        uses: ./.github/actions/cleanup-rust

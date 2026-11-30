@@ -89,8 +89,14 @@ extension OfflineNearbyReceiveSecure on OfflineNearbyService {
     final resolution = await _resolveReceiveResolution(accepted, file);
     final nextChunkIndex =
         await _nextChunkIndexForTemp(File(resolution.tempPath), file.fileSize);
-    await _writeJson(request.response, HttpStatus.ok,
-        {'ok': true, 'nextChunkIndex': nextChunkIndex});
+    // lastError is informational: older senders ignore it, and a resume still
+    // restarts from the last verified chunk.
+    final lastError = session.lastStreamErrors[transferId];
+    await _writeJson(request.response, HttpStatus.ok, {
+      'ok': true,
+      'nextChunkIndex': nextChunkIndex,
+      if (lastError != null) 'lastError': lastError,
+    });
   }
 
   /// Nothing to resume: a cancelled transfer says so, anything else restarts.

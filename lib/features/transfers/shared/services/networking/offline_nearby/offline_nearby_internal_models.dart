@@ -118,6 +118,10 @@ class _OfflineNearbySecureSession {
   bool verified = false;
   final Map<String, _OfflineNearbyTransferCancellation> cancelledTransfers = {};
 
+  /// Why each transfer's most recent stream upload failed, so a sender whose
+  /// socket was reset before it read the answer can still learn the verdict.
+  final Map<String, String> lastStreamErrors = {};
+
   /// Called after a transfer is newly marked cancelled.
   void Function()? onTransferCancelled;
 

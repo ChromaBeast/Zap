@@ -1,0 +1,63 @@
+name: Set up Rust
+description: >-
+  Installs a minimal stable Rust toolchain into this job's temp directory
+  ($RUNNER_TEMP/rust), never the runner user's home, adds the requested
+  targets, and exports CARGO_HOME, RUSTUP_HOME and PATH for later steps.
+  Pair with ./.github/actions/cleanup-rust under `if: always()` at the end of
+  the job. Needed by native/zap_crypto.
+
+inputs:
+  targets:
+    description: Space-separated rustup targets to add (optional).
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Install job-scoped Rust (macOS/Linux)
+      if: runner.os != 'Windows'
+      shell: bash
+      env:
+        TARGETS: ${{ inputs.targets }}
+      run: |
+        root="$RUNNER_TEMP/rust"
+        export CARGO_HOME="$root/cargo" RUSTUP_HOME="$root/rustup"
+        export PATH="$CARGO_HOME/bin:$PATH"
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+          sh -s -- -y --profile minimal --default-toolchain stable --no-modify-path
+        if [ -n "$TARGETS" ]; then
+          # shellcheck disable=SC2086 # word splitting is the point
+          rustup target add $TARGETS
+        fi
+        {
+          echo "CARGO_HOME=$CARGO_HOME"
+          echo "RUSTUP_HOME=$RUSTUP_HOME"
+        } >> "$GITHUB_ENV"
+        echo "$CARGO_HOME/bin" >> "$GITHUB_PATH"
+        cargo --version
+
+    - name: Install job-scoped Rust (Windows)
+      if: runner.os == 'Windows'
+      shell: powershell -ExecutionPolicy Bypass -Command ". '{0}'"
+      env:
+        TARGETS: ${{ inputs.targets }}
+      run: |
+        $root = Join-Path $env:RUNNER_TEMP 'rust'
+        $env:CARGO_HOME = Join-Path $root 'cargo'
+        $env:RUSTUP_HOME = Join-Path $root 'rustup'
+        $cargoBin = Join-Path $env:CARGO_HOME 'bin'
+        $env:PATH = "$cargoBin;$env:PATH"
+        New-Item -ItemType Directory -Force $root | Out-Null
+        $installer = Join-Path $root 'rustup-init.exe'
+        Invoke-WebRequest -Uri 'https://win.rustup.rs/x86_64' -OutFile $installer -UseBasicParsing
+        & $installer -y --profile minimal --default-toolchain stable --no-modify-path
+        if ($LASTEXITCODE -ne 0) { throw 'rustup-init failed' }
+        if ($env:TARGETS) {
+          & rustup target add $env:TARGETS.Split(' ', [StringSplitOptions]::RemoveEmptyEntries)
+          if ($LASTEXITCODE -ne 0) { throw 'rustup target add failed' }
+        }
+        "CARGO_HOME=$env:CARGO_HOME" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        "RUSTUP_HOME=$env:RUSTUP_HOME" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        $cargoBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+        & cargo --version

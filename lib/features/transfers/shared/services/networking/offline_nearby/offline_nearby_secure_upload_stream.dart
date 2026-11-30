@@ -212,11 +212,15 @@ extension OfflineNearbyStreamUpload on OfflineNearbyService {
     } catch (_) {
       // Closing with unread upload bytes makes the receiver's TCP stack send a
       // reset, which can discard its answer before we read it. Ask again on a
-      // fresh connection: the resume query reports a cancelled transfer.
+      // fresh connection: the resume query reports a cancelled transfer, or
+      // why the receiver rejected this upload (e.g. chunk-auth-failed).
       try {
-        await _queryResumeChunkIndex(peer, session, transferId)
+        await _queryResumeChunkIndex(peer, session, transferId,
+                surfaceLastError: true)
             .timeout(const Duration(seconds: 2));
       } on _OfflineNearbyTransferCancelledException {
+        rethrow;
+      } on StateError {
         rethrow;
       } catch (_) {
         // No verdict available; the caller surfaces the socket error.

@@ -1,0 +1,27 @@
+[package]
+name = "zap_crypto"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Native AES-256-GCM chunk framing for Zap transfers, called from Dart over dart:ffi."
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+# RustCrypto picks AES-NI/CLMUL (x86) or ARMv8 Crypto Extensions at runtime and
+# falls back to a constant-time software implementation elsewhere.
+aes-gcm = { version = "0.10", default-features = false, features = ["aes", "zeroize"] }
+# Uses SHA-NI (x86) or the ARMv8 SHA2 extensions when the CPU has them.
+sha2 = { version = "0.10", default-features = false }
+# Wipes that the optimizer may not remove (plain writes before a free can be
+# elided as dead stores).
+zeroize = { version = "1", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+# No unwinding across the C ABI; every input is validated before it can panic.
+panic = "abort"
+strip = true

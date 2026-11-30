@@ -7,6 +7,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'package:zap/shared/models/shareable_file.dart';
+import 'package:zap/shared/native/native_crypto_kill_switch.dart';
+import 'package:zap/shared/native/native_sha256.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'transfer_checksum_cache.dart';
 import 'transfer_checksum_isolate.dart';
@@ -70,7 +72,8 @@ class TransferChecksum {
   }) async {
     final reporter = ChecksumProgressReporter(onProgress);
     final digestSink = ChecksumDigestSink();
-    final inputSink = sha256.startChunkedConversion(digestSink);
+    final inputSink =
+        startSha256Conversion(digestSink, allowNative: nativeCryptoAllowed());
     var bytesRead = 0;
     var lastYield = DateTime.now();
     try {
@@ -195,16 +198,21 @@ class TransferChecksum {
     if (!await file.exists()) return null;
 
     final digestSink = ChecksumDigestSink();
-    final inputSink = sha256.startChunkedConversion(digestSink);
+    final inputSink =
+        startSha256Conversion(digestSink, allowNative: nativeCryptoAllowed());
     var bytesRead = 0;
 
-    await for (final chunk in file.openRead()) {
-      inputSink.add(chunk);
-      bytesRead += chunk.length;
-      reporter.reportBytes(bytesRead, fileSize);
+    // Closed in finally so a read or progress-callback error still releases
+    // the native SHA context now rather than at GC.
+    try {
+      await for (final chunk in file.openRead()) {
+        inputSink.add(chunk);
+        bytesRead += chunk.length;
+        reporter.reportBytes(bytesRead, fileSize);
+      }
+    } finally {
+      inputSink.close();
     }
-
-    inputSink.close();
     return digestSink.value?.toString();
   }
 

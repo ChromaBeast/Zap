@@ -103,6 +103,87 @@ flutter {
     source = "../.."
 }
 
+// === zap_crypto: Rust AES-GCM for transfers ===
+// Cross-compiles native/zap_crypto for each shipped ABI with the NDK's clang as
+// linker and packages libzap_crypto.so as a jniLib. Without cargo or a rustup
+// target the ABI is skipped and transfers fall back to the Dart cipher pool;
+// release CI sets ZAP_REQUIRE_NATIVE_CRYPTO=1 to make that a build failure.
+val zapCryptoDir = rootProject.file("../native/zap_crypto")
+val zapCryptoJniLibs = layout.buildDirectory.dir("generated/zapCryptoJniLibs")
+val zapCryptoCargoTarget = layout.buildDirectory.dir("zapCryptoCargo")
+val zapCryptoNdk = androidComponents.sdkComponents.ndkDirectory
+val zapCryptoMinSdk = 28
+
+val buildZapCrypto = tasks.register("buildZapCrypto") {
+    description = "Builds libzap_crypto.so for every shipped Android ABI."
+    inputs.dir(zapCryptoDir.resolve("src"))
+    inputs.files(zapCryptoDir.resolve("Cargo.toml"), zapCryptoDir.resolve("Cargo.lock"))
+    inputs.property("requireNative", System.getenv("ZAP_REQUIRE_NATIVE_CRYPTO") ?: "")
+    outputs.dir(zapCryptoJniLibs)
+    val manifest = zapCryptoDir.resolve("Cargo.toml")
+    val outRoot = zapCryptoJniLibs
+    val cargoTarget = zapCryptoCargoTarget
+    val ndk = zapCryptoNdk
+    doLast {
+        val require = System.getenv("ZAP_REQUIRE_NATIVE_CRYPTO") == "1"
+        fun skip(reason: String) {
+            if (require) throw GradleException("zap_crypto: $reason")
+            logger.warn("zap_crypto: $reason; using the Dart cipher pool.")
+        }
+        fun run(vararg cmd: String, env: Map<String, String> = emptyMap()): Pair<Int, String> =
+            try {
+                val pb = ProcessBuilder(*cmd).redirectErrorStream(true)
+                pb.environment().putAll(env)
+                val proc = pb.start()
+                val text = proc.inputStream.bufferedReader().readText()
+                proc.waitFor() to text
+            } catch (e: java.io.IOException) {
+                -1 to (e.message ?: "")
+            }
+
+        val installed = run("rustup", "target", "list", "--installed")
+        if (installed.first != 0) return@doLast skip("rustup/cargo not found")
+        val os = System.getProperty("os.name").lowercase()
+        val host = when {
+            os.contains("windows") -> "windows-x86_64"
+            os.contains("mac") -> "darwin-x86_64"
+            else -> "linux-x86_64"
+        }
+        val clangSuffix = if (os.contains("windows")) ".cmd" else ""
+        val llvmBin = ndk.get().asFile.resolve("toolchains/llvm/prebuilt/$host/bin")
+        // ABI to (Rust triple, NDK clang prefix).
+        val abis = mapOf(
+            "arm64-v8a" to ("aarch64-linux-android" to "aarch64-linux-android"),
+            "armeabi-v7a" to ("armv7-linux-androideabi" to "armv7a-linux-androideabi"),
+            "x86_64" to ("x86_64-linux-android" to "x86_64-linux-android"),
+        )
+        for ((abi, pair) in abis) {
+            val (triple, clang) = pair
+            if (!installed.second.lines().contains(triple)) {
+                skip("rustup target $triple not installed ($abi)")
+                continue
+            }
+            val linker = llvmBin.resolve("$clang$zapCryptoMinSdk-clang$clangSuffix")
+            val linkerVar = "CARGO_TARGET_${triple.uppercase().replace('-', '_')}_LINKER"
+            val (code, log) = run(
+                "cargo", "build", "--release", "--locked", "--lib",
+                "--manifest-path", manifest.path,
+                "--target", triple,
+                "--target-dir", cargoTarget.get().asFile.path,
+                env = mapOf(linkerVar to linker.path),
+            )
+            if (code != 0) throw GradleException("zap_crypto build failed for $abi:\n$log")
+            val built = cargoTarget.get().asFile.resolve("$triple/release/libzap_crypto.so")
+            built.copyTo(outRoot.get().asFile.resolve("$abi/libzap_crypto.so"), overwrite = true)
+        }
+    }
+}
+
+// The SourceSet API takes files, not Providers; the task above fills it.
+android.sourceSets.getByName("main").jniLibs.srcDir(zapCryptoJniLibs.get().asFile)
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }
+    .configureEach { dependsOn(buildZapCrypto) }
+
 val firebaseCoreProject = project(":firebase_core")
 val firebaseSdkVersion = firebaseCoreProject.findProperty("FirebaseSDKVersion") as String
 
