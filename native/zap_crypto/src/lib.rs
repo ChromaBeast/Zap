@@ -15,6 +15,7 @@ use aes_gcm::aead::{AeadInPlace, KeyInit};
 use aes_gcm::{Aes256Gcm, Nonce, Tag};
 use core::ptr;
 use core::slice;
+use zeroize::Zeroize;
 
 pub mod sha;
 
@@ -115,7 +116,9 @@ pub unsafe extern "C" fn zap_buffer_free(data: *mut u8) {
     len_bytes.copy_from_slice(slice::from_raw_parts(base, 8));
     let total = u64::from_le_bytes(len_bytes) as usize + BUFFER_PREFIX;
     let mut block = Box::from_raw(ptr::slice_from_raw_parts_mut(base, total));
-    block.fill(0);
+    // zeroize, not fill(0): a plain write right before the free is a dead store
+    // the optimizer may remove, leaving staged keys or plaintext behind.
+    block.zeroize();
     drop(block);
 }
 
@@ -156,7 +159,7 @@ pub unsafe extern "C" fn zap_aesgcm_seal_frame(
             ZAP_OK
         }
         Err(_) => {
-            out.fill(0);
+            out.zeroize();
             ZAP_ERR_ARGS
         }
     }
@@ -199,7 +202,7 @@ pub unsafe extern "C" fn zap_aesgcm_open_frame(
     match ctx.cipher.decrypt_in_place_detached(nonce, aad, out, tag) {
         Ok(()) => ZAP_OK,
         Err(_) => {
-            out.fill(0);
+            out.zeroize();
             ZAP_ERR_AUTH
         }
     }
@@ -239,7 +242,7 @@ pub unsafe extern "C" fn zap_aesgcm_seal_detached(
             ZAP_OK
         }
         Err(_) => {
-            out.fill(0);
+            out.zeroize();
             ZAP_ERR_ARGS
         }
     }
@@ -277,7 +280,7 @@ pub unsafe extern "C" fn zap_aesgcm_open_detached(
     match ctx.cipher.decrypt_in_place_detached(nonce, aad, out, tag) {
         Ok(()) => ZAP_OK,
         Err(_) => {
-            out.fill(0);
+            out.zeroize();
             ZAP_ERR_AUTH
         }
     }
