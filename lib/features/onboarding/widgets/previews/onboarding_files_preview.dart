@@ -50,6 +50,8 @@ class OnboardingFilesPreview extends StatelessWidget {
                     children: [
                       Text(
                         AppCopy.text('uib8b931bf'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -59,8 +61,10 @@ class OnboardingFilesPreview extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         AppCopy.text('uiaed3c5d8'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.w500,
                           color: AppTokens.mutedTextFor(context),
                         ),
@@ -78,7 +82,7 @@ class OnboardingFilesPreview extends StatelessWidget {
                   child: Text(
                     AppCopy.text('ui49e4f6f5'),
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: AppTokens.signalBlue,
                     ),
@@ -115,6 +119,8 @@ class OnboardingFilesPreview extends StatelessWidget {
                     children: [
                       Text(
                         AppCopy.text('uia36eb1db'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -124,8 +130,10 @@ class OnboardingFilesPreview extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         AppCopy.text('uifb771552'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.w500,
                           color: AppTokens.mutedTextFor(context),
                         ),

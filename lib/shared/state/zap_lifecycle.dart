@@ -136,7 +136,7 @@ class _AppSignalBuilderState extends State<AppSignalBuilder> {
                     style: const TextStyle(
                       color: Colors.grey,
                       fontFamily: 'monospace',
-                      fontSize: 11,
+                      fontSize: 12,
                     ),
                   ),
                 ],

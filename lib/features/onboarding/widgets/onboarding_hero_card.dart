@@ -44,9 +44,16 @@ class OnboardingHeroCard extends StatelessWidget {
       ),
       padding: const EdgeInsets.all(AppTokens.space12),
       child: Center(
+        // The preview is an illustration drawn on a fixed 320x240 canvas and
+        // scaled as a whole by the FittedBox, so its mockup text ignores the
+        // system text size; the page's real title and description still scale.
         child: FittedBox(
           fit: BoxFit.contain,
-          child: SizedBox(width: 320, height: 240, child: _buildPreview()),
+          child: SizedBox(
+            width: 320,
+            height: 240,
+            child: MediaQuery.withNoTextScaling(child: _buildPreview()),
+          ),
         ),
       ),
     );

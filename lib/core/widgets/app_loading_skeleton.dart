@@ -6,6 +6,10 @@ import 'package:zap/core/theme/app_tokens.dart';
 ///
 /// Props: `width`, `height`, `radius`, and optional `margin`.
 ///
+/// The placeholder itself is silent to screen readers: wrap a group of
+/// skeletons in one `Semantics(liveRegion: true, label: 'Loading…')` (see
+/// `ChecklistSkeleton`) so the busy state is announced once.
+///
 /// Example:
 /// ```dart
 /// const AppLoadingSkeleton(height: 72)
@@ -38,7 +42,14 @@ class _ZapLoadingSkeletonState extends State<AppLoadingSkeleton>
     _controller = AnimationController(
       vsync: this,
       duration: AppMotion.glacial + AppMotion.normal,
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Reduced motion: a still placeholder instead of a sweeping highlight.
+    AppMotion.loopUnlessReduced(context, _controller, restValue: 0.5);
   }
 
   @override

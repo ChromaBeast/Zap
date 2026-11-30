@@ -51,33 +51,33 @@ class _ZapIconButtonState extends State<AppIconButton> {
   Widget build(BuildContext context) {
     final button = GestureDetector(
       behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => _setPressed(true),
-        onTapUp: (_) => _setPressed(false),
-        onTapCancel: () => _setPressed(false),
-        onTap: widget.onTap,
-        child: AnimatedScale(
-          scale: _pressed ? 0.92 : 1,
-          duration: M3EMotion.short3,
-          curve: AppMotion.spring,
-          child: Container(
-            width: widget.size,
-            height: widget.size,
-            decoration: BoxDecoration(
-              color: widget.backgroundColor ??
-                  AppTokens.elevatedFor(context).withValues(alpha: 0.92),
-              shape: BoxShape.circle,
-              boxShadow: widget.glow
-                  ? AppTokens.glow(Theme.of(context).colorScheme.primary, 18)
-                  : AppTokens.shadowSm,
-            ),
-            child: Icon(
-              widget.icon,
-              size: widget.iconSize ?? 20,
-              color: widget.color ?? AppTokens.textFor(context),
-            ),
+      onTapDown: (_) => _setPressed(true),
+      onTapUp: (_) => _setPressed(false),
+      onTapCancel: () => _setPressed(false),
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _pressed ? 0.92 : 1,
+        duration: M3EMotion.short3,
+        curve: AppMotion.spring,
+        child: Container(
+          width: widget.size,
+          height: widget.size,
+          decoration: BoxDecoration(
+            color: widget.backgroundColor ??
+                AppTokens.elevatedFor(context).withValues(alpha: 0.92),
+            shape: BoxShape.circle,
+            boxShadow: widget.glow
+                ? AppTokens.glow(Theme.of(context).colorScheme.primary, 18)
+                : AppTokens.shadowSm,
+          ),
+          child: Icon(
+            widget.icon,
+            size: widget.iconSize ?? 20,
+            color: widget.color ?? AppTokens.textFor(context),
           ),
         ),
-      );
+      ),
+    );
 
     final showBadge = widget.showBadgeDot || widget.badgeCount > 0;
     Widget result = showBadge
@@ -95,9 +95,8 @@ class _ZapIconButtonState extends State<AppIconButton> {
                       ? const EdgeInsets.symmetric(horizontal: 4)
                       : EdgeInsets.zero,
                   decoration: BoxDecoration(
-                    color: AppTokens.signalRose,
+                    color: AppTokens.dangerFor(context),
                     shape: BoxShape.circle,
-                    boxShadow: AppTokens.glow(AppTokens.signalRose, 10),
                   ),
                   child: widget.badgeCount > 0
                       ? Center(
@@ -105,9 +104,10 @@ class _ZapIconButtonState extends State<AppIconButton> {
                             widget.badgeCount > 99
                                 ? '99+'
                                 : '${widget.badgeCount}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 8,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onError,
+                              fontSize: 12,
+                              height: 1,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
