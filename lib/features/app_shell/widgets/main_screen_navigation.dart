@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/app_shell/models/nav_badge_state.dart';
 import 'package:zap/features/app_shell/widgets/desktop_tab_shortcuts.dart';

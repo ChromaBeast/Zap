@@ -1,5 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -36,7 +36,7 @@ class CategoryChipsRow extends StatelessWidget {
           const SizedBox(width: AppTokens.space8),
           AppChip(
             label: AppCopy.text('ui88971439'),
-            icon: LucideIcons.music,
+            icon: LucideIcons.eighth_notes,
             onTap: () => controller.pickFiles(type: FileType.audio),
           ),
           const SizedBox(width: AppTokens.space8),

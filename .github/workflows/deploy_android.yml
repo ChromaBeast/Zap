@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: ${{ github.ref_type == 'branch' && github.event_name == 'push' }}
 
 env:
-  FLUTTER_VERSION: '3.47.7'
+  FLUTTER_VERSION: '3.50.1'
 
 jobs:
   deploy:

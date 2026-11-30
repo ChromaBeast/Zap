@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/providers/feature_providers.dart';
@@ -19,7 +19,7 @@ class NotificationTile extends ConsumerWidget {
 
     final (icon, tone) = switch (notice.type) {
       'friend_request' => (LucideIcons.user_plus, HomeTone.purple),
-      'transfer_failed' => (LucideIcons.circle_alert, HomeTone.danger),
+      'transfer_failed' => (LucideIcons.circle_exclamation_point, HomeTone.danger),
       'transfer_completed' => (LucideIcons.download, HomeTone.green),
       _ => (LucideIcons.info, HomeTone.neutral),
     };

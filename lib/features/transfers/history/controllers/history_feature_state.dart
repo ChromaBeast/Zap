@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:zap/features/transfers/shared/services/share/share_content_service.dart';
 import 'package:zap/shared/services/device/foreground_service_manager.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'dart:io' show File;
 

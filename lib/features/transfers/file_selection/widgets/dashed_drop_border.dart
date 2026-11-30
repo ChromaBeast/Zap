@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Paints the dashed rounded outline used by the Browse files zone.
 class DashedDropBorder extends CustomPainter {

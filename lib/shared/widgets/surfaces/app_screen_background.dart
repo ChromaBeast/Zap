@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Plain page background. The Figma screens use the flat scaffold colour; the
 /// earlier blue accent wash is not part of the design.

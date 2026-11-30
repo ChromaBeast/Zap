@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/widgets/app_text_field.dart';
 
 /// Auth form field: the design-system [AppTextField] with a required label.

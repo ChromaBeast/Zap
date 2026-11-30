@@ -1,6 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/services/system/cloud_functions/zap_function_calls.dart';
 import 'package:zap/shared/models/active_transfer.dart';
