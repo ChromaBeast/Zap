@@ -131,7 +131,7 @@ class _CountBadge extends StatelessWidget {
     final Color ink;
     if (count.alert) {
       fill = AppTokens.dangerFor(context);
-      ink = AppTokens.isDark(context) ? AppTokens.bgDark : Colors.white;
+      ink = Theme.of(context).colorScheme.onError;
     } else if (selected) {
       fill = AppTokens.signalBlue.withValues(alpha: 0.14);
       ink = AppTokens.accentFor(context);

@@ -89,7 +89,7 @@ class _ActiveTransfersDesktopSplitState
                   color: selected
                       ? colors.onPrimaryContainer
                       : colors.onSurfaceVariant,
-                  fontSize: 11,
+                  fontSize: 12,
                   fontFeatures: AppTokens.tabularNums,
                 ),
               ),

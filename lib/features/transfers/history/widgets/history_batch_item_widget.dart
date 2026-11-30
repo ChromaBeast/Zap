@@ -138,7 +138,7 @@ class _MiniBadge extends StatelessWidget {
         style: AppTokens.label.copyWith(
           color: AppTokens.mutedTextFor(context),
           fontWeight: FontWeight.w500,
-          fontSize: 11,
+          fontSize: 12,
         ),
       ),
     );

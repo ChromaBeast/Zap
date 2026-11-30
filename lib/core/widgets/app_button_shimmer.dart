@@ -19,7 +19,13 @@ class _ButtonShimmerState extends State<_ButtonShimmer>
     _controller = AnimationController(
       vsync: this,
       duration: AppMotion.glacial,
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    AppMotion.loopUnlessReduced(context, _controller, restValue: 0.25);
   }
 
   @override

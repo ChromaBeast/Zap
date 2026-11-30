@@ -150,7 +150,7 @@ class _OsBadge extends StatelessWidget {
             label.toUpperCase(),
             style: AppTokens.label.copyWith(
               color: AppTokens.mutedTextFor(context),
-              fontSize: 9,
+              fontSize: 12,
             ),
           ),
         ],

@@ -62,7 +62,7 @@ class OnboardingSecurityPreview extends StatelessWidget {
                   AppCopy.text('ui6199fa64', [AppCopy.text('uif3e05a2c')]),
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w500,
                     color: AppTokens.mutedTextFor(context),
                   ),
@@ -115,7 +115,7 @@ class OnboardingSecurityPreview extends StatelessWidget {
                       Text(
                         AppCopy.text('uie526e4a9'),
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: AppTokens.textFor(context),
                         ),
