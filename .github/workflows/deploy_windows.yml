@@ -254,6 +254,9 @@ jobs:
           name: Zap-windows-x64
           path: artifacts/*
           if-no-files-found: error
+          # Only the publish job in this run needs these; the release repository
+          # keeps the shipped copies. Short retention keeps Actions storage in quota.
+          retention-days: 2
 
   build_macos:
     name: Build Universal macOS DMG and Signed Update Feed
@@ -324,6 +327,9 @@ jobs:
           name: Zap-macos-universal
           path: artifacts/*
           if-no-files-found: error
+          # Only the publish job in this run needs these; the release repository
+          # keeps the shipped copies. Short retention keeps Actions storage in quota.
+          retention-days: 2
 
   publish:
     name: Publish Public Desktop Update
