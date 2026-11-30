@@ -97,6 +97,9 @@ if(PLUGIN_BUNDLED_LIBRARIES)
     COMPONENT Runtime)
 endif()
 
+# Rust AES-GCM for transfers (optional locally, required in release CI).
+include("${CMAKE_CURRENT_SOURCE_DIR}/zap_crypto.cmake")
+
 # Copy the native assets provided by the build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/windows/")
 install(DIRECTORY "${NATIVE_ASSETS_DIR}"

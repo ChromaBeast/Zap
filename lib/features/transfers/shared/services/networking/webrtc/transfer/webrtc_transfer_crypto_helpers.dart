@@ -32,9 +32,12 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
       // Spawned here rather than on first chunk: construction does not block,
       // and the handshake still has a round trip to run, so the workers are
       // warm by the time the first chunk needs one.
-      state.cipherPool = WebRTCChunkCipherPool(
+      // Rust AES-GCM when bundled and not remotely disabled; otherwise the
+      // Dart isolate pool. Frames are identical, so peers may differ.
+      state.cipherPool = createWebRTCChunkCipher(
         keyBytes: encryptionKeyBytes,
         workerCount: _chunkCipherWorkerCount(),
+        allowNative: nativeCryptoAllowed(),
       );
     }
     return state;

@@ -41,7 +41,7 @@ class _OutgoingIntegrity {
   final _OutgoingHashMode mode;
   final String? metadataSha256;
   final Future<String?> Function()? _compute;
-  WebRTCIsolateIncrementalDigest? _streamed;
+  WebRTCIncrementalDigest? _streamed;
   Future<String?>? _wholeFile;
   bool _disposed = false;
 
@@ -51,7 +51,8 @@ class _OutgoingIntegrity {
   void begin(int offset) {
     if (!hashInEnd) return;
     if (offset == 0) {
-      _streamed = WebRTCIsolateIncrementalDigest();
+      _streamed =
+          createWebRTCIncrementalDigest(allowNative: nativeCryptoAllowed());
     } else {
       _wholeFile = _guardedSha256(_compute!);
     }

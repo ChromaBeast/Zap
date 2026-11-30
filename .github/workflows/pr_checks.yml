@@ -112,6 +112,17 @@ jobs:
       - name: Analyze Flutter app
         run: flutter analyze lib
 
+      - name: Set up Rust
+        uses: ./.github/actions/setup-rust
+
+      # Builds the host library so the Dart native-cipher tests run rather than
+      # skip, and runs the crate's own tests.
+      - name: Test and build zap_crypto (Rust)
+        working-directory: native/zap_crypto
+        run: |
+          cargo test --release --locked
+          cargo build --release --locked
+
       # Compiling ~230 test files one by one dominated this step, so the
       # generator bundles them into a few shard entrypoints that compile once
       # and run in parallel (see scripts/generate_test_bundle.dart). Failures
@@ -123,6 +134,10 @@ jobs:
 
       - name: Enforce coverage threshold
         run: dart run scripts/check_coverage.dart
+
+      - name: Clean up Rust
+        if: always()
+        uses: ./.github/actions/cleanup-rust
 
   browser:
     name: Browser transfers and compilation

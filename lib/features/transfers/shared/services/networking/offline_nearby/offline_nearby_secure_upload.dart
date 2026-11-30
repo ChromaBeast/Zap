@@ -1,11 +1,14 @@
 part of 'offline_nearby_service.dart';
 
 extension OfflineNearbySecureUpload on OfflineNearbyService {
+  /// With [surfaceLastError], a receiver-recorded failure of the previous
+  /// stream upload is thrown as a [StateError] instead of being ignored.
   Future<int> _queryResumeChunkIndex(
     OfflineNearbyPeer peer,
     _OfflineNearbySecureSession session,
-    String transferId,
-  ) async {
+    String transferId, {
+    bool surfaceLastError = false,
+  }) async {
     final client = HttpClient();
     try {
       // requestId/transferId in the URL are routing hints only — the real
@@ -30,6 +33,10 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
       if (response.statusCode != HttpStatus.ok || body.isEmpty) return 0;
       final data = jsonDecode(body);
       if (data is! Map) return 0;
+      final lastError = data['lastError'];
+      if (surfaceLastError && lastError is String && lastError.isNotEmpty) {
+        throw StateError('Receiver rejected the upload: $lastError');
+      }
       final nextChunkIndex = (data['nextChunkIndex'] as num?)?.toInt() ?? 0;
       return nextChunkIndex < 0 ? 0 : nextChunkIndex;
     } finally {
@@ -96,7 +103,7 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
     final raf = await file.open(mode: FileMode.read);
     final client = HttpClient();
     final digestSink = _NearbyDigestSink();
-    final hashInput = legacy_crypto.sha256.startChunkedConversion(digestSink);
+    final hashInput = startSha256Conversion(digestSink);
     try {
       if (deferredSha256 && nextChunkIndex > 0) {
         await for (final prefix in file.openRead(

@@ -63,7 +63,7 @@ import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_request_payload.dart';
-import 'offline_nearby_cipher_pool.dart';
+import 'offline_nearby_cipher_factory.dart';
 import 'offline_nearby_stream_frames.dart';
 
 part 'offline_nearby_internal_models.dart';
@@ -143,7 +143,7 @@ class LocalNearbyService extends AppResource
   final Map<String, LocalNearbyPeer> _peerCache = {};
   final Map<String, _OfflineNearbyAcceptedRequest> _acceptedRequests = {};
   final Map<String, _OfflineNearbySecureSession> _secureSessions = {};
-  OfflineNearbyCipherPool? _cipherPool;
+  OfflineNearbyCipher? _cipherPool;
   final Map<String, Timer> _transferCleanupTimers = {};
   final Set<String> _cancelledNearbyTransferIds = <String>{};
   final Set<String> _loggedNearbyCancellationIds = <String>{};

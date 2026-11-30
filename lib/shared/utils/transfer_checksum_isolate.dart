@@ -4,6 +4,8 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:zap/shared/native/native_crypto_kill_switch.dart';
+import 'package:zap/shared/native/native_sha256.dart';
 
 /// Progress callback for checksum calculation
 typedef ChecksumProgressCallback = void Function(double progress);
@@ -57,17 +59,23 @@ class ChecksumDigestSink implements Sink<Digest> {
 
 /// Hashes [path] in a background isolate. When [onBytesRead] is supplied, the
 /// isolate reports the running byte count about every [progressIntervalBytes].
+/// The isolate hashes with Rust when [allowNative] (default: the Remote Config
+/// kill switch, read here because worker isolates have no Firebase) allows it
+/// and the library loads there.
 Future<String?> sha256FileInIsolate(
   String path, {
   void Function(int bytesRead)? onBytesRead,
   int progressIntervalBytes = checksumIsolateProgressIntervalBytes,
+  bool? allowNative,
 }) async {
+  final useNative = allowNative ?? nativeCryptoAllowed();
   final port = onBytesRead == null ? null : ReceivePort();
   port?.listen((message) {
     if (message is int) onBytesRead!(message);
   });
   try {
-    return await _runHashIsolate(path, port?.sendPort, progressIntervalBytes);
+    return await _runHashIsolate(
+        path, port?.sendPort, progressIntervalBytes, useNative);
   } finally {
     port?.close();
   }
@@ -78,9 +86,10 @@ Future<String?> _runHashIsolate(
   String path,
   SendPort? progressPort,
   int progressIntervalBytes,
+  bool useNative,
 ) {
   return Isolate.run(
-    () => _hashFileSync(path, progressPort, progressIntervalBytes),
+    () => _hashFileSync(path, progressPort, progressIntervalBytes, useNative),
   );
 }
 
@@ -88,12 +97,13 @@ String? _hashFileSync(
   String path,
   SendPort? progressPort,
   int progressIntervalBytes,
+  bool useNative,
 ) {
   final file = File(path);
   if (!file.existsSync()) return null;
 
   final digestSink = ChecksumDigestSink();
-  final inputSink = sha256.startChunkedConversion(digestSink);
+  final inputSink = startSha256Conversion(digestSink, allowNative: useNative);
   final accessFile = file.openSync();
   final interval = progressIntervalBytes <= 0 ? 1 : progressIntervalBytes;
   var total = 0;

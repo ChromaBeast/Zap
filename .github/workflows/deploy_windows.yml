@@ -142,7 +142,13 @@ jobs:
           "tag=$tag" >> $env:GITHUB_OUTPUT
           "full=$version+$build" >> $env:GITHUB_OUTPUT
       - run: flutter pub get
+      # zap_crypto (Rust AES-GCM) is built by windows/zap_crypto.cmake.
+      - name: Set up Rust
+        uses: ./.github/actions/setup-rust
       - name: Build Windows release with update verification
+        env:
+          # Fail the release instead of shipping without native crypto.
+          ZAP_REQUIRE_NATIVE_CRYPTO: '1'
         run: |
           $publicKey = (Get-Content windows/packaging/update-public-key.txt -Raw).Trim()
           $feed = "https://github.com/$env:RELEASE_REPOSITORY/releases/latest/download/windows-update.json"
@@ -232,7 +238,7 @@ jobs:
           $install = Start-Process $setup -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/DIR=`"$destination`"") -PassThru
           if (!$install.WaitForExit(180000)) { throw 'Install process did not exit within three minutes' }
           if ($install.ExitCode -ne 0) { throw "Installer failed: $($install.ExitCode)" }
-          foreach ($file in @('zap.exe', 'flutter_windows.dll', 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll')) {
+          foreach ($file in @('zap.exe', 'flutter_windows.dll', 'zap_crypto.dll', 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll')) {
             if (!(Test-Path (Join-Path $destination $file))) { throw "Missing installed dependency: $file" }
           }
           $parent = Start-Process powershell -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', 'Start-Sleep -Seconds 2') -PassThru
@@ -257,6 +263,9 @@ jobs:
           # Only the publish job in this run needs these; the release repository
           # keeps the shipped copies. Short retention keeps Actions storage in quota.
           retention-days: 2
+      - name: Clean up Rust
+        if: always()
+        uses: ./.github/actions/cleanup-rust
 
   build_macos:
     name: Build Universal macOS DMG and Signed Update Feed
