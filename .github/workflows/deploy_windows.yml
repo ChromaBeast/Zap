@@ -60,8 +60,61 @@ jobs:
       - name: Run script unit tests
         run: python3 -m unittest discover -s test/scripts -p '*_test.py'
 
+  # Builds upload their files straight onto a draft release in the public
+  # release repository, so nothing is staged as a workflow artifact (artifacts
+  # count against the account's shared Actions storage quota). The draft is
+  # created once, here, so the two parallel builds cannot race to create two.
+  prepare_release:
+    name: Prepare Draft Desktop Release
+    if: startsWith(github.ref, 'refs/tags/') || inputs.publish == true
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.draft.outputs.tag }}
+      release_id: ${{ steps.draft.outputs.release_id }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create or reuse the draft release
+        id: draft
+        env:
+          GH_TOKEN: ${{ secrets.WINDOWS_RELEASE_TOKEN }}
+          NOTES: 'Windows x64 installer and universal macOS DMG. Install once; future versions follow your update preference in Settings. Windows may show an unknown-publisher warning. The free macOS build is ad-hoc signed and is not Apple notarized; first launch may require approval in Privacy & Security. Drag Zap into a writable Applications folder before opening.'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then
+            echo 'Add WINDOWS_RELEASE_TOKEN with Contents: write on the public release repository.' >&2
+            exit 1
+          fi
+          full_version=$(sed -n 's/^version: *//p' pubspec.yaml | tr -d '\r')
+          tag="v${full_version%%+*}"
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "$tag" ]]; then
+            echo 'Release tag must match pubspec.yaml' >&2
+            exit 1
+          fi
+          # Drafts have no git tag yet, so look them up in the release list.
+          existing=$(gh api "repos/$RELEASE_REPOSITORY/releases?per_page=100" \
+            --jq "[.[] | select(.tag_name == \"$tag\")][0] // empty | \"\(.id) \(.draft)\"")
+          if [ -z "$existing" ]; then
+            release_id=$(gh api -X POST "repos/$RELEASE_REPOSITORY/releases" \
+              -f tag_name="$tag" -f name="Zap $tag for Windows and macOS" \
+              -f body="$NOTES" -F draft=true --jq .id)
+            echo "Created draft release $tag ($release_id)."
+          elif [ "${existing##* }" = "true" ]; then
+            release_id=${existing%% *}
+            echo "Reusing draft release $tag ($release_id) from an earlier attempt."
+          else
+            echo "$tag is already published in $RELEASE_REPOSITORY; refusing to overwrite it." >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "release_id=$release_id" >> "$GITHUB_OUTPUT"
+
   build:
     name: Build Windows Installer and Signed Update Feed
+    needs: [prepare_release]
+    # Also runs for unpublished manual builds, where prepare_release is skipped.
+    if: ${{ !cancelled() && needs.prepare_release.result != 'failure' }}
     runs-on: [self-hosted, Windows]
     timeout-minutes: 60
     defaults:
@@ -255,20 +308,31 @@ jobs:
           $uninstall = Start-Process (Join-Path $destination 'unins000.exe') -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -PassThru
           if (!$uninstall.WaitForExit(180000)) { throw 'Uninstall process did not exit within three minutes' }
           if ($uninstall.ExitCode -ne 0) { throw "Uninstall failed: $($uninstall.ExitCode)" }
+      - name: Upload installer and feed to the draft release
+        if: needs.prepare_release.result == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.WINDOWS_RELEASE_TOKEN }}
+          RELEASE_ID: ${{ needs.prepare_release.outputs.release_id }}
+        run: |
+          python scripts/github_release_assets.py upload --repository $env:RELEASE_REPOSITORY --release-id $env:RELEASE_ID artifacts/Zap-windows-x64-Setup.exe artifacts/windows-update.json
+          if ($LASTEXITCODE -ne 0) { throw 'Upload to the draft release failed' }
+      # Unpublished manual builds have no release to upload to.
       - uses: actions/upload-artifact@v7
+        if: needs.prepare_release.result != 'success'
         with:
           name: Zap-windows-x64
           path: artifacts/*
           if-no-files-found: error
-          # Only the publish job in this run needs these; the release repository
-          # keeps the shipped copies. Short retention keeps Actions storage in quota.
-          retention-days: 2
+          retention-days: 1
       - name: Clean up Rust
         if: always()
         uses: ./.github/actions/cleanup-rust
 
   build_macos:
     name: Build Universal macOS DMG and Signed Update Feed
+    needs: [prepare_release]
+    # Also runs for unpublished manual builds, where prepare_release is skipped.
+    if: ${{ !cancelled() && needs.prepare_release.result != 'failure' }}
     runs-on: [self-hosted, macOS]
     timeout-minutes: 45
     steps:
@@ -331,42 +395,47 @@ jobs:
           open -n build/macos/Build/Products/Release/Zap.app
           sleep 10
           pgrep -x Zap
+      - name: Upload DMG, update archive and feed to the draft release
+        if: needs.prepare_release.result == 'success'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.WINDOWS_RELEASE_TOKEN }}
+          RELEASE_ID: ${{ needs.prepare_release.outputs.release_id }}
+        run: |
+          set -euo pipefail
+          python3 scripts/github_release_assets.py upload --repository "$RELEASE_REPOSITORY" --release-id "$RELEASE_ID" artifacts/Zap-macos-universal.dmg artifacts/Zap-macos-universal.zip artifacts/macos-update.json
+      # Unpublished manual builds have no release to upload to.
       - uses: actions/upload-artifact@v7
+        if: needs.prepare_release.result != 'success'
         with:
           name: Zap-macos-universal
           path: artifacts/*
           if-no-files-found: error
-          # Only the publish job in this run needs these; the release repository
-          # keeps the shipped copies. Short retention keeps Actions storage in quota.
-          retention-days: 2
+          retention-days: 1
 
   publish:
     name: Publish Public Desktop Update
-    needs: [validate, build, build_macos]
+    needs: [validate, prepare_release, build, build_macos]
     if: startsWith(github.ref, 'refs/tags/') || inputs.publish == true
     runs-on: [self-hosted, macOS]
-    timeout-minutes: 15
+    timeout-minutes: 10
     environment: windows-release
     steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: Zap-windows-x64
-          path: artifacts
-      - uses: actions/download-artifact@v8
-        with:
-          name: Zap-macos-universal
-          path: artifacts
+      # The builds already uploaded onto the draft; publishing only flips it
+      # public, so clients still never see a partially published update.
       - name: Publish installers and feeds together
         env:
           GH_TOKEN: ${{ secrets.WINDOWS_RELEASE_TOKEN }}
-          RELEASE_TAG: ${{ needs.build.outputs.tag }}
+          RELEASE_ID: ${{ needs.prepare_release.outputs.release_id }}
+          RELEASE_TAG: ${{ needs.prepare_release.outputs.tag }}
         shell: bash
         run: |
           set -euo pipefail
-          if [ -z "$GH_TOKEN" ]; then
-            echo 'Add WINDOWS_RELEASE_TOKEN with Contents: write on the public release repository.' >&2
-            exit 1
-          fi
-          # Upload into a draft so clients never see a partially published update.
-          gh release create "$RELEASE_TAG" --repo "$RELEASE_REPOSITORY" --draft --title "Zap $RELEASE_TAG for Windows and macOS" --notes 'Windows x64 installer and universal macOS DMG. Install once; future versions follow your update preference in Settings. Windows may show an unknown-publisher warning. The free macOS build is ad-hoc signed and is not Apple notarized; first launch may require approval in Privacy & Security. Drag Zap into a writable Applications folder before opening.' artifacts/Zap-windows-x64-Setup.exe artifacts/windows-update.json artifacts/Zap-macos-universal.dmg artifacts/Zap-macos-universal.zip artifacts/macos-update.json
-          gh release edit "$RELEASE_TAG" --repo "$RELEASE_REPOSITORY" --draft=false --latest
+          names=$(gh api "repos/$RELEASE_REPOSITORY/releases/$RELEASE_ID/assets?per_page=100" --jq '.[].name')
+          for asset in Zap-windows-x64-Setup.exe windows-update.json Zap-macos-universal.dmg Zap-macos-universal.zip macos-update.json; do
+            if ! grep -qxF "$asset" <<< "$names"; then
+              echo "Draft $RELEASE_TAG is missing $asset; not publishing." >&2
+              exit 1
+            fi
+          done
+          gh api -X PATCH "repos/$RELEASE_REPOSITORY/releases/$RELEASE_ID" -F draft=false -f make_latest=true --jq '"Published \(.tag_name): \(.html_url)"'

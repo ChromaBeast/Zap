@@ -80,14 +80,18 @@ Desktop development with C++, the Windows SDK, Inno Setup 6, and OpenSSL 3.
 Run the workflow manually with **publish=false** to validate an installer
 without publishing. It runs lengths → analyze → tests/coverage and signing
 script tests, builds, packages, signs the feed, then smoke-tests install,
-update wait/relaunch, and uninstall on Windows. Artifacts remain on the run.
+update wait/relaunch, and uninstall on Windows. Such unpublished runs keep
+their installers as workflow artifacts for one day; publishing runs store none.
 
 For a release, increase `version:` in `pubspec.yaml`, including its numeric
 build number (for example `1.0.52+63`), commit the release changes, and push the
-matching tag (`v1.0.52`). A tag also triggers the existing Android/iOS workflows;
-use the desktop manual workflow with **publish=true** to publish desktop builds.
-Publishing creates a draft with both platforms’ installers and feeds attached, then publishes
-it as latest, preventing a feed pointing to a missing installer. Existing
+matching tag (`v1.0.52`). The tag publishes the desktop builds and also triggers
+the Android workflow; the manual workflow with **publish=true** does the same
+for an existing version. Publishing creates a draft first, each build uploads
+its installer and feed straight onto it, and only once both platforms' assets
+are attached is it published as latest, preventing a feed pointing to a missing
+installer. A failed run can be re-run: the draft is reused and re-uploaded
+assets replace the earlier ones. Existing
 published tags are not overwritten; issue a higher version for a correction.
 
 The latest feed URL stays fixed:
