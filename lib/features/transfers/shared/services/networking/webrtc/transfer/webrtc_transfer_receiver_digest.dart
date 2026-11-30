@@ -25,7 +25,8 @@ extension WebRTCTransferReceiverDigest on WebRTCManager {
         session.isCompressed) {
       return;
     }
-    session.incomingDigest = WebRTCIsolateIncrementalDigest();
+    session.incomingDigest =
+        createWebRTCIncrementalDigest(allowNative: nativeCryptoAllowed());
   }
 
   /// Closes the running digest and returns its hex value, or null if there was

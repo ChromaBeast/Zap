@@ -181,7 +181,7 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
     final bytesToSend = bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
     final nonceToSend = nonce is Uint8List ? nonce : Uint8List.fromList(nonce);
 
-    final encrypted = await (_cipherPool ??= OfflineNearbyCipherPool()).encrypt(
+    final encrypted = await (_cipherPool ??= createOfflineNearbyCipher()).encrypt(
       key: Uint8List.fromList(keyBytes),
       bytes: bytesToSend,
       nonce: nonceToSend,
@@ -221,7 +221,7 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
         ? payload.mac
         : Uint8List.fromList(payload.mac);
 
-    final decrypted = await (_cipherPool ??= OfflineNearbyCipherPool()).decrypt(
+    final decrypted = await (_cipherPool ??= createOfflineNearbyCipher()).decrypt(
       key: Uint8List.fromList(keyBytes),
       bytes: Uint8List.fromList(cipherText),
       nonce: Uint8List.fromList(nonce),

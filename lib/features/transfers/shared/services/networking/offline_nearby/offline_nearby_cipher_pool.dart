@@ -5,14 +5,17 @@ import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 import 'package:cryptography/dart.dart';
 
+import 'offline_nearby_cipher.dart';
+
 /// Long-lived workers for nearby AES-GCM chunks. Keys stay scoped to requests.
-class OfflineNearbyCipherPool {
+class OfflineNearbyCipherPool implements OfflineNearbyCipher {
   OfflineNearbyCipherPool({int workers = 2})
       : _workers = List.generate(workers, (_) => _CipherWorker());
 
   final List<_CipherWorker> _workers;
   int _next = 0;
 
+  @override
   Future<List<Uint8List>> encrypt({
     required Uint8List key,
     required Uint8List bytes,
@@ -20,6 +23,7 @@ class OfflineNearbyCipherPool {
     required Uint8List aad,
   }) => _submit(0, key, bytes, nonce, aad, null);
 
+  @override
   Future<List<Uint8List>> decrypt({
     required Uint8List key,
     required Uint8List bytes,
@@ -34,6 +38,7 @@ class OfflineNearbyCipherPool {
     return worker.submit([operation, key, bytes, nonce, aad, mac]);
   }
 
+  @override
   void dispose() {
     for (final worker in _workers) {
       worker.dispose();
@@ -44,6 +49,9 @@ class OfflineNearbyCipherPool {
 class _CipherWorker {
   _CipherWorker() {
     _port = _start();
+    // A worker disposed before its spawn completes fails _start; submit()
+    // still sees that error, but it must not surface as an unhandled one.
+    _port.ignore();
   }
 
   final ReceivePort _responses = ReceivePort();

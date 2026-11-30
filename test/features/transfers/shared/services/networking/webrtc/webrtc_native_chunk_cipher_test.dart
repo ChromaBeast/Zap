@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/transfer/webrtc_chunk_cipher_pool.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/transfer/webrtc_native_chunk_cipher.dart';
 
-import 'native_crypto_test_support.dart';
+import '../../../../../../support/native_crypto_test_support.dart';
 
 void main() {
   final keyBytes = Uint8List.fromList(List<int>.generate(32, (i) => i * 3));

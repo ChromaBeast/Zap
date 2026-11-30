@@ -33,7 +33,7 @@ extension WebRTCLanCrypto on WebRTCManager {
     return createWebRTCChunkCipher(
       keyBytes: bytes,
       workerCount: _chunkCipherWorkerCount(),
-      allowNative: nativeChunkCipherAllowed(),
+      allowNative: nativeCryptoAllowed(),
     );
   }
 

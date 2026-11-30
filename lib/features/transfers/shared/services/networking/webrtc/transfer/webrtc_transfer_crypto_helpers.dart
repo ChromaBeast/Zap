@@ -37,7 +37,7 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
       state.cipherPool = createWebRTCChunkCipher(
         keyBytes: encryptionKeyBytes,
         workerCount: _chunkCipherWorkerCount(),
-        allowNative: nativeChunkCipherAllowed(),
+        allowNative: nativeCryptoAllowed(),
       );
     }
     return state;

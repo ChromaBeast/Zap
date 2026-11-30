@@ -20,13 +20,21 @@ channel, on top of DTLS/SCTP:
 4. `createWebRTCChunkCipher` picks the implementation per derived key:
    `WebRTCNativeChunkCipher` (Rust `native/zap_crypto`, hardware AES-GCM over
    `dart:ffi`, ~700-800 MB/s on x64) when its library is bundled and the
-   `disable_native_chunk_cipher` Remote Config flag is not set, otherwise
+   `disable_native_crypto` Remote Config flag is not set, otherwise
    `WebRTCChunkCipherPool` (pure Dart on a small isolate pool, ~22-35 MB/s).
    Frames are byte-identical, so peers on either implementation interoperate.
    Windows (`windows/zap_crypto.cmake`) and Android (`buildZapCrypto` in
    `android/app/build.gradle.kts`) build the library when Rust is installed;
    release CI sets `ZAP_REQUIRE_NATIVE_CRYPTO=1` so it cannot ship without it.
    iOS, macOS and web use the pool (web never imports `dart:ffi`).
+5. The same library (`lib/shared/native/`) also backs the offline nearby
+   cipher (`createOfflineNearbyCipher`, ~39× the Dart pool, which re-expanded
+   the key per chunk) and every transfer SHA-256 (`startSha256Conversion`,
+   `NativeSha256`: the WebRTC incremental digest, the LAN-direct
+   `StreamingFileDigest`, the file-checksum isolate and the nearby upload
+   hash; ~18× `package:crypto`). One Remote Config flag,
+   `disable_native_crypto`, sends all of it back to Dart. Worker isolates have
+   no Firebase, so callers read the flag on the main isolate and pass it in.
 
 ## Follow-up 1 — the key exchange is unauthenticated
 

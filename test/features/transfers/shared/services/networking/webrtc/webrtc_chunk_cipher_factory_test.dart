@@ -5,9 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/transfer/webrtc_chunk_cipher_factory.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/transfer/webrtc_chunk_cipher_pool.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/transfer/webrtc_native_chunk_cipher.dart';
-import 'package:zap/features/transfers/shared/services/networking/webrtc/transfer/webrtc_native_cipher_kill_switch.dart';
+import 'package:zap/shared/native/native_crypto_kill_switch.dart';
 
-import 'native_crypto_test_support.dart';
+import '../../../../../../support/native_crypto_test_support.dart';
 
 class _FakeRemoteConfig extends Fake implements FirebaseRemoteConfig {
   _FakeRemoteConfig({this.disabled = false, this.throws = false});
@@ -18,7 +18,7 @@ class _FakeRemoteConfig extends Fake implements FirebaseRemoteConfig {
   @override
   bool getBool(String key) {
     if (throws) throw StateError('not activated');
-    return key == disableNativeChunkCipherKey && disabled;
+    return key == disableNativeCryptoKey && disabled;
   }
 }
 
@@ -59,15 +59,15 @@ void main() {
     });
   });
 
-  group('nativeChunkCipherAllowed', () {
+  group('nativeCryptoAllowed', () {
     test('is allowed by default and when the flag is false', () {
-      expect(nativeChunkCipherAllowed(), isTrue); // Firebase not initialised
-      expect(nativeChunkCipherAllowed(remoteConfig: _FakeRemoteConfig()), isTrue);
+      expect(nativeCryptoAllowed(), isTrue); // Firebase not initialised
+      expect(nativeCryptoAllowed(remoteConfig: _FakeRemoteConfig()), isTrue);
     });
 
     test('is blocked when the Remote Config flag is set', () {
       expect(
-        nativeChunkCipherAllowed(
+        nativeCryptoAllowed(
             remoteConfig: _FakeRemoteConfig(disabled: true)),
         isFalse,
       );
@@ -75,7 +75,7 @@ void main() {
 
     test('fails open when Remote Config throws', () {
       expect(
-        nativeChunkCipherAllowed(remoteConfig: _FakeRemoteConfig(throws: true)),
+        nativeCryptoAllowed(remoteConfig: _FakeRemoteConfig(throws: true)),
         isTrue,
       );
     });

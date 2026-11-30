@@ -13,7 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/transfer/webrtc_chunk_cipher_pool.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/transfer/webrtc_native_chunk_cipher.dart';
 
-import 'native_crypto_test_support.dart';
+import '../../../../../../support/native_crypto_test_support.dart';
 
 /// Measures the two AES-256-GCM chunk paths the WebRTC transfer has used, so the
 /// throughput claims behind the cipher pool are reproducible without a device.

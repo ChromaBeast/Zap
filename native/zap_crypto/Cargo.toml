@@ -12,6 +12,8 @@ crate-type = ["cdylib", "staticlib", "rlib"]
 # RustCrypto picks AES-NI/CLMUL (x86) or ARMv8 Crypto Extensions at runtime and
 # falls back to a constant-time software implementation elsewhere.
 aes-gcm = { version = "0.10", default-features = false, features = ["aes", "zeroize"] }
+# Uses SHA-NI (x86) or the ARMv8 SHA2 extensions when the CPU has them.
+sha2 = { version = "0.10", default-features = false }
 
 [profile.release]
 opt-level = 3

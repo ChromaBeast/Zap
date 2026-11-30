@@ -1,18 +1,22 @@
-//! AES-256-GCM chunk framing for Zap's WebRTC transfer path.
+//! Native crypto for Zap transfers, called from Dart over `dart:ffi`.
 //!
-//! Produces and consumes exactly the frame the Dart `WebRTCChunkCipherPool`
-//! uses: `[uint32 BE plainSize][16-byte tag][ciphertext]`. The caller supplies
-//! the 12-byte nonce and the AAD, so nonce discipline (counter, cap, no reuse)
-//! stays where it is documented today, in the Dart transfer code.
+//! - AES-256-GCM in two shapes: the WebRTC chunk frame
+//!   `[uint32 BE plainSize][16-byte tag][ciphertext]` (same bytes as the Dart
+//!   `WebRTCChunkCipherPool`) and detached ciphertext + tag (same as the Dart
+//!   `OfflineNearbyCipherPool`). The caller supplies the 12-byte nonce and the
+//!   AAD, so nonce discipline stays in the Dart transfer code.
+//! - Streaming SHA-256 ([`sha`]), identical to `package:crypto`'s `sha256`.
 //!
-//! The C ABI is deliberately small and allocation-free on the hot path: the
-//! caller owns every buffer and passes its exact length, so Dart can hand over
-//! `Uint8List.address` pointers in leaf calls with no copies.
+//! The C ABI is small and allocation-free on the hot path: the caller owns
+//! every buffer and passes its exact length. Dart stages data in a scratch
+//! buffer from [`zap_buffer_alloc`].
 
 use aes_gcm::aead::{AeadInPlace, KeyInit};
 use aes_gcm::{Aes256Gcm, Nonce, Tag};
 use core::ptr;
 use core::slice;
+
+pub mod sha;
 
 pub const ZAP_OK: i32 = 0;
 /// The tag did not verify: wrong key, nonce, AAD, or a tampered frame.
@@ -33,7 +37,7 @@ pub struct ZapAesGcm {
 
 /// Builds a shared slice, treating a zero length as empty regardless of the
 /// pointer (an empty Dart list may report any address).
-unsafe fn input<'a>(data: *const u8, len: usize) -> Option<&'a [u8]> {
+pub(crate) unsafe fn input<'a>(data: *const u8, len: usize) -> Option<&'a [u8]> {
     if len == 0 {
         return Some(&[]);
     }
@@ -201,9 +205,123 @@ pub unsafe extern "C" fn zap_aesgcm_open_frame(
     }
 }
 
+/// Seals `plain` into `out_ct` (exactly `plain_len` bytes) and writes the
+/// 16-byte tag to `out_tag`: the detached shape the nearby transport sends.
+///
+/// # Safety
+/// Every pointer must be valid for its stated length; outputs must not overlap
+/// inputs; `nonce` must point to 12 bytes and `out_tag` to 16 writable bytes.
+#[no_mangle]
+pub unsafe extern "C" fn zap_aesgcm_seal_detached(
+    ctx: *const ZapAesGcm,
+    plain: *const u8,
+    plain_len: usize,
+    nonce: *const u8,
+    aad: *const u8,
+    aad_len: usize,
+    out_ct: *mut u8,
+    out_tag: *mut u8,
+) -> i32 {
+    let Some(ctx) = ctx.as_ref() else { return ZAP_ERR_ARGS };
+    if nonce.is_null() || out_tag.is_null() {
+        return ZAP_ERR_ARGS;
+    }
+    let (Some(plain), Some(aad), Some(out)) =
+        (input(plain, plain_len), input(aad, aad_len), output(out_ct, plain_len))
+    else {
+        return ZAP_ERR_ARGS;
+    };
+    let nonce = Nonce::from_slice(slice::from_raw_parts(nonce, NONCE_BYTES));
+    out.copy_from_slice(plain);
+    match ctx.cipher.encrypt_in_place_detached(nonce, aad, out) {
+        Ok(tag) => {
+            ptr::copy_nonoverlapping(tag.as_ptr(), out_tag, TAG_BYTES);
+            ZAP_OK
+        }
+        Err(_) => {
+            out.fill(0);
+            ZAP_ERR_ARGS
+        }
+    }
+}
+
+/// Verifies `ct` against the 16-byte `tag` and writes the plaintext to
+/// `out_plain` (exactly `ct_len` bytes). On failure the output is zeroed.
+///
+/// # Safety
+/// Every pointer must be valid for its stated length; `out_plain` must not
+/// overlap inputs; `nonce` must point to 12 bytes and `tag` to 16.
+#[no_mangle]
+pub unsafe extern "C" fn zap_aesgcm_open_detached(
+    ctx: *const ZapAesGcm,
+    ct: *const u8,
+    ct_len: usize,
+    nonce: *const u8,
+    aad: *const u8,
+    aad_len: usize,
+    tag: *const u8,
+    out_plain: *mut u8,
+) -> i32 {
+    let Some(ctx) = ctx.as_ref() else { return ZAP_ERR_ARGS };
+    if nonce.is_null() || tag.is_null() {
+        return ZAP_ERR_ARGS;
+    }
+    let (Some(ct), Some(aad), Some(out)) =
+        (input(ct, ct_len), input(aad, aad_len), output(out_plain, ct_len))
+    else {
+        return ZAP_ERR_ARGS;
+    };
+    let nonce = Nonce::from_slice(slice::from_raw_parts(nonce, NONCE_BYTES));
+    let tag = Tag::from_slice(slice::from_raw_parts(tag, TAG_BYTES));
+    out.copy_from_slice(ct);
+    match ctx.cipher.decrypt_in_place_detached(nonce, aad, out, tag) {
+        Ok(()) => ZAP_OK,
+        Err(_) => {
+            out.fill(0);
+            ZAP_ERR_AUTH
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn detached_round_trips_and_matches_frame_tag() {
+        let key = [3u8; 32];
+        let ctx = unsafe { zap_aesgcm_new(key.as_ptr(), key.len()) };
+        let nonce = [9u8; 12];
+        let plain = b"nearby chunk bytes".to_vec();
+        let mut ct = vec![0u8; plain.len()];
+        let mut tag = [0u8; 16];
+        let rc = unsafe {
+            zap_aesgcm_seal_detached(
+                ctx, plain.as_ptr(), plain.len(), nonce.as_ptr(),
+                b"aad".as_ptr(), 3, ct.as_mut_ptr(), tag.as_mut_ptr(),
+            )
+        };
+        assert_eq!(rc, ZAP_OK);
+        // Same key/nonce/aad as the frame API gives the same ciphertext and tag.
+        let frame = seal(ctx, &plain, &nonce, b"aad");
+        assert_eq!(&frame[4..20], &tag);
+        assert_eq!(&frame[20..], &ct[..]);
+
+        let mut back = vec![0u8; ct.len()];
+        let open = |tag: &[u8; 16], back: &mut Vec<u8>| unsafe {
+            zap_aesgcm_open_detached(
+                ctx, ct.as_ptr(), ct.len(), nonce.as_ptr(),
+                b"aad".as_ptr(), 3, tag.as_ptr(), back.as_mut_ptr(),
+            )
+        };
+        assert_eq!(open(&tag, &mut back), ZAP_OK);
+        assert_eq!(back, plain);
+        let mut bad = tag;
+        bad[0] ^= 1;
+        assert_eq!(open(&bad, &mut back), ZAP_ERR_AUTH);
+        assert!(back.iter().all(|b| *b == 0));
+        unsafe { zap_aesgcm_free(ctx) };
+    }
 
     fn seal(ctx: *const ZapAesGcm, plain: &[u8], nonce: &[u8; 12], aad: &[u8]) -> Vec<u8> {
         let mut out = vec![0u8; plain.len() + FRAME_HEADER_BYTES];
