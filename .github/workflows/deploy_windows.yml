@@ -296,8 +296,15 @@ jobs:
           echo "$shim" >> "$GITHUB_PATH"
           "$py" --version
       - run: flutter pub get
+      - name: Set up Rust
+        uses: ./.github/actions/setup-rust
+        with:
+          targets: aarch64-apple-darwin x86_64-apple-darwin
       - name: Build macOS release with update verification
         shell: bash
+        env:
+          # Fail instead of shipping the slow Dart AES-GCM path.
+          ZAP_REQUIRE_NATIVE_CRYPTO: '1'
         run: |
           set -euo pipefail
           public_key=$(tr -d '\r\n' < windows/packaging/update-public-key.txt)
@@ -339,6 +346,9 @@ jobs:
           # Only the publish job in this run needs these; the release repository
           # keeps the shipped copies. Short retention keeps Actions storage in quota.
           retention-days: 2
+      - name: Clean up Rust
+        if: always()
+        uses: ./.github/actions/cleanup-rust
 
   publish:
     name: Publish Public Desktop Update
