@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -27,7 +27,7 @@ class AppToast {
   static void error(String message, {String? detail}) => _show(
         title: message,
         detail: detail,
-        icon: LucideIcons.triangle_alert,
+        icon: LucideIcons.triangle_exclamation_point,
         iconColor: const Color(0xFFFFB4AB),
       );
 

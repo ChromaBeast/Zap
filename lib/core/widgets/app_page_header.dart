@@ -1,5 +1,5 @@
 import 'package:zap/core/theme/app_directional_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
 /// Large in-page header block with title, optional subtitle, and trailing

@@ -343,6 +343,49 @@ final class ThemeSettingsProvider extends $FunctionalProvider<
 
 String _$themeSettingsHash() => r'1f38b7f0a13281cfe85bef049faa44f38264fa01';
 
+@ProviderFor(feedbackSettings)
+final feedbackSettingsProvider = FeedbackSettingsProvider._();
+
+final class FeedbackSettingsProvider extends $FunctionalProvider<
+    FeedbackSettingsState,
+    FeedbackSettingsState,
+    FeedbackSettingsState> with $Provider<FeedbackSettingsState> {
+  FeedbackSettingsProvider._()
+      : super(
+          from: null,
+          argument: null,
+          retry: null,
+          name: r'feedbackSettingsProvider',
+          isAutoDispose: false,
+          dependencies: null,
+          $allTransitiveDependencies: null,
+        );
+
+  @override
+  String debugGetCreateSourceHash() => _$feedbackSettingsHash();
+
+  @$internal
+  @override
+  $ProviderElement<FeedbackSettingsState> $createElement(
+          $ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  FeedbackSettingsState create(Ref ref) {
+    return feedbackSettings(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(FeedbackSettingsState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<FeedbackSettingsState>(value),
+    );
+  }
+}
+
+String _$feedbackSettingsHash() => r'9ce4f7aef180b0c19612b3818379e1dffde76f56';
+
 @ProviderFor(localeService)
 final localeServiceProvider = LocaleServiceProvider._();
 
@@ -552,7 +595,7 @@ final class AppUpdateServiceProvider extends $FunctionalProvider<
   }
 }
 
-String _$appUpdateServiceHash() => r'7b03e58a41c02b509ad4ce73b926b49b435d66dc';
+String _$appUpdateServiceHash() => r'09995d703159df9cb2df6a283a9d9e7d19884db4';
 
 @ProviderFor(coreServices)
 final coreServicesProvider = CoreServicesProvider._();
@@ -592,7 +635,7 @@ final class CoreServicesProvider extends $FunctionalProvider<void, void, void>
   }
 }
 
-String _$coreServicesHash() => r'a6cb6b55896335246bf8a0db28b1e11fe0e09c44';
+String _$coreServicesHash() => r'e6f619bdd49e8646474af45d183084e715ee2e05';
 
 @ProviderFor(deferredCoreServices)
 final deferredCoreServicesProvider = DeferredCoreServicesProvider._();
@@ -633,4 +676,4 @@ final class DeferredCoreServicesProvider
 }
 
 String _$deferredCoreServicesHash() =>
-    r'357b8fe770ae6d09b85ff40b57eb9669d71ab76f';
+    r'a9758fe8a6ff6d5214b03f7144dd06a884db0435';

@@ -1,5 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
@@ -31,7 +31,7 @@ class AuthErrorBanner extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(LucideIcons.circle_alert, size: 20, color: danger),
+            Icon(LucideIcons.circle_exclamation_point, size: 20, color: danger),
             const SizedBox(width: AppTokens.space12),
             Expanded(
               child: Column(

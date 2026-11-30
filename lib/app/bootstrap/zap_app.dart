@@ -1,7 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:zap/l10n/app_localizations.dart';
 import 'package:zap/app/providers/app_router.dart';
 import 'package:zap/app/providers/core_providers.dart';
@@ -31,11 +30,10 @@ class ZapApp extends ConsumerWidget {
         themeMode: theme.materialThemeMode,
         locale: localeService.locale.value,
         supportedLocales: localeService.supportedLocales,
+        // material_ui's delegates also cover the Cupertino and Widgets ones.
         localizationsDelegates: const [
           AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
         ],
         routerConfig: router,
         builder: (context, child) => AppTextScaleLimiter(

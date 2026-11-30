@@ -1,6 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/friends/models/friend_model.dart';

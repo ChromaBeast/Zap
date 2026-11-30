@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
@@ -47,8 +47,8 @@ class AppStatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final (fallbackIcon, fallbackLabel) = switch (status) {
       AppStatus.success => (LucideIcons.circle_check, 'Completed'),
-      AppStatus.warning => (LucideIcons.circle_alert, 'Partial'),
-      AppStatus.error => (LucideIcons.triangle_alert, 'Failed'),
+      AppStatus.warning => (LucideIcons.circle_exclamation_point, 'Partial'),
+      AppStatus.error => (LucideIcons.triangle_exclamation_point, 'Failed'),
       AppStatus.pending => (LucideIcons.clock, 'Pending'),
     };
     final color = colorFor(context, status);

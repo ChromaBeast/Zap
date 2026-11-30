@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
 /// AA-safe foreground shade of an onboarding page's signal colour: the strong

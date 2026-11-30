@@ -1,5 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/auth/widgets/auth_brand_mark.dart';
 import 'package:zap/l10n/app_localizations.dart';

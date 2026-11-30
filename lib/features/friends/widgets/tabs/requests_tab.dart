@@ -1,5 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/core/widgets/app_empty_state.dart';

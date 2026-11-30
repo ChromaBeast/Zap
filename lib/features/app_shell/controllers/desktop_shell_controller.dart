@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zap/features/app_shell/controllers/desktop_drop_handler.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/shared/services/device/foreground_service_manager.dart';

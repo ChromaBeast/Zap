@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zap/features/profile/widgets/settings/account_settings_card.dart';
 import 'package:zap/features/profile/widgets/settings/appearance_settings_card.dart';
 import 'package:zap/features/profile/widgets/settings/connection_settings_card.dart';

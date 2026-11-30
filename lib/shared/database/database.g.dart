@@ -1455,7 +1455,12 @@ class $$TransferHistoryTableTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$TransferHistoryTableTable,
+                        TransferHistoryTableData>(table),
+                    BaseReferences<_$AppDatabase, $TransferHistoryTableTable,
+                        TransferHistoryTableData>(db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));
@@ -1663,7 +1668,11 @@ class $$FriendsTableTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$FriendsTableTable, FriendsTableData>(table),
+                    BaseReferences<_$AppDatabase, $FriendsTableTable,
+                        FriendsTableData>(db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));
@@ -1869,7 +1878,12 @@ class $$SystemNoticesTableTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map((e) => (
+                    e.readTable<$SystemNoticesTableTable,
+                        SystemNoticesTableData>(table),
+                    BaseReferences<_$AppDatabase, $SystemNoticesTableTable,
+                        SystemNoticesTableData>(db, table, e)
+                  ))
               .toList(),
           prefetchHooksCallback: null,
         ));

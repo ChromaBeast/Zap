@@ -1,7 +1,7 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:io';
 import 'dart:ui';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';

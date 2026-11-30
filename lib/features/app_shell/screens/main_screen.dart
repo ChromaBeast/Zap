@@ -9,7 +9,7 @@ import 'package:zap/shared/services/system/desktop/macos_desktop_service.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/services/device/foreground_service_manager.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/providers/feature_providers.dart';
