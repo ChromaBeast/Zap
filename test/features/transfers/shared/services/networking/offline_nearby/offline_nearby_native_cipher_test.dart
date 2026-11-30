@@ -26,6 +26,7 @@ void main() {
     addTearDown(off.dispose);
     expect(missing, isA<OfflineNearbyCipherPool>());
     expect(off, isA<OfflineNearbyCipherPool>());
+    expect(missing.isNative, isFalse);
   });
 
   group('with the native library', () {
@@ -45,6 +46,7 @@ void main() {
 
     test('is selected and matches the pool byte for byte', () async {
       expect(native, isA<OfflineNearbyNativeCipher>());
+      expect(native.isNative, isTrue);
       final a = await native.encrypt(
           key: keyA, bytes: plain, nonce: nonce, aad: aad);
       final b =

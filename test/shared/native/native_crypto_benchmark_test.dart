@@ -9,6 +9,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_cipher_factory.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_cipher_pool.dart';
+import 'package:zap/shared/native/native_sha256.dart';
 
 import '../../support/native_crypto_test_support.dart';
 
@@ -30,6 +31,10 @@ void main() {
   }
 
   test('SHA-256: package:crypto vs Rust', () {
+    // Both APIs fall back to Dart silently; never report a Dart run as Rust.
+    final probe = NativeSha256.tryCreate(libraryPath: lib);
+    expect(probe, isNotNull, reason: 'Rust library failed to load');
+    probe!.dispose();
     final dartWatch = Stopwatch()..start();
     final dartSink = _Sink();
     final dartIn = sha256.startChunkedConversion(dartSink);
@@ -54,7 +59,7 @@ void main() {
     print('sha256 package:crypto: ${rate(dartWatch.elapsed)}');
     // ignore: avoid_print
     print('sha256 Rust:           ${rate(nativeWatch.elapsed)}');
-  });
+  }, skip: nativeCryptoSkipReason());
 
   test('nearby AES-GCM: Dart pool (2 isolates) vs Rust', () async {
     final key = Uint8List.fromList(List<int>.generate(32, (i) => i));
@@ -81,9 +86,11 @@ void main() {
       return watch.elapsed;
     }
 
+    final nativeCipher =
+        createOfflineNearbyCipher(allowNative: true, nativeLibraryPath: lib);
+    expect(nativeCipher.isNative, isTrue, reason: 'Rust library failed to load');
     final pool = await run(OfflineNearbyCipherPool());
-    final native = await run(
-        createOfflineNearbyCipher(allowNative: true, nativeLibraryPath: lib));
+    final native = await run(nativeCipher);
     // ignore: avoid_print
     print('nearby encrypt+decrypt Dart pool: ${rate(pool)}');
     // ignore: avoid_print

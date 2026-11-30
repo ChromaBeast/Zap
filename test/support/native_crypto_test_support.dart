@@ -1,7 +1,10 @@
 import 'dart:io';
 
-/// Where `cargo build --release` in `native/zap_crypto` leaves the library.
+/// Where `cargo build --release` in `native/zap_crypto` leaves the library, or
+/// the path in `ZAP_CRYPTO_LIB` when set (useful when that build is locked).
 String nativeCryptoLibraryPath() {
+  final override = Platform.environment['ZAP_CRYPTO_LIB'];
+  if (override != null && override.isNotEmpty) return override;
   final name = Platform.isWindows
       ? 'zap_crypto.dll'
       : Platform.isMacOS

@@ -181,7 +181,7 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
     final bytesToSend = bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
     final nonceToSend = nonce is Uint8List ? nonce : Uint8List.fromList(nonce);
 
-    final encrypted = await (_cipherPool ??= createOfflineNearbyCipher()).encrypt(
+    final encrypted = await _nearbyCipher().encrypt(
       key: Uint8List.fromList(keyBytes),
       bytes: bytesToSend,
       nonce: nonceToSend,
@@ -221,7 +221,7 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
         ? payload.mac
         : Uint8List.fromList(payload.mac);
 
-    final decrypted = await (_cipherPool ??= createOfflineNearbyCipher()).decrypt(
+    final decrypted = await _nearbyCipher().decrypt(
       key: Uint8List.fromList(keyBytes),
       bytes: Uint8List.fromList(cipherText),
       nonce: Uint8List.fromList(nonce),
@@ -229,6 +229,20 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
       mac: Uint8List.fromList(macBytes),
     );
     return decrypted.single;
+  }
+
+  /// The cached chunk cipher, rechecked against the `disable_native_crypto`
+  /// kill switch on every use: when it turns on, the Rust cipher is dropped
+  /// (its calls are synchronous, so nothing is in flight) and the Dart pool
+  /// takes over. Re-enabling applies when the service is next created, so a
+  /// pool with requests in flight is never torn down.
+  OfflineNearbyCipher _nearbyCipher() {
+    final current = _cipherPool;
+    if (current != null && current.isNative && !nativeCryptoAllowed()) {
+      current.dispose();
+      _cipherPool = null;
+    }
+    return _cipherPool ??= createOfflineNearbyCipher();
   }
 
   List<int> _digest(List<int> key, String value) {

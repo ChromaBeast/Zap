@@ -202,13 +202,17 @@ class TransferChecksum {
         startSha256Conversion(digestSink, allowNative: nativeCryptoAllowed());
     var bytesRead = 0;
 
-    await for (final chunk in file.openRead()) {
-      inputSink.add(chunk);
-      bytesRead += chunk.length;
-      reporter.reportBytes(bytesRead, fileSize);
+    // Closed in finally so a read or progress-callback error still releases
+    // the native SHA context now rather than at GC.
+    try {
+      await for (final chunk in file.openRead()) {
+        inputSink.add(chunk);
+        bytesRead += chunk.length;
+        reporter.reportBytes(bytesRead, fileSize);
+      }
+    } finally {
+      inputSink.close();
     }
-
-    inputSink.close();
     return digestSink.value?.toString();
   }
 

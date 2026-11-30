@@ -113,7 +113,7 @@ void main() {
       }
       expect(await native.finish(), expected);
       expect(await dart.finish(), expected);
-      expect(() => native.add(Uint8List(1)), throwsStateError);
+      await expectLater(native.add(Uint8List(1)), throwsStateError);
     });
   }, skip: nativeCryptoSkipReason());
 }

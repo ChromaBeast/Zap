@@ -29,6 +29,9 @@ class OfflineNearbyNativeCipher implements OfflineNearbyCipher, Finalizable {
   bool _disposed = false;
 
   @override
+  bool get isNative => true;
+
+  @override
   Future<List<Uint8List>> encrypt({
     required Uint8List key,
     required Uint8List bytes,
@@ -85,11 +88,14 @@ class OfflineNearbyNativeCipher implements OfflineNearbyCipher, Finalizable {
             base + aadAt, aad.length, base + tagAt, base + outputAt);
     if (rc == nativeOk) {
       final output = view.sublist(outputAt, total);
-      return mac == null
+      final result = mac == null
           ? <Uint8List>[output, view.sublist(tagAt, outputAt)]
           : <Uint8List>[output];
+      // Results are copied out; leave no plaintext staged between requests.
+      _scratch.wipe(total);
+      return result;
     }
-    view.fillRange(inputAt, total, 0);
+    _scratch.wipe(total);
     if (rc == nativeErrAuth) throw SecretBoxAuthenticationError();
     throw StateError('Native nearby cipher failed ($rc).');
   }

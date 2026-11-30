@@ -29,10 +29,14 @@ channel, on top of DTLS/SCTP:
    iOS, macOS and web use the pool (web never imports `dart:ffi`).
 5. The same library (`lib/shared/native/`) also backs the offline nearby
    cipher (`createOfflineNearbyCipher`, ~39× the Dart pool, which re-expanded
-   the key per chunk) and every transfer SHA-256 (`startSha256Conversion`,
-   `NativeSha256`: the WebRTC incremental digest, the LAN-direct
-   `StreamingFileDigest`, the file-checksum isolate and the nearby upload
-   hash; ~18× `package:crypto`). One Remote Config flag,
+   the key per chunk) and the streaming transfer SHA-256 paths
+   (`startSha256Conversion`, `NativeSha256`: the WebRTC incremental digest,
+   the LAN-direct `StreamingFileDigest`, the file-checksum isolate, progress-
+   reporting and stream checksums, and the nearby upload hash; ~18×
+   `package:crypto`). Still pure Dart: small files hashed without a progress
+   callback (`TransferChecksum._calculateFileHash`, below the 10 MB isolate
+   threshold), in-memory `sha256ForBytes` / `sha256ForFilePathSync`, and every
+   HMAC; all are small inputs. One Remote Config flag,
    `disable_native_crypto`, sends all of it back to Dart. Worker isolates have
    no Firebase, so callers read the flag on the main isolate and pass it in.
 

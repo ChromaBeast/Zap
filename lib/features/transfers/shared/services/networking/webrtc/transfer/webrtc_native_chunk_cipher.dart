@@ -106,8 +106,13 @@ class WebRTCNativeChunkCipher implements WebRTCChunkCipher, Finalizable {
     final call = seal ? _lib.sealFrame : _lib.openFrame;
     final rc = call(_handle, base + inputAt, input.length, base,
         base + aadAt, aad.length, base + outputAt, outputLength);
-    if (rc == nativeOk) return view.sublist(outputAt, total);
-    view.fillRange(inputAt, total, 0);
+    if (rc == nativeOk) {
+      final output = view.sublist(outputAt, total);
+      // Copied out; leave no plaintext staged between chunks.
+      _scratch.wipe(total);
+      return output;
+    }
+    _scratch.wipe(total);
     if (rc == nativeErrAuth) {
       // Same text the pool's workers surface for a failed tag check.
       throw StateError('SecretBoxAuthenticationError: wrong MAC');

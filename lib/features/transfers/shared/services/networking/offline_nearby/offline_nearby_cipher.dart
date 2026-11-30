@@ -7,6 +7,10 @@ import 'dart:typed_data';
 /// `SecretBoxAuthenticationError`. Implemented by the Dart isolate pool and,
 /// where the Rust library is bundled, by a native cipher with identical output.
 abstract class OfflineNearbyCipher {
+  /// True for the Rust implementation, so callers can drop it when the
+  /// `disable_native_crypto` kill switch turns on.
+  bool get isNative;
+
   Future<List<Uint8List>> encrypt({
     required Uint8List key,
     required Uint8List bytes,

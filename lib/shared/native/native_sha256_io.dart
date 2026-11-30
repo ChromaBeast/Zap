@@ -56,6 +56,8 @@ class NativeSha256 implements Finalizable {
       final length = end - start;
       _scratch.reserve(length).setRange(0, length, bytes, start);
       final rc = _lib.shaUpdate(_handle, _scratch.pointer, length);
+      // File bytes are absorbed; do not leave them staged in native memory.
+      _scratch.wipe(length);
       if (rc != nativeOk) throw StateError('Native SHA-256 failed ($rc).');
     }
   }

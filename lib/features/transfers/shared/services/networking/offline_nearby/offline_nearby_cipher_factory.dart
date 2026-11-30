@@ -4,6 +4,8 @@
 /// upload checksum. Web never imports `dart:ffi`.
 library;
 
+export 'package:zap/shared/native/native_crypto_kill_switch.dart'
+    show nativeCryptoAllowed;
 export 'package:zap/shared/native/native_sha256.dart'
     show startSha256Conversion;
 

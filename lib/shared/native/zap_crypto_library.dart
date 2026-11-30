@@ -16,6 +16,9 @@ class ZapCryptoLibrary {
         bufferAlloc = lib.lookupFunction<_AllocNative, ZapAllocFn>(
             'zap_buffer_alloc',
             isLeaf: true),
+        bufferWipe = lib.lookupFunction<_WipeNative, ZapWipeFn>(
+            'zap_buffer_wipe',
+            isLeaf: true),
         bufferFree = lib.lookupFunction<_BufFreeNative, ZapBufFreeFn>(
             'zap_buffer_free',
             isLeaf: true),
@@ -56,6 +59,7 @@ class ZapCryptoLibrary {
   final ZapNewFn newCipher;
   final ZapFreeFn freeCipher;
   final ZapAllocFn bufferAlloc;
+  final ZapWipeFn bufferWipe;
   final ZapBufFreeFn bufferFree;
   final ZapFrameFn sealFrame;
   final ZapFrameFn openFrame;
@@ -137,6 +141,11 @@ class NativeScratch implements Finalizable {
     return _ptr.asTypedList(bytes);
   }
 
+  /// Zeroes the first [bytes] of the buffer (memset speed, in Rust).
+  void wipe(int bytes) {
+    if (_ptr != nullptr && bytes > 0) _lib.bufferWipe(_ptr, bytes);
+  }
+
   void free() {
     if (_ptr == nullptr) return;
     _lib.bufferFinalizer.detach(_token);
@@ -153,6 +162,8 @@ typedef ZapFreeFn = void Function(Pointer<Void>);
 typedef _AllocNative = Pointer<Uint8> Function(Size);
 typedef ZapAllocFn = Pointer<Uint8> Function(int);
 typedef _BufFreeNative = Void Function(Pointer<Uint8>);
+typedef _WipeNative = Void Function(Pointer<Uint8>, Size);
+typedef ZapWipeFn = void Function(Pointer<Uint8>, int);
 typedef ZapBufFreeFn = void Function(Pointer<Uint8>);
 typedef _FrameNative = Int32 Function(Pointer<Void>, Pointer<Uint8>, Size,
     Pointer<Uint8>, Pointer<Uint8>, Size, Pointer<Uint8>, Size);

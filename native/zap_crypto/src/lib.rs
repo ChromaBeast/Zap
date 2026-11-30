@@ -38,6 +38,12 @@ pub struct ZapAesGcm {
 
 /// Builds a shared slice, treating a zero length as empty regardless of the
 /// pointer (an empty Dart list may report any address).
+/// Whether `[a, a + a_len)` and `[b, b + b_len)` share any byte. Empty ranges
+/// never overlap.
+fn ranges_overlap(a: usize, a_len: usize, b: usize, b_len: usize) -> bool {
+    a_len != 0 && b_len != 0 && a < b.saturating_add(b_len) && b < a.saturating_add(a_len)
+}
+
 pub(crate) unsafe fn input<'a>(data: *const u8, len: usize) -> Option<&'a [u8]> {
     if len == 0 {
         return Some(&[]);
@@ -100,6 +106,19 @@ pub extern "C" fn zap_buffer_alloc(len: usize) -> *mut u8 {
     block[..8].copy_from_slice(&(len as u64).to_le_bytes());
     let base = Box::into_raw(block) as *mut u8;
     unsafe { base.add(BUFFER_PREFIX) }
+}
+
+/// Zeroes the first `len` bytes of a live buffer at memset speed, so staged
+/// keys or plaintext do not linger between calls. The buffer stays allocated
+/// and is read again by the caller, so this write cannot be elided.
+///
+/// # Safety
+/// `data` must be valid for `len` writable bytes (or `len` must be 0).
+#[no_mangle]
+pub unsafe extern "C" fn zap_buffer_wipe(data: *mut u8, len: usize) {
+    if !data.is_null() && len != 0 {
+        ptr::write_bytes(data, 0, len);
+    }
 }
 
 /// Zeroes and frees a buffer from [`zap_buffer_alloc`]. Null is ignored.
@@ -213,7 +232,9 @@ pub unsafe extern "C" fn zap_aesgcm_open_frame(
 ///
 /// # Safety
 /// Every pointer must be valid for its stated length; outputs must not overlap
-/// inputs; `nonce` must point to 12 bytes and `out_tag` to 16 writable bytes.
+/// inputs or each other (`out_ct` and `out_tag` are disjoint); `nonce` must
+/// point to 12 bytes and `out_tag` to 16 writable bytes. Overlapping outputs
+/// are also rejected at runtime with `ZAP_ERR_ARGS`.
 #[no_mangle]
 pub unsafe extern "C" fn zap_aesgcm_seal_detached(
     ctx: *const ZapAesGcm,
@@ -227,6 +248,9 @@ pub unsafe extern "C" fn zap_aesgcm_seal_detached(
 ) -> i32 {
     let Some(ctx) = ctx.as_ref() else { return ZAP_ERR_ARGS };
     if nonce.is_null() || out_tag.is_null() {
+        return ZAP_ERR_ARGS;
+    }
+    if ranges_overlap(out_ct as usize, plain_len, out_tag as usize, TAG_BYTES) {
         return ZAP_ERR_ARGS;
     }
     let (Some(plain), Some(aad), Some(out)) =
@@ -323,6 +347,19 @@ mod tests {
         bad[0] ^= 1;
         assert_eq!(open(&bad, &mut back), ZAP_ERR_AUTH);
         assert!(back.iter().all(|b| *b == 0));
+
+        // The tag may not land inside the ciphertext output.
+        let mut shared = vec![0u8; plain.len() + 16];
+        let rc = unsafe {
+            zap_aesgcm_seal_detached(
+                ctx, plain.as_ptr(), plain.len(), nonce.as_ptr(),
+                b"aad".as_ptr(), 3, shared.as_mut_ptr(), shared.as_mut_ptr().add(4),
+            )
+        };
+        assert_eq!(rc, ZAP_ERR_ARGS);
+        assert!(!ranges_overlap(0, 0, 0, 16));
+        assert!(!ranges_overlap(0, 16, 16, 16));
+        assert!(ranges_overlap(0, 17, 16, 16));
         unsafe { zap_aesgcm_free(ctx) };
     }
 

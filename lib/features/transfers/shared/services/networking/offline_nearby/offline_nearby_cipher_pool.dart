@@ -16,6 +16,9 @@ class OfflineNearbyCipherPool implements OfflineNearbyCipher {
   int _next = 0;
 
   @override
+  bool get isNative => false;
+
+  @override
   Future<List<Uint8List>> encrypt({
     required Uint8List key,
     required Uint8List bytes,
