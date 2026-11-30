@@ -25,17 +25,25 @@ class _ZapStatusBadgeState extends State<AppStatusBadge>
   void initState() {
     super.initState();
     _controller = AnimationController(vsync: this, duration: AppMotion.slow);
-    if (widget.status == AppStatus.pending) {
-      _controller.repeat(reverse: true);
-    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncPulse();
   }
 
   @override
   void didUpdateWidget(covariant AppStatusBadge oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.status == AppStatus.pending && !_controller.isAnimating) {
-      _controller.repeat(reverse: true);
-    } else if (widget.status != AppStatus.pending) {
+    _syncPulse();
+  }
+
+  /// Pending pulses, unless reduced motion is on; other states rest at 0.
+  void _syncPulse() {
+    if (widget.status == AppStatus.pending) {
+      AppMotion.loopUnlessReduced(context, _controller, reverse: true);
+    } else {
       _controller.stop();
       _controller.value = 0;
     }

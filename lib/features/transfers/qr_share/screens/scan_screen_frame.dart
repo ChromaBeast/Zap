@@ -53,16 +53,28 @@ class _ScanFrameState extends State<_ScanFrame>
     _lineController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 2),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncLine();
   }
 
   @override
   void didUpdateWidget(covariant _ScanFrame oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.success && _lineController.isAnimating) {
-      _lineController.stop();
-    } else if (!widget.success && !_lineController.isAnimating) {
-      _lineController.repeat();
+    _syncLine();
+  }
+
+  /// The scan line sweeps while scanning; under reduced motion it rests in
+  /// the middle of the frame. It stops once a code is read.
+  void _syncLine() {
+    if (widget.success) {
+      if (_lineController.isAnimating) _lineController.stop();
+    } else {
+      AppMotion.loopUnlessReduced(context, _lineController, restValue: 0.5);
     }
   }
 

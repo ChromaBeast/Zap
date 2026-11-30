@@ -80,4 +80,21 @@ class AppMotion {
   /// together instead of cascading.
   static Duration staggerFor(BuildContext context, Duration delay) =>
       isReduced(context) ? Duration.zero : delay;
+
+  /// Runs [controller] as an endless loop, or parks it on a still frame at
+  /// [restValue] when the platform asks for reduced motion. Call it from
+  /// `didChangeDependencies` so the loop follows changes to the setting.
+  static void loopUnlessReduced(
+    BuildContext context,
+    AnimationController controller, {
+    bool reverse = false,
+    double restValue = 0,
+  }) {
+    if (isReduced(context)) {
+      if (controller.isAnimating) controller.stop();
+      controller.value = restValue;
+    } else if (!controller.isAnimating) {
+      controller.repeat(reverse: reverse);
+    }
+  }
 }

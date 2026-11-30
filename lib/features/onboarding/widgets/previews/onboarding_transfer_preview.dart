@@ -62,7 +62,7 @@ class OnboardingTransferPreview extends StatelessWidget {
                   child: Text(
                     AppCopy.text('ui9570ab7e'),
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: AppTokens.signalGreen,
                     ),
@@ -103,7 +103,7 @@ class OnboardingTransferPreview extends StatelessWidget {
                 Text(
                   AppCopy.text('uibdaa9426'),
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: AppTokens.mutedTextFor(context),
                   ),
@@ -111,7 +111,7 @@ class OnboardingTransferPreview extends StatelessWidget {
                 Text(
                   AppCopy.text('uife5eef91'),
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: AppTokens.textFor(context),
                   ),

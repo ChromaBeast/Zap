@@ -30,7 +30,7 @@ class TransferAcceptDestinationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final labelStyle = AppTokens.label.copyWith(
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: FontWeight.w600,
       letterSpacing: AppTokens.trackingCaps,
       color: AppTokens.mutedTextFor(context),

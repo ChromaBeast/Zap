@@ -36,7 +36,7 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                       child: Text(
                         AppCopy.text('ui17b9f9c'),
                         style: AppTokens.label.copyWith(
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.w600,
                           letterSpacing: AppTokens.trackingCaps,
                           color: AppTokens.mutedTextFor(context),
@@ -96,7 +96,7 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
                       child: Text(
                         AppCopy.text('ui5808e843'),
                         style: AppTokens.label.copyWith(
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.w600,
                           letterSpacing: AppTokens.trackingCaps,
                           color: AppTokens.mutedTextFor(context),
