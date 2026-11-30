@@ -57,10 +57,11 @@ class _ZapButtonColors {
       );
     }
 
+    final scheme = Theme.of(context).colorScheme;
     return switch (variant) {
-      AppButtonVariant.primary => const _ZapButtonColors(
-          background: AppTokens.primaryDark,
-          foreground: Colors.white,
+      AppButtonVariant.primary => _ZapButtonColors(
+          background: scheme.primary,
+          foreground: scheme.onPrimary,
           border: null,
         ),
       AppButtonVariant.secondary => _ZapButtonColors(
@@ -74,10 +75,8 @@ class _ZapButtonColors {
           border: null,
         ),
       AppButtonVariant.destructive => _ZapButtonColors(
-          background: AppTokens.isDark(context)
-              ? const Color(0xFFD92D20)
-              : AppTokens.dangerStrong,
-          foreground: Colors.white,
+          background: scheme.error,
+          foreground: scheme.onError,
           border: null,
         ),
     };
@@ -90,25 +89,8 @@ List<BoxShadow> _buildButtonShadows({
   required bool error,
   required bool pressed,
 }) {
-  if (success) {
-    return [
-      BoxShadow(
-        color: AppTokens.signalGreen.withValues(alpha: 0.36),
-        blurRadius: 30,
-        offset: Offset(0, pressed ? 2 : 8),
-      ),
-    ];
-  }
-  if (error) {
-    return [
-      BoxShadow(
-        color: AppTokens.signalRose.withValues(alpha: 0.24),
-        blurRadius: 24,
-        offset: Offset(0, pressed ? 2 : 8),
-      ),
-    ];
-  }
-  // Design buttons are flat; depth comes from the hover/press overlay.
+  // M3 Expressive buttons are flat (no coloured glows); state is carried by
+  // the fill colour and the hover/press state layer.
   return const [];
 }
 

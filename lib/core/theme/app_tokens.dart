@@ -3,68 +3,71 @@ import 'package:zap/core/theme/app_motion.dart';
 
 enum AmbientMode { none, breathe, pulse, particles }
 
-/// Neural Expressive design tokens for Zap.
+/// Material 3 Expressive design tokens for Zap, Neutral colour scheme.
 ///
-/// Keep color, spacing, radius, motion, and text decisions centralized here so
-/// widgets can render correctly in light and dark mode without screen-level
-/// conditionals.
+/// Mirrors the `zap` Figma file: colours come from
+/// `ColorScheme.fromSeed(seedColor: seed, dynamicSchemeVariant: neutral)` and
+/// signal hues are harmonized to the same seed. Context helpers return the
+/// active [ColorScheme] roles so light, dark and super-dark stay in step.
 class AppTokens {
   const AppTokens._();
 
-  // Warm neutrals.
-  static const Color bg = Color(0xFFFAF9F7);
-  static const Color bgDark = Color(0xFF111110);
-  static const Color surface = Color(0xFFF2F0EC);
-  static const Color surfaceDark = Color(0xFF1C1B19);
-  static const Color raised = Color(0xFFECE9E3);
-  static const Color raisedDark = Color(0xFF242320);
+  /// Seed for the Neutral scheme (Zap's original signal blue).
+  static const Color seed = Color(0xFF3D8EFF);
 
-  // Signal colors. These should appear as light, glow, and state accents.
-  static const Color signalBlue = Color(0xFF3D8EFF);
-  static const Color signalAmber = Color(0xFFFF9500);
-  static const Color signalGreen = Color(0xFF30D158);
-  static const Color signalRose = Color(0xFFFF453A);
-  static const Color signalPurple = Color(0xFFBF5AF2);
+  // Neutral surfaces (M3 surface / surface-container / -high).
+  static const Color bg = Color(0xFFFCF8FA);
+  static const Color bgDark = Color(0xFF131315);
+  static const Color surface = Color(0xFFF0EDEE);
+  static const Color surfaceDark = Color(0xFF1F1F21);
+  static const Color raised = Color(0xFFEAE7E9);
+  static const Color raisedDark = Color(0xFF2A2A2B);
 
-  // Derived state tints. Strong green for small badge text/icons where
-  // signalGreen lacks contrast on light surfaces; tint for badge fills.
-  static const Color successStrong = Color(0xFF166534);
-  static const Color successTint = Color(0xFFDCFCE7);
-  static const Color tealSignal = Color(0xFF00B8A9);
+  // Signal colours: tone 60 of each seed-harmonized palette, which keeps 3:1
+  // UI contrast on both light and dark surfaces. Use the *For helpers or the
+  // *Strong shades for text.
+  static const Color signalBlue = Color(0xFF8B919F);
+  static const Color signalAmber = Color(0xFFDA7638);
+  static const Color signalGreen = Color(0xFF00A56E);
+  static const Color signalRose = Color(0xFFFF5449);
+  static const Color signalPurple = Color(0xFFA875FF);
 
-  // Text-safe (WCAG AA) signal shades for light surfaces.
-  static const Color dangerStrong = Color(0xFFB42318);
-  static const Color warningStrong = Color(0xFFB45309);
-  static const Color nearbyStrong = Color(0xFF00796F);
-  static const Color friendStrong = Color(0xFF8E3BBE);
+  // Containers and text-safe (tone 40) shades for light surfaces.
+  static const Color successStrong = Color(0xFF006C47);
+  static const Color successTint = Color(0xFF59FEB5);
+  static const Color tealSignal = Color(0xFF00A1A7);
+  static const Color dangerStrong = Color(0xFFBA1A1A);
+  static const Color warningStrong = Color(0xFF9A4605);
+  static const Color nearbyStrong = Color(0xFF00696D);
+  static const Color friendStrong = Color(0xFF7539D0);
 
-  // Text. Every level meets WCAG AA (4.5:1) on bg, surface and raised.
-  static const Color inkPrimary = Color(0xFF1A1916);
-  static const Color inkSecondary = Color(0xFF59564F);
-  static const Color inkTertiary = Color(0xFF6B6860);
-  static const Color inkPrimaryDk = Color(0xFFF5F3EF);
-  static const Color inkSecDk = Color(0xFF9E9B95);
-  static const Color inkTerDk = Color(0xFF8C8981);
+  // Text: M3 on-surface / on-surface-variant (AA on every surface container).
+  static const Color inkPrimary = Color(0xFF1B1B1D);
+  static const Color inkSecondary = Color(0xFF474648);
+  static const Color inkTertiary = Color(0xFF474648);
+  static const Color inkPrimaryDk = Color(0xFFE4E2E3);
+  static const Color inkSecDk = Color(0xFFC8C6C7);
+  static const Color inkTerDk = Color(0xFFC8C6C7);
 
   // Compatibility aliases used by the older app layer.
   static const Color primary = signalBlue;
 
-  /// Deep blue: white text on it is 6:1; as text on light surfaces ≥4.9:1.
-  static const Color primaryDark = Color(0xFF1F5FC4);
+  /// Light-scheme primary: white text on it is 6.4:1.
+  static const Color primaryDark = Color(0xFF595E6C);
 
-  /// Text/icons placed on a [signalBlue] fill in dark mode (5.4:1).
-  static const Color onSignalBlue = Color(0xFF0A1A33);
+  /// Dark-scheme on-primary, for text on a dark-scheme primary fill.
+  static const Color onSignalBlue = Color(0xFF2B303C);
   static const Color success = signalGreen;
   static const Color warning = signalAmber;
   static const Color error = signalRose;
   static const Color info = signalBlue;
-  static const Color border = Color(0xFF34322D);
+  static const Color border = Color(0xFF929092);
   static const Color lightSurface = bg;
   static const Color lightSurfaceCard = surface;
   static const Color lightSurfaceElevated = raised;
   static const Color lightOnSurface = inkPrimary;
   static const Color lightOnSurfaceMuted = inkSecondary;
-  static const Color lightBorder = Color(0xFFD8D2C5);
+  static const Color lightBorder = Color(0xFF787778);
   static const Color surfaceCard = surfaceDark;
   static const Color surfaceElevated = raisedDark;
   static const Color onSurface = inkPrimaryDk;
@@ -82,62 +85,71 @@ class AppTokens {
     'system-ui',
   ];
 
+  // M3 Expressive type roles (Figma text style in brackets).
+  // Display Small, emphasized [Display/Hero].
   static const TextStyle hero = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 40,
-    fontWeight: FontWeight.w700,
-    height: 1,
+    fontSize: 36,
+    fontWeight: FontWeight.w500,
+    height: 44 / 36,
     letterSpacing: 0,
   );
+  // Headline Medium, emphasized [Display/Large].
   static const TextStyle displayLg = TextStyle(
     fontFamily: fontFamily,
     fontSize: 28,
-    fontWeight: FontWeight.w700,
-    height: 1.1,
+    fontWeight: FontWeight.w500,
+    height: 36 / 28,
     letterSpacing: 0,
   );
+  // Title Large, emphasized [Display/Medium].
   static const TextStyle displayMd = TextStyle(
     fontFamily: fontFamily,
     fontSize: 22,
-    fontWeight: FontWeight.w700,
-    height: 1.2,
+    fontWeight: FontWeight.w500,
+    height: 28 / 22,
     letterSpacing: 0,
   );
+  // Title Medium, emphasized [Title/Large].
   static const TextStyle titleLg = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 17,
-    fontWeight: FontWeight.w700,
-    height: 1.3,
-    letterSpacing: 0,
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    height: 24 / 16,
+    letterSpacing: 0.15,
   );
+  // Title Medium [Title/Medium].
   static const TextStyle titleMd = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 15,
-    fontWeight: FontWeight.w600,
-    height: 1.4,
-    letterSpacing: 0,
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    height: 24 / 16,
+    letterSpacing: 0.15,
   );
+  // Body Large [Body/Default].
   static const TextStyle body = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: FontWeight.w400,
-    height: 1.6,
-    letterSpacing: 0,
+    height: 24 / 16,
+    letterSpacing: 0.5,
   );
+  // Body Medium [Body/Small].
   static const TextStyle bodyMd = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: FontWeight.w400,
-    height: 1.5,
-    letterSpacing: 0,
+    height: 20 / 14,
+    letterSpacing: 0.25,
   );
   static const TextStyle bodyLg = body;
+  // Label Small raised to the 12px accessibility floor [Label/Caps].
   static const TextStyle label = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 11,
-    fontWeight: FontWeight.w600,
-    height: 1,
-    letterSpacing: 0,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    height: 16 / 12,
+    letterSpacing: 0.5,
   );
 
   static const double space2 = 2;
@@ -171,10 +183,12 @@ class AppTokens {
   static const double r32 = 32;
   static const double rFull = 999;
 
+  // M3 Expressive corner roles: small 8, medium 12, large 16,
+  // large-increased 20, extra-large 28, extra-large-increased 32, full.
   static const double radiusSm = r8;
   static const double radiusMd = r12;
   static const double radiusLg = r16;
-  static const double radiusXl = r24;
+  static const double radiusXl = r28;
   static const double radiusFull = rFull;
 
   // Motion lives in [AppMotion] (core/theme/app_motion.dart); these aliases
@@ -190,103 +204,89 @@ class AppTokens {
   static const Curve decel = AppMotion.decel;
   static const Curve accel = AppMotion.accel;
 
-  // Letter-spacing. Tight for display sizes, wide for tag/label caps, and
+  // Letter-spacing. Tight for display sizes, M3 label tracking for tags, and
   // generous tracking only for monospace connection codes.
   static const double trackingTight = -0.3;
-  static const double trackingCaps = 0.8;
+  static const double trackingCaps = 0.5;
   static const double trackingCode = 4;
 
   /// Tabular figures for live-updating numeric data (transfer speeds, sizes,
   /// percentages) so digits keep a fixed advance width and don't jitter.
   static const List<FontFeature> tabularNums = [FontFeature.tabularFigures()];
 
-  static List<BoxShadow> glow(Color color, double radius) => [
-        BoxShadow(
-          color: color.withValues(alpha: 0.22),
-          blurRadius: radius,
-        ),
-      ];
+  /// M3 Expressive uses tonal surfaces and elevation instead of coloured
+  /// glows; kept for existing call sites and returns elevation level 1.
+  static List<BoxShadow> glow(Color color, double radius) => shadowSm;
 
-  static BoxDecoration glowBlue(double radius) => BoxDecoration(
-        boxShadow: glow(signalBlue, radius),
-      );
-
-  static BoxDecoration glowAmber(double radius) => BoxDecoration(
-        boxShadow: glow(signalAmber, radius),
-      );
-
-  static BoxDecoration glowGreen(double radius) => BoxDecoration(
-        boxShadow: glow(signalGreen, radius),
-      );
-
-  static BoxDecoration glowRose(double radius) => BoxDecoration(
-        boxShadow: glow(signalRose, radius),
-      );
-
-  static BoxDecoration glowPurple(double radius) => BoxDecoration(
-        boxShadow: glow(signalPurple, radius),
-      );
-
+  /// M3 elevation level 1.
   static List<BoxShadow> get shadowSm => [
         BoxShadow(
-          color: Colors.black.withValues(alpha: 0.10),
-          blurRadius: 12,
-          offset: const Offset(0, 6),
+          color: Colors.black.withValues(alpha: 0.30),
+          blurRadius: 2,
+          offset: const Offset(0, 1),
+        ),
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.15),
+          blurRadius: 3,
+          spreadRadius: 1,
+          offset: const Offset(0, 1),
         ),
       ];
 
+  /// M3 elevation level 3.
   static List<BoxShadow> get shadowMd => [
         BoxShadow(
-          color: Colors.black.withValues(alpha: 0.14),
-          blurRadius: 24,
-          offset: const Offset(0, 12),
+          color: Colors.black.withValues(alpha: 0.30),
+          blurRadius: 3,
+          offset: const Offset(0, 1),
+        ),
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.15),
+          blurRadius: 8,
+          spreadRadius: 3,
+          offset: const Offset(0, 4),
         ),
       ];
-
-  static List<BoxShadow> get glowPrimary => glow(signalBlue, 24);
 
   static bool isDark(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark;
 
-  static Color backgroundFor(BuildContext context) =>
-      isDark(context) ? bgDark : bg;
+  static ColorScheme _scheme(BuildContext context) =>
+      Theme.of(context).colorScheme;
+
+  static Color backgroundFor(BuildContext context) => _scheme(context).surface;
 
   static Color cardFor(BuildContext context) =>
-      isDark(context) ? surfaceDark : surface;
+      _scheme(context).surfaceContainer;
 
   static Color elevatedFor(BuildContext context) =>
-      isDark(context) ? raisedDark : raised;
+      _scheme(context).surfaceContainerHigh;
 
-  static Color textFor(BuildContext context) =>
-      isDark(context) ? inkPrimaryDk : inkPrimary;
+  static Color textFor(BuildContext context) => _scheme(context).onSurface;
 
   static Color mutedTextFor(BuildContext context) =>
-      isDark(context) ? inkSecDk : inkSecondary;
+      _scheme(context).onSurfaceVariant;
 
   static Color tertiaryTextFor(BuildContext context) =>
-      isDark(context) ? inkTerDk : inkTertiary;
+      _scheme(context).onSurfaceVariant;
 
-  /// Blue for text and small icons: [primaryDark] on light, [signalBlue] on
-  /// dark. Raw [signalBlue] is only ~3:1 on light surfaces.
-  static Color accentFor(BuildContext context) =>
-      isDark(context) ? signalBlue : primaryDark;
+  /// Primary role: text-safe on every surface in both brightnesses.
+  static Color accentFor(BuildContext context) => _scheme(context).primary;
 
   /// Surfaces for sheets, dialogs and popovers.
   static Color elevatedSurfaceFor(BuildContext context) =>
-      isDark(context) ? raisedDark : Colors.white;
+      _scheme(context).surfaceContainerLow;
 
   /// Hairline dividers and quiet card outlines.
   static Color subtleBorderFor(BuildContext context) =>
-      isDark(context) ? const Color(0xFF2C2B27) : const Color(0xFFE4E0D7);
+      _scheme(context).outlineVariant;
 
   static Color successFor(BuildContext context) =>
-      isDark(context) ? signalGreen : successStrong;
+      isDark(context) ? const Color(0xFF30E19B) : successStrong;
 
-  static Color dangerFor(BuildContext context) =>
-      isDark(context) ? signalRose : dangerStrong;
+  static Color dangerFor(BuildContext context) => _scheme(context).error;
 
-  static Color borderFor(BuildContext context) =>
-      isDark(context) ? border : lightBorder;
+  static Color borderFor(BuildContext context) => _scheme(context).outline;
 
   static TextStyle withTextColor(BuildContext context, TextStyle style) =>
       style.copyWith(color: textFor(context));
