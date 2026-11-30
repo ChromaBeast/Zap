@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
@@ -15,7 +16,7 @@ void main() {
   testWidgets('availability uses icon colour without repeating status text',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
-      theme: ThemeData.dark(),
+      theme: AppTheme.darkTheme,
       home: Scaffold(
         body: Column(children: [
           for (final online in [true, false])

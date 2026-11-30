@@ -1,0 +1,4 @@
+• A fresh look: Zap now uses Material 3 Expressive with a calm neutral color palette.
+• Rounder buttons, softer surfaces and clearer elevation in light and dark themes.
+• Larger, easier-to-read text, with nothing smaller than 12pt.
+• Status colors for success, warnings, nearby and friends are tuned to match the new palette.
