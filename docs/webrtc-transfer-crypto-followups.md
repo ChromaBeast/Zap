@@ -17,8 +17,16 @@ channel, on top of DTLS/SCTP:
    `[uint32 BE plainSize][16-byte tag][ciphertext]`, with
    `aad = '<transferId>|<chunkIndex>|<plainSize>|<fileSize>'` and a 12-byte nonce
    whose last 4 bytes are the big-endian chunk counter.
-4. `WebRTCChunkCipherPool` does the sealing and opening on a small pool of
-   long-lived isolates, one derived key per pool.
+4. `createWebRTCChunkCipher` picks the implementation per derived key:
+   `WebRTCNativeChunkCipher` (Rust `native/zap_crypto`, hardware AES-GCM over
+   `dart:ffi`, ~700-800 MB/s on x64) when its library is bundled and the
+   `disable_native_chunk_cipher` Remote Config flag is not set, otherwise
+   `WebRTCChunkCipherPool` (pure Dart on a small isolate pool, ~22-35 MB/s).
+   Frames are byte-identical, so peers on either implementation interoperate.
+   Windows (`windows/zap_crypto.cmake`) and Android (`buildZapCrypto` in
+   `android/app/build.gradle.kts`) build the library when Rust is installed;
+   release CI sets `ZAP_REQUIRE_NATIVE_CRYPTO=1` so it cannot ship without it.
+   iOS, macOS and web use the pool (web never imports `dart:ffi`).
 
 ## Follow-up 1 — the key exchange is unauthenticated
 
@@ -48,6 +56,11 @@ the honest description of this layer is "defence in depth against a compromised
 relay", not "end-to-end encrypted against a compromised account server".
 
 ## Follow-up 2 — native AES and the worker pool are mutually exclusive
+
+> Resolved differently: the Rust cipher above is called over `dart:ffi`, which
+> works on any isolate, so no platform channel is involved and the pool stays as
+> the fallback. The notes below describe the `cryptography_flutter` option that
+> was not taken.
 
 `cryptography_flutter` replaces the pure-Dart AES-GCM with the platform's
 implementation (`javax.crypto` / CryptoKit), which is roughly an order of

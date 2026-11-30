@@ -30,9 +30,10 @@ extension WebRTCLanCrypto on WebRTCManager {
       info: utf8.encode('webrtc-lan-fastpath-v1'),
     );
     final bytes = Uint8List.fromList(await derived.extractBytes());
-    return WebRTCChunkCipherPool(
+    return createWebRTCChunkCipher(
       keyBytes: bytes,
       workerCount: _chunkCipherWorkerCount(),
+      allowNative: nativeChunkCipherAllowed(),
     );
   }
 

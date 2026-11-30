@@ -142,7 +142,19 @@ jobs:
           "tag=$tag" >> $env:GITHUB_OUTPUT
           "full=$version+$build" >> $env:GITHUB_OUTPUT
       - run: flutter pub get
+      # zap_crypto (Rust AES-GCM) is built by windows/zap_crypto.cmake.
+      - name: Use the runner's Rust toolchain
+        run: |
+          $cargoBin = Join-Path $env:USERPROFILE '.cargo\bin'
+          if (-not (Test-Path (Join-Path $cargoBin 'cargo.exe'))) {
+            throw "cargo not found in $cargoBin on this runner (install from https://rustup.rs)."
+          }
+          $cargoBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & (Join-Path $cargoBin 'cargo.exe') --version
       - name: Build Windows release with update verification
+        env:
+          # Fail the release instead of shipping without native crypto.
+          ZAP_REQUIRE_NATIVE_CRYPTO: '1'
         run: |
           $publicKey = (Get-Content windows/packaging/update-public-key.txt -Raw).Trim()
           $feed = "https://github.com/$env:RELEASE_REPOSITORY/releases/latest/download/windows-update.json"

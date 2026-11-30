@@ -150,9 +150,25 @@ jobs:
           echo "keyAlias=$ANDROID_KEY_ALIAS" >> android/key.properties
           echo "storeFile=upload-keystore.jks" >> android/key.properties
 
+      # zap_crypto (Rust AES-GCM) is cross-compiled by android/app/build.gradle.kts.
+      - name: Use the runner's Rust toolchain
+        if: env.RELEASE == 'true'
+        run: |
+          export PATH="$HOME/.cargo/bin:$PATH"
+          if ! command -v rustup >/dev/null; then
+            echo "::error::rustup not found on this runner (install from https://rustup.rs)."
+            exit 1
+          fi
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          cargo --version
+
       - name: Build and Deploy with Fastlane
         if: env.RELEASE == 'true'
         working-directory: android
+        env:
+          # Fail the release instead of shipping without native crypto.
+          ZAP_REQUIRE_NATIVE_CRYPTO: '1'
         run: bundle exec fastlane internal
 
       - name: Clean up sensitive release credentials

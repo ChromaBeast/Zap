@@ -112,6 +112,19 @@ jobs:
       - name: Analyze Flutter app
         run: flutter analyze lib
 
+      # Builds the host library so the Dart native-cipher tests run rather than
+      # skip, and runs the crate's own tests.
+      - name: Test and build zap_crypto (Rust)
+        working-directory: native/zap_crypto
+        run: |
+          export PATH="$HOME/.cargo/bin:$PATH"
+          if ! command -v cargo >/dev/null; then
+            echo "::error::cargo not found on this runner (install from https://rustup.rs)."
+            exit 1
+          fi
+          cargo test --release --locked
+          cargo build --release --locked
+
       # Compiling ~230 test files one by one dominated this step, so the
       # generator bundles them into a few shard entrypoints that compile once
       # and run in parallel (see scripts/generate_test_bundle.dart). Failures
