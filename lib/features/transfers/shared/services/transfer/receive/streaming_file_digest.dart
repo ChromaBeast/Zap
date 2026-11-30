@@ -3,6 +3,8 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:zap/shared/native/native_crypto_kill_switch.dart';
+import 'package:zap/shared/native/native_sha256.dart';
 
 /// A running SHA-256 on a worker isolate, fed one chunk at a time while a file
 /// is being sent or received, so no separate pass over the file is needed and
@@ -17,16 +19,28 @@ import 'package:crypto/crypto.dart';
 /// Small files never pay for an isolate: bytes are held until more than
 /// [inlineLimitBytes] have arrived, and a file that ends below that is hashed
 /// in place, which is cheaper than spawning a worker.
+///
+/// When the Rust library is bundled (and [nativeCryptoAllowed]), every chunk is
+/// hashed inline on the calling isolate instead: native SHA-256 outpaces the
+/// link, so there is no worker, no port copy and no backpressure wait.
 class StreamingFileDigest {
   StreamingFileDigest({
     this.maxOutstandingBytes = 8 * 1024 * 1024,
     this.inlineLimitBytes = 1024 * 1024,
-  }) {
+    bool? allowNative,
+    String? nativeLibraryPath,
+  }) : _native = (allowNative ?? nativeCryptoAllowed())
+            ? NativeSha256.tryCreate(libraryPath: nativeLibraryPath)
+            : null {
     _result.future.ignore();
   }
 
   final int maxOutstandingBytes;
   final int inlineLimitBytes;
+  final NativeSha256? _native;
+
+  /// Whether this digest hashes with the Rust library.
+  bool get usesNative => _native != null;
 
   final List<Uint8List> _held = [];
   int _heldBytes = 0;
@@ -83,6 +97,11 @@ class StreamingFileDigest {
   /// Appends [chunk] in file order. The chunk must not be modified afterwards.
   Future<void> add(Uint8List chunk) async {
     if (_finished || _disposed) throw StateError('Digest is closed.');
+    final native = _native;
+    if (native != null) {
+      native.add(chunk);
+      return;
+    }
     if (_commandPortFuture == null) {
       _held.add(chunk);
       _heldBytes += chunk.length;
@@ -112,6 +131,15 @@ class StreamingFileDigest {
   /// Hex digest of everything added. Releases the worker.
   Future<String> finish() async {
     if (_disposed) throw StateError('Digest is closed.');
+    final native = _native;
+    if (native != null) {
+      _finished = true;
+      try {
+        return native.close().toString();
+      } finally {
+        dispose();
+      }
+    }
     if (_commandPortFuture == null) {
       _finished = true;
       final sink = _DigestSink();
@@ -143,6 +171,7 @@ class StreamingFileDigest {
     }
     _wake();
     _held.clear();
+    _native?.dispose();
     _replyPort.close();
     _isolate?.kill(priority: Isolate.immediate);
     _isolate = null;

@@ -86,6 +86,7 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
     if (active != null) await active.close();
     final raf = await tempFile.open(mode: FileMode.append);
     _activeReceiveFiles[transferId] = raf;
+    accepted.secureSession.lastStreamErrors.remove(transferId);
     var written = startChunk * chunkSize;
     String? deferredDigest;
     // A failed frame is answered at once, then the rest of the body is read
@@ -252,16 +253,17 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
           request, requestId, transferId, accepted, file, resolution);
       return;
     }
+    final (status, code) = switch (error) {
+      _OfflineNearbySecurityException(:final errorCode) => (
+          HttpStatus.forbidden,
+          errorCode
+        ),
+      FormatException() => (HttpStatus.badRequest, 'invalid-stream'),
+      _ => (HttpStatus.internalServerError, 'upload-failed'),
+    };
+    // Recorded first: the sender may already be asking via /nearby/resume.
+    session.lastStreamErrors[transferId] = code;
     await _failIncomingUpload(transferId, accepted, file, error);
-    if (error is _OfflineNearbySecurityException) {
-      await _writeStreamJson(request, HttpStatus.forbidden,
-          {'ok': false, 'error': error.errorCode});
-    } else if (error is FormatException) {
-      await _writeStreamJson(request, HttpStatus.badRequest,
-          {'ok': false, 'error': 'invalid-stream'});
-    } else {
-      await _writeStreamJson(request, HttpStatus.internalServerError,
-          {'ok': false, 'error': 'upload-failed'});
-    }
+    await _writeStreamJson(request, status, {'ok': false, 'error': code});
   }
 }

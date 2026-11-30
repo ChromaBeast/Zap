@@ -1,0 +1,3 @@
+• Faster transfers on Android and Windows: encryption and file checks now run in native code, so nearby, hotspot and same-Wi-Fi transfers are no longer held back by encryption.
+• Preparing a large file to send is much quicker.
+• If a nearby transfer is corrupted on the way, the sender now sees why it failed.
