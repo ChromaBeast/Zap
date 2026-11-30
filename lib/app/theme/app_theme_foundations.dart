@@ -1,64 +1,43 @@
 part of 'app_theme.dart';
 
-const _surfaceColor = AppTokens.bg;
-const _surfaceColorRaised = AppTokens.raised;
-const _cardColor = AppTokens.surface;
-const _textPrimary = AppTokens.inkPrimary;
-const _textSecondary = AppTokens.inkSecondary;
-const _dividerColor = AppTokens.lightBorder;
+/// Material 3 Neutral scheme seeded from [AppTokens.seed]. The same call
+/// generated the colour variables in the `zap` Figma file.
+ColorScheme _neutralScheme(Brightness brightness) => ColorScheme.fromSeed(
+      seedColor: AppTokens.seed,
+      brightness: brightness,
+      dynamicSchemeVariant: DynamicSchemeVariant.neutral,
+    );
 
-const _darkBg = AppTokens.bgDark;
-const _darkSurface = AppTokens.surfaceDark;
-const _darkSurfaceRaised = AppTokens.raisedDark;
-const _darkCard = AppTokens.surfaceDark;
-const _darkTextPrimary = AppTokens.inkPrimaryDk;
-const _darkTextSecondary = AppTokens.inkSecDk;
-const _darkDivider = AppTokens.border;
+/// Super dark: the dark Neutral scheme with every surface stepped one tone
+/// darker, ending on true black for OLED screens.
+ColorScheme _superDarkScheme() {
+  final dark = _neutralScheme(Brightness.dark);
+  return dark.copyWith(
+    surface: Colors.black,
+    surfaceDim: Colors.black,
+    surfaceContainerLowest: Colors.black,
+    surfaceContainerLow: dark.surfaceContainerLowest,
+    surfaceContainer: dark.surface,
+    surfaceContainerHigh: dark.surfaceContainerLow,
+    surfaceContainerHighest: dark.surfaceContainer,
+  );
+}
 
-const _superDarkBg = Color(0xFF080807);
-const _superDarkSurface = AppTokens.bgDark;
-const _superDarkSurfaceRaised = AppTokens.surfaceDark;
-const _superDarkCard = AppTokens.raisedDark;
-const _superDarkTextPrimary = AppTokens.inkPrimaryDk;
-const _superDarkTextSecondary = AppTokens.inkSecDk;
-const _superDarkDivider = AppTokens.border;
-
-const _darkPalette = _ThemePalette(
-  background: _darkBg,
-  surface: _darkSurface,
-  surfaceRaised: _darkSurfaceRaised,
-  card: _darkCard,
-  textPrimary: _darkTextPrimary,
-  textSecondary: _darkTextSecondary,
-  divider: _darkDivider,
-);
-
-const _superDarkPalette = _ThemePalette(
-  background: _superDarkBg,
-  surface: _superDarkSurface,
-  surfaceRaised: _superDarkSurfaceRaised,
-  card: _superDarkCard,
-  textPrimary: _superDarkTextPrimary,
-  textSecondary: _superDarkTextSecondary,
-  divider: _superDarkDivider,
-);
-
-class _ThemePalette {
-  const _ThemePalette({
-    required this.background,
-    required this.surface,
-    required this.surfaceRaised,
-    required this.card,
-    required this.textPrimary,
-    required this.textSecondary,
-    required this.divider,
-  });
-
-  final Color background;
-  final Color surface;
-  final Color surfaceRaised;
-  final Color card;
-  final Color textPrimary;
-  final Color textSecondary;
-  final Color divider;
+/// Material 3 baseline type with Zap's Google Sans, plus the 12px floor for
+/// Label Small (M3 default 11px).
+TextTheme _textTheme(ColorScheme scheme) {
+  final base = Typography.material2021(platform: TargetPlatform.android)
+      .englishLike
+      .merge(scheme.brightness == Brightness.dark
+          ? Typography.material2021().white
+          : Typography.material2021().black);
+  return base
+      .copyWith(
+        labelSmall: base.labelSmall?.copyWith(fontSize: 12, height: 16 / 12),
+      )
+      .apply(
+        fontFamily: AppTokens.fontFamily,
+        bodyColor: scheme.onSurface,
+        displayColor: scheme.onSurface,
+      );
 }

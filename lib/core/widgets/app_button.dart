@@ -72,7 +72,7 @@ class _ZapButtonState extends State<AppButton> {
       background: widget.backgroundColor,
       foreground: widget.foregroundColor,
     );
-    // Design system: compact 40px/12 radius, regular 52px/16 radius.
+    // M3 Expressive: compact 40px, regular 52px, large 56px; round by default.
     final minimumHeight = switch (resolvedSize) {
       AppButtonSize.sm => 40.0,
       AppButtonSize.md => 52.0,
@@ -84,17 +84,17 @@ class _ZapButtonState extends State<AppButton> {
       AppButtonSize.lg => AppTokens.space24,
     };
     final radius = switch (widget.shape) {
-      M3EButtonShape.round => minimumHeight / 2,
-      M3EButtonShape.square ||
-      null =>
+      M3EButtonShape.round || null => minimumHeight / 2,
+      M3EButtonShape.square =>
         resolvedSize == AppButtonSize.sm ? AppTokens.r12 : AppTokens.r16,
     };
+    final scheme = Theme.of(context).colorScheme;
     final success = widget.state == ButtonState.success;
     final error = widget.state == ButtonState.error;
     final stateBackground = success
-        ? AppTokens.signalGreen
+        ? AppTokens.successFor(context)
         : error
-            ? AppTokens.signalRose
+            ? scheme.error
             : colors.background;
 
     Widget button = _ButtonErrorShaker(
@@ -107,9 +107,10 @@ class _ZapButtonState extends State<AppButton> {
           onTap: enabled ? _handleTap : null,
           builder: (context,
               {required hovered, required pressed, required focused}) {
+            // M3 focus indicator: 2px ring in the secondary role.
             final ring = focused
-                ? const BoxShadow(
-                    color: AppTokens.signalBlue,
+                ? BoxShadow(
+                    color: scheme.secondary,
                     blurRadius: 0,
                     spreadRadius: 2,
                   )
@@ -178,9 +179,13 @@ class _ZapButtonState extends State<AppButton> {
                                   : _ButtonLabel(
                                       label: AppCopy.translate(widget.label),
                                       icon: widget.icon,
-                                      color: success || error
-                                          ? Colors.white
-                                          : colors.foreground,
+                                      color: success
+                                          ? (AppTokens.isDark(context)
+                                              ? const Color(0xFF003823)
+                                              : Colors.white)
+                                          : error
+                                              ? scheme.onError
+                                              : colors.foreground,
                                       small: resolvedSize == AppButtonSize.sm,
                                     ),
                             ),

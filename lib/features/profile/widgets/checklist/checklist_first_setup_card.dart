@@ -139,12 +139,15 @@ class ChecklistFirstSetupCard extends StatelessWidget {
                 color: AppTokens.mutedTextFor(context),
               ),
               const SizedBox(width: 4),
-              Text(
-                AppCopy.text('ui32e60e16'),
-                style: AppTokens.bodyMd.copyWith(
-                  color: AppTokens.mutedTextFor(context),
-                  fontWeight: FontWeight.w500,
-                  fontSize: 13,
+              Flexible(
+                child: Text(
+                  AppCopy.text('ui32e60e16'),
+                  textAlign: TextAlign.center,
+                  style: AppTokens.bodyMd.copyWith(
+                    color: AppTokens.mutedTextFor(context),
+                    fontWeight: FontWeight.w500,
+                    fontSize: 13,
+                  ),
                 ),
               ),
             ],

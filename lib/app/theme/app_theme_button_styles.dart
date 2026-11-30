@@ -1,85 +1,69 @@
 part of 'app_theme.dart';
 
-// Button metrics from the design system: 52px tall, 16 radius, 15/600 label.
+// M3 Expressive buttons: fully round, 52px medium height, Title Medium label.
 const double _buttonHeight = 52;
-const double _buttonRadius = 16;
 
-TextStyle _buttonLabel([double size = 15]) => TextStyle(
+TextStyle _buttonLabel([double size = 16]) => TextStyle(
       fontFamily: AppTokens.fontFamily,
       fontSize: size,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w500,
+      letterSpacing: size >= 16 ? 0.15 : 0.1,
     );
 
-/// Filled primary actions always use the deep blue so white labels stay AA
-/// (6:1) in both light and dark themes.
-ElevatedButtonThemeData _buildElevatedButtonTheme(Color fill) {
+/// Elevated: surface-container-low fill with a primary label.
+ElevatedButtonThemeData _buildElevatedButtonTheme(ColorScheme scheme) {
   return ElevatedButtonThemeData(
     style: ElevatedButton.styleFrom(
-      backgroundColor: fill,
-      foregroundColor: Colors.white,
-      elevation: 0,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      backgroundColor: scheme.surfaceContainerLow,
+      foregroundColor: scheme.primary,
+      elevation: 1,
+      padding: const EdgeInsets.symmetric(horizontal: 24),
       minimumSize: const Size.fromHeight(_buttonHeight),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(_buttonRadius),
-      ),
+      shape: const StadiumBorder(),
       textStyle: _buttonLabel(),
-    ).copyWith(
-      overlayColor: WidgetStatePropertyAll(
-        Colors.black.withValues(alpha: 0.08),
-      ),
     ),
   );
 }
 
-FilledButtonThemeData _buildFilledButtonTheme(Color fill) {
+/// Filled: primary fill, on-primary label (AA in both brightnesses).
+FilledButtonThemeData _buildFilledButtonTheme(ColorScheme scheme) {
   return FilledButtonThemeData(
     style: FilledButton.styleFrom(
-      backgroundColor: fill,
-      foregroundColor: Colors.white,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      backgroundColor: scheme.primary,
+      foregroundColor: scheme.onPrimary,
+      padding: const EdgeInsets.symmetric(horizontal: 24),
       minimumSize: const Size.fromHeight(_buttonHeight),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(_buttonRadius),
-      ),
+      shape: const StadiumBorder(),
       textStyle: _buttonLabel(),
     ),
   );
 }
 
-/// Secondary: neutral surface, default border, primary-ink label.
-OutlinedButtonThemeData _buildOutlinedButtonTheme({
-  required Color foreground,
-  required Color border,
-  required Color background,
-}) {
+/// Outlined: transparent fill, outline border, on-surface-variant label.
+OutlinedButtonThemeData _buildOutlinedButtonTheme(ColorScheme scheme) {
   return OutlinedButtonThemeData(
     style: OutlinedButton.styleFrom(
-      foregroundColor: foreground,
-      backgroundColor: background,
+      foregroundColor: scheme.onSurfaceVariant,
+      backgroundColor: Colors.transparent,
       minimumSize: const Size.fromHeight(_buttonHeight),
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      side: BorderSide(color: border),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(_buttonRadius),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      side: BorderSide(color: scheme.outlineVariant),
+      shape: const StadiumBorder(),
       textStyle: _buttonLabel(),
     ),
   );
 }
 
-/// Ghost: accent label, no fill until hovered/pressed.
-TextButtonThemeData _buildTextButtonTheme(Color accent) {
+/// Text: primary label, no fill until hovered/pressed.
+TextButtonThemeData _buildTextButtonTheme(ColorScheme scheme) {
   return TextButtonThemeData(
     style: TextButton.styleFrom(
-      foregroundColor: accent,
+      foregroundColor: scheme.primary,
       backgroundColor: Colors.transparent,
       minimumSize: const Size(0, 40),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       textStyle: _buttonLabel(14),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: const StadiumBorder(),
     ),
   );
 }
