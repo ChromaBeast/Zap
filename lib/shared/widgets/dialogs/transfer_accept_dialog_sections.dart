@@ -196,7 +196,7 @@ class _FileListHeader extends StatelessWidget {
           child: Text(
             AppCopy.text('ui823681e8').toUpperCase(),
             style: AppTokens.label.copyWith(
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: FontWeight.w600,
               letterSpacing: AppTokens.trackingCaps,
               color: subtitleColor,

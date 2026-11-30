@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 
@@ -36,7 +37,8 @@ class _FilePreviewAudioWidgetState extends State<FilePreviewAudioWidget>
       if (mounted) {
         setState(() {
           _playerState = state;
-          if (state == PlayerState.playing) {
+          // The spinning artwork is decorative: skip it under reduced motion.
+          if (state == PlayerState.playing && !AppMotion.isReduced(context)) {
             _rotationController.repeat();
           } else {
             _rotationController.stop();

@@ -61,8 +61,9 @@ class HomeHeaderButton extends StatelessWidget {
                   child: Text(
                     unreadCount > 9 ? '9+' : '$unreadCount',
                     style: AppTokens.label.copyWith(
-                      color: Colors.white,
-                      fontSize: 9,
+                      color: Theme.of(context).colorScheme.onError,
+                      fontSize: 12,
+                      height: 1,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

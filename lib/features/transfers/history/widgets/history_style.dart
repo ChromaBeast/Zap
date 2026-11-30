@@ -145,7 +145,7 @@ class HistorySectionLabel extends StatelessWidget {
         text.toUpperCase(),
         style: TextStyle(
           fontFamily: AppTokens.fontFamily,
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: FontWeight.w600,
           letterSpacing: AppTokens.trackingCaps,
           color: AppTokens.tertiaryTextFor(context),

@@ -1,0 +1,4 @@
+• Respects your phone's reduce-motion setting: loading shimmers, pulses and the QR scan line stay still.
+• Screen readers now announce when something is loading.
+• No text smaller than 12pt anywhere in the app.
+• Notification badges are easier to read in dark mode.

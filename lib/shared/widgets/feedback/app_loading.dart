@@ -1,4 +1,6 @@
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/theme/app_motion.dart';
+import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/shared/utils/asset_directory.dart';
 
@@ -24,8 +26,14 @@ class _AppLoadingState extends State<AppLoading>
   void initState() {
     super.initState();
     _controller =
-        AnimationController(vsync: this, duration: const Duration(seconds: 2))
-          ..repeat();
+        AnimationController(vsync: this, duration: const Duration(seconds: 2));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Reduced motion: show the logo still instead of spinning.
+    AppMotion.loopUnlessReduced(context, _controller);
   }
 
   @override
@@ -36,16 +44,18 @@ class _AppLoadingState extends State<AppLoading>
 
   @override
   Widget build(BuildContext context) {
-    final loader = Column(
+    final column = Column(
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
         RotationTransition(
           turns: _controller,
-          child: Image.asset(
-            AssetDirectory.logoTransparent,
-            width: 42,
-            height: 42,
+          child: ExcludeSemantics(
+            child: Image.asset(
+              AssetDirectory.logoTransparent,
+              width: 42,
+              height: 42,
+            ),
           ),
         ),
         if (widget.message != null) ...[
@@ -60,6 +70,14 @@ class _AppLoadingState extends State<AppLoading>
           ),
         ],
       ],
+    );
+
+    // Announce the busy state once; the message (if any) is read as the label.
+    final loader = Semantics(
+      liveRegion: true,
+      label: widget.message ?? AppCopy.text('uic4e2f181'),
+      excludeSemantics: true,
+      child: column,
     );
 
     if (widget.isFullScreen) {
