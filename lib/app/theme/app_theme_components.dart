@@ -17,13 +17,13 @@ ChipThemeData _buildChipTheme({
     side: BorderSide(color: subtle),
     labelStyle: TextStyle(
       fontFamily: AppTokens.fontFamily,
-      fontSize: 13,
+      fontSize: 14,
       color: body,
       fontWeight: FontWeight.w500,
     ),
     secondaryLabelStyle: TextStyle(
       fontFamily: AppTokens.fontFamily,
-      fontSize: 13,
+      fontSize: 14,
       color: inverseBody,
       fontWeight: FontWeight.w500,
     ),
