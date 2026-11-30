@@ -1,5 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/account_handle_service.dart';
 import 'package:zap/features/auth/widgets/auth_back_link.dart';

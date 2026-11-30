@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/features/transfers/shared/widgets/common/home_icon_tile.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -12,7 +12,7 @@ IconData historyFileTypeIcon(String fileName) {
   }
   return switch (historyFileCategory(ext)) {
     HistoryFileKind.video => LucideIcons.video,
-    HistoryFileKind.audio => LucideIcons.music,
+    HistoryFileKind.audio => LucideIcons.eighth_notes,
     HistoryFileKind.archive => LucideIcons.archive,
     HistoryFileKind.document => LucideIcons.file_text,
     _ => ext == 'apk' ? LucideIcons.smartphone : LucideIcons.file,

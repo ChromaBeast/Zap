@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Row separator inside settings cards. The redesign separates rows by
 /// spacing only (no hairlines), so this renders a 0-height gap; [inset] is

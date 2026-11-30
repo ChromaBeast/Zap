@@ -2,7 +2,7 @@ import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/utils/platform_detector.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -55,6 +55,8 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
     if (!_supportsDirectoryPicker || _isPicking) return;
     setState(() => _isPicking = true);
     try {
+      // dart:io needs a path; pickDirectory() returns a content:// Uri on Android.
+      // ignore: deprecated_member_use
       final path = await FilePicker.getDirectoryPath(
         dialogTitle: 'Choose default receive folder',
         initialDirectory: _directory,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/widgets/app_checkbox.dart';
 
 /// Reusable modern checkbox row styled with Zap brand tokens and M3 Expressive physics.

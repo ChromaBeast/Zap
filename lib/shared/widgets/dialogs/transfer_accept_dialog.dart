@@ -3,7 +3,7 @@ import 'dart:io' show Platform;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/shared/state/zap.dart';
 
@@ -143,6 +143,8 @@ class _TransferAcceptDialogState extends State<TransferAcceptDialog> {
     if (kIsWeb || _isPickingDirectory) return;
     setState(() => _isPickingDirectory = true);
     try {
+      // dart:io needs a path; pickDirectory() returns a content:// Uri on Android.
+      // ignore: deprecated_member_use
       final path = await FilePicker.getDirectoryPath(
         dialogTitle: AppCopy.text('uiChooseReceiveFolder'),
         initialDirectory:

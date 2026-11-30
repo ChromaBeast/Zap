@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Builds each tab the first time it is shown, then keeps it alive so scroll
 /// position, filters and drafts survive switching tabs. Hidden tabs have their

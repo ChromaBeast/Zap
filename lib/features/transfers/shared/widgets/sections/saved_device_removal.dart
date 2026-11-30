@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 

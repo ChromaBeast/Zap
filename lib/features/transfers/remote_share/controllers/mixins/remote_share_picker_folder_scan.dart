@@ -28,6 +28,8 @@ mixin _RemoteSharePickerFolderScanMixin
     var cancelled = false;
     var unreadableCount = 0;
     try {
+      // dart:io needs a path; pickDirectory() returns a content:// Uri on Android.
+      // ignore: deprecated_member_use
       final directoryPath = await FilePicker.getDirectoryPath(
         dialogTitle: AppCopy.text('uif0a1b2c3'),
       );

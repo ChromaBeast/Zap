@@ -1,7 +1,7 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/utils/platform_detector.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';

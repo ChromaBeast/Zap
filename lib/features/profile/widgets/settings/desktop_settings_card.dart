@@ -1,6 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/utils/platform_detector.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zap/features/profile/widgets/settings/settings_section_label.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';

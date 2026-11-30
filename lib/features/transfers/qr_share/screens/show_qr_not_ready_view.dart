@@ -30,7 +30,7 @@ class _ShowQrNotReadyView extends StatelessWidget {
                 color: warning.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(AppTokens.r12),
               ),
-              child: Icon(LucideIcons.triangle_alert, size: 24, color: warning),
+              child: Icon(LucideIcons.triangle_exclamation_point, size: 24, color: warning),
             ),
             const SizedBox(height: AppTokens.space16),
             Text(

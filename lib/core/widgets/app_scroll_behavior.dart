@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// App-wide scroll behavior: mouse-wheel and trackpad drag work on desktop,
 /// touch keeps its native physics, and lists never bounce on Windows/Android

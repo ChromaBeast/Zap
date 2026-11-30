@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 env:
-  FLUTTER_VERSION: '3.47.7'
+  FLUTTER_VERSION: '3.50.1'
   # Override with the FLUTTER_HOME_DIR Actions variable when the runner
   # machine or its Flutter install location changes.
   FLUTTER_HOME_DIR: ${{ vars.FLUTTER_HOME_DIR || '/Users/sheersh/develop/flutter' }}

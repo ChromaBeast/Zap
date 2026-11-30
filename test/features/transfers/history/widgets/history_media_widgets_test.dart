@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -32,7 +32,7 @@ void main() {
       'heic': LucideIcons.image,
       'bmp': LucideIcons.image,
       'mp4': LucideIcons.video,
-      'mp3': LucideIcons.music,
+      'mp3': LucideIcons.eighth_notes,
       'pdf': LucideIcons.file_text,
       'docx': LucideIcons.file_text,
       'zip': LucideIcons.archive,

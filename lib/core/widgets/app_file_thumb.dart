@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_file_glyph.dart';
@@ -65,7 +65,7 @@ class AppFileThumb extends StatelessWidget {
       return LucideIcons.video;
     }
     if (lowered.contains('audio') || lowered.endsWith('.mp3')) {
-      return LucideIcons.music;
+      return LucideIcons.eighth_notes;
     }
     if (lowered.endsWith('.pdf') ||
         lowered.endsWith('.doc') ||

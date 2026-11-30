@@ -1,5 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
@@ -137,7 +137,7 @@ class _ZapTextFieldState extends State<AppTextField> {
       if (hasError)
         Padding(
           padding: const EdgeInsets.only(left: AppTokens.space4),
-          child: Icon(LucideIcons.circle_alert, size: 20, color: danger),
+          child: Icon(LucideIcons.circle_exclamation_point, size: 20, color: danger),
         ),
     ];
 

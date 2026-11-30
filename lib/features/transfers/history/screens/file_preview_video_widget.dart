@@ -1,6 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 import 'package:zap/core/widgets/widgets.dart';
 
