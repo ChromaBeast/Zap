@@ -5,7 +5,10 @@ connects it to `AppTokens.signalBlue`; the launcher uses the app's warm ivory
 `#FAF9F7`. In-app artwork stays transparent for light and dark surfaces.
 
 - Source: `assets/icons/zap_logo_v2_source.png` (AI-generated, preserved)
-- In-app mark: `assets/icons/zap_logo_v2_mark.png`, 1024 pixels, transparent
+- Mark master: `assets/icons/zap_logo_v2_mark.png`, 1024 pixels, transparent
+- In-app mark: `assets/icons/zap_logo_v2_mark.webp`, 256 pixels, lossless,
+  built by `python scripts/build_bundled_assets.py`. It is the only file in
+  `assets/icons/` that pubspec bundles; the rest are masters for scripts.
 - Launcher master: `assets/icons/zap_logo_v2.png`, 1024 pixels, ivory background
 - Exporter: `powershell -File scripts/export_zap_brand_assets.ps1`
 - Preview: `docs/zap_logo_preview.html`
