@@ -1,0 +1,2 @@
+• Smaller download: about 5 MB less to install, from slimmer fonts and images.
+• Profile avatars and the Zap logo load from lighter files and look the same.
