@@ -1,10 +1,12 @@
-import 'dart:io';
-
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/shared/utils/asset_directory.dart';
 
 void main() {
-  test('stored PNG avatar ids load the bundled WebP file', () {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('stored PNG avatar ids load a bundled WebP file', () async {
     for (final name in [
       'robot',
       'astronaut',
@@ -16,7 +18,8 @@ void main() {
       final bundled =
           AssetDirectory.bundledAvatar('assets/avatars/avatar_$name.png');
       expect(bundled, 'assets/avatars/avatar_$name.webp');
-      expect(File(bundled).existsSync(), isTrue, reason: bundled);
+      final data = await rootBundle.load(bundled);
+      expect(data.lengthInBytes, greaterThan(0), reason: bundled);
     }
   });
 
@@ -27,7 +30,12 @@ void main() {
         'assets/avatars/a.webp');
   });
 
-  test('the bundled logo mark exists', () {
-    expect(File(AssetDirectory.logoTransparent).existsSync(), isTrue);
+  test('the logo mark is bundled and the unused icons are not', () async {
+    final mark = await rootBundle.load(AssetDirectory.logoTransparent);
+    expect(mark.lengthInBytes, greaterThan(0));
+    await expectLater(
+      () => rootBundle.load('assets/icons/zap_logo_v2_source.png'),
+      throwsA(isA<FlutterError>()),
+    );
   });
 }
