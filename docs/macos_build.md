@@ -125,12 +125,19 @@ Do not use a stock `flutter run` rebuild for free-build authentication testing.
 `.github/workflows/deploy_windows.yml` now builds **both desktop platforms**.
 Its existing name/path and repository secret names are retained for continuity.
 It uses the existing `WINDOWS_UPDATE_SIGNING_KEY` to sign the separate Mac feed;
-`WINDOWS_RELEASE_TOKEN` is available only to the publish job. No GitHub token
-or private signing key is included in either application.
+The steps that create, upload to and publish the release each mint a one-hour
+token from the Zap release GitHub App (`RELEASE_APP_CLIENT_ID` and
+`RELEASE_APP_PRIVATE_KEY`; see `docs/windows_release_checklist.md`). No GitHub
+token or private signing key is included in either application.
 
-The publish job waits for validation plus Windows and Mac builds, creates a
-draft with all five assets (EXE, Windows feed, DMG, ZIP, Mac feed), then publishes
-it as latest. A tag must match the stable `pubspec.yaml` version; issue a higher
+When publishing, `prepare_release` first creates (or, on a re-run, reuses) a
+draft release in the public release repository. Each build then uploads its
+assets straight onto that draft with `scripts/github_release_assets.py`, so no
+workflow artifacts are stored (they count against the account's shared Actions
+storage quota, which blocked v1.0.74–v1.0.80). The publish job waits for
+validation plus both builds, checks the draft has all five assets (EXE, Windows
+feed, DMG, ZIP, Mac feed), then publishes it as latest. An already-published
+tag is never overwritten. A tag must match the stable `pubspec.yaml` version; issue a higher
 version for each release. See [the shared release setup](windows_release_checklist.md).
 Manual workflow dispatch defaults to `publish=false` for artifact validation.
 
