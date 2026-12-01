@@ -54,9 +54,19 @@ installer Authenticode signing. Signing does not guarantee SmartScreen reputatio
 - Source Actions variable `WINDOWS_RELEASE_REPOSITORY`: `ChromaBeast/Zap-releases`.
 - Source Actions secret `WINDOWS_UPDATE_SIGNING_KEY`: PEM Ed25519 private key.
 - Committed public key: `windows/packaging/update-public-key.txt`.
-- Source Actions secret `WINDOWS_RELEASE_TOKEN`: fine-grained token with access
-  **only** to `ChromaBeast/Zap-releases`, **Contents: Read and write**. The source
-  repository's default `GITHUB_TOKEN` cannot publish to the other repository.
+- Release publishing uses a GitHub App, not a personal token, because the
+  source repository's default `GITHUB_TOKEN` cannot publish to another
+  repository. The App's key does not expire; each job mints a token that lasts
+  one hour.
+  1. Create a GitHub App on the `ChromaBeast` account (Settings → Developer
+     settings → GitHub Apps → New): any name and homepage URL, **Webhook
+     off**, Repository permissions **Contents: Read and write** only, and
+     "Only on this account".
+  2. Install it on **only** `ChromaBeast/Zap-releases`.
+  3. Generate a private key. Save it as Actions secret
+     `RELEASE_APP_PRIVATE_KEY` and the App's Client ID as Actions variable
+     `RELEASE_APP_CLIENT_ID` on the source repository.
+  4. Delete the old `WINDOWS_RELEASE_TOKEN` secret and revoke that token.
 - Optionally protect the `windows-release` GitHub environment for release review.
 
 The first key was configured during setup. Its local private backup is outside
@@ -80,14 +90,18 @@ Desktop development with C++, the Windows SDK, Inno Setup 6, and OpenSSL 3.
 Run the workflow manually with **publish=false** to validate an installer
 without publishing. It runs lengths → analyze → tests/coverage and signing
 script tests, builds, packages, signs the feed, then smoke-tests install,
-update wait/relaunch, and uninstall on Windows. Artifacts remain on the run.
+update wait/relaunch, and uninstall on Windows. Such unpublished runs keep
+their installers as workflow artifacts for one day; publishing runs store none.
 
 For a release, increase `version:` in `pubspec.yaml`, including its numeric
 build number (for example `1.0.52+63`), commit the release changes, and push the
-matching tag (`v1.0.52`). A tag also triggers the existing Android/iOS workflows;
-use the desktop manual workflow with **publish=true** to publish desktop builds.
-Publishing creates a draft with both platforms’ installers and feeds attached, then publishes
-it as latest, preventing a feed pointing to a missing installer. Existing
+matching tag (`v1.0.52`). The tag publishes the desktop builds and also triggers
+the Android workflow; the manual workflow with **publish=true** does the same
+for an existing version. Publishing creates a draft first, each build uploads
+its installer and feed straight onto it, and only once both platforms' assets
+are attached is it published as latest, preventing a feed pointing to a missing
+installer. A failed run can be re-run: the draft is reused and re-uploaded
+assets replace the earlier ones. Existing
 published tags are not overwritten; issue a higher version for a correction.
 
 The latest feed URL stays fixed:
