@@ -43,7 +43,7 @@ void main() {
         w is Image &&
         w.image is AssetImage &&
         (w.image as AssetImage).assetName ==
-            'assets/avatars/avatar_rocket.png');
+            'assets/avatars/avatar_rocket.webp');
     await tester.ensureVisible(rocket);
     await tester.tap(rocket);
     final blue = find.byWidgetPredicate((w) =>
