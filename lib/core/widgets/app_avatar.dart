@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/shared/utils/asset_directory.dart';
 
 /// Figma "Avatar": initials sit on the soft friend tint with the text-safe
 /// friend ink, so every person reads as the same purple "friend" tone.
@@ -114,7 +115,7 @@ class AppAvatar extends StatelessWidget {
         return Padding(
           padding: EdgeInsets.all(size * 0.12),
           child: Image.asset(
-            path,
+            AssetDirectory.bundledAvatar(path),
             width: size,
             height: size,
             fit: BoxFit.contain,

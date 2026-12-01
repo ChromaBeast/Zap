@@ -18,7 +18,7 @@ void main() {
       const screenshots = String.fromEnvironment('UPDATE_SCREENSHOT_DIR');
       if (screenshots.isNotEmpty) {
         await (FontLoader('GoogleSans')
-              ..addFont(rootBundle.load('assets/fonts/GoogleSans-Regular.ttf')))
+              ..addFont(rootBundle.load('assets/fonts/subset/GoogleSans-Regular.ttf')))
             .load();
         await (FontLoader('MaterialIcons')
               ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf')))
