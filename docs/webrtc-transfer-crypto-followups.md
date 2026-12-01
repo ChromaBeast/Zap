@@ -23,10 +23,12 @@ channel, on top of DTLS/SCTP:
    `disable_native_crypto` Remote Config flag is not set, otherwise
    `WebRTCChunkCipherPool` (pure Dart on a small isolate pool, ~22-35 MB/s).
    Frames are byte-identical, so peers on either implementation interoperate.
-   Windows (`windows/zap_crypto.cmake`) and Android (`buildZapCrypto` in
-   `android/app/build.gradle.kts`) build the library when Rust is installed;
-   release CI sets `ZAP_REQUIRE_NATIVE_CRYPTO=1` so it cannot ship without it.
-   iOS, macOS and web use the pool (web never imports `dart:ffi`).
+   Windows (`windows/zap_crypto.cmake`), Android (`buildZapCrypto` in
+   `android/app/build.gradle.kts`) and macOS (`scripts/macos_zap_crypto.py`,
+   a universal `libzap_crypto.dylib` embedded in `Zap.app/Contents/Frameworks`)
+   build the library when Rust is installed; release CI sets
+   `ZAP_REQUIRE_NATIVE_CRYPTO=1` so it cannot ship without it. iOS and web use
+   the pool (web never imports `dart:ffi`).
 5. The same library (`lib/shared/native/`) also backs the offline nearby
    cipher (`createOfflineNearbyCipher`, ~39× the Dart pool, which re-expanded
    the key per chunk) and the streaming transfer SHA-256 paths
