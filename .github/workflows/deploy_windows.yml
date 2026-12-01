@@ -74,18 +74,24 @@ jobs:
       release_id: ${{ steps.draft.outputs.release_id }}
     steps:
       - uses: actions/checkout@v7
+      # Short-lived (1 hour) token from the Zap release GitHub App, which is
+      # installed only on the public release repository. No personal token.
+      - name: Mint release repository token
+        id: release_token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          permission-contents: write
       - name: Create or reuse the draft release
         id: draft
         env:
-          GH_TOKEN: ${{ secrets.WINDOWS_RELEASE_TOKEN }}
+          GH_TOKEN: ${{ steps.release_token.outputs.token }}
           NOTES: 'Windows x64 installer and universal macOS DMG. Install once; future versions follow your update preference in Settings. Windows may show an unknown-publisher warning. The free macOS build is ad-hoc signed and is not Apple notarized; first launch may require approval in Privacy & Security. Drag Zap into a writable Applications folder before opening.'
         shell: bash
         run: |
           set -euo pipefail
-          if [ -z "$GH_TOKEN" ]; then
-            echo 'Add WINDOWS_RELEASE_TOKEN with Contents: write on the public release repository.' >&2
-            exit 1
-          fi
           full_version=$(sed -n 's/^version: *//p' pubspec.yaml | tr -d '\r')
           tag="v${full_version%%+*}"
           if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "$tag" ]]; then
@@ -308,10 +314,21 @@ jobs:
           $uninstall = Start-Process (Join-Path $destination 'unins000.exe') -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -PassThru
           if (!$uninstall.WaitForExit(180000)) { throw 'Uninstall process did not exit within three minutes' }
           if ($uninstall.ExitCode -ne 0) { throw "Uninstall failed: $($uninstall.ExitCode)" }
+      # Short-lived (1 hour) token from the Zap release GitHub App, which is
+      # installed only on the public release repository. No personal token.
+      - name: Mint release repository token
+        id: release_token
+        if: needs.prepare_release.result == 'success'
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          permission-contents: write
       - name: Upload installer and feed to the draft release
         if: needs.prepare_release.result == 'success'
         env:
-          GH_TOKEN: ${{ secrets.WINDOWS_RELEASE_TOKEN }}
+          GH_TOKEN: ${{ steps.release_token.outputs.token }}
           RELEASE_ID: ${{ needs.prepare_release.outputs.release_id }}
         run: |
           python scripts/github_release_assets.py upload --repository $env:RELEASE_REPOSITORY --release-id $env:RELEASE_ID artifacts/Zap-windows-x64-Setup.exe artifacts/windows-update.json
@@ -360,8 +377,15 @@ jobs:
           echo "$shim" >> "$GITHUB_PATH"
           "$py" --version
       - run: flutter pub get
+      - name: Set up Rust
+        uses: ./.github/actions/setup-rust
+        with:
+          targets: aarch64-apple-darwin x86_64-apple-darwin
       - name: Build macOS release with update verification
         shell: bash
+        env:
+          # Fail instead of shipping the slow Dart AES-GCM path.
+          ZAP_REQUIRE_NATIVE_CRYPTO: '1'
         run: |
           set -euo pipefail
           public_key=$(tr -d '\r\n' < windows/packaging/update-public-key.txt)
@@ -395,11 +419,22 @@ jobs:
           open -n build/macos/Build/Products/Release/Zap.app
           sleep 10
           pgrep -x Zap
+      # Short-lived (1 hour) token from the Zap release GitHub App, which is
+      # installed only on the public release repository. No personal token.
+      - name: Mint release repository token
+        id: release_token
+        if: needs.prepare_release.result == 'success'
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          permission-contents: write
       - name: Upload DMG, update archive and feed to the draft release
         if: needs.prepare_release.result == 'success'
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.WINDOWS_RELEASE_TOKEN }}
+          GH_TOKEN: ${{ steps.release_token.outputs.token }}
           RELEASE_ID: ${{ needs.prepare_release.outputs.release_id }}
         run: |
           set -euo pipefail
@@ -412,6 +447,9 @@ jobs:
           path: artifacts/*
           if-no-files-found: error
           retention-days: 1
+      - name: Clean up Rust
+        if: always()
+        uses: ./.github/actions/cleanup-rust
 
   publish:
     name: Publish Public Desktop Update
@@ -423,9 +461,19 @@ jobs:
     steps:
       # The builds already uploaded onto the draft; publishing only flips it
       # public, so clients still never see a partially published update.
+      # Short-lived (1 hour) token from the Zap release GitHub App, which is
+      # installed only on the public release repository. No personal token.
+      - name: Mint release repository token
+        id: release_token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          permission-contents: write
       - name: Publish installers and feeds together
         env:
-          GH_TOKEN: ${{ secrets.WINDOWS_RELEASE_TOKEN }}
+          GH_TOKEN: ${{ steps.release_token.outputs.token }}
           RELEASE_ID: ${{ needs.prepare_release.outputs.release_id }}
           RELEASE_TAG: ${{ needs.prepare_release.outputs.tag }}
         shell: bash

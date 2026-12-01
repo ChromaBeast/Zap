@@ -34,6 +34,7 @@ jobs:
     outputs:
       browser: ${{ github.event_name != 'pull_request' || steps.filter.outputs.browser == 'true' }}
       functions: ${{ github.event_name != 'pull_request' || steps.filter.outputs.functions == 'true' }}
+      macos: ${{ github.event_name != 'pull_request' || steps.filter.outputs.macos == 'true' }}
     steps:
       - name: Filter changed paths
         id: filter
@@ -57,6 +58,14 @@ jobs:
               - 'test/shared/utils/browser_runtime_test.dart'
               - 'test/features/transfers/shared/services/networking/webrtc/peer_test_support.dart'
               - 'test/features/transfers/shared/services/networking/webrtc/webrtc_browser_*_test.dart'
+            macos:
+              - '.github/workflows/pr_checks.yml'
+              - 'macos/**'
+              - 'native/zap_crypto/**'
+              - 'scripts/*macos*'
+              - 'lib/shared/native/**'
+              - 'pubspec.yaml'
+              - 'pubspec.lock'
             functions:
               - '.github/workflows/pr_checks.yml'
               - 'functions/**'
@@ -134,6 +143,57 @@ jobs:
 
       - name: Enforce coverage threshold
         run: dart run scripts/check_coverage.dart
+
+      - name: Clean up Rust
+        if: always()
+        uses: ./.github/actions/cleanup-rust
+
+  macos_native_crypto:
+    name: macOS app bundles Rust crypto
+    needs: changes
+    if: needs.changes.outputs.macos == 'true'
+    timeout-minutes: 40
+    runs-on: [self-hosted, macOS]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Use the runner's Flutter SDK
+        run: |
+          bin="$FLUTTER_HOME_DIR/bin"
+          if [ ! -x "$bin/flutter" ]; then
+            echo "::error::Flutter not found at $FLUTTER_HOME_DIR on this runner."
+            exit 1
+          fi
+          echo "$bin" >> "$GITHUB_PATH"
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Set up Rust
+        uses: ./.github/actions/setup-rust
+        with:
+          targets: aarch64-apple-darwin x86_64-apple-darwin
+
+      # Same entry point as the release build; with the flag set, a missing
+      # toolchain or a dylib lacking the zap_* symbols fails here.
+      - name: Build the macOS app
+        env:
+          ZAP_REQUIRE_NATIVE_CRYPTO: '1'
+        run: python3 scripts/build_macos.py
+
+      - name: Verify the embedded library and native cipher selection
+        run: |
+          set -euo pipefail
+          app=build/macos/Build/Products/Release/Zap.app
+          lib="$PWD/$app/Contents/Frameworks/libzap_crypto.dylib"
+          test -f "$lib"
+          lipo -archs "$lib" | tee /dev/stderr | grep -q arm64
+          lipo -archs "$lib" | grep -q x86_64
+          nm -gU "$lib" | grep -c ' T _zap_'
+          codesign --verify --deep --strict "$app"
+          # Loads the bundled arm64 slice and asserts the Rust cipher is chosen.
+          ZAP_CRYPTO_LIB="$lib" flutter test             test/features/transfers/shared/services/networking/webrtc/webrtc_native_chunk_cipher_test.dart             test/features/transfers/shared/services/networking/webrtc/webrtc_chunk_cipher_factory_test.dart             test/shared/native/native_sha256_test.dart
 
       - name: Clean up Rust
         if: always()

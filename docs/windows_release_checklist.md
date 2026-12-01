@@ -54,9 +54,19 @@ installer Authenticode signing. Signing does not guarantee SmartScreen reputatio
 - Source Actions variable `WINDOWS_RELEASE_REPOSITORY`: `ChromaBeast/Zap-releases`.
 - Source Actions secret `WINDOWS_UPDATE_SIGNING_KEY`: PEM Ed25519 private key.
 - Committed public key: `windows/packaging/update-public-key.txt`.
-- Source Actions secret `WINDOWS_RELEASE_TOKEN`: fine-grained token with access
-  **only** to `ChromaBeast/Zap-releases`, **Contents: Read and write**. The source
-  repository's default `GITHUB_TOKEN` cannot publish to the other repository.
+- Release publishing uses a GitHub App, not a personal token, because the
+  source repository's default `GITHUB_TOKEN` cannot publish to another
+  repository. The App's key does not expire; each job mints a token that lasts
+  one hour.
+  1. Create a GitHub App on the `ChromaBeast` account (Settings → Developer
+     settings → GitHub Apps → New): any name and homepage URL, **Webhook
+     off**, Repository permissions **Contents: Read and write** only, and
+     "Only on this account".
+  2. Install it on **only** `ChromaBeast/Zap-releases`.
+  3. Generate a private key. Save it as Actions secret
+     `RELEASE_APP_PRIVATE_KEY` and the App's Client ID as Actions variable
+     `RELEASE_APP_CLIENT_ID` on the source repository.
+  4. Delete the old `WINDOWS_RELEASE_TOKEN` secret and revoke that token.
 - Optionally protect the `windows-release` GitHub environment for release review.
 
 The first key was configured during setup. Its local private backup is outside

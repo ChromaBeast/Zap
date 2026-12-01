@@ -84,6 +84,25 @@ local packaging path.
   sandbox configuration. No keychain-sharing entitlement or development team
   is required for the free build.
 
+## Native crypto (Rust)
+
+`scripts/build_macos.py` first runs `scripts/macos_zap_crypto.py`, which builds
+`native/zap_crypto` for `aarch64-apple-darwin` and `x86_64-apple-darwin`,
+combines them with `lipo`, sets the install name to `@rpath/libzap_crypto.dylib`,
+and checks both slices export the `zap_*` symbols. After `xcodebuild` the dylib
+is copied into `Zap.app/Contents/Frameworks` and ad-hoc signed, then the app seal
+is refreshed, so the DMG/ZIP packaging, `codesign --verify --deep` and the
+updater (which replaces the whole bundle) need no special handling. Dart loads it
+from `Contents/Frameworks` next to the executable (`ZapCryptoLibrary._open`).
+
+Without `cargo` the build warns and continues; transfers then use the slower
+pure-Dart AES-GCM/SHA-256. With `ZAP_REQUIRE_NATIVE_CRYPTO=1` (set by the
+release job) a missing toolchain fails the build. Install the targets with
+`rustup target add aarch64-apple-darwin x86_64-apple-darwin`. A raw
+`flutter build macos` does not embed the library. The `macOS app bundles Rust
+crypto` job in `pr_checks.yml` builds the app, verifies the embedded universal
+dylib and runs the native cipher tests against it.
+
 ## Build and release
 
 ```sh
@@ -106,9 +125,10 @@ Do not use a stock `flutter run` rebuild for free-build authentication testing.
 `.github/workflows/deploy_windows.yml` now builds **both desktop platforms**.
 Its existing name/path and repository secret names are retained for continuity.
 It uses the existing `WINDOWS_UPDATE_SIGNING_KEY` to sign the separate Mac feed;
-`WINDOWS_RELEASE_TOKEN` is used only by the steps that create, upload to and
-publish the release. No GitHub token or private signing key is included in
-either application.
+The steps that create, upload to and publish the release each mint a one-hour
+token from the Zap release GitHub App (`RELEASE_APP_CLIENT_ID` and
+`RELEASE_APP_PRIVATE_KEY`; see `docs/windows_release_checklist.md`). No GitHub
+token or private signing key is included in either application.
 
 When publishing, `prepare_release` first creates (or, on a re-run, reuses) a
 draft release in the public release repository. Each build then uploads its
