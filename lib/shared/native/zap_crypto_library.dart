@@ -1,5 +1,5 @@
 import 'dart:ffi';
-import 'dart:io' show Platform;
+import 'dart:io' show File, Platform;
 import 'dart:typed_data';
 
 /// Bindings for the `zap_crypto` Rust library (`native/zap_crypto`).
@@ -90,7 +90,13 @@ class ZapCryptoLibrary {
   static DynamicLibrary _open(String? path) {
     if (path != null) return DynamicLibrary.open(path);
     if (Platform.isWindows) return DynamicLibrary.open('zap_crypto.dll');
-    if (Platform.isIOS || Platform.isMacOS) return DynamicLibrary.process();
+    if (Platform.isMacOS) {
+      // scripts/macos_zap_crypto.py embeds a universal dylib in
+      // Zap.app/Contents/Frameworks; absent in builds made without Rust.
+      final contents = File(Platform.resolvedExecutable).parent.parent.path;
+      return DynamicLibrary.open('$contents/Frameworks/libzap_crypto.dylib');
+    }
+    if (Platform.isIOS) return DynamicLibrary.process();
     return DynamicLibrary.open('libzap_crypto.so');
   }
 }

@@ -84,6 +84,25 @@ local packaging path.
   sandbox configuration. No keychain-sharing entitlement or development team
   is required for the free build.
 
+## Native crypto (Rust)
+
+`scripts/build_macos.py` first runs `scripts/macos_zap_crypto.py`, which builds
+`native/zap_crypto` for `aarch64-apple-darwin` and `x86_64-apple-darwin`,
+combines them with `lipo`, sets the install name to `@rpath/libzap_crypto.dylib`,
+and checks both slices export the `zap_*` symbols. After `xcodebuild` the dylib
+is copied into `Zap.app/Contents/Frameworks` and ad-hoc signed, then the app seal
+is refreshed, so the DMG/ZIP packaging, `codesign --verify --deep` and the
+updater (which replaces the whole bundle) need no special handling. Dart loads it
+from `Contents/Frameworks` next to the executable (`ZapCryptoLibrary._open`).
+
+Without `cargo` the build warns and continues; transfers then use the slower
+pure-Dart AES-GCM/SHA-256. With `ZAP_REQUIRE_NATIVE_CRYPTO=1` (set by the
+release job) a missing toolchain fails the build. Install the targets with
+`rustup target add aarch64-apple-darwin x86_64-apple-darwin`. A raw
+`flutter build macos` does not embed the library. The `macOS app bundles Rust
+crypto` job in `pr_checks.yml` builds the app, verifies the embedded universal
+dylib and runs the native cipher tests against it.
+
 ## Build and release
 
 ```sh
