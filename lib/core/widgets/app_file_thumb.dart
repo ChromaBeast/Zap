@@ -71,7 +71,10 @@ class _AppFileThumbState extends State<AppFileThumb> {
       return;
     }
     File(path).exists().then((exists) {
-      if (mounted && widget.path == path && exists) {
+      if (mounted &&
+          widget.path == path &&
+          AppFileThumb.isThumbnailable(widget.fileName) &&
+          exists) {
         setState(() => _fileExists = true);
       }
     }).catchError((Object _) {});
@@ -123,7 +126,8 @@ class _AppFileThumbState extends State<AppFileThumb> {
         lowered.endsWith('.png') ||
         lowered.endsWith('.jpg') ||
         lowered.endsWith('.jpeg') ||
-        lowered.endsWith('.webp')) {
+        lowered.endsWith('.webp') ||
+        lowered.endsWith('.gif')) {
       return LucideIcons.image;
     }
     if (lowered.contains('video') || lowered.endsWith('.mp4')) {
