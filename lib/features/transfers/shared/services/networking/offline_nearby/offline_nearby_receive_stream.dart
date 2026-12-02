@@ -84,11 +84,21 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
     final dataFrames = totalChunks - startChunk;
     final active = _activeReceiveFiles.remove(transferId);
     if (active != null) await active.close();
-    final raf = await tempFile.open(mode: FileMode.append);
+    // From chunk 0 nothing on disk is kept, so the digest covers the file.
+    final raf = await tempFile.open(
+        mode: startChunk == 0 ? FileMode.write : FileMode.append);
     _activeReceiveFiles[transferId] = raf;
     accepted.secureSession.lastStreamErrors.remove(transferId);
     var written = startChunk * chunkSize;
     String? deferredDigest;
+    // Hashed as written, so finalizing needs no second pass over the file. A
+    // resumed file's prefix was written by an earlier request; it is verified
+    // by re-reading the finished file instead.
+    final digest =
+        startChunk == 0 && (digestTrailer || resolution.expectedSha256 != null)
+            ? OfflineNearbyReceiveDigest(
+                failForTesting: _failStreamedDigest[this] == true)
+            : null;
     // A failed frame is answered at once, then the rest of the body is read
     // and discarded: abandoning it would drop the connection before the
     // sender can read the answer.
@@ -127,6 +137,7 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
             reason: 'user_cancelled');
       }
       await raf.writeFrom(plain);
+      await digest?.add(plain);
       written += plainSize;
       _updateTransfer(
         transferId,
@@ -167,15 +178,10 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
         transferId,
         accepted,
         file,
-        deferredDigest == null
-            ? resolution
-            : _OfflineNearbyReceiveResolution(
-                destinationDirectory: resolution.destinationDirectory,
-                duplicatePolicy: resolution.duplicatePolicy,
-                relativePath: resolution.relativePath,
-                tempPath: resolution.tempPath,
-                expectedSha256: deferredDigest,
-              ),
+        resolution.withDigests(
+          expectedSha256: deferredDigest,
+          streamedSha256: await digest?.finish(),
+        ),
       );
       if (savedPath == null) {
         await _writeStreamJson(
@@ -188,6 +194,8 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
       if (failure != null) return; // already answered; sender hung up
       await _abortIncomingStream(
           request, requestId, transferId, accepted, file, resolution, error);
+    } finally {
+      digest?.dispose();
     }
   }
 

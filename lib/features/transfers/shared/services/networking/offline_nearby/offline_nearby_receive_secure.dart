@@ -25,9 +25,11 @@ extension OfflineNearbyReceiveSecure on OfflineNearbyService {
     }
     if (aligned >= fileSize) {
       // A complete temp file has not been finalized yet. Re-send its last
-      // chunk so the receiver can verify the final digest and commit it.
-      if (fileSize == 0) return 0;
-      final lastChunk = (fileSize / OfflineNearbyService._chunkSize).ceil() - 1;
+      // chunk so the receiver can verify the final digest and commit it. An
+      // empty file has one empty chunk, so stale bytes are dropped entirely.
+      final lastChunk = fileSize == 0
+          ? 0
+          : (fileSize / OfflineNearbyService._chunkSize).ceil() - 1;
       final raf = await tempFile.open(mode: FileMode.writeOnlyAppend);
       try {
         await raf.truncate(lastChunk * OfflineNearbyService._chunkSize);

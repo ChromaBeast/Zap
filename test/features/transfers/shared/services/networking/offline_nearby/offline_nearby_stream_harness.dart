@@ -167,8 +167,12 @@ class StreamHarness {
       File('${destination.path}/.zap-temp/$transferId.part');
 
   /// Registers the file on the receiver and returns the transfer ids.
+  /// [sha256] is the digest the request declares up front; with
+  /// [deferredSha256] false it is the only one the receiver checks.
   Future<({String requestId, String transferId, ShareableFile file})> offer(
-      File source) async {
+      File source,
+      {String? sha256,
+      bool deferredSha256 = true}) async {
     final n = _counter++;
     final ids = (requestId: 'req_$n', transferId: 'tx_$n');
     final file = ShareableFile(
@@ -180,6 +184,8 @@ class StreamHarness {
       fileName: 'payload.bin',
       fileSize: file.size,
       destinationDirectory: destination.path,
+      sha256: sha256,
+      deferredSha256: deferredSha256,
     );
     return (requestId: ids.requestId, transferId: ids.transferId, file: file);
   }
@@ -187,6 +193,7 @@ class StreamHarness {
   Future<void> send(
     ({String requestId, String transferId, ShareableFile file}) offer, {
     bool forceLegacy = false,
+    bool deferredSha256 = true,
   }) =>
       sender.debugSendFile(
         peer: peer,
@@ -194,6 +201,7 @@ class StreamHarness {
         file: offer.file,
         transferId: offer.transferId,
         forceLegacy: forceLegacy,
+        deferredSha256: deferredSha256,
       );
 
   /// The received file, whatever name the duplicate policy gave it.
