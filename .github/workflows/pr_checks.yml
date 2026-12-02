@@ -200,6 +200,8 @@ jobs:
         run: flutter pub get
 
       - name: Prepare browser database assets
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: dart run scripts/prepare_web.dart
 
       - name: Test browser files and encrypted transfers
