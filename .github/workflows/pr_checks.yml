@@ -5,6 +5,14 @@ on:
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
+  # Runs on main too: commits pushed straight to main get checked, and the
+  # caches these jobs save on main are the only ones every PR and release
+  # run can restore (a PR's or tag's own caches are not shared).
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
   workflow_dispatch:
 
 permissions:
@@ -19,7 +27,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Skips the browser and functions jobs when a PR cannot affect them.
+  # Skips jobs a change cannot affect, on PRs and on pushes to main.
   # Manual (workflow_dispatch) runs always run every job.
   changes:
     name: Detect changed areas
@@ -29,16 +37,41 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      browser: ${{ github.event_name != 'pull_request' || steps.filter.outputs.browser == 'true' }}
-      functions: ${{ github.event_name != 'pull_request' || steps.filter.outputs.functions == 'true' }}
-      macos: ${{ github.event_name != 'pull_request' || steps.filter.outputs.macos == 'true' }}
+      flutter: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.flutter == 'true' }}
+      android: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.android == 'true' }}
+      browser: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.browser == 'true' }}
+      functions: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.functions == 'true' }}
+      macos: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.macos == 'true' }}
     steps:
+      # Push events are compared with git history, which needs a checkout;
+      # pull requests use the API.
+      - name: Checkout
+        if: github.event_name == 'push'
+        uses: actions/checkout@v7
       - name: Filter changed paths
         id: filter
-        if: github.event_name == 'pull_request'
+        if: github.event_name != 'workflow_dispatch'
         uses: dorny/paths-filter@v3
         with:
           filters: |
+            flutter:
+              - '.github/workflows/pr_checks.yml'
+              - '.github/actions/**'
+              - 'lib/**'
+              - 'test/**'
+              - 'assets/**'
+              - 'scripts/**'
+              - 'native/**'
+              - 'pubspec.yaml'
+              - 'pubspec.lock'
+              - 'analysis_options.yaml'
+              - 'l10n.yaml'
+            android:
+              - '.github/workflows/pr_checks.yml'
+              - 'android/**'
+              - 'native/zap_crypto/**'
+              - 'pubspec.yaml'
+              - 'pubspec.lock'
             browser:
               - '.github/workflows/pr_checks.yml'
               - 'lib/**'
@@ -73,6 +106,8 @@ jobs:
 
   verify:
     name: Analyze, Test, and Guardrails
+    needs: changes
+    if: needs.changes.outputs.flutter == 'true'
     timeout-minutes: 45
     runs-on: ubuntu-latest
 
@@ -109,6 +144,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: native/zap_crypto -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       # Builds the host library so the Dart native-cipher tests run rather than
       # skip, and runs the crate's own tests.
@@ -159,6 +195,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: native/zap_crypto -> ../../build/zap_crypto
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       # Same entry point as the release build; with the flag set, a missing
       # toolchain or a dylib lacking the zap_* symbols fails here. Only the
@@ -181,6 +218,64 @@ jobs:
           codesign --verify --deep --strict "$app"
           # Loads the bundled arm64 slice and asserts the Rust cipher is chosen.
           ZAP_CRYPTO_LIB="$lib" flutter test             test/features/transfers/shared/services/networking/webrtc/webrtc_native_chunk_cipher_test.dart             test/features/transfers/shared/services/networking/webrtc/webrtc_chunk_cipher_factory_test.dart             test/shared/native/native_sha256_test.dart
+
+  android:
+    name: Android debug build
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
+    timeout-minutes: 45
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Writes the Gradle cache only on main (the action's default), which
+      # PRs and release builds then restore.
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # android/app/build.gradle.kts pins this NDK; the hosted image may not
+      # ship it. Same key as the release workflow, which only restores it.
+      - name: Cache Android NDK
+        uses: actions/cache@v5
+        with:
+          path: /usr/local/lib/android/sdk/ndk/29.0.14206865
+          key: android-ndk-29.0.14206865
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # One ABI keeps it quick; the release builds every shipped ABI.
+      - name: Set up Rust with the arm64 Android target
+        uses: ./.github/actions/setup-rust
+        with:
+          targets: aarch64-linux-android
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/zap_crypto -> ../../build/app/zapCryptoCargo
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Build debug APK (dev flavor, arm64)
+        run: flutter build apk --debug --flavor dev --target-platform android-arm64
+
+      - name: Check the native crypto library is packaged
+        run: |
+          apk=build/app/outputs/flutter-apk/app-dev-debug.apk
+          unzip -l "$apk" | grep -q 'lib/arm64-v8a/libzap_crypto.so'
 
   browser:
     name: Browser transfers and compilation
@@ -242,6 +337,13 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: functions/social_nudge/package-lock.json
+
       - name: Install dependencies
         run: npm ci
 
@@ -249,6 +351,13 @@ jobs:
       # global firebase CLI. Same pin as deploy_android.yml.
       - name: Install Firebase CLI
         run: npm install -g firebase-tools@15.36.0
+
+      # The CLI downloads the emulator JARs on first use.
+      - name: Cache Firebase emulators
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-15.36.0
 
       - name: Type-check and unit test functions
         run: |
