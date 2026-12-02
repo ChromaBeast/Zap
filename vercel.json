@@ -2,5 +2,6 @@
   "buildCommand": "bun run build:website",
   "outputDirectory": "website/.next",
   "installCommand": "bun install",
-  "framework": "nextjs"
+  "framework": "nextjs",
+  "ignoreCommand": "git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- website package.json bun.lock vercel.json"
 }
