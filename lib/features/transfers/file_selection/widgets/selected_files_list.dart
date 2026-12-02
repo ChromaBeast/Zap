@@ -96,11 +96,13 @@ class SelectedFilesList extends StatelessWidget {
                 size: sizeLabel,
                 type: _fileTypeLabel(file.name),
                 onTap: () => _showFilePreview(context, file, sizeLabel),
-                thumbnail: AppFileGlyph(
-                  fileName: file.name,
-                  size: 44,
-                  tile: true,
-                ),
+                thumbnail: AppFileThumb.isThumbnailable(file.name)
+                    ? AppFileThumb(
+                        fileName: file.name,
+                        path: file.path,
+                        size: 44,
+                      )
+                    : AppFileGlyph(fileName: file.name, size: 44, tile: true),
                 onRemove: () => controller.removeSelectedFile(file),
               ),
             ),
