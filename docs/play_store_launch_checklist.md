@@ -83,11 +83,12 @@ Install from the internal-testing link, not `flutter run`.
 ### Backend ready for real traffic
 - [ ] Firebase **Blaze budget alert** + RTDB/Functions usage alerts set (listed
       as "Console: add" in `docs/ops_checklist.md`). **[console]**
-- [ ] TURN server: static `user=` credential removed from `/etc/turnserver.conf`
-      (the old value was committed in `docs/turn_hardening.md` and remains in
-      git history, so treat it as leaked — mandatory before making the repo
-      public), bandwidth alert added,
-      enough capacity for launch spike (`docs/turn_hardening.md`). **[console]**
+- [x] TURN server: static `user=` credential removed. Verified 2026-12-02 on
+      the Coturn host: only `use-auth-secret` + `static-auth-secret`, no
+      `user=` lines, empty user DB. The old value in git history is now dead.
+      **[console]**
+- [ ] TURN server: bandwidth alert added and enough capacity for launch spike
+      (`docs/turn_hardening.md`). **[console]**
 - [ ] Deploy current Firestore/RTDB rules and functions from `main`
       (`firebase deploy --only firestore:rules,database,functions`) and
       confirm they match the repo. **[console]**
