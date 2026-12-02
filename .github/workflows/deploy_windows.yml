@@ -49,6 +49,10 @@ jobs:
       # Lets the native-cipher tests run instead of skip, as in pr_checks.yml.
       - name: Set up Rust
         uses: ./.github/actions/setup-rust
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/zap_crypto -> target
       - name: Build zap_crypto (Rust)
         working-directory: native/zap_crypto
         run: cargo build --release --locked
@@ -166,6 +170,10 @@ jobs:
       # zap_crypto (Rust AES-GCM) is built by windows/zap_crypto.cmake.
       - name: Set up Rust
         uses: ./.github/actions/setup-rust
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/zap_crypto -> ../../build/windows/x64/zap_crypto
       - name: Build Windows release with update verification
         env:
           # Fail the release instead of shipping without native crypto.
@@ -290,9 +298,6 @@ jobs:
           path: artifacts/*
           if-no-files-found: error
           retention-days: 1
-      - name: Clean up Rust
-        if: always()
-        uses: ./.github/actions/cleanup-rust
 
   build_macos:
     name: Build Universal macOS DMG and Signed Update Feed
@@ -318,6 +323,10 @@ jobs:
         uses: ./.github/actions/setup-rust
         with:
           targets: aarch64-apple-darwin x86_64-apple-darwin
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/zap_crypto -> ../../build/zap_crypto
       - name: Build macOS release with update verification
         shell: bash
         env:
@@ -373,9 +382,6 @@ jobs:
           path: artifacts/*
           if-no-files-found: error
           retention-days: 1
-      - name: Clean up Rust
-        if: always()
-        uses: ./.github/actions/cleanup-rust
 
   publish:
     name: Publish Public Desktop Update
