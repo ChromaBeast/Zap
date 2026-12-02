@@ -49,6 +49,7 @@ class _FilePreviewImageWidgetState extends State<FilePreviewImageWidget> {
     return ResizeImage(
       file,
       width: (mq.size.width * mq.devicePixelRatio).round(),
+      height: (mq.size.height * mq.devicePixelRatio).round(),
       policy: ResizeImagePolicy.fit,
     );
   }

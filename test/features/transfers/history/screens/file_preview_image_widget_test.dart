@@ -8,6 +8,15 @@ import 'package:zap/features/transfers/history/widgets/file_exists_builder.dart'
 ImageProvider _provider(WidgetTester tester) =>
     tester.widget<Image>(find.byType(Image)).image;
 
+/// Polls (real time) until the builder has reported a non-null result.
+Future<void> _settle(WidgetTester tester, List<bool?> seen) async {
+  for (var i = 0; i < 100 && seen.last == null; i++) {
+    await tester
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.pump();
+  }
+}
+
 void main() {
   late Directory dir;
 
@@ -27,6 +36,8 @@ void main() {
     final initial = _provider(tester);
     expect(initial, isA<ResizeImage>());
     expect((initial as ResizeImage).width, 800);
+    expect(initial.height, 1600);
+    expect(initial.policy, ResizeImagePolicy.fit);
     expect(initial.imageProvider, isA<FileImage>());
     expect(tester.widget<Image>(find.byType(Image)).gaplessPlayback, isTrue);
 
@@ -61,11 +72,8 @@ void main() {
 
     testWidgets('reports missing file asynchronously', (tester) async {
       final seen = <bool?>[];
-      await tester.runAsync(() async {
-        await tester.pumpWidget(host('${dir.path}/gone.jpg', seen));
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-      });
-      await tester.pump();
+      await tester.pumpWidget(host('${dir.path}/gone.jpg', seen));
+      await _settle(tester, seen);
       expect(seen.first, isNull);
       expect(seen.last, isFalse);
     });
@@ -73,11 +81,8 @@ void main() {
     testWidgets('reports existing file and empty path', (tester) async {
       final file = File('${dir.path}/a.jpg')..writeAsBytesSync([1, 2, 3]);
       final seen = <bool?>[];
-      await tester.runAsync(() async {
-        await tester.pumpWidget(host(file.path, seen));
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-      });
-      await tester.pump();
+      await tester.pumpWidget(host(file.path, seen));
+      await _settle(tester, seen);
       expect(seen.last, isTrue);
 
       final empty = <bool?>[];
