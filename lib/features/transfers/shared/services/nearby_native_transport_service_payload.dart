@@ -208,6 +208,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       if (expected != null && expected.isNotEmpty && actual != expected) {
         throw StateError('Checksum verification failed after saving.');
       }
+      _throwIfCancelled(meta);
       if (resolved.replacesExisting) {
         await File(writePath).rename(resolved.finalPath);
       }
@@ -229,7 +230,10 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
         status: 'failed',
         detail: error.toString(),
       );
-      await _failIncoming(meta, error.toString());
+      // A cancel already released the transfer card; don't mark it failed.
+      if (error is! _ReceiveCancelled) {
+        await _failIncoming(meta, error.toString());
+      }
       await _discardIncomingUri(uri);
     } finally {
       _incomingMetas.remove(payloadId);

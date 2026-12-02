@@ -42,6 +42,7 @@ extension NearbyNativeTransportCancel on NearbyNativeTransportService {
           Zap.log('NearbyNativeTransport: cancelPayload failed: $e');
         }
         _incomingMetas.remove(payloadId);
+        _releaseDigestWait(payloadId);
         TransportTransferSupport.releaseTransfers(
             activeTransfers.where((item) => item.id == transferId));
         return;

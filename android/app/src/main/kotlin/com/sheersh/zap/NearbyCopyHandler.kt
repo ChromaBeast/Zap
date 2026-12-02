@@ -18,6 +18,7 @@ import java.util.concurrent.Executors
  * the destination while computing its SHA-256 in the same pass, then deletes
  * the source URI as the nearby_connections plugin does. Returns the lowercase
  * hex digest; any failure is reported as an error, never as a quiet `false`.
+ * The source URI is deleted whether or not the copy succeeds.
  */
 class NearbyCopyHandler(context: Context) {
     private val appContext = context.applicationContext
@@ -46,23 +47,28 @@ class NearbyCopyHandler(context: Context) {
 
     private fun copyAndHash(uri: Uri, destination: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
-        val input = appContext.contentResolver.openInputStream(uri)
-            ?: throw IOException("Cannot open received payload")
-        input.use { source ->
-            FileOutputStream(destination).use { sink ->
-                val buffer = ByteArray(BUFFER_BYTES)
-                while (true) {
-                    val read = source.read(buffer)
-                    if (read < 0) break
-                    digest.update(buffer, 0, read)
-                    sink.write(buffer, 0, read)
+        // The payload is consumed either way: Dart cannot delete a content URI,
+        // so a failed copy must not leave it behind in the provider.
+        try {
+            val input = appContext.contentResolver.openInputStream(uri)
+                ?: throw IOException("Cannot open received payload")
+            input.use { source ->
+                FileOutputStream(destination).use { sink ->
+                    val buffer = ByteArray(BUFFER_BYTES)
+                    while (true) {
+                        val read = source.read(buffer)
+                        if (read < 0) break
+                        digest.update(buffer, 0, read)
+                        sink.write(buffer, 0, read)
+                    }
                 }
             }
-        }
-        try {
-            appContext.contentResolver.delete(uri, null, null)
-        } catch (error: Exception) {
-            Log.w(TAG, "Could not delete received payload: ${error.message}")
+        } finally {
+            try {
+                appContext.contentResolver.delete(uri, null, null)
+            } catch (error: Exception) {
+                Log.w(TAG, "Could not delete received payload: ${error.message}")
+            }
         }
         return digest.digest().joinToString("") { "%02x".format(it) }
     }

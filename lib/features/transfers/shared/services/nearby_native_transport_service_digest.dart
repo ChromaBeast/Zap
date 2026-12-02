@@ -8,9 +8,6 @@ class _NearbyDigestState {
   final Map<String, Completer<void>> helloWaiters = {};
   final Map<int, Completer<String?>> digests = {};
 
-  /// Serialises background hashing so a batch reads one file at a time.
-  Future<void> hashQueue = Future<void>.value();
-
   Completer<String?> digestFor(int payloadId) =>
       digests.putIfAbsent(payloadId, Completer<String?>.new);
 }
@@ -47,19 +44,18 @@ extension NearbyNativeTransportServiceDigest on NearbyNativeTransportService {
         .contains(NearbyNativeProtocol.deferredHashCap);
   }
 
-  /// Hashes [file] behind any earlier file of this batch, then sends the
-  /// digest. A failed hash is still reported so the receiver fails fast.
+  /// Hashes [file] alongside its payload, then sends the digest. Hashes are
+  /// not queued behind each other: the receiver's deadline only allows for
+  /// this file's own size. A failed hash is still reported so the receiver
+  /// fails fast.
   void _queueDigest(String endpointId, int payloadId, ShareableFile file) {
-    final hashed = _digest.hashQueue.then((_) async {
+    unawaited(() async {
+      String? sha256;
       try {
-        return await TransferChecksum.sha256ForShareableFile(file);
+        sha256 = await TransferChecksum.sha256ForShareableFile(file);
       } catch (error) {
         Zap.log('NearbyNativeTransport: hashing $payloadId failed: $error');
-        return null;
       }
-    });
-    _digest.hashQueue = hashed.then((_) {});
-    unawaited(hashed.then((sha256) async {
       try {
         await _sendControl(
           endpointId,
@@ -68,21 +64,25 @@ extension NearbyNativeTransportServiceDigest on NearbyNativeTransportService {
       } catch (error) {
         Zap.log('NearbyNativeTransport: digest for $payloadId failed: $error');
       }
-    }));
+    }());
   }
 
   void _onFileDigest(String endpointId, NearbyNativePayloadMessage message) {
     final payloadId = message.payloadId;
     if (payloadId == null) return;
+    // The sender sends file_meta before file_digest, so a digest without a
+    // matching incoming payload is stale or bogus; holding it would leak.
     final meta = _incomingMetas[payloadId];
-    if (meta != null && meta.endpointId != endpointId) return;
+    if (meta == null || meta.endpointId != endpointId) return;
     final waiter = _digest.digestFor(payloadId);
     if (!waiter.isCompleted) waiter.complete(message.sha256);
   }
 
   /// The checksum the saved file must match, or null for a legacy sender
-  /// that sent none. Throws when a deferred digest is missing or empty.
+  /// that sent none. Throws when a deferred digest is missing or empty, and
+  /// [_ReceiveCancelled] when the transfer was cancelled meanwhile.
   Future<String?> _expectedDigest(_IncomingNearbyMeta meta) async {
+    _throwIfCancelled(meta);
     if (!meta.deferredHash) return meta.sha256;
     final digest = await _digest
         .digestFor(meta.payloadId)
@@ -90,10 +90,25 @@ extension NearbyNativeTransportServiceDigest on NearbyNativeTransportService {
         .timeout(_timings.digestTimeout(meta.size), onTimeout: () {
       throw StateError('The sender never confirmed the file checksum.');
     });
+    _throwIfCancelled(meta);
     if (digest == null || digest.isEmpty) {
       throw StateError('The sender could not checksum the file.');
     }
     return digest;
+  }
+
+  /// Cancelling an incoming transfer drops its meta; a finalize still running
+  /// for it must not save or report the file.
+  void _throwIfCancelled(_IncomingNearbyMeta meta) {
+    if (!identical(_incomingMetas[meta.payloadId], meta)) {
+      throw const _ReceiveCancelled();
+    }
+  }
+
+  /// Releases a finalize waiting on [payloadId]'s digest after a cancel.
+  void _releaseDigestWait(int payloadId) {
+    final waiter = _digest.digests.remove(payloadId);
+    if (waiter != null && !waiter.isCompleted) waiter.complete(null);
   }
 
   /// Unblocks deferred waits for [endpointId] and drops its capabilities.
@@ -107,4 +122,10 @@ extension NearbyNativeTransportServiceDigest on NearbyNativeTransportService {
     _digest.digests.removeWhere((payloadId, waiter) =>
         waiter.isCompleted && !_incomingMetas.containsKey(payloadId));
   }
+}
+
+class _ReceiveCancelled implements Exception {
+  const _ReceiveCancelled();
+  @override
+  String toString() => 'The transfer was cancelled on this device.';
 }

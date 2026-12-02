@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nearby_connections/nearby_connections.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_payload_message.dart';
+import 'package:zap/features/transfers/shared/services/nearby_native_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/shared/models/shareable_file.dart';
+import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/shared/state/zap.dart';
 
 import 'nearby_native_hash_harness.dart';
@@ -145,6 +147,30 @@ void main() {
       await nearby.deliver(NearbyNativeProtocol.digestMessage(7, null));
       await nearby.deliverFile(7, uri, content.length);
       expect((await result())['detail'], contains('could not checksum'));
+    });
+
+    test('a digest for a payload it has no meta for is dropped', () async {
+      await nearby.deliver(NearbyNativeProtocol.digestMessage(7, digest));
+      await nearby.deliver(meta(deferred: true));
+      await nearby.deliverFile(7, uri, content.length);
+      expect((await result())['detail'], contains('never confirmed'));
+    });
+
+    test('cancelling during the digest wait keeps nothing', () async {
+      await nearby.deliver(meta(deferred: true));
+      await nearby.deliverFile(7, uri, content.length);
+      await waitFor(() => copier.calls == 1 ? true : null);
+      await native.cancelTransfer('tid-7');
+      await nearby.deliver(NearbyNativeProtocol.digestMessage(7, digest));
+      final sent = await result();
+      expect(sent['status'], 'failed');
+      expect(sent['detail'], contains('cancelled'));
+      expect(saved().existsSync(), isFalse);
+      expect(
+          native.activeTransfers
+              .where((t) => t.id == 'tid-7')
+              .map((t) => t.phase),
+          isNot(contains(TransferUiPhase.failed)));
     });
 
     test('an old sender with sha256 in file_meta verifies without a digest',
