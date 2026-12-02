@@ -28,6 +28,10 @@ jobs:
     name: Build & Deploy to Internal Track
     runs-on: [self-hosted, macOS]
     timeout-minutes: 60
+    permissions:
+      contents: read
+      # Keyless Google auth (Workload Identity Federation) for Crashlytics.
+      id-token: write
     env:
       LC_ALL: en_US.UTF-8
       LANG: en_US.UTF-8
@@ -164,6 +168,39 @@ jobs:
           # Fail the release instead of shipping without native crypto.
           ZAP_REQUIRE_NATIVE_CRYPTO: '1'
         run: bundle exec fastlane internal
+
+      # The AAB is built with --obfuscate --split-debug-info, so Dart stack
+      # traces in Crashlytics are unreadable without these symbols. Keep a copy
+      # per release even if the upload below is skipped or fails.
+      - name: Archive Dart debug symbols
+        if: env.RELEASE == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-debug-info-${{ github.ref_name }}-${{ github.run_number }}
+          path: build/debug-info/prod
+          if-no-files-found: error
+          retention-days: 90
+
+      # Keyless: GitHub's OIDC token is exchanged for the crashlytics-symbols
+      # service account (Crashlytics Admin only). The pool's provider only
+      # accepts tokens from this workflow file in ChromaBeast/Zap, so renaming
+      # it means updating the provider's attribute condition too.
+      # No secret to store or rotate.
+      - name: Authenticate to Google Cloud
+        if: env.RELEASE == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/906800143103/locations/global/workloadIdentityPools/github/providers/zap-repo
+          service_account: crashlytics-symbols@zap-by-sheersh.iam.gserviceaccount.com
+
+      - name: Upload Dart debug symbols to Crashlytics
+        if: env.RELEASE == 'true'
+        env:
+          # Prod flavor app (android/app/src/prod/google-services.json).
+          FIREBASE_ANDROID_APP_ID: '1:906800143103:android:cc53fcac28bb5f97e68aca'
+        run: |
+          npx --yes firebase-tools@15.36.0 crashlytics:symbols:upload \
+            --app="$FIREBASE_ANDROID_APP_ID" build/debug-info/prod
 
       - name: Clean up sensitive release credentials
         if: always()
