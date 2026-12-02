@@ -157,6 +157,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Details'));
     await tester.pumpAndSettle();
+    for (var i = 0;
+        i < 40 && find.text('Not on device').evaluate().isEmpty;
+        i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump();
+    }
     expect(find.text('File & Transfer Details'), findsOneWidget);
     expect(find.text('Not on device'), findsOneWidget);
     expect(find.text('End-to-end encrypted'), findsOneWidget);

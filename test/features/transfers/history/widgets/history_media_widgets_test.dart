@@ -24,8 +24,7 @@ void main() {
   });
   tearDown(Zap.reset);
 
-  testWidgets(
-      'history thumbnails show the file type for absent files',
+  testWidgets('history thumbnails show the file type for absent files',
       (tester) async {
     const types = {
       'png': LucideIcons.image,
@@ -111,6 +110,11 @@ void main() {
       ..writeAsStringSync('audio');
     addTearDown(file.deleteSync);
     await _pumpMenu(tester, _item('sound.mp3', path: file.path), history);
+    for (var i = 0; i < 40 && find.text('Open file').evaluate().isEmpty; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump();
+    }
     expect(find.text('Open file'), findsOneWidget);
     expect(find.byIcon(Icons.audiotrack_rounded), findsOneWidget);
   });

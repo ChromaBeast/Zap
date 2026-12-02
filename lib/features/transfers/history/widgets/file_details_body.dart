@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +10,7 @@ import 'package:zap/features/transfers/history/controllers/history_feature_state
 import 'package:zap/features/transfers/history/models/transfer_proof_export.dart';
 import 'package:zap/features/transfers/history/widgets/file_details_hero.dart';
 import 'package:zap/features/transfers/history/widgets/file_details_parts.dart';
+import 'package:zap/features/transfers/history/widgets/file_exists_builder.dart';
 import 'package:zap/features/transfers/history/widgets/history_file_icon.dart';
 import 'package:zap/features/transfers/history/widgets/history_status_diagnostic_card.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
@@ -37,10 +37,18 @@ class FileDetailsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return FileExistsBuilder(
+      path: item.filePath,
+      // Unknown while the first check runs; assume present to avoid a flash
+      // of the "missing" state for the common case.
+      builder: (context, exists) => _buildBody(context, exists ?? true),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, bool exists) {
     final controller = Zap.find<HistoryFeatureState>();
     final metadata = controller.metadataFor(item);
     final path = item.filePath ?? '';
-    final exists = path.isNotEmpty && File(path).existsSync();
     final outcome = historyOutcomeForEntry(item, metadata: metadata);
     final isFailed = outcome?.isRetryable ?? false;
 

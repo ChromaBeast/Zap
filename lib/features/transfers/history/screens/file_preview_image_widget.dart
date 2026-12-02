@@ -16,6 +16,42 @@ class FilePreviewImageWidget extends StatefulWidget {
 class _FilePreviewImageWidgetState extends State<FilePreviewImageWidget> {
   final _transformationController = TransformationController();
   TapDownDetails? _doubleTapDetails;
+  bool _fullResolution = false;
+
+  /// Zoom level past which the full-resolution image replaces the
+  /// screen-sized one.
+  static const double fullResolutionScale = 1.5;
+
+  @override
+  void initState() {
+    super.initState();
+    _transformationController.addListener(_onTransformChanged);
+  }
+
+  @override
+  void dispose() {
+    _transformationController
+      ..removeListener(_onTransformChanged)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _onTransformChanged() {
+    final wantFull = _transformationController.value.getMaxScaleOnAxis() >
+        fullResolutionScale;
+    if (wantFull != _fullResolution) setState(() => _fullResolution = wantFull);
+  }
+
+  ImageProvider _provider(BuildContext context) {
+    final file = FileImage(File(widget.filePath));
+    if (_fullResolution) return file;
+    final mq = MediaQuery.of(context);
+    return ResizeImage(
+      file,
+      width: (mq.size.width * mq.devicePixelRatio).round(),
+      policy: ResizeImagePolicy.fit,
+    );
+  }
 
   void _handleDoubleTap() {
     if (_transformationController.value != Matrix4.identity()) {
@@ -40,9 +76,11 @@ class _FilePreviewImageWidgetState extends State<FilePreviewImageWidget> {
       child: InteractiveViewer(
         transformationController: _transformationController,
         maxScale: 4.0,
-        child: Image.file(
-          File(widget.filePath),
+        child: Image(
+          image: _provider(context),
           fit: BoxFit.contain,
+          // Keep the low-res frame on screen while the full one decodes.
+          gaplessPlayback: true,
         ),
       ),
     );

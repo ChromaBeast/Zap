@@ -9,6 +9,7 @@ import 'package:zap/shared/utils/file_type_utils.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/features/transfers/history/widgets/file_exists_builder.dart';
 
 class FilePreviewContextMenu extends StatelessWidget {
   final TransferHistoryTableData item;
@@ -47,11 +48,16 @@ class FilePreviewContextMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return FileExistsBuilder(
+      path: item.filePath,
+      builder: (context, exists) => _buildMenu(context, exists ?? false),
+    );
+  }
+
+  Widget _buildMenu(BuildContext context, bool fileExists) {
     final dialogBg = AppTokens.elevatedSurfaceFor(context);
     final hairline = AppTokens.subtleBorderFor(context);
     final path = item.filePath;
-    final fileExists =
-        path != null && path.isNotEmpty && File(path).existsSync();
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 40),
@@ -74,7 +80,7 @@ class FilePreviewContextMenu extends StatelessWidget {
                       SizedBox(
                         height: 180,
                         width: double.infinity,
-                        child: Image.file(File(path),
+                        child: Image.file(File(path!),
                             fit: BoxFit.cover, cacheHeight: 540),
                       )
                     else
