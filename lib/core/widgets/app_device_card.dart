@@ -24,11 +24,11 @@ class AppDeviceCard extends StatelessWidget {
     final dark = AppTokens.isDark(context);
     final dotColor = isReady
         ? AppTokens.successFor(context)
-        : AppTokens.tertiaryTextFor(context);
+        : AppTokens.mutedTextFor(context);
     final tileColor = isReady
         ? (dark
             ? AppTokens.tealSignal.withValues(alpha: 0.16)
-            : const Color(0xFFDDF7F4))
+            : AppTokens.tintTeal)
         : AppTokens.elevatedFor(context);
     final muted = AppTokens.mutedTextFor(context);
 
@@ -68,7 +68,7 @@ class AppDeviceCard extends StatelessWidget {
                     size: 24,
                     color: isReady
                         ? AppTokens.textFor(context)
-                        : AppTokens.tertiaryTextFor(context)),
+                        : AppTokens.mutedTextFor(context)),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -107,7 +107,7 @@ class AppDeviceCard extends StatelessWidget {
                 ),
               ),
               Icon(Icons.chevron_right,
-                  size: 20, color: AppTokens.tertiaryTextFor(context)),
+                  size: 20, color: AppTokens.mutedTextFor(context)),
             ],
           ),
         ),

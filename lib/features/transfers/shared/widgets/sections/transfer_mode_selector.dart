@@ -43,7 +43,7 @@ class TransferModeSelector extends StatelessWidget {
           Tooltip(
             message: mode.description,
             child: Icon(LucideIcons.info,
-                size: 18, color: AppTokens.tertiaryTextFor(context)),
+                size: 18, color: AppTokens.mutedTextFor(context)),
           ),
         ]),
         const SizedBox(height: 10),

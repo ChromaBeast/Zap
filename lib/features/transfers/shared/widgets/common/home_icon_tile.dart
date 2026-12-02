@@ -22,19 +22,17 @@ class HomeToneColors {
   }
 
   static Color tint(BuildContext context, HomeTone tone) {
+    if (tone == HomeTone.neutral) return AppTokens.elevatedFor(context);
     if (AppTokens.isDark(context)) {
-      return tone == HomeTone.neutral
-          ? AppTokens.raisedDark
-          : foreground(context, tone).withValues(alpha: 0.16);
+      return foreground(context, tone).withValues(alpha: 0.16);
     }
     return switch (tone) {
-      HomeTone.blue => const Color(0xFFE8F1FF),
-      HomeTone.teal => const Color(0xFFDDF7F4),
-      HomeTone.purple => const Color(0xFFF5E8FD),
+      HomeTone.blue => AppTokens.tintBlue,
+      HomeTone.teal => AppTokens.tintTeal,
+      HomeTone.purple => AppTokens.tintPurple,
       HomeTone.green => AppTokens.successTint,
-      HomeTone.danger => const Color(0xFFFDE8E7),
-      HomeTone.amber => const Color(0xFFFFF1DC),
-      HomeTone.neutral => AppTokens.raised,
+      HomeTone.danger => AppTokens.tintDanger,
+      HomeTone.amber || HomeTone.neutral => AppTokens.tintAmber,
     };
   }
 }

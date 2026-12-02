@@ -148,7 +148,7 @@ class HistorySectionLabel extends StatelessWidget {
           fontSize: 12,
           fontWeight: FontWeight.w600,
           letterSpacing: AppTokens.trackingCaps,
-          color: AppTokens.tertiaryTextFor(context),
+          color: AppTokens.mutedTextFor(context),
         ),
       ),
     );

@@ -11,7 +11,6 @@ import 'package:zap/features/transfers/remote_share/controllers/remote_share_wor
 import 'package:zap/shared/services/device/foreground_service_manager.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
@@ -142,40 +141,33 @@ class _MainScreenState extends ConsumerState<MainScreen>
   Widget build(BuildContext context) {
     ref.watch(appShellServicesProvider);
     final MainShellState controller = ref.watch(mainShellStateProvider);
-    final themeState = ref.watch(themeSettingsProvider);
     final List<Widget> pages = const [
       HomeScreen(),
       FriendsScreen(),
       HistoryScreen(),
     ];
 
-    return ListenableBuilder(
-      listenable: themeState,
-      builder: (context, _) {
-        return DesktopDropTarget(
-          onPaths: (paths) => unawaited(_drops.handle(paths)),
-          label: AppCopy.text('ui5d0f1e01'),
-          child: AppSignalBuilder(
-            () => MainScreenNavigation(
-              storage: Zap.isRegistered<GetStorage>()
-                  ? Zap.find<GetStorage>()
-                  : null,
-              selectedIndex: controller.selectedIndex,
-              onTabSelected: controller.changeIndex,
-              onQuickActions: () => QuickActionsSheet.show(context),
-              badges: controller.navBadges.value,
-              bottomAccessory: ActiveTransferStrip(
-                visible: controller.selectedIndex != MainShellState.homeIndex,
-                onOpen: controller.showHome,
-              ),
-              child: LazyTabStack(
-                index: controller.selectedIndex,
-                children: pages,
-              ),
-            ),
+    return DesktopDropTarget(
+      onPaths: (paths) => unawaited(_drops.handle(paths)),
+      label: AppCopy.text('ui5d0f1e01'),
+      child: AppSignalBuilder(
+        () => MainScreenNavigation(
+          storage:
+              Zap.isRegistered<GetStorage>() ? Zap.find<GetStorage>() : null,
+          selectedIndex: controller.selectedIndex,
+          onTabSelected: controller.changeIndex,
+          onQuickActions: () => QuickActionsSheet.show(context),
+          badges: controller.navBadges.value,
+          bottomAccessory: ActiveTransferStrip(
+            visible: controller.selectedIndex != MainShellState.homeIndex,
+            onOpen: controller.showHome,
           ),
-        );
-      },
+          child: LazyTabStack(
+            index: controller.selectedIndex,
+            children: pages,
+          ),
+        ),
+      ),
     );
   }
 }

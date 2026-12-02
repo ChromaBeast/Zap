@@ -87,7 +87,7 @@ class NotificationTile extends ConsumerWidget {
                               fontFamily: AppTokens.fontFamily,
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
-                              color: AppTokens.tertiaryTextFor(context),
+                              color: AppTokens.mutedTextFor(context),
                             ),
                           ),
                         ),
