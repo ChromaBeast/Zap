@@ -1,0 +1,25 @@
+/* Changelog page */
+.changelog-page { min-height: 100vh; background: var(--bg-page); color: var(--text-primary); }
+
+.changelog-hero { padding: 72px 0 40px; border-bottom: 1px solid var(--border-subtle); background: var(--bg-surface); }
+.changelog-hero-inner { width: min(calc(100% - 32px), 840px); margin: 0 auto; }
+.changelog-title { font-size: clamp(1.9rem, 4vw, 2.8rem); margin: 12px 0 16px; }
+.changelog-lead { color: var(--text-secondary); max-width: 62ch; margin-bottom: 24px; }
+.changelog-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.changelog-body { padding: 48px 0 96px; }
+.changelog-list { list-style: none; width: min(calc(100% - 32px), 840px); margin: 0 auto; padding: 0; }
+.changelog-entry { display: grid; gap: 12px; padding: 28px 0; border-bottom: 1px solid var(--border-subtle); scroll-margin-top: 84px; }
+.changelog-entry:first-child { padding-top: 0; }
+@media (min-width: 760px) { .changelog-entry { grid-template-columns: 180px 1fr; gap: 32px; } }
+
+.changelog-entry-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+@media (min-width: 760px) { .changelog-entry-meta { flex-direction: column; gap: 6px; } }
+.changelog-version { font-size: 1.35rem; letter-spacing: -0.01em; }
+.changelog-version a:hover { color: var(--signal-blue); }
+.changelog-date { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); }
+.changelog-desktop-link { font-size: 0.85rem; color: var(--text-secondary); text-decoration: underline; text-underline-offset: 4px; }
+.changelog-desktop-link:hover { color: var(--text-primary); }
+
+.changelog-notes { display: flex; flex-direction: column; gap: 10px; margin: 0; padding-left: 1.1em; list-style: disc; color: var(--text-secondary); font-size: 0.98rem; line-height: 1.65; max-width: 68ch; }
+.changelog-notes li::marker { color: var(--signal-blue); }

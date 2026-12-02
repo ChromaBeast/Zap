@@ -10,6 +10,7 @@ export function SiteFooter() {
           and Android.
         </p>
         <nav aria-label="Footer">
+          <Link href="/changelog">Changelog</Link>
           <Link href={links.releases} target="_blank" rel="noopener noreferrer">Releases</Link>
           <Link href={links.issues} target="_blank" rel="noopener noreferrer">Report an issue</Link>
           <Link href="/privacy">Privacy</Link>
