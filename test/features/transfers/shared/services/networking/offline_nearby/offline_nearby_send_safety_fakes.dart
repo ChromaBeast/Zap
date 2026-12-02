@@ -28,13 +28,28 @@ class SendStorage extends SecureStorageService {
   Future<void> write(String key, String value) async => values[key] = value;
 }
 
+/// Keeps jobs in memory only, so tests can see what a send leaves behind.
 class SendRecovery extends TransferRecoveryService {
+  final saved = <String, TransferRecoveryJob>{};
   @override
   void onInit() {}
   @override
-  void upsertJob(TransferRecoveryJob job) {}
+  void upsertJob(TransferRecoveryJob job) => saved[job.jobId] = job;
+  @override
+  void removeJob(String jobId) => saved.remove(jobId);
   @override
   void removeTransferIds(Iterable<String> transferIds) {}
+  @override
+  void updateJob(String jobId,
+      {String? status,
+      String? detail,
+      List<TransferRecoveryFile>? files,
+      Map<String, dynamic>? metadata}) {}
+  @override
+  List<TransferRecoveryJob> jobsForKind(TransferRecoveryKind kind) =>
+      saved.values.where((job) => job.kind == kind).toList();
+  @override
+  TransferRecoveryJob? jobForTransferId(String transferId) => null;
 }
 
 class SendHttp extends Fake implements HttpClient {

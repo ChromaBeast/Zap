@@ -90,7 +90,9 @@ extension FriendShareSenderConnectionSetup on FriendShareWorkflow {
       var sent = false;
       var uploadStarted = false;
       try {
-        sent = await nearby.sendFilesToPeer(
+        // A terminal result (receiver accepted, rejected, or may still be
+        // deciding) must not fall back: WebRTC would deliver the batch twice.
+        final result = await nearby.sendFilesToPeerWithResult(
           connection.lanPeer!,
           files.map((file) => file.file).toList(growable: false),
           transferIds: files.map((file) => file.transferId).toList(growable: false),
@@ -100,6 +102,8 @@ extension FriendShareSenderConnectionSetup on FriendShareWorkflow {
           silentFailure: true,
           onTransferStarted: () => uploadStarted = true,
         );
+        sent = result.started;
+        if (result.terminalFailure) uploadStarted = true;
       } catch (error) {
         Zap.log('Friend LAN attempt failed: $error');
       } finally {

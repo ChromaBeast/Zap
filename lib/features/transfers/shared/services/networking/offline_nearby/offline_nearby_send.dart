@@ -220,6 +220,16 @@ extension OfflineNearbySend on OfflineNearbyService {
               !settledIds.contains(item.transferId) &&
               !_isNearbyTransferCancelled(item.transferId))
           .toList();
+      final result = attempt.failure(e,
+          uncertainRequest: awaitingReceiver && !isNearbyConnectionFailure(e));
+      if (silentFailure && !result.terminalFailure) {
+        // The caller sends this batch on another route; a Retry card or
+        // recovery job here would let the user deliver it a second time.
+        final ids = descriptors.map((item) => item.transferId).toList();
+        _dropNearbyRecoveryJob(ids);
+        ids.forEach(_dismissTransfer);
+        return result;
+      }
       _armRetry(peer, pending);
       _updateNearbyRecovery(
         pending.map((item) => item.transferId),
@@ -233,8 +243,7 @@ extension OfflineNearbySend on OfflineNearbyService {
           fallbackDetail: AppCopy.text('uiebb598e8'),
         );
       }
-      return attempt.failure(e,
-          uncertainRequest: awaitingReceiver && !isNearbyConnectionFailure(e));
+      return result;
     }
   }
 }

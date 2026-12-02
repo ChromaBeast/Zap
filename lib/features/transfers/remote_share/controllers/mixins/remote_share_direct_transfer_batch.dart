@@ -148,7 +148,10 @@ Future<void> _sendDirectFilesToTargetBatch(
       var sent = false;
       var uploadStarted = false;
       try {
-        sent = await Zap.find<LocalNearbyService>().sendFilesToPeer(
+        // A terminal result (receiver accepted, rejected, or may still be
+        // deciding) must not fall back: WebRTC would deliver the batch twice.
+        final result =
+            await Zap.find<LocalNearbyService>().sendFilesToPeerWithResult(
           connection.lanPeer!,
           runtime.entries.map((entry) => entry.file).toList(growable: false),
           transferIds: runtime.entryIds,
@@ -158,6 +161,8 @@ Future<void> _sendDirectFilesToTargetBatch(
           silentFailure: true,
           onTransferStarted: () => uploadStarted = true,
         );
+        sent = result.started;
+        if (result.terminalFailure) uploadStarted = true;
       } catch (error) {
         Zap.log('Remote friend LAN attempt failed: $error');
       }

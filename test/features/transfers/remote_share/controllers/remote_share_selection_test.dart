@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -158,6 +159,21 @@ void main() {
     final summary = workflow.selectionDedupeSummary.value;
     expect(summary.skippedCount, 1);
     expect(summary.skippedNames, ['a.txt']);
+  });
+  test('a second tap while the same batch is sending does not resend it',
+      () async {
+    workflow.sendMode.value = TransferSendMode.remote;
+    workflow.replaceSelectedFiles([file]);
+    gateway.hold = Completer<void>();
+    final first = workflow.sendSelectedFilesToDevice(sampleDevice());
+    await pumpEventQueue();
+    await workflow.sendSelectedFilesToDevice(sampleDevice());
+    gateway.hold!.complete();
+    await first;
+    expect(gateway.deviceBatchCalls, 1);
+    workflow.replaceSelectedFiles([file]);
+    await workflow.sendSelectedFilesToDevice(sampleDevice());
+    expect(gateway.deviceBatchCalls, 2);
   });
   test(
       'device send clears successful selection and preserves files when send fails',

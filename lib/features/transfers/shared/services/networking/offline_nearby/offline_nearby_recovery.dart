@@ -52,6 +52,19 @@ extension OfflineNearbyRecovery on OfflineNearbyService {
     _recovery.removeTransferIds(transferIds);
   }
 
+  /// Drops only the nearby job: callers may share these transfer ids with
+  /// recovery entries of their own, which must survive the fallback.
+  void _dropNearbyRecoveryJob(Iterable<String> transferIds) {
+    final ids = transferIds.toSet();
+    for (final job in _recovery
+        .jobsForKind(TransferRecoveryKind.offlineNearby)
+        .toList()) {
+      if (job.files.any((file) => ids.contains(file.transferId))) {
+        _recovery.removeJob(job.jobId);
+      }
+    }
+  }
+
   void _restoreNearbyRecoveryTransfers() {
     for (final job
         in _recovery.jobsForKind(TransferRecoveryKind.offlineNearby)) {

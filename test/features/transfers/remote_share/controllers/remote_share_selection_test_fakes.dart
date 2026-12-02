@@ -27,10 +27,12 @@ class _Auth extends RequestAuth {
 
 class _Remote extends FakeRemoteGateway {
   bool fail = false;
+  Completer<void>? hold;
   @override
   Future<void> sendFilesToDeviceBatch(
       List<ShareableFile> files, DeviceModel device) async {
     if (fail) throw StateError('unreachable');
+    await hold?.future;
     await super.sendFilesToDeviceBatch(files, device);
   }
 }

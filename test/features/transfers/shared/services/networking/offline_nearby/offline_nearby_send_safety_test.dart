@@ -21,6 +21,7 @@ void main() {
   late SendHttp http;
   late Directory directory;
   late ShareableFile file;
+  late SendRecovery recovery;
   setUpAll(() async {
     await initTestStorage('nearby_send_safety');
     await GetStorage.init();
@@ -28,7 +29,8 @@ void main() {
   setUp(() async {
     Zap.reset();
     Zap.put<SecureStorageService>(SendStorage());
-    Zap.put<TransferRecoveryService>(SendRecovery());
+    recovery = SendRecovery();
+    Zap.put<TransferRecoveryService>(recovery);
     service = LocalNearbyService(auth: SendAuth(), deviceService: SendDevice());
     final key = await X25519().newKeyPair();
     peer = LocalNearbyPeer(
@@ -96,6 +98,25 @@ void main() {
     expect(result.status, NearbySendStatus.safeFailure);
     expect(result.terminalFailure, isFalse);
     expect(http.uploads, 0);
+  });
+
+  test('safe failure leaves no Retry card or recovery job to resend',
+      () async {
+    // The caller reroutes this batch; a nearby Retry would deliver it twice.
+    http.requestError =
+        SocketException('Refused', osError: OSError('Refused', 61));
+    final result = await send();
+    expect(result.terminalFailure, isFalse);
+    expect(service.activeTransfers, isEmpty);
+    expect(recovery.saved, isEmpty);
+  });
+
+  test('terminal failure keeps its Retry card and recovery job', () async {
+    http.requestError = SocketException('Reset', osError: OSError('Reset', 54));
+    final result = await send();
+    expect(result.terminalFailure, isTrue);
+    expect(service.activeTransfers.single.actionLabel, isNotNull);
+    expect(recovery.saved, hasLength(1));
   });
 
   test('lost request response cannot mask receiver rejection', () async {
