@@ -26,10 +26,10 @@ class HomeBodyContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Running transfers lead on phones so progress is never below the fold.
-        if (!appUsesTwoPaneLayout(width))
-          warmupReady
-              ? const ActiveTransfersSection()
-              : const ActiveTransfersSection(isLoading: true),
+        // No placeholder while warming up: on a quiet home this section is
+        // usually empty, so a skeleton would only flash and collapse.
+        if (!appUsesTwoPaneLayout(width) && warmupReady)
+          const ActiveTransfersSection(),
         const AppEntranceStagger(
           delay: Duration(milliseconds: 50),
           child: ActionButtonsSection(),
@@ -45,7 +45,6 @@ class HomeBodyContent extends StatelessWidget {
             delay: Duration(milliseconds: 150),
             child: HomeWarmupSectionStack(),
           ),
-          const SizedBox(height: AppTokens.space20),
         ],
       ],
     );
