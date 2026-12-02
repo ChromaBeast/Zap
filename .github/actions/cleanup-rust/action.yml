@@ -1,8 +1,8 @@
 name: Clean up Rust
 description: >-
   Removes the job-scoped toolchain installed by ./.github/actions/setup-rust
-  and every zap_crypto build directory, so the self-hosted runner keeps nothing
-  from Rust between jobs. Run last, under `if: always()`. Release artifacts
+  and every zap_crypto build directory, so a runner keeps nothing from Rust
+  between jobs. Run last, under `if: always()`. Release artifacts
   (installers, APK/AAB) are not touched.
 
 runs:

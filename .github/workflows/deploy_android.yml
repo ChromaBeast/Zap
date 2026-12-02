@@ -26,8 +26,8 @@ env:
 jobs:
   deploy:
     name: Build & Deploy to Internal Track
-    runs-on: [self-hosted, macOS]
-    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
     permissions:
       contents: read
       # Keyless Google auth (Workload Identity Federation) for Crashlytics.
@@ -41,17 +41,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-
-      - name: Configure Android SDK
-        if: env.RELEASE == 'true'
-        run: |
-          if [ -d "/Volumes/ExtSSD/Developer/AndroidSDK" ]; then
-            echo "ANDROID_HOME=/Volumes/ExtSSD/Developer/AndroidSDK" >> "$GITHUB_ENV"
-          elif [ -d "$HOME/Library/Android/sdk" ]; then
-            echo "ANDROID_HOME=$HOME/Library/Android/sdk" >> "$GITHUB_ENV"
-          elif [ -d "/usr/local/lib/android/sdk" ]; then
-            echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
-          fi
 
       - name: Validate release secrets present
         if: env.RELEASE == 'true'
@@ -79,8 +68,8 @@ jobs:
         if: env.RELEASE == 'true'
         uses: gradle/actions/setup-gradle@v4
         with:
-          # ~/.gradle persists on the self-hosted runner.
-          cache-disabled: true
+          # Only release (tag) runs write the Gradle cache.
+          cache-read-only: ${{ github.ref_type != 'tag' }}
 
       - name: Accept Android licenses
         if: env.RELEASE == 'true'
@@ -98,8 +87,7 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
-          # The SDK and pub cache persist in the self-hosted runner's tool cache.
-          cache: false
+          cache: true
 
       - name: Install dependencies
         run: flutter pub get
@@ -113,6 +101,12 @@ jobs:
 
       - name: Analyze Flutter app
         run: flutter analyze lib
+
+      - name: Set up Ruby
+        if: env.RELEASE == 'true'
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
 
       - name: Setup Fastlane
         if: env.RELEASE == 'true'
