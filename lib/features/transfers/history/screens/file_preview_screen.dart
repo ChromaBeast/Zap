@@ -1,5 +1,4 @@
 import 'package:zap/l10n/app_copy.dart';
-import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
@@ -9,6 +8,7 @@ import 'package:zap/features/transfers/history/screens/file_preview_video_widget
 import 'package:zap/features/transfers/history/screens/file_preview_audio_widget.dart';
 import 'package:zap/features/transfers/history/screens/file_preview_image_widget.dart';
 import 'package:zap/features/transfers/history/screens/file_preview_action_bar.dart';
+import 'package:zap/features/transfers/history/widgets/file_exists_builder.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/core/widgets/widgets.dart';
 
@@ -144,12 +144,20 @@ class _FilePreviewScreenState extends State<FilePreviewScreen> {
   }
 
   Widget _buildPreviewBody(TransferHistoryTableData item) {
-    final path = item.filePath;
-    final hasFile = path != null && path.isNotEmpty && File(path).existsSync();
-    if (!hasFile) {
-      return _ErrorPreviewState(message: AppCopy.text('uie3e47f'));
-    }
+    return FileExistsBuilder(
+      key: ValueKey(item.id),
+      path: item.filePath,
+      builder: (context, exists) {
+        if (exists == null) return const SizedBox.expand();
+        if (!exists) {
+          return _ErrorPreviewState(message: AppCopy.text('uie3e47f'));
+        }
+        return _buildExistingPreview(item, item.filePath!);
+      },
+    );
+  }
 
+  Widget _buildExistingPreview(TransferHistoryTableData item, String path) {
     if (FileTypeUtils.isImage(item.fileName) ||
         FileTypeUtils.isGif(item.fileName)) {
       return FilePreviewImageWidget(filePath: path);
