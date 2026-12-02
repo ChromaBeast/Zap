@@ -41,4 +41,15 @@ class NearbyNativeFileCopier {
     if (digest == null) throw StateError('The saved file could not be read.');
     return digest;
   }
+
+  /// Deletes a received payload that will not be saved. On Android it is a
+  /// `content://` URI, which only the native content resolver can delete.
+  Future<void> discard(String sourceUri) async {
+    if (_useNativeCopy) {
+      await _channel.invokeMethod<void>('discard', {'sourceUri': sourceUri});
+      return;
+    }
+    final file = File(sourceUri);
+    if (await file.exists()) await file.delete();
+  }
 }

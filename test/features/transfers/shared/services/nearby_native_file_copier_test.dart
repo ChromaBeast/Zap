@@ -53,6 +53,17 @@ void main() {
         throwsA(isA<StateError>()));
   });
 
+  test('discard deletes through the native content resolver', () async {
+    MethodCall? seen;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      seen = call;
+      return null;
+    });
+    await native().discard('content://x');
+    expect(seen!.method, 'discard');
+    expect(seen!.arguments, {'sourceUri': 'content://x'});
+  });
+
   group('fallback', () {
     late Directory dir;
     setUp(() async => dir = await Directory.systemTemp.createTemp('copier'));

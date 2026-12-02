@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -7,8 +8,10 @@ import 'package:zap/features/transfers/shared/services/nearby_native_transport_s
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
+import 'package:zap/shared/services/system/storage/storage_health_service.dart';
 import 'package:zap/shared/state/zap.dart';
 
+import 'lan_loopback_harness.dart' show LoopbackStorage;
 import 'nearby_native_hash_harness.dart';
 
 final _peer = LocalNearbyPeer(
@@ -171,6 +174,37 @@ void main() {
               .where((t) => t.id == 'tid-7')
               .map((t) => t.phase),
           isNot(contains(TransferUiPhase.failed)));
+    });
+
+    test('an I/O error after a cancel is not recorded as a failure', () async {
+      copier
+        ..gate = Completer<void>()
+        ..error = const FileSystemException('disk gone');
+      await nearby.deliver(meta(sha: digest));
+      await nearby.deliverFile(7, uri, content.length);
+      await waitFor(() => copier.calls == 1 ? true : null);
+      await native.cancelTransfer('tid-7');
+      copier.gate!.complete();
+      final sent = await result();
+      expect(sent['status'], 'failed');
+      expect(sent['detail'], contains('cancelled'));
+      expect(
+          native.activeTransfers
+              .where((t) => t.id == 'tid-7')
+              .map((t) => t.phase),
+          isNot(contains(TransferUiPhase.failed)));
+    });
+
+    test('a cancel before the copy starts never copies and discards', () async {
+      final storage = Zap.find<StorageHealthService>() as LoopbackStorage;
+      storage.hold = Completer<void>();
+      await nearby.deliver(meta(sha: digest));
+      await nearby.deliverFile(7, uri, content.length);
+      await native.cancelTransfer('tid-7');
+      storage.hold!.complete();
+      await waitFor(() => copier.discarded.contains(uri) ? true : null);
+      expect(copier.calls, 0);
+      expect(saved().existsSync(), isFalse);
     });
 
     test('an old sender with sha256 in file_meta verifies without a digest',

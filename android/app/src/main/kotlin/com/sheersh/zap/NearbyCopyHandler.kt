@@ -25,10 +25,27 @@ class NearbyCopyHandler(context: Context) {
     private val mainHandler = Handler(Looper.getMainLooper())
 
     fun handle(call: MethodCall, result: MethodChannel.Result) {
-        if (call.method != "copyAndHash") {
-            result.notImplemented()
+        when (call.method) {
+            "copyAndHash" -> copyAndHash(call, result)
+            "discard" -> discard(call, result)
+            else -> result.notImplemented()
+        }
+    }
+
+    /** Deletes a received payload that will not be saved. */
+    private fun discard(call: MethodCall, result: MethodChannel.Result) {
+        val source = call.argument<String>("sourceUri")
+        if (source.isNullOrBlank()) {
+            result.error("invalid-argument", "Missing sourceUri", null)
             return
         }
+        executor.execute {
+            deleteSource(Uri.parse(source))
+            mainHandler.post { result.success(null) }
+        }
+    }
+
+    private fun copyAndHash(call: MethodCall, result: MethodChannel.Result) {
         val source = call.argument<String>("sourceUri")
         val destination = call.argument<String>("destinationPath")
         if (source.isNullOrBlank() || destination.isNullOrBlank()) {
@@ -64,13 +81,17 @@ class NearbyCopyHandler(context: Context) {
                 }
             }
         } finally {
-            try {
-                appContext.contentResolver.delete(uri, null, null)
-            } catch (error: Exception) {
-                Log.w(TAG, "Could not delete received payload: ${error.message}")
-            }
+            deleteSource(uri)
         }
         return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    private fun deleteSource(uri: Uri) {
+        try {
+            appContext.contentResolver.delete(uri, null, null)
+        } catch (error: Exception) {
+            Log.w(TAG, "Could not delete received payload: ${error.message}")
+        }
     }
 
     companion object {

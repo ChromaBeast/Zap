@@ -145,8 +145,14 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       meta,
       receivePrefs: receivePrefs,
     );
-    // Abandoned while the dialog was open: already failed and discarded.
-    if (!_incomingMetas.containsKey(payloadId)) return;
+    // Abandoned or cancelled while the dialog was open. Abandoning already
+    // discarded the payload; a cancel did not, so release it here.
+    if (!identical(_incomingMetas[payloadId], meta)) {
+      await _discardIncomingUri(uri);
+      _incomingUris.remove(payloadId);
+      _incomingCompletedPayloads.remove(payloadId);
+      return;
+    }
     if (accepted == null) {
       await _sendResult(
         meta.endpointId,
@@ -202,6 +208,8 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
         : resolved.finalPath;
     try {
       await Directory(p.dirname(resolved.finalPath)).create(recursive: true);
+      // Don't copy a payload whose transfer was cancelled meanwhile.
+      _throwIfCancelled(meta);
       // One pass copies and hashes; the source URI is gone afterwards.
       final actual = await _fileCopier.copyAndHash(uri, writePath);
       final expected = await _expectedDigest(meta);
@@ -224,16 +232,19 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       }
     } catch (error) {
       if (await File(writePath).exists()) await File(writePath).delete();
+      // Any error after a cancel (not just the cancel check itself) belongs
+      // to a transfer the cancel already released; don't mark it failed.
+      final cancelled = error is _ReceiveCancelled ||
+          !identical(_incomingMetas[payloadId], meta);
+      final detail =
+          cancelled ? const _ReceiveCancelled().toString() : error.toString();
       await _sendResult(
         meta.endpointId,
         payloadId,
         status: 'failed',
-        detail: error.toString(),
+        detail: detail,
       );
-      // A cancel already released the transfer card; don't mark it failed.
-      if (error is! _ReceiveCancelled) {
-        await _failIncoming(meta, error.toString());
-      }
+      if (!cancelled) await _failIncoming(meta, detail);
       await _discardIncomingUri(uri);
     } finally {
       _incomingMetas.remove(payloadId);

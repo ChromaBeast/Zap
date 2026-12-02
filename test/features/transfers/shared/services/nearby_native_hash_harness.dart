@@ -60,14 +60,25 @@ class _Prefs extends LoopbackPrefs {
 /// Android one-pass copier.
 class FakeCopier extends NearbyNativeFileCopier {
   int calls = 0;
+  final discarded = <String>[];
+
+  /// While set, a copy waits for it, then throws [error] if one is set.
+  Completer<void>? gate;
+  Object? error;
+
   @override
   Future<String> copyAndHash(String sourceUri, String destinationPath) async {
     calls++;
+    await gate?.future;
+    if (error != null) throw error!;
     final bytes = await File(sourceUri).readAsBytes();
     await File(destinationPath).writeAsBytes(bytes);
     await File(sourceUri).delete();
     return sha256Hex(bytes);
   }
+
+  @override
+  Future<void> discard(String sourceUri) async => discarded.add(sourceUri);
 }
 
 class FakeNearby extends Fake implements Nearby {
