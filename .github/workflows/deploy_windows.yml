@@ -20,7 +20,9 @@ concurrency:
 
 env:
   FLUTTER_VERSION: '3.50.1'
-  RELEASE_REPOSITORY: ${{ vars.WINDOWS_RELEASE_REPOSITORY || 'ChromaBeast/Zap-releases' }}
+  # Desktop installers and signed update feeds are published as releases of
+  # this repository.
+  RELEASE_REPOSITORY: ${{ github.repository }}
 
 jobs:
   validate:
@@ -46,8 +48,8 @@ jobs:
       - name: Run script unit tests
         run: python3 -m unittest discover -s test/scripts -p '*_test.py'
 
-  # Builds upload their files straight onto a draft release in the public
-  # release repository, so nothing is staged as a workflow artifact (artifacts
+  # Builds upload their files straight onto a draft release in this
+  # repository, so nothing is staged as a workflow artifact (artifacts
   # count against the account's shared Actions storage quota). The draft is
   # created once, here, so the two parallel builds cannot race to create two.
   prepare_release:
@@ -55,25 +57,17 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/') || inputs.publish == true
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
     outputs:
       tag: ${{ steps.draft.outputs.tag }}
       release_id: ${{ steps.draft.outputs.release_id }}
     steps:
       - uses: actions/checkout@v7
-      # Short-lived (1 hour) token from the Zap release GitHub App, which is
-      # installed only on the public release repository. No personal token.
-      - name: Mint release repository token
-        id: release_token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          permission-contents: write
       - name: Create or reuse the draft release
         id: draft
         env:
-          GH_TOKEN: ${{ steps.release_token.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
           NOTES: 'Windows x64 installer and universal macOS DMG. Install once; future versions follow your update preference in Settings. Windows may show an unknown-publisher warning. The free macOS build is ad-hoc signed and is not Apple notarized; first launch may require approval in Privacy & Security. Drag Zap into a writable Applications folder before opening.'
         shell: bash
         run: |
@@ -89,7 +83,7 @@ jobs:
             --jq "[.[] | select(.tag_name == \"$tag\")][0] // empty | \"\(.id) \(.draft)\"")
           if [ -z "$existing" ]; then
             release_id=$(gh api -X POST "repos/$RELEASE_REPOSITORY/releases" \
-              -f tag_name="$tag" -f name="Zap $tag for Windows and macOS" \
+              -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" -f name="Zap $tag for Windows and macOS" \
               -f body="$NOTES" -F draft=true --jq .id)
             echo "Created draft release $tag ($release_id)."
           elif [ "${existing##* }" = "true" ]; then
@@ -109,6 +103,8 @@ jobs:
     if: ${{ !cancelled() && needs.prepare_release.result != 'failure' }}
     runs-on: windows-latest
     timeout-minutes: 90
+    permissions:
+      contents: write
     defaults:
       run:
         shell: powershell -ExecutionPolicy Bypass -Command ". '{0}'"
@@ -265,21 +261,10 @@ jobs:
           $uninstall = Start-Process (Join-Path $destination 'unins000.exe') -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -PassThru
           if (!$uninstall.WaitForExit(180000)) { throw 'Uninstall process did not exit within three minutes' }
           if ($uninstall.ExitCode -ne 0) { throw "Uninstall failed: $($uninstall.ExitCode)" }
-      # Short-lived (1 hour) token from the Zap release GitHub App, which is
-      # installed only on the public release repository. No personal token.
-      - name: Mint release repository token
-        id: release_token
-        if: needs.prepare_release.result == 'success'
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          permission-contents: write
       - name: Upload installer and feed to the draft release
         if: needs.prepare_release.result == 'success'
         env:
-          GH_TOKEN: ${{ steps.release_token.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
           RELEASE_ID: ${{ needs.prepare_release.outputs.release_id }}
         run: |
           python scripts/github_release_assets.py upload --repository $env:RELEASE_REPOSITORY --release-id $env:RELEASE_ID artifacts/Zap-windows-x64-Setup.exe artifacts/windows-update.json
@@ -303,6 +288,8 @@ jobs:
     if: ${{ !cancelled() && needs.prepare_release.result != 'failure' }}
     runs-on: macos-latest
     timeout-minutes: 60
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
@@ -356,22 +343,11 @@ jobs:
           open -n build/macos/Build/Products/Release/Zap.app
           sleep 10
           pgrep -x Zap
-      # Short-lived (1 hour) token from the Zap release GitHub App, which is
-      # installed only on the public release repository. No personal token.
-      - name: Mint release repository token
-        id: release_token
-        if: needs.prepare_release.result == 'success'
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          permission-contents: write
       - name: Upload DMG, update archive and feed to the draft release
         if: needs.prepare_release.result == 'success'
         shell: bash
         env:
-          GH_TOKEN: ${{ steps.release_token.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
           RELEASE_ID: ${{ needs.prepare_release.outputs.release_id }}
         run: |
           set -euo pipefail
@@ -394,23 +370,15 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/') || inputs.publish == true
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
     environment: windows-release
     steps:
       # The builds already uploaded onto the draft; publishing only flips it
       # public, so clients still never see a partially published update.
-      # Short-lived (1 hour) token from the Zap release GitHub App, which is
-      # installed only on the public release repository. No personal token.
-      - name: Mint release repository token
-        id: release_token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          permission-contents: write
       - name: Publish installers and feeds together
         env:
-          GH_TOKEN: ${{ steps.release_token.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
           RELEASE_ID: ${{ needs.prepare_release.outputs.release_id }}
           RELEASE_TAG: ${{ needs.prepare_release.outputs.tag }}
         shell: bash
