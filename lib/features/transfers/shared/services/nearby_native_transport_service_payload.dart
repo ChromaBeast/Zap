@@ -19,6 +19,12 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       return;
     }
     final type = message.type;
+    if (type == NearbyNativeProtocol.hello) {
+      return _onHello(endpointId, message);
+    }
+    if (type == NearbyNativeProtocol.fileDigest) {
+      return _onFileDigest(endpointId, message);
+    }
     if (type == 'file_meta') {
       if ((message.size ?? 0) <= 65536 && message.transferId != null) {
         TransportTransferSupport.stageContent(
@@ -36,6 +42,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
         senderUid: message.raw['senderUid'] as String?,
         senderDeviceId: message.raw['senderDeviceId'] as String?,
         endpointId: endpointId,
+        deferredHash: message.hasDeferredHash,
       );
       unawaited(_tryFinalizeIncoming(payloadId));
       return;
@@ -110,6 +117,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
     final meta = _incomingMetas.remove(payloadId);
     final uri = _incomingUris.remove(payloadId);
     _incomingCompletedPayloads.remove(payloadId);
+    _digest.digests.remove(payloadId);
     if (uri != null) await _discardIncomingUri(uri);
     if (meta != null) await _failIncoming(meta, detail);
   }
@@ -150,6 +158,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       _incomingMetas.remove(payloadId);
       _incomingUris.remove(payloadId);
       _incomingCompletedPayloads.remove(payloadId);
+      _digest.digests.remove(payloadId);
       return;
     }
 
@@ -193,12 +202,11 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
         : resolved.finalPath;
     try {
       await Directory(p.dirname(resolved.finalPath)).create(recursive: true);
-      await _nearby.copyFileAndDeleteOriginal(uri, writePath);
-      if (meta.sha256 != null && meta.sha256!.isNotEmpty) {
-        final actual = await TransferChecksum.sha256ForFilePath(writePath);
-        if (actual != meta.sha256) {
-          throw StateError('Checksum verification failed after saving.');
-        }
+      // One pass copies and hashes; the source URI is gone afterwards.
+      final actual = await _fileCopier.copyAndHash(uri, writePath);
+      final expected = await _expectedDigest(meta);
+      if (expected != null && expected.isNotEmpty && actual != expected) {
+        throw StateError('Checksum verification failed after saving.');
       }
       if (resolved.replacesExisting) {
         await File(writePath).rename(resolved.finalPath);
@@ -227,6 +235,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       _incomingMetas.remove(payloadId);
       _incomingUris.remove(payloadId);
       _incomingCompletedPayloads.remove(payloadId);
+      _digest.digests.remove(payloadId);
     }
   }
 }

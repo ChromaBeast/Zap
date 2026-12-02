@@ -27,6 +27,7 @@ class _IncomingNearbyMeta {
     required this.senderUid,
     required this.senderDeviceId,
     required this.endpointId,
+    this.deferredHash = false,
   });
 
   final int payloadId;
@@ -38,6 +39,9 @@ class _IncomingNearbyMeta {
   final String? senderUid;
   final String? senderDeviceId;
   final String endpointId;
+
+  /// The checksum follows in a `file_digest` instead of [sha256].
+  final bool deferredHash;
 }
 
 class _ResolvedIncomingPath {

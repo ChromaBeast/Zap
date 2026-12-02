@@ -1,9 +1,11 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nearby_connections/nearby_connections.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/transfers/shared/services/nearby_native_payload_message.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/auto_transfer_orchestrator.dart';
@@ -60,6 +62,9 @@ class _Nearby extends Fake implements Nearby {
 
   @override
   Future<void> sendBytesPayload(String endpointId, Uint8List bytes) async {
+    // The capability hello sent on connect is not file metadata.
+    final type = (jsonDecode(utf8.decode(bytes)) as Map)['type'];
+    if (type == NearbyNativeProtocol.hello) return;
     metadataCalls++;
     if (metadataFailure) throw StateError('Metadata failed after payload');
   }
@@ -70,7 +75,12 @@ class _Nearby extends Fake implements Nearby {
 
 class _Native extends NearbyNativeTransportService {
   _Native(_Nearby nearby)
-      : super(authService: _Auth(), deviceService: _Devices(), nearby: nearby);
+      : super(
+          authService: _Auth(),
+          deviceService: _Devices(),
+          nearby: nearby,
+          timings: const NearbyNativeTimings(hello: Duration(milliseconds: 20)),
+        );
   @override
   bool get isSupportedPlatform => true;
   @override
