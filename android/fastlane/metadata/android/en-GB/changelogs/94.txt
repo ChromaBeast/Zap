@@ -1,0 +1,4 @@
+• Fixed nearby sends sometimes delivering the same files twice, including after a retry or app restart.
+• Cancelling a nearby send to a friend now shows as cancelled, not failed, and files that already arrived are kept.
+• Cleaner home screen: a simpler top bar with notifications and a profile menu, and a shorter recent activity list.
+• More consistent colours across the app, including dark and super-dark themes.

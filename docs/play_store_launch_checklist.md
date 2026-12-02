@@ -18,14 +18,12 @@ the CI run, force-update and per-route kill switch exist in Remote Config.
 ## P0 — Blockers (do before pressing "Release to production")
 
 ### Release build & version
-- [ ] **Bump the version to `1.0.83+94`.** `v1.0.82` (`1.0.82+93`) is already
-      tagged and was shipped by CI to internal/closed testing. PRs #83, #84 and
-      #85 landed after it, and Play rejects a reused version code. **[repo]**
-- [ ] **Add `94.txt` changelogs** in both
-      `android/fastlane/metadata/android/en-US/changelogs/` and `en-GB/…`
-      covering the duplicate-file fix for nearby sends, the decluttered home
-      and the colour refresh. Max 500 chars. **[repo]**
-- [ ] Tag the release (`git tag v1.0.83 && git push origin v1.0.83`) so the
+- [x] Version bumped to `1.0.83+94` (`v1.0.82` / `+93` was already shipped to
+      internal/closed testing; Play rejects a reused version code). **[repo]**
+- [x] `94.txt` changelogs added in `en-US` and `en-GB`: duplicate-file fix
+      for nearby sends, cancel handling, simpler home, colour refresh. **[repo]**
+- [ ] Merge the version bump, then tag it from `main`
+      (`git tag v1.0.83 && git push origin v1.0.83`) so the
       `deploy_android.yml` workflow builds the signed AAB and uploads to
       internal → closed (alpha). **[repo]**
 - [ ] Confirm the CI run passed and the AAB in Play Console shows
