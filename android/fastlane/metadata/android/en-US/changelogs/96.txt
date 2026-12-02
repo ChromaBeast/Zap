@@ -1,0 +1,1 @@
+• Clearer connection picker: the selected Auto, Nearby or Internet option now stands out, with a smooth slide between choices.
