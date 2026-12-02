@@ -4,12 +4,6 @@ on:
   push:
     tags:
       - 'v*'
-    branches:
-      - main
-    # Ignored for tag pushes, so releases always run.
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
   workflow_dispatch:
 
 permissions:
@@ -17,8 +11,7 @@ permissions:
 
 concurrency:
   group: play-deploy-${{ github.ref }}
-  # Superseded main-branch lint runs are cancelled; releases never are.
-  cancel-in-progress: ${{ github.ref_type == 'branch' && github.event_name == 'push' }}
+  cancel-in-progress: false
 
 env:
   FLUTTER_VERSION: '3.50.1'
@@ -68,12 +61,20 @@ jobs:
         if: env.RELEASE == 'true'
         uses: gradle/actions/setup-gradle@v4
         with:
-          # Only release (tag) runs write the Gradle cache.
-          cache-read-only: ${{ github.ref_type != 'tag' }}
+          # Restore the cache that pr_checks.yml saves on main. A tag run's
+          # own cache could never be restored by a later run.
+          cache-read-only: true
 
       - name: Accept Android licenses
         if: env.RELEASE == 'true'
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+
+      - name: Restore Android NDK
+        if: env.RELEASE == 'true'
+        uses: actions/cache/restore@v5
+        with:
+          path: /usr/local/lib/android/sdk/ndk/29.0.14206865
+          key: android-ndk-29.0.14206865
 
       - name: Install NDK and CMake
         if: env.RELEASE == 'true'
@@ -160,6 +161,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: native/zap_crypto -> ../../build/app/zapCryptoCargo
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Build and Deploy with Fastlane
         if: env.RELEASE == 'true'

@@ -1,4 +1,7 @@
 version: 2
+# Minor and patch updates are grouped into one PR per ecosystem, so a weekly
+# run opens a few PRs (and CI runs) instead of one per package. Major updates
+# still get their own PR, since they are the ones that need review.
 updates:
   - package-ecosystem: pub
     directory: /
@@ -8,16 +11,27 @@ updates:
     groups:
       firebase:
         patterns: ["firebase_*", "cloud_firestore"]
+      pub-minor-patch:
+        update-types: ["minor", "patch"]
   - package-ecosystem: npm
     directory: /functions/social_nudge
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        update-types: ["minor", "patch"]
   - package-ecosystem: gradle
     directory: /android
     schedule:
       interval: monthly
+    groups:
+      gradle-minor-patch:
+        update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions-minor-patch:
+        update-types: ["minor", "patch"]

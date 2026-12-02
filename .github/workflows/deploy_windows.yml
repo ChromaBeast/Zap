@@ -53,6 +53,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: native/zap_crypto -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Build zap_crypto (Rust)
         working-directory: native/zap_crypto
         run: cargo build --release --locked
@@ -174,6 +175,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: native/zap_crypto -> ../../build/windows/x64/zap_crypto
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Build Windows release with update verification
         env:
           # Fail the release instead of shipping without native crypto.
@@ -327,6 +329,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: native/zap_crypto -> ../../build/zap_crypto
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Build macOS release with update verification
         shell: bash
         env:
