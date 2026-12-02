@@ -197,6 +197,19 @@ jobs:
           workspaces: native/zap_crypto -> ../../build/zap_crypto
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
+      # Swift package checkouts (build_macos.py's --package-cache default) and
+      # CocoaPods. Restored everywhere, saved only on main: PR and tag caches
+      # are never restored by other runs.
+      - name: Restore macOS dependency caches
+        id: macos_deps
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/Library/Caches/Zap/macos-packages
+            ~/Library/Caches/CocoaPods
+            macos/Pods
+          key: macos-deps-${{ hashFiles('macos/Podfile.lock', 'macos/**/Package.resolved') }}
+
       # Same entry point as the release build; with the flag set, a missing
       # toolchain or a dylib lacking the zap_* symbols fails here. Only the
       # arm64 app slice is built (the release builds both); the bundled
@@ -205,6 +218,16 @@ jobs:
         env:
           ZAP_REQUIRE_NATIVE_CRYPTO: '1'
         run: python3 scripts/build_macos.py --arch arm64
+
+      - name: Save macOS dependency caches
+        if: github.ref == 'refs/heads/main' && steps.macos_deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            ~/Library/Caches/Zap/macos-packages
+            ~/Library/Caches/CocoaPods
+            macos/Pods
+          key: ${{ steps.macos_deps.outputs.cache-primary-key }}
 
       - name: Verify the embedded library and native cipher selection
         run: |

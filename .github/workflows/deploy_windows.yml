@@ -330,6 +330,18 @@ jobs:
         with:
           workspaces: native/zap_crypto -> ../../build/zap_crypto
           save-if: ${{ github.ref == 'refs/heads/main' }}
+      # Swift package checkouts (build_macos.py's --package-cache default) and
+      # CocoaPods. Restored everywhere, saved only on main: PR and tag caches
+      # are never restored by other runs.
+      - name: Restore macOS dependency caches
+        id: macos_deps
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/Library/Caches/Zap/macos-packages
+            ~/Library/Caches/CocoaPods
+            macos/Pods
+          key: macos-deps-${{ hashFiles('macos/Podfile.lock', 'macos/**/Package.resolved') }}
       - name: Build macOS release with update verification
         shell: bash
         env:
@@ -339,6 +351,15 @@ jobs:
           set -euo pipefail
           public_key=$(tr -d '\r\n' < windows/packaging/update-public-key.txt)
           python3 scripts/build_macos.py "--dart-define=MACOS_UPDATE_PUBLIC_KEY=$public_key" "--dart-define=MACOS_UPDATE_FEED=https://github.com/$RELEASE_REPOSITORY/releases/latest/download/macos-update.json"
+      - name: Save macOS dependency caches
+        if: github.ref == 'refs/heads/main' && steps.macos_deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            ~/Library/Caches/Zap/macos-packages
+            ~/Library/Caches/CocoaPods
+            macos/Pods
+          key: ${{ steps.macos_deps.outputs.cache-primary-key }}
       - name: Test macOS update replacement and rollback
         run: python3 -m unittest discover -s test/scripts -p 'macos*_test.py'
       - name: Verify protected Keychain access and package DMG
