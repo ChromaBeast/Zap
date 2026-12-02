@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/transfers/shared/services/nearby_send_result.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart';
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/services/system/storage/secure_storage_service.dart';
@@ -55,16 +56,29 @@ void main() {
     Zap.reset();
     await directory.delete(recursive: true);
   });
-  Future<NearbySendResult> send({bool friend = false}) =>
+  Future<NearbySendResult> send(
+          {bool friend = false, List<String>? transferIds}) =>
       HttpOverrides.runZoned(
         () => friend
             ? OfflineNearbySend(service).sendFilesToPeerWithResult(peer, [file],
+                transferIds: transferIds,
                 silentFailure: true,
                 friendSessionId: 'session',
                 friendSecret: base64UrlEncode(List.filled(32, 1)))
             : service.sendFilesToPeerWithResult(peer, [file],
-                silentFailure: true),
+                transferIds: transferIds, silentFailure: true),
         createHttpClient: (_) => http,
+      );
+  TransferRecoveryJob nearbyJob(String jobId, List<String> ids) =>
+      TransferRecoveryJob(
+        jobId: jobId,
+        kind: TransferRecoveryKind.offlineNearby,
+        updatedAt: DateTime(2026),
+        files: [
+          for (final id in ids)
+            TransferRecoveryFile(
+                transferId: id, fileName: id, fileSize: 1, filePath: id),
+        ],
       );
 
   test('receiver rejection is terminal before upload', () async {
@@ -100,8 +114,7 @@ void main() {
     expect(http.uploads, 0);
   });
 
-  test('safe failure leaves no Retry card or recovery job to resend',
-      () async {
+  test('safe failure leaves no Retry card or recovery job to resend', () async {
     // The caller reroutes this batch; a nearby Retry would deliver it twice.
     http.requestError =
         SocketException('Refused', osError: OSError('Refused', 61));
@@ -109,6 +122,40 @@ void main() {
     expect(result.terminalFailure, isFalse);
     expect(service.activeTransfers, isEmpty);
     expect(recovery.saved, isEmpty);
+  });
+
+  test('safe failure removes only its own files from nearby jobs', () async {
+    recovery.saved['older'] = nearbyJob('older', ['t1', 'other']);
+    http.requestError =
+        SocketException('Refused', osError: OSError('Refused', 61));
+    await send(transferIds: ['t1']);
+    expect(recovery.saved.keys, ['older']);
+    expect(recovery.saved['older']!.files.map((f) => f.transferId), ['other']);
+  });
+
+  test('a caller-owned friend batch leaves recovery and Retry to the caller',
+      () async {
+    // Friend share stores its own job under the first transfer id.
+    recovery.saved['t1'] = nearbyJob('t1', ['t1']);
+    final callerJob = recovery.saved['t1'];
+    http.uploadError = SocketException('Acknowledgement lost');
+    final result = await send(friend: true, transferIds: ['t1']);
+    expect(result.terminalFailure, isTrue);
+    expect(recovery.saved['t1'], same(callerJob));
+    expect(service.activeTransfers, isEmpty);
+  });
+
+  test('a cancelled batch still reports the files that arrived', () {
+    // Friend share and remote batch mark these done and cancel the rest.
+    final attempt = NearbySendAttempt()
+      ..receiverAccepted()
+      ..payloadAttempted()
+      ..fileCompleted('t1')
+      ..cancelled();
+    final result = attempt.completed;
+    expect(result.cancelled, isTrue);
+    expect(result.terminalFailure, isTrue);
+    expect(result.completedIds, {'t1'});
   });
 
   test('terminal failure keeps its Retry card and recovery job', () async {

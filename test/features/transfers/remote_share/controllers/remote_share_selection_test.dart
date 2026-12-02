@@ -163,13 +163,17 @@ void main() {
   test('a second tap while the same batch is sending does not resend it',
       () async {
     workflow.sendMode.value = TransferSendMode.remote;
-    workflow.replaceSelectedFiles([file]);
     gateway.hold = Completer<void>();
+    final second = ShareableFile(name: 'b.txt', size: 4, path: '/tmp/b.txt');
+    workflow.replaceSelectedFiles([file, second]);
     final first = workflow.sendSelectedFilesToDevice(sampleDevice());
     await pumpEventQueue();
-    await workflow.sendSelectedFilesToDevice(sampleDevice());
+    // Reordered selection: still the same batch. Not awaited, so a
+    // regression fails on the count instead of hanging on the hold.
+    workflow.reorderSelectedFiles([second, file]);
+    final again = workflow.sendSelectedFilesToDevice(sampleDevice());
     gateway.hold!.complete();
-    await first;
+    await Future.wait([first, again]);
     expect(gateway.deviceBatchCalls, 1);
     workflow.replaceSelectedFiles([file]);
     await workflow.sendSelectedFilesToDevice(sampleDevice());

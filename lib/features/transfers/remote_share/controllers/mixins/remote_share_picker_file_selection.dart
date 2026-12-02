@@ -90,7 +90,9 @@ mixin _RemoteSharePickerFileSelectionMixin
   /// or null when that send is still running.
   String? _claimSelectionSend(
       String target, String label, List<ShareableFile> files) {
-    final key = '$target|${files.map(shareableFileSelectionKey).join('|')}';
+    // Sorted, so reordering the selection mid-send still matches.
+    final keys = files.map(shareableFileSelectionKey).toList()..sort();
+    final key = '$target|${keys.join('|')}';
     if (_selectionSendsInFlight.add(key)) return key;
     AppToast.info(AppCopy.text('ui69e2109a', [label]));
     return null;
@@ -101,7 +103,8 @@ mixin _RemoteSharePickerFileSelectionMixin
     if (!_ensureAuthenticatedForSend()) return;
     final files = List<ShareableFile>.from(selectedFiles);
     if (files.isEmpty) return;
-    final claim = _claimSelectionSend('device:${device.id}', device.name, files);
+    final claim =
+        _claimSelectionSend('device:${device.id}', device.name, files);
     if (claim == null) return;
 
     try {
