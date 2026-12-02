@@ -57,11 +57,17 @@ class TransferHarness {
       .map((message) => Map<String, dynamic>.from(jsonDecode(message.text)))
       .toList();
 
-  Future<Map<String, dynamic>> waitForMessage(String type) async {
-    for (var i = 0; i < 200; i++) {
+  /// Waits by wall-clock time, not a poll count: on a loaded CI runner the
+  /// receiver's hashing and file moves can take longer than 2s. A message
+  /// that arrives returns at once, so this only slows real failures.
+  Future<Map<String, dynamic>> waitForMessage(String type,
+      {Duration timeout = const Duration(seconds: 15)}) async {
+    final clock = Stopwatch()..start();
+    while (true) {
       final matching =
           controlMessages.where((message) => message['type'] == type);
       if (matching.isNotEmpty) return matching.last;
+      if (clock.elapsed >= timeout) break;
       await Future<void>.delayed(const Duration(milliseconds: 10));
     }
     fail(
