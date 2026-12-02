@@ -1,0 +1,5 @@
+• Faster nearby sends: files start sending right away instead of waiting for a full integrity check first, and still arrive verified.
+• Faster link and offline nearby transfers, with less extra disk reading on both ends.
+• History opens and searches faster on devices with lots of transfers.
+• Photo previews use far less memory and swipe more smoothly.
+• Thumbnails for images you pick to send, and better battery life on the home screen.
