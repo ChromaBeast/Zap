@@ -27,9 +27,10 @@ env:
 jobs:
   validate:
     name: Validate Codebase
-    # macOS so the macOS release-script unit tests run on their own platform.
-    runs-on: macos-latest
-    timeout-minutes: 60
+    # Same bundled test run as pr_checks.yml: compiling each test file on its
+    # own took over 25 minutes on a hosted runner, the bundle takes about 3.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
@@ -43,10 +44,26 @@ jobs:
       - run: flutter pub get
       - run: dart run scripts/check_dart_file_lengths.dart
       - run: flutter analyze lib
-      - run: flutter test --coverage
+      - run: dart run scripts/check_zap_locator_usage.dart
+      - run: dart run scripts/check_empty_catches.dart
+      # Lets the native-cipher tests run instead of skip, as in pr_checks.yml.
+      - name: Set up Rust
+        uses: ./.github/actions/setup-rust
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/zap_crypto -> target
+      - name: Build zap_crypto (Rust)
+        working-directory: native/zap_crypto
+        run: cargo build --release --locked
+      - name: Run tests with coverage
+        run: |
+          dart run scripts/generate_test_bundle.dart
+          flutter test --coverage test/_bundle/*_bundle.dart
       - run: dart run scripts/check_coverage.dart
+      # macos_*_test.py runs in build_macos, on macOS.
       - name: Run script unit tests
-        run: python3 -m unittest discover -s test/scripts -p '*_test.py'
+        run: python3 -m unittest discover -s test/scripts -p '[!m]*_test.py'
 
   # Builds upload their files straight onto a draft release in this
   # repository, so nothing is staged as a workflow artifact (artifacts
@@ -153,6 +170,10 @@ jobs:
       # zap_crypto (Rust AES-GCM) is built by windows/zap_crypto.cmake.
       - name: Set up Rust
         uses: ./.github/actions/setup-rust
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/zap_crypto -> ../../build/windows/x64/zap_crypto
       - name: Build Windows release with update verification
         env:
           # Fail the release instead of shipping without native crypto.
@@ -277,9 +298,6 @@ jobs:
           path: artifacts/*
           if-no-files-found: error
           retention-days: 1
-      - name: Clean up Rust
-        if: always()
-        uses: ./.github/actions/cleanup-rust
 
   build_macos:
     name: Build Universal macOS DMG and Signed Update Feed
@@ -305,6 +323,10 @@ jobs:
         uses: ./.github/actions/setup-rust
         with:
           targets: aarch64-apple-darwin x86_64-apple-darwin
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/zap_crypto -> ../../build/zap_crypto
       - name: Build macOS release with update verification
         shell: bash
         env:
@@ -360,9 +382,6 @@ jobs:
           path: artifacts/*
           if-no-files-found: error
           retention-days: 1
-      - name: Clean up Rust
-        if: always()
-        uses: ./.github/actions/cleanup-rust
 
   publish:
     name: Publish Public Desktop Update

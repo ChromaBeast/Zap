@@ -15,6 +15,7 @@ export function SiteHeader() {
           <Link href="/#app">App</Link>
           <Link href="/#security">Security</Link>
           <Link href="/#alpha">Alpha</Link>
+          <Link href="/changelog">Changelog</Link>
           <Link href="/privacy">Privacy</Link>
         </nav>
         <LinkButton href="/#download" small>

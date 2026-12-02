@@ -105,6 +105,11 @@ jobs:
       - name: Set up Rust
         uses: ./.github/actions/setup-rust
 
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/zap_crypto -> target
+
       # Builds the host library so the Dart native-cipher tests run rather than
       # skip, and runs the crate's own tests.
       - name: Test and build zap_crypto (Rust)
@@ -124,10 +129,6 @@ jobs:
 
       - name: Enforce coverage threshold
         run: dart run scripts/check_coverage.dart
-
-      - name: Clean up Rust
-        if: always()
-        uses: ./.github/actions/cleanup-rust
 
   macos_native_crypto:
     name: macOS app bundles Rust crypto
@@ -154,12 +155,19 @@ jobs:
         with:
           targets: aarch64-apple-darwin x86_64-apple-darwin
 
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/zap_crypto -> ../../build/zap_crypto
+
       # Same entry point as the release build; with the flag set, a missing
-      # toolchain or a dylib lacking the zap_* symbols fails here.
+      # toolchain or a dylib lacking the zap_* symbols fails here. Only the
+      # arm64 app slice is built (the release builds both); the bundled
+      # zap_crypto dylib is still universal and checked below.
       - name: Build the macOS app
         env:
           ZAP_REQUIRE_NATIVE_CRYPTO: '1'
-        run: python3 scripts/build_macos.py
+        run: python3 scripts/build_macos.py --arch arm64
 
       - name: Verify the embedded library and native cipher selection
         run: |
@@ -173,10 +181,6 @@ jobs:
           codesign --verify --deep --strict "$app"
           # Loads the bundled arm64 slice and asserts the Rust cipher is chosen.
           ZAP_CRYPTO_LIB="$lib" flutter test             test/features/transfers/shared/services/networking/webrtc/webrtc_native_chunk_cipher_test.dart             test/features/transfers/shared/services/networking/webrtc/webrtc_chunk_cipher_factory_test.dart             test/shared/native/native_sha256_test.dart
-
-      - name: Clean up Rust
-        if: always()
-        uses: ./.github/actions/cleanup-rust
 
   browser:
     name: Browser transfers and compilation

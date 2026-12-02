@@ -3,8 +3,7 @@ description: >-
   Installs a minimal stable Rust toolchain into this job's temp directory
   ($RUNNER_TEMP/rust), never the runner user's home, adds the requested
   targets, and exports CARGO_HOME, RUSTUP_HOME and PATH for later steps.
-  Pair with ./.github/actions/cleanup-rust under `if: always()` at the end of
-  the job. Needed by native/zap_crypto.
+  Needed by native/zap_crypto.
 
 inputs:
   targets:

@@ -155,6 +155,12 @@ jobs:
         with:
           targets: aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
 
+      - name: Cache Rust build
+        if: env.RELEASE == 'true'
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/zap_crypto -> ../../build/app/zapCryptoCargo
+
       - name: Build and Deploy with Fastlane
         if: env.RELEASE == 'true'
         working-directory: android
@@ -203,6 +209,3 @@ jobs:
           rm -f android/fastlane/api-key.json
           rm -f android/key.properties
 
-      - name: Clean up Rust
-        if: always() && env.RELEASE == 'true'
-        uses: ./.github/actions/cleanup-rust
