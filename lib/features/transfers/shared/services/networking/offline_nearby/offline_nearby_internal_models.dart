@@ -85,6 +85,7 @@ class _OfflineNearbyReceiveResolution {
     required this.relativePath,
     required this.tempPath,
     this.expectedSha256,
+    this.streamedSha256,
   });
 
   final String destinationDirectory;
@@ -92,6 +93,24 @@ class _OfflineNearbyReceiveResolution {
   final String relativePath;
   final String tempPath;
   final String? expectedSha256;
+
+  /// SHA-256 of every byte written to [tempPath], hashed as it was written.
+  /// Null for a resumed file, whose prefix was never seen by this request;
+  /// finalization then re-reads the temp file instead.
+  final String? streamedSha256;
+
+  _OfflineNearbyReceiveResolution withDigests({
+    String? expectedSha256,
+    String? streamedSha256,
+  }) =>
+      _OfflineNearbyReceiveResolution(
+        destinationDirectory: destinationDirectory,
+        duplicatePolicy: duplicatePolicy,
+        relativePath: relativePath,
+        tempPath: tempPath,
+        expectedSha256: expectedSha256 ?? this.expectedSha256,
+        streamedSha256: streamedSha256 ?? this.streamedSha256,
+      );
 }
 
 class _OfflineNearbySecureSession {
