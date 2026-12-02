@@ -85,11 +85,27 @@ mixin _RemoteSharePickerFileSelectionMixin
       ..addAll(files);
   }
 
+  /// The selection stays set until a send finishes, so a second tap on the
+  /// same target would deliver the batch twice. Returns the claim to release,
+  /// or null when that send is still running.
+  String? _claimSelectionSend(
+      String target, String label, List<ShareableFile> files) {
+    // Sorted, so reordering the selection mid-send still matches.
+    final keys = files.map(shareableFileSelectionKey).toList()..sort();
+    final key = '$target|${keys.join('|')}';
+    if (_selectionSendsInFlight.add(key)) return key;
+    AppToast.info(AppCopy.text('ui69e2109a', [label]));
+    return null;
+  }
+
   @override
   Future<void> sendSelectedFilesToDevice(DeviceModel device) async {
     if (!_ensureAuthenticatedForSend()) return;
     final files = List<ShareableFile>.from(selectedFiles);
     if (files.isEmpty) return;
+    final claim =
+        _claimSelectionSend('device:${device.id}', device.name, files);
+    if (claim == null) return;
 
     try {
       await Zap.find<SmartTransferCoordinator>()
@@ -109,6 +125,8 @@ mixin _RemoteSharePickerFileSelectionMixin
         fallbackTitle: AppCopy.text('ui8f6e8163'),
         fallbackDetail: AppCopy.text('ui6e13cbcb'),
       );
+    } finally {
+      _selectionSendsInFlight.remove(claim);
     }
   }
 
@@ -120,6 +138,8 @@ mixin _RemoteSharePickerFileSelectionMixin
     if (!_ensureAuthenticatedForSend()) return;
     final files = List<ShareableFile>.from(selectedFiles);
     if (files.isEmpty) return;
+    final claim = _claimSelectionSend('friend:$targetUid', friendName, files);
+    if (claim == null) return;
 
     try {
       final friend = _friendsService.friends.firstWhereOrNull(
@@ -156,6 +176,8 @@ mixin _RemoteSharePickerFileSelectionMixin
         fallbackTitle: AppCopy.text('ui8f6e8163'),
         fallbackDetail: AppCopy.text('uiff9fd14e'),
       );
+    } finally {
+      _selectionSendsInFlight.remove(claim);
     }
   }
 
@@ -171,6 +193,9 @@ mixin _RemoteSharePickerFileSelectionMixin
     }
     final files = List<ShareableFile>.from(selectedFiles);
     if (files.isEmpty) return false;
+    final claim = _claimSelectionSend(
+        'nearby:${peer.uid}:${peer.deviceId}', peer.displayName, files);
+    if (claim == null) return false;
 
     try {
       await Zap.find<SmartTransferCoordinator>()
@@ -192,6 +217,8 @@ mixin _RemoteSharePickerFileSelectionMixin
         fallbackDetail: AppCopy.text('ui5f8d9a4a'),
       );
       return false;
+    } finally {
+      _selectionSendsInFlight.remove(claim);
     }
   }
 

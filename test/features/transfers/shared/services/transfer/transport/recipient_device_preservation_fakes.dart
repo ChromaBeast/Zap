@@ -57,10 +57,12 @@ class RecipientNearbyService extends Fake implements LocalNearbyService {
   @override
   Future<NearbySendResult> sendFilesToPeerWithResult(
       LocalNearbyPeer peer, List<ShareableFile> files,
-      {Duration handshakeTimeout = const Duration(seconds: 4),
+      {List<String>? transferIds,
+      Duration handshakeTimeout = const Duration(seconds: 4),
       bool silentFailure = false,
       String? friendSessionId,
-      String? friendSecret}) async {
+      String? friendSecret,
+      void Function()? onTransferStarted}) async {
     expect(friendSessionId, 'friend-session');
     expect(friendSecret, 'secret');
     sent.add(peer);

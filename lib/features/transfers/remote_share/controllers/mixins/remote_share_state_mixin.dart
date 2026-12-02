@@ -30,6 +30,9 @@ mixin _RemoteShareStateMixin on AppFeatureState {
   final Map<String, String> _transferSessionIds = {};
   String? _currentTransferId;
   final Set<String> _requestActionsInFlight = {};
+
+  /// Target + selection keys of sends still running; see `_guardSend`.
+  final Set<String> _selectionSendsInFlight = {};
   final Map<String, DateTime> _lastNudgeTimes = {};
   final Map<String, String> _transferRuntimeOwners = {};
   String? runtimeOwnerForTransfer(String transferId) =>

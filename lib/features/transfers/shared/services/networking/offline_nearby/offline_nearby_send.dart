@@ -62,6 +62,11 @@ extension OfflineNearbySend on OfflineNearbyService {
     final attempt = NearbySendAttempt();
     var awaitingReceiver = false;
     final settledIds = <String>{};
+    // Friend share and remote batch pass their own card ids and keep their
+    // own recovery job and Retry; a nearby copy would resend the batch.
+    final callerOwned = friendMode && transferIds != null;
+    final batchIds = descriptors.map((item) => item.transferId).toList();
+    if (callerOwned) _callerOwnedRecoveryIds.addAll(batchIds);
     try {
       _rememberNearbyRecovery(peer, descriptors);
       final capabilities = await _fetchPeerCapabilities(peer);
@@ -185,6 +190,7 @@ extension OfflineNearbySend on OfflineNearbyService {
           attempt.payloadAttempted();
           onTransferStarted?.call();
           await _transferAcceptedFile(peer, session, desc, capabilities);
+          attempt.fileCompleted(desc.transferId);
           settledIds.add(desc.transferId);
         } on _OfflineNearbyTransferCancelledException catch (e) {
           attempt.cancelled();
@@ -220,6 +226,15 @@ extension OfflineNearbySend on OfflineNearbyService {
               !settledIds.contains(item.transferId) &&
               !_isNearbyTransferCancelled(item.transferId))
           .toList();
+      final result = attempt.failure(e,
+          uncertainRequest: awaitingReceiver && !isNearbyConnectionFailure(e));
+      if (callerOwned || (silentFailure && !result.terminalFailure)) {
+        // The caller retries or reroutes this batch; a Retry card or
+        // recovery job here would let the user deliver it a second time.
+        _dropNearbyRecoveryJob(batchIds);
+        batchIds.forEach(_dismissTransfer);
+        return result;
+      }
       _armRetry(peer, pending);
       _updateNearbyRecovery(
         pending.map((item) => item.transferId),
@@ -233,8 +248,9 @@ extension OfflineNearbySend on OfflineNearbyService {
           fallbackDetail: AppCopy.text('uiebb598e8'),
         );
       }
-      return attempt.failure(e,
-          uncertainRequest: awaitingReceiver && !isNearbyConnectionFailure(e));
+      return result;
+    } finally {
+      if (callerOwned) _callerOwnedRecoveryIds.removeAll(batchIds);
     }
   }
 }

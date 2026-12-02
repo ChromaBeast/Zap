@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -158,6 +159,25 @@ void main() {
     final summary = workflow.selectionDedupeSummary.value;
     expect(summary.skippedCount, 1);
     expect(summary.skippedNames, ['a.txt']);
+  });
+  test('a second tap while the same batch is sending does not resend it',
+      () async {
+    workflow.sendMode.value = TransferSendMode.remote;
+    gateway.hold = Completer<void>();
+    final second = ShareableFile(name: 'b.txt', size: 4, path: '/tmp/b.txt');
+    workflow.replaceSelectedFiles([file, second]);
+    final first = workflow.sendSelectedFilesToDevice(sampleDevice());
+    await pumpEventQueue();
+    // Reordered selection: still the same batch. Not awaited, so a
+    // regression fails on the count instead of hanging on the hold.
+    workflow.reorderSelectedFiles([second, file]);
+    final again = workflow.sendSelectedFilesToDevice(sampleDevice());
+    gateway.hold!.complete();
+    await Future.wait([first, again]);
+    expect(gateway.deviceBatchCalls, 1);
+    workflow.replaceSelectedFiles([file]);
+    await workflow.sendSelectedFilesToDevice(sampleDevice());
+    expect(gateway.deviceBatchCalls, 2);
   });
   test(
       'device send clears successful selection and preserves files when send fails',

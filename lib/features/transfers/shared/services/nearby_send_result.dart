@@ -11,11 +11,17 @@ enum NearbySendStatus {
 
 /// Whether the original batch can safely be retried on another transport.
 class NearbySendResult {
-  const NearbySendResult(this.status, {this.detail});
+  const NearbySendResult(this.status,
+      {this.detail, this.completedIds = const <String>{}});
 
   final NearbySendStatus status;
   final String? detail;
+
+  /// Files the receiver fully received, so a caller can keep their outcome
+  /// when the rest of the batch was cancelled.
+  final Set<String> completedIds;
   bool get started => status == NearbySendStatus.started;
+  bool get cancelled => status == NearbySendStatus.cancelled;
   bool get terminalFailure =>
       status != NearbySendStatus.started &&
       status != NearbySendStatus.safeFailure;
@@ -26,13 +32,16 @@ class NearbySendAttempt {
   bool _receiverAccepted = false;
   bool _payloadAttempted = false;
   NearbySendStatus? _interruption;
+  final _completedIds = <String>{};
 
   void receiverAccepted() => _receiverAccepted = true;
   void payloadAttempted() => _payloadAttempted = true;
   void cancelled() => _interruption = NearbySendStatus.cancelled;
+  void fileCompleted(String transferId) => _completedIds.add(transferId);
 
   NearbySendResult get completed => NearbySendResult(
         _interruption ?? NearbySendStatus.started,
+        completedIds: Set.unmodifiable(_completedIds),
       );
 
   NearbySendResult failure(Object error, {bool uncertainRequest = false}) =>
