@@ -22,11 +22,10 @@ extension NearbyNativeTransportServicePersistence
 
   Future<void> _discardIncomingUri(String uri) async {
     try {
-      final file = File(uri);
-      if (await file.exists()) {
-        await file.delete();
-      }
-    } catch (_) {}
+      await _fileCopier.discard(uri);
+    } catch (error) {
+      Zap.log('NearbyNativeTransport: discarding payload failed: $error');
+    }
   }
 
   Future<_ResolvedIncomingPath> _resolveIncomingPath({

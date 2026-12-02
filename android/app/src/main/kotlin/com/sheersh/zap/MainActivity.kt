@@ -32,6 +32,14 @@ class MainActivity : FlutterActivity() {
             FileActionsHandler(this).handle(call, result)
         }
 
+        val nearbyCopyHandler = NearbyCopyHandler(this)
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "zap/nearby_copy"
+        ).setMethodCallHandler { call, result ->
+            nearbyCopyHandler.handle(call, result)
+        }
+
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "zap/restart"
