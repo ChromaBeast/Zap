@@ -59,10 +59,13 @@ extension WebRTCConnectionHandlerData on WebRTCManager {
             });
         try {
           final source = await ShareableFile.fromPlatformFile(fileToUpload);
+          // A trailer-capable peer gets the digest in `end`, hashed while the
+          // file streams; an older peer still waits for it up front.
           await sendData(
             name: fileToUpload.name,
             size: source.size,
-            sha256: await TransferChecksum.sha256ForShareableFile(source),
+            computeSha256: () =>
+                TransferChecksum.sha256ForShareableFile(source),
             transferSessionId: transferSessionId,
             createStream: source.openRead,
           );

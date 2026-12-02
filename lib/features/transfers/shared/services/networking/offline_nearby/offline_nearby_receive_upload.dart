@@ -172,15 +172,7 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
         transferId,
         accepted,
         file,
-        deferredDigest == null
-            ? resolution
-            : _OfflineNearbyReceiveResolution(
-                destinationDirectory: resolution.destinationDirectory,
-                duplicatePolicy: resolution.duplicatePolicy,
-                relativePath: resolution.relativePath,
-                tempPath: resolution.tempPath,
-                expectedSha256: deferredDigest,
-              ),
+        resolution.withDigests(expectedSha256: deferredDigest),
       );
       if (savedPath == null) {
         await _writeJson(
