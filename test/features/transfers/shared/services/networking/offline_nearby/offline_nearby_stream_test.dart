@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
@@ -31,6 +33,12 @@ void main() {
     final files = await h.received();
     expect(files, hasLength(1));
     expect(await files.single.readAsBytes(), await source.readAsBytes());
+  }
+
+  void expectIntegrityFailure(String transferId) {
+    final transfer = h.receiver.debugTransfer(transferId);
+    expect(transfer?.status, 'Failed (receive)');
+    expect(transfer?.detail, contains('Integrity verification failed'));
   }
 
   group('v3 streamed upload', () {
@@ -131,6 +139,40 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 300));
       expect(await h.received(), isEmpty);
       expect(h.temp(offer.transferId).existsSync(), isFalse);
+    });
+
+    test('an up-front sha256 is checked against the streamed digest', () async {
+      final source = await h.makeFile(3 * _mb + 7);
+      final digest = sha256.convert(await source.readAsBytes()).toString();
+      final offer =
+          await h.offer(source, sha256: digest, deferredSha256: false);
+      await h.send(offer, deferredSha256: false);
+      await expectReceived(source);
+      expect(h.receiver.debugTransfer(offer.transferId)?.status, 'Completed');
+    });
+
+    test('bytes that do not match the declared sha256 fail the file', () async {
+      final source = await h.makeFile(3 * _mb + 7);
+      final other = sha256.convert([1, 2, 3]).toString();
+      final offer = await h.offer(source, sha256: other, deferredSha256: false);
+      await expectLater(
+          h.send(offer, deferredSha256: false), throwsA(anything));
+      expect(await h.received(), isEmpty);
+      expect(h.temp(offer.transferId).existsSync(), isFalse);
+      expectIntegrityFailure(offer.transferId);
+    });
+
+    test('a tampered resume prefix fails verification on re-read', () async {
+      final source = await h.makeFile(3 * _mb + 7);
+      final offer = await h.offer(source);
+      final partial = h.temp(offer.transferId);
+      await partial.parent.create(recursive: true);
+      final prefix = (await source.readAsBytes()).sublist(0, 2 * _mb);
+      prefix[_mb + 10] ^= 0xff;
+      await partial.writeAsBytes(prefix);
+      await expectLater(h.send(offer), throwsA(anything));
+      expect(await h.received(), isEmpty);
+      expectIntegrityFailure(offer.transferId);
     });
 
     // A finished receiver cancel drops the secure session; the resume query

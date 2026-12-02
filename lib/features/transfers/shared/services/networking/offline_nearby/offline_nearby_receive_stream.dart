@@ -89,6 +89,13 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
     accepted.secureSession.lastStreamErrors.remove(transferId);
     var written = startChunk * chunkSize;
     String? deferredDigest;
+    // Hashed as written, so finalizing needs no second pass over the file. A
+    // resumed file's prefix was written by an earlier request; it is verified
+    // by re-reading the finished file instead.
+    final digest =
+        startChunk == 0 && (digestTrailer || resolution.expectedSha256 != null)
+            ? StreamingFileDigest()
+            : null;
     // A failed frame is answered at once, then the rest of the body is read
     // and discarded: abandoning it would drop the connection before the
     // sender can read the answer.
@@ -127,6 +134,7 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
             reason: 'user_cancelled');
       }
       await raf.writeFrom(plain);
+      await digest?.add(plain is Uint8List ? plain : Uint8List.fromList(plain));
       written += plainSize;
       _updateTransfer(
         transferId,
@@ -167,15 +175,10 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
         transferId,
         accepted,
         file,
-        deferredDigest == null
-            ? resolution
-            : _OfflineNearbyReceiveResolution(
-                destinationDirectory: resolution.destinationDirectory,
-                duplicatePolicy: resolution.duplicatePolicy,
-                relativePath: resolution.relativePath,
-                tempPath: resolution.tempPath,
-                expectedSha256: deferredDigest,
-              ),
+        resolution.withDigests(
+          expectedSha256: deferredDigest,
+          streamedSha256: await _finishStreamedDigest(digest),
+        ),
       );
       if (savedPath == null) {
         await _writeStreamJson(
@@ -188,6 +191,20 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
       if (failure != null) return; // already answered; sender hung up
       await _abortIncomingStream(
           request, requestId, transferId, accepted, file, resolution, error);
+    } finally {
+      digest?.dispose();
+    }
+  }
+
+  /// Null when nothing was hashed or the worker failed; finalization then
+  /// falls back to re-reading the temp file.
+  Future<String?> _finishStreamedDigest(StreamingFileDigest? digest) async {
+    if (digest == null) return null;
+    try {
+      return await digest.finish();
+    } on Object catch (error) {
+      Zap.log('OfflineNearby: streamed digest failed (${error.runtimeType})');
+      return null;
     }
   }
 

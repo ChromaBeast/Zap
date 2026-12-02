@@ -51,6 +51,8 @@ extension OfflineNearbyStreamDebug on OfflineNearbyService {
     required String fileName,
     required int fileSize,
     required String destinationDirectory,
+    String? sha256,
+    bool deferredSha256 = true,
   }) async {
     final session = await _createSecureSession(requestId, senderPublicKey);
     session.verified = true;
@@ -59,7 +61,8 @@ extension OfflineNearbyStreamDebug on OfflineNearbyService {
       transferId: transferId,
       fileName: fileName,
       fileSize: fileSize,
-      deferredSha256: true,
+      sha256: sha256,
+      deferredSha256: deferredSha256,
     );
     _secureSessions[requestId] = session;
     _acceptedRequests[requestId] = _OfflineNearbyAcceptedRequest(
@@ -82,7 +85,8 @@ extension OfflineNearbyStreamDebug on OfflineNearbyService {
   }
 
   /// Runs the post-handshake sender flow: capabilities, resume query, upload.
-  /// [forceLegacy] behaves like a v2 sender talking to a v3 receiver.
+  /// [forceLegacy] behaves like a v2 sender talking to a v3 receiver;
+  /// [deferredSha256] false sends no digest trailer, as for an up-front hash.
   @visibleForTesting
   Future<void> debugSendFile({
     required OfflineNearbyPeer peer,
@@ -90,6 +94,7 @@ extension OfflineNearbyStreamDebug on OfflineNearbyService {
     required ShareableFile file,
     required String transferId,
     bool forceLegacy = false,
+    bool deferredSha256 = true,
   }) async {
     final desc =
         _buildOutgoingFiles([file], [transferId], peer.displayName).single;
@@ -97,10 +102,10 @@ extension OfflineNearbyStreamDebug on OfflineNearbyService {
     (_debugOutgoing[this] ??= {})[transferId] =
         (peer: peer, session: session, requestId: requestId, desc: desc);
     var capabilities = await _fetchPeerCapabilities(peer);
-    if (forceLegacy) {
-      capabilities = _OfflineNearbyPeerCapabilities(
-          deferredSha256: capabilities.deferredSha256);
-    }
+    capabilities = _OfflineNearbyPeerCapabilities(
+      deferredSha256: capabilities.deferredSha256 && deferredSha256,
+      streamUpload: capabilities.streamUpload && !forceLegacy,
+    );
     await _transferAcceptedFile(peer, session, desc, capabilities);
   }
 

@@ -61,9 +61,8 @@ extension OfflineNearbyReceivePaths on OfflineNearbyService {
     final finalPath = await _resolveFinalPath(resolution);
     final finalFile = File(finalPath);
     if (resolution.expectedSha256 != null) {
-      final actualSha256 = await TransferChecksum.sha256ForFilePath(
-        tempFile.path,
-      );
+      final actualSha256 = resolution.streamedSha256 ??
+          await TransferChecksum.sha256ForFilePath(tempFile.path);
       if (actualSha256 != resolution.expectedSha256) {
         if (await tempFile.exists()) await tempFile.delete();
         throw StateError('Integrity verification failed for ${file.fileName}.');
