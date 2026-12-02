@@ -243,7 +243,7 @@ jobs:
       # android/app/build.gradle.kts pins this NDK; the hosted image may not
       # ship it. Same key as the release workflow, which only restores it.
       - name: Cache Android NDK
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: /usr/local/lib/android/sdk/ndk/29.0.14206865
           key: android-ndk-29.0.14206865
@@ -354,7 +354,7 @@ jobs:
 
       # The CLI downloads the emulator JARs on first use.
       - name: Cache Firebase emulators
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.cache/firebase/emulators
           key: firebase-emulators-15.36.0

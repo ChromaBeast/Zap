@@ -71,7 +71,7 @@ jobs:
 
       - name: Restore Android NDK
         if: env.RELEASE == 'true'
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: /usr/local/lib/android/sdk/ndk/29.0.14206865
           key: android-ndk-29.0.14206865
