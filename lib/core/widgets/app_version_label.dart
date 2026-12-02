@@ -12,7 +12,7 @@ class AppVersionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final effectiveStyle = style ??
         AppTokens.label.copyWith(
-          color: AppTokens.tertiaryTextFor(context),
+          color: AppTokens.mutedTextFor(context),
         );
 
     return FutureBuilder<PackageInfo>(

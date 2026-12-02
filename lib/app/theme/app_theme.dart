@@ -8,12 +8,6 @@ part 'app_theme_foundations.dart';
 
 /// Material 3 Expressive themes with the Neutral colour scheme.
 class AppTheme {
-  static const Color primaryColor = AppTokens.signalBlue;
-  static const Color secondaryColor = AppTokens.signalAmber;
-  static const Color accentTeal = AppTokens.signalGreen;
-  static const Color warningColor = AppTokens.signalAmber;
-  static const Color errorColor = AppTokens.signalRose;
-
   static TextTheme bodyTextTheme(TextTheme baseTheme) =>
       baseTheme.apply(fontFamily: AppTokens.fontFamily);
 
@@ -51,11 +45,11 @@ class AppTheme {
     );
   }
 
-  static ThemeData get lightTheme => _build(_neutralScheme(Brightness.light));
+  static ThemeData get lightTheme => _build(AppColorSchemes.light);
 
-  static ThemeData get darkTheme => _build(_neutralScheme(Brightness.dark));
+  static ThemeData get darkTheme => _build(AppColorSchemes.dark);
 
-  static ThemeData get superDarkTheme => _build(_superDarkScheme());
+  static ThemeData get superDarkTheme => _build(AppColorSchemes.superDark);
 
   static bool isSuperDarkTheme(ThemeData theme) =>
       theme.brightness == Brightness.dark &&

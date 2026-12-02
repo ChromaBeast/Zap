@@ -37,12 +37,11 @@ class AppCheckbox extends StatelessWidget {
               )
             : null);
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final expressiveTheme = M3ETheme.of(context);
     // Figma checkbox: 24 px box in brand blue, flush with the row's edge. The
     // whole row is the tap target, so the box needs no padding slot.
     final scheme = expressiveTheme.colorScheme.copyWith(
-      primary: isDark ? AppTokens.signalBlue : AppTokens.primaryDark,
+      primary: AppTokens.brandFor(context),
       onPrimary: Colors.white,
     );
     final control = M3ETheme(

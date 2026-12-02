@@ -126,7 +126,7 @@ class _ScanScreenState extends State<ScanScreen> {
         final cameraReady =
             _cameraSupported && _scannerController?.value.error == null;
         return Scaffold(
-          backgroundColor: AppTokens.bgDark,
+          backgroundColor: AppColorSchemes.dark.surface,
           body: Stack(
             children: [
               if (!cameraReady)

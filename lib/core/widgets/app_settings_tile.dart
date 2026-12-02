@@ -77,7 +77,7 @@ class AppSettingsChevron extends StatelessWidget {
     return Icon(
       Icons.chevron_right_rounded,
       size: 20,
-      color: AppTokens.tertiaryTextFor(context),
+      color: AppTokens.mutedTextFor(context),
     );
   }
 }

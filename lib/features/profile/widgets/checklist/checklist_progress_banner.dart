@@ -68,7 +68,7 @@ class ChecklistProgressBanner extends StatelessWidget {
               size: 52,
               strokeWidth: 5,
               color: ringColor,
-              backgroundColor: isDark ? AppTokens.raisedDark : AppTokens.raised,
+              backgroundColor: AppTokens.elevatedFor(context),
               child: Text(
                 '$percent%',
                 style: AppTokens.label.copyWith(

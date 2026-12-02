@@ -83,7 +83,7 @@ class _HeroSendCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fill = AppTokens.primaryDark;
+    final fill = AppTokens.brandFill;
     return Material(
       color: fill,
       borderRadius: BorderRadius.circular(AppTokens.r20),

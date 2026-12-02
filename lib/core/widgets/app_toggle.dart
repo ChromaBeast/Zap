@@ -31,18 +31,17 @@ class AppToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final scheme = theme.colorScheme;
     final expressiveTheme = M3ETheme.of(context);
     final toggleScheme = expressiveTheme.colorScheme.copyWith(
-      primary: isDark ? AppTokens.signalBlue : AppTokens.primaryDark,
+      primary: AppTokens.brandFor(context),
       onPrimary: Colors.white,
       primaryContainer: Colors.white,
-      surface: isDark ? AppTokens.surfaceDark : AppTokens.surface,
-      surfaceContainerHighest:
-          isDark ? AppTokens.border : AppTokens.lightBorder,
-      onSurface: AppTokens.textFor(context),
-      onSurfaceVariant:
-          isDark ? AppTokens.inkPrimaryDk : AppTokens.inkSecondary,
-      outline: isDark ? AppTokens.inkSecDk : AppTokens.inkSecondary,
+      surface: scheme.surfaceContainer,
+      surfaceContainerHighest: scheme.outline,
+      onSurface: scheme.onSurface,
+      onSurfaceVariant: isDark ? scheme.onSurface : scheme.onSurfaceVariant,
+      outline: scheme.onSurfaceVariant,
     );
     // Figma switch: 52×32 track, deep blue when on.
     final control = SizedBox(

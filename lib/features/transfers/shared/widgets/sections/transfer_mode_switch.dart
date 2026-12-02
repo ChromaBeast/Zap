@@ -43,7 +43,7 @@ class TransferModeSwitch extends StatelessWidget {
   Widget _option(BuildContext context, TransferSendMode value) {
     final selected = value == mode;
     final iconColor =
-        selected ? AppTokens.signalBlue : AppTokens.tertiaryTextFor(context);
+        selected ? AppTokens.signalBlue : AppTokens.mutedTextFor(context);
     return Semantics(
       button: true,
       selected: selected,

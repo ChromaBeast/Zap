@@ -205,7 +205,7 @@ class _ZapTextFieldState extends State<AppTextField> {
               helperText: widget.helperText,
               helperMaxLines: 3,
               helperStyle: AppTokens.bodyMd.copyWith(
-                color: AppTokens.tertiaryTextFor(context),
+                color: AppTokens.mutedTextFor(context),
               ),
               prefixIcon: widget.prefixIcon == null
                   ? null

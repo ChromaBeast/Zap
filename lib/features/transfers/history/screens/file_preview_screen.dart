@@ -75,7 +75,7 @@ class _FilePreviewScreenState extends State<FilePreviewScreen> {
             child: AppIconButton(
               icon: Icons.close_rounded,
               iconSize: 20,
-              color: AppTokens.inkPrimaryDk,
+              color: AppColorSchemes.dark.onSurface,
               backgroundColor: Colors.white.withValues(alpha: 0.12),
               onTap: () => Zap.back(),
             ),
@@ -90,9 +90,9 @@ class _FilePreviewScreenState extends State<FilePreviewScreen> {
               currentItem.fileName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: AppTokens.fontFamily,
-                color: AppTokens.inkPrimaryDk,
+                color: AppColorSchemes.dark.onSurface,
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
               ),
@@ -103,9 +103,9 @@ class _FilePreviewScreenState extends State<FilePreviewScreen> {
               '${currentItem.userOrDeviceName}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: AppTokens.fontFamily,
-                color: AppTokens.inkSecDk,
+                color: AppColorSchemes.dark.onSurfaceVariant,
                 fontSize: 13,
               ),
             ),
@@ -181,9 +181,9 @@ class _ErrorPreviewState extends StatelessWidget {
             color: Colors.white.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(AppTokens.r20),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.insert_drive_file_outlined,
-            color: AppTokens.inkSecDk,
+            color: AppColorSchemes.dark.onSurfaceVariant,
             size: 32,
           ),
         ),
@@ -191,9 +191,9 @@ class _ErrorPreviewState extends StatelessWidget {
         Text(
           message,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: AppTokens.fontFamily,
-            color: AppTokens.inkPrimaryDk,
+            color: AppColorSchemes.dark.onSurface,
             fontSize: 15,
             fontWeight: FontWeight.w500,
           ),

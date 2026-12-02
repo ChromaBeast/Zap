@@ -17,13 +17,13 @@ Widget _buildTransferProgressContent({
   final isTerminal =
       phase.isTerminal || TransferStringUtils.isTerminalStatus(status);
   final barColor =
-      transfer.isDownload ? AppTheme.accentTeal : AppTheme.primaryColor;
+      transfer.isDownload ? AppTokens.signalGreen : AppTokens.signalBlue;
   final recovery = _deriveFallbackRecoveryAction(transfer);
   final footer = _buildTransferProgressFooter(
     context: context,
     theme: Theme.of(context),
     detail: transfer.detail,
-    tertiaryText: AppTokens.tertiaryTextFor(context),
+    tertiaryText: AppTokens.mutedTextFor(context),
     hasAction: hasAction && !cancelAsClose,
     action: transfer.action,
     actionLabel: transfer.actionLabel,

@@ -1,77 +1,45 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:zap/core/theme/app_color_schemes.dart';
 import 'package:zap/core/theme/app_motion.dart';
+
+export 'package:zap/core/theme/app_color_schemes.dart';
 
 enum AmbientMode { none, breathe, pulse, particles }
 
 /// Material 3 Expressive design tokens for Zap, Neutral colour scheme.
 ///
-/// Mirrors the `zap` Figma file: colours come from
-/// `ColorScheme.fromSeed(seedColor: seed, dynamicSchemeVariant: neutral)` and
-/// signal hues are harmonized to the same seed. Context helpers return the
-/// active [ColorScheme] roles so light, dark and super-dark stay in step.
+/// Colour roles (surfaces, ink, outline, primary) are not stored here: they
+/// come from [AppColorSchemes], read through `Theme.of(context).colorScheme`
+/// or the context helpers below, so light, dark and super-dark stay in step.
+/// This class owns only what the scheme has no role for: the signal hues
+/// (harmonized to the same seed), their light-mode tints, type, spacing,
+/// radii and elevation.
 class AppTokens {
   const AppTokens._();
 
-  /// Seed for the Neutral scheme (Zap's original signal blue).
-  static const Color seed = Color(0xFF3D8EFF);
-
-  // Neutral surfaces (M3 surface / surface-container / -high).
-  static const Color bg = Color(0xFFFCF8FA);
-  static const Color bgDark = Color(0xFF131315);
-  static const Color surface = Color(0xFFF0EDEE);
-  static const Color surfaceDark = Color(0xFF1F1F21);
-  static const Color raised = Color(0xFFEAE7E9);
-  static const Color raisedDark = Color(0xFF2A2A2B);
-
   // Signal colours: tone 60 of each seed-harmonized palette, which keeps 3:1
-  // UI contrast on both light and dark surfaces. Use the *For helpers or the
+  // UI contrast on both light and dark surfaces. Use [signalToneFor] or the
   // *Strong shades for text.
   static const Color signalBlue = Color(0xFF8B919F);
   static const Color signalAmber = Color(0xFFDA7638);
   static const Color signalGreen = Color(0xFF00A56E);
   static const Color signalRose = Color(0xFFFF5449);
   static const Color signalPurple = Color(0xFFA875FF);
-
-  // Containers and text-safe (tone 40) shades for light surfaces.
-  static const Color successStrong = Color(0xFF006C47);
-  static const Color successTint = Color(0xFF59FEB5);
   static const Color tealSignal = Color(0xFF00A1A7);
-  static const Color dangerStrong = Color(0xFFBA1A1A);
+
+  // Text-safe (tone 40) shades of the signals for light surfaces.
+  static const Color successStrong = Color(0xFF006C47);
   static const Color warningStrong = Color(0xFF9A4605);
   static const Color nearbyStrong = Color(0xFF00696D);
   static const Color friendStrong = Color(0xFF7539D0);
 
-  // Text: M3 on-surface / on-surface-variant (AA on every surface container).
-  static const Color inkPrimary = Color(0xFF1B1B1D);
-  static const Color inkSecondary = Color(0xFF474648);
-  static const Color inkTertiary = Color(0xFF474648);
-  static const Color inkPrimaryDk = Color(0xFFE4E2E3);
-  static const Color inkSecDk = Color(0xFFC8C6C7);
-  static const Color inkTerDk = Color(0xFFC8C6C7);
-
-  // Compatibility aliases used by the older app layer.
-  static const Color primary = signalBlue;
-
-  /// Light-scheme primary: white text on it is 6.4:1.
-  static const Color primaryDark = Color(0xFF595E6C);
-
-  /// Dark-scheme on-primary, for text on a dark-scheme primary fill.
-  static const Color onSignalBlue = Color(0xFF2B303C);
-  static const Color success = signalGreen;
-  static const Color warning = signalAmber;
-  static const Color error = signalRose;
-  static const Color info = signalBlue;
-  static const Color border = Color(0xFF929092);
-  static const Color lightSurface = bg;
-  static const Color lightSurfaceCard = surface;
-  static const Color lightSurfaceElevated = raised;
-  static const Color lightOnSurface = inkPrimary;
-  static const Color lightOnSurfaceMuted = inkSecondary;
-  static const Color lightBorder = Color(0xFF787778);
-  static const Color surfaceCard = surfaceDark;
-  static const Color surfaceElevated = raisedDark;
-  static const Color onSurface = inkPrimaryDk;
-  static const Color onSurfaceMuted = inkSecDk;
+  // Soft light-mode tints of the signals; dark mode tints the signal itself.
+  static const Color successTint = Color(0xFF59FEB5);
+  static const Color tintBlue = Color(0xFFE8F1FF);
+  static const Color tintTeal = Color(0xFFDDF7F4);
+  static const Color tintPurple = Color(0xFFF5E8FD);
+  static const Color tintDanger = Color(0xFFFDE8E7);
+  static const Color tintAmber = Color(0xFFFFF1DC);
 
   static const String fontFamily = 'GoogleSans';
 
@@ -267,9 +235,6 @@ class AppTokens {
   static Color mutedTextFor(BuildContext context) =>
       _scheme(context).onSurfaceVariant;
 
-  static Color tertiaryTextFor(BuildContext context) =>
-      _scheme(context).onSurfaceVariant;
-
   /// Primary role: text-safe on every surface in both brightnesses.
   static Color accentFor(BuildContext context) => _scheme(context).primary;
 
@@ -287,6 +252,30 @@ class AppTokens {
   static Color dangerFor(BuildContext context) => _scheme(context).error;
 
   static Color borderFor(BuildContext context) => _scheme(context).outline;
+
+  /// Brand fill that carries white text in every theme: the light scheme's
+  /// primary (6.4:1 with white).
+  static Color get brandFill => AppColorSchemes.light.primary;
+
+  /// Brand colour for selected controls (switches, checkboxes): the signal
+  /// blue on dark surfaces, [brandFill] on light ones.
+  static Color brandFor(BuildContext context) =>
+      isDark(context) ? signalBlue : brandFill;
+
+  /// AA-safe foreground for a signal [color] on the current brightness: the
+  /// bright signal on dark surfaces, its tone-40 shade on light ones.
+  static Color signalToneFor(BuildContext context, Color color) {
+    if (isDark(context)) return color;
+    if (color == signalPurple) return friendStrong;
+    if (color == signalAmber) return warningStrong;
+    if (color == signalGreen) return successStrong;
+    if (color == tealSignal) return nearbyStrong;
+    return brandFill;
+  }
+
+  /// Soft friend tint behind avatars and friend glyphs.
+  static Color friendTintFor(BuildContext context) =>
+      isDark(context) ? signalPurple.withValues(alpha: 0.18) : tintPurple;
 
   static TextStyle withTextColor(BuildContext context, TextStyle style) =>
       style.copyWith(color: textFor(context));

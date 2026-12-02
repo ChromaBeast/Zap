@@ -40,7 +40,7 @@ class _VisibilityTile extends StatelessWidget {
                     ? Icons.radio_button_checked_rounded
                     : Icons.radio_button_off_rounded,
                 size: 22,
-                color: selected ? accent : AppTokens.tertiaryTextFor(context),
+                color: selected ? accent : AppTokens.mutedTextFor(context),
               ),
             ),
             const SizedBox(width: 12),

@@ -16,7 +16,7 @@ class SettingsSectionLabel extends StatelessWidget {
         title.toUpperCase(),
         style: AppTokens.label.copyWith(
           letterSpacing: AppTokens.trackingCaps,
-          color: color ?? AppTokens.tertiaryTextFor(context),
+          color: color ?? AppTokens.mutedTextFor(context),
         ),
       ),
     );

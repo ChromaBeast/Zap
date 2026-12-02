@@ -48,33 +48,9 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     'assets/avatars/avatar_vr.png',
   ];
 
-  final List<String> _bgColors = const [
-    'purple',
-    'blue',
-    'green',
-    'amber',
-    'rose',
-    'dark',
-  ];
+  final List<String> _bgColors = AppAvatar.palette.keys.toList();
 
-  Color _colorValue(String bg) {
-    switch (bg) {
-      case 'purple':
-        return AppTokens.signalPurple;
-      case 'blue':
-        return AppTokens.signalBlue;
-      case 'green':
-        return AppTokens.signalGreen;
-      case 'amber':
-        return AppTokens.signalAmber;
-      case 'rose':
-        return AppTokens.signalRose;
-      case 'dark':
-        return const Color(0xFF374151);
-      default:
-        return Colors.grey;
-    }
-  }
+  Color _colorValue(String bg) => AppAvatar.palette[bg] ?? Colors.grey;
 
   @override
   void initState() {

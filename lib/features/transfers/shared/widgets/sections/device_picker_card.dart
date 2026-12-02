@@ -25,7 +25,7 @@ class CircularTargetCard extends StatelessWidget {
     final online = target.isOnline;
     final dotColor = online
         ? AppTokens.successFor(context)
-        : AppTokens.tertiaryTextFor(context);
+        : AppTokens.mutedTextFor(context);
     final radius = BorderRadius.circular(AppTokens.r20);
     final Widget leading = target.kind == PickerTargetKind.friend
         ? AppAvatar(
@@ -42,7 +42,7 @@ class CircularTargetCard extends StatelessWidget {
             tone: online ? HomeTone.teal : HomeTone.neutral,
             foreground: online
                 ? AppTokens.textFor(context)
-                : AppTokens.tertiaryTextFor(context),
+                : AppTokens.mutedTextFor(context),
           );
     final Widget trailing =
         target.isOwnDevice && !online && target.onRemoveTap != null
@@ -57,7 +57,7 @@ class CircularTargetCard extends StatelessWidget {
                 ],
               )
             : Icon(AppDirectionalIcons.chevronRight,
-                size: 20, color: AppTokens.tertiaryTextFor(context));
+                size: 20, color: AppTokens.mutedTextFor(context));
     return Semantics(
       button: true,
       label: '${target.name}, $subtitle, $status',

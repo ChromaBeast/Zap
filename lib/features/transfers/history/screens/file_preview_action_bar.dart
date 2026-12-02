@@ -54,7 +54,8 @@ class FilePreviewActionBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: AppTokens.space8),
       decoration: BoxDecoration(
-        color: AppTokens.raisedDark.withValues(alpha: 0.94),
+        color:
+            AppColorSchemes.dark.surfaceContainerHigh.withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(AppTokens.r24),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
@@ -111,17 +112,17 @@ class _PreviewAction extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 22, color: AppTokens.inkPrimaryDk),
+                Icon(icon, size: 22, color: AppColorSchemes.dark.onSurface),
                 const SizedBox(height: AppTokens.space4),
                 Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: AppTokens.fontFamily,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    color: AppTokens.inkPrimaryDk,
+                    color: AppColorSchemes.dark.onSurface,
                   ),
                 ),
               ],

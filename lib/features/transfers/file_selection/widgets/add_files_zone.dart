@@ -51,7 +51,7 @@ class AddFilesZone extends StatelessWidget {
                       width: 56,
                       height: 56,
                       decoration: BoxDecoration(
-                        color: AppTokens.primaryDark,
+                        color: AppTokens.brandFill,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(LucideIcons.upload,
