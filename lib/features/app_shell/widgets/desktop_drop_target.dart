@@ -51,7 +51,7 @@ class _DesktopDropTargetState extends State<DesktopDropTarget> {
               child: Container(
                 margin: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppTokens.primaryDark.withValues(alpha: 0.9),
+                  color: AppTokens.brandFill.withValues(alpha: 0.9),
                   border: Border.all(
                     color: Colors.white.withValues(alpha: 0.85),
                     width: 2,

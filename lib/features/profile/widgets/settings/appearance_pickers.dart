@@ -135,7 +135,7 @@ class _PickerOption extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: AppTokens.primaryDark,
+                    color: AppTokens.brandFill,
                     borderRadius: BorderRadius.circular(AppTokens.r12),
                   ),
                   child: Icon(icon, size: 20, color: Colors.white),

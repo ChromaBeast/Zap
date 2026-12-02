@@ -160,7 +160,7 @@ class _NavBarShareButton extends StatelessWidget {
                   width: 64,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: AppTokens.primaryDark,
+                    color: AppTokens.brandFill,
                     borderRadius: BorderRadius.circular(AppTokens.rFull),
                   ),
                   alignment: Alignment.center,

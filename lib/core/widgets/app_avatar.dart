@@ -5,9 +5,8 @@ import 'package:zap/shared/utils/asset_directory.dart';
 
 /// Figma "Avatar": initials sit on the soft friend tint with the text-safe
 /// friend ink, so every person reads as the same purple "friend" tone.
-Color _initialsTintFor(BuildContext context) => AppTokens.isDark(context)
-    ? AppTokens.signalPurple.withValues(alpha: 0.18)
-    : const Color(0xFFF5E8FD);
+Color _initialsTintFor(BuildContext context) =>
+    AppTokens.friendTintFor(context);
 
 Color _initialsInkFor(BuildContext context) =>
     AppTokens.isDark(context) ? AppTokens.signalPurple : AppTokens.friendStrong;
@@ -33,24 +32,19 @@ class AppAvatar extends StatelessWidget {
     this.bgColor,
   });
 
-  Color _getBgColor(BuildContext context, String? bg) {
-    switch (bg?.toLowerCase()) {
-      case 'purple':
-        return AppTokens.signalPurple;
-      case 'blue':
-        return AppTokens.signalBlue;
-      case 'green':
-        return AppTokens.signalGreen;
-      case 'amber':
-        return AppTokens.signalAmber;
-      case 'rose':
-        return AppTokens.signalRose;
-      case 'dark':
-        return const Color(0xFF374151);
-      default:
-        return AppTokens.elevatedFor(context);
-    }
-  }
+  /// Avatar background choices, keyed by the `bg` name stored in avatar URIs.
+  /// The profile editor offers exactly these, in this order.
+  static const Map<String, Color> palette = {
+    'purple': AppTokens.signalPurple,
+    'blue': AppTokens.signalBlue,
+    'green': AppTokens.signalGreen,
+    'amber': AppTokens.signalAmber,
+    'rose': AppTokens.signalRose,
+    'dark': Color(0xFF374151),
+  };
+
+  Color _getBgColor(BuildContext context, String? bg) =>
+      palette[bg?.toLowerCase()] ?? AppTokens.elevatedFor(context);
 
   @override
   Widget build(BuildContext context) {

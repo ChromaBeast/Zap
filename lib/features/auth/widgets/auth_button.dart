@@ -26,7 +26,7 @@ class AuthButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onTap != null && !isLoading;
-    final primaryColor = backgroundColor ?? AppTokens.primaryDark;
+    final primaryColor = backgroundColor ?? AppTokens.brandFill;
 
     // Disabled buttons drop to a quiet sunken fill with muted ink rather than
     // a washed-out blue, matching the design system's disabled state.

@@ -13,7 +13,7 @@ class AuthBrandPanel extends StatelessWidget {
     final body = Colors.white.withValues(alpha: 0.88);
     return ColoredBox(
       key: const ValueKey('auth-brand-panel'),
-      color: AppTokens.primaryDark,
+      color: AppTokens.brandFill,
       child: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
           padding: const EdgeInsets.all(AppTokens.space64),

@@ -24,7 +24,8 @@ class _CutoutPainter extends CustomPainter {
       backgroundPath,
       cutoutPath,
     );
-    final paint = Paint()..color = AppTokens.bgDark.withValues(alpha: 0.60);
+    final paint = Paint()
+      ..color = AppColorSchemes.dark.surface.withValues(alpha: 0.60);
     canvas.drawPath(path, paint);
   }
 

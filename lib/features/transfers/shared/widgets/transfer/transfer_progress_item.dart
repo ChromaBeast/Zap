@@ -6,7 +6,6 @@ import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/models/transfer_action_kind.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
-import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_helpers.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';

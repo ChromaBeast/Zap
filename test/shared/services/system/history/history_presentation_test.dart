@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/history/history_presentation.dart';
@@ -60,7 +60,7 @@ void main() {
 
     expect(presentation.label, 'Skipped');
     expect(presentation.icon, Icons.skip_next_rounded);
-    expect(presentation.color, isNot(AppTheme.errorColor));
+    expect(presentation.color, isNot(AppTokens.signalRose));
   });
 
   test('legacy capitalised statuses still map to their outcome', () {

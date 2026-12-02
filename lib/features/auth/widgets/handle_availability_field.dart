@@ -123,7 +123,7 @@ class _HandleAvailabilityFieldState extends State<HandleAvailabilityField> {
         ),
       HandleAvailabilityStatus.checking || HandleAvailabilityStatus.idle => (
           LucideIcons.info,
-          AppTokens.tertiaryTextFor(context),
+          AppTokens.mutedTextFor(context),
         ),
     };
   }

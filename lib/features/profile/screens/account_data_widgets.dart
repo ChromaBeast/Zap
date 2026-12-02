@@ -36,7 +36,7 @@ class ExportCard extends StatelessWidget {
             Text(
               AppCopy.text('uic748bef3', [(lastExportLabel).toString()]),
               style: AppTokens.label.copyWith(
-                color: AppTokens.tertiaryTextFor(context),
+                color: AppTokens.mutedTextFor(context),
               ),
             ),
           ],

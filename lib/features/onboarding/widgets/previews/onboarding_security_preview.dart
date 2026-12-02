@@ -1,6 +1,7 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/features/onboarding/widgets/onboarding_tone.dart';
 
 /// Illustrative miniature of the "Verify nearby device" dialog.
 ///
@@ -21,8 +22,7 @@ class OnboardingSecurityPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTokens.isDark(context);
-    final cardSurface = isDark ? const Color(0xFF1E1D1A) : Colors.white;
+    final cardSurface = onboardingCardSurface(context);
     final chipSurface = AppTokens.cardFor(context);
 
     return Padding(

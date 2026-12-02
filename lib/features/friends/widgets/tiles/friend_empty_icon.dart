@@ -15,9 +15,7 @@ class FriendEmptyIcon extends StatelessWidget {
       height: 72,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: dark
-            ? AppTokens.signalPurple.withValues(alpha: 0.18)
-            : const Color(0xFFF5E8FD),
+        color: AppTokens.friendTintFor(context),
       ),
       child: Icon(
         icon,

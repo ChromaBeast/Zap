@@ -91,9 +91,7 @@ class _FilePreviewAudioWidgetState extends State<FilePreviewAudioWidget>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final diskColor = theme.brightness == Brightness.dark
-        ? AppTokens.raisedDark
-        : AppTokens.raised;
+    final diskColor = theme.colorScheme.surfaceContainerHigh;
 
     return Center(
       child: Padding(

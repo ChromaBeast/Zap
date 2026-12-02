@@ -1,6 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/models/transfer_outcome.dart';
@@ -80,17 +80,17 @@ HistoryStatusPresentation historyStatusPresentationForOutcome(
       ),
     TransferOutcome.timedOut => HistoryStatusPresentation(
         label: AppCopy.text('uif7eb6dc4'),
-        color: AppTheme.errorColor,
+        color: AppTokens.signalRose,
         icon: Icons.schedule_rounded,
       ),
     TransferOutcome.rejected => HistoryStatusPresentation(
         label: AppCopy.text('uif050c067'),
-        color: AppTheme.errorColor,
+        color: AppTokens.signalRose,
         icon: Icons.do_not_disturb_on_rounded,
       ),
     TransferOutcome.failed || null => HistoryStatusPresentation(
         label: AppCopy.text('ui5579c3d4'),
-        color: AppTheme.errorColor,
+        color: AppTokens.signalRose,
         icon: Icons.error_rounded,
       ),
   };

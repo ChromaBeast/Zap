@@ -24,14 +24,8 @@ class AppFileGlyph extends StatelessWidget {
   });
 
   /// AA-safe tone for [color] on the current brightness.
-  static Color toneFor(BuildContext context, Color color) {
-    if (AppTokens.isDark(context)) return color;
-    if (color == AppTokens.signalPurple) return AppTokens.friendStrong;
-    if (color == AppTokens.signalAmber) return AppTokens.warningStrong;
-    if (color == AppTokens.signalGreen) return AppTokens.successStrong;
-    if (color == AppTokens.tealSignal) return AppTokens.nearbyStrong;
-    return AppTokens.primaryDark;
-  }
+  static Color toneFor(BuildContext context, Color color) =>
+      AppTokens.signalToneFor(context, color);
 
   static Color toneOf(BuildContext context, String? name, String? mime) =>
       toneFor(context, _resolveGlyph(name, mime).$2);
