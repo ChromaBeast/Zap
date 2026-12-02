@@ -35,7 +35,10 @@ class AmbientLoop {
       return;
     }
     if (mode == AmbientMode.pulse) {
-      if (!controller.isAnimating) controller.repeat(reverse: true);
+      // A one-shot cycle may still be running from the previous mode.
+      if (modeChanged || !controller.isAnimating) {
+        controller.repeat(reverse: true);
+      }
       return;
     }
     if (modeChanged || controller.value == 0 && !controller.isAnimating) {

@@ -34,6 +34,14 @@ void main() {
         expect(tester.hasRunningAnimations, isTrue);
       });
 
+      testWidgets('switching to pulse mid-cycle keeps looping', (tester) async {
+        await tester.pumpWidget(host(entry.value(AmbientMode.breathe)));
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pumpWidget(host(entry.value(AmbientMode.pulse)));
+        await tester.pump(const Duration(seconds: 30));
+        expect(tester.hasRunningAnimations, isTrue);
+      });
+
       testWidgets('reduced motion never starts the ambient', (tester) async {
         reduceMotion(tester);
         await tester.pumpWidget(host(entry.value(AmbientMode.breathe)));
