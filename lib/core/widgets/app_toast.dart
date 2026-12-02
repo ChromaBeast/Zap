@@ -28,7 +28,7 @@ class AppToast {
         title: message,
         detail: detail,
         icon: LucideIcons.triangle_exclamation_point,
-        iconColor: const Color(0xFFFFB4AB),
+        iconColor: AppColorSchemes.dark.error,
       );
 
   static void info(String message, {String? detail}) => _show(
@@ -60,9 +60,10 @@ class AppToast {
 
     // Inverted surface: near-black ink in light mode, raised neutral in dark.
     final isDark = Zap.isDarkMode;
-    final bg = isDark ? AppTokens.raisedDark : AppTokens.inkPrimary;
-    final fg = isDark ? AppTokens.inkPrimaryDk : AppTokens.bg;
-    final border = isDark ? AppTokens.border : Colors.transparent;
+    final scheme = Zap.theme.colorScheme;
+    final bg = isDark ? scheme.surfaceContainerHigh : scheme.onSurface;
+    final fg = isDark ? scheme.onSurface : scheme.surface;
+    final border = isDark ? scheme.outline : Colors.transparent;
     final hasDetail = detail != null && detail.isNotEmpty;
 
     Zap.rawSnackbar(

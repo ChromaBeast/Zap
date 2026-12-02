@@ -73,9 +73,7 @@ class DeterministicAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         // Same soft friend tint as AppAvatar initials (Figma "Avatar").
-        color: dark
-            ? AppTokens.signalPurple.withValues(alpha: 0.18)
-            : const Color(0xFFF5E8FD),
+        color: AppTokens.friendTintFor(context),
       ),
       alignment: Alignment.center,
       child: Icon(

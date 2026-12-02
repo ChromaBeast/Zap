@@ -43,7 +43,7 @@ class _ZapButtonColors {
     bool enabled,
   ) {
     final text = AppTokens.textFor(context);
-    final disabledText = AppTokens.tertiaryTextFor(context);
+    final disabledText = AppTokens.mutedTextFor(context);
     final raised = AppTokens.elevatedFor(context);
 
     // Design spec: disabled buttons use a raised fill and tertiary label

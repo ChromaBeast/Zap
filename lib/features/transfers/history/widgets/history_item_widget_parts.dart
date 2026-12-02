@@ -93,7 +93,7 @@ class HistoryItemTrailing extends StatelessWidget {
             fontSize: 12,
             fontWeight: FontWeight.w500,
             letterSpacing: 0,
-            color: AppTokens.tertiaryTextFor(context),
+            color: AppTokens.mutedTextFor(context),
             fontFeatures: AppTokens.tabularNums,
           ),
         ),
@@ -123,9 +123,7 @@ class HistorySelectCheckbox extends StatelessWidget {
         value: value,
         onChanged: (_) => onChanged(),
         shape: const CircleBorder(),
-        activeColor: AppTokens.isDark(context)
-            ? AppTokens.signalBlue
-            : AppTokens.primaryDark,
+        activeColor: AppTokens.brandFor(context),
         checkColor: Colors.white,
         side: BorderSide(
           color: AppTokens.borderFor(context),

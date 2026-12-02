@@ -105,7 +105,7 @@ class _ZapSearchBarState extends State<AppSearchBar> {
             hintText: widget.hint,
             hintStyle: AppTokens.body.copyWith(
               fontSize: 15,
-              color: AppTokens.tertiaryTextFor(context),
+              color: AppTokens.mutedTextFor(context),
             ),
             prefixIcon: Padding(
               padding: const EdgeInsets.only(left: 16, right: 10),

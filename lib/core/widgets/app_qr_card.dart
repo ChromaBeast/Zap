@@ -41,12 +41,12 @@ class AppQRCard extends StatelessWidget {
             child: QrImageView(
               data: data,
               backgroundColor: Colors.white,
-              eyeStyle: const QrEyeStyle(
-                color: AppTokens.inkPrimary,
+              eyeStyle: QrEyeStyle(
+                color: AppColorSchemes.light.onSurface,
                 eyeShape: QrEyeShape.square,
               ),
-              dataModuleStyle: const QrDataModuleStyle(
-                color: AppTokens.inkPrimary,
+              dataModuleStyle: QrDataModuleStyle(
+                color: AppColorSchemes.light.onSurface,
                 dataModuleShape: QrDataModuleShape.circle,
               ),
             ),
