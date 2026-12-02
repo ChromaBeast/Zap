@@ -151,7 +151,7 @@ flutter run -d windows
 flutter build windows --release
 ```
 
-The developer build lands in `build/windows/x64/runner/Release`. CI packages a per-user Windows installer and Ed25519-signed update feed for the public binary-only [Zap-releases repository](https://github.com/ChromaBeast/Zap-releases). Settings offers manual checks, startup notifications, or automatic startup installation after active transfers finish. Authenticode signing is optional and requires certificate secrets. See [Windows releases and updates](docs/windows_release_checklist.md) for repository setup, publishing and validation.
+The developer build lands in `build/windows/x64/runner/Release`. CI packages a per-user Windows installer and Ed25519-signed update feed published as [releases of this repository](https://github.com/ChromaBeast/Zap/releases). Settings offers manual checks, startup notifications, or automatic startup installation after active transfers finish. Authenticode signing is optional and requires certificate secrets. See [Windows releases and updates](docs/windows_release_checklist.md) for repository setup, publishing and validation.
 
 ### 6. Build on macOS
 

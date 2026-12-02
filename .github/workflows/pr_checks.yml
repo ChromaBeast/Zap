@@ -12,9 +12,6 @@ permissions:
 
 env:
   FLUTTER_VERSION: '3.50.1'
-  # Override with the FLUTTER_HOME_DIR Actions variable when the runner
-  # machine or its Flutter install location changes.
-  FLUTTER_HOME_DIR: ${{ vars.FLUTTER_HOME_DIR || '/Users/sheersh/develop/flutter' }}
 
 # A newer push to the same PR supersedes any run still in progress.
 concurrency:
@@ -27,7 +24,7 @@ jobs:
   changes:
     name: Detect changed areas
     timeout-minutes: 5
-    runs-on: [self-hosted, macOS]
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: read
@@ -76,35 +73,19 @@ jobs:
 
   verify:
     name: Analyze, Test, and Guardrails
-    # A hung step would otherwise hold the single self-hosted runner for
-    # GitHub's 6-hour default.
-    timeout-minutes: 30
-    # GitHub-hosted runners are blocked by Actions billing; run on the
-    # self-hosted Mac like the deploy workflows. The repo is private, so
-    # fork PRs cannot reach this runner.
-    runs-on: [self-hosted, macOS]
+    timeout-minutes: 45
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      # The runner Mac already has this Flutter installed; flutter-action's
-      # cache round-trip through GitHub took 10-12 minutes per job.
-      - name: Use the runner's Flutter SDK
-        run: |
-          bin="$FLUTTER_HOME_DIR/bin"
-          if [ ! -x "$bin/flutter" ]; then
-            echo "::error::Flutter not found at $FLUTTER_HOME_DIR on this runner."
-            exit 1
-          fi
-          echo "$bin" >> "$GITHUB_PATH"
-          actual=$("$bin/flutter" --version --machine |
-            sed -n 's/.*"frameworkVersion": *"\([^"]*\)".*/\1/p')
-          if [ "$actual" != "$FLUTTER_VERSION" ]; then
-            echo "::error::Runner Flutter is ${actual:-unknown}; CI expects $FLUTTER_VERSION."
-            exit 1
-          fi
-          echo "Using Flutter $actual from $FLUTTER_HOME_DIR"
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
 
       - name: Install dependencies
         run: flutter pub get
@@ -152,20 +133,18 @@ jobs:
     name: macOS app bundles Rust crypto
     needs: changes
     if: needs.changes.outputs.macos == 'true'
-    timeout-minutes: 40
-    runs-on: [self-hosted, macOS]
+    timeout-minutes: 60
+    runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Use the runner's Flutter SDK
-        run: |
-          bin="$FLUTTER_HOME_DIR/bin"
-          if [ ! -x "$bin/flutter" ]; then
-            echo "::error::Flutter not found at $FLUTTER_HOME_DIR on this runner."
-            exit 1
-          fi
-          echo "$bin" >> "$GITHUB_PATH"
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
 
       - name: Install dependencies
         run: flutter pub get
@@ -204,43 +183,29 @@ jobs:
     needs: changes
     if: needs.changes.outputs.browser == 'true'
     # flutter test hangs instead of exiting when Chrome fails to launch.
-    timeout-minutes: 20
-    # GitHub-hosted runners are blocked by Actions billing; run on the
-    # self-hosted Mac like the deploy workflows. The repo is private, so
-    # fork PRs cannot reach this runner.
-    runs-on: [self-hosted, macOS]
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      # The runner Mac already has this Flutter installed; flutter-action's
-      # cache round-trip through GitHub took 10-12 minutes per job.
-      - name: Use the runner's Flutter SDK
-        run: |
-          bin="$FLUTTER_HOME_DIR/bin"
-          if [ ! -x "$bin/flutter" ]; then
-            echo "::error::Flutter not found at $FLUTTER_HOME_DIR on this runner."
-            exit 1
-          fi
-          echo "$bin" >> "$GITHUB_PATH"
-          actual=$("$bin/flutter" --version --machine |
-            sed -n 's/.*"frameworkVersion": *"\([^"]*\)".*/\1/p')
-          if [ "$actual" != "$FLUTTER_VERSION" ]; then
-            echo "::error::Runner Flutter is ${actual:-unknown}; CI expects $FLUTTER_VERSION."
-            exit 1
-          fi
-          echo "Using Flutter $actual from $FLUTTER_HOME_DIR"
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
 
       - name: Install dependencies
         run: flutter pub get
 
       - name: Prepare browser database assets
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: dart run scripts/prepare_web.dart
 
       - name: Test browser files and encrypted transfers
-        env:
-          # Installed once on the self-hosted Mac (brew install --cask google-chrome).
-          CHROME_EXECUTABLE: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+        # ubuntu-latest ships Google Chrome on PATH.
         run: >-
           flutter test --platform chrome
           test/shared/models/shareable_file_browser_test.dart
@@ -258,7 +223,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.functions == 'true'
     timeout-minutes: 20
-    runs-on: [self-hosted, macOS]
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: functions/social_nudge
@@ -275,6 +240,11 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      # test:rules runs `firebase emulators:exec`; hosted runners have no
+      # global firebase CLI. Same pin as deploy_android.yml.
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools@15.36.0
 
       - name: Type-check and unit test functions
         run: |

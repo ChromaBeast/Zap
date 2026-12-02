@@ -1,8 +1,8 @@
 export const links = {
-  releases: "https://github.com/ChromaBeast/Zap-releases/releases/latest",
-  windows: "https://github.com/ChromaBeast/Zap-releases/releases/latest/download/Zap-windows-x64-Setup.exe",
-  macos: "https://github.com/ChromaBeast/Zap-releases/releases/latest/download/Zap-macos-universal.dmg",
-  issues: "https://github.com/ChromaBeast/Zap-releases/issues",
+  releases: "https://github.com/ChromaBeast/Zap/releases/latest",
+  windows: "https://github.com/ChromaBeast/Zap/releases/latest/download/Zap-windows-x64-Setup.exe",
+  macos: "https://github.com/ChromaBeast/Zap/releases/latest/download/Zap-macos-universal.dmg",
+  issues: "https://github.com/ChromaBeast/Zap/issues",
   group: "https://groups.google.com/g/zap-alpha",
   optIn: "https://play.google.com/apps/testing/com.sheersh.zap",
   email: "mailto:hello@sheershjaiswal.in",
