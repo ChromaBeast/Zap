@@ -40,7 +40,7 @@ the CI run, force-update and per-route kill switch exist in Remote Config.
       `.github/workflows/deploy_android.yml` in `ChromaBeast/Zap`), and the repo's `workloadIdentityUser` binding on the
       service account are set up. **[console]**
 - [ ] First release run: confirm the "Upload Dart debug symbols to
-      Crashlytics" step passes in the `v1.0.83` workflow run. **[repo]**
+      Crashlytics" step passes in the `v1.0.84` workflow run. **[repo]**
 - [ ] Trigger a test crash on the prod build (internal track) and confirm it
       appears in Crashlytics with readable frames. **[console]**
 
