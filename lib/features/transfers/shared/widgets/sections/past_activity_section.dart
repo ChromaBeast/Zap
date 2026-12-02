@@ -10,6 +10,9 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/utils/file_type_utils.dart';
 
+/// Rows shown on home; "See all" opens the full history.
+const _maxRows = 3;
+
 /// Home's "Recent activity": the latest finished transfers as compact rows.
 class PastActivitySection extends StatefulWidget {
   const PastActivitySection({super.key});
@@ -42,7 +45,7 @@ class _PastActivitySectionState extends State<PastActivitySection> {
     return AppSignalBuilder(() {
       final files = historyController.recentTerminalHistory;
       if (files.isEmpty) return const SizedBox.shrink();
-      final displayFiles = files.take(6).toList();
+      final displayFiles = files.take(_maxRows).toList();
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,

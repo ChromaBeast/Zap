@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/features/app_shell/widgets/home_body_content.dart';
 import 'package:zap/features/app_shell/widgets/home_header.dart';
@@ -26,6 +27,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     with WidgetsBindingObserver {
   late final TransferWorkflowWarmupService _warmupService;
   late bool _warmupReady;
+  bool _scrolled = false;
 
   @override
   void initState() {
@@ -72,6 +74,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     Zap.log('Auth lifecycle: Home dependency snapshot => $checks');
   }
 
+  bool _onScroll(ScrollUpdateNotification notification) {
+    if (notification.depth != 0) return false;
+    final scrolled = notification.metrics.pixels > 0;
+    if (scrolled != _scrolled) setState(() => _scrolled = scrolled);
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -81,32 +90,53 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           bottom: false,
           child: Column(
             children: [
-              const ResponsiveContent(
-                padding: EdgeInsets.zero,
-                child: HomeHeader(),
+              // Pinned header; a hairline fades in once content scrolls under.
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: _scrolled
+                          ? AppTokens.subtleBorderFor(context)
+                          : Colors.transparent,
+                    ),
+                  ),
+                ),
+                child: const ResponsiveContent(
+                  padding: EdgeInsets.zero,
+                  child: HomeHeader(),
+                ),
               ),
               Expanded(
-                child: CustomScrollView(
-                  physics: switch (Theme.of(context).platform) {
-                    TargetPlatform.iOS ||
-                    TargetPlatform.android =>
-                      const BouncingScrollPhysics(
-                        parent: AlwaysScrollableScrollPhysics(),
-                      ),
-                    _ => const ClampingScrollPhysics(
-                        parent: AlwaysScrollableScrollPhysics(),
-                      ),
-                  },
-                  slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.only(bottom: 112),
-                      sliver: SliverToBoxAdapter(
-                        child: ResponsiveContent(
-                          child: HomeBodyContent(warmupReady: _warmupReady),
+                child: NotificationListener<ScrollUpdateNotification>(
+                  onNotification: _onScroll,
+                  child: CustomScrollView(
+                    physics: switch (Theme.of(context).platform) {
+                      TargetPlatform.iOS ||
+                      TargetPlatform.android =>
+                        const BouncingScrollPhysics(
+                          parent: AlwaysScrollableScrollPhysics(),
+                        ),
+                      _ => const ClampingScrollPhysics(
+                          parent: AlwaysScrollableScrollPhysics(),
+                        ),
+                    },
+                    slivers: [
+                      SliverPadding(
+                        // The scaffold extends the body under the bottom nav,
+                        // so its height arrives as bottom padding.
+                        padding: EdgeInsets.only(
+                          bottom: MediaQuery.paddingOf(context).bottom +
+                              AppTokens.space24,
+                        ),
+                        sliver: SliverToBoxAdapter(
+                          child: ResponsiveContent(
+                            child: HomeBodyContent(warmupReady: _warmupReady),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
