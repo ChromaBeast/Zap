@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -69,14 +70,20 @@ void main() {
     final dir = Directory.systemTemp.createTempSync('thumb');
     addTearDown(() => dir.deleteSync(recursive: true));
     final file = File('${dir.path}/a.png')..writeAsBytesSync([1, 2, 3]);
-    await tester.runAsync(() async {
-      await tester
-          .pumpWidget(host(AppFileThumb(fileName: 'a.png', path: file.path)));
-      // Same path, now a non-image name, before exists() resolves.
-      await tester
-          .pumpWidget(host(AppFileThumb(fileName: 'a.pdf', path: file.path)));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    });
+    final pending = Completer<bool>();
+    await tester.pumpWidget(host(AppFileThumb(
+      fileName: 'a.png',
+      path: file.path,
+      fileExists: (_) => pending.future,
+    )));
+    // Same path, now a non-image name, while the first check is still pending.
+    await tester.pumpWidget(host(AppFileThumb(
+      fileName: 'a.pdf',
+      path: file.path,
+      fileExists: (_) => Completer<bool>().future,
+    )));
+    pending.complete(true);
+    await tester.pump();
     await tester.pump();
     expect(find.byType(Image), findsNothing);
   });

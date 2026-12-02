@@ -24,6 +24,10 @@ class AppFileThumb extends StatefulWidget {
   final String? path;
   final double size;
 
+  /// Existence check seam; defaults to `File(path).exists()`.
+  @visibleForTesting
+  final Future<bool> Function(String path)? fileExists;
+
   const AppFileThumb({
     super.key,
     required this.fileName,
@@ -31,6 +35,7 @@ class AppFileThumb extends StatefulWidget {
     this.imageProvider,
     this.path,
     this.size = 48,
+    this.fileExists,
   });
 
   static const _imageExts = {'jpg', 'jpeg', 'png', 'webp', 'gif'};
@@ -70,7 +75,7 @@ class _AppFileThumbState extends State<AppFileThumb> {
         !AppFileThumb.isThumbnailable(widget.fileName)) {
       return;
     }
-    File(path).exists().then((exists) {
+    (widget.fileExists?.call(path) ?? File(path).exists()).then((exists) {
       if (mounted &&
           widget.path == path &&
           AppFileThumb.isThumbnailable(widget.fileName) &&
