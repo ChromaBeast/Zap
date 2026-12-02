@@ -1244,12 +1244,23 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $FriendsTableTable friendsTable = $FriendsTableTable(this);
   late final $SystemNoticesTableTable systemNoticesTable =
       $SystemNoticesTableTable(this);
+  late final Index transferHistoryTimestampIdx = Index(
+      'transfer_history_timestamp_idx',
+      'CREATE INDEX IF NOT EXISTS transfer_history_timestamp_idx ON transfer_history_table (timestamp DESC)');
+  late final Index transferHistoryStatusTimestampIdx = Index(
+      'transfer_history_status_timestamp_idx',
+      'CREATE INDEX IF NOT EXISTS transfer_history_status_timestamp_idx ON transfer_history_table (status, timestamp)');
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities =>
-      [transferHistoryTable, friendsTable, systemNoticesTable];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+        transferHistoryTable,
+        friendsTable,
+        systemNoticesTable,
+        transferHistoryTimestampIdx,
+        transferHistoryStatusTimestampIdx
+      ];
 }
 
 typedef $$TransferHistoryTableTableCreateCompanionBuilder
