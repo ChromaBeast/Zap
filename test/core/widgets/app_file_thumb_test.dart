@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/core/widgets/app_file_thumb.dart';
 
@@ -54,11 +56,40 @@ void main() {
     final image = tester.widget<Image>(find.byType(Image));
     expect(image.image, isA<ResizeImage>());
     expect((image.image as ResizeImage).width, 132);
-    // errorBuilder is the fallback; the icon is built for it too.
-    expect(image.errorBuilder, isNotNull);
-    expect(
-        image.errorBuilder!(
-            tester.element(find.byType(Image)), 'e', StackTrace.empty),
-        isA<Container>());
+    // The decode really failed, so the errorBuilder fallback icon is shown.
+    for (var i = 0; i < 20 && find.byType(Icon).evaluate().isEmpty; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump();
+    }
+    expect(find.byType(Icon), findsOneWidget);
+  });
+
+  testWidgets('a stale exists() result ignores a renamed non-image',
+      (tester) async {
+    final dir = Directory.systemTemp.createTempSync('thumb');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/a.png')..writeAsBytesSync([1, 2, 3]);
+    final pending = Completer<bool>();
+    await tester.pumpWidget(host(AppFileThumb(
+      fileName: 'a.png',
+      path: file.path,
+      fileExists: (_) => pending.future,
+    )));
+    // Same path, now a non-image name, while the first check is still pending.
+    await tester.pumpWidget(host(AppFileThumb(
+      fileName: 'a.pdf',
+      path: file.path,
+      fileExists: (_) => Completer<bool>().future,
+    )));
+    pending.complete(true);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(Image), findsNothing);
+  });
+
+  testWidgets('gif files use the image icon', (tester) async {
+    await tester.pumpWidget(host(const AppFileThumb(fileName: 'a.gif')));
+    expect(tester.widget<Icon>(find.byType(Icon)).icon, LucideIcons.image);
   });
 }
