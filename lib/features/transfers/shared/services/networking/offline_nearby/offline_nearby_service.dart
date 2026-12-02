@@ -208,36 +208,35 @@ class LocalNearbyService extends AppResource
     bool silentFailure = false,
     String? friendSessionId,
     String? friendSecret,
-    void Function()? onTransferStarted,
   }) async =>
-      (await OfflineNearbySend(this).sendFilesToPeerWithResult(
-        peer,
-        files,
-        transferIds: transferIds,
-        handshakeTimeout: handshakeTimeout,
-        silentFailure: silentFailure,
-        friendSessionId: friendSessionId,
-        friendSecret: friendSecret,
-        onTransferStarted: onTransferStarted,
-      ))
+      (await sendFilesToPeerWithResult(peer, files,
+              transferIds: transferIds,
+              handshakeTimeout: handshakeTimeout,
+              silentFailure: silentFailure,
+              friendSessionId: friendSessionId,
+              friendSecret: friendSecret))
           .started;
 
   @override
   Future<NearbySendResult> sendFilesToPeerWithResult(
     LocalNearbyPeer peer,
     List<ShareableFile> files, {
+    List<String>? transferIds,
     bool silentFailure = false,
     Duration handshakeTimeout = const Duration(seconds: 4),
     String? friendSessionId,
     String? friendSecret,
+    void Function()? onTransferStarted,
   }) =>
       OfflineNearbySend(this).sendFilesToPeerWithResult(
         peer,
         files,
+        transferIds: transferIds,
         silentFailure: silentFailure,
         handshakeTimeout: handshakeTimeout,
         friendSessionId: friendSessionId,
         friendSecret: friendSecret,
+        onTransferStarted: onTransferStarted,
       );
 
   @override

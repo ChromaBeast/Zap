@@ -39,6 +39,18 @@ class _DirectTransferBatchRuntime {
   String get nudgeFileName =>
       entries.length == 1 ? entries.first.file.name : '${entries.length} files';
 
+  /// Ends entries still open after a cancelled local send; no fallback.
+  Future<void> cancelRemaining() async {
+    for (final entry in remainingEntries()) {
+      remainingIds.remove(entry.transferId);
+      await controller._progressService.markCancelled(entry.transferId);
+      controller._handleTransferFinalized(WebRTCTransferFinalization(
+          transferId: entry.transferId,
+          status: 'cancelled',
+          detail: AppCopy.text('ui7cbb7401')));
+    }
+  }
+
   List<_DirectTransferBatchEntry> remainingEntries() {
     return entries
         .where((entry) => remainingIds.contains(entry.transferId))
