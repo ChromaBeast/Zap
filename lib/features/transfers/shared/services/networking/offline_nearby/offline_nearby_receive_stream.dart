@@ -84,7 +84,9 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
     final dataFrames = totalChunks - startChunk;
     final active = _activeReceiveFiles.remove(transferId);
     if (active != null) await active.close();
-    final raf = await tempFile.open(mode: FileMode.append);
+    // From chunk 0 nothing on disk is kept, so the digest covers the file.
+    final raf = await tempFile.open(
+        mode: startChunk == 0 ? FileMode.write : FileMode.append);
     _activeReceiveFiles[transferId] = raf;
     accepted.secureSession.lastStreamErrors.remove(transferId);
     var written = startChunk * chunkSize;
@@ -94,7 +96,8 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
     // by re-reading the finished file instead.
     final digest =
         startChunk == 0 && (digestTrailer || resolution.expectedSha256 != null)
-            ? StreamingFileDigest()
+            ? OfflineNearbyReceiveDigest(
+                failForTesting: _failStreamedDigest[this] == true)
             : null;
     // A failed frame is answered at once, then the rest of the body is read
     // and discarded: abandoning it would drop the connection before the
@@ -134,7 +137,7 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
             reason: 'user_cancelled');
       }
       await raf.writeFrom(plain);
-      await digest?.add(plain is Uint8List ? plain : Uint8List.fromList(plain));
+      await digest?.add(plain);
       written += plainSize;
       _updateTransfer(
         transferId,
@@ -177,7 +180,7 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
         file,
         resolution.withDigests(
           expectedSha256: deferredDigest,
-          streamedSha256: await _finishStreamedDigest(digest),
+          streamedSha256: await digest?.finish(),
         ),
       );
       if (savedPath == null) {
@@ -193,18 +196,6 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
           request, requestId, transferId, accepted, file, resolution, error);
     } finally {
       digest?.dispose();
-    }
-  }
-
-  /// Null when nothing was hashed or the worker failed; finalization then
-  /// falls back to re-reading the temp file.
-  Future<String?> _finishStreamedDigest(StreamingFileDigest? digest) async {
-    if (digest == null) return null;
-    try {
-      return await digest.finish();
-    } on Object catch (error) {
-      Zap.log('OfflineNearby: streamed digest failed (${error.runtimeType})');
-      return null;
     }
   }
 

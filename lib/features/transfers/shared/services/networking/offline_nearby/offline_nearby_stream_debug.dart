@@ -1,5 +1,7 @@
 part of 'offline_nearby_service.dart';
 
+/// Test-only switch that makes every streamed receive digest fail on add.
+final Expando<bool> _failStreamedDigest = Expando<bool>();
 final Expando<Map<String, int>> _routeHits = Expando<Map<String, int>>();
 final Expando<Map<String, _DebugOutgoing>> _debugOutgoing =
     Expando<Map<String, _DebugOutgoing>>();
@@ -34,6 +36,10 @@ extension OfflineNearbyStreamDebug on OfflineNearbyService {
   @visibleForTesting
   void debugEmulateLegacyReceiver(bool legacy) =>
       _legacyReceiverMode[this] = legacy;
+
+  /// Makes streamed receive digests fail, to exercise the re-read fallback.
+  @visibleForTesting
+  void debugFailStreamedDigest(bool fail) => _failStreamedDigest[this] = fail;
 
   @visibleForTesting
   Future<int> debugStartReceiver() async {

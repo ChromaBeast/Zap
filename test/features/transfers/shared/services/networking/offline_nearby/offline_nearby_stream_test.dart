@@ -175,6 +175,38 @@ void main() {
       expectIntegrityFailure(offer.transferId);
     });
 
+    test('an empty file replaces a stale temp file', () async {
+      final source = await h.makeFile(0);
+      final offer = await h.offer(source);
+      final partial = h.temp(offer.transferId);
+      await partial.parent.create(recursive: true);
+      await partial.writeAsBytes(List<int>.filled(_mb + 3, 7));
+      await h.send(offer);
+      await expectReceived(source);
+      expect(h.receiver.debugTransfer(offer.transferId)?.status, 'Completed');
+    });
+
+    test('a failing streamed digest falls back to re-reading the file',
+        () async {
+      h.receiver.debugFailStreamedDigest(true);
+      final source = await h.makeFile(2 * _mb + 9);
+      final offer = await h.offer(source);
+      await h.send(offer);
+      await expectReceived(source);
+      expect(h.receiver.debugTransfer(offer.transferId)?.status, 'Completed');
+    });
+
+    test('a failing streamed digest still rejects mismatched bytes', () async {
+      h.receiver.debugFailStreamedDigest(true);
+      final source = await h.makeFile(2 * _mb + 9);
+      final other = sha256.convert([4, 5, 6]).toString();
+      final offer = await h.offer(source, sha256: other, deferredSha256: false);
+      await expectLater(
+          h.send(offer, deferredSha256: false), throwsA(anything));
+      expect(await h.received(), isEmpty);
+      expectIntegrityFailure(offer.transferId);
+    });
+
     // A finished receiver cancel drops the secure session; the resume query
     // must still answer "cancelled" once, without a second header write.
     test('resume query after the receiver dropped the session says cancelled',
