@@ -112,6 +112,47 @@ void main() {
     expect(state.history, hasLength(60));
   });
 
+  test('clearing search shrinks the window back to one page', () async {
+    service.store = rows(300);
+    final state = await started();
+
+    state.searchQuery.value = 'nomatch';
+    await settle();
+    expect(state.history.length, greaterThan(50));
+
+    state.searchQuery.value = '';
+    await settle();
+
+    expect(service.limits.last, 50);
+    expect(state.history, hasLength(50));
+    expect(state.hasMoreHistory, isTrue);
+
+    // Scroll paging still grows from the reset window.
+    await state.loadMoreHistory();
+    expect(service.limits.last, 100);
+    expect(state.history, hasLength(100));
+  });
+
+  test('clearing filters shrinks the window; no rebind when already small',
+      () async {
+    service.store = rows(300);
+    final state = await started();
+
+    state.updateFilters(
+      const HistoryFilterState(status: HistoryStatusFilter.failed),
+    );
+    await settle();
+    state.updateFilters(const HistoryFilterState());
+    await settle();
+    expect(service.limits.last, 50);
+    expect(state.history, hasLength(50));
+
+    final after = service.limits.length;
+    state.searchQuery.value = '';
+    await settle();
+    expect(service.limits.length, after);
+  });
+
   test('no scan runs without search or filters', () async {
     service.store = rows(60);
     final state = await started();

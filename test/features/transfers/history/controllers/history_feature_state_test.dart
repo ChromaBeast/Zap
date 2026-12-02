@@ -213,8 +213,7 @@ void main() {
     final now = DateTime.now();
     seed(state, [
       entry('recent-sent',
-          fileSize: 100,
-          timestamp: now.subtract(const Duration(hours: 1))),
+          fileSize: 100, timestamp: now.subtract(const Duration(hours: 1))),
       entry('recent-failed',
           fileSize: 50,
           status: 'failed',
@@ -238,8 +237,7 @@ void main() {
     expect(snapshot.trendPercent, 100.0);
   });
 
-  test('loadHistory and loadRecentTerminalHistory use their limits',
-      () async {
+  test('loadHistory and loadRecentTerminalHistory use their limits', () async {
     final state = buildState();
     historyService.nextHistory = [entry('from-db'), entry('from-db-2')];
 

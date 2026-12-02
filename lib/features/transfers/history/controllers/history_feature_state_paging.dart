@@ -53,12 +53,25 @@ extension HistoryFeatureStatePaging on HistoryFeatureState {
   }
 
   void _listenForNarrowing() {
-    _searchSub = searchQuery.stream.listen((_) {
+    _searchSub = searchQuery.stream.listen((_) => _onNarrowingChanged());
+    _filterSub = filterState.stream.listen((_) => _onNarrowingChanged());
+  }
+
+  void _onNarrowingChanged() {
+    if (_closed) return;
+    if (isNarrowed) {
       unawaited(searchOlderHistory());
-    });
-    _filterSub = filterState.stream.listen((_) {
-      unawaited(searchOlderHistory());
-    });
+    } else {
+      _resetHistoryWindow();
+    }
+  }
+
+  /// Search and filters are cleared: shrink the watched window back to one
+  /// page so later DB changes don't re-query and re-map every loaded row.
+  void _resetHistoryWindow() {
+    if (_historyLimit <= HistoryFeatureState._pageSize) return;
+    _historyLimit = HistoryFeatureState._pageSize;
+    _bindHistoryWindow();
   }
 
   /// While search/filters are active, loads the rest of history in chunks so
