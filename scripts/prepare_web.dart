@@ -86,6 +86,11 @@ Future<List<int>> download(Uri uri) async {
   try {
     final request = await client.getUrl(uri);
     request.headers.set(HttpHeaders.userAgentHeader, 'Zap-browser-asset-setup');
+    // CI runners share IPs and hit the anonymous GitHub API rate limit.
+    final token = Platform.environment['GITHUB_TOKEN'];
+    if (uri.host == 'api.github.com' && token != null && token.isNotEmpty) {
+      request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+    }
     final response = await request.close().timeout(const Duration(seconds: 60));
     if (response.statusCode != HttpStatus.ok) {
       throw HttpException('HTTP ${response.statusCode}', uri: uri);

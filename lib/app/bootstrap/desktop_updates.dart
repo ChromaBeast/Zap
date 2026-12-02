@@ -34,10 +34,10 @@ Future<DesktopUpdateService?> configureDesktopUpdates() async {
     feed: Uri.parse(Platform.isMacOS
         ? const String.fromEnvironment('MACOS_UPDATE_FEED',
             defaultValue:
-                'https://github.com/ChromaBeast/Zap-releases/releases/latest/download/macos-update.json')
+                'https://github.com/ChromaBeast/Zap/releases/latest/download/macos-update.json')
         : const String.fromEnvironment('WINDOWS_UPDATE_FEED',
             defaultValue:
-                'https://github.com/ChromaBeast/Zap-releases/releases/latest/download/windows-update.json')),
+                'https://github.com/ChromaBeast/Zap/releases/latest/download/windows-update.json')),
     publicKey: Platform.isMacOS
         ? const String.fromEnvironment('MACOS_UPDATE_PUBLIC_KEY')
         : const String.fromEnvironment('WINDOWS_UPDATE_PUBLIC_KEY'),

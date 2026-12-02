@@ -109,7 +109,7 @@ dylib and runs the native cipher tests against it.
 flutter pub get
 python3 scripts/build_macos.py \
   --dart-define=MACOS_UPDATE_PUBLIC_KEY="$(cat windows/packaging/update-public-key.txt)" \
-  --dart-define=MACOS_UPDATE_FEED=https://github.com/ChromaBeast/Zap-releases/releases/latest/download/macos-update.json
+  --dart-define=MACOS_UPDATE_FEED=https://github.com/ChromaBeast/Zap/releases/latest/download/macos-update.json
 python3 scripts/package_macos_release.py
 ```
 

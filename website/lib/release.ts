@@ -3,7 +3,7 @@ export type Release = { tag: string; date: string };
 /** Latest published desktop release, or null if GitHub is unreachable. Cached for an hour. */
 export async function getLatestRelease(): Promise<Release | null> {
   try {
-    const res = await fetch("https://api.github.com/repos/ChromaBeast/Zap-releases/releases/latest", {
+    const res = await fetch("https://api.github.com/repos/ChromaBeast/Zap/releases/latest", {
       headers: { Accept: "application/vnd.github+json" },
       next: { revalidate: 3600 },
     });

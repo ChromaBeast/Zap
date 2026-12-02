@@ -2,9 +2,9 @@
 
 Windows x64 and universal macOS builds use `.github/workflows/deploy_windows.yml`. The workflow
 produces `Zap-windows-x64-Setup.exe`, `windows-update.json`, and the macOS
-DMG/ZIP/feed described in [macOS builds](macos_build.md). Application
-source stays private; public binaries live in
-https://github.com/ChromaBeast/Zap-releases.
+DMG/ZIP/feed described in [macOS builds](macos_build.md). They are
+published as releases of this repository:
+https://github.com/ChromaBeast/Zap/releases.
 
 ## User behavior
 
@@ -51,22 +51,10 @@ installer Authenticode signing. Signing does not guarantee SmartScreen reputatio
 
 ## One-time repository setup
 
-- Source Actions variable `WINDOWS_RELEASE_REPOSITORY`: `ChromaBeast/Zap-releases`.
-- Source Actions secret `WINDOWS_UPDATE_SIGNING_KEY`: PEM Ed25519 private key.
+- Actions secret `WINDOWS_UPDATE_SIGNING_KEY`: PEM Ed25519 private key.
 - Committed public key: `windows/packaging/update-public-key.txt`.
-- Release publishing uses a GitHub App, not a personal token, because the
-  source repository's default `GITHUB_TOKEN` cannot publish to another
-  repository. The App's key does not expire; each job mints a token that lasts
-  one hour.
-  1. Create a GitHub App on the `ChromaBeast` account (Settings → Developer
-     settings → GitHub Apps → New): any name and homepage URL, **Webhook
-     off**, Repository permissions **Contents: Read and write** only, and
-     "Only on this account".
-  2. Install it on **only** `ChromaBeast/Zap-releases`.
-  3. Generate a private key. Save it as Actions secret
-     `RELEASE_APP_PRIVATE_KEY` and the App's Client ID as Actions variable
-     `RELEASE_APP_CLIENT_ID` on the source repository.
-  4. Delete the old `WINDOWS_RELEASE_TOKEN` secret and revoke that token.
+- Release publishing uses the workflow's own `GITHUB_TOKEN` (`contents:
+  write` on the release jobs only); no personal token or GitHub App is needed.
 - Optionally protect the `windows-release` GitHub environment for release review.
 
 The first key was configured during setup. Its local private backup is outside
@@ -105,7 +93,9 @@ assets replace the earlier ones. Existing
 published tags are not overwritten; issue a higher version for a correction.
 
 The latest feed URL stays fixed:
-`https://github.com/ChromaBeast/Zap-releases/releases/latest/download/windows-update.json`.
+`https://github.com/ChromaBeast/Zap/releases/latest/download/windows-update.json`.
+Builds before the move to this repository read the same path under
+`ChromaBeast/Zap-releases`; see "Migrating from Zap-releases" below.
 GitHub's automatic source ZIP is not the installer. Distribute the Setup.exe.
 Release versions must increase, and stable tags must match the version in the
 app. The updater rejects prereleases. New version availability is polled, not
@@ -115,6 +105,21 @@ A raw `flutter build windows --release` is a developer build with updater
 configuration absent. To test updates locally, supply these Dart defines:
 `WINDOWS_UPDATE_FEED` (HTTPS feed URL) and `WINDOWS_UPDATE_PUBLIC_KEY` (the base64
 contents of the public-key file). The workflow supplies both automatically.
+
+## Migrating from Zap-releases
+
+Desktop builds up to v1.0.84 poll the feed in `ChromaBeast/Zap-releases`.
+The app does not pin the download host: the signed feed names the installer
+URL. To move those users over, once, after the first release published in this
+repository:
+
+1. Download `windows-update.json` and `macos-update.json` from that release.
+2. In `ChromaBeast/Zap-releases`, publish a release (same tag) with only those
+   two files attached, marked latest. They point at installers in this
+   repository and keep the original Ed25519 signatures.
+3. Installed apps update to the new build, which reads this repository's feed.
+   Leave that final Zap-releases release in place (archive the repository
+   rather than deleting it) so late upgraders still find it.
 
 ## Release validation on physical Windows machines
 
