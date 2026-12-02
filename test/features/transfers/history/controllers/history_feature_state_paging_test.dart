@@ -146,11 +146,41 @@ void main() {
     await settle();
     expect(service.limits.last, 50);
     expect(state.history, hasLength(50));
+  });
 
-    final after = service.limits.length;
+  test('clearing search with a one-page window does not rebind', () async {
+    service.store = rows(30);
+    final state = await started();
+
+    state.searchQuery.value = 'x';
+    await settle();
+    final bound = service.limits.length;
     state.searchQuery.value = '';
     await settle();
-    expect(service.limits.length, after);
+
+    expect(state.isNarrowed, isFalse);
+    expect(service.limits.length, bound);
+  });
+
+  test('shrink is deferred while bulk-selecting and runs when it ends',
+      () async {
+    service.store = rows(300);
+    final state = await started();
+
+    state.searchQuery.value = 'nomatch';
+    await settle();
+    state.toggleBulkSelectionMode(true);
+    state.toggleBulkEntry('r200');
+    state.searchQuery.value = '';
+    await settle();
+
+    expect(state.history.any((e) => e.id == 'r200'), isTrue);
+    expect(service.limits.last, isNot(50));
+
+    state.toggleBulkSelectionMode(false);
+    await settle();
+    expect(service.limits.last, 50);
+    expect(state.history, hasLength(50));
   });
 
   test('no scan runs without search or filters', () async {

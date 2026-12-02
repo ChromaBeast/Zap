@@ -61,7 +61,9 @@ extension HistoryFeatureStatePaging on HistoryFeatureState {
     if (_closed) return;
     if (isNarrowed) {
       unawaited(searchOlderHistory());
-    } else {
+    } else if (!bulkState.value.enabled) {
+      // While bulk-selecting, selected older rows must stay in [history];
+      // leaving selection mode shrinks the window instead.
       _resetHistoryWindow();
     }
   }

@@ -4,6 +4,8 @@ extension HistoryFeatureStateBulk on HistoryFeatureState {
   void toggleBulkSelectionMode([bool? enabled]) {
     final nextEnabled = enabled ?? !bulkState.value.enabled;
     bulkState.value = HistoryBulkSelectionState(enabled: nextEnabled, ids: {});
+    // A shrink deferred while selecting happens once selection ends.
+    if (!nextEnabled && !isNarrowed) _resetHistoryWindow();
   }
 
   void toggleBulkEntry(String id) {
