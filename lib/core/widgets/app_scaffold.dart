@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'ambient_loop.dart';
 import 'app_ambient_painter.dart';
 
 /// Screen shell for Zap pages with declarative ambient background rendering.
@@ -42,17 +43,12 @@ class AppScaffold extends StatefulWidget {
 
 class _ZapScaffoldState extends State<AppScaffold>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _ambientController;
+  late final AmbientLoop _ambient;
 
   @override
   void initState() {
     super.initState();
-    _ambientController = AnimationController(
-      vsync: this,
-      duration: widget.ambient == AmbientMode.pulse
-          ? const Duration(seconds: 2)
-          : const Duration(seconds: 8),
-    );
+    _ambient = AmbientLoop(this, widget.ambient);
   }
 
   @override
@@ -66,35 +62,20 @@ class _ZapScaffoldState extends State<AppScaffold>
   @override
   void didUpdateWidget(covariant AppScaffold oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.ambient != widget.ambient) {
-      _ambientController.duration = widget.ambient == AmbientMode.pulse
-          ? const Duration(seconds: 2)
-          : const Duration(seconds: 8);
-    }
-    _syncAmbient();
+    _syncAmbient(modeChanged: oldWidget.ambient != widget.ambient);
   }
 
-  void _syncAmbient() {
-    // A slow full-screen oscillation is the textbook case reduced motion exists
-    // to suppress, so hold the painter on a single static frame instead of
-    // removing the wash entirely.
-    final shouldRun =
-        widget.ambient != AmbientMode.none && !AppMotion.isReduced(context);
-    if (!shouldRun) {
-      if (_ambientController.isAnimating) {
-        _ambientController.stop();
-      }
-      _ambientController.value = 0;
-      return;
-    }
-    if (!_ambientController.isAnimating) {
-      _ambientController.repeat(reverse: widget.ambient == AmbientMode.pulse);
-    }
-  }
+  // Reduced motion holds the painter on a single static frame instead of
+  // removing the wash entirely.
+  void _syncAmbient({bool modeChanged = false}) => _ambient.sync(
+        mode: widget.ambient,
+        reduced: AppMotion.isReduced(context),
+        modeChanged: modeChanged,
+      );
 
   @override
   void dispose() {
-    _ambientController.dispose();
+    _ambient.dispose();
     super.dispose();
   }
 
@@ -116,11 +97,11 @@ class _ZapScaffoldState extends State<AppScaffold>
           RepaintBoundary(
             child: IgnorePointer(
               child: AnimatedBuilder(
-                animation: _ambientController,
+                animation: _ambient.controller,
                 builder: (context, _) => CustomPaint(
                   painter: AppAmbientPainter(
                     mode: widget.ambient,
-                    progress: _ambientController.value,
+                    progress: _ambient.controller.value,
                     isDark: Theme.of(context).brightness == Brightness.dark,
                     baseColor: baseColor,
                   ),
