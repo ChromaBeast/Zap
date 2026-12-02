@@ -9,6 +9,7 @@ import 'package:zap/features/transfers/shared/services/nearby_native_payload_mes
 /// [NearbyNativePayloadMessage.fromMap]; malformed input must throw so the
 /// handler's catch-and-drop keeps it off the transfer path.
 void main() {
+  group('deferred hash protocol', deferredHashProtocolTests);
   test('toMap -> fromMap round-trips every field', () {
     const message = NearbyNativePayloadMessage(
       type: 'file_meta',
@@ -129,5 +130,47 @@ void main() {
     // Valid JSON that is not an object must also fail the `as Map` narrow.
     expect(() => jsonDecode('["not","an","object"]') as Map<String, dynamic>,
         throwsA(isA<TypeError>()));
+  });
+}
+
+void deferredHashProtocolTests() {
+  test('hello carries the deferred-hash capability', () {
+    final hello = NearbyNativePayloadMessage.fromMap(
+        jsonDecode(jsonEncode(NearbyNativeProtocol.helloMessage()))
+            as Map<String, dynamic>);
+    expect(hello.type, NearbyNativeProtocol.hello);
+    expect(hello.caps, contains(NearbyNativeProtocol.deferredHashCap));
+  });
+
+  test('file_meta marks a deferred hash; legacy meta does not', () {
+    final deferred = NearbyNativePayloadMessage.fromMap(
+        {'type': 'file_meta', 'payloadId': 1, 'hash': 'deferred'});
+    expect(deferred.hasDeferredHash, isTrue);
+    expect(deferred.sha256, isNull);
+    final legacy = NearbyNativePayloadMessage.fromMap(
+        {'type': 'file_meta', 'payloadId': 1, 'sha256': 'abc'});
+    expect(legacy.hasDeferredHash, isFalse);
+    expect(legacy.caps, isEmpty);
+  });
+
+  test('file_digest round-trips and omits a missing checksum', () {
+    final digest = NearbyNativePayloadMessage.fromMap(
+        NearbyNativeProtocol.digestMessage(9, 'beef'));
+    expect(digest.type, NearbyNativeProtocol.fileDigest);
+    expect(digest.payloadId, 9);
+    expect(digest.sha256, 'beef');
+    expect(NearbyNativeProtocol.digestMessage(9, null).containsKey('sha256'),
+        isFalse);
+  });
+
+  test('non-list caps are ignored rather than misparsed', () {
+    expect(NearbyNativePayloadMessage.fromMap({'caps': 'x'}).caps, isEmpty);
+  });
+
+  test('digest timeout grows with file size above the floor', () {
+    const timings = NearbyNativeTimings();
+    expect(timings.digestTimeout(0), const Duration(seconds: 30));
+    expect(
+        timings.digestTimeout(100 * 1024 * 1024), const Duration(seconds: 40));
   });
 }

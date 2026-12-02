@@ -19,6 +19,12 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       return;
     }
     final type = message.type;
+    if (type == NearbyNativeProtocol.hello) {
+      return _onHello(endpointId, message);
+    }
+    if (type == NearbyNativeProtocol.fileDigest) {
+      return _onFileDigest(endpointId, message);
+    }
     if (type == 'file_meta') {
       if ((message.size ?? 0) <= 65536 && message.transferId != null) {
         TransportTransferSupport.stageContent(
@@ -36,6 +42,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
         senderUid: message.raw['senderUid'] as String?,
         senderDeviceId: message.raw['senderDeviceId'] as String?,
         endpointId: endpointId,
+        deferredHash: message.hasDeferredHash,
       );
       unawaited(_tryFinalizeIncoming(payloadId));
       return;
@@ -110,6 +117,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
     final meta = _incomingMetas.remove(payloadId);
     final uri = _incomingUris.remove(payloadId);
     _incomingCompletedPayloads.remove(payloadId);
+    _digest.digests.remove(payloadId);
     if (uri != null) await _discardIncomingUri(uri);
     if (meta != null) await _failIncoming(meta, detail);
   }
@@ -137,8 +145,14 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       meta,
       receivePrefs: receivePrefs,
     );
-    // Abandoned while the dialog was open: already failed and discarded.
-    if (!_incomingMetas.containsKey(payloadId)) return;
+    // Abandoned or cancelled while the dialog was open. Abandoning already
+    // discarded the payload; a cancel did not, so release it here.
+    if (!identical(_incomingMetas[payloadId], meta)) {
+      await _discardIncomingUri(uri);
+      _incomingUris.remove(payloadId);
+      _incomingCompletedPayloads.remove(payloadId);
+      return;
+    }
     if (accepted == null) {
       await _sendResult(
         meta.endpointId,
@@ -150,6 +164,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       _incomingMetas.remove(payloadId);
       _incomingUris.remove(payloadId);
       _incomingCompletedPayloads.remove(payloadId);
+      _digest.digests.remove(payloadId);
       return;
     }
 
@@ -193,13 +208,15 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
         : resolved.finalPath;
     try {
       await Directory(p.dirname(resolved.finalPath)).create(recursive: true);
-      await _nearby.copyFileAndDeleteOriginal(uri, writePath);
-      if (meta.sha256 != null && meta.sha256!.isNotEmpty) {
-        final actual = await TransferChecksum.sha256ForFilePath(writePath);
-        if (actual != meta.sha256) {
-          throw StateError('Checksum verification failed after saving.');
-        }
+      // Don't copy a payload whose transfer was cancelled meanwhile.
+      _throwIfCancelled(meta);
+      // One pass copies and hashes; the source URI is gone afterwards.
+      final actual = await _fileCopier.copyAndHash(uri, writePath);
+      final expected = await _expectedDigest(meta);
+      if (expected != null && expected.isNotEmpty && actual != expected) {
+        throw StateError('Checksum verification failed after saving.');
       }
+      _throwIfCancelled(meta);
       if (resolved.replacesExisting) {
         await File(writePath).rename(resolved.finalPath);
       }
@@ -215,18 +232,25 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       }
     } catch (error) {
       if (await File(writePath).exists()) await File(writePath).delete();
+      // Any error after a cancel (not just the cancel check itself) belongs
+      // to a transfer the cancel already released; don't mark it failed.
+      final cancelled = error is _ReceiveCancelled ||
+          !identical(_incomingMetas[payloadId], meta);
+      final detail =
+          cancelled ? const _ReceiveCancelled().toString() : error.toString();
       await _sendResult(
         meta.endpointId,
         payloadId,
         status: 'failed',
-        detail: error.toString(),
+        detail: detail,
       );
-      await _failIncoming(meta, error.toString());
+      if (!cancelled) await _failIncoming(meta, detail);
       await _discardIncomingUri(uri);
     } finally {
       _incomingMetas.remove(payloadId);
       _incomingUris.remove(payloadId);
       _incomingCompletedPayloads.remove(payloadId);
+      _digest.digests.remove(payloadId);
     }
   }
 }

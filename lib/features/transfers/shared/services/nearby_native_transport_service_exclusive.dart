@@ -108,9 +108,8 @@ extension NearbyNativeTransportServiceExclusive
     final clock = clocks.remove(update.id);
     if (clock == null || update.status != PayloadStatus.SUCCESS) return;
     final seconds = clock.elapsedMilliseconds / 1000;
-    final mbps = seconds <= 0
-        ? 0.0
-        : update.totalBytes / (1024 * 1024) / seconds;
+    final mbps =
+        seconds <= 0 ? 0.0 : update.totalBytes / (1024 * 1024) / seconds;
     Zap.log('NearbyNativeTransport: payload ${update.id} done, '
         'strategy=${_strategy.name}, bytes=${update.totalBytes}, '
         'seconds=${seconds.toStringAsFixed(2)}, '

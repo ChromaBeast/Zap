@@ -10,6 +10,7 @@ import 'package:nearby_connections/nearby_connections.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/transfers/shared/services/nearby_native_file_copier.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_payload_message.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_strategy.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
@@ -39,6 +40,7 @@ part 'nearby_native_transport_service_transfer_updates.dart';
 part 'nearby_native_transport_service_completion.dart';
 part 'nearby_native_transport_service_persistence.dart';
 part 'nearby_native_transport_service_models.dart';
+part 'nearby_native_transport_service_digest.dart';
 
 class NearbyNativeTransportService extends AppResource {
   NearbyNativeTransportService({
@@ -48,11 +50,15 @@ class NearbyNativeTransportService extends AppResource {
     TransferCancelRouter? cancelRouter,
     Strategy? strategy,
     NearbyPermissions? permissions,
+    NearbyNativeFileCopier? fileCopier,
+    NearbyNativeTimings timings = const NearbyNativeTimings(),
   })  : _authService = authService ?? Zap.find<AuthService>(),
         _deviceService = deviceService ?? Zap.find<DeviceService>(),
         _nearby = nearby ?? Nearby(),
         _strategy = strategy ?? resolveNearbyStrategy(),
         _permissions = permissions ?? const NearbyPermissions(),
+        _injectedCopier = fileCopier,
+        _timings = timings,
         _cancelRouter = cancelRouter {
     cancelRouter?.register('nearby_native', _cancelRoute);
   }
@@ -69,6 +75,11 @@ class NearbyNativeTransportService extends AppResource {
   final AuthService _authService;
   final DeviceService _deviceService;
   final Nearby _nearby;
+  final NearbyNativeFileCopier? _injectedCopier;
+  late final _fileCopier =
+      _injectedCopier ?? NearbyNativeFileCopier(nearby: _nearby);
+  final NearbyNativeTimings _timings;
+  final _digest = _NearbyDigestState();
 
   final activeTransfers = <ActiveTransfer>[].signal;
   final nearbyPeers = <LocalNearbyPeer>[].signal;
@@ -199,6 +210,8 @@ class NearbyNativeTransportService extends AppResource {
       if (!await _ensureConnected(peer)) {
         return false;
       }
+      final deferHash =
+          files.isNotEmpty && await _peerTakesDeferredHash(peer.address);
       var started = false;
       var unreadable = 0;
       for (var index = 0; index < files.length; index += 1) {
@@ -208,9 +221,11 @@ class NearbyNativeTransportService extends AppResource {
           unreadable += 1;
           continue;
         }
-        // Compute checksum BEFORE starting the payload send so we don't
-        // read the disk concurrently with an active Nearby transfer.
-        final checksum = await TransferChecksum.sha256ForShareableFile(file);
+        // Peers that take a deferred checksum get it after the payload has
+        // started; older peers still need it in file_meta, so hash first.
+        final checksum = deferHash
+            ? null
+            : await TransferChecksum.sha256ForShareableFile(file);
         // Submission may send bytes even if the platform call later throws.
         attempt.payloadAttempted();
         final payloadId = await _nearby.sendFilePayload(peer.address, filePath);
@@ -253,7 +268,8 @@ class NearbyNativeTransportService extends AppResource {
           if (file.contentKind != ShareContentKind.file)
             'contentKind': file.contentKind.name,
           'size': file.size,
-          'sha256': checksum,
+          if (deferHash) 'hash': NearbyNativeProtocol.deferredHash,
+          if (!deferHash) 'sha256': checksum,
           'senderUid': myUid,
           'senderDeviceId': _deviceService.currentDeviceId,
         });
@@ -261,6 +277,7 @@ class NearbyNativeTransportService extends AppResource {
           peer.address,
           utf8.encode(payloadMeta),
         );
+        if (deferHash) _queueDigest(peer.address, payloadId, file);
       }
       if (started && unreadable > 0) {
         AppToast.error(
