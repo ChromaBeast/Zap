@@ -83,33 +83,54 @@ extension FriendShareSenderConnectionSetup on FriendShareWorkflow {
         }
       },
     );
-    if (connection.lanPeer != null && connection.lanSecret != null &&
+    if (connection.lanPeer != null &&
+        connection.lanSecret != null &&
         Zap.isRegistered<LocalNearbyService>()) {
       final nearby = Zap.find<LocalNearbyService>();
       _lanTransferIds.addAll(files.map((file) => file.transferId));
       var sent = false;
       var uploadStarted = false;
+      var cancelled = false;
+      var completedIds = const <String>{};
       try {
-        sent = await nearby.sendFilesToPeer(
+        // A terminal result (receiver accepted, rejected, or may still be
+        // deciding) must not fall back: WebRTC would deliver the batch twice.
+        final result = await nearby.sendFilesToPeerWithResult(
           connection.lanPeer!,
           files.map((file) => file.file).toList(growable: false),
-          transferIds: files.map((file) => file.transferId).toList(growable: false),
+          transferIds:
+              files.map((file) => file.transferId).toList(growable: false),
           friendSessionId: connection.sessionId,
           friendSecret: connection.lanSecret,
           handshakeTimeout: const Duration(seconds: 7),
           silentFailure: true,
           onTransferStarted: () => uploadStarted = true,
         );
+        sent = result.started;
+        cancelled = result.cancelled;
+        completedIds = result.completedIds;
+        if (result.terminalFailure) uploadStarted = true;
       } catch (error) {
         Zap.log('Friend LAN attempt failed: $error');
       } finally {
         _lanTransferIds.removeAll(files.map((file) => file.transferId));
       }
-      if (sent) {
+      if (sent || cancelled) {
+        // A cancel keeps files that already arrived and never falls back.
         for (final desc in files) {
+          if (!sent && !completedIds.contains(desc.transferId)) {
+            await _progressService.markCancelled(desc.transferId);
+            _clearFriendRecovery([desc.transferId]);
+            _handleTransferFinalized(WebRTCTransferFinalization(
+                transferId: desc.transferId,
+                status: 'cancelled',
+                detail: AppCopy.text('ui7cbb7401')));
+            continue;
+          }
           await _progressService.markDone(desc.transferId);
           _update(desc.transferId,
-              status: 'Completed', progress: 1.0,
+              status: 'Completed',
+              progress: 1.0,
               targetLabel: desc.targetLabel,
               batchIndex: desc.batchIndex,
               batchCount: desc.batchCount,
@@ -126,10 +147,12 @@ extension FriendShareSenderConnectionSetup on FriendShareWorkflow {
         return;
       }
       if (uploadStarted) {
-        throw StateError('Local transfer started but did not complete. Retry it on the same network.');
+        throw StateError(
+            'Local transfer started but did not complete. Retry it on the same network.');
       }
       await _directTransferService.closeConnection(
-        connection: connection, reason: 'friend_lan_failed',
+        connection: connection,
+        reason: 'friend_lan_failed',
       );
       final fallbackTarget = DirectTransferTarget(
         recipientUid: friendUid,
@@ -141,7 +164,9 @@ extension FriendShareSenderConnectionSetup on FriendShareWorkflow {
         allowLan: false,
         onStatus: (status, {detail}) {
           for (final desc in files) {
-            _update(desc.transferId, status: status, detail: detail,
+            _update(desc.transferId,
+                status: status,
+                detail: detail,
                 phase: TransferUiPhase.preparing);
           }
         },

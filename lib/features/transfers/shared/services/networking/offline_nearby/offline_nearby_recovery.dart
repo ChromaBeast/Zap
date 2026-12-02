@@ -1,12 +1,24 @@
 part of 'offline_nearby_service.dart';
 
+final Expando<Set<String>> _offlineNearbyCallerOwnedIds =
+    Expando<Set<String>>();
+
 extension OfflineNearbyRecovery on OfflineNearbyService {
   TransferRecoveryService get _recovery => Zap.find<TransferRecoveryService>();
+
+  /// Ids whose recovery job belongs to the calling flow (it shares them and
+  /// its job id); nearby must not overwrite, update or clear that job.
+  Set<String> get _callerOwnedRecoveryIds =>
+      _offlineNearbyCallerOwnedIds[this] ??= <String>{};
+
+  Iterable<String> _nearbyOwned(Iterable<String> ids) =>
+      ids.where((id) => !_callerOwnedRecoveryIds.contains(id));
 
   void _rememberNearbyRecovery(
     OfflineNearbyPeer peer,
     List<_OfflineNearbyOutgoingFile> descriptors,
   ) {
+    if (_nearbyOwned([descriptors.first.transferId]).isEmpty) return;
     _recovery.upsertJob(
       TransferRecoveryJob(
         jobId: descriptors.first.transferId,
@@ -38,7 +50,7 @@ extension OfflineNearbyRecovery on OfflineNearbyService {
     String? detail,
   }) {
     String? firstId;
-    for (final id in transferIds) {
+    for (final id in _nearbyOwned(transferIds)) {
       firstId = id;
       break;
     }
@@ -49,7 +61,24 @@ extension OfflineNearbyRecovery on OfflineNearbyService {
   }
 
   void _clearNearbyRecovery(Iterable<String> transferIds) {
-    _recovery.removeTransferIds(transferIds);
+    _recovery.removeTransferIds(_nearbyOwned(transferIds));
+  }
+
+  /// Removes these files from nearby jobs only, keeping other files and any
+  /// recovery entries the calling flow holds for the same transfer ids.
+  void _dropNearbyRecoveryJob(Iterable<String> transferIds) {
+    final ids = _nearbyOwned(transferIds).toSet();
+    if (ids.isEmpty) return;
+    for (final job
+        in _recovery.jobsForKind(TransferRecoveryKind.offlineNearby).toList()) {
+      if (!job.files.any((file) => ids.contains(file.transferId))) continue;
+      final remaining = job.removeTransferIds(ids);
+      if (remaining.isEmpty) {
+        _recovery.removeJob(job.jobId);
+      } else {
+        _recovery.upsertJob(remaining);
+      }
+    }
   }
 
   void _restoreNearbyRecoveryTransfers() {
