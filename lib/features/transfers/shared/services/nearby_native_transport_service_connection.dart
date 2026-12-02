@@ -46,6 +46,7 @@ extension NearbyNativeTransportServiceConnection
     if (status == Status.CONNECTED) {
       _connectedEndpoints.add(id);
       _connectionWaiters.remove(id)?.complete(true);
+      unawaited(_sendHello(id));
       unawaited(_pauseRadios());
       return;
     }
@@ -56,6 +57,7 @@ extension NearbyNativeTransportServiceConnection
 
   void _onDisconnected(String id) {
     _connectedEndpoints.remove(id);
+    _forgetEndpointDigests(id);
     unawaited(_resumeRadios());
     // Transfers that were still in flight on this endpoint can no longer finish.
     for (final entry in _outgoingTransfers.entries
