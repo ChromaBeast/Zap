@@ -59,11 +59,13 @@ During the transition, keep the legacy static user in place so older app builds
 continue to work:
 
 ```ini
-user=sheersh:sheersh123
+user=<legacy-username>:<legacy-password>
 ```
 
 After the new app build that uses `GetTurnCredentials` is fully rolled out and
-validated in production, remove the static user entry entirely.
+validated in production, remove the static user entry entirely. Never commit the
+real legacy username or password; the value that was previously in this file is
+in git history and must be treated as compromised (remove it from Coturn).
 
 ## VPS Apply Steps
 
