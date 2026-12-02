@@ -83,7 +83,10 @@ Install from the internal-testing link, not `flutter run`.
 ### Backend ready for real traffic
 - [ ] Firebase **Blaze budget alert** + RTDB/Functions usage alerts set (listed
       as "Console: add" in `docs/ops_checklist.md`). **[console]**
-- [ ] TURN server: static `user=` credential removed, bandwidth alert added,
+- [ ] TURN server: static `user=` credential removed from `/etc/turnserver.conf`
+      (the old value was committed in `docs/turn_hardening.md` and remains in
+      git history, so treat it as leaked — mandatory before making the repo
+      public), bandwidth alert added,
       enough capacity for launch spike (`docs/turn_hardening.md`). **[console]**
 - [ ] Deploy current Firestore/RTDB rules and functions from `main`
       (`firebase deploy --only firestore:rules,database,functions`) and
