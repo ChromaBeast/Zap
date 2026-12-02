@@ -6,6 +6,11 @@ import 'package:zap/shared/database/tables/notification_tables.dart';
 
 part 'database.g.dart';
 
+@TableIndex.sql('CREATE INDEX IF NOT EXISTS transfer_history_timestamp_idx '
+    'ON transfer_history_table (timestamp DESC)')
+@TableIndex.sql(
+    'CREATE INDEX IF NOT EXISTS transfer_history_status_timestamp_idx '
+    'ON transfer_history_table (status, timestamp)')
 class TransferHistoryTable extends Table {
   TextColumn get id => text()();
   TextColumn get fileName => text()();
@@ -26,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? impl.openConnection());
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -65,6 +70,12 @@ class AppDatabase extends _$AppDatabase {
           if (from < 6) {
             // Legacy builds wrote mixed-case / alternate status spellings.
             await normalizeHistoryStatuses(this, transferHistoryTable);
+          }
+          if (from < 7) {
+            // History watches sort by timestamp; terminal watches filter on
+            // status first.
+            await m.createIndex(transferHistoryTimestampIdx);
+            await m.createIndex(transferHistoryStatusTimestampIdx);
           }
         },
       );
