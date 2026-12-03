@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'package:flutter/services.dart';
@@ -33,7 +34,7 @@ class BackgroundTransferRunner {
         } catch (e) {
           Zap.log(
               'BackgroundTransferRunner: Error processing job ${job.requestId}: $e');
-          await _postLiveFailed(job, reason: e.toString());
+          await _postLiveFailed(job);
         }
       }
     } finally {
@@ -46,14 +47,14 @@ class BackgroundTransferRunner {
     final receivePrefs = Zap.find<ReceivePreferencesService>();
     if (!receivePrefs.backgroundReceiveEnabled) {
       Zap.log('BackgroundTransferRunner: Background receive disabled.');
-      await _postLiveFailed(job, reason: 'Background receive disabled');
+      await _postLiveFailed(job);
       return;
     }
     final isTrusted = receivePrefs.trustedFriendIds.contains(job.senderId);
     if (!isTrusted) {
       Zap.log(
           'BackgroundTransferRunner: Sender ${job.senderId} not in trusted friend list.');
-      await _postLiveFailed(job, reason: 'Sender is no longer trusted');
+      await _postLiveFailed(job);
       return;
     }
 
@@ -66,9 +67,8 @@ class BackgroundTransferRunner {
     await _postLiveUpdate(
       liveTransferId: liveTransferId,
       filename: job.filename,
-      body: AppCopy.text('ui4d2cf951'),
+      body: AppCopy.text('uie6cbf045'),
       indeterminate: true,
-      shortCriticalText: 'Link',
     );
 
     // 3. Resolve pending transfer request via Firestore/RTDB
@@ -79,7 +79,7 @@ class BackgroundTransferRunner {
     if (request == null) {
       Zap.log(
           'BackgroundTransferRunner: Match request not found for requestId: ${job.requestId}');
-      await _postLiveFailed(job, reason: 'Request expired or not found');
+      await _postLiveFailed(job);
       return;
     }
 
@@ -136,10 +136,11 @@ class BackgroundTransferRunner {
       unawaited(_postLiveUpdate(
         liveTransferId: liveTransferId,
         filename: job.filename,
-        body: AppCopy.text('ui65393754', [(latestProgressPercent).toString()]),
+        body: '${AppCopy.text('uia4392345')} · '
+            '${_percent(latestProgressPercent)}',
         progressPercent: latestProgressPercent,
         indeterminate: false,
-        shortCriticalText: '$latestProgressPercent%',
+        shortCriticalText: _percent(latestProgressPercent),
       ));
     });
 
@@ -165,7 +166,7 @@ class BackgroundTransferRunner {
           Zap.log(
               'BackgroundTransferRunner: Could not cancel stalled transfer: $error');
         }
-        await _postLiveFailed(job, reason: 'Transfer stalled or was cancelled');
+        await _postLiveFailed(job);
       }
     } finally {
       inactivityTimer?.cancel();
@@ -194,7 +195,7 @@ class BackgroundTransferRunner {
     required String body,
     int? progressPercent,
     required bool indeterminate,
-    required String shortCriticalText,
+    String? shortCriticalText,
   }) async {
     try {
       await _liveChannel
@@ -205,7 +206,7 @@ class BackgroundTransferRunner {
         if (progressPercent != null) 'progressPercent': progressPercent,
         'indeterminate': indeterminate,
         'ongoing': true,
-        'shortCriticalText': shortCriticalText,
+        if (shortCriticalText != null) 'shortCriticalText': shortCriticalText,
         'whenEpochMs': DateTime.now().millisecondsSinceEpoch,
       });
     } catch (e) {
@@ -221,9 +222,8 @@ class BackgroundTransferRunner {
           .invokeMethod<void>('completeLiveTransfer', <String, dynamic>{
         'transferId': liveTransferId,
         'title': job.filename,
-        'body': 'Saved successfully',
+        'body': AppCopy.text('ui9ddc09b'),
         'ongoing': false,
-        'shortCriticalText': 'Done',
         'whenEpochMs': DateTime.now().millisecondsSinceEpoch,
       });
     } catch (e) {
@@ -232,8 +232,7 @@ class BackgroundTransferRunner {
     }
   }
 
-  Future<void> _postLiveFailed(BackgroundAcceptJob job,
-      {required String reason}) async {
+  Future<void> _postLiveFailed(BackgroundAcceptJob job) async {
     final transferIdSeed = job.requestId.trim().isNotEmpty
         ? job.requestId.trim()
         : '${job.senderId ?? 'sender'}:${job.filename}';
@@ -244,13 +243,20 @@ class BackgroundTransferRunner {
           .invokeMethod<void>('failLiveTransfer', <String, dynamic>{
         'transferId': liveTransferId,
         'title': job.filename,
-        'body': 'Failed: $reason',
+        'body': AppCopy.text('ui7f9bd4c'),
         'ongoing': false,
-        'shortCriticalText': 'Fail',
         'whenEpochMs': DateTime.now().millisecondsSinceEpoch,
       });
     } catch (e) {
       Zap.log('BackgroundTransferRunner: Failed to fail live notification: $e');
+    }
+  }
+
+  String _percent(int value) {
+    try {
+      return NumberFormat.percentPattern(AppCopy.language).format(value / 100);
+    } catch (_) {
+      return '$value%';
     }
   }
 }

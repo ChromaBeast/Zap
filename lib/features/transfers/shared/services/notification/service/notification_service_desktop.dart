@@ -30,8 +30,14 @@ extension NotificationServiceDesktop on NotificationService {
       }
     }
 
-    if (appearance.stage == TransferNotificationStage.cancelled ||
-        appearance.stage == TransferNotificationStage.skipped) {
+    // Desktop toasts pop up (with sound) every time they are re-shown, and the
+    // app window already shows live progress. Only requests and results earn
+    // a toast; they stay in Action Center / Notification Center afterwards.
+    final isRequest = appearance.stage == TransferNotificationStage.request;
+    if (!isRequest &&
+        (!isTerminal ||
+            appearance.stage == TransferNotificationStage.cancelled ||
+            appearance.stage == TransferNotificationStage.skipped)) {
       return;
     }
 
@@ -46,7 +52,7 @@ extension NotificationServiceDesktop on NotificationService {
         body: bodyText,
         actions: appearance.stage == TransferNotificationStage.completed
             ? [
-                LocalNotificationAction(text: 'Open'),
+                LocalNotificationAction(text: AppCopy.text('ui79d04770')),
               ]
             : null,
       );
@@ -78,15 +84,6 @@ extension NotificationServiceDesktop on NotificationService {
       }
 
       await notification.show();
-
-      if (appearance.stage == TransferNotificationStage.completed) {
-        Timer(const Duration(seconds: 5), () async {
-          try {
-            await notification.close();
-            notification.destroy();
-          } catch (_) {}
-        });
-      }
     } catch (e) {
       Zap.log('Error showing desktop notification: $e');
     }

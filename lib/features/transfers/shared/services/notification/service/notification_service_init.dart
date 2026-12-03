@@ -63,12 +63,8 @@ extension NotificationServiceInit on NotificationService {
             _notificationBackgroundTapHandler,
       );
 
-      // Startup sweep: clean up any stale ongoing notifications from previous crashes
-      try {
-        await _localNotifications.cancelAll();
-      } catch (e) {
-        Zap.log('NotificationService: Startup sweep error: $e');
-      }
+      await registerZapNotificationChannels(_localNotifications);
+      await _sweepStaleNotifications();
 
       final launchDetails =
           await _localNotifications.getNotificationAppLaunchDetails();

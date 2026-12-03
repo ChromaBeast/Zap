@@ -20,9 +20,10 @@ class LiveUpdateNotificationManager(
 ) {
     companion object {
         private const val TAG = "LiveUpdateManager"
-        private const val CHANNEL_ID = "zap_transfers_live"
-        private const val CHANNEL_NAME = "Live Transfer Updates"
-        private const val CHANNEL_DESCRIPTION = "Promoted live updates for active transfers"
+        // Created with a translated name by the Dart side; this is a fallback.
+        private const val CHANNEL_ID = "zap_transfer_live"
+        private const val CHANNEL_NAME = "Live transfer updates"
+        private const val CHANNEL_DESCRIPTION = "Shows active transfers as a live update in the status bar"
         private const val NOTIFICATION_TAG_PREFIX = "live_transfer"
         private const val METHOD_UPSERT = "upsertLiveTransfer"
         private const val METHOD_COMPLETE = "completeLiveTransfer"
@@ -130,7 +131,7 @@ class LiveUpdateNotificationManager(
             progress = 100,
             indeterminate = false,
             ongoing = false,
-            shortCriticalText = payload["shortCriticalText"]?.toString()?.ifBlank { "Done" } ?: "Done",
+            shortCriticalText = null,
             whenEpochMs = payload.asLong("whenEpochMs"),
             requestPromoted = false,
         )
@@ -151,7 +152,7 @@ class LiveUpdateNotificationManager(
             progress = null,
             indeterminate = false,
             ongoing = false,
-            shortCriticalText = payload["shortCriticalText"]?.toString()?.ifBlank { "Fail" } ?: "Fail",
+            shortCriticalText = null,
             whenEpochMs = payload.asLong("whenEpochMs"),
             requestPromoted = false,
         )
@@ -198,11 +199,12 @@ class LiveUpdateNotificationManager(
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_zap_notification)
+            .setColor(ZapNotificationStyle.ACCENT)
             .setContentTitle(title)
             .setContentText(body)
             .setOnlyAlertOnce(true)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            .setPriority(if (ongoing) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_DEFAULT)
+            .setCategory(if (ongoing) NotificationCompat.CATEGORY_PROGRESS else NotificationCompat.CATEGORY_STATUS)
             .setOngoing(ongoing)
             .setAutoCancel(!ongoing)
             .setStyle(style)
@@ -253,10 +255,12 @@ class LiveUpdateNotificationManager(
         val channel = NotificationChannel(
             CHANNEL_ID,
             CHANNEL_NAME,
-            NotificationManager.IMPORTANCE_HIGH,
+            NotificationManager.IMPORTANCE_LOW,
         ).apply {
             description = CHANNEL_DESCRIPTION
             setShowBadge(false)
+            setSound(null, null)
+            enableVibration(false)
             lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
         }
         manager.createNotificationChannel(channel)

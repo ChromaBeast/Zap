@@ -5,78 +5,78 @@ Future<AndroidNotificationDetails> _buildTransferRequestAndroidDetails({
   bool playSound = true,
 }) async {
   return AndroidNotificationDetails(
-    'zap_transfers',
-    'File transfers',
-    channelDescription: 'Notifications for incoming file transfers',
-    importance: Importance.max,
+    ZapNotificationChannels.requests,
+    AppCopy.text('uic07e2bc4'),
+    channelDescription: AppCopy.text('ui4d2c3701'),
+    importance: Importance.high,
     priority: Priority.high,
+    category: AndroidNotificationCategory.message,
+    visibility: NotificationVisibility.private,
     onlyAlertOnce: true,
     showWhen: true,
     playSound: playSound,
-    color: const ui.Color(0xFF2563EB),
-    largeIcon: await _NotificationIconFactory.requestLargeIcon(),
-    actions: includeActions ? _transferRequestActions : null,
+    color: _notificationAccent,
+    subText: AppCopy.text('ui67dde974'),
+    actions: includeActions ? _transferRequestActions() : null,
   );
 }
 
 Future<AndroidNotificationDetails> _buildDefaultAndroidMessageDetails() async {
   return AndroidNotificationDetails(
-    'zap_messages',
-    'Zap updates',
-    channelDescription: 'General Zap notifications',
-    importance: Importance.high,
-    priority: Priority.high,
+    ZapNotificationChannels.updates,
+    AppCopy.text('ui682e977'),
+    channelDescription: AppCopy.text('uid5e1cfac'),
+    importance: Importance.defaultImportance,
+    priority: Priority.defaultPriority,
     onlyAlertOnce: true,
     showWhen: true,
-    color: const ui.Color(0xFF2563EB),
-    largeIcon: await _NotificationIconFactory.requestLargeIcon(),
+    color: _notificationAccent,
   );
 }
 
-const List<AndroidNotificationAction> _transferRequestActions =
+List<AndroidNotificationAction> _transferRequestActions() =>
     <AndroidNotificationAction>[
-  AndroidNotificationAction(
-    NotificationService.acceptTransferActionId,
-    'Accept',
-    showsUserInterface: false,
-    cancelNotification: false,
-  ),
-  AndroidNotificationAction(
-    NotificationService.declineTransferActionId,
-    'Decline',
-    showsUserInterface: false,
-    cancelNotification: true,
-  ),
-];
+      AndroidNotificationAction(
+        NotificationService.acceptTransferActionId,
+        AppCopy.text('ui50b26149'),
+        showsUserInterface: false,
+        cancelNotification: false,
+      ),
+      AndroidNotificationAction(
+        NotificationService.declineTransferActionId,
+        AppCopy.text('ui58eaef39'),
+        showsUserInterface: false,
+        cancelNotification: true,
+      ),
+    ];
 
+/// Local copy wins over the push's own alert text so requests follow the app
+/// language; the server's English alert is only a fallback for unknown types.
 _ResolvedNotificationPresentation _resolveNotificationPresentation({
   required RemoteMessage message,
   required NotificationPayload? payload,
 }) {
-  final isTransferRequest = payload is TransferRequestNotificationPayload;
-  final isTransferActivity = payload is TransferActivityNotificationPayload;
-  final title = message.notification?.title ??
-      (isTransferRequest
-          ? payload.senderName
-          : isTransferActivity
-              ? payload.fileName
-              : AppCopy.text('uife2079dc'));
-  final body = message.notification?.body ??
-      (isTransferRequest
-          ? AppCopy.text('uid66e00f2', [(payload.filename).toString()])
-          : isTransferActivity
-              ? payload.isComplete
-                  ? payload.isDownload
-                      ? AppCopy.text('ui9ddc09b')
-                      : AppCopy.text('uib3eed218')
-                  : payload.isDownload
-                      ? AppCopy.text('ui7d00138b')
-                      : AppCopy.text('uie51a102')
-              : AppCopy.text('ui8877d311'));
-
+  if (payload is TransferRequestNotificationPayload) {
+    final sender = payload.senderName.trim();
+    return _ResolvedNotificationPresentation(
+      title: sender.isEmpty
+          ? AppCopy.text('uia20e7220')
+          : AppCopy.text('ui75655f13', [sender]),
+      body: payload.filename,
+    );
+  }
+  if (payload is TransferActivityNotificationPayload) {
+    final stage = payload.isComplete
+        ? TransferNotificationStage.completed
+        : TransferNotificationStage.transferring;
+    return _ResolvedNotificationPresentation(
+      title: payload.fileName,
+      body: _transferStageHeadline(stage, payload.isDownload)!,
+    );
+  }
   return _ResolvedNotificationPresentation(
-    title: title,
-    body: body,
+    title: message.notification?.title ?? AppCopy.text('uife2079dc'),
+    body: message.notification?.body ?? AppCopy.text('ui8877d311'),
   );
 }
 
@@ -111,7 +111,6 @@ class _TransferNotificationState {
     required this.indeterminate,
     required this.visualState,
     required this.timestampMs,
-    required this.animationFrame,
     this.lastPostedProgress,
     this.lastPostedStage,
   });
@@ -128,7 +127,6 @@ class _TransferNotificationState {
   final bool indeterminate;
   final _TransferNotificationVisualState visualState;
   final int timestampMs;
-  final int animationFrame;
   final double? lastPostedProgress;
   final TransferNotificationStage? lastPostedStage;
 
@@ -144,7 +142,6 @@ class _TransferNotificationState {
     bool? indeterminate,
     _TransferNotificationVisualState? visualState,
     int? timestampMs,
-    int? animationFrame,
     double? lastPostedProgress,
     TransferNotificationStage? lastPostedStage,
   }) {
@@ -161,7 +158,6 @@ class _TransferNotificationState {
       indeterminate: indeterminate ?? this.indeterminate,
       visualState: visualState ?? this.visualState,
       timestampMs: timestampMs ?? this.timestampMs,
-      animationFrame: animationFrame ?? this.animationFrame,
       lastPostedProgress: lastPostedProgress ?? this.lastPostedProgress,
       lastPostedStage: lastPostedStage ?? this.lastPostedStage,
     );

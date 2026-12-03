@@ -4,6 +4,10 @@ import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/
 import { requireVerifiedUser } from "./auth_guard";
 import { isWarmupRequest, WARMUP_RESPONSE } from "./warmup";
 import {
+  TRANSFER_REQUEST_THREAD_ID,
+  transferRequestAlert,
+} from "./transfer_request_push";
+import {
   TransferAuthorizationMode,
   resolveTransferAuthorization,
 } from "./transfer_access";
@@ -119,11 +123,9 @@ export const SocialNudge = onCall(
         headers: { "apns-priority": "10" },
         payload: {
           aps: {
-            alert: {
-              title: "Incoming File Request",
-              body: `${senderName} wants to send you "${filename}"`,
-            },
+            alert: transferRequestAlert(senderName, filename),
             category: "transfer_request_actions",
+            "thread-id": TRANSFER_REQUEST_THREAD_ID,
             sound: "default",
           },
         },

@@ -15,12 +15,14 @@ import androidx.core.app.NotificationCompat
 class ZapForegroundService : Service() {
 
     companion object {
-        private const val CHANNEL_ID = "zap_transfers_foreground"
-        private const val CHANNEL_NAME = "Active Transfers"
+        // Created (with a translated name) by the Dart side; the fallback below
+        // only runs if the service starts before Flutter registered channels.
+        private const val CHANNEL_ID = "zap_background"
+        private const val CHANNEL_NAME = "Background transfers"
         private const val NOTIFICATION_ID = 99912
         var onTimeout: (() -> Unit)? = null
-        var title = "File transfer active"
-        var body = "Zap is keeping your transfer active in the background"
+        var title = "Transfer in progress"
+        var body = "Keeping your transfer running in the background"
 
         fun start(context: Context) {
             val intent = Intent(context, ZapForegroundService::class.java)
@@ -79,23 +81,28 @@ class ZapForegroundService : Service() {
             .setContentTitle(title)
             .setContentText(body)
             .setSmallIcon(R.drawable.ic_zap_notification)
+            .setColor(ZapNotificationStyle.ACCENT)
             .setContentIntent(pendingIntent)
             .setOngoing(true)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .build()
     }
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            // Re-creating would overwrite the translated name set from Dart.
+            if (manager.getNotificationChannel(CHANNEL_ID) != null) return
             val channel = NotificationChannel(
                 CHANNEL_ID,
                 CHANNEL_NAME,
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Keeps file transfers active in the background"
+                description = "Keeps transfers running while Zap is in the background"
                 setShowBadge(false)
             }
-            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             manager.createNotificationChannel(channel)
         }
     }

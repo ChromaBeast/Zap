@@ -4457,6 +4457,120 @@ abstract class AppLocalizations {
   /// **'Action needed: review {p0}'**
   String uid66e00f2(String p0);
 
+  /// No description provided for @ui75655f13.
+  ///
+  /// In en, this message translates to:
+  /// **'{p0} wants to send you a file'**
+  String ui75655f13(String p0);
+
+  /// No description provided for @ui7f9bd4c.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not receive this file'**
+  String get ui7f9bd4c;
+
+  /// No description provided for @uia62c1875.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send this file'**
+  String get uia62c1875;
+
+  /// No description provided for @uia4392345.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving'**
+  String get uia4392345;
+
+  /// No description provided for @ui83fd00e9.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending'**
+  String get ui83fd00e9;
+
+  /// No description provided for @uie84a8faf.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get uie84a8faf;
+
+  /// No description provided for @uiffb5b7dd.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the recipient to save'**
+  String get uiffb5b7dd;
+
+  /// No description provided for @ui4d2c3701.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts you when someone wants to send you files'**
+  String get ui4d2c3701;
+
+  /// No description provided for @ui5be345b4.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows files while they are being sent or received'**
+  String get ui5be345b4;
+
+  /// No description provided for @ui1d2c3b8b.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished transfers'**
+  String get ui1d2c3b8b;
+
+  /// No description provided for @uif92c11a3.
+  ///
+  /// In en, this message translates to:
+  /// **'Tells you when a transfer finishes or fails'**
+  String get uif92c11a3;
+
+  /// No description provided for @uiae17e2d0.
+  ///
+  /// In en, this message translates to:
+  /// **'Live transfer updates'**
+  String get uiae17e2d0;
+
+  /// No description provided for @ui9d70a4.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows active transfers as a live update in the status bar'**
+  String get ui9d70a4;
+
+  /// No description provided for @ui4f5a851d.
+  ///
+  /// In en, this message translates to:
+  /// **'Background transfers'**
+  String get ui4f5a851d;
+
+  /// No description provided for @ui8cc7feb0.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps transfers running while Zap is in the background'**
+  String get ui8cc7feb0;
+
+  /// No description provided for @ui682e977.
+  ///
+  /// In en, this message translates to:
+  /// **'Other updates'**
+  String get ui682e977;
+
+  /// No description provided for @uid5e1cfac.
+  ///
+  /// In en, this message translates to:
+  /// **'Other notifications from Zap'**
+  String get uid5e1cfac;
+
+  /// No description provided for @ui3ecdc898.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer in progress'**
+  String get ui3ecdc898;
+
+  /// No description provided for @uid63ab2d5.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeping your transfer running in the background'**
+  String get uid63ab2d5;
+
   /// No description provided for @ui9ddc09b.
   ///
   /// In en, this message translates to:
