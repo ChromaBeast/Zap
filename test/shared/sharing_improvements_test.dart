@@ -92,7 +92,7 @@ void main() {
     expect(locale.locale.value.languageCode, 'hi');
     final restored = LocaleService(storage: storage)..onInit();
     expect(restored.locale.value.languageCode, 'hi');
-    await locale.setLocale(const Locale('fr'));
+    await locale.setLocale(const Locale('sw'));
     expect(locale.locale.value.languageCode, 'en');
   });
   test('leases are idempotent and isolated per transfer', () async {

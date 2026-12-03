@@ -48,8 +48,24 @@ void main() {
     await storage.write('app.locale', 'hi_IN');
     service = LocaleService(storage: storage)..onInit();
     expect(service.locale.value, const Locale('hi'));
-    expect(service.supportedLocales,
-        [const Locale('en'), const Locale('hi'), const Locale('ar')]);
+    expect(
+      service.supportedLocales.map((locale) => locale.languageCode),
+      containsAll([
+        'en',
+        'hi',
+        'ar',
+        'es',
+        'pt',
+        'fr',
+        'de',
+        'id',
+        'bn',
+        'zh',
+        'ja',
+        'ru',
+        'tr'
+      ]),
+    );
     service.onClose();
   });
 
@@ -57,14 +73,14 @@ void main() {
       () async {
     var service = LocaleService(
       storage: storage,
-      deviceLocales: () => const [Locale('fr'), Locale('ar', 'EG')],
+      deviceLocales: () => const [Locale('sw'), Locale('ar', 'EG')],
     )..onInit();
     expect(service.locale.value, const Locale('ar'));
     expect(storage.read<String>('app.locale'), isNull);
     service.onClose();
     service = LocaleService(
       storage: storage,
-      deviceLocales: () => const [Locale('fr')],
+      deviceLocales: () => const [Locale('sw')],
     )..onInit();
     expect(service.locale.value, const Locale('en'));
     service.onClose();
@@ -79,9 +95,12 @@ void main() {
     )..onInit();
     await service.setLocale(const Locale('en', 'US'));
     expect(storage.read<String>('app.locale'), 'en');
-    await service.setLocale(const Locale('fr'));
+    await service.setLocale(const Locale('sw'));
     expect(storage.read<String>('app.locale'), 'en');
     expect(service.locale.value, const Locale('en'));
+    await service.setLocale(const Locale('pt', 'BR'));
+    expect(storage.read<String>('app.locale'), 'pt');
+    expect(service.locale.value, const Locale('pt'));
     service.onClose();
   });
 }

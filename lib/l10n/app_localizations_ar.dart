@@ -50,6 +50,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get languageHindi => 'الهندية';
 
   @override
+  String get trayOpenZap => 'فتح Zap';
+
+  @override
+  String get trayStatusTransferring => 'Zap — جارٍ النقل';
+
+  @override
+  String get trayStatusReady => 'Zap — جاهز للاستقبال';
+
+  @override
+  String get trayCloseMessage =>
+      'لا يزال Zap يعمل في علبة النظام. استخدم قائمة العلبة للخروج.';
+
+  @override
   String get onboardingSkip => 'تخطٍّ';
 
   @override
