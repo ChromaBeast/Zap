@@ -50,12 +50,16 @@ android {
         }
     }
 
+    // Native libs and dex stay uncompressed (the minSdk 28 default), so the
+    // platform maps them straight from the APK instead of extracting a second
+    // copy at install. That needs 16 KB-aligned ELF segments; the release lane
+    // runs scripts/check_16kb_page_alignment.py on the AAB before upload.
     packaging {
         dex {
-            useLegacyPackaging = true
+            useLegacyPackaging = false
         }
         jniLibs {
-            useLegacyPackaging = true
+            useLegacyPackaging = false
         }
     }
 

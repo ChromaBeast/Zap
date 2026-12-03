@@ -44,6 +44,11 @@
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:enableOnBackInvokedCallback="true">
+        <!-- Unbundled ML Kit barcode model (see android/gradle.properties):
+             Play Services downloads it at install, not on the first scan. -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="barcode" />
         
 
         

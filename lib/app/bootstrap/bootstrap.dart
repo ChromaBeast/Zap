@@ -85,16 +85,19 @@ Future<void> bootstrapZapApp() async {
     );
   };
 
+  // Firebase does not read GetStorage, so it starts before the storage read
+  // instead of waiting behind it; it is the slowest step before runApp.
+  final firebaseManager = FirebaseServiceManager();
+  final firebaseReady = firebaseManager.initialize();
+
   await GetStorage.init();
 
-  // These only depend on GetStorage, so run them concurrently instead of
-  // serially; Firebase is the slowest and no longer waits behind the rest.
-  final firebaseManager = FirebaseServiceManager();
+  // These only depend on GetStorage, so run them concurrently.
   final results = await Future.wait<Object?>([
     if (AppPlatform.isWindows)
       Zap.put(DesktopIntegrationService(), permanent: true).initialize(),
     ForegroundServiceManager.initialize(),
-    firebaseManager.initialize(),
+    firebaseReady,
     configureDesktopUpdates(),
   ]);
   final firebaseInitialized = results[results.length - 2] as bool;
@@ -104,11 +107,8 @@ Future<void> bootstrapZapApp() async {
   }
   Zap.put(AnalyticsService(), permanent: true);
 
-  startupStopwatch.stop();
-  Zap.log(
-    'Startup: pre-run initialization completed in '
-    '${startupStopwatch.elapsedMilliseconds}ms',
-  );
+  final preRunMs = startupStopwatch.elapsedMilliseconds;
+  Zap.log('Startup: pre-run initialization completed in ${preRunMs}ms');
 
   runApp(
     const ProviderScope(
@@ -116,6 +116,11 @@ Future<void> bootstrapZapApp() async {
     ),
   );
   WidgetsBinding.instance.addPostFrameCallback((_) {
+    startupStopwatch.stop();
+    unawaited(AnalyticsService.to.logStartupTiming(
+      preRunMs: preRunMs,
+      firstFrameMs: startupStopwatch.elapsedMilliseconds,
+    ));
     unawaited(desktopUpdates?.start());
     unawaited(initBackgroundTransferService());
   });

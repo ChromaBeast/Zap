@@ -107,10 +107,9 @@ extension WebRTCTransferSender on WebRTCManager {
         session,
         channel: channel,
         // Level 1: a few times faster than the default for most of the gain
-        // on text, and it runs on this isolate beside the send.
-        source: streamCompress
-            ? ZLibEncoder(gzip: true, level: 1).bind(source)
-            : source,
+        // on text. Deflate runs on a worker so it never competes with the
+        // send loop or the UI on this isolate.
+        source: streamCompress ? gzipOnWorker(source, level: 1) : source,
         progress: progress,
         effectiveTransferId: effectiveTransferId,
         transferId: transferId,

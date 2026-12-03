@@ -42,6 +42,7 @@ jobs:
       browser: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.browser == 'true' }}
       functions: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.functions == 'true' }}
       macos: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.macos == 'true' }}
+      ios: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.ios == 'true' }}
     steps:
       # Push events are compared with git history, which needs a checkout;
       # pull requests use the API.
@@ -96,6 +97,11 @@ jobs:
               - 'lib/shared/native/**'
               - 'pubspec.yaml'
               - 'pubspec.lock'
+            ios:
+              - 'ios/**'
+              - 'native/zap_crypto/**'
+              - 'scripts/ios_zap_crypto.py'
+              - 'lib/shared/native/**'
             functions:
               - '.github/workflows/pr_checks.yml'
               - 'functions/**'
@@ -241,6 +247,53 @@ jobs:
           codesign --verify --deep --strict "$app"
           # Loads the bundled arm64 slice and asserts the Rust cipher is chosen.
           ZAP_CRYPTO_LIB="$lib" flutter test             test/features/transfers/shared/services/networking/webrtc/webrtc_native_chunk_cipher_test.dart             test/features/transfers/shared/services/networking/webrtc/webrtc_chunk_cipher_factory_test.dart             test/shared/native/native_sha256_test.dart
+
+  ios_native_crypto:
+    name: iOS app links Rust crypto
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
+    timeout-minutes: 60
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Set up Rust
+        uses: ./.github/actions/setup-rust
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/zap_crypto -> ../../build/zap_crypto_ios
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      # With the flag set, a missing toolchain or target fails the build
+      # instead of linking the empty placeholder archive.
+      - name: Build the iOS app (unsigned)
+        env:
+          ZAP_REQUIRE_NATIVE_CRYPTO: '1'
+        run: flutter build ios --release --no-codesign --flavor runner
+
+      # Dart resolves these with DynamicLibrary.process(), so they must survive
+      # dead-stripping and symbol stripping in the release binary.
+      - name: Verify the zap_* symbols are exported
+        run: |
+          set -euo pipefail
+          bin=build/ios/iphoneos/Runner.app/Runner
+          test -f "$bin"
+          nm -gU "$bin" | grep ' T _zap_' | tee /dev/stderr | wc -l | awk '$1 < 10 { exit 1 }'
 
   android:
     name: Android debug build
