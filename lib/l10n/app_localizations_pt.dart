@@ -1483,11 +1483,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get ui625e6b4b => 'WebRTC não suportado';
+  String get ui625e6b4b => 'Não é possível enviar deste dispositivo';
 
   @override
   String get ui15fdc3ba =>
-      'Este dispositivo não consegue estabelecer conexões ponto a ponto.';
+      'Este dispositivo não consegue fazer conexões diretas. Atualize o Zap ou envie de outro dispositivo.';
 
   @override
   String get uia7785792 => 'É preciso ser amigo';
@@ -2111,7 +2111,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ui9620257b =>
-      'Selecione um dispositivo próximo no mesmo Wi-Fi ou hotspot, ou escolha Remoto.';
+      'Selecione um dispositivo próximo no mesmo Wi-Fi ou hotspot, ou escolha Internet.';
 
   @override
   String ui6e664a47(String p0) {
@@ -2147,12 +2147,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String uiec8c7db2(String p0, String p1) {
-    return '$p0 arquivo(s) adicionado(s) de $p1.';
+    return '$p0 arquivos adicionados de $p1.';
   }
 
   @override
   String uicc0eb1a(String p0) {
-    return '$p0 arquivo(s) duplicado(s) ignorado(s)';
+    return '$p0 arquivos duplicados ignorados';
   }
 
   @override
@@ -2160,12 +2160,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String ui856d5122(String p0, String p1) {
-    return '$p0 arquivo(s) na fila para $p1.';
+    return '$p0 arquivos na fila para $p1.';
   }
 
   @override
   String get ui300cf4c9 =>
-      'Conecte os dois dispositivos ao mesmo Wi-Fi ou hotspot, ou escolha Remoto.';
+      'Conecte os dois dispositivos ao mesmo Wi-Fi ou hotspot, ou escolha Internet.';
 
   @override
   String get uibdb86db1 => 'Escolha os arquivos primeiro';
@@ -2194,7 +2194,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get uie70470ef =>
-      'Escolha um dispositivo no mesmo Wi-Fi ou hotspot, ou use Remoto.';
+      'Escolha um dispositivo no mesmo Wi-Fi ou hotspot, ou use Internet.';
 
   @override
   String get ui8aca607b => 'Aceito neste dispositivo.';
@@ -2419,6 +2419,69 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String ui75655f13(String p0) {
+    return '$p0 quer enviar um arquivo para você';
+  }
+
+  @override
+  String get ui7f9bd4c => 'Não foi possível receber este arquivo';
+
+  @override
+  String get uia62c1875 => 'Não foi possível enviar este arquivo';
+
+  @override
+  String get uia4392345 => 'Recebendo';
+
+  @override
+  String get ui83fd00e9 => 'Enviando';
+
+  @override
+  String get uie84a8faf => 'Entregue';
+
+  @override
+  String get uiffb5b7dd => 'Aguardando o destinatário salvar';
+
+  @override
+  String get ui4d2c3701 => 'Avisa quando alguém quer enviar arquivos para você';
+
+  @override
+  String get ui5be345b4 =>
+      'Mostra os arquivos enquanto são enviados ou recebidos';
+
+  @override
+  String get ui1d2c3b8b => 'Transferências finalizadas';
+
+  @override
+  String get uif92c11a3 => 'Avisa quando uma transferência termina ou falha';
+
+  @override
+  String get uiae17e2d0 => 'Atualizações de transferência ao vivo';
+
+  @override
+  String get ui9d70a4 =>
+      'Mostra as transferências ativas como atualização ao vivo na barra de status';
+
+  @override
+  String get ui4f5a851d => 'Transferências em segundo plano';
+
+  @override
+  String get ui8cc7feb0 =>
+      'Mantém as transferências em andamento enquanto o Zap está em segundo plano';
+
+  @override
+  String get ui682e977 => 'Outras atualizações';
+
+  @override
+  String get uid5e1cfac => 'Outras notificações do Zap';
+
+  @override
+  String get ui3ecdc898 => 'Transferência em andamento';
+
+  @override
+  String get uid63ab2d5 =>
+      'Mantendo sua transferência em andamento em segundo plano';
+
+  @override
   String get ui9ddc09b => 'Salvo neste dispositivo';
 
   @override
@@ -2613,7 +2676,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Este dispositivo fica visível na mesma rede local por 15 minutos.';
 
   @override
-  String get ui37c9f0fa => 'Usar Remoto';
+  String get ui37c9f0fa => 'Usar a internet';
 
   @override
   String get ui6a7bbb34 => 'Adicionar amigo';
@@ -2622,7 +2685,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get uiaff0c27f => 'Opções de conexão';
 
   @override
-  String get uiafa6c0a3 => 'Tentar descoberta novamente';
+  String get uiafa6c0a3 => 'Pesquisar novamente';
 
   @override
   String get uib46dd872 => 'Não foi possível pré-visualizar este conteúdo.';
@@ -3168,7 +3231,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String uid7a29917(String p0) {
-    return '$p0 arquivo(s) estão sem caminho. Remova ou substitua antes de enviar.';
+    return '$p0 arquivos estão sem caminho. Remova ou substitua antes de enviar.';
   }
 
   @override
@@ -3653,4 +3716,191 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get uiVerifyEmailUseDifferent => 'Usar outro e-mail';
+
+  @override
+  String get uiTransferSendingNow => 'Enviando…';
+
+  @override
+  String get uiTransferReceivingNow => 'Recebendo…';
+
+  @override
+  String get uiTransferSending => 'Enviando';
+
+  @override
+  String get uiTransferReceiving => 'Recebendo';
+
+  @override
+  String uiTransferTimeLeft(String p0) {
+    return 'Faltam cerca de $p0';
+  }
+
+  @override
+  String uiTransferToTarget(String p0) {
+    return 'Para $p0';
+  }
+
+  @override
+  String uiTransferFromTarget(String p0) {
+    return 'De $p0';
+  }
+
+  @override
+  String get uiTransferWaitingForSender => 'Aguardando o remetente';
+
+  @override
+  String uiTransferWaitingForNamed(String p0) {
+    return 'Aguardando $p0 enviar';
+  }
+
+  @override
+  String get uiTransferFailedSendHint =>
+      'A conexão caiu antes de concluir este arquivo. Você pode enviá-lo novamente pelo Histórico.';
+
+  @override
+  String get uiTransferFailedReceiveHint =>
+      'A conexão caiu antes de concluir este arquivo. Peça ao remetente para enviá-lo novamente.';
+
+  @override
+  String get uiTargetNearbyDevice => 'Dispositivo próximo';
+
+  @override
+  String get uiTargetOnYourNetwork => 'Na sua rede';
+
+  @override
+  String get uiTargetCloseBy => 'Por perto';
+
+  @override
+  String get uiTargetOpenZapOnDevice => 'Abra o Zap neste dispositivo';
+
+  @override
+  String get uiTargetOnYourWifi => 'No seu Wi-Fi';
+
+  @override
+  String get uiTargetNotFoundNearby => 'Ainda não encontrado por perto';
+
+  @override
+  String get uiTargetOverInternet => 'Pela internet';
+
+  @override
+  String get uiTargetOfflineRequest => 'Offline · receberá uma solicitação';
+
+  @override
+  String get uiTargetFriendFallback => 'Amigo';
+
+  @override
+  String get uiTargetRoleMyDevice => 'Meu dispositivo';
+
+  @override
+  String get uiTargetAvailable => 'Disponível';
+
+  @override
+  String get uiModeAutoSummary =>
+      'Conecta automaticamente: por perto quando possível; caso contrário, pela internet.';
+
+  @override
+  String get uiHotspotHelpLink => 'Sem Wi-Fi? Use um hotspot';
+
+  @override
+  String get uiHotspotHelpTitle => 'Compartilhe sem Wi-Fi';
+
+  @override
+  String get uiHotspotHelpIntro =>
+      'O hotspot de um celular pode ser a rede. O Zap envia direto entre os dois dispositivos.';
+
+  @override
+  String get uiHotspotStepTurnOn =>
+      'Em um celular, ative o hotspot nas Configurações.';
+
+  @override
+  String get uiHotspotStepJoin =>
+      'No outro dispositivo, conecte-se à rede Wi-Fi desse hotspot.';
+
+  @override
+  String get uiHotspotStepOpen =>
+      'Abra o Zap nos dois. O outro dispositivo aparece em Por perto.';
+
+  @override
+  String get uiHotspotHelpNoData =>
+      'Os arquivos enviados assim não usam dados móveis.';
+
+  @override
+  String get uiHotspotHelpDone => 'Entendi';
+
+  @override
+  String uiPickerNoMatches(String p0) {
+    return 'Ninguém corresponde a \"$p0\"';
+  }
+
+  @override
+  String get uiFileCountOne => '1 arquivo';
+
+  @override
+  String uiFileCountMany(String p0) {
+    return '$p0 arquivos';
+  }
+
+  @override
+  String uiFilesQueuedOne(String p0) {
+    return '1 arquivo na fila para $p0.';
+  }
+
+  @override
+  String uiFilesAddedOne(String p0) {
+    return '1 arquivo adicionado de $p0.';
+  }
+
+  @override
+  String get uiDuplicatesSkippedOne => '1 arquivo duplicado ignorado';
+
+  @override
+  String get uiMissingPathOne =>
+      '1 arquivo está sem caminho. Remova ou substitua antes de enviar.';
+
+  @override
+  String get uiPickerNoOneYet => 'Ainda não há para quem enviar';
+
+  @override
+  String get uiSelectionDirectPicks => 'Arquivos escolhidos';
+
+  @override
+  String get uiSelectionRootFolder => 'Pasta principal';
+
+  @override
+  String get uiCancelAll => 'Cancelar tudo';
+
+  @override
+  String get uiCancelAllTitle => 'Cancelar todas as transferências?';
+
+  @override
+  String uiCancelAllBody(String p0) {
+    return '$p0 transferências em andamento serão interrompidas.';
+  }
+
+  @override
+  String uiTransferBytesOf(String p0, String p1) {
+    return '$p0 de $p1';
+  }
+
+  @override
+  String uiFriendInternetLimitNote(String p0) {
+    return 'Amigos podem receber até $p0 por envio pela internet. Seus próprios dispositivos aceitam mais.';
+  }
+
+  @override
+  String get uiDropToAddFiles => 'Solte para adicionar arquivos';
+
+  @override
+  String get uiBrowseOrDropFiles =>
+      'Solte arquivos aqui ou escolha fotos, vídeos, documentos ou arquivos compactados';
+
+  @override
+  String get uiUndo => 'Desfazer';
+
+  @override
+  String get uiSelectionClearedOne => '1 arquivo removido da sua seleção';
+
+  @override
+  String uiSelectionClearedMany(String p0) {
+    return '$p0 arquivos removidos da sua seleção';
+  }
 }

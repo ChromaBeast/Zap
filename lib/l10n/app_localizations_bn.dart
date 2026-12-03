@@ -1466,10 +1466,11 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get ui625e6b4b => 'WebRTC সমর্থিত নয়';
+  String get ui625e6b4b => 'এই ডিভাইস থেকে পাঠানো যাচ্ছে না';
 
   @override
-  String get ui15fdc3ba => 'এই ডিভাইস পিয়ার সংযোগ স্থাপন করতে পারে না।';
+  String get ui15fdc3ba =>
+      'এই ডিভাইস সরাসরি সংযোগ করতে পারে না। Zap আপডেট করুন বা অন্য ডিভাইস থেকে পাঠান।';
 
   @override
   String get uia7785792 => 'বন্ধু হওয়া আবশ্যক';
@@ -2085,7 +2086,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get ui9620257b =>
-      'একই Wi-Fi বা হটস্পটে থাকা কাছের ডিভাইস বাছুন, অথবা রিমোট বেছে নিন।';
+      'একই Wi-Fi বা হটস্পটে থাকা কাছের ডিভাইস বাছুন, অথবা ইন্টারনেট বেছে নিন।';
 
   @override
   String ui6e664a47(String p0) {
@@ -2137,7 +2138,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get ui300cf4c9 =>
-      'দুটি ডিভাইসকে একই Wi-Fi বা হটস্পটে সংযুক্ত করুন, অথবা রিমোট বেছে নিন।';
+      'দুটি ডিভাইসকে একই Wi-Fi বা হটস্পটে সংযুক্ত করুন, অথবা ইন্টারনেট বেছে নিন।';
 
   @override
   String get uibdb86db1 => 'আগে ফাইল বাছুন';
@@ -2164,7 +2165,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get uie70470ef =>
-      'একই Wi-Fi বা হটস্পটে থাকা ডিভাইস বাছুন, অথবা রিমোট ব্যবহার করুন।';
+      'একই Wi-Fi বা হটস্পটে থাকা ডিভাইস বাছুন, অথবা ইন্টারনেট ব্যবহার করুন।';
 
   @override
   String get ui8aca607b => 'এই ডিভাইসে গৃহীত।';
@@ -2384,6 +2385,66 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String ui75655f13(String p0) {
+    return '$p0 আপনাকে একটি ফাইল পাঠাতে চান';
+  }
+
+  @override
+  String get ui7f9bd4c => 'এই ফাইলটি গ্রহণ করা যায়নি';
+
+  @override
+  String get uia62c1875 => 'এই ফাইলটি পাঠানো যায়নি';
+
+  @override
+  String get uia4392345 => 'গ্রহণ হচ্ছে';
+
+  @override
+  String get ui83fd00e9 => 'পাঠানো হচ্ছে';
+
+  @override
+  String get uie84a8faf => 'পৌঁছে গেছে';
+
+  @override
+  String get uiffb5b7dd => 'প্রাপকের সংরক্ষণের অপেক্ষায়';
+
+  @override
+  String get ui4d2c3701 => 'কেউ আপনাকে ফাইল পাঠাতে চাইলে জানায়';
+
+  @override
+  String get ui5be345b4 => 'ফাইল পাঠানো বা গ্রহণের সময় সেগুলো দেখায়';
+
+  @override
+  String get ui1d2c3b8b => 'শেষ হওয়া ট্রান্সফার';
+
+  @override
+  String get uif92c11a3 => 'ট্রান্সফার শেষ বা ব্যর্থ হলে জানায়';
+
+  @override
+  String get uiae17e2d0 => 'লাইভ ট্রান্সফার আপডেট';
+
+  @override
+  String get ui9d70a4 =>
+      'সক্রিয় ট্রান্সফার স্ট্যাটাস বারে লাইভ আপডেট হিসেবে দেখায়';
+
+  @override
+  String get ui4f5a851d => 'ব্যাকগ্রাউন্ড ট্রান্সফার';
+
+  @override
+  String get ui8cc7feb0 => 'Zap ব্যাকগ্রাউন্ডে থাকলেও ট্রান্সফার চালু রাখে';
+
+  @override
+  String get ui682e977 => 'অন্যান্য আপডেট';
+
+  @override
+  String get uid5e1cfac => 'Zap-এর অন্যান্য নোটিফিকেশন';
+
+  @override
+  String get ui3ecdc898 => 'ট্রান্সফার চলছে';
+
+  @override
+  String get uid63ab2d5 => 'আপনার ট্রান্সফার ব্যাকগ্রাউন্ডে চালু রাখা হচ্ছে';
+
+  @override
   String get ui9ddc09b => 'এই ডিভাইসে সংরক্ষিত';
 
   @override
@@ -2572,7 +2633,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'এই ডিভাইস ১৫ মিনিটের জন্য একই লোকাল নেটওয়ার্কে দৃশ্যমান।';
 
   @override
-  String get ui37c9f0fa => 'রিমোট ব্যবহার করুন';
+  String get ui37c9f0fa => 'ইন্টারনেট ব্যবহার করুন';
 
   @override
   String get ui6a7bbb34 => 'বন্ধু যোগ করুন';
@@ -2581,7 +2642,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get uiaff0c27f => 'সংযোগের বিকল্প';
 
   @override
-  String get uiafa6c0a3 => 'আবার খোঁজার চেষ্টা করুন';
+  String get uiafa6c0a3 => 'আবার খুঁজুন';
 
   @override
   String get uib46dd872 => 'এই কনটেন্টের প্রিভিউ দেখানো যায়নি।';
@@ -3594,4 +3655,192 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get uiVerifyEmailUseDifferent => 'অন্য ইমেল ব্যবহার করুন';
+
+  @override
+  String get uiTransferSendingNow => 'পাঠানো হচ্ছে…';
+
+  @override
+  String get uiTransferReceivingNow => 'গ্রহণ হচ্ছে…';
+
+  @override
+  String get uiTransferSending => 'পাঠানো হচ্ছে';
+
+  @override
+  String get uiTransferReceiving => 'গ্রহণ হচ্ছে';
+
+  @override
+  String uiTransferTimeLeft(String p0) {
+    return 'আনুমানিক $p0 বাকি';
+  }
+
+  @override
+  String uiTransferToTarget(String p0) {
+    return '$p0-কে';
+  }
+
+  @override
+  String uiTransferFromTarget(String p0) {
+    return '$p0 থেকে';
+  }
+
+  @override
+  String get uiTransferWaitingForSender => 'প্রেরকের অপেক্ষায়';
+
+  @override
+  String uiTransferWaitingForNamed(String p0) {
+    return '$p0-এর পাঠানোর অপেক্ষায়';
+  }
+
+  @override
+  String get uiTransferFailedSendHint =>
+      'এই ফাইলটি শেষ হওয়ার আগেই সংযোগ বিচ্ছিন্ন হয়েছে। ইতিহাস থেকে আবার পাঠাতে পারেন।';
+
+  @override
+  String get uiTransferFailedReceiveHint =>
+      'এই ফাইলটি শেষ হওয়ার আগেই সংযোগ বিচ্ছিন্ন হয়েছে। প্রেরককে আবার পাঠাতে বলুন।';
+
+  @override
+  String get uiTargetNearbyDevice => 'কাছের ডিভাইস';
+
+  @override
+  String get uiTargetOnYourNetwork => 'আপনার নেটওয়ার্কে';
+
+  @override
+  String get uiTargetCloseBy => 'কাছেই';
+
+  @override
+  String get uiTargetOpenZapOnDevice => 'এই ডিভাইসে Zap খুলুন';
+
+  @override
+  String get uiTargetOnYourWifi => 'আপনার Wi-Fi-তে';
+
+  @override
+  String get uiTargetNotFoundNearby => 'এখনও কাছাকাছি পাওয়া যায়নি';
+
+  @override
+  String get uiTargetOverInternet => 'ইন্টারনেটের মাধ্যমে';
+
+  @override
+  String get uiTargetOfflineRequest => 'অফলাইন · তারা একটি অনুরোধ পাবেন';
+
+  @override
+  String get uiTargetFriendFallback => 'বন্ধু';
+
+  @override
+  String get uiTargetRoleMyDevice => 'আমার ডিভাইস';
+
+  @override
+  String get uiTargetAvailable => 'উপলব্ধ';
+
+  @override
+  String get uiModeAutoSummary =>
+      'স্বয়ংক্রিয়ভাবে সংযোগ করে: সম্ভব হলে কাছাকাছি, না হলে ইন্টারনেটে।';
+
+  @override
+  String get uiHotspotHelpLink => 'Wi-Fi নেই? হটস্পট ব্যবহার করুন';
+
+  @override
+  String get uiHotspotHelpTitle => 'Wi-Fi ছাড়াই শেয়ার করুন';
+
+  @override
+  String get uiHotspotHelpIntro =>
+      'একটি ফোনের হটস্পটই নেটওয়ার্ক হতে পারে। তখন Zap সরাসরি দুটি ডিভাইসের মধ্যে পাঠায়।';
+
+  @override
+  String get uiHotspotStepTurnOn =>
+      'একটি ফোনে সেটিংস থেকে মোবাইল হটস্পট চালু করুন।';
+
+  @override
+  String get uiHotspotStepJoin =>
+      'অন্য ডিভাইসে সেই হটস্পটের Wi-Fi নেটওয়ার্কে যুক্ত হন।';
+
+  @override
+  String get uiHotspotStepOpen =>
+      'দুটিতেই Zap খুলুন। অন্য ডিভাইসটি কাছাকাছি-তে দেখা যাবে।';
+
+  @override
+  String get uiHotspotHelpNoData =>
+      'এভাবে পাঠানো ফাইলে মোবাইল ডেটা খরচ হয় না।';
+
+  @override
+  String get uiHotspotHelpDone => 'বুঝেছি';
+
+  @override
+  String uiPickerNoMatches(String p0) {
+    return '\"$p0\"-এর সাথে কেউ মেলেনি';
+  }
+
+  @override
+  String get uiFileCountOne => '১টি ফাইল';
+
+  @override
+  String uiFileCountMany(String p0) {
+    return '$p0টি ফাইল';
+  }
+
+  @override
+  String uiFilesQueuedOne(String p0) {
+    return '$p0-এর জন্য ১টি ফাইল সারিতে।';
+  }
+
+  @override
+  String uiFilesAddedOne(String p0) {
+    return '$p0 থেকে ১টি ফাইল যোগ হয়েছে।';
+  }
+
+  @override
+  String get uiDuplicatesSkippedOne => '১টি ডুপ্লিকেট ফাইল এড়ানো হয়েছে';
+
+  @override
+  String get uiMissingPathOne =>
+      '১টি ফাইলের পাথ নেই। পাঠানোর আগে সেটি সরান বা বদলান।';
+
+  @override
+  String get uiPickerNoOneYet => 'এখনও পাঠানোর মতো কেউ নেই';
+
+  @override
+  String get uiSelectionDirectPicks => 'বাছাই করা ফাইল';
+
+  @override
+  String get uiSelectionRootFolder => 'মূল ফোল্ডার';
+
+  @override
+  String get uiCancelAll => 'সব বাতিল করুন';
+
+  @override
+  String get uiCancelAllTitle => 'সব ট্রান্সফার বাতিল করবেন?';
+
+  @override
+  String uiCancelAllBody(String p0) {
+    return 'চলমান $p0টি ট্রান্সফার থেমে যাবে।';
+  }
+
+  @override
+  String uiTransferBytesOf(String p0, String p1) {
+    return '$p1-এর মধ্যে $p0';
+  }
+
+  @override
+  String uiFriendInternetLimitNote(String p0) {
+    return 'ইন্টারনেটে প্রতিবার পাঠানোয় বন্ধুরা সর্বোচ্চ $p0 গ্রহণ করতে পারেন। আপনার নিজের ডিভাইস আরও বেশি নিতে পারে।';
+  }
+
+  @override
+  String get uiDropToAddFiles => 'ফাইল যোগ করতে এখানে ছাড়ুন';
+
+  @override
+  String get uiBrowseOrDropFiles =>
+      'এখানে ফাইল ছাড়ুন, অথবা ছবি, ভিডিও, ডকুমেন্ট বা আর্কাইভ বাছুন';
+
+  @override
+  String get uiUndo => 'পূর্বাবস্থায় ফেরান';
+
+  @override
+  String get uiSelectionClearedOne =>
+      'আপনার নির্বাচন থেকে ১টি ফাইল সরানো হয়েছে';
+
+  @override
+  String uiSelectionClearedMany(String p0) {
+    return 'আপনার নির্বাচন থেকে $p0টি ফাইল সরানো হয়েছে';
+  }
 }

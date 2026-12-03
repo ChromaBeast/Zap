@@ -2119,8 +2119,6 @@ const _appCopySourceKeys = <String, String>{
   "Use a different email": 'uiVerifyEmailUseDifferent',
   "Sending…": 'uiTransferSendingNow',
   "Receiving…": 'uiTransferReceivingNow',
-  "Sending": 'uiTransferSending',
-  "Receiving": 'uiTransferReceiving',
   "Waiting for sender": 'uiTransferWaitingForSender',
   "The connection dropped before this file finished. You can send it again from History.": 'uiTransferFailedSendHint',
   "The connection dropped before this file finished. Ask the sender to send it again.": 'uiTransferFailedReceiveHint',

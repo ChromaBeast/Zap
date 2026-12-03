@@ -1422,10 +1422,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get ui625e6b4b => '不支持 WebRTC';
+  String get ui625e6b4b => '无法从此设备发送';
 
   @override
-  String get ui15fdc3ba => '此设备无法建立点对点连接。';
+  String get ui15fdc3ba => '此设备无法建立直接连接。请更新 Zap 或从其他设备发送。';
 
   @override
   String get uia7785792 => '需要是好友';
@@ -2029,7 +2029,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ui6d441aba => '本地连接不可用';
 
   @override
-  String get ui9620257b => '请选择同一 Wi-Fi 或热点下的附近设备，或选择“远程”。';
+  String get ui9620257b => '请选择同一 Wi-Fi 或热点下的附近设备，或选择“互联网”。';
 
   @override
   String ui6e664a47(String p0) {
@@ -2079,7 +2079,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get ui300cf4c9 => '请将两台设备连接到同一 Wi-Fi 或热点，或选择“远程”。';
+  String get ui300cf4c9 => '请将两台设备连接到同一 Wi-Fi 或热点，或选择“互联网”。';
 
   @override
   String get uibdb86db1 => '请先选择文件';
@@ -2105,7 +2105,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get uie70470ef => '请选择同一 Wi-Fi 或热点下的设备，或使用“远程”。';
+  String get uie70470ef => '请选择同一 Wi-Fi 或热点下的设备，或使用“互联网”。';
 
   @override
   String get ui8aca607b => '已在此设备上接受。';
@@ -2318,6 +2318,65 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String ui75655f13(String p0) {
+    return '$p0 想给你发送文件';
+  }
+
+  @override
+  String get ui7f9bd4c => '无法接收此文件';
+
+  @override
+  String get uia62c1875 => '无法发送此文件';
+
+  @override
+  String get uia4392345 => '正在接收';
+
+  @override
+  String get ui83fd00e9 => '正在发送';
+
+  @override
+  String get uie84a8faf => '已送达';
+
+  @override
+  String get uiffb5b7dd => '等待接收方保存';
+
+  @override
+  String get ui4d2c3701 => '有人想给你发送文件时提醒你';
+
+  @override
+  String get ui5be345b4 => '在发送或接收文件时显示文件';
+
+  @override
+  String get ui1d2c3b8b => '已结束的传输';
+
+  @override
+  String get uif92c11a3 => '传输完成或失败时通知你';
+
+  @override
+  String get uiae17e2d0 => '实时传输动态';
+
+  @override
+  String get ui9d70a4 => '在状态栏中实时显示进行中的传输';
+
+  @override
+  String get ui4f5a851d => '后台传输';
+
+  @override
+  String get ui8cc7feb0 => 'Zap 在后台时保持传输进行';
+
+  @override
+  String get ui682e977 => '其他动态';
+
+  @override
+  String get uid5e1cfac => '来自 Zap 的其他通知';
+
+  @override
+  String get ui3ecdc898 => '传输进行中';
+
+  @override
+  String get uid63ab2d5 => '正在后台保持你的传输';
+
+  @override
   String get ui9ddc09b => '已保存到此设备';
 
   @override
@@ -2498,7 +2557,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get uidb25d2e4 => '此设备将在同一局域网中可见 15 分钟。';
 
   @override
-  String get ui37c9f0fa => '使用远程';
+  String get ui37c9f0fa => '使用互联网';
 
   @override
   String get ui6a7bbb34 => '添加好友';
@@ -3477,4 +3536,181 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get uiVerifyEmailUseDifferent => '使用其他邮箱';
+
+  @override
+  String get uiTransferSendingNow => '正在发送…';
+
+  @override
+  String get uiTransferReceivingNow => '正在接收…';
+
+  @override
+  String get uiTransferSending => '正在发送';
+
+  @override
+  String get uiTransferReceiving => '正在接收';
+
+  @override
+  String uiTransferTimeLeft(String p0) {
+    return '约剩 $p0';
+  }
+
+  @override
+  String uiTransferToTarget(String p0) {
+    return '发送给 $p0';
+  }
+
+  @override
+  String uiTransferFromTarget(String p0) {
+    return '来自 $p0';
+  }
+
+  @override
+  String get uiTransferWaitingForSender => '等待发送方';
+
+  @override
+  String uiTransferWaitingForNamed(String p0) {
+    return '等待 $p0 发送';
+  }
+
+  @override
+  String get uiTransferFailedSendHint => '此文件传完之前连接已断开。你可以在历史记录中重新发送。';
+
+  @override
+  String get uiTransferFailedReceiveHint => '此文件传完之前连接已断开。请让发送方重新发送。';
+
+  @override
+  String get uiTargetNearbyDevice => '附近设备';
+
+  @override
+  String get uiTargetOnYourNetwork => '在你的网络中';
+
+  @override
+  String get uiTargetCloseBy => '就在附近';
+
+  @override
+  String get uiTargetOpenZapOnDevice => '在此设备上打开 Zap';
+
+  @override
+  String get uiTargetOnYourWifi => '在你的 Wi-Fi 中';
+
+  @override
+  String get uiTargetNotFoundNearby => '附近暂未发现';
+
+  @override
+  String get uiTargetOverInternet => '通过互联网';
+
+  @override
+  String get uiTargetOfflineRequest => '离线 · 对方会收到请求';
+
+  @override
+  String get uiTargetFriendFallback => '好友';
+
+  @override
+  String get uiTargetRoleMyDevice => '我的设备';
+
+  @override
+  String get uiTargetAvailable => '可用';
+
+  @override
+  String get uiModeAutoSummary => '自动连接：尽可能就近连接，否则通过互联网。';
+
+  @override
+  String get uiHotspotHelpLink => '没有 Wi-Fi？使用热点';
+
+  @override
+  String get uiHotspotHelpTitle => '无需 Wi-Fi 即可分享';
+
+  @override
+  String get uiHotspotHelpIntro => '一部手机的热点就可以作为网络，Zap 会在两台设备之间直接传输。';
+
+  @override
+  String get uiHotspotStepTurnOn => '在一部手机的设置中打开个人热点。';
+
+  @override
+  String get uiHotspotStepJoin => '在另一台设备上连接该热点的 Wi-Fi。';
+
+  @override
+  String get uiHotspotStepOpen => '在两台设备上打开 Zap，另一台设备会出现在“附近”中。';
+
+  @override
+  String get uiHotspotHelpNoData => '以这种方式发送文件不消耗移动数据。';
+
+  @override
+  String get uiHotspotHelpDone => '知道了';
+
+  @override
+  String uiPickerNoMatches(String p0) {
+    return '没有与“$p0”匹配的人';
+  }
+
+  @override
+  String get uiFileCountOne => '1 个文件';
+
+  @override
+  String uiFileCountMany(String p0) {
+    return '$p0 个文件';
+  }
+
+  @override
+  String uiFilesQueuedOne(String p0) {
+    return '已为 $p0 排队 1 个文件。';
+  }
+
+  @override
+  String uiFilesAddedOne(String p0) {
+    return '已从 $p0 添加 1 个文件。';
+  }
+
+  @override
+  String get uiDuplicatesSkippedOne => '已跳过 1 个重复文件';
+
+  @override
+  String get uiMissingPathOne => '1 个文件缺少路径。发送前请移除或替换它。';
+
+  @override
+  String get uiPickerNoOneYet => '暂时没有可发送的对象';
+
+  @override
+  String get uiSelectionDirectPicks => '已选文件';
+
+  @override
+  String get uiSelectionRootFolder => '顶层文件夹';
+
+  @override
+  String get uiCancelAll => '全部取消';
+
+  @override
+  String get uiCancelAllTitle => '取消所有传输？';
+
+  @override
+  String uiCancelAllBody(String p0) {
+    return '$p0 个进行中的传输将停止。';
+  }
+
+  @override
+  String uiTransferBytesOf(String p0, String p1) {
+    return '$p0 / $p1';
+  }
+
+  @override
+  String uiFriendInternetLimitNote(String p0) {
+    return '通过互联网，好友每次最多可接收 $p0。你自己的设备可以接收更多。';
+  }
+
+  @override
+  String get uiDropToAddFiles => '拖放以添加文件';
+
+  @override
+  String get uiBrowseOrDropFiles => '将文件拖放到此处，或选择照片、视频、文档或压缩包';
+
+  @override
+  String get uiUndo => '撤销';
+
+  @override
+  String get uiSelectionClearedOne => '已从所选内容中移除 1 个文件';
+
+  @override
+  String uiSelectionClearedMany(String p0) {
+    return '已从所选内容中移除 $p0 个文件';
+  }
 }

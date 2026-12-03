@@ -1477,10 +1477,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get ui625e6b4b => 'WebRTC desteklenmiyor';
+  String get ui625e6b4b => 'Bu cihazdan gönderilemiyor';
 
   @override
-  String get ui15fdc3ba => 'Bu cihaz eşler arası bağlantı kuramıyor.';
+  String get ui15fdc3ba =>
+      'Bu cihaz doğrudan bağlantı kuramıyor. Zap\'i güncelleyin veya başka bir cihazdan gönderin.';
 
   @override
   String get uia7785792 => 'Arkadaş olmanız gerekiyor';
@@ -2095,7 +2096,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get ui9620257b =>
-      'Aynı Wi-Fi veya hotspot\'taki yakın bir cihazı seçin ya da Uzak\'ı seçin.';
+      'Aynı Wi-Fi veya hotspot\'taki yakın bir cihazı seçin ya da İnternet\'i seçin.';
 
   @override
   String ui6e664a47(String p0) {
@@ -2147,7 +2148,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get ui300cf4c9 =>
-      'Her iki cihazı da aynı Wi-Fi\'ye veya hotspot\'a bağlayın ya da Uzak\'ı seçin.';
+      'Her iki cihazı da aynı Wi-Fi\'ye veya hotspot\'a bağlayın ya da İnternet\'i seçin.';
 
   @override
   String get uibdb86db1 => 'Önce dosya seçin';
@@ -2176,7 +2177,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get uie70470ef =>
-      'Aynı Wi-Fi veya hotspot\'taki bir cihazı seçin ya da Uzak\'ı kullanın.';
+      'Aynı Wi-Fi veya hotspot\'taki bir cihazı seçin ya da İnternet\'i kullanın.';
 
   @override
   String get ui8aca607b => 'Bu cihazda kabul edildi.';
@@ -2395,6 +2396,67 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String ui75655f13(String p0) {
+    return '$p0 size bir dosya göndermek istiyor';
+  }
+
+  @override
+  String get ui7f9bd4c => 'Bu dosya alınamadı';
+
+  @override
+  String get uia62c1875 => 'Bu dosya gönderilemedi';
+
+  @override
+  String get uia4392345 => 'Alınıyor';
+
+  @override
+  String get ui83fd00e9 => 'Gönderiliyor';
+
+  @override
+  String get uie84a8faf => 'Teslim edildi';
+
+  @override
+  String get uiffb5b7dd => 'Alıcının kaydetmesi bekleniyor';
+
+  @override
+  String get ui4d2c3701 => 'Biri size dosya göndermek istediğinde sizi uyarır';
+
+  @override
+  String get ui5be345b4 => 'Gönderilen veya alınan dosyaları gösterir';
+
+  @override
+  String get ui1d2c3b8b => 'Biten aktarımlar';
+
+  @override
+  String get uif92c11a3 =>
+      'Bir aktarım bittiğinde veya başarısız olduğunda bildirir';
+
+  @override
+  String get uiae17e2d0 => 'Canlı aktarım güncellemeleri';
+
+  @override
+  String get ui9d70a4 =>
+      'Etkin aktarımları durum çubuğunda canlı olarak gösterir';
+
+  @override
+  String get ui4f5a851d => 'Arka plan aktarımları';
+
+  @override
+  String get ui8cc7feb0 => 'Zap arka plandayken aktarımların sürmesini sağlar';
+
+  @override
+  String get ui682e977 => 'Diğer güncellemeler';
+
+  @override
+  String get uid5e1cfac => 'Zap\'ten diğer bildirimler';
+
+  @override
+  String get ui3ecdc898 => 'Aktarım sürüyor';
+
+  @override
+  String get uid63ab2d5 => 'Aktarımınız arka planda sürdürülüyor';
+
+  @override
   String get ui9ddc09b => 'Bu cihaza kaydedildi';
 
   @override
@@ -2587,7 +2649,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu cihaz aynı yerel ağda 15 dakika boyunca görünür.';
 
   @override
-  String get ui37c9f0fa => 'Uzak\'ı kullan';
+  String get ui37c9f0fa => 'İnterneti kullan';
 
   @override
   String get ui6a7bbb34 => 'Arkadaş ekle';
@@ -2596,7 +2658,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get uiaff0c27f => 'Bağlantı seçenekleri';
 
   @override
-  String get uiafa6c0a3 => 'Keşfi yeniden dene';
+  String get uiafa6c0a3 => 'Yeniden ara';
 
   @override
   String get uib46dd872 => 'Bu içerik önizlenemedi.';
@@ -3135,7 +3197,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String uid7a29917(String p0) {
-    return '$p0 dosyanın yolu eksik. Göndermeden önce bunları kaldırın veya değiştirin.';
+    return '$p0 dosyanın yolu eksik. Göndermeden önce kaldırın veya değiştirin.';
   }
 
   @override
@@ -3618,4 +3680,191 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get uiVerifyEmailUseDifferent => 'Farklı bir e-posta kullan';
+
+  @override
+  String get uiTransferSendingNow => 'Gönderiliyor…';
+
+  @override
+  String get uiTransferReceivingNow => 'Alınıyor…';
+
+  @override
+  String get uiTransferSending => 'Gönderiliyor';
+
+  @override
+  String get uiTransferReceiving => 'Alınıyor';
+
+  @override
+  String uiTransferTimeLeft(String p0) {
+    return 'Yaklaşık $p0 kaldı';
+  }
+
+  @override
+  String uiTransferToTarget(String p0) {
+    return 'Alıcı: $p0';
+  }
+
+  @override
+  String uiTransferFromTarget(String p0) {
+    return 'Gönderen: $p0';
+  }
+
+  @override
+  String get uiTransferWaitingForSender => 'Gönderen bekleniyor';
+
+  @override
+  String uiTransferWaitingForNamed(String p0) {
+    return '$p0 kişisinin göndermesi bekleniyor';
+  }
+
+  @override
+  String get uiTransferFailedSendHint =>
+      'Bu dosya bitmeden bağlantı koptu. Geçmiş\'ten yeniden gönderebilirsiniz.';
+
+  @override
+  String get uiTransferFailedReceiveHint =>
+      'Bu dosya bitmeden bağlantı koptu. Gönderenden yeniden göndermesini isteyin.';
+
+  @override
+  String get uiTargetNearbyDevice => 'Yakındaki cihaz';
+
+  @override
+  String get uiTargetOnYourNetwork => 'Ağınızda';
+
+  @override
+  String get uiTargetCloseBy => 'Yakında';
+
+  @override
+  String get uiTargetOpenZapOnDevice => 'Bu cihazda Zap\'i açın';
+
+  @override
+  String get uiTargetOnYourWifi => 'Wi-Fi\'nizde';
+
+  @override
+  String get uiTargetNotFoundNearby => 'Henüz yakında bulunamadı';
+
+  @override
+  String get uiTargetOverInternet => 'İnternet üzerinden';
+
+  @override
+  String get uiTargetOfflineRequest => 'Çevrimdışı · bir istek alacak';
+
+  @override
+  String get uiTargetFriendFallback => 'Arkadaş';
+
+  @override
+  String get uiTargetRoleMyDevice => 'Cihazım';
+
+  @override
+  String get uiTargetAvailable => 'Kullanılabilir';
+
+  @override
+  String get uiModeAutoSummary =>
+      'Otomatik bağlanır: mümkünse yakından, değilse internet üzerinden.';
+
+  @override
+  String get uiHotspotHelpLink => 'Wi-Fi yok mu? Hotspot kullanın';
+
+  @override
+  String get uiHotspotHelpTitle => 'Wi-Fi olmadan paylaşın';
+
+  @override
+  String get uiHotspotHelpIntro =>
+      'Bir telefonun hotspot\'u ağ olabilir. Zap da iki cihaz arasında doğrudan gönderir.';
+
+  @override
+  String get uiHotspotStepTurnOn =>
+      'Bir telefonda Ayarlar\'dan mobil hotspot\'u açın.';
+
+  @override
+  String get uiHotspotStepJoin =>
+      'Diğer cihazda o hotspot\'un Wi-Fi ağına katılın.';
+
+  @override
+  String get uiHotspotStepOpen =>
+      'İkisinde de Zap\'i açın. Diğer cihaz Yakında altında görünür.';
+
+  @override
+  String get uiHotspotHelpNoData =>
+      'Bu şekilde gönderilen dosyalar mobil veri kullanmaz.';
+
+  @override
+  String get uiHotspotHelpDone => 'Anladım';
+
+  @override
+  String uiPickerNoMatches(String p0) {
+    return '\"$p0\" ile eşleşen kimse yok';
+  }
+
+  @override
+  String get uiFileCountOne => '1 dosya';
+
+  @override
+  String uiFileCountMany(String p0) {
+    return '$p0 dosya';
+  }
+
+  @override
+  String uiFilesQueuedOne(String p0) {
+    return '$p0 için 1 dosya kuyruğa alındı.';
+  }
+
+  @override
+  String uiFilesAddedOne(String p0) {
+    return '$p0 konumundan 1 dosya eklendi.';
+  }
+
+  @override
+  String get uiDuplicatesSkippedOne => '1 yinelenen dosya atlandı';
+
+  @override
+  String get uiMissingPathOne =>
+      '1 dosyanın yolu eksik. Göndermeden önce kaldırın veya değiştirin.';
+
+  @override
+  String get uiPickerNoOneYet => 'Henüz gönderilecek kimse yok';
+
+  @override
+  String get uiSelectionDirectPicks => 'Seçilen dosyalar';
+
+  @override
+  String get uiSelectionRootFolder => 'Üst klasör';
+
+  @override
+  String get uiCancelAll => 'Tümünü iptal et';
+
+  @override
+  String get uiCancelAllTitle => 'Tüm aktarımlar iptal edilsin mi?';
+
+  @override
+  String uiCancelAllBody(String p0) {
+    return 'Süren $p0 aktarım durdurulacak.';
+  }
+
+  @override
+  String uiTransferBytesOf(String p0, String p1) {
+    return '$p0 / $p1';
+  }
+
+  @override
+  String uiFriendInternetLimitNote(String p0) {
+    return 'Arkadaşlar internet üzerinden gönderim başına en fazla $p0 alabilir. Kendi cihazlarınız daha fazlasını alabilir.';
+  }
+
+  @override
+  String get uiDropToAddFiles => 'Dosya eklemek için bırakın';
+
+  @override
+  String get uiBrowseOrDropFiles =>
+      'Dosyaları buraya bırakın veya fotoğraf, video, belge ya da arşiv seçin';
+
+  @override
+  String get uiUndo => 'Geri al';
+
+  @override
+  String get uiSelectionClearedOne => 'Seçiminizden 1 dosya kaldırıldı';
+
+  @override
+  String uiSelectionClearedMany(String p0) {
+    return 'Seçiminizden $p0 dosya kaldırıldı';
+  }
 }

@@ -1475,10 +1475,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get ui625e6b4b => 'WebRTC tidak didukung';
+  String get ui625e6b4b => 'Tidak dapat mengirim dari perangkat ini';
 
   @override
-  String get ui15fdc3ba => 'Perangkat ini tidak dapat membuat koneksi peer.';
+  String get ui15fdc3ba =>
+      'Perangkat ini tidak dapat membuat koneksi langsung. Perbarui Zap atau kirim dari perangkat lain.';
 
   @override
   String get uia7785792 => 'Harus berteman';
@@ -2094,7 +2095,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get ui9620257b =>
-      'Pilih perangkat di sekitar pada Wi-Fi atau hotspot yang sama, atau pilih Jarak jauh.';
+      'Pilih perangkat di sekitar pada Wi-Fi atau hotspot yang sama, atau pilih Internet.';
 
   @override
   String ui6e664a47(String p0) {
@@ -2147,7 +2148,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get ui300cf4c9 =>
-      'Hubungkan kedua perangkat ke Wi-Fi atau hotspot yang sama, atau pilih Jarak jauh.';
+      'Hubungkan kedua perangkat ke Wi-Fi atau hotspot yang sama, atau pilih Internet.';
 
   @override
   String get uibdb86db1 => 'Pilih file dulu';
@@ -2176,7 +2177,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get uie70470ef =>
-      'Pilih perangkat di Wi-Fi atau hotspot yang sama, atau gunakan Jarak jauh.';
+      'Pilih perangkat di Wi-Fi atau hotspot yang sama, atau gunakan Internet.';
 
   @override
   String get ui8aca607b => 'Diterima di perangkat ini.';
@@ -2397,6 +2398,69 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String ui75655f13(String p0) {
+    return '$p0 ingin mengirimi Anda file';
+  }
+
+  @override
+  String get ui7f9bd4c => 'File ini tidak dapat diterima';
+
+  @override
+  String get uia62c1875 => 'File ini tidak dapat dikirim';
+
+  @override
+  String get uia4392345 => 'Menerima';
+
+  @override
+  String get ui83fd00e9 => 'Mengirim';
+
+  @override
+  String get uie84a8faf => 'Terkirim';
+
+  @override
+  String get uiffb5b7dd => 'Menunggu penerima menyimpan';
+
+  @override
+  String get ui4d2c3701 =>
+      'Memberi tahu saat seseorang ingin mengirimi Anda file';
+
+  @override
+  String get ui5be345b4 => 'Menampilkan file saat sedang dikirim atau diterima';
+
+  @override
+  String get ui1d2c3b8b => 'Transfer selesai';
+
+  @override
+  String get uif92c11a3 => 'Memberi tahu saat transfer selesai atau gagal';
+
+  @override
+  String get uiae17e2d0 => 'Pembaruan transfer langsung';
+
+  @override
+  String get ui9d70a4 =>
+      'Menampilkan transfer aktif sebagai pembaruan langsung di bilah status';
+
+  @override
+  String get ui4f5a851d => 'Transfer latar belakang';
+
+  @override
+  String get ui8cc7feb0 =>
+      'Menjaga transfer tetap berjalan saat Zap di latar belakang';
+
+  @override
+  String get ui682e977 => 'Pembaruan lainnya';
+
+  @override
+  String get uid5e1cfac => 'Notifikasi lain dari Zap';
+
+  @override
+  String get ui3ecdc898 => 'Transfer sedang berlangsung';
+
+  @override
+  String get uid63ab2d5 =>
+      'Menjaga transfer Anda tetap berjalan di latar belakang';
+
+  @override
   String get ui9ddc09b => 'Disimpan di perangkat ini';
 
   @override
@@ -2589,7 +2653,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Perangkat ini terlihat di jaringan lokal yang sama selama 15 menit.';
 
   @override
-  String get ui37c9f0fa => 'Gunakan Jarak jauh';
+  String get ui37c9f0fa => 'Gunakan internet';
 
   @override
   String get ui6a7bbb34 => 'Tambah teman';
@@ -2598,7 +2662,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get uiaff0c27f => 'Opsi koneksi';
 
   @override
-  String get uiafa6c0a3 => 'Coba cari lagi';
+  String get uiafa6c0a3 => 'Cari lagi';
 
   @override
   String get uib46dd872 => 'Konten ini tidak dapat dipratinjau.';
@@ -3620,4 +3684,191 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get uiVerifyEmailUseDifferent => 'Gunakan email lain';
+
+  @override
+  String get uiTransferSendingNow => 'Mengirim…';
+
+  @override
+  String get uiTransferReceivingNow => 'Menerima…';
+
+  @override
+  String get uiTransferSending => 'Mengirim';
+
+  @override
+  String get uiTransferReceiving => 'Menerima';
+
+  @override
+  String uiTransferTimeLeft(String p0) {
+    return 'Sekitar $p0 lagi';
+  }
+
+  @override
+  String uiTransferToTarget(String p0) {
+    return 'Ke $p0';
+  }
+
+  @override
+  String uiTransferFromTarget(String p0) {
+    return 'Dari $p0';
+  }
+
+  @override
+  String get uiTransferWaitingForSender => 'Menunggu pengirim';
+
+  @override
+  String uiTransferWaitingForNamed(String p0) {
+    return 'Menunggu $p0 mengirim';
+  }
+
+  @override
+  String get uiTransferFailedSendHint =>
+      'Koneksi terputus sebelum file ini selesai. Anda dapat mengirimnya lagi dari Riwayat.';
+
+  @override
+  String get uiTransferFailedReceiveHint =>
+      'Koneksi terputus sebelum file ini selesai. Minta pengirim mengirimnya lagi.';
+
+  @override
+  String get uiTargetNearbyDevice => 'Perangkat di sekitar';
+
+  @override
+  String get uiTargetOnYourNetwork => 'Di jaringan Anda';
+
+  @override
+  String get uiTargetCloseBy => 'Di dekat';
+
+  @override
+  String get uiTargetOpenZapOnDevice => 'Buka Zap di perangkat ini';
+
+  @override
+  String get uiTargetOnYourWifi => 'Di Wi-Fi Anda';
+
+  @override
+  String get uiTargetNotFoundNearby => 'Belum ditemukan di sekitar';
+
+  @override
+  String get uiTargetOverInternet => 'Lewat internet';
+
+  @override
+  String get uiTargetOfflineRequest => 'Offline · akan menerima permintaan';
+
+  @override
+  String get uiTargetFriendFallback => 'Teman';
+
+  @override
+  String get uiTargetRoleMyDevice => 'Perangkat saya';
+
+  @override
+  String get uiTargetAvailable => 'Tersedia';
+
+  @override
+  String get uiModeAutoSummary =>
+      'Terhubung otomatis: lewat sekitar jika memungkinkan, jika tidak lewat internet.';
+
+  @override
+  String get uiHotspotHelpLink => 'Tidak ada Wi-Fi? Gunakan hotspot';
+
+  @override
+  String get uiHotspotHelpTitle => 'Berbagi tanpa Wi-Fi';
+
+  @override
+  String get uiHotspotHelpIntro =>
+      'Hotspot dari satu ponsel bisa menjadi jaringannya. Zap lalu mengirim langsung antara kedua perangkat.';
+
+  @override
+  String get uiHotspotStepTurnOn =>
+      'Di satu ponsel, aktifkan hotspot seluler di Setelan.';
+
+  @override
+  String get uiHotspotStepJoin =>
+      'Di perangkat lain, sambungkan ke jaringan Wi-Fi hotspot tersebut.';
+
+  @override
+  String get uiHotspotStepOpen =>
+      'Buka Zap di keduanya. Perangkat lain akan muncul di Di sekitar.';
+
+  @override
+  String get uiHotspotHelpNoData =>
+      'File yang dikirim dengan cara ini tidak memakai data seluler.';
+
+  @override
+  String get uiHotspotHelpDone => 'Mengerti';
+
+  @override
+  String uiPickerNoMatches(String p0) {
+    return 'Tidak ada yang cocok dengan \"$p0\"';
+  }
+
+  @override
+  String get uiFileCountOne => '1 file';
+
+  @override
+  String uiFileCountMany(String p0) {
+    return '$p0 file';
+  }
+
+  @override
+  String uiFilesQueuedOne(String p0) {
+    return '1 file masuk antrean untuk $p0.';
+  }
+
+  @override
+  String uiFilesAddedOne(String p0) {
+    return '1 file ditambahkan dari $p0.';
+  }
+
+  @override
+  String get uiDuplicatesSkippedOne => '1 file duplikat dilewati';
+
+  @override
+  String get uiMissingPathOne =>
+      '1 file tidak memiliki jalur. Hapus atau ganti sebelum mengirim.';
+
+  @override
+  String get uiPickerNoOneYet => 'Belum ada tujuan pengiriman';
+
+  @override
+  String get uiSelectionDirectPicks => 'File yang dipilih';
+
+  @override
+  String get uiSelectionRootFolder => 'Folder utama';
+
+  @override
+  String get uiCancelAll => 'Batalkan semua';
+
+  @override
+  String get uiCancelAllTitle => 'Batalkan semua transfer?';
+
+  @override
+  String uiCancelAllBody(String p0) {
+    return '$p0 transfer yang berjalan akan dihentikan.';
+  }
+
+  @override
+  String uiTransferBytesOf(String p0, String p1) {
+    return '$p0 dari $p1';
+  }
+
+  @override
+  String uiFriendInternetLimitNote(String p0) {
+    return 'Teman dapat menerima hingga $p0 per pengiriman lewat internet. Perangkat Anda sendiri bisa lebih banyak.';
+  }
+
+  @override
+  String get uiDropToAddFiles => 'Letakkan untuk menambah file';
+
+  @override
+  String get uiBrowseOrDropFiles =>
+      'Letakkan file di sini, atau pilih foto, video, dokumen, atau arsip';
+
+  @override
+  String get uiUndo => 'Urungkan';
+
+  @override
+  String get uiSelectionClearedOne => '1 file dihapus dari pilihan Anda';
+
+  @override
+  String uiSelectionClearedMany(String p0) {
+    return '$p0 file dihapus dari pilihan Anda';
+  }
 }

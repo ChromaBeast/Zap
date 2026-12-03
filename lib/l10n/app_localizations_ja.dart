@@ -1427,10 +1427,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get ui625e6b4b => 'WebRTCに対応していません';
+  String get ui625e6b4b => 'このデバイスからは送信できません';
 
   @override
-  String get ui15fdc3ba => 'このデバイスではP2P接続を確立できません。';
+  String get ui15fdc3ba => 'このデバイスでは直接接続できません。Zapをアップデートするか、別のデバイスから送信してください。';
 
   @override
   String get uia7785792 => 'フレンドである必要があります';
@@ -2037,7 +2037,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ui6d441aba => 'ローカル接続を利用できません';
 
   @override
-  String get ui9620257b => '同じWi-Fiまたはテザリングにある近くのデバイスを選ぶか、「リモート」を選んでください。';
+  String get ui9620257b => '同じWi-Fiまたはテザリングにある近くのデバイスを選ぶか、「インターネット」を選んでください。';
 
   @override
   String ui6e664a47(String p0) {
@@ -2087,7 +2087,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get ui300cf4c9 => '両方のデバイスを同じWi-Fiまたはテザリングに接続するか、「リモート」を選んでください。';
+  String get ui300cf4c9 => '両方のデバイスを同じWi-Fiまたはテザリングに接続するか、「インターネット」を選んでください。';
 
   @override
   String get uibdb86db1 => 'まずファイルを選んでください';
@@ -2113,7 +2113,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get uie70470ef => '同じWi-Fiまたはテザリングにあるデバイスを選ぶか、「リモート」を使ってください。';
+  String get uie70470ef => '同じWi-Fiまたはテザリングにあるデバイスを選ぶか、「インターネット」を使ってください。';
 
   @override
   String get ui8aca607b => 'このデバイスで承認しました。';
@@ -2327,6 +2327,65 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String ui75655f13(String p0) {
+    return '$p0 がファイルを送ろうとしています';
+  }
+
+  @override
+  String get ui7f9bd4c => 'このファイルを受信できませんでした';
+
+  @override
+  String get uia62c1875 => 'このファイルを送信できませんでした';
+
+  @override
+  String get uia4392345 => '受信中';
+
+  @override
+  String get ui83fd00e9 => '送信中';
+
+  @override
+  String get uie84a8faf => '配信済み';
+
+  @override
+  String get uiffb5b7dd => '受信者の保存を待っています';
+
+  @override
+  String get ui4d2c3701 => '誰かがファイルを送ろうとしたときに通知します';
+
+  @override
+  String get ui5be345b4 => '送受信中のファイルを表示します';
+
+  @override
+  String get ui1d2c3b8b => '終了した転送';
+
+  @override
+  String get uif92c11a3 => '転送の完了・失敗時に通知します';
+
+  @override
+  String get uiae17e2d0 => '転送のライブ更新';
+
+  @override
+  String get ui9d70a4 => '進行中の転送をステータスバーでライブ表示します';
+
+  @override
+  String get ui4f5a851d => 'バックグラウンド転送';
+
+  @override
+  String get ui8cc7feb0 => 'Zapがバックグラウンドにあるときも転送を続けます';
+
+  @override
+  String get ui682e977 => 'その他の更新';
+
+  @override
+  String get uid5e1cfac => 'Zapからのその他の通知';
+
+  @override
+  String get ui3ecdc898 => '転送中';
+
+  @override
+  String get uid63ab2d5 => 'バックグラウンドで転送を続けています';
+
+  @override
   String get ui9ddc09b => 'このデバイスに保存しました';
 
   @override
@@ -2507,7 +2566,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get uidb25d2e4 => 'このデバイスは同じローカルネットワーク上に15分間表示されます。';
 
   @override
-  String get ui37c9f0fa => 'リモートを使用';
+  String get ui37c9f0fa => 'インターネットを使う';
 
   @override
   String get ui6a7bbb34 => 'フレンドを追加';
@@ -2516,7 +2575,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get uiaff0c27f => '接続オプション';
 
   @override
-  String get uiafa6c0a3 => '検出を再試行';
+  String get uiafa6c0a3 => 'もう一度探す';
 
   @override
   String get uib46dd872 => 'このコンテンツはプレビューできませんでした。';
@@ -3490,4 +3549,184 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get uiVerifyEmailUseDifferent => '別のメールアドレスを使う';
+
+  @override
+  String get uiTransferSendingNow => '送信中…';
+
+  @override
+  String get uiTransferReceivingNow => '受信中…';
+
+  @override
+  String get uiTransferSending => '送信中';
+
+  @override
+  String get uiTransferReceiving => '受信中';
+
+  @override
+  String uiTransferTimeLeft(String p0) {
+    return '残り約$p0';
+  }
+
+  @override
+  String uiTransferToTarget(String p0) {
+    return '$p0 へ';
+  }
+
+  @override
+  String uiTransferFromTarget(String p0) {
+    return '$p0 から';
+  }
+
+  @override
+  String get uiTransferWaitingForSender => '送信者を待っています';
+
+  @override
+  String uiTransferWaitingForNamed(String p0) {
+    return '$p0 の送信を待っています';
+  }
+
+  @override
+  String get uiTransferFailedSendHint =>
+      'このファイルの転送が終わる前に接続が切れました。履歴からもう一度送信できます。';
+
+  @override
+  String get uiTransferFailedReceiveHint =>
+      'このファイルの転送が終わる前に接続が切れました。送信者にもう一度送ってもらってください。';
+
+  @override
+  String get uiTargetNearbyDevice => '近くのデバイス';
+
+  @override
+  String get uiTargetOnYourNetwork => '同じネットワーク上';
+
+  @override
+  String get uiTargetCloseBy => '近く';
+
+  @override
+  String get uiTargetOpenZapOnDevice => 'このデバイスでZapを開いてください';
+
+  @override
+  String get uiTargetOnYourWifi => '同じWi-Fi上';
+
+  @override
+  String get uiTargetNotFoundNearby => '近くでまだ見つかりません';
+
+  @override
+  String get uiTargetOverInternet => 'インターネット経由';
+
+  @override
+  String get uiTargetOfflineRequest => 'オフライン · リクエストが届きます';
+
+  @override
+  String get uiTargetFriendFallback => 'フレンド';
+
+  @override
+  String get uiTargetRoleMyDevice => '自分のデバイス';
+
+  @override
+  String get uiTargetAvailable => '利用可能';
+
+  @override
+  String get uiModeAutoSummary => '自動で接続します。可能なら近距離で、できなければインターネット経由です。';
+
+  @override
+  String get uiHotspotHelpLink => 'Wi-Fiがない場合はテザリングを使う';
+
+  @override
+  String get uiHotspotHelpTitle => 'Wi-Fiなしで共有';
+
+  @override
+  String get uiHotspotHelpIntro =>
+      '1台のスマートフォンのテザリングをネットワークにできます。Zapは2台のデバイス間で直接送信します。';
+
+  @override
+  String get uiHotspotStepTurnOn => '1台のスマートフォンの設定でテザリングをオンにします。';
+
+  @override
+  String get uiHotspotStepJoin => 'もう一方のデバイスで、そのテザリングのWi-Fiに接続します。';
+
+  @override
+  String get uiHotspotStepOpen => '両方でZapを開きます。もう一方のデバイスが「近く」に表示されます。';
+
+  @override
+  String get uiHotspotHelpNoData => 'この方法で送るファイルはモバイルデータを使いません。';
+
+  @override
+  String get uiHotspotHelpDone => 'OK';
+
+  @override
+  String uiPickerNoMatches(String p0) {
+    return '「$p0」に一致する人はいません';
+  }
+
+  @override
+  String get uiFileCountOne => '1ファイル';
+
+  @override
+  String uiFileCountMany(String p0) {
+    return '$p0 ファイル';
+  }
+
+  @override
+  String uiFilesQueuedOne(String p0) {
+    return '$p0 宛てに1個のファイルをキューに追加しました。';
+  }
+
+  @override
+  String uiFilesAddedOne(String p0) {
+    return '$p0 から1個のファイルを追加しました。';
+  }
+
+  @override
+  String get uiDuplicatesSkippedOne => '重複する1個のファイルをスキップしました';
+
+  @override
+  String get uiMissingPathOne => '1個のファイルにパスがありません。送信する前に削除するか置き換えてください。';
+
+  @override
+  String get uiPickerNoOneYet => 'まだ送信できる相手がいません';
+
+  @override
+  String get uiSelectionDirectPicks => '選んだファイル';
+
+  @override
+  String get uiSelectionRootFolder => '最上位フォルダ';
+
+  @override
+  String get uiCancelAll => 'すべてキャンセル';
+
+  @override
+  String get uiCancelAllTitle => 'すべての転送をキャンセルしますか？';
+
+  @override
+  String uiCancelAllBody(String p0) {
+    return '実行中の $p0 件の転送が停止します。';
+  }
+
+  @override
+  String uiTransferBytesOf(String p0, String p1) {
+    return '$p0 / $p1';
+  }
+
+  @override
+  String uiFriendInternetLimitNote(String p0) {
+    return 'インターネット経由では、フレンドは1回の送信につき最大 $p0 まで受信できます。自分のデバイスならもっと送れます。';
+  }
+
+  @override
+  String get uiDropToAddFiles => 'ドロップしてファイルを追加';
+
+  @override
+  String get uiBrowseOrDropFiles => 'ここにファイルをドロップするか、写真、動画、ドキュメント、アーカイブを選択';
+
+  @override
+  String get uiUndo => '元に戻す';
+
+  @override
+  String get uiSelectionClearedOne => '選択から1個のファイルを削除しました';
+
+  @override
+  String uiSelectionClearedMany(String p0) {
+    return '選択から $p0 個のファイルを削除しました';
+  }
 }
