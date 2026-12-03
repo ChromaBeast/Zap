@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:zap/l10n/app_copy.dart';
+import 'package:zap/l10n/app_localizations.dart';
 import 'package:zap/shared/services/system/desktop/desktop_integration_service.dart';
 
 import 'package:zap/shared/state/zap.dart';
@@ -15,11 +16,8 @@ class LocaleService extends AppResource {
   final GetStorage _storage;
   final List<Locale> Function() _deviceLocales;
 
-  final supportedLocales = const <Locale>[
-    Locale('en'),
-    Locale('hi'),
-    Locale('ar'),
-  ];
+  /// Every locale with an ARB catalog under lib/l10n.
+  final List<Locale> supportedLocales = AppLocalizations.supportedLocales;
 
   final locale = const Locale('en').signal;
 

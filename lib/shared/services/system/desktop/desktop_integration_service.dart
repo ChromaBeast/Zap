@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:ui' show Locale;
 import 'package:flutter/services.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:zap/l10n/app_localizations.dart';
 import 'package:zap/shared/state/zap.dart';
 
 class DesktopIntegrationService extends AppResource {
@@ -88,23 +90,27 @@ class DesktopIntegrationService extends AppResource {
 
   Future<void> updateConfiguration() async {
     if (!AppPlatform.isWindows) return;
-    final hi = _storage.read<String>('app.locale')?.startsWith('hi') ?? false;
+    final copy = lookupAppLocalizations(_trayLocale());
     available = await _channel.invokeMethod<bool>('configure', {
           'closeToTray': closeToTray,
           'explained': _storage.read<bool>('desktop.explained') ?? false,
-          'openLabel': hi ? 'ज़ैप खोलें' : 'Open Zap',
-          'settingsLabel': hi ? 'सेटिंग्स' : 'Settings',
-          'quitLabel': hi ? 'बंद करें' : 'Quit',
-          'statusLabel': _active
-              ? (hi ? 'ज़ैप — ट्रांसफर चल रहा है' : 'Zap — Transferring')
-              : (hi
-                  ? 'ज़ैप — प्राप्त करने के लिए तैयार'
-                  : 'Zap — Ready to receive'),
-          'closeMessage': hi
-              ? 'ज़ैप सिस्टम ट्रे में चल रहा है। बंद करने के लिए ट्रे मेनू का उपयोग करें।'
-              : 'Zap is still running in the system tray. Use the tray menu to quit.',
+          'openLabel': copy.trayOpenZap,
+          'settingsLabel': copy.settingsTitle,
+          'quitLabel': copy.uic7b3d356,
+          'statusLabel':
+              _active ? copy.trayStatusTransferring : copy.trayStatusReady,
+          'closeMessage': copy.trayCloseMessage,
         }) ??
         false;
+  }
+
+  /// Tray copy follows the saved app language; unsupported codes use English.
+  Locale _trayLocale() {
+    final code = _storage.read<String>('app.locale')?.split('_').first;
+    return AppLocalizations.supportedLocales.firstWhere(
+      (locale) => locale.languageCode == code,
+      orElse: () => const Locale('en'),
+    );
   }
 
   Future<void> show() => _channel.invokeMethod<void>('show');

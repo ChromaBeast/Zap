@@ -50,6 +50,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageHindi => 'Hindi';
 
   @override
+  String get trayOpenZap => 'Open Zap';
+
+  @override
+  String get trayStatusTransferring => 'Zap — Transferring';
+
+  @override
+  String get trayStatusReady => 'Zap — Ready to receive';
+
+  @override
+  String get trayCloseMessage =>
+      'Zap is still running in the system tray. Use the tray menu to quit.';
+
+  @override
   String get onboardingSkip => 'Skip';
 
   @override
