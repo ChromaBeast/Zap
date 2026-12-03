@@ -14,18 +14,6 @@ flutter build ios --simulator --debug --flavor runner
 flutter build ios --release --no-codesign --flavor runner
 ```
 
-Install Rust (`rustup`) with the iOS targets to bundle the native AES-GCM
-and SHA-256 library (`native/zap_crypto`):
-
-```bash
-rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
-```
-
-The Runner's "Build zap_crypto" phase runs `scripts/ios_zap_crypto.py` and
-force-loads the static library into the app. Without Rust the build still
-succeeds and transfers use the slower Dart cipher; set
-`ZAP_REQUIRE_NATIVE_CRYPTO=1` to make that a build failure.
-
 In VS Code, select **Zap (iOS)** from Run and Debug, then press F5 with an
 iPhone simulator or device available. This configuration explicitly selects
 the Runner scheme with `--flavor runner`, because dependencies can expose
