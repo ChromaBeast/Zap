@@ -29,7 +29,9 @@ mixin _RemoteSharePickerMixin
   }
 
   Future<void> beginUnifiedSendFlow() {
-    clearSelectedFiles();
+    // Send starts fresh, but files left from an earlier flow can be undone
+    // back rather than silently dropped.
+    discardSelectionWithUndo();
     return showSendTargetPicker(
       pickIfEmpty: true,
       allowChangeFiles: false,

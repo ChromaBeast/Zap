@@ -19,6 +19,34 @@ import 'saved_device_removal.dart';
 import 'device_picker_targets.dart';
 import 'device_picker_empty_card.dart';
 
+/// Nearby devices to offer as recipients. Home and the Send sheet both use
+/// this, so a device found on the network appears in the same place in each:
+/// once, and not when it is this device or already listed as a saved device.
+/// Native discovery only joins in Auto; Internet lists no nearby peers.
+List<LocalNearbyPeer> nearbyRecipientPeers({
+  required TransferSendMode mode,
+  required OfflineNearbyService? discovery,
+  required String? currentDeviceId,
+  required Set<String> savedDeviceIds,
+}) {
+  if (mode == TransferSendMode.remote) return const [];
+  final native = mode == TransferSendMode.auto
+      ? Zap.maybeFind<NearbyNativeTransportService>(logOnFailure: false)
+      : null;
+  final merged = <String, LocalNearbyPeer>{
+    for (final peer in [
+      ...?discovery?.nearbyPeers,
+      ...?native?.nearbyPeers,
+    ])
+      '${peer.uid}::${peer.deviceId}': peer,
+  };
+  return merged.values
+      .where((peer) =>
+          peer.deviceId != currentDeviceId &&
+          !savedDeviceIds.contains(peer.deviceId))
+      .toList(growable: false);
+}
+
 class DevicePickerSection extends StatelessWidget {
   const DevicePickerSection({super.key});
 
@@ -47,7 +75,6 @@ class DevicePickerSection extends StatelessWidget {
     final friendsService = Zap.maybeFind<FriendsService>();
     final deviceService = Zap.maybeFind<DeviceService>();
     final discovery = Zap.maybeFind<OfflineNearbyService>();
-    final nativeDiscovery = Zap.maybeFind<NearbyNativeTransportService>();
     final targetPrefs = Zap.maybeFind<SendTargetPreferencesService>();
     final remoteWorkflow = Zap.maybeFind<RemoteShareWorkflow>();
 
@@ -74,21 +101,12 @@ class DevicePickerSection extends StatelessWidget {
       final sortedFriends = targetPrefs.sortFriends(friendsService.friends);
       final deviceIds = devices.map((device) => device.id).toSet();
 
-      final mergedPeers = <String, LocalNearbyPeer>{};
-      for (final peer in discovery?.nearbyPeers ?? const <LocalNearbyPeer>[]) {
-        mergedPeers['${peer.uid}::${peer.deviceId}'] = peer;
-      }
-      for (final peer in mode == TransferSendMode.auto
-          ? nativeDiscovery?.nearbyPeers ?? const <LocalNearbyPeer>[]
-          : const <LocalNearbyPeer>[]) {
-        mergedPeers['${peer.uid}::${peer.deviceId}'] = peer;
-      }
-
-      final peers = mergedPeers.values
-          .where((peer) =>
-              peer.deviceId != deviceService.currentDeviceId &&
-              !deviceIds.contains(peer.deviceId))
-          .toList(growable: false);
+      final peers = nearbyRecipientPeers(
+        mode: mode,
+        discovery: discovery,
+        currentDeviceId: deviceService.currentDeviceId,
+        savedDeviceIds: deviceIds,
+      );
 
       final nearbyFriendIds =
           peers.map((p) => p.uid).whereType<String>().toSet();
@@ -100,9 +118,7 @@ class DevicePickerSection extends StatelessWidget {
 
       final allTargets = <PickerTarget>[];
 
-      for (final peer in mode == TransferSendMode.remote
-          ? const <LocalNearbyPeer>[]
-          : peers) {
+      for (final peer in peers) {
         allTargets.add(DevicePickerTargets.nearby(peer,
             onTap: () => remoteWorkflow.sendSelectedFilesToNearbyPeer(peer)));
       }

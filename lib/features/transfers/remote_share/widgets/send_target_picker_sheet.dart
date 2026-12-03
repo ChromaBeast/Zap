@@ -1,4 +1,7 @@
 import 'package:zap/l10n/app_copy.dart';
+import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
+import 'package:zap/shared/models/transfer_limits.dart';
+import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -20,6 +23,7 @@ import 'package:zap/shared/widgets/surfaces/bottom_sheet_drag_handle.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/transfer_mode_selector.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/device_picker_empty_card.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/device_picker_section.dart';
 
 part 'send_target_picker_sheet_tiles.dart';
 part 'send_target_picker_sheet_target_tiles.dart';

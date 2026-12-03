@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
@@ -11,12 +12,13 @@ abstract final class DevicePickerTargets {
       {required VoidCallback onTap}) {
     final name = peer.displayName.trim();
     return PickerTarget(
-      name: name.isEmpty ? 'Nearby device' : name,
+      name: name.isEmpty ? AppCopy.text('uiTargetNearbyDevice') : name,
       type: _deviceType(name),
       kind: PickerTargetKind.nearby,
       isOnline: true,
-      connectionLabel:
-          peer.address.isNotEmpty ? 'Local connection' : 'Nearby connection',
+      connectionLabel: AppCopy.text(peer.address.isNotEmpty
+          ? 'uiTargetOnYourNetwork'
+          : 'uiTargetCloseBy'),
       onTap: onTap,
     );
   }
@@ -34,13 +36,13 @@ abstract final class DevicePickerTargets {
       kind: PickerTargetKind.ownDevice,
       isOwnDevice: true,
       isOnline: device.isRecentlyActive,
-      connectionLabel: !device.isRecentlyActive
-          ? 'Open Zap on this device'
+      connectionLabel: AppCopy.text(!device.isRecentlyActive
+          ? 'uiTargetOpenZapOnDevice'
           : mode != TransferSendMode.remote && sameLocalNetwork
-              ? 'Same Wi-Fi · Check connection'
+              ? 'uiTargetOnYourWifi'
               : mode == TransferSendMode.local
-                  ? 'Local connection needs discovery'
-                  : 'Internet',
+                  ? 'uiTargetNotFoundNearby'
+                  : 'uiTargetOverInternet'),
       onTap: onTap,
       onRemoveTap: onRemoveTap,
     );
@@ -57,7 +59,7 @@ abstract final class DevicePickerTargets {
         ? displayName
         : email.isNotEmpty
             ? email.split('@').first
-            : 'Friend';
+            : AppCopy.text('uiTargetFriendFallback');
     return PickerTarget(
       name: name,
       type: 'phone',
@@ -65,11 +67,11 @@ abstract final class DevicePickerTargets {
       imageUrl: friend.photoUrl,
       initials: name.characters.first.toUpperCase(),
       isOnline: friend.isOnline.value,
-      connectionLabel: mode == TransferSendMode.local
-          ? 'Local connection needs discovery'
+      connectionLabel: AppCopy.text(mode == TransferSendMode.local
+          ? 'uiTargetNotFoundNearby'
           : friend.isOnline.value
-              ? 'Internet'
-              : 'Invite to connect',
+              ? 'uiTargetOverInternet'
+              : 'uiTargetOfflineRequest'),
       onTap: onTap,
     );
   }

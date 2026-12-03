@@ -605,8 +605,8 @@
       }
     }
   },
-  "ui625e6b4b": "WebRTC not supported",
-  "ui15fdc3ba": "This device cannot establish peer connections.",
+  "ui625e6b4b": "Can't send from this device",
+  "ui15fdc3ba": "This device can't make direct connections. Update Zap or send from another device.",
   "uia7785792": "Friend required",
   "uif572bb6b": "You can only send files to friends.",
   "ui1ad8fd82": "Batch too large",
@@ -965,7 +965,7 @@
   },
   "uif5dcb0bb": "Select friend",
   "ui6d441aba": "Local connection unavailable",
-  "ui9620257b": "Select a nearby device on the same Wi-Fi or hotspot, or choose Remote.",
+  "ui9620257b": "Select a nearby device on the same Wi-Fi or hotspot, or choose Internet.",
   "ui6e664a47": "User with email {p0} not found",
   "@ui6e664a47": {
     "placeholders": {
@@ -982,7 +982,7 @@
   "ui52b8bfaa": "Folder is empty",
   "uiaa3f8ce0": "Choose a folder that contains files to share.",
   "ui58742b43": "Folder added",
-  "uiec8c7db2": "{p0} file(s) added from {p1}.",
+  "uiec8c7db2": "{p0} files added from {p1}.",
   "@uiec8c7db2": {
     "placeholders": {
       "p0": {
@@ -993,7 +993,7 @@
       }
     }
   },
-  "uicc0eb1a": "{p0} duplicate file(s) skipped",
+  "uicc0eb1a": "{p0} duplicate files skipped",
   "@uicc0eb1a": {
     "placeholders": {
       "p0": {
@@ -1002,7 +1002,7 @@
     }
   },
   "ui835808fb": "Transfer started",
-  "ui856d5122": "{p0} file(s) queued for {p1}.",
+  "ui856d5122": "{p0} files queued for {p1}.",
   "@ui856d5122": {
     "placeholders": {
       "p0": {
@@ -1013,7 +1013,7 @@
       }
     }
   },
-  "ui300cf4c9": "Connect both devices to the same Wi-Fi or hotspot, or choose Remote.",
+  "ui300cf4c9": "Connect both devices to the same Wi-Fi or hotspot, or choose Internet.",
   "uibdb86db1": "Pick files first",
   "ui1d90bf8e": "Choose one or more files before selecting a target.",
   "ui894da8a3": "You must be signed in to send files",
@@ -1028,7 +1028,7 @@
       }
     }
   },
-  "uie70470ef": "Choose a device on the same Wi-Fi or hotspot, or use Remote.",
+  "uie70470ef": "Choose a device on the same Wi-Fi or hotspot, or use Internet.",
   "ui8aca607b": "Accepted on this device.",
   "uid365c52f": "Waiting for connection…",
   "uia83cf3e4": "Sign in required",
@@ -1279,10 +1279,10 @@
   "uib3e104e6": "This device is no longer visible on the local network.",
   "uid9b1545a": "Nearby receive enabled",
   "uidb25d2e4": "This device is visible on the same local network for 15 minutes.",
-  "ui37c9f0fa": "Use Remote",
+  "ui37c9f0fa": "Use internet",
   "ui6a7bbb34": "Add friend",
   "uiaff0c27f": "Connection options",
-  "uiafa6c0a3": "Retry discovery",
+  "uiafa6c0a3": "Search again",
   "uib46dd872": "This content could not be previewed.",
   "ui658f3664": "Copy",
   "ui173a8def": "Open link",
@@ -1514,7 +1514,7 @@
   "ui43efba47": "Choose photos, videos, documents, or archives",
   "uif4acc73a": "Ready for target selection",
   "ui74a0ae7": "Build your send queue",
-  "uid7a29917": "{p0} file(s) are missing a path. Remove them or replace them before sending.",
+  "uid7a29917": "{p0} files are missing a path. Remove or replace them before sending.",
   "@uid7a29917": {
     "placeholders": {
       "p0": {
@@ -1803,5 +1803,143 @@
   "uiChooseReceiveFolder": "Choose where to save received files",
   "uiVerifyEmailPending": "Not verified yet. Open the link in the email we sent, then check again. It can take a minute, so check your spam folder too.",
   "uiVerifyEmailWrongAddress": "Wrong address?",
-  "uiVerifyEmailUseDifferent": "Use a different email"
+  "uiVerifyEmailUseDifferent": "Use a different email",
+  "uiTransferSendingNow": "Sending…",
+  "uiTransferReceivingNow": "Receiving…",
+  "uiTransferSending": "Sending",
+  "uiTransferReceiving": "Receiving",
+  "uiTransferTimeLeft": "About {p0} left",
+  "@uiTransferTimeLeft": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiTransferToTarget": "To {p0}",
+  "@uiTransferToTarget": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiTransferFromTarget": "From {p0}",
+  "@uiTransferFromTarget": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiTransferWaitingForSender": "Waiting for sender",
+  "uiTransferWaitingForNamed": "Waiting for {p0} to send",
+  "@uiTransferWaitingForNamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiTransferFailedSendHint": "The connection dropped before this file finished. You can send it again from History.",
+  "uiTransferFailedReceiveHint": "The connection dropped before this file finished. Ask the sender to send it again.",
+  "uiTargetNearbyDevice": "Nearby device",
+  "uiTargetOnYourNetwork": "On your network",
+  "uiTargetCloseBy": "Close by",
+  "uiTargetOpenZapOnDevice": "Open Zap on this device",
+  "uiTargetOnYourWifi": "On your Wi-Fi",
+  "uiTargetNotFoundNearby": "Not found nearby yet",
+  "uiTargetOverInternet": "Over the internet",
+  "uiTargetOfflineRequest": "Offline · they'll get a request",
+  "uiTargetFriendFallback": "Friend",
+  "uiTargetRoleMyDevice": "My device",
+  "uiTargetAvailable": "Available",
+  "uiModeAutoSummary": "Connects automatically: nearby when possible, otherwise over the internet.",
+  "uiHotspotHelpLink": "No Wi-Fi? Use a hotspot",
+  "uiHotspotHelpTitle": "Share without Wi-Fi",
+  "uiHotspotHelpIntro": "One phone's hotspot can be the network. Zap then sends straight between the two devices.",
+  "uiHotspotStepTurnOn": "On one phone, turn on its mobile hotspot in Settings.",
+  "uiHotspotStepJoin": "On the other device, join that hotspot's Wi-Fi network.",
+  "uiHotspotStepOpen": "Open Zap on both. The other device appears under Nearby.",
+  "uiHotspotHelpNoData": "Files sent this way do not use mobile data.",
+  "uiHotspotHelpDone": "Got it",
+  "uiPickerNoMatches": "No one matches \"{p0}\"",
+  "@uiPickerNoMatches": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiFileCountOne": "1 file",
+  "uiFileCountMany": "{p0} files",
+  "@uiFileCountMany": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiFilesQueuedOne": "1 file queued for {p0}.",
+  "@uiFilesQueuedOne": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiFilesAddedOne": "1 file added from {p0}.",
+  "@uiFilesAddedOne": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDuplicatesSkippedOne": "1 duplicate file skipped",
+  "uiMissingPathOne": "1 file is missing a path. Remove or replace it before sending.",
+  "uiPickerNoOneYet": "No one to send to yet",
+  "uiSelectionDirectPicks": "Picked files",
+  "uiSelectionRootFolder": "Top folder",
+  "uiCancelAll": "Cancel all",
+  "uiCancelAllTitle": "Cancel all transfers?",
+  "uiCancelAllBody": "{p0} running transfers will stop.",
+  "@uiCancelAllBody": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiTransferBytesOf": "{p0} of {p1}",
+  "@uiTransferBytesOf": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uiFriendInternetLimitNote": "Friends can receive up to {p0} per send over the internet. Your own devices can take more.",
+  "@uiFriendInternetLimitNote": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDropToAddFiles": "Drop to add files",
+  "uiBrowseOrDropFiles": "Drop files here, or choose photos, videos, documents, or archives",
+  "uiUndo": "Undo",
+  "uiSelectionClearedOne": "Removed 1 file from your selection",
+  "uiSelectionClearedMany": "Removed {p0} files from your selection",
+  "@uiSelectionClearedMany": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  }
 }

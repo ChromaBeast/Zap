@@ -54,3 +54,28 @@ TransferFailureReason? inferTransferFailureReason(String? raw) {
   }
   return null;
 }
+
+/// "Cancel all": the user confirms once, then each running row's own cancel
+/// action runs with its per-row confirmation skipped.
+///
+/// Every transport's cancel action checks [confirmed] synchronously before it
+/// shows its own dialog, so the flag is only set while [run] invokes them.
+abstract final class BulkTransferCancel {
+  static bool _confirmed = false;
+
+  /// True while [run] is invoking cancel actions.
+  static bool get confirmed => _confirmed;
+
+  /// Invokes [cancelActions] with per-row confirmation skipped.
+  static void run(Iterable<void Function()> cancelActions) {
+    final actions = cancelActions.toList(growable: false);
+    _confirmed = true;
+    try {
+      for (final action in actions) {
+        action();
+      }
+    } finally {
+      _confirmed = false;
+    }
+  }
+}

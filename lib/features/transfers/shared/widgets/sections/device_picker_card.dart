@@ -13,15 +13,16 @@ class CircularTargetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final role = target.isOwnDevice
-        ? 'My device'
+    final role = AppCopy.text(target.isOwnDevice
+        ? 'uiTargetRoleMyDevice'
         : target.kind == PickerTargetKind.friend
-            ? 'Friend'
-            : 'Nearby';
+            ? 'uiTargetFriendFallback'
+            : 'ui301a1bca'); // Nearby
     final guidance = target.connectionLabel;
     final subtitle =
         guidance == null || guidance.isEmpty ? role : '$role · $guidance';
-    final status = target.isOnline ? 'Available' : 'Offline';
+    final status =
+        AppCopy.text(target.isOnline ? 'uiTargetAvailable' : 'uic47c37c8');
     final online = target.isOnline;
     final dotColor = online
         ? AppTokens.successFor(context)

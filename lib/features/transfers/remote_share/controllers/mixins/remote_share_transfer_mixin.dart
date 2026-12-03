@@ -162,8 +162,11 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
     _transferRuntimeOwners.remove(transferId);
     unawaited(_runtimeWatchHandles.remove(transferId)?.cancel() ??
         Future<void>.value());
+    final phase = _activeRemoteTransfers
+        .firstWhereOrNull((t) => t.id == transferId)
+        ?.phase;
     _transferCleanupTimers[transferId] = Timer(
-      TransferProgressService.defaultTerminalRetention,
+      TransferProgressService.terminalRetentionFor(phase),
       () {
         _activeRemoteTransfers.removeWhere((t) => t.id == transferId);
         _transferCleanupTimers.remove(transferId);

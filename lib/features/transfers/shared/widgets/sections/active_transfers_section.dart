@@ -8,6 +8,7 @@ import 'package:zap/features/transfers/shared/widgets/promoted_notifications_ban
 import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_loading_section.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_notice.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_source.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_summary.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_desktop_split.dart';
 import 'package:zap/features/transfers/shared/widgets/transfer/transfer_progress_item.dart';
 import 'package:zap/shared/models/active_transfer.dart';
@@ -74,6 +75,7 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
           if (AppPlatform.isIOS && running > 0)
             ActiveTransfersNotice(count: running),
           HomeSectionHeader(title: AppCopy.text('ui9a76fea7')),
+          ActiveTransfersSummary(transfers: sorted),
           const SizedBox(height: AppTokens.space12),
           _TransferGroupList(
             transfers: sorted,

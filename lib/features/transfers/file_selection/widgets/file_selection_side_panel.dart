@@ -56,7 +56,7 @@ class FileSelectionSidePanel extends StatelessWidget {
             const SizedBox(height: AppTokens.space20),
             if (hasFiles)
               TextButton(
-                onPressed: controller.clearSelectedFiles,
+                onPressed: controller.discardSelectionWithUndo,
                 child: Text(
                   AppCopy.text('ui1e706c21'),
                   style: AppTokens.bodyMd.copyWith(
@@ -70,7 +70,7 @@ class FileSelectionSidePanel extends StatelessWidget {
               fullWidth: true,
               icon: hasFiles ? LucideIcons.send : LucideIcons.plus,
               label: hasFiles
-                  ? AppCopy.text('uib7b36609')
+                  ? AppCopy.text('uif2d8afbf')
                   : AppCopy.text('uidd45c7bb'),
               onTap: hasFiles
                   ? () => controller.showSendTargetPicker(

@@ -144,13 +144,15 @@ void main() {
               target: PickerTarget(
             name: 'Family Windows laptop in the living room',
             type: 'laptop',
-            connectionLabel: 'Same Wi-Fi · Check connection',
+            connectionLabel: 'On your Wi-Fi',
             onTap: () {},
           )),
         ]),
       ),
     ))));
-    await tester.tap(find.text('How it connects'));
+    // Auto starts collapsed to one line; Change reveals the switch.
+    expect(find.text('Nearby'), findsNothing);
+    await tester.tap(find.text('Change'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Nearby'));
     await tester.pumpAndSettle();

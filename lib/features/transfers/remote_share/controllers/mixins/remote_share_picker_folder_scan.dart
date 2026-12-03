@@ -60,8 +60,8 @@ mixin _RemoteSharePickerFolderScanMixin
         folderFiles,
         replaceSelection: replaceSelection,
       );
-      final addedDetail = AppCopy.text('uiec8c7db2', [
-        folderFiles.length.toString(),
+      final addedDetail = AppCopy.count(
+          folderFiles.length, 'uiFilesAddedOne', 'uiec8c7db2', [
         directoryPath.split(Platform.pathSeparator).last,
       ]);
       if (skippedTitle != null) {

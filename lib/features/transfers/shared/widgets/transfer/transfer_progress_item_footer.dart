@@ -48,7 +48,12 @@ Widget? _buildTransferProgressFooter({
         ),
       // Cancel is the common running-transfer action; keep it quiet so the
       // card's progress, not the button, leads (Figma shows a plain dismiss).
-      if (hasAction || hasSecondaryAction) ...[
+      // Fallback recovery buttons count too: a failed row whose producer set
+      // no actions must still offer a way forward.
+      if (hasAction ||
+          hasSecondaryAction ||
+          hasFallbackAction ||
+          hasFallbackSecondaryAction) ...[
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,

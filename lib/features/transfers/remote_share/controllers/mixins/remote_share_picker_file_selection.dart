@@ -68,7 +68,7 @@ mixin _RemoteSharePickerFileSelectionMixin
             skippedFiles.map((file) => file.name).toList(growable: false),
       );
       AppToast.info(
-        AppCopy.text('uicc0eb1a', [(skippedCount).toString()]),
+        AppCopy.count(skippedCount, 'uiDuplicatesSkippedOne', 'uicc0eb1a'),
       );
     } else {
       selectionDedupeSummary.value = const SelectionDedupeSummary();
@@ -76,8 +76,31 @@ mixin _RemoteSharePickerFileSelectionMixin
     selectedFiles.addAll(uniqueFiles);
   }
 
+  /// Adds [files] to the selection, skipping duplicates (desktop drops).
+  void addSelectedFiles(Iterable<ShareableFile> files) =>
+      _mergeSelectedFiles(files, replaceSelection: false);
   void removeSelectedFile(ShareableFile file) => selectedFiles.remove(file);
   void clearSelectedFiles() => selectedFiles.clear();
+
+  /// Clears the selection and offers Undo, so a discard is never silent or
+  /// final. Returns the restore callback the Undo button runs.
+  VoidCallback discardSelectionWithUndo() {
+    final previous = List<ShareableFile>.from(selectedFiles);
+    selectedFiles.clear();
+    void restore() {
+      if (selectedFiles.isEmpty) selectedFiles.addAll(previous);
+    }
+
+    if (previous.isNotEmpty) {
+      AppToast.info(
+        AppCopy.count(previous.length, 'uiSelectionClearedOne',
+            'uiSelectionClearedMany'),
+        actionLabel: AppCopy.text('uiUndo'),
+        onAction: restore,
+      );
+    }
+    return restore;
+  }
   void reorderSelectedFiles(List<ShareableFile> files) {
     selectionSortMode.value = SelectionSortMode.manual;
     selectedFiles
@@ -116,8 +139,8 @@ mixin _RemoteSharePickerFileSelectionMixin
       }
       AppToast.success(
         AppCopy.text('ui835808fb'),
-        detail: AppCopy.text('ui856d5122',
-            [(files.length).toString(), (device.name).toString()]),
+        detail: AppCopy.count(files.length, 'uiFilesQueuedOne', 'ui856d5122',
+            [device.name]),
       );
     } catch (e) {
       ErrorFeedbackMapper.showToast(
@@ -151,7 +174,7 @@ mixin _RemoteSharePickerFileSelectionMixin
       } else {
         if (sendMode.value == TransferSendMode.local) {
           throw StateError(
-              'Local connection unavailable. Choose a nearby device on the same Wi-Fi or use Remote.');
+              'Local connection unavailable. Choose a nearby device on the same Wi-Fi or use Internet.');
         }
         await Zap.find<FriendShareRuntimeService>().queueSendBatch(
           files,
@@ -167,8 +190,8 @@ mixin _RemoteSharePickerFileSelectionMixin
 
       AppToast.success(
         AppCopy.text('ui835808fb'),
-        detail: AppCopy.text(
-            'ui856d5122', [(files.length).toString(), (friendName).toString()]),
+        detail: AppCopy.count(files.length, 'uiFilesQueuedOne', 'ui856d5122',
+            [friendName]),
       );
     } catch (e) {
       ErrorFeedbackMapper.showToast(
@@ -206,8 +229,8 @@ mixin _RemoteSharePickerFileSelectionMixin
       }
       AppToast.success(
         AppCopy.text('ui835808fb'),
-        detail: AppCopy.text('ui856d5122',
-            [(files.length).toString(), (peer.displayName).toString()]),
+        detail: AppCopy.count(files.length, 'uiFilesQueuedOne', 'ui856d5122',
+            [peer.displayName]),
       );
       return true;
     } catch (e) {

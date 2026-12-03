@@ -27,6 +27,11 @@ extension FriendShareWebRtc on FriendShareWorkflow {
         TransferStringUtils.isTerminalStatus(transfer.status)) {
       return;
     }
+    if (BulkTransferCancel.confirmed) {
+      // "Cancel all" already asked once for every row.
+      unawaited(_cancelTransferFromUi(transferId));
+      return;
+    }
     Zap.dialog(AppConfirmDialog(
       titleText: AppCopy.text('uidf515d7'),
       contentText: AppCopy.text('uib454ab75', [(transfer.fileName).toString()]),

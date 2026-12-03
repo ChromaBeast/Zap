@@ -1,3 +1,4 @@
+import 'package:zap/shared/models/transfer_limits.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
 import 'dart:async';
@@ -94,7 +95,7 @@ part 'mixins/remote_share_external_share_mixin.dart';
 
 const _maxTransfers = 10;
 const _nudgeDebounceSeconds = 30;
-const _maxFileSizeBytes = 2 * 1024 * 1024 * 1024;
+const _maxFileSizeBytes = friendInternetSendLimitBytes;
 
 class RemoteShareWorkflow extends AppFeatureState
     with

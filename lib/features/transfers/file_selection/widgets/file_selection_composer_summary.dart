@@ -1,3 +1,4 @@
+import 'package:zap/shared/models/transfer_limits.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -24,7 +25,12 @@ class FileSelectionSummary {
   bool get hasInvalidFiles => invalidCount > 0;
   bool get canSend => hasFiles && !hasInvalidFiles;
   int get validCount => fileCount - invalidCount;
-  String get countLabel => fileCount == 1 ? '1 file' : '$fileCount files';
+  String get countLabel =>
+      AppCopy.count(fileCount, 'uiFileCountOne', 'uiFileCountMany');
+
+  /// Too big for a friend to receive over the internet.
+  bool get exceedsFriendInternetLimit =>
+      totalBytes > friendInternetSendLimitBytes;
   String get sizeLabel => FileSizeFormatter.format(totalBytes);
   String get estimatedTimeLabel =>
       hasFiles ? TransferTimeEstimate.rangeLabel(totalBytes) : '--';
@@ -74,7 +80,6 @@ class FileSelectionComposerSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppSignalBuilder(() {
       final summary = summarizeSelectedFiles(controller.selectedFiles);
-      final muted = AppTokens.mutedTextFor(context);
       return DecoratedBox(
         decoration: BoxDecoration(
           color: AppTokens.cardFor(context),
@@ -112,19 +117,15 @@ class FileSelectionComposerSummary extends StatelessWidget {
               ),
               if (summary.showsTimeRange) ...[
                 const SizedBox(height: AppTokens.space12),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(LucideIcons.info, size: 16, color: muted),
-                    const SizedBox(width: AppTokens.space8),
-                    Expanded(
-                      child: Text(
-                        AppCopy.text('ui48d3f4c1'),
-                        style: AppTokens.bodyMd
-                            .copyWith(fontSize: 13, color: muted),
-                      ),
-                    ),
-                  ],
+                _InfoRow(
+                    icon: LucideIcons.info, text: AppCopy.text('ui48d3f4c1')),
+              ],
+              if (summary.exceedsFriendInternetLimit) ...[
+                const SizedBox(height: AppTokens.space12),
+                _InfoRow(
+                  icon: LucideIcons.info,
+                  text: AppCopy.text('uiFriendInternetLimitNote',
+                      [FileSizeFormatter.format(friendInternetSendLimitBytes)]),
                 ),
               ],
               if (summary.hasInvalidFiles) ...[
@@ -168,11 +169,13 @@ class _InvalidFilesNotice extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(LucideIcons.triangle_exclamation_point, size: 18, color: danger),
+                Icon(LucideIcons.triangle_exclamation_point,
+                    size: 18, color: danger),
                 const SizedBox(width: AppTokens.space8),
                 Expanded(
                   child: Text(
-                    AppCopy.text('uid7a29917', [invalidCount.toString()]),
+                    AppCopy.count(
+                        invalidCount, 'uiMissingPathOne', 'uid7a29917'),
                     style: AppTokens.bodyMd.copyWith(
                       color: danger,
                       fontWeight: FontWeight.w600,
@@ -231,5 +234,25 @@ class _SummaryMetric extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = AppTokens.mutedTextFor(context);
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Icon(icon, size: 16, color: muted),
+      const SizedBox(width: AppTokens.space8),
+      Expanded(
+        child: Text(text,
+            style: AppTokens.bodyMd.copyWith(fontSize: 13, color: muted)),
+      ),
+    ]);
   }
 }
