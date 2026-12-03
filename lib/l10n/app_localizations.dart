@@ -6898,6 +6898,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Top folder'**
   String get uiSelectionRootFolder;
+
+  /// No description provided for @uiCancelAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel all'**
+  String get uiCancelAll;
+
+  /// No description provided for @uiCancelAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel all transfers?'**
+  String get uiCancelAllTitle;
+
+  /// No description provided for @uiCancelAllBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{p0} running transfers will stop.'**
+  String uiCancelAllBody(String p0);
+
+  /// No description provided for @uiTransferBytesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{p0} of {p1}'**
+  String uiTransferBytesOf(String p0, String p1);
 }
 
 class _AppLocalizationsDelegate

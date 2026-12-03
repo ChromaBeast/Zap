@@ -1099,6 +1099,10 @@ String _appCopy(String key, List<String> arguments, AppLocalizations locale) => 
   'uiPickerNoOneYet' => locale.uiPickerNoOneYet,
   'uiSelectionDirectPicks' => locale.uiSelectionDirectPicks,
   'uiSelectionRootFolder' => locale.uiSelectionRootFolder,
+  'uiCancelAll' => locale.uiCancelAll,
+  'uiCancelAllTitle' => locale.uiCancelAllTitle,
+  'uiCancelAllBody' => locale.uiCancelAllBody(arguments.length > 0 ? arguments[0] : ''),
+  'uiTransferBytesOf' => locale.uiTransferBytesOf(arguments.length > 0 ? arguments[0] : '', arguments.length > 1 ? arguments[1] : ''),
   _ => key,
 };
 const _appCopySourceKeys = <String, String>{
@@ -2103,4 +2107,6 @@ const _appCopySourceKeys = <String, String>{
   "No one to send to yet": 'uiPickerNoOneYet',
   "Picked files": 'uiSelectionDirectPicks',
   "Top folder": 'uiSelectionRootFolder',
+  "Cancel all": 'uiCancelAll',
+  "Cancel all transfers?": 'uiCancelAllTitle',
 };

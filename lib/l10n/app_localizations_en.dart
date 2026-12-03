@@ -3719,4 +3719,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uiSelectionRootFolder => 'Top folder';
+
+  @override
+  String get uiCancelAll => 'Cancel all';
+
+  @override
+  String get uiCancelAllTitle => 'Cancel all transfers?';
+
+  @override
+  String uiCancelAllBody(String p0) {
+    return '$p0 running transfers will stop.';
+  }
+
+  @override
+  String uiTransferBytesOf(String p0, String p1) {
+    return '$p0 of $p1';
+  }
 }

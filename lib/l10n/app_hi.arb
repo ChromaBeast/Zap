@@ -1856,5 +1856,26 @@
   "uiMissingPathOne": "1 फ़ाइल का पथ गुम है। भेजने से पहले उसे हटाएँ या बदलें।",
   "uiPickerNoOneYet": "अभी भेजने के लिए कोई नहीं है",
   "uiSelectionDirectPicks": "चुनी गई फ़ाइलें",
-  "uiSelectionRootFolder": "मुख्य फ़ोल्डर"
+  "uiSelectionRootFolder": "मुख्य फ़ोल्डर",
+  "uiCancelAll": "सभी रद्द करें",
+  "uiCancelAllTitle": "सभी ट्रांसफ़र रद्द करें?",
+  "uiCancelAllBody": "{p0} चल रहे ट्रांसफ़र रुक जाएँगे।",
+  "@uiCancelAllBody": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiTransferBytesOf": "{p1} में से {p0}",
+  "@uiTransferBytesOf": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  }
 }

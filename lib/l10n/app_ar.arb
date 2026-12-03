@@ -1228,5 +1228,26 @@
   },
   "uiPickerNoOneYet": "لا يوجد من ترسل إليه بعد",
   "uiSelectionDirectPicks": "الملفات المختارة",
-  "uiSelectionRootFolder": "المجلد الرئيسي"
+  "uiSelectionRootFolder": "المجلد الرئيسي",
+  "uiCancelAll": "إلغاء الكل",
+  "uiCancelAllTitle": "إلغاء كل عمليات النقل؟",
+  "uiCancelAllBody": "ستتوقف {p0} عمليات نقل جارية.",
+  "@uiCancelAllBody": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiTransferBytesOf": "{p0} من {p1}",
+  "@uiTransferBytesOf": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  }
 }

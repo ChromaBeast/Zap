@@ -3759,4 +3759,20 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get uiSelectionRootFolder => 'मुख्य फ़ोल्डर';
+
+  @override
+  String get uiCancelAll => 'सभी रद्द करें';
+
+  @override
+  String get uiCancelAllTitle => 'सभी ट्रांसफ़र रद्द करें?';
+
+  @override
+  String uiCancelAllBody(String p0) {
+    return '$p0 चल रहे ट्रांसफ़र रुक जाएँगे।';
+  }
+
+  @override
+  String uiTransferBytesOf(String p0, String p1) {
+    return '$p1 में से $p0';
+  }
 }

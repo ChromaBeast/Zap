@@ -88,6 +88,8 @@ extension OfflineNearbyTransferCancellation on OfflineNearbyService {
   }
 
   Future<bool> _confirmNearbyCancellation(String fileName) async {
+    // "Cancel all" already asked once for every row.
+    if (BulkTransferCancel.confirmed) return true;
     final result = await Zap.dialog<bool>(
       AppConfirmDialog(
         titleText: AppCopy.text('uic48aaa77'),

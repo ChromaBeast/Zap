@@ -1880,5 +1880,26 @@
   "uiMissingPathOne": "1 file is missing a path. Remove or replace it before sending.",
   "uiPickerNoOneYet": "No one to send to yet",
   "uiSelectionDirectPicks": "Picked files",
-  "uiSelectionRootFolder": "Top folder"
+  "uiSelectionRootFolder": "Top folder",
+  "uiCancelAll": "Cancel all",
+  "uiCancelAllTitle": "Cancel all transfers?",
+  "uiCancelAllBody": "{p0} running transfers will stop.",
+  "@uiCancelAllBody": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiTransferBytesOf": "{p0} of {p1}",
+  "@uiTransferBytesOf": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  }
 }

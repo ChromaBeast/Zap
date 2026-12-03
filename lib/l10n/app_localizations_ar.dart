@@ -3711,4 +3711,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get uiSelectionRootFolder => 'المجلد الرئيسي';
+
+  @override
+  String get uiCancelAll => 'إلغاء الكل';
+
+  @override
+  String get uiCancelAllTitle => 'إلغاء كل عمليات النقل؟';
+
+  @override
+  String uiCancelAllBody(String p0) {
+    return 'ستتوقف $p0 عمليات نقل جارية.';
+  }
+
+  @override
+  String uiTransferBytesOf(String p0, String p1) {
+    return '$p0 من $p1';
+  }
 }
