@@ -23,6 +23,25 @@ export interface TransferRequestPushResult {
   noTokens: boolean;
 }
 
+/** Groups request alerts together on iOS; matches the app's local thread. */
+export const TRANSFER_REQUEST_THREAD_ID = "zap.transfer_requests";
+
+/**
+ * iOS alert text for a transfer request. Android pushes are data-only and the
+ * app renders them in the user's language; keep this wording in sync with the
+ * app's "{p0} wants to send you a file" string.
+ */
+export function transferRequestAlert(
+  senderName: string,
+  filename: string
+): { title: string; body: string } {
+  const name = senderName.trim();
+  return {
+    title: name ? `${name} wants to send you a file` : "Incoming file request",
+    body: filename,
+  };
+}
+
 export function buildTransferRequestMessage(
   tokens: string[],
   input: TransferRequestPushInput
@@ -48,11 +67,9 @@ export function buildTransferRequestMessage(
       headers: { "apns-priority": "10" },
       payload: {
         aps: {
-          alert: {
-            title: "Incoming File Request",
-            body: `${senderName} wants to send you "${input.filename}"`,
-          },
+          alert: transferRequestAlert(senderName, input.filename),
           category: "transfer_request_actions",
+          "thread-id": TRANSFER_REQUEST_THREAD_ID,
           sound: "default",
         },
       },

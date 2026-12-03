@@ -33,7 +33,7 @@ Future<void> _handleNotificationBackgroundAction(
     return;
   }
 
-  await GetStorage.init();
+  await _loadNotificationLanguage();
 
   final accept = actionId == NotificationService.acceptTransferActionId;
   final result = await _executeTransferRequestAction(
@@ -72,6 +72,8 @@ Future<void> _scheduleBackgroundAccept(
   BackgroundTransferJobStore().addPendingAccept(job);
 
   await _postBackgroundPreparingLiveUpdate(payload);
+  // The foreground service posts on this channel; it must exist first.
+  await registerZapNotificationChannels();
 
   try {
     final service = FlutterBackgroundService();
@@ -180,10 +182,9 @@ Future<void> _postBackgroundPreparingLiveUpdate(
         .invokeMethod<void>('upsertLiveTransfer', <String, dynamic>{
       'transferId': transferId,
       'title': payload.filename,
-      'body': 'Preparing transfer',
+      'body': AppCopy.text('ui2ac7a3f9'),
       'indeterminate': true,
       'ongoing': true,
-      'shortCriticalText': 'Prep',
       'whenEpochMs': now,
     });
   } catch (error) {
@@ -207,23 +208,21 @@ Future<void> _showTransferActionFallbackNotification({
       payload is TransferRequestNotificationPayload ? payload : null;
   final title = transferPayload?.filename ?? AppCopy.text('ui4f748fdf');
   final body = accept ? AppCopy.text('ui183bdd3') : AppCopy.text('ui85d95242');
-  final idSeed = transferPayload?.requestId?.trim().isNotEmpty == true
-      ? transferPayload!.requestId!
-      : title;
-  final id = ('fallback:$idSeed').hashCode & 0x7fffffff;
+  // Reuse the request's own id so the follow-up replaces it in the shade.
+  final id = _deterministicNotificationId(
+    transferPayload != null
+        ? _transferRequestKey(transferPayload)
+        : 'fallback:$title',
+  );
 
   await localNotifications.show(
     id: id,
     title: title,
     body: body,
-    notificationDetails: const NotificationDetails(
-      android: AndroidNotificationDetails(
-        'zap_transfers',
-        'File transfers',
-        channelDescription: 'Notifications for incoming file transfers',
-        importance: Importance.high,
-        priority: Priority.high,
-        onlyAlertOnce: true,
+    notificationDetails: NotificationDetails(
+      android: await _buildTransferRequestAndroidDetails(includeActions: false),
+      iOS: const DarwinNotificationDetails(
+        threadIdentifier: _darwinRequestsThread,
       ),
     ),
     payload: payload.toJsonString(),

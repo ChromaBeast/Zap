@@ -1,8 +1,8 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'package:zap/shared/utils/platform_detector.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/services.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:zap/shared/services/system/desktop/desktop_integration_service.dart';
 import 'package:zap/shared/state/zap.dart';
 
@@ -67,12 +67,9 @@ class ForegroundServiceManager {
       if (!PlatformDetector.isAndroid && !PlatformDetector.isIOS) return;
       try {
         if (isRunning && !_nativeRunning) {
-          final hi = GetStorage().read<String>('app.locale') == 'hi';
           final result = await _channel.invokeMethod<Object>('start', {
-            'title': hi ? 'ट्रांसफर चल रहा है' : 'File transfer active',
-            'body': hi
-                ? 'ज़ैप बैकग्राउंड में ट्रांसफर जारी रख रहा है'
-                : 'Zap is keeping your transfer active in the background',
+            'title': AppCopy.text('ui3ecdc898'),
+            'body': AppCopy.text('uid63ab2d5'),
           });
           if (PlatformDetector.isIOS) _iosTaskId = result as String?;
           _nativeRunning =

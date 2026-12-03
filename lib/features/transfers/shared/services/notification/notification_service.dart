@@ -1,4 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
+import 'package:zap/l10n/app_localizations.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' as ui;
@@ -14,7 +16,6 @@ import 'package:get_storage/get_storage.dart';
 import 'package:zap/app/routes/app_shell_navigation.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/shared/services/device/device_service.dart';
-import 'package:zap/shared/utils/asset_directory.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_payload.dart';
 import 'package:zap/features/transfers/shared/services/notification/models/transfer_notification_stage.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
@@ -31,6 +32,7 @@ import 'package:zap/features/transfers/history/controllers/history_feature_state
 
 part 'service/notification_service_init.dart';
 part 'service/notification_service_init_darwin.dart';
+part 'service/notification_service_channels.dart';
 part 'service/notification_service_token.dart';
 part 'service/notification_service_display.dart';
 part 'service/notification_service_display_models_base.dart';
@@ -39,7 +41,7 @@ part 'service/notification_service_display_models.dart';
 part 'service/notification_service_desktop.dart';
 part 'service/notification_service_transfer_notifications.dart';
 part 'service/notification_service_transfer_wrappers.dart';
-part 'service/notification_service_transfer_animation.dart';
+part 'service/notification_service_android_details.dart';
 part 'service/notification_service_live_updates.dart';
 part 'service/notification_service_transfer_request_actions.dart';
 part 'service/notification_transfer_actions.dart';
@@ -91,8 +93,7 @@ class NotificationService extends AppResource {
       <String, DateTime>{};
   final Map<String, _TransferNotificationState> _transferNotificationsById =
       <String, _TransferNotificationState>{};
-  final Map<String, Timer> _transferNotificationAnimationTimers =
-      <String, Timer>{};
+  final Map<String, Timer> _transferProgressFlushTimers = <String, Timer>{};
   final Map<String, Timer> _autoDismissTimers = <String, Timer>{};
   final Map<String, LocalNotification> _desktopNotificationsById =
       <String, LocalNotification>{};

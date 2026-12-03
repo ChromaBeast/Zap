@@ -85,3 +85,20 @@ describe("warm-up pings", () => {
     },
   );
 });
+
+describe("transferRequestAlert", () => {
+  const { transferRequestAlert } = require("./transfer_request_push");
+
+  test("names the sender in the title and the file in the body", () => {
+    expect(transferRequestAlert("Alice", "a.txt")).toEqual({
+      title: "Alice wants to send you a file",
+      body: "a.txt",
+    });
+  });
+
+  test("falls back to a neutral title without a sender name", () => {
+    expect(transferRequestAlert("  ", "a.txt").title).toBe(
+      "Incoming file request"
+    );
+  });
+});

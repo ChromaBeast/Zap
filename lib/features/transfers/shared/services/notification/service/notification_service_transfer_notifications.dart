@@ -113,7 +113,6 @@ extension NotificationServiceTransferNotifications on NotificationService {
             visualState: appearance.visualState,
             timestampMs:
                 showCompleteIcon ? now : existingState?.timestampMs ?? now,
-            animationFrame: existingState?.animationFrame ?? 0,
             lastPostedProgress: shouldThrottle
                 ? existingState?.lastPostedProgress
                 : safeProgress,
@@ -125,10 +124,8 @@ extension NotificationServiceTransferNotifications on NotificationService {
     if (shouldThrottle) {
       if (transferId != null && effectiveState != null) {
         _transferNotificationsById[transferId] = effectiveState;
-        if (defaultTargetPlatform == TargetPlatform.android &&
-            !kIsWeb &&
-            !_activeLiveTransferIds.contains(transferId)) {
-          _ensureTransferNotificationAnimation(this, transferId);
+        if (!kIsWeb && !_activeLiveTransferIds.contains(transferId)) {
+          _scheduleTransferProgressFlush(this, transferId);
         }
       }
       return;
@@ -196,14 +193,6 @@ extension NotificationServiceTransferNotifications on NotificationService {
       return;
     }
 
-    if (effectiveState != null &&
-        ongoing &&
-        defaultTargetPlatform == TargetPlatform.android &&
-        !kIsWeb &&
-        !_activeLiveTransferIds.contains(transferId)) {
-      _ensureTransferNotificationAnimation(this, transferId!);
-    }
-
     final androidDetails = await _buildAndroidTransferNotificationDetails(
       effectiveState,
       progress: safeProgress,
@@ -213,22 +202,24 @@ extension NotificationServiceTransferNotifications on NotificationService {
       appearance: appearance,
     );
 
-    final DarwinNotificationDetails? darwinDetails;
-    if (appearance.stage == TransferNotificationStage.request) {
-      darwinDetails = const DarwinNotificationDetails(
-        categoryIdentifier: NotificationService.transferRequestCategoryId,
-      );
-    } else if (ongoing) {
-      darwinDetails = const DarwinNotificationDetails(
-        categoryIdentifier: NotificationService.transferActivityCategoryId,
-      );
-    } else if (appearance.stage == TransferNotificationStage.completed) {
-      darwinDetails = const DarwinNotificationDetails(
-        categoryIdentifier: NotificationService.transferCompletedCategoryId,
-      );
-    } else {
-      darwinDetails = null;
-    }
+    // iOS replays a banner each time a notification is replaced, so progress
+    // updates are passive; requests and results keep the normal alert.
+    final darwinDetails = DarwinNotificationDetails(
+      categoryIdentifier: appearance.stage == TransferNotificationStage.request
+          ? NotificationService.transferRequestCategoryId
+          : ongoing
+              ? NotificationService.transferActivityCategoryId
+              : appearance.stage == TransferNotificationStage.completed
+                  ? NotificationService.transferCompletedCategoryId
+                  : null,
+      threadIdentifier: appearance.stage == TransferNotificationStage.request
+          ? _darwinRequestsThread
+          : _darwinTransfersThread,
+      interruptionLevel:
+          ongoing && appearance.stage != TransferNotificationStage.request
+              ? InterruptionLevel.passive
+              : InterruptionLevel.active,
+    );
 
     await _localNotifications.show(
       id: notificationId,
@@ -241,13 +232,8 @@ extension NotificationServiceTransferNotifications on NotificationService {
       payload: effectivePayload?.toJsonString(),
     );
 
-    if (appearance.stage == TransferNotificationStage.completed &&
-        transferId != null &&
-        defaultTargetPlatform == TargetPlatform.iOS) {
-      _autoDismissTimers[transferId]?.cancel();
-      _autoDismissTimers[transferId] = Timer(const Duration(seconds: 5), () {
-        cancelTransferNotification(transferId);
-      });
+    if (!ongoing && appearance.stage != TransferNotificationStage.request) {
+      await _postTransferResultsSummary(this);
     }
   }
 }

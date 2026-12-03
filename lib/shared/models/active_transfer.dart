@@ -3,7 +3,7 @@ import 'package:zap/shared/models/transfer_action_kind.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
 
 export 'package:zap/shared/models/transfer_action_kind.dart'
-    show TransferActionKind, TransferFailureReason;
+    show BulkTransferCancel, TransferActionKind, TransferFailureReason;
 
 class ActiveTransfer {
   final String id;

@@ -1,3 +1,4 @@
+import 'package:zap/features/transfers/shared/widgets/transfer/dismissed_transfers.dart';
 import 'package:zap/features/transfers/friend_share/controllers/friend_share_workflow.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';
@@ -5,6 +6,7 @@ import 'package:zap/features/transfers/shared/services/nearby_native_transport_s
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/feedback/transfer_feedback_coordinator.dart';
 import 'package:zap/shared/models/active_transfer.dart';
+import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/shared/state/zap.dart';
 
 /// Whether every transport that reports transfers has registered yet.
@@ -34,13 +36,16 @@ List<ActiveTransfer>? collectActiveTransfers() {
       native == null) {
     return null;
   }
+  final dismissed = dismissedTransferIds;
   return [
     ...remote.activeRemoteTransfers,
     ...friend.transfers,
     ...lan.activeTransfers,
     ...native.activeTransfers,
     ...offline.activeTransfers,
-  ];
+  ]
+      .where((row) => !(row.phase.isTerminal && dismissed.contains(row.id)))
+      .toList(growable: false);
 }
 
 /// The same five transports as feedback sources, each resolved once it has

@@ -55,7 +55,9 @@ _TransferMetricsData _buildTransferProgressMetrics(ActiveTransfer transfer) {
       : total != null && total > 0
           ? _formatBytes(total)
           : transfer.phase == TransferUiPhase.transferring
-              ? (transfer.isDownload ? 'Receiving…' : 'Sending…')
+              ? AppCopy.text(transfer.isDownload
+                  ? 'uiTransferReceivingNow'
+                  : 'uiTransferSendingNow')
               : '';
 
   final speedLabel = transfer.phase == TransferUiPhase.transferring &&
@@ -72,46 +74,48 @@ _TransferMetricsData _buildTransferProgressMetrics(ActiveTransfer transfer) {
   return _TransferMetricsData(
     bytesLabel: bytesLabel,
     speedLabel: speedLabel,
-    etaLabel: etaText.isEmpty ? '' : 'About $etaText',
+    etaLabel:
+        etaText.isEmpty ? '' : AppCopy.text('uiTransferTimeLeft', [etaText]),
   );
 }
 
 /// Builds a clean subtitle for secondary context or non-transferring phases.
 String _buildTransferSubtitle(ActiveTransfer transfer) {
-  final direction = transfer.isDownload ? 'Receiving' : 'Sending';
   final phase = transfer.phase;
   final total = transfer.totalBytes;
-  final target = transfer.targetLabel;
+  final target = transfer.targetLabel?.trim() ?? '';
 
   if (phase == TransferUiPhase.completed) {
-    final action = transfer.isDownload ? 'Received' : 'Sent';
-    if (total != null) {
-      return '$action  •  ${_formatBytes(total)}';
-    }
-    return action;
+    final action = AppCopy.text(
+        transfer.isDownload ? 'ui5cf817d2' : 'uie28dfb9f'); // Received/Sent
+    return total == null ? action : '$action  •  ${_formatBytes(total)}';
   }
-
-  if (phase == TransferUiPhase.failed) {
-    return 'Transfer failed';
-  }
-
-  if (phase == TransferUiPhase.cancelled) {
-    return 'Cancelled';
-  }
+  if (phase == TransferUiPhase.failed) return AppCopy.text('ui8f6e8163');
+  if (phase == TransferUiPhase.cancelled) return AppCopy.text('uia62b09bc');
 
   if (phase == TransferUiPhase.waiting && transfer.isDownload) {
-    if (target != null && target.trim().isNotEmpty) {
-      return 'Waiting for $target to send';
-    }
-    return 'Waiting for sender';
+    return target.isEmpty
+        ? AppCopy.text('uiTransferWaitingForSender')
+        : AppCopy.text('uiTransferWaitingForNamed', [target]);
   }
-
-  String base;
-  if (target != null && target.trim().isNotEmpty) {
-    base = transfer.isDownload ? 'From $target' : 'To $target';
-  } else {
-    base = direction;
+  if (target.isNotEmpty) {
+    return AppCopy.text(
+        transfer.isDownload ? 'uiTransferFromTarget' : 'uiTransferToTarget',
+        [target]);
   }
+  return AppCopy.text(
+      transfer.isDownload ? 'uiTransferReceiving' : 'uiTransferSending');
+}
 
-  return base;
+/// The row's detail line. A failed row without one still says what happened
+/// and what to do next, instead of a bare "Transfer failed".
+String? _transferDetailFor(ActiveTransfer transfer) {
+  final detail = transfer.detail;
+  if (transfer.phase != TransferUiPhase.failed ||
+      (detail != null && detail.trim().isNotEmpty)) {
+    return detail;
+  }
+  return AppCopy.text(transfer.isDownload
+      ? 'uiTransferFailedReceiveHint'
+      : 'uiTransferFailedSendHint');
 }

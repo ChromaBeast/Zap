@@ -1,3 +1,4 @@
+import 'package:zap/shared/models/transfer_limits.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';

@@ -64,13 +64,9 @@ void main() {
       expect(
           calls.single.arguments, containsPair('transferId', 'req:request-1'));
       expect(calls.single.arguments, containsPair('ongoing', false));
-      expect(
-          calls.single.arguments,
-          containsPair(
-              'body',
-              disabled
-                  ? 'Failed: Background receive disabled'
-                  : 'Failed: Sender is no longer trusted'));
+      // The reason is logged; the notification uses the shared failure copy.
+      expect(calls.single.arguments,
+          containsPair('body', 'Could not receive this file'));
       expect(store.hasPending, isFalse);
       // No request or WebRTC service is registered: gates must stop before
       // network initialization or acceptance.

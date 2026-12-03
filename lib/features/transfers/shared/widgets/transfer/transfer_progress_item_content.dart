@@ -22,7 +22,7 @@ Widget _buildTransferProgressContent({
   final footer = _buildTransferProgressFooter(
     context: context,
     theme: Theme.of(context),
-    detail: transfer.detail,
+    detail: _transferDetailFor(transfer),
     tertiaryText: AppTokens.mutedTextFor(context),
     hasAction: hasAction && !cancelAsClose,
     action: transfer.action,

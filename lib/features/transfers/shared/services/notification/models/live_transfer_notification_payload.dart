@@ -8,7 +8,7 @@ class LiveTransferNotificationPayload {
   final int? progressPercent;
   final bool indeterminate;
   final bool ongoing;
-  final String shortCriticalText;
+  final String? shortCriticalText;
   final int whenEpochMs;
 
   const LiveTransferNotificationPayload({
@@ -18,7 +18,7 @@ class LiveTransferNotificationPayload {
     this.progressPercent,
     required this.indeterminate,
     required this.ongoing,
-    required this.shortCriticalText,
+    this.shortCriticalText,
     required this.whenEpochMs,
   });
 
@@ -30,7 +30,7 @@ class LiveTransferNotificationPayload {
       'progressPercent': progressPercent,
       'indeterminate': indeterminate,
       'ongoing': ongoing,
-      'shortCriticalText': shortCriticalText,
+      if (shortCriticalText != null) 'shortCriticalText': shortCriticalText,
       'whenEpochMs': whenEpochMs,
     };
   }

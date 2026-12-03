@@ -115,25 +115,12 @@ extension NotificationServiceLiveUpdates on NotificationService {
   }
 }
 
-String _buildShortCriticalText({
+/// The status-bar chip holds about seven characters, which only a number
+/// fits in every language. Other stages show no chip text.
+String? _buildShortCriticalText({
   required int? progressPercent,
   required TransferNotificationStage stage,
 }) {
-  if (progressPercent != null) {
-    return '$progressPercent%';
-  }
-
-  return switch (stage) {
-    TransferNotificationStage.preparing => 'Prep',
-    TransferNotificationStage.connecting => 'Link',
-    TransferNotificationStage.waiting => 'Wait',
-    TransferNotificationStage.resuming => 'Resume',
-    TransferNotificationStage.finalizing => 'Save',
-    TransferNotificationStage.completed => 'Done',
-    TransferNotificationStage.failed => 'Fail',
-    TransferNotificationStage.cancelled => 'Stop',
-    TransferNotificationStage.skipped => 'Skip',
-    TransferNotificationStage.request => 'Req',
-    _ => 'Live',
-  };
+  if (progressPercent == null) return null;
+  return _formatNotificationPercent(progressPercent / 100);
 }

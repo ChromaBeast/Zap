@@ -118,8 +118,8 @@ class MainActivity : FlutterActivity() {
             when (call.method) {
                 "start" -> {
                     try {
-                        ZapForegroundService.title = call.argument<String>("title") ?: "File transfer active"
-                        ZapForegroundService.body = call.argument<String>("body") ?: "Zap is keeping your transfer active in the background"
+                        ZapForegroundService.title = call.argument<String>("title") ?: ZapForegroundService.title
+                        ZapForegroundService.body = call.argument<String>("body") ?: ZapForegroundService.body
                         ZapForegroundService.start(applicationContext)
                         result.success(true)
                     } catch (error: RuntimeException) {

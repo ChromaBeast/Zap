@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/theme/desktop_platform.dart';
 import 'package:zap/core/widgets/app_button.dart';
 import 'package:zap/features/transfers/file_selection/widgets/dashed_drop_border.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
 
-/// Opens the native picker; this surface does not accept OS file drops.
+/// Opens the native picker. On desktop the Select files screen around it
+/// accepts OS file drops, so the copy says so.
 class AddFilesZone extends StatelessWidget {
   const AddFilesZone({super.key, required this.controller});
   final RemoteShareWorkflow controller;
@@ -66,7 +68,9 @@ class AddFilesZone extends StatelessWidget {
                         )),
                     const SizedBox(height: AppTokens.space8),
                     Text(
-                      AppCopy.text('ui43efba47'),
+                      AppCopy.text(isDesktopTarget
+                          ? 'uiBrowseOrDropFiles'
+                          : 'ui43efba47'),
                       textAlign: TextAlign.center,
                       style: AppTokens.bodyMd.copyWith(
                         color: AppTokens.mutedTextFor(context),

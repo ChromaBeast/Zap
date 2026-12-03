@@ -57,7 +57,7 @@ class SelectionFileGroup {
 String selectionFileTypeLabel(ShareableFile file) {
   final dot = file.name.lastIndexOf('.');
   if (dot <= 0 || dot == file.name.length - 1) {
-    return 'Unknown';
+    return AppCopy.text('uicc200e59');
   }
   return file.name.substring(dot + 1).toUpperCase();
 }
@@ -107,7 +107,7 @@ List<SelectionFileGroup> groupSelectionFiles(
   final grouped = <String, List<ShareableFile>>{};
   for (final file in files) {
     final key = switch (mode) {
-      SelectionGroupMode.none => 'All files',
+      SelectionGroupMode.none => AppCopy.text('ui1ed50feb'),
       SelectionGroupMode.type => selectionFileTypeLabel(file),
       SelectionGroupMode.path => _selectionPathGroupLabel(file),
     };
@@ -122,11 +122,11 @@ List<SelectionFileGroup> groupSelectionFiles(
 
 String _selectionPathGroupLabel(ShareableFile file) {
   if (!file.cameFromDirectory) {
-    return 'Direct picks';
+    return AppCopy.text('uiSelectionDirectPicks');
   }
   final dir = p.posix.dirname(file.normalizedRelativePath);
   if (dir == '.' || dir.isEmpty) {
-    return 'Root folder';
+    return AppCopy.text('uiSelectionRootFolder');
   }
   return dir;
 }

@@ -71,6 +71,22 @@ void main() {
     expect(fileSelectionMessage(solo), 'Selected 1 file - total 512 B');
   });
 
+  testWidgets('a selection over the friend limit says so before sending',
+      (tester) async {
+    final controller = await pumpSummary(tester);
+    controller.selectedFiles.assignAll(
+        [ShareableFile(name: 'small.bin', size: 1024, path: '/x/s.bin')]);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Friends can receive up to'), findsNothing);
+
+    controller.selectedFiles.add(ShareableFile(
+        name: 'movie.mkv', size: 3 * 1024 * 1024 * 1024, path: '/x/m.mkv'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Friends can receive up to 2 GB'),
+        findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('invalid files raise a warning card and removal clears it',
       (tester) async {
     final controller = await pumpSummary(tester);
@@ -84,7 +100,7 @@ void main() {
         summarizeSelectedFiles(controller.selectedFiles).countLabel, '2 files');
     expect(find.text('1'), findsOneWidget);
     expect(
-      find.textContaining('file(s) are missing a path'),
+      find.textContaining('missing a path'),
       findsOneWidget,
     );
     expect(find.text('Remove invalid files'), findsOneWidget);

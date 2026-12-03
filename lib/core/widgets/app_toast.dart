@@ -31,11 +31,17 @@ class AppToast {
         iconColor: AppColorSchemes.dark.error,
       );
 
-  static void info(String message, {String? detail}) => _show(
+  /// [actionLabel] adds a button (e.g. Undo) that runs [onAction] and
+  /// closes the toast; such toasts stay up a little longer.
+  static void info(String message,
+          {String? detail, String? actionLabel, VoidCallback? onAction}) =>
+      _show(
         title: message,
         detail: detail,
         icon: LucideIcons.info,
         iconColor: null,
+        actionLabel: actionLabel,
+        onAction: onAction,
       );
 
   static void loading(String message, {String? detail}) => _show(
@@ -50,6 +56,8 @@ class AppToast {
     String? detail,
     required IconData icon,
     required Color? iconColor,
+    String? actionLabel,
+    VoidCallback? onAction,
   }) {
     final ctx = Zap.context;
     if (ctx == null) return;
@@ -65,6 +73,7 @@ class AppToast {
     final fg = isDark ? scheme.onSurface : scheme.surface;
     final border = isDark ? scheme.outline : Colors.transparent;
     final hasDetail = detail != null && detail.isNotEmpty;
+    final hasAction = actionLabel != null && onAction != null;
 
     Zap.rawSnackbar(
       snackStyle: SnackStyle.floating,
@@ -75,7 +84,7 @@ class AppToast {
       backgroundColor: bg,
       borderColor: border,
       borderWidth: 1,
-      duration: const Duration(seconds: 3),
+      duration: Duration(seconds: hasAction ? 5 : 3),
       animationDuration: AppMotion.quick,
       boxShadows: [
         BoxShadow(
@@ -123,6 +132,16 @@ class AppToast {
               ],
             ),
           ),
+          if (hasAction)
+            TextButton(
+              onPressed: () {
+                if (Zap.isSnackbarOpen) Zap.closeCurrentSnackbar();
+                onAction();
+              },
+              style: TextButton.styleFrom(foregroundColor: fg),
+              child: Text(actionLabel,
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
+            ),
         ],
       ),
     );

@@ -4,6 +4,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/transfers/shared/widgets/common/home_icon_tile.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_aggregate.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_source.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/models/active_transfer.dart';
@@ -76,9 +77,7 @@ class _StripBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progress = transfers.fold<double>(
-            0, (sum, transfer) => sum + transfer.progress.clamp(0.0, 1.0)) /
-        transfers.length;
+    final progress = TransferAggregate.of(transfers).progress;
     final single = transfers.length == 1 ? transfers.single : null;
     final title =
         single?.fileName ?? AppCopy.text('uif61870e7', ['${transfers.length}']);

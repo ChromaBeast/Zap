@@ -15,6 +15,8 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     iOS: DarwinInitializationSettings(),
   );
   await localNotifications.initialize(settings: initializationSettings);
+  await _loadNotificationLanguage();
+  await registerZapNotificationChannels(localNotifications);
 
   final payload = NotificationPayload.tryParse(message.data);
   final preferences = _readNotificationPreferencesSafely();
@@ -36,6 +38,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     iOS: isTransferRequest
         ? const DarwinNotificationDetails(
             categoryIdentifier: NotificationService.transferRequestCategoryId,
+            threadIdentifier: _darwinRequestsThread,
           )
         : null,
   );
