@@ -16,10 +16,9 @@ This repository is in active development.
 - Primary native targets are **Android** and **Windows**, with a native **macOS** runner and universal DMG (Mac device QA remains).
 - **Web** supports sign-in, friends, and account-based file sharing with Zap apps. Browsers provide access on desktop and mobile operating systems; native Bluetooth/hotspot discovery and background transfers are unavailable in the browser.
 - The iOS runner is under development; see [iOS build setup](docs/ios_build.md).
-- Pull request CI runs `flutter analyze lib`, `flutter test`, and `dart run scripts/check_dart_file_lengths.dart`.
-- `flutter analyze lib` is expected to pass locally.
+- Pull request CI (Flutter 3.50.1) runs guardrail scripts, `flutter analyze lib`, the Rust crypto tests, the bundled Flutter test suite with a coverage threshold, an Android debug build, a macOS build, browser checks, and Cloud Functions tests. Jobs only run when their area changes; see [Continuous Integration](#continuous-integration).
 - `dart run scripts/check_dart_file_lengths.dart` enforces the handwritten Dart 300-line guardrail.
-- Firebase Cloud Function unit tests are located under [functions/social_nudge/src/](file:///c:/Projects/zap/functions/social_nudge/src/) (e.g. `*.test.ts` files).
+- Firebase Cloud Function unit tests are located under [functions/social_nudge/src/](functions/social_nudge/src/) (e.g. `*.test.ts` files).
 - The Flutter app has a checked-in `test/` suite, but broader `integration_test/` coverage is still needed.
 - Real-device QA is required before calling the app production-ready.
 
@@ -61,7 +60,8 @@ scripts/                 repo maintenance and reporting scripts
 functions/social_nudge/  Firebase Cloud Functions codebase
 assets/                  app assets (fonts, icons, avatars, etc.)
 public_privacy/          static privacy page for Firebase Hosting
-android/ ios/ windows/   Platform-specific native folders (Web support dropped)
+android/ ios/ macos/     Native platform runners
+windows/ web/            Windows runner and browser build
 ```
 
 ## Getting Started
@@ -188,9 +188,9 @@ This mode is offline in the sense that it does not require Firebase signaling fo
 
 The repository includes structured workflow guides under `.agent/workflows/` for configuring and deploying builds:
 
-- **Configure Firebase App Distribution**: Run the one-time setup guide at [config-distribute-apk.md](file:///c:/Projects/zap/.agent/workflows/config-distribute-apk.md) to initialize tester groups.
-- **Distribute Development Build**: Build and distribute a dev-flavored APK by following [distribute-dev-apk.md](file:///c:/Projects/zap/.agent/workflows/distribute-dev-apk.md).
-- **Distribute Production Build**: Build and distribute a prod-flavored APK by following [distribute-prod-apk.md](file:///c:/Projects/zap/.agent/workflows/distribute-prod-apk.md).
+- **Configure Firebase App Distribution**: Run the one-time setup guide at [config-distribute-apk.md](.agent/workflows/config-distribute-apk.md) to initialize tester groups.
+- **Distribute Development Build**: Build and distribute a dev-flavored APK by following [distribute-dev-apk.md](.agent/workflows/distribute-dev-apk.md).
+- **Distribute Production Build**: Build and distribute a prod-flavored APK by following [distribute-prod-apk.md](.agent/workflows/distribute-prod-apk.md).
 
 ## Development & Verification
 
@@ -200,6 +200,11 @@ The repository includes structured workflow guides under `.agent/workflows/` for
 - To verify all constraints locally before creating a PR, run the following:
 
 ```bash
+# Guardrails: file lengths, locator usage, empty catch blocks
+dart run scripts/check_dart_file_lengths.dart
+dart run scripts/check_zap_locator_usage.dart
+dart run scripts/check_empty_catches.dart
+
 # Analyze Flutter code
 flutter analyze lib
 
@@ -208,12 +213,20 @@ flutter test
 
 # Run Cloud Function unit tests
 cd functions/social_nudge && npm test && cd ../..
-
-# Enforce file-length constraints
-dart run scripts/check_dart_file_lengths.dart
 ```
 
-- The checked-in GitHub Actions workflows include a PR validation job, an Android internal deployment job, and a desktop release workflow that packages Windows installers and universal macOS DMGs with signed update feeds.
+### Continuous Integration
+
+GitHub Actions workflows live in [.github/workflows/](.github/workflows/):
+
+- **[Pull Request Checks](.github/workflows/pr_checks.yml)** runs on pull requests and pushes to `main` (docs-only and Markdown-only changes are skipped). A path filter runs only the jobs a change can affect:
+  - *Analyze, Test, and Guardrails*: file-length, locator and empty-catch checks, `flutter analyze lib`, Rust `zap_crypto` tests, the bundled Flutter test suite with coverage, and `scripts/check_coverage.dart`.
+  - *Android debug build*: a dev-flavor arm64 APK, checking the Rust crypto library is packaged.
+  - *macOS app bundles Rust crypto*: builds the macOS app and verifies the embedded native library.
+  - *Browser transfers and compilation*: `flutter test --platform chrome` and `flutter build web`.
+  - *Cloud Functions and Security Rules*: type-check, unit tests, and Firestore/RTDB security-rules tests against the Firebase emulators.
+- **[Deploy Android to Internal Track](.github/workflows/deploy_android.yml)** runs on `v*` tags or manually, and ships a signed build to the Google Play internal track with Fastlane.
+- **[Deploy Desktop Artifacts](.github/workflows/deploy_windows.yml)** runs on `v*` tags or manually. It validates the codebase, then publishes a Windows installer and a universal macOS DMG, each with a signed update feed, to a draft GitHub release.
 
 ## Contributing
 
@@ -221,7 +234,7 @@ Contributions are welcome, but keep changes coherent and reviewable.
 
 - Open an issue before large feature work.
 - Keep non-generated production source files under the 300 LOC rule used in this repo.
-- Run the full verification suite (analyze, test, check file lengths) before opening a PR.
+- Run the full verification suite (guardrail scripts, analyze, test) before opening a PR.
 - Run `npm test` inside `functions/social_nudge` when changing Cloud Functions.
 - Do not commit secrets, keystores, or personal Firebase credentials.
 
