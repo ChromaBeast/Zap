@@ -292,8 +292,14 @@ jobs:
         run: |
           set -euo pipefail
           bin=build/ios/iphoneos/Runner.app/Runner
-          test -f "$bin"
-          nm -gU "$bin" | grep ' T _zap_' | tee /dev/stderr | wc -l | awk '$1 < 10 { exit 1 }'
+          lib=build/ios/Release-iphoneos/zap_crypto/libzap_crypto.a
+          ls -la "$bin" "$lib"
+          echo "archive:"; nm -gU "$lib" 2>/dev/null | grep ' T _zap_' || true
+          echo "binary (all):"; nm -a "$bin" | grep '_zap_' || true
+          echo "binary (exported):"
+          count=$(nm -gU "$bin" | grep -c ' T _zap_' || true)
+          echo "$count exported zap_* symbols"
+          test "$count" -ge 10
 
   android:
     name: Android debug build
