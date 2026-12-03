@@ -9,10 +9,13 @@ class AppCopy {
   static String text(String key, [List<String> arguments = const []]) =>
       _appCopy(key, arguments, lookupAppLocalizations(Locale(language)));
   /// Count-aware copy: [oneKey] when [count] is 1, otherwise [otherKey].
-  /// The count is passed as `{p0}`, followed by [rest].
+  /// [otherKey] gets the count as `{p0}` followed by [rest]; [oneKey] spells
+  /// out "1" itself and gets only [rest], starting at `{p0}`.
   static String count(int count, String oneKey, String otherKey,
           [List<String> rest = const []]) =>
-      text(count == 1 ? oneKey : otherKey, ['$count', ...rest]);
+      count == 1
+          ? text(oneKey, rest)
+          : text(otherKey, ['$count', ...rest]);
 
   static String translate(String source) {
     final key = _appCopySourceKeys[source];

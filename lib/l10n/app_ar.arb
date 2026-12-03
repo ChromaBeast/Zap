@@ -1168,13 +1168,10 @@
       }
     }
   },
-  "uiFilesQueuedOne": "ملف واحد في قائمة الانتظار لـ {p1}.",
+  "uiFilesQueuedOne": "ملف واحد في قائمة الانتظار لـ {p0}.",
   "@uiFilesQueuedOne": {
     "placeholders": {
       "p0": {
-        "type": "String"
-      },
-      "p1": {
         "type": "String"
       }
     }
@@ -1189,13 +1186,10 @@
       }
     }
   },
-  "uiFilesAddedOne": "تمت إضافة ملف واحد من {p1}.",
+  "uiFilesAddedOne": "تمت إضافة ملف واحد من {p0}.",
   "@uiFilesAddedOne": {
     "placeholders": {
       "p0": {
-        "type": "String"
-      },
-      "p1": {
         "type": "String"
       }
     }

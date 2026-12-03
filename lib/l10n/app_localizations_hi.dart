@@ -3735,13 +3735,13 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String uiFilesQueuedOne(String p0, String p1) {
-    return '$p1 के लिए 1 फ़ाइल कतार में है।';
+  String uiFilesQueuedOne(String p0) {
+    return '$p0 के लिए 1 फ़ाइल कतार में है।';
   }
 
   @override
-  String uiFilesAddedOne(String p0, String p1) {
-    return '$p1 से 1 फ़ाइल जोड़ी गई।';
+  String uiFilesAddedOne(String p0) {
+    return '$p0 से 1 फ़ाइल जोड़ी गई।';
   }
 
   @override

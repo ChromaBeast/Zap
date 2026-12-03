@@ -1830,24 +1830,18 @@
       }
     }
   },
-  "uiFilesQueuedOne": "{p1} के लिए 1 फ़ाइल कतार में है।",
+  "uiFilesQueuedOne": "{p0} के लिए 1 फ़ाइल कतार में है।",
   "@uiFilesQueuedOne": {
     "placeholders": {
       "p0": {
         "type": "String"
-      },
-      "p1": {
-        "type": "String"
       }
     }
   },
-  "uiFilesAddedOne": "{p1} से 1 फ़ाइल जोड़ी गई।",
+  "uiFilesAddedOne": "{p0} से 1 फ़ाइल जोड़ी गई।",
   "@uiFilesAddedOne": {
     "placeholders": {
       "p0": {
-        "type": "String"
-      },
-      "p1": {
         "type": "String"
       }
     }

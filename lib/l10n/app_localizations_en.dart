@@ -3695,13 +3695,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String uiFilesQueuedOne(String p0, String p1) {
-    return '1 file queued for $p1.';
+  String uiFilesQueuedOne(String p0) {
+    return '1 file queued for $p0.';
   }
 
   @override
-  String uiFilesAddedOne(String p0, String p1) {
-    return '1 file added from $p1.';
+  String uiFilesAddedOne(String p0) {
+    return '1 file added from $p0.';
   }
 
   @override

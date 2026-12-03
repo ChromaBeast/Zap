@@ -1854,24 +1854,18 @@
       }
     }
   },
-  "uiFilesQueuedOne": "1 file queued for {p1}.",
+  "uiFilesQueuedOne": "1 file queued for {p0}.",
   "@uiFilesQueuedOne": {
     "placeholders": {
       "p0": {
         "type": "String"
-      },
-      "p1": {
-        "type": "String"
       }
     }
   },
-  "uiFilesAddedOne": "1 file added from {p1}.",
+  "uiFilesAddedOne": "1 file added from {p0}.",
   "@uiFilesAddedOne": {
     "placeholders": {
       "p0": {
-        "type": "String"
-      },
-      "p1": {
         "type": "String"
       }
     }

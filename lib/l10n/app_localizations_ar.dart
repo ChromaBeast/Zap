@@ -3687,13 +3687,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String uiFilesQueuedOne(String p0, String p1) {
-    return 'ملف واحد في قائمة الانتظار لـ $p1.';
+  String uiFilesQueuedOne(String p0) {
+    return 'ملف واحد في قائمة الانتظار لـ $p0.';
   }
 
   @override
-  String uiFilesAddedOne(String p0, String p1) {
-    return 'تمت إضافة ملف واحد من $p1.';
+  String uiFilesAddedOne(String p0) {
+    return 'تمت إضافة ملف واحد من $p0.';
   }
 
   @override

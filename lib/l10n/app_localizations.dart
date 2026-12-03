@@ -6860,14 +6860,14 @@ abstract class AppLocalizations {
   /// No description provided for @uiFilesQueuedOne.
   ///
   /// In en, this message translates to:
-  /// **'1 file queued for {p1}.'**
-  String uiFilesQueuedOne(String p0, String p1);
+  /// **'1 file queued for {p0}.'**
+  String uiFilesQueuedOne(String p0);
 
   /// No description provided for @uiFilesAddedOne.
   ///
   /// In en, this message translates to:
-  /// **'1 file added from {p1}.'**
-  String uiFilesAddedOne(String p0, String p1);
+  /// **'1 file added from {p0}.'**
+  String uiFilesAddedOne(String p0);
 
   /// No description provided for @uiDuplicatesSkippedOne.
   ///
