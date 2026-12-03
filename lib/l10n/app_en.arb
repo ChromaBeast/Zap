@@ -1911,5 +1911,15 @@
     }
   },
   "uiDropToAddFiles": "Drop to add files",
-  "uiBrowseOrDropFiles": "Drop files here, or choose photos, videos, documents, or archives"
+  "uiBrowseOrDropFiles": "Drop files here, or choose photos, videos, documents, or archives",
+  "uiUndo": "Undo",
+  "uiSelectionClearedOne": "Removed 1 file from your selection",
+  "uiSelectionClearedMany": "Removed {p0} files from your selection",
+  "@uiSelectionClearedMany": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  }
 }

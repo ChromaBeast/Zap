@@ -3787,4 +3787,15 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get uiBrowseOrDropFiles =>
       'फ़ाइलें यहाँ छोड़ें, या फ़ोटो, वीडियो, दस्तावेज़ या आर्काइव चुनें';
+
+  @override
+  String get uiUndo => 'पूर्ववत करें';
+
+  @override
+  String get uiSelectionClearedOne => 'आपके चयन से 1 फ़ाइल हटाई गई';
+
+  @override
+  String uiSelectionClearedMany(String p0) {
+    return 'आपके चयन से $p0 फ़ाइलें हटाई गईं';
+  }
 }

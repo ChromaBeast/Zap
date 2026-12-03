@@ -1259,5 +1259,15 @@
     }
   },
   "uiDropToAddFiles": "أفلت الملفات لإضافتها",
-  "uiBrowseOrDropFiles": "أفلت الملفات هنا، أو اختر صورًا أو فيديوهات أو مستندات أو أرشيفات"
+  "uiBrowseOrDropFiles": "أفلت الملفات هنا، أو اختر صورًا أو فيديوهات أو مستندات أو أرشيفات",
+  "uiUndo": "تراجع",
+  "uiSelectionClearedOne": "تمت إزالة ملف واحد من اختيارك",
+  "uiSelectionClearedMany": "تمت إزالة {p0} ملفات من اختيارك",
+  "@uiSelectionClearedMany": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -80,6 +80,19 @@ void main() {
     expect(workflow.selectedFiles, [same(file), same(dropped)]);
     expect(workflow.selectionDedupeSummary.value.skippedCount, 1);
   });
+  test('discarding the selection can be undone', () {
+    final other = ShareableFile(name: 'b', size: 2, path: '/tmp/b');
+    workflow.replaceSelectedFiles([file, other]);
+    final undo = workflow.discardSelectionWithUndo();
+    expect(workflow.selectedFiles, isEmpty);
+    undo();
+    expect(workflow.selectedFiles, [same(file), same(other)]);
+    // Undo never overwrites files picked since the discard.
+    workflow.discardSelectionWithUndo();
+    workflow.replaceSelectedFiles([other]);
+    undo();
+    expect(workflow.selectedFiles, [same(other)]);
+  });
   test(
       'picker merges, applies custom filters and preserves selection on cancel/error',
       () async {

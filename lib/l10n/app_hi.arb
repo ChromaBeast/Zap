@@ -1887,5 +1887,15 @@
     }
   },
   "uiDropToAddFiles": "फ़ाइलें जोड़ने के लिए छोड़ें",
-  "uiBrowseOrDropFiles": "फ़ाइलें यहाँ छोड़ें, या फ़ोटो, वीडियो, दस्तावेज़ या आर्काइव चुनें"
+  "uiBrowseOrDropFiles": "फ़ाइलें यहाँ छोड़ें, या फ़ोटो, वीडियो, दस्तावेज़ या आर्काइव चुनें",
+  "uiUndo": "पूर्ववत करें",
+  "uiSelectionClearedOne": "आपके चयन से 1 फ़ाइल हटाई गई",
+  "uiSelectionClearedMany": "आपके चयन से {p0} फ़ाइलें हटाई गईं",
+  "@uiSelectionClearedMany": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  }
 }

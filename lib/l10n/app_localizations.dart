@@ -6940,6 +6940,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drop files here, or choose photos, videos, documents, or archives'**
   String get uiBrowseOrDropFiles;
+
+  /// No description provided for @uiUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get uiUndo;
+
+  /// No description provided for @uiSelectionClearedOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed 1 file from your selection'**
+  String get uiSelectionClearedOne;
+
+  /// No description provided for @uiSelectionClearedMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {p0} files from your selection'**
+  String uiSelectionClearedMany(String p0);
 }
 
 class _AppLocalizationsDelegate

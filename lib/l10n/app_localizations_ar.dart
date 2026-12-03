@@ -3739,4 +3739,15 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get uiBrowseOrDropFiles =>
       'أفلت الملفات هنا، أو اختر صورًا أو فيديوهات أو مستندات أو أرشيفات';
+
+  @override
+  String get uiUndo => 'تراجع';
+
+  @override
+  String get uiSelectionClearedOne => 'تمت إزالة ملف واحد من اختيارك';
+
+  @override
+  String uiSelectionClearedMany(String p0) {
+    return 'تمت إزالة $p0 ملفات من اختيارك';
+  }
 }

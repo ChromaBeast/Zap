@@ -3747,4 +3747,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get uiBrowseOrDropFiles =>
       'Drop files here, or choose photos, videos, documents, or archives';
+
+  @override
+  String get uiUndo => 'Undo';
+
+  @override
+  String get uiSelectionClearedOne => 'Removed 1 file from your selection';
+
+  @override
+  String uiSelectionClearedMany(String p0) {
+    return 'Removed $p0 files from your selection';
+  }
 }

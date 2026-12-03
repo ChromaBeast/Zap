@@ -77,20 +77,23 @@ class StickyBottomBar extends StatelessWidget {
                 ),
               ),
               if (hasFiles)
-                Semantics(
-                  button: true,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: controller.clearSelectedFiles,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: AppTokens.space4),
-                      child: Text(
-                        AppCopy.text('ui1e706c21'),
-                        style: AppTokens.bodyMd.copyWith(
-                          fontSize: 13,
-                          color: AppTokens.dangerFor(context),
-                          fontWeight: FontWeight.w600,
-                        ),
+                Padding(
+                  padding: const EdgeInsets.only(top: AppTokens.space2),
+                  child: TextButton(
+                    onPressed: controller.discardSelectionWithUndo,
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppTokens.dangerFor(context),
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(48, 36),
+                      visualDensity: VisualDensity.compact,
+                      alignment: AlignmentDirectional.centerStart,
+                    ),
+                    child: Text(
+                      AppCopy.text('ui1e706c21'),
+                      style: AppTokens.bodyMd.copyWith(
+                        fontSize: 13,
+                        color: AppTokens.dangerFor(context),
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -107,7 +110,7 @@ class StickyBottomBar extends StatelessWidget {
             variant: AppButtonVariant.primary,
             icon: hasFiles ? AppDirectionalIcons.arrowRight : LucideIcons.plus,
             label: hasFiles
-                ? AppCopy.text('uib7b36609')
+                ? AppCopy.text('uif2d8afbf')
                 : AppCopy.text('uidd45c7bb'),
             onTap: hasFiles
                 ? () => controller.showSendTargetPicker(

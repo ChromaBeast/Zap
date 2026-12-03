@@ -81,6 +81,26 @@ mixin _RemoteSharePickerFileSelectionMixin
       _mergeSelectedFiles(files, replaceSelection: false);
   void removeSelectedFile(ShareableFile file) => selectedFiles.remove(file);
   void clearSelectedFiles() => selectedFiles.clear();
+
+  /// Clears the selection and offers Undo, so a discard is never silent or
+  /// final. Returns the restore callback the Undo button runs.
+  VoidCallback discardSelectionWithUndo() {
+    final previous = List<ShareableFile>.from(selectedFiles);
+    selectedFiles.clear();
+    void restore() {
+      if (selectedFiles.isEmpty) selectedFiles.addAll(previous);
+    }
+
+    if (previous.isNotEmpty) {
+      AppToast.info(
+        AppCopy.count(previous.length, 'uiSelectionClearedOne',
+            'uiSelectionClearedMany'),
+        actionLabel: AppCopy.text('uiUndo'),
+        onAction: restore,
+      );
+    }
+    return restore;
+  }
   void reorderSelectedFiles(List<ShareableFile> files) {
     selectionSortMode.value = SelectionSortMode.manual;
     selectedFiles

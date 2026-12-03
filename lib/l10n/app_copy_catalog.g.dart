@@ -1106,6 +1106,9 @@ String _appCopy(String key, List<String> arguments, AppLocalizations locale) => 
   'uiFriendInternetLimitNote' => locale.uiFriendInternetLimitNote(arguments.length > 0 ? arguments[0] : ''),
   'uiDropToAddFiles' => locale.uiDropToAddFiles,
   'uiBrowseOrDropFiles' => locale.uiBrowseOrDropFiles,
+  'uiUndo' => locale.uiUndo,
+  'uiSelectionClearedOne' => locale.uiSelectionClearedOne,
+  'uiSelectionClearedMany' => locale.uiSelectionClearedMany(arguments.length > 0 ? arguments[0] : ''),
   _ => key,
 };
 const _appCopySourceKeys = <String, String>{
@@ -2114,4 +2117,6 @@ const _appCopySourceKeys = <String, String>{
   "Cancel all transfers?": 'uiCancelAllTitle',
   "Drop to add files": 'uiDropToAddFiles',
   "Drop files here, or choose photos, videos, documents, or archives": 'uiBrowseOrDropFiles',
+  "Undo": 'uiUndo',
+  "Removed 1 file from your selection": 'uiSelectionClearedOne',
 };
