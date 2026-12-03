@@ -3610,4 +3610,47 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get uiVerifyEmailUseDifferent => 'कोई दूसरा ईमेल इस्तेमाल करें';
+
+  @override
+  String get uiTransferSendingNow => 'भेजा जा रहा है…';
+
+  @override
+  String get uiTransferReceivingNow => 'प्राप्त हो रहा है…';
+
+  @override
+  String get uiTransferSending => 'भेजा जा रहा है';
+
+  @override
+  String get uiTransferReceiving => 'प्राप्त हो रहा है';
+
+  @override
+  String uiTransferTimeLeft(String p0) {
+    return 'लगभग $p0 बाकी';
+  }
+
+  @override
+  String uiTransferToTarget(String p0) {
+    return '$p0 को';
+  }
+
+  @override
+  String uiTransferFromTarget(String p0) {
+    return '$p0 से';
+  }
+
+  @override
+  String get uiTransferWaitingForSender => 'भेजने वाले का इंतज़ार';
+
+  @override
+  String uiTransferWaitingForNamed(String p0) {
+    return '$p0 के भेजने का इंतज़ार';
+  }
+
+  @override
+  String get uiTransferFailedSendHint =>
+      'यह फ़ाइल पूरी होने से पहले कनेक्शन टूट गया। आप इसे इतिहास से दोबारा भेज सकते हैं।';
+
+  @override
+  String get uiTransferFailedReceiveHint =>
+      'यह फ़ाइल पूरी होने से पहले कनेक्शन टूट गया। भेजने वाले से इसे दोबारा भेजने को कहें।';
 }

@@ -3,6 +3,7 @@ import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_
 
 import 'package:firebase_database/firebase_database.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_helpers.dart';
@@ -19,6 +20,16 @@ part 'transfer_progress_service_runtime_persistence.dart';
 /// and the receiver render the same stage and progress.
 class TransferProgressService extends AppResource {
   static const Duration defaultTerminalRetention = Duration(minutes: 2);
+
+  /// Failed rows stay longer than finished ones: the user may have been away
+  /// and still needs to see what failed and act on it.
+  static const Duration failedTerminalRetention = Duration(minutes: 15);
+
+  /// How long a finished row in [phase] stays in the active list.
+  static Duration terminalRetentionFor(TransferUiPhase? phase) =>
+      phase == TransferUiPhase.failed
+          ? failedTerminalRetention
+          : defaultTerminalRetention;
 
   final FirebaseDatabase _db;
   TransferSessionService? _sessionService;

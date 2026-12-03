@@ -1753,5 +1753,44 @@
   "uiChooseReceiveFolder": "चुनें कि प्राप्त फ़ाइलें कहाँ सहेजें",
   "uiVerifyEmailPending": "अभी तक सत्यापित नहीं हुआ। हमारे भेजे गए ईमेल में दिया लिंक खोलें, फिर दोबारा जाँचें। इसमें एक मिनट लग सकता है, इसलिए अपना स्पैम फ़ोल्डर भी देखें।",
   "uiVerifyEmailWrongAddress": "गलत पता?",
-  "uiVerifyEmailUseDifferent": "कोई दूसरा ईमेल इस्तेमाल करें"
+  "uiVerifyEmailUseDifferent": "कोई दूसरा ईमेल इस्तेमाल करें",
+  "uiTransferSendingNow": "भेजा जा रहा है…",
+  "uiTransferReceivingNow": "प्राप्त हो रहा है…",
+  "uiTransferSending": "भेजा जा रहा है",
+  "uiTransferReceiving": "प्राप्त हो रहा है",
+  "uiTransferTimeLeft": "लगभग {p0} बाकी",
+  "@uiTransferTimeLeft": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiTransferToTarget": "{p0} को",
+  "@uiTransferToTarget": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiTransferFromTarget": "{p0} से",
+  "@uiTransferFromTarget": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiTransferWaitingForSender": "भेजने वाले का इंतज़ार",
+  "uiTransferWaitingForNamed": "{p0} के भेजने का इंतज़ार",
+  "@uiTransferWaitingForNamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiTransferFailedSendHint": "यह फ़ाइल पूरी होने से पहले कनेक्शन टूट गया। आप इसे इतिहास से दोबारा भेज सकते हैं।",
+  "uiTransferFailedReceiveHint": "यह फ़ाइल पूरी होने से पहले कनेक्शन टूट गया। भेजने वाले से इसे दोबारा भेजने को कहें।"
 }

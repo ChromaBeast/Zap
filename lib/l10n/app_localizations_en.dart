@@ -3570,4 +3570,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uiVerifyEmailUseDifferent => 'Use a different email';
+
+  @override
+  String get uiTransferSendingNow => 'Sending…';
+
+  @override
+  String get uiTransferReceivingNow => 'Receiving…';
+
+  @override
+  String get uiTransferSending => 'Sending';
+
+  @override
+  String get uiTransferReceiving => 'Receiving';
+
+  @override
+  String uiTransferTimeLeft(String p0) {
+    return 'About $p0 left';
+  }
+
+  @override
+  String uiTransferToTarget(String p0) {
+    return 'To $p0';
+  }
+
+  @override
+  String uiTransferFromTarget(String p0) {
+    return 'From $p0';
+  }
+
+  @override
+  String get uiTransferWaitingForSender => 'Waiting for sender';
+
+  @override
+  String uiTransferWaitingForNamed(String p0) {
+    return 'Waiting for $p0 to send';
+  }
+
+  @override
+  String get uiTransferFailedSendHint =>
+      'The connection dropped before this file finished. You can send it again from History.';
+
+  @override
+  String get uiTransferFailedReceiveHint =>
+      'The connection dropped before this file finished. Ask the sender to send it again.';
 }

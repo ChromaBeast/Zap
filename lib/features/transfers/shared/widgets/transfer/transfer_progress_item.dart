@@ -12,6 +12,8 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/utils/transfer_string_utils.dart';
 
+import 'package:zap/features/transfers/shared/widgets/transfer/dismissed_transfers.dart';
+
 part 'transfer_progress_item_content.dart';
 part 'transfer_progress_item_content_labels.dart';
 part 'transfer_progress_item_footer.dart';

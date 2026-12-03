@@ -1091,5 +1091,44 @@
   "uiChooseReceiveFolder": "اختر مكان حفظ الملفات المستلمة",
   "uiVerifyEmailPending": "لم يتم التحقق منها بعد. افتح الرابط الموجود في البريد الإلكتروني الذي أرسلناه، ثم تحقق مرة أخرى. يمكن أن يستغرق الأمر دقيقة، لذا تحقق من مجلد الرسائل غير المرغوب فيها أيضًا.",
   "uiVerifyEmailWrongAddress": "عنوان خاطئ؟",
-  "uiVerifyEmailUseDifferent": "استخدم بريدًا إلكترونيًا مختلفًا"
+  "uiVerifyEmailUseDifferent": "استخدم بريدًا إلكترونيًا مختلفًا",
+  "uiTransferSendingNow": "جارٍ الإرسال…",
+  "uiTransferReceivingNow": "جارٍ الاستلام…",
+  "uiTransferSending": "إرسال",
+  "uiTransferReceiving": "استلام",
+  "uiTransferTimeLeft": "متبقٍ {p0} تقريبًا",
+  "@uiTransferTimeLeft": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiTransferToTarget": "إلى {p0}",
+  "@uiTransferToTarget": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiTransferFromTarget": "من {p0}",
+  "@uiTransferFromTarget": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiTransferWaitingForSender": "في انتظار المرسل",
+  "uiTransferWaitingForNamed": "في انتظار أن يرسل {p0}",
+  "@uiTransferWaitingForNamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiTransferFailedSendHint": "انقطع الاتصال قبل اكتمال هذا الملف. يمكنك إرساله مرة أخرى من السجل.",
+  "uiTransferFailedReceiveHint": "انقطع الاتصال قبل اكتمال هذا الملف. اطلب من المرسل إرساله مرة أخرى."
 }

@@ -6652,6 +6652,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use a different email'**
   String get uiVerifyEmailUseDifferent;
+
+  /// No description provided for @uiTransferSendingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get uiTransferSendingNow;
+
+  /// No description provided for @uiTransferReceivingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving…'**
+  String get uiTransferReceivingNow;
+
+  /// No description provided for @uiTransferSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending'**
+  String get uiTransferSending;
+
+  /// No description provided for @uiTransferReceiving.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving'**
+  String get uiTransferReceiving;
+
+  /// No description provided for @uiTransferTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'About {p0} left'**
+  String uiTransferTimeLeft(String p0);
+
+  /// No description provided for @uiTransferToTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'To {p0}'**
+  String uiTransferToTarget(String p0);
+
+  /// No description provided for @uiTransferFromTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'From {p0}'**
+  String uiTransferFromTarget(String p0);
+
+  /// No description provided for @uiTransferWaitingForSender.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for sender'**
+  String get uiTransferWaitingForSender;
+
+  /// No description provided for @uiTransferWaitingForNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {p0} to send'**
+  String uiTransferWaitingForNamed(String p0);
+
+  /// No description provided for @uiTransferFailedSendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection dropped before this file finished. You can send it again from History.'**
+  String get uiTransferFailedSendHint;
+
+  /// No description provided for @uiTransferFailedReceiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection dropped before this file finished. Ask the sender to send it again.'**
+  String get uiTransferFailedReceiveHint;
 }
 
 class _AppLocalizationsDelegate

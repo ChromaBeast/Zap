@@ -3562,4 +3562,47 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get uiVerifyEmailUseDifferent => 'استخدم بريدًا إلكترونيًا مختلفًا';
+
+  @override
+  String get uiTransferSendingNow => 'جارٍ الإرسال…';
+
+  @override
+  String get uiTransferReceivingNow => 'جارٍ الاستلام…';
+
+  @override
+  String get uiTransferSending => 'إرسال';
+
+  @override
+  String get uiTransferReceiving => 'استلام';
+
+  @override
+  String uiTransferTimeLeft(String p0) {
+    return 'متبقٍ $p0 تقريبًا';
+  }
+
+  @override
+  String uiTransferToTarget(String p0) {
+    return 'إلى $p0';
+  }
+
+  @override
+  String uiTransferFromTarget(String p0) {
+    return 'من $p0';
+  }
+
+  @override
+  String get uiTransferWaitingForSender => 'في انتظار المرسل';
+
+  @override
+  String uiTransferWaitingForNamed(String p0) {
+    return 'في انتظار أن يرسل $p0';
+  }
+
+  @override
+  String get uiTransferFailedSendHint =>
+      'انقطع الاتصال قبل اكتمال هذا الملف. يمكنك إرساله مرة أخرى من السجل.';
+
+  @override
+  String get uiTransferFailedReceiveHint =>
+      'انقطع الاتصال قبل اكتمال هذا الملف. اطلب من المرسل إرساله مرة أخرى.';
 }

@@ -1777,5 +1777,44 @@
   "uiChooseReceiveFolder": "Choose where to save received files",
   "uiVerifyEmailPending": "Not verified yet. Open the link in the email we sent, then check again. It can take a minute, so check your spam folder too.",
   "uiVerifyEmailWrongAddress": "Wrong address?",
-  "uiVerifyEmailUseDifferent": "Use a different email"
+  "uiVerifyEmailUseDifferent": "Use a different email",
+  "uiTransferSendingNow": "Sending…",
+  "uiTransferReceivingNow": "Receiving…",
+  "uiTransferSending": "Sending",
+  "uiTransferReceiving": "Receiving",
+  "uiTransferTimeLeft": "About {p0} left",
+  "@uiTransferTimeLeft": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiTransferToTarget": "To {p0}",
+  "@uiTransferToTarget": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiTransferFromTarget": "From {p0}",
+  "@uiTransferFromTarget": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiTransferWaitingForSender": "Waiting for sender",
+  "uiTransferWaitingForNamed": "Waiting for {p0} to send",
+  "@uiTransferWaitingForNamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiTransferFailedSendHint": "The connection dropped before this file finished. You can send it again from History.",
+  "uiTransferFailedReceiveHint": "The connection dropped before this file finished. Ask the sender to send it again."
 }
