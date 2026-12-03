@@ -19,10 +19,14 @@ void main() {
   }
   output.writeln('  _ => key,\n};');
   output.writeln('const _appCopySourceKeys = <String, String>{');
+  // Several keys can share English text; the first key wins so the const map
+  // never repeats a source string (a compile error).
+  final seenSources = <String>{};
   for (final entry in catalog.entries) {
     if (!entry.key.startsWith('ui') ||
         entry.value is! String ||
-        (entry.value as String).contains('{p')) continue;
+        (entry.value as String).contains('{p') ||
+        !seenSources.add(entry.value as String)) continue;
     final source = jsonEncode(entry.value).replaceAll(r'$', r'\$');
     output.writeln("  $source: '${entry.key}',");
   }

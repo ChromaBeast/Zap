@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/theme/theme_settings_state.dart';
 import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/shared/services/system/locale/app_language_names.dart';
 import 'package:zap/features/profile/widgets/settings/appearance_pickers.dart';
 import 'package:zap/features/profile/widgets/settings/settings_hairline_divider.dart';
 
@@ -15,11 +16,7 @@ class AppearanceSettingsCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ctrl = ref.watch(themeSettingsProvider);
     final locale = ref.watch(localeServiceProvider);
-    final activeLangName = switch (locale.locale.value.languageCode) {
-      'hi' => 'हिंदी',
-      'ar' => 'العربية',
-      _ => 'English',
-    };
+    final activeLangName = appLanguageName(locale.locale.value.languageCode);
 
     return AppCard(
       padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),

@@ -50,6 +50,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get languageHindi => 'हिंदी';
 
   @override
+  String get trayOpenZap => 'ज़ैप खोलें';
+
+  @override
+  String get trayStatusTransferring => 'ज़ैप — ट्रांसफर चल रहा है';
+
+  @override
+  String get trayStatusReady => 'ज़ैप — प्राप्त करने के लिए तैयार';
+
+  @override
+  String get trayCloseMessage =>
+      'ज़ैप सिस्टम ट्रे में चल रहा है। बंद करने के लिए ट्रे मेनू का उपयोग करें।';
+
+  @override
   String get onboardingSkip => 'छोड़ें';
 
   @override

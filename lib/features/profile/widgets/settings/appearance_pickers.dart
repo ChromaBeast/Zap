@@ -5,6 +5,7 @@ import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/theme/theme_settings_state.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/shared/services/system/locale/app_language_names.dart';
 
 class LanguagePickerSheet extends ConsumerWidget {
   const LanguagePickerSheet({super.key});
@@ -23,9 +24,8 @@ class LanguagePickerSheet extends ConsumerWidget {
     final currentLang = localeService.locale.value.languageCode;
 
     final languages = [
-      (code: 'en', label: AppCopy.text('ui1b9ae0bb')),
-      (code: 'hi', label: 'हिंदी'),
-      (code: 'ar', label: 'العربية'),
+      for (final entry in appLanguageNames.entries)
+        (code: entry.key, label: entry.value),
     ];
 
     return Column(
