@@ -1,0 +1,4 @@
+• Zap now speaks 10 more languages.
+• Clearer notifications, with separate channels for requests, progress and results, plus desktop toasts.
+• Failed transfers now offer a way to retry, and batches show one summary.
+• Plainer wording in the device picker, and drag-and-drop on desktop.
