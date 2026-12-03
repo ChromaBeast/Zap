@@ -126,6 +126,35 @@ class SystemNoticeService extends AppResource {
     return _noticeIdsByKey.containsKey(_cacheKey(type, metadata));
   }
 
+  final Set<String> _pendingNoticeKeys = {};
+
+  /// Adds a notice unless one with the same [type] and [metadata] exists or is
+  /// being added. The check and the reservation run with no await between
+  /// them, so overlapping callers cannot both pass. Returns true if added.
+  Future<bool> addNoticeIfAbsent({
+    required String title,
+    required String message,
+    required String type,
+    required String metadata,
+  }) async {
+    await _ensureCacheInitialized();
+    final key = _cacheKey(type, metadata);
+    if (_noticeIdsByKey.containsKey(key) || !_pendingNoticeKeys.add(key)) {
+      return false;
+    }
+    try {
+      await addNotice(
+        title: title,
+        message: message,
+        type: type,
+        metadata: metadata,
+      );
+      return true;
+    } finally {
+      _pendingNoticeKeys.remove(key);
+    }
+  }
+
   /// Add a notice.
   Future<void> addNotice({
     required String title,

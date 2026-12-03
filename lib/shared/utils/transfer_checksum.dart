@@ -220,17 +220,4 @@ class TransferChecksum {
   static Future<String> sha256ForBytes(Uint8List bytes) async {
     return sha256.convert(bytes).toString();
   }
-
-  /// Calculates SHA256 for a file path synchronously.
-  /// Only safe for small files (< 1 MB). Throws in debug mode for larger files.
-  static String? sha256ForFilePathSync(String path) {
-    final file = File(path);
-    if (!file.existsSync()) return null;
-    assert(
-      file.lengthSync() < 1024 * 1024,
-      'sha256ForFilePathSync called on file > 1MB — use sha256ForFilePath instead',
-    );
-    final bytes = file.readAsBytesSync();
-    return sha256.convert(bytes).toString();
-  }
 }

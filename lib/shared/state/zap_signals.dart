@@ -69,9 +69,8 @@ class AppSignalList<E> extends ListBase<E> with ChangeNotifier {
       StreamController<List<E>>.broadcast();
   int _revision = 0;
 
-  /// Bumped on every mutation. [value] returns a fresh unmodifiable copy on
-  /// each read, so callers caching derived data key on this instead of
-  /// list identity.
+  /// Bumped on every mutation. [value] returns one shared immutable snapshot
+  /// per revision, so callers caching derived data can key on this cheaply.
   int get revision {
     _ReactiveTracker.current?.add(this);
     return _revision;
@@ -83,9 +82,20 @@ class AppSignalList<E> extends ListBase<E> with ChangeNotifier {
     super.dispose();
   }
 
+  List<E>? _snapshot;
+  int _snapshotRevision = -1;
+
+  /// An immutable snapshot of the items. Rebuilt only after a mutation, so
+  /// repeated reads between changes share one copy instead of copying O(n)
+  /// each time; callers holding an earlier snapshot never see it change.
   List<E> get value {
     _ReactiveTracker.current?.add(this);
-    return List<E>.unmodifiable(_items);
+    final cached = _snapshot;
+    if (cached != null && _snapshotRevision == _revision) return cached;
+    final snapshot = List<E>.unmodifiable(_items);
+    _snapshot = snapshot;
+    _snapshotRevision = _revision;
+    return snapshot;
   }
 
   set value(List<E> next) {

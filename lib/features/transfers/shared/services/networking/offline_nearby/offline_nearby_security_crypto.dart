@@ -211,22 +211,26 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
     }
 
     final keyBytes = session.encryptionKeyBytes;
-    final cipherText = payload.cipherText is Uint8List
-        ? payload.cipherText
-        : Uint8List.fromList(payload.cipherText);
-    final nonce = payload.nonce is Uint8List
-        ? payload.nonce
-        : Uint8List.fromList(payload.nonce);
-    final macBytes = payload.mac is Uint8List
-        ? payload.mac
-        : Uint8List.fromList(payload.mac);
+    // Neither cipher mutates its inputs (native copies into scratch, the pool
+    // copies through SendPort), so received buffers are passed through as-is.
+    // Locals are needed because a field access is not type-promoted.
+    final rawCipherText = payload.cipherText;
+    final rawNonce = payload.nonce;
+    final rawMac = payload.mac;
+    final cipherText = rawCipherText is Uint8List
+        ? rawCipherText
+        : Uint8List.fromList(rawCipherText);
+    final nonce =
+        rawNonce is Uint8List ? rawNonce : Uint8List.fromList(rawNonce);
+    final macBytes =
+        rawMac is Uint8List ? rawMac : Uint8List.fromList(rawMac);
 
     final decrypted = await _nearbyCipher().decrypt(
       key: Uint8List.fromList(keyBytes),
-      bytes: Uint8List.fromList(cipherText),
-      nonce: Uint8List.fromList(nonce),
+      bytes: cipherText,
+      nonce: nonce,
       aad: Uint8List.fromList(aadBytes),
-      mac: Uint8List.fromList(macBytes),
+      mac: macBytes,
     );
     return decrypted.single;
   }

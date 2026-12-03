@@ -150,19 +150,15 @@ class FriendsService extends AppResource {
         if (Zap.isRegistered<SystemNoticeService>()) {
           final noticeService = Zap.find<SystemNoticeService>();
           for (final req in reqs) {
-            final exists =
-                await noticeService.noticeExists('friend_request', req.id);
-            if (!exists) {
-              final senderName = req.fromDisplayName.isNotEmpty
-                  ? req.fromDisplayName
-                  : req.fromEmail;
-              await noticeService.addNotice(
-                title: AppCopy.text('ui499ffd12'),
-                message: AppCopy.text('uie3932ed8', [(senderName).toString()]),
-                type: 'friend_request',
-                metadata: req.id,
-              );
-            }
+            final senderName = req.fromDisplayName.isNotEmpty
+                ? req.fromDisplayName
+                : req.fromEmail;
+            await noticeService.addNoticeIfAbsent(
+              title: AppCopy.text('ui499ffd12'),
+              message: AppCopy.text('uie3932ed8', [(senderName).toString()]),
+              type: 'friend_request',
+              metadata: req.id,
+            );
           }
         }
       }),

@@ -46,10 +46,16 @@ void main() {
     list.assignAll([3]);
     list.refresh();
     expect(list.revision, start + 4);
-    // Reads alone never bump it, and value is still a fresh snapshot.
+    // Reads alone never bump it. Reads between mutations share one immutable
+    // snapshot; a mutation yields a new one and leaves the old one intact.
     expect(list.value, [3]);
     expect(list.revision, start + 4);
-    expect(identical(list.value, list.value), isFalse);
+    final before = list.value;
+    expect(identical(before, list.value), isTrue);
+    list.add(4);
+    expect(identical(before, list.value), isFalse);
+    expect(before, [3]);
+    expect(() => before.add(9), throwsUnsupportedError);
     var notified = 0;
     list.addListener(() => notified++);
     list.clear();
