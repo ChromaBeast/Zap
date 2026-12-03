@@ -1901,5 +1901,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "uiFriendInternetLimitNote": "Friends can receive up to {p0} per send over the internet. Your own devices can take more.",
+  "@uiFriendInternetLimitNote": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDropToAddFiles": "Drop to add files",
+  "uiBrowseOrDropFiles": "Drop files here, or choose photos, videos, documents, or archives"
 }

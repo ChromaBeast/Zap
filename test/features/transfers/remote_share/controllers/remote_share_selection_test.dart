@@ -73,6 +73,13 @@ void main() {
     workflow.clearSelectedFiles();
     expect(workflow.selectedFiles, isEmpty);
   });
+  test('dropped files are added to the selection without duplicates', () {
+    workflow.replaceSelectedFiles([file]);
+    final dropped = ShareableFile(name: 'c', size: 3, path: '/tmp/c');
+    workflow.addSelectedFiles([file.copyWith(), dropped]);
+    expect(workflow.selectedFiles, [same(file), same(dropped)]);
+    expect(workflow.selectionDedupeSummary.value.skippedCount, 1);
+  });
   test(
       'picker merges, applies custom filters and preserves selection on cancel/error',
       () async {

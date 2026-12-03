@@ -3775,4 +3775,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String uiTransferBytesOf(String p0, String p1) {
     return '$p1 में से $p0';
   }
+
+  @override
+  String uiFriendInternetLimitNote(String p0) {
+    return 'दोस्त इंटरनेट पर हर बार अधिकतम $p0 पा सकते हैं। आपके अपने डिवाइस इससे ज़्यादा ले सकते हैं।';
+  }
+
+  @override
+  String get uiDropToAddFiles => 'फ़ाइलें जोड़ने के लिए छोड़ें';
+
+  @override
+  String get uiBrowseOrDropFiles =>
+      'फ़ाइलें यहाँ छोड़ें, या फ़ोटो, वीडियो, दस्तावेज़ या आर्काइव चुनें';
 }

@@ -74,7 +74,7 @@ class FriendShareWorkflow extends AppFeatureState {
   void Function(WebRTCTransferFinalization finalization)?
       _transferFinalizedListener;
 
-  static const int _maxFileSizeBytes = 2 * 1024 * 1024 * 1024;
+  static const int _maxFileSizeBytes = friendInternetSendLimitBytes;
 
   final List<_QueuedFriendTransfer> _sendQueue = [];
   bool _isProcessingQueue = false;

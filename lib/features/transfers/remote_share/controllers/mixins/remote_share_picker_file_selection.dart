@@ -76,6 +76,9 @@ mixin _RemoteSharePickerFileSelectionMixin
     selectedFiles.addAll(uniqueFiles);
   }
 
+  /// Adds [files] to the selection, skipping duplicates (desktop drops).
+  void addSelectedFiles(Iterable<ShareableFile> files) =>
+      _mergeSelectedFiles(files, replaceSelection: false);
   void removeSelectedFile(ShareableFile file) => selectedFiles.remove(file);
   void clearSelectedFiles() => selectedFiles.clear();
   void reorderSelectedFiles(List<ShareableFile> files) {

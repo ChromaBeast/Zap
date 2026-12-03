@@ -14,6 +14,8 @@ import 'package:zap/features/transfers/remote_share/controllers/remote_share_wor
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/features/app_shell/widgets/desktop_drop_target.dart';
+import 'package:zap/shared/services/system/desktop/desktop_launch_selection.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class FileSelectionScreen extends ConsumerWidget {
@@ -83,37 +85,52 @@ class FileSelectionScreen extends ConsumerWidget {
                 ),
             ],
           ),
-          body: _layout(
-            wide: wide,
-            controller: controller,
-            list: NestedScrollView(
-              headerSliverBuilder: (context, innerScrolled) => [
-                SliverToBoxAdapter(
-                    child: Column(children: [
-                  if (controller.selectedFiles.isEmpty)
-                    AddFilesZone(controller: controller)
-                  else if (!wide)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppTokens.space16,
-                        AppTokens.space8,
-                        AppTokens.space16,
-                        0,
+          // The empty zone reads "drop files here" on desktop, so the whole
+          // screen accepts OS drops and adds them to the selection.
+          body: DesktopDropTarget(
+            onPaths: (paths) => _addDroppedPaths(controller, paths),
+            label: AppCopy.text('uiDropToAddFiles'),
+            child: _layout(
+              wide: wide,
+              controller: controller,
+              list: NestedScrollView(
+                headerSliverBuilder: (context, innerScrolled) => [
+                  SliverToBoxAdapter(
+                      child: Column(children: [
+                    if (controller.selectedFiles.isEmpty)
+                      AddFilesZone(controller: controller)
+                    else if (!wide)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppTokens.space16,
+                          AppTokens.space8,
+                          AppTokens.space16,
+                          0,
+                        ),
+                        child: FileSelectionComposerSummary(
+                            controller: controller),
                       ),
-                      child:
-                          FileSelectionComposerSummary(controller: controller),
-                    ),
-                  FolderScanIndicator(controller: controller),
-                  CategoryChipsRow(controller: controller),
-                ])),
-              ],
-              body: SelectedFilesList(controller: controller, expand: false),
+                    FolderScanIndicator(controller: controller),
+                    CategoryChipsRow(controller: controller),
+                  ])),
+                ],
+                body: SelectedFilesList(controller: controller, expand: false),
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+Future<void> _addDroppedPaths(
+    RemoteShareWorkflow controller, List<String> paths) async {
+  final selection = await DesktopLaunchSelection.fromPaths(paths);
+  if (selection.unreadable.isNotEmpty) {
+    AppToast.info(AppCopy.text('ui71ab25f5'));
+  }
+  if (selection.files.isNotEmpty) controller.addSelectedFiles(selection.files);
 }
 
 Widget _layout({

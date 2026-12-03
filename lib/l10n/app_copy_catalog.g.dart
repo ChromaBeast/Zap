@@ -1103,6 +1103,9 @@ String _appCopy(String key, List<String> arguments, AppLocalizations locale) => 
   'uiCancelAllTitle' => locale.uiCancelAllTitle,
   'uiCancelAllBody' => locale.uiCancelAllBody(arguments.length > 0 ? arguments[0] : ''),
   'uiTransferBytesOf' => locale.uiTransferBytesOf(arguments.length > 0 ? arguments[0] : '', arguments.length > 1 ? arguments[1] : ''),
+  'uiFriendInternetLimitNote' => locale.uiFriendInternetLimitNote(arguments.length > 0 ? arguments[0] : ''),
+  'uiDropToAddFiles' => locale.uiDropToAddFiles,
+  'uiBrowseOrDropFiles' => locale.uiBrowseOrDropFiles,
   _ => key,
 };
 const _appCopySourceKeys = <String, String>{
@@ -2109,4 +2112,6 @@ const _appCopySourceKeys = <String, String>{
   "Top folder": 'uiSelectionRootFolder',
   "Cancel all": 'uiCancelAll',
   "Cancel all transfers?": 'uiCancelAllTitle',
+  "Drop to add files": 'uiDropToAddFiles',
+  "Drop files here, or choose photos, videos, documents, or archives": 'uiBrowseOrDropFiles',
 };

@@ -37,7 +37,16 @@ class _PickerHeaderState extends State<_PickerHeader> {
                   title: AppCopy.text('ui7a1a59cc'),
                   subtitle: count == 0
                       ? AppCopy.text('ui792e2160')
-                      : AppCopy.text('ui31d6d95d', [primaryName]),
+                      : [
+                          AppCopy.text('ui31d6d95d', [primaryName]),
+                          // Say so before a friend is picked, not after.
+                          if (summarizeSelectedFiles(controller.selectedFiles)
+                              .exceedsFriendInternetLimit)
+                            AppCopy.text('uiFriendInternetLimitNote', [
+                              FileSizeFormatter.format(
+                                  friendInternetSendLimitBytes)
+                            ]),
+                        ].join(' '),
                 );
               }),
             ),

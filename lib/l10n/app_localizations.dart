@@ -6922,6 +6922,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{p0} of {p1}'**
   String uiTransferBytesOf(String p0, String p1);
+
+  /// No description provided for @uiFriendInternetLimitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends can receive up to {p0} per send over the internet. Your own devices can take more.'**
+  String uiFriendInternetLimitNote(String p0);
+
+  /// No description provided for @uiDropToAddFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop to add files'**
+  String get uiDropToAddFiles;
+
+  /// No description provided for @uiBrowseOrDropFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop files here, or choose photos, videos, documents, or archives'**
+  String get uiBrowseOrDropFiles;
 }
 
 class _AppLocalizationsDelegate

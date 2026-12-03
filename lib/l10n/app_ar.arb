@@ -1249,5 +1249,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "uiFriendInternetLimitNote": "يمكن للأصدقاء استلام ما يصل إلى {p0} في كل إرسال عبر الإنترنت. أجهزتك تتسع لأكثر.",
+  "@uiFriendInternetLimitNote": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDropToAddFiles": "أفلت الملفات لإضافتها",
+  "uiBrowseOrDropFiles": "أفلت الملفات هنا، أو اختر صورًا أو فيديوهات أو مستندات أو أرشيفات"
 }
