@@ -2365,6 +2365,67 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String ui75655f13(String p0) {
+    return '$p0 wants to send you a file';
+  }
+
+  @override
+  String get ui7f9bd4c => 'Could not receive this file';
+
+  @override
+  String get uia62c1875 => 'Could not send this file';
+
+  @override
+  String get uia4392345 => 'Receiving';
+
+  @override
+  String get ui83fd00e9 => 'Sending';
+
+  @override
+  String get uie84a8faf => 'Delivered';
+
+  @override
+  String get uiffb5b7dd => 'Waiting for the recipient to save';
+
+  @override
+  String get ui4d2c3701 => 'Alerts you when someone wants to send you files';
+
+  @override
+  String get ui5be345b4 => 'Shows files while they are being sent or received';
+
+  @override
+  String get ui1d2c3b8b => 'Finished transfers';
+
+  @override
+  String get uif92c11a3 => 'Tells you when a transfer finishes or fails';
+
+  @override
+  String get uiae17e2d0 => 'Live transfer updates';
+
+  @override
+  String get ui9d70a4 =>
+      'Shows active transfers as a live update in the status bar';
+
+  @override
+  String get ui4f5a851d => 'Background transfers';
+
+  @override
+  String get ui8cc7feb0 =>
+      'Keeps transfers running while Zap is in the background';
+
+  @override
+  String get ui682e977 => 'Other updates';
+
+  @override
+  String get uid5e1cfac => 'Other notifications from Zap';
+
+  @override
+  String get ui3ecdc898 => 'Transfer in progress';
+
+  @override
+  String get uid63ab2d5 => 'Keeping your transfer running in the background';
+
+  @override
   String get ui9ddc09b => 'Saved on this device';
 
   @override

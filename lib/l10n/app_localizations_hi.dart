@@ -2386,6 +2386,66 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String ui75655f13(String p0) {
+    return '$p0 आपको एक फ़ाइल भेजना चाहते हैं';
+  }
+
+  @override
+  String get ui7f9bd4c => 'यह फ़ाइल प्राप्त नहीं हो सकी';
+
+  @override
+  String get uia62c1875 => 'यह फ़ाइल भेजी नहीं जा सकी';
+
+  @override
+  String get uia4392345 => 'प्राप्त हो रही है';
+
+  @override
+  String get ui83fd00e9 => 'भेजी जा रही है';
+
+  @override
+  String get uie84a8faf => 'पहुँच गई';
+
+  @override
+  String get uiffb5b7dd => 'प्राप्तकर्ता के सहेजने का इंतज़ार है';
+
+  @override
+  String get ui4d2c3701 => 'जब कोई आपको फ़ाइलें भेजना चाहे तो सूचित करता है';
+
+  @override
+  String get ui5be345b4 => 'भेजी या प्राप्त की जा रही फ़ाइलें दिखाता है';
+
+  @override
+  String get ui1d2c3b8b => 'पूरे हुए ट्रांसफर';
+
+  @override
+  String get uif92c11a3 => 'ट्रांसफर पूरा होने या विफल होने पर बताता है';
+
+  @override
+  String get uiae17e2d0 => 'लाइव ट्रांसफर अपडेट';
+
+  @override
+  String get ui9d70a4 => 'स्टेटस बार में चल रहे ट्रांसफर लाइव दिखाता है';
+
+  @override
+  String get ui4f5a851d => 'बैकग्राउंड ट्रांसफर';
+
+  @override
+  String get ui8cc7feb0 =>
+      'Zap बैकग्राउंड में होने पर भी ट्रांसफर जारी रखता है';
+
+  @override
+  String get ui682e977 => 'अन्य अपडेट';
+
+  @override
+  String get uid5e1cfac => 'Zap की अन्य सूचनाएँ';
+
+  @override
+  String get ui3ecdc898 => 'ट्रांसफर चल रहा है';
+
+  @override
+  String get uid63ab2d5 => 'आपका ट्रांसफर बैकग्राउंड में जारी है';
+
+  @override
   String get ui9ddc09b => 'इस डिवाइस पर सहेजा गया';
 
   @override

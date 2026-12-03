@@ -10,6 +10,8 @@ import '../../../../../../shared/get_storage_test_support.dart';
 
 class _LocalNotifications implements FlutterLocalNotificationsPlugin {
   NotificationDetails? details;
+  final shown =
+      <({int id, String? title, String? body, NotificationDetails? details})>[];
   @override
   Future<void> show({
     required int id,
@@ -19,6 +21,7 @@ class _LocalNotifications implements FlutterLocalNotificationsPlugin {
     String? payload,
   }) async {
     details = notificationDetails;
+    shown.add((id: id, title: title, body: body, details: notificationDetails));
   }
 
   @override
@@ -69,25 +72,19 @@ void main() {
         ongoing: ongoing,
       );
 
-  test('Windows throttles progress but immediately posts a changed stage',
-      () async {
+  bool toasted() => calls.any((call) => call.method == 'notify');
+
+  test('Windows shows no toast for progress, only for the result', () async {
+    await post(TransferNotificationStage.connecting);
     await post(TransferNotificationStage.transferring);
-    final firstCount = calls.length;
-    expect(firstCount, greaterThan(0));
-    await post(TransferNotificationStage.transferring);
-    expect(calls.length, firstCount);
-    await post(TransferNotificationStage.failed, ongoing: false);
-    expect(calls.length, greaterThan(firstCount));
-    final terminalCount = calls.length;
-    await post(TransferNotificationStage.transferring);
-    expect(calls.length, greaterThan(terminalCount));
+    expect(toasted(), isFalse);
+    await post(TransferNotificationStage.completed, ongoing: false);
+    expect(toasted(), isTrue);
   });
 
-  test('disabling progress alerts closes tracked Windows transfers', () async {
-    await post(TransferNotificationStage.transferring);
-    calls.clear();
-    await service.updateNotificationPreferences(progressAlertsEnabled: false);
-    expect(calls.any((call) => call.method == 'close'), isTrue);
+  test('Windows toasts a failed transfer', () async {
+    await post(TransferNotificationStage.failed, ongoing: false);
+    expect(toasted(), isTrue);
   });
 
   test('Android Cancel routes to the isolate that owns active transfers',
@@ -97,5 +94,54 @@ void main() {
     final cancel = notifications.details!.android!.actions!.single;
     expect(cancel.id, NotificationService.cancelTransferActionId);
     expect(cancel.showsUserInterface, isTrue);
+  });
+
+  test('Android progress is silent, on its own channel, with a percent',
+      () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    await post(TransferNotificationStage.transferring);
+    final shown = notifications.shown.last;
+    final android = shown.details!.android!;
+    expect(android.channelId, ZapNotificationChannels.progress);
+    expect(android.importance, Importance.low);
+    expect(android.ongoing, isTrue);
+    expect(android.groupKey, isNull);
+    expect(shown.body, 'Sending · 20%');
+  });
+
+  test('Android results alert once, bundle, and offer View history', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    await service.completeTransferNotification(
+      transferId: 'transfer-1',
+      fileName: 'file.zip',
+      isDownload: true,
+    );
+    final result =
+        notifications.shown.firstWhere((item) => item.title == 'file.zip');
+    final android = result.details!.android!;
+    expect(result.body, 'Saved on this device');
+    expect(android.channelId, ZapNotificationChannels.results);
+    expect(android.groupKey, ZapNotificationChannels.resultsGroupKey);
+    expect(android.autoCancel, isTrue);
+    expect(android.timeoutAfter, isNull);
+    expect(android.actions!.single.title, 'View history');
+    final summary = notifications.shown.last.details!.android!;
+    expect(summary.setAsGroupSummary, isTrue);
+  });
+
+  test('a failure keeps the caller reason in the expanded text', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    await service.failTransferNotification(
+      transferId: 'transfer-1',
+      fileName: 'file.zip',
+      isDownload: false,
+      status: 'Recipient could not save the file',
+    );
+    final result =
+        notifications.shown.firstWhere((item) => item.title == 'file.zip');
+    expect(result.body, 'Could not send this file');
+    final style =
+        result.details!.android!.styleInformation! as BigTextStyleInformation;
+    expect(style.bigText, contains('Recipient could not save the file'));
   });
 }

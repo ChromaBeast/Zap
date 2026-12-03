@@ -1165,6 +1165,32 @@
       }
     }
   },
+  "ui75655f13": "{p0} wants to send you a file",
+  "@ui75655f13": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "ui7f9bd4c": "Could not receive this file",
+  "uia62c1875": "Could not send this file",
+  "uia4392345": "Receiving",
+  "ui83fd00e9": "Sending",
+  "uie84a8faf": "Delivered",
+  "uiffb5b7dd": "Waiting for the recipient to save",
+  "ui4d2c3701": "Alerts you when someone wants to send you files",
+  "ui5be345b4": "Shows files while they are being sent or received",
+  "ui1d2c3b8b": "Finished transfers",
+  "uif92c11a3": "Tells you when a transfer finishes or fails",
+  "uiae17e2d0": "Live transfer updates",
+  "ui9d70a4": "Shows active transfers as a live update in the status bar",
+  "ui4f5a851d": "Background transfers",
+  "ui8cc7feb0": "Keeps transfers running while Zap is in the background",
+  "ui682e977": "Other updates",
+  "uid5e1cfac": "Other notifications from Zap",
+  "ui3ecdc898": "Transfer in progress",
+  "uid63ab2d5": "Keeping your transfer running in the background",
   "ui9ddc09b": "Saved on this device",
   "uib3eed218": "Saved on recipient device",
   "ui7d00138b": "Transfer active on this device",

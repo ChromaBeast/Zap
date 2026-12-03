@@ -2362,6 +2362,66 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String ui75655f13(String p0) {
+    return 'يريد $p0 إرسال ملف إليك';
+  }
+
+  @override
+  String get ui7f9bd4c => 'تعذّر استلام هذا الملف';
+
+  @override
+  String get uia62c1875 => 'تعذّر إرسال هذا الملف';
+
+  @override
+  String get uia4392345 => 'جارٍ الاستلام';
+
+  @override
+  String get ui83fd00e9 => 'جارٍ الإرسال';
+
+  @override
+  String get uie84a8faf => 'تم التسليم';
+
+  @override
+  String get uiffb5b7dd => 'في انتظار حفظ المستلم للملف';
+
+  @override
+  String get ui4d2c3701 => 'ينبّهك عندما يريد أحد إرسال ملفات إليك';
+
+  @override
+  String get ui5be345b4 => 'يعرض الملفات أثناء إرسالها أو استلامها';
+
+  @override
+  String get ui1d2c3b8b => 'عمليات النقل المنتهية';
+
+  @override
+  String get uif92c11a3 => 'يخبرك عند انتهاء النقل أو فشله';
+
+  @override
+  String get uiae17e2d0 => 'تحديثات النقل المباشرة';
+
+  @override
+  String get ui9d70a4 =>
+      'يعرض عمليات النقل الجارية كتحديث مباشر في شريط الحالة';
+
+  @override
+  String get ui4f5a851d => 'النقل في الخلفية';
+
+  @override
+  String get ui8cc7feb0 => 'يواصل عمليات النقل أثناء عمل Zap في الخلفية';
+
+  @override
+  String get ui682e977 => 'تحديثات أخرى';
+
+  @override
+  String get uid5e1cfac => 'إشعارات أخرى من Zap';
+
+  @override
+  String get ui3ecdc898 => 'النقل قيد التقدّم';
+
+  @override
+  String get uid63ab2d5 => 'يستمر النقل في الخلفية';
+
+  @override
   String get ui9ddc09b => 'تم الحفظ على هذا الجهاز';
 
   @override

@@ -1,5 +1,7 @@
 part of '../notification_service.dart';
 
+/// Action titles are fixed when categories register, i.e. in the language
+/// active at launch.
 DarwinInitializationSettings _buildDarwinInitializationSettings() {
   return DarwinInitializationSettings(
     notificationCategories: <DarwinNotificationCategory>[
@@ -8,14 +10,14 @@ DarwinInitializationSettings _buildDarwinInitializationSettings() {
         actions: <DarwinNotificationAction>[
           DarwinNotificationAction.plain(
             NotificationService.acceptTransferActionId,
-            'Accept',
+            AppCopy.text('ui50b26149'),
             options: <DarwinNotificationActionOption>{
               DarwinNotificationActionOption.foreground,
             },
           ),
           DarwinNotificationAction.plain(
             NotificationService.declineTransferActionId,
-            'Decline',
+            AppCopy.text('ui58eaef39'),
             options: <DarwinNotificationActionOption>{
               DarwinNotificationActionOption.foreground,
               DarwinNotificationActionOption.destructive,
@@ -28,7 +30,7 @@ DarwinInitializationSettings _buildDarwinInitializationSettings() {
         actions: <DarwinNotificationAction>[
           DarwinNotificationAction.plain(
             NotificationService.cancelTransferActionId,
-            'Cancel',
+            AppCopy.text('ui35afca3b'),
             options: <DarwinNotificationActionOption>{
               DarwinNotificationActionOption.destructive,
             },
@@ -40,7 +42,7 @@ DarwinInitializationSettings _buildDarwinInitializationSettings() {
         actions: <DarwinNotificationAction>[
           DarwinNotificationAction.plain(
             NotificationService.openFileActionId,
-            'Open',
+            AppCopy.text('ui79d04770'),
             options: <DarwinNotificationActionOption>{
               DarwinNotificationActionOption.foreground,
             },

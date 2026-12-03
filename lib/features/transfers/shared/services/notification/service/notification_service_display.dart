@@ -1,7 +1,6 @@
 part of '../notification_service.dart';
 
 const Duration _transferRequestUiSuppressionWindow = Duration(seconds: 10);
-const Duration _transferIconAnimationInterval = Duration(milliseconds: 1500);
 const Duration _transferRequestResolveRetryDelay = Duration(milliseconds: 300);
 const int _transferRequestResolveRetryAttempts = 8;
 
@@ -117,11 +116,6 @@ bool _isMainShellActive() {
   return isMainShellVisible();
 }
 
-String _progressBody(String body, double progress) {
-  final percent = (progress * 100).clamp(0, 100).round();
-  return '$body ($percent%)';
-}
-
 extension NotificationServiceDisplay on NotificationService {
   Future<void> dismissTransferRequestNotification(String requestId) async {
     final normalized = requestId.trim();
@@ -168,6 +162,7 @@ extension NotificationServiceDisplay on NotificationService {
       iOS: payload is TransferRequestNotificationPayload
           ? const DarwinNotificationDetails(
               categoryIdentifier: NotificationService.transferRequestCategoryId,
+              threadIdentifier: _darwinRequestsThread,
             )
           : null,
     );
