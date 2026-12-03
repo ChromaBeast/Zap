@@ -18,12 +18,12 @@ the CI run, force-update and per-route kill switch exist in Remote Config.
 ## P0 — Blockers (do before pressing "Release to production")
 
 ### Release build & version
-- [x] Version bumped to `1.0.85+96` (`v1.0.84` / `+95` was already tagged
+- [x] Version bumped to `1.0.86+97` (`v1.0.85` / `+96` was already tagged
       and shipped by CI; Play rejects a reused version code). **[repo]**
-- [x] `96.txt` changelogs added in `en-US` and `en-GB`: clearer
-      Auto / Nearby / Internet connection picker. **[repo]**
+- [x] `97.txt` changelogs added in `en-US` and `en-GB`: 10 new languages,
+      redesigned notifications, transfer recovery and batch summary. **[repo]**
 - [ ] Merge the version bump, then tag it from `main`
-      (`git tag v1.0.85 && git push origin v1.0.85`) so the
+      (`git tag v1.0.86 && git push origin v1.0.86`) so the
       `deploy_android.yml` workflow builds the signed AAB and uploads to
       internal → closed (alpha). **[repo]**
 - [ ] Confirm the CI run passed and the AAB in Play Console shows
@@ -39,7 +39,7 @@ the CI run, force-update and per-route kill switch exist in Remote Config.
       `.github/workflows/deploy_android.yml` in `ChromaBeast/Zap`), and the repo's `workloadIdentityUser` binding on the
       service account are set up. **[console]**
 - [ ] First release run: confirm the "Upload Dart debug symbols to
-      Crashlytics" step passes in the `v1.0.85` workflow run. **[repo]**
+      Crashlytics" step passes in the `v1.0.86` workflow run. **[repo]**
 - [ ] Trigger a test crash on the prod build (internal track) and confirm it
       appears in Crashlytics with readable frames. **[console]**
 
