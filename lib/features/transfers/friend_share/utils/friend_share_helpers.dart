@@ -152,14 +152,15 @@ extension FriendShareHelpers on FriendShareWorkflow {
   void _setRetryActions(
     Iterable<String> transferIds, {
     required Future<void> Function() onRetry,
-    String label = 'Retry',
+    String? label,
   }) {
+    final retryLabel = label ?? AppCopy.text('ui8036af59');
     final ids = transferIds.toList(growable: false);
     for (final id in ids) {
       _cancelScheduledCleanup(id);
       _setActions(
         id,
-        primaryLabel: label,
+        primaryLabel: retryLabel,
         primaryAction: () {
           for (final retryId in ids) {
             _cancelScheduledCleanup(retryId);

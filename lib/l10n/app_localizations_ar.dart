@@ -1447,10 +1447,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get ui625e6b4b => 'WebRTC غير مدعوم';
+  String get ui625e6b4b => 'لا يمكن الإرسال من هذا الجهاز';
 
   @override
-  String get ui15fdc3ba => 'لا يمكن لهذا الجهاز إنشاء اتصالات نظيرة.';
+  String get ui15fdc3ba =>
+      'لا يستطيع هذا الجهاز إنشاء اتصالات مباشرة. حدّث Zap أو أرسل من جهاز آخر.';
 
   @override
   String get uia7785792 => 'مطلوب صديق';
@@ -2062,7 +2063,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ui9620257b =>
-      'حدد جهازًا قريبًا على نفس شبكة Wi-Fi أو نقطة الاتصال، أو اختر جهاز التحكم عن بعد.';
+      'اختر جهازًا قريبًا على نفس شبكة Wi-Fi أو نقطة الاتصال، أو اختر الإنترنت.';
 
   @override
   String ui6e664a47(String p0) {
@@ -2096,12 +2097,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String uiec8c7db2(String p0, String p1) {
-    return 'تمت إضافة ملف (ملفات) $p0 من $p1.';
+    return 'تمت إضافة $p0 ملفات من $p1.';
   }
 
   @override
   String uicc0eb1a(String p0) {
-    return 'تم تخطي الملف (الملفات) المكررة $p0';
+    return 'تم تخطي $p0 ملفات مكررة';
   }
 
   @override
@@ -2109,12 +2110,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String ui856d5122(String p0, String p1) {
-    return 'ملف (ملفات) $p0 في قائمة الانتظار لـ $p1.';
+    return '$p0 ملفات في قائمة الانتظار لـ $p1.';
   }
 
   @override
   String get ui300cf4c9 =>
-      'قم بتوصيل كلا الجهازين بنفس شبكة Wi-Fi أو نقطة الاتصال، أو اختر Remote.';
+      'وصّل الجهازين بنفس شبكة Wi-Fi أو نقطة الاتصال، أو اختر الإنترنت.';
 
   @override
   String get uibdb86db1 => 'اختر الملفات أولاً';
@@ -2141,7 +2142,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get uie70470ef =>
-      'اختر جهازًا متصلاً بنفس شبكة Wi-Fi أو نقطة الاتصال، أو استخدم جهاز التحكم عن بعد.';
+      'اختر جهازًا على نفس شبكة Wi-Fi أو نقطة الاتصال، أو استخدم الإنترنت.';
 
   @override
   String get ui8aca607b => 'تم قبوله على هذا الجهاز.';
@@ -2548,7 +2549,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'يكون هذا الجهاز مرئيًا على نفس الشبكة المحلية لمدة 15 دقيقة.';
 
   @override
-  String get ui37c9f0fa => 'استخدم جهاز التحكم عن بعد';
+  String get ui37c9f0fa => 'استخدم الإنترنت';
 
   @override
   String get ui6a7bbb34 => 'إضافة صديق';
@@ -2557,7 +2558,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get uiaff0c27f => 'خيارات الاتصال';
 
   @override
-  String get uiafa6c0a3 => 'أعد محاولة الاكتشاف';
+  String get uiafa6c0a3 => 'ابحث مرة أخرى';
 
   @override
   String get uib46dd872 => 'لا يمكن معاينة هذا المحتوى.';
@@ -3085,7 +3086,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String uid7a29917(String p0) {
-    return 'ملف (ملفات) $p0 تفتقد المسار. قم بإزالتها أو استبدالها قبل الإرسال.';
+    return '$p0 ملفات تفتقد المسار. أزِلها أو استبدلها قبل الإرسال.';
   }
 
   @override
@@ -3605,4 +3606,109 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get uiTransferFailedReceiveHint =>
       'انقطع الاتصال قبل اكتمال هذا الملف. اطلب من المرسل إرساله مرة أخرى.';
+
+  @override
+  String get uiTargetNearbyDevice => 'جهاز قريب';
+
+  @override
+  String get uiTargetOnYourNetwork => 'على شبكتك';
+
+  @override
+  String get uiTargetCloseBy => 'بالقرب منك';
+
+  @override
+  String get uiTargetOpenZapOnDevice => 'افتح Zap على هذا الجهاز';
+
+  @override
+  String get uiTargetOnYourWifi => 'على شبكة Wi-Fi لديك';
+
+  @override
+  String get uiTargetNotFoundNearby => 'لم يُعثر عليه بالقرب بعد';
+
+  @override
+  String get uiTargetOverInternet => 'عبر الإنترنت';
+
+  @override
+  String get uiTargetOfflineRequest => 'غير متصل · سيصله طلب';
+
+  @override
+  String get uiTargetFriendFallback => 'صديق';
+
+  @override
+  String get uiTargetRoleMyDevice => 'جهازي';
+
+  @override
+  String get uiTargetAvailable => 'متاح';
+
+  @override
+  String get uiModeAutoSummary =>
+      'يتصل تلقائيًا: عبر الشبكة القريبة عند الإمكان، وإلا عبر الإنترنت.';
+
+  @override
+  String get uiHotspotHelpLink => 'لا توجد شبكة Wi-Fi؟ استخدم نقطة اتصال';
+
+  @override
+  String get uiHotspotHelpTitle => 'المشاركة بدون Wi-Fi';
+
+  @override
+  String get uiHotspotHelpIntro =>
+      'يمكن أن تكون نقطة اتصال أحد الهواتف هي الشبكة. عندها يرسل Zap مباشرة بين الجهازين.';
+
+  @override
+  String get uiHotspotStepTurnOn =>
+      'على أحد الهواتف، شغّل نقطة الاتصال من الإعدادات.';
+
+  @override
+  String get uiHotspotStepJoin =>
+      'على الجهاز الآخر، اتصل بشبكة Wi-Fi لنقطة الاتصال هذه.';
+
+  @override
+  String get uiHotspotStepOpen =>
+      'افتح Zap على الجهازين. سيظهر الجهاز الآخر ضمن \"قريب\".';
+
+  @override
+  String get uiHotspotHelpNoData =>
+      'الملفات المرسلة بهذه الطريقة لا تستهلك بيانات الجوال.';
+
+  @override
+  String get uiHotspotHelpDone => 'حسنًا';
+
+  @override
+  String uiPickerNoMatches(String p0) {
+    return 'لا أحد يطابق \"$p0\"';
+  }
+
+  @override
+  String get uiFileCountOne => 'ملف واحد';
+
+  @override
+  String uiFileCountMany(String p0) {
+    return '$p0 ملفات';
+  }
+
+  @override
+  String uiFilesQueuedOne(String p0, String p1) {
+    return 'ملف واحد في قائمة الانتظار لـ $p1.';
+  }
+
+  @override
+  String uiFilesAddedOne(String p0, String p1) {
+    return 'تمت إضافة ملف واحد من $p1.';
+  }
+
+  @override
+  String get uiDuplicatesSkippedOne => 'تم تخطي ملف مكرر واحد';
+
+  @override
+  String get uiMissingPathOne =>
+      'ملف واحد يفتقد المسار. أزِله أو استبدله قبل الإرسال.';
+
+  @override
+  String get uiPickerNoOneYet => 'لا يوجد من ترسل إليه بعد';
+
+  @override
+  String get uiSelectionDirectPicks => 'الملفات المختارة';
+
+  @override
+  String get uiSelectionRootFolder => 'المجلد الرئيسي';
 }

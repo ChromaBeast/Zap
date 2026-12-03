@@ -172,7 +172,7 @@ class _InvalidFilesNotice extends StatelessWidget {
                 const SizedBox(width: AppTokens.space8),
                 Expanded(
                   child: Text(
-                    AppCopy.text('uid7a29917', [invalidCount.toString()]),
+                    AppCopy.count(invalidCount, 'uiMissingPathOne', 'uid7a29917'),
                     style: AppTokens.bodyMd.copyWith(
                       color: danger,
                       fontWeight: FontWeight.w600,

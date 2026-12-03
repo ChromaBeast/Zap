@@ -92,7 +92,7 @@ void main() {
     final groups = groupSelectionFiles(files, mode: SelectionGroupMode.path);
     expect(
       groups.map((group) => group.label),
-      ['Direct picks', 'Root folder', 'docs', 'docs/sub'],
+      ['Picked files', 'Top folder', 'docs', 'docs/sub'],
     );
   });
 }

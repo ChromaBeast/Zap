@@ -20,6 +20,7 @@ import 'package:zap/shared/widgets/surfaces/bottom_sheet_drag_handle.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/transfer_mode_selector.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/device_picker_empty_card.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/device_picker_section.dart';
 
 part 'send_target_picker_sheet_tiles.dart';
 part 'send_target_picker_sheet_target_tiles.dart';

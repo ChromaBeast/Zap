@@ -1,4 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/hotspot_help_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -36,7 +37,9 @@ class DevicePickerEmptyCard extends StatelessWidget {
           const HomeIconTile(icon: LucideIcons.radar, size: 48),
           const SizedBox(height: AppTokens.space12),
           Text(
-            AppCopy.text('uie99bd022'),
+            AppCopy.text(mode == TransferSendMode.remote
+                ? 'uiPickerNoOneYet'
+                : 'uie99bd022'),
             style: AppTokens.titleLg.copyWith(
               color: AppTokens.textFor(context),
             ),
@@ -79,6 +82,14 @@ class DevicePickerEmptyCard extends StatelessWidget {
                       : AppButtonVariant.primary,
                   icon: LucideIcons.user_plus,
                   onTap: () => Zap.toNamed(AppRoutes.addFriend),
+                ),
+              if (mode != TransferSendMode.remote)
+                AppButton(
+                  label: AppCopy.text('uiHotspotHelpLink'),
+                  size: AppButtonSize.md,
+                  variant: AppButtonVariant.ghost,
+                  icon: LucideIcons.wifi_off,
+                  onTap: showHotspotHelpSheet,
                 ),
             ],
           ),

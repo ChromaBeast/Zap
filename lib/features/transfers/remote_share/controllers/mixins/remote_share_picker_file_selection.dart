@@ -68,7 +68,7 @@ mixin _RemoteSharePickerFileSelectionMixin
             skippedFiles.map((file) => file.name).toList(growable: false),
       );
       AppToast.info(
-        AppCopy.text('uicc0eb1a', [(skippedCount).toString()]),
+        AppCopy.count(skippedCount, 'uiDuplicatesSkippedOne', 'uicc0eb1a'),
       );
     } else {
       selectionDedupeSummary.value = const SelectionDedupeSummary();
@@ -116,8 +116,8 @@ mixin _RemoteSharePickerFileSelectionMixin
       }
       AppToast.success(
         AppCopy.text('ui835808fb'),
-        detail: AppCopy.text('ui856d5122',
-            [(files.length).toString(), (device.name).toString()]),
+        detail: AppCopy.count(files.length, 'uiFilesQueuedOne', 'ui856d5122',
+            [device.name]),
       );
     } catch (e) {
       ErrorFeedbackMapper.showToast(
@@ -151,7 +151,7 @@ mixin _RemoteSharePickerFileSelectionMixin
       } else {
         if (sendMode.value == TransferSendMode.local) {
           throw StateError(
-              'Local connection unavailable. Choose a nearby device on the same Wi-Fi or use Remote.');
+              'Local connection unavailable. Choose a nearby device on the same Wi-Fi or use Internet.');
         }
         await Zap.find<FriendShareRuntimeService>().queueSendBatch(
           files,
@@ -167,8 +167,8 @@ mixin _RemoteSharePickerFileSelectionMixin
 
       AppToast.success(
         AppCopy.text('ui835808fb'),
-        detail: AppCopy.text(
-            'ui856d5122', [(files.length).toString(), (friendName).toString()]),
+        detail: AppCopy.count(files.length, 'uiFilesQueuedOne', 'ui856d5122',
+            [friendName]),
       );
     } catch (e) {
       ErrorFeedbackMapper.showToast(
@@ -206,8 +206,8 @@ mixin _RemoteSharePickerFileSelectionMixin
       }
       AppToast.success(
         AppCopy.text('ui835808fb'),
-        detail: AppCopy.text('ui856d5122',
-            [(files.length).toString(), (peer.displayName).toString()]),
+        detail: AppCopy.count(files.length, 'uiFilesQueuedOne', 'ui856d5122',
+            [peer.displayName]),
       );
       return true;
     } catch (e) {

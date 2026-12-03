@@ -47,8 +47,8 @@ void main() {
       (tester) async {
     await pumpRow(tester, failedRow(isDownload: true));
 
-    expect(find.textContaining('Ask the sender to send it again'),
-        findsOneWidget);
+    expect(
+        find.textContaining('Ask the sender to send it again'), findsOneWidget);
     expect(find.text('Setup checklist'), findsOneWidget);
     expect(find.text('Dismiss'), findsOneWidget);
 

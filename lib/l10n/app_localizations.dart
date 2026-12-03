@@ -2822,13 +2822,13 @@ abstract class AppLocalizations {
   /// No description provided for @ui625e6b4b.
   ///
   /// In en, this message translates to:
-  /// **'WebRTC not supported'**
+  /// **'Can\'t send from this device'**
   String get ui625e6b4b;
 
   /// No description provided for @ui15fdc3ba.
   ///
   /// In en, this message translates to:
-  /// **'This device cannot establish peer connections.'**
+  /// **'This device can\'t make direct connections. Update Zap or send from another device.'**
   String get ui15fdc3ba;
 
   /// No description provided for @uia7785792.
@@ -3944,7 +3944,7 @@ abstract class AppLocalizations {
   /// No description provided for @ui9620257b.
   ///
   /// In en, this message translates to:
-  /// **'Select a nearby device on the same Wi-Fi or hotspot, or choose Remote.'**
+  /// **'Select a nearby device on the same Wi-Fi or hotspot, or choose Internet.'**
   String get ui9620257b;
 
   /// No description provided for @ui6e664a47.
@@ -4004,13 +4004,13 @@ abstract class AppLocalizations {
   /// No description provided for @uiec8c7db2.
   ///
   /// In en, this message translates to:
-  /// **'{p0} file(s) added from {p1}.'**
+  /// **'{p0} files added from {p1}.'**
   String uiec8c7db2(String p0, String p1);
 
   /// No description provided for @uicc0eb1a.
   ///
   /// In en, this message translates to:
-  /// **'{p0} duplicate file(s) skipped'**
+  /// **'{p0} duplicate files skipped'**
   String uicc0eb1a(String p0);
 
   /// No description provided for @ui835808fb.
@@ -4022,13 +4022,13 @@ abstract class AppLocalizations {
   /// No description provided for @ui856d5122.
   ///
   /// In en, this message translates to:
-  /// **'{p0} file(s) queued for {p1}.'**
+  /// **'{p0} files queued for {p1}.'**
   String ui856d5122(String p0, String p1);
 
   /// No description provided for @ui300cf4c9.
   ///
   /// In en, this message translates to:
-  /// **'Connect both devices to the same Wi-Fi or hotspot, or choose Remote.'**
+  /// **'Connect both devices to the same Wi-Fi or hotspot, or choose Internet.'**
   String get ui300cf4c9;
 
   /// No description provided for @uibdb86db1.
@@ -4076,7 +4076,7 @@ abstract class AppLocalizations {
   /// No description provided for @uie70470ef.
   ///
   /// In en, this message translates to:
-  /// **'Choose a device on the same Wi-Fi or hotspot, or use Remote.'**
+  /// **'Choose a device on the same Wi-Fi or hotspot, or use Internet.'**
   String get uie70470ef;
 
   /// No description provided for @ui8aca607b.
@@ -4808,7 +4808,7 @@ abstract class AppLocalizations {
   /// No description provided for @ui37c9f0fa.
   ///
   /// In en, this message translates to:
-  /// **'Use Remote'**
+  /// **'Use internet'**
   String get ui37c9f0fa;
 
   /// No description provided for @ui6a7bbb34.
@@ -4826,7 +4826,7 @@ abstract class AppLocalizations {
   /// No description provided for @uiafa6c0a3.
   ///
   /// In en, this message translates to:
-  /// **'Retry discovery'**
+  /// **'Search again'**
   String get uiafa6c0a3;
 
   /// No description provided for @uib46dd872.
@@ -5804,7 +5804,7 @@ abstract class AppLocalizations {
   /// No description provided for @uid7a29917.
   ///
   /// In en, this message translates to:
-  /// **'{p0} file(s) are missing a path. Remove them or replace them before sending.'**
+  /// **'{p0} files are missing a path. Remove or replace them before sending.'**
   String uid7a29917(String p0);
 
   /// No description provided for @ui13d0aec.
@@ -6718,6 +6718,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The connection dropped before this file finished. Ask the sender to send it again.'**
   String get uiTransferFailedReceiveHint;
+
+  /// No description provided for @uiTargetNearbyDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby device'**
+  String get uiTargetNearbyDevice;
+
+  /// No description provided for @uiTargetOnYourNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'On your network'**
+  String get uiTargetOnYourNetwork;
+
+  /// No description provided for @uiTargetCloseBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Close by'**
+  String get uiTargetCloseBy;
+
+  /// No description provided for @uiTargetOpenZapOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Zap on this device'**
+  String get uiTargetOpenZapOnDevice;
+
+  /// No description provided for @uiTargetOnYourWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'On your Wi-Fi'**
+  String get uiTargetOnYourWifi;
+
+  /// No description provided for @uiTargetNotFoundNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found nearby yet'**
+  String get uiTargetNotFoundNearby;
+
+  /// No description provided for @uiTargetOverInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Over the internet'**
+  String get uiTargetOverInternet;
+
+  /// No description provided for @uiTargetOfflineRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · they\'ll get a request'**
+  String get uiTargetOfflineRequest;
+
+  /// No description provided for @uiTargetFriendFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend'**
+  String get uiTargetFriendFallback;
+
+  /// No description provided for @uiTargetRoleMyDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'My device'**
+  String get uiTargetRoleMyDevice;
+
+  /// No description provided for @uiTargetAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get uiTargetAvailable;
+
+  /// No description provided for @uiModeAutoSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Connects automatically: nearby when possible, otherwise over the internet.'**
+  String get uiModeAutoSummary;
+
+  /// No description provided for @uiHotspotHelpLink.
+  ///
+  /// In en, this message translates to:
+  /// **'No Wi-Fi? Use a hotspot'**
+  String get uiHotspotHelpLink;
+
+  /// No description provided for @uiHotspotHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share without Wi-Fi'**
+  String get uiHotspotHelpTitle;
+
+  /// No description provided for @uiHotspotHelpIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'One phone\'s hotspot can be the network. Zap then sends straight between the two devices.'**
+  String get uiHotspotHelpIntro;
+
+  /// No description provided for @uiHotspotStepTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On one phone, turn on its mobile hotspot in Settings.'**
+  String get uiHotspotStepTurnOn;
+
+  /// No description provided for @uiHotspotStepJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'On the other device, join that hotspot\'s Wi-Fi network.'**
+  String get uiHotspotStepJoin;
+
+  /// No description provided for @uiHotspotStepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Zap on both. The other device appears under Nearby.'**
+  String get uiHotspotStepOpen;
+
+  /// No description provided for @uiHotspotHelpNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'Files sent this way do not use mobile data.'**
+  String get uiHotspotHelpNoData;
+
+  /// No description provided for @uiHotspotHelpDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get uiHotspotHelpDone;
+
+  /// No description provided for @uiPickerNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No one matches \"{p0}\"'**
+  String uiPickerNoMatches(String p0);
+
+  /// No description provided for @uiFileCountOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 file'**
+  String get uiFileCountOne;
+
+  /// No description provided for @uiFileCountMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{p0} files'**
+  String uiFileCountMany(String p0);
+
+  /// No description provided for @uiFilesQueuedOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 file queued for {p1}.'**
+  String uiFilesQueuedOne(String p0, String p1);
+
+  /// No description provided for @uiFilesAddedOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 file added from {p1}.'**
+  String uiFilesAddedOne(String p0, String p1);
+
+  /// No description provided for @uiDuplicatesSkippedOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 duplicate file skipped'**
+  String get uiDuplicatesSkippedOne;
+
+  /// No description provided for @uiMissingPathOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 file is missing a path. Remove or replace it before sending.'**
+  String get uiMissingPathOne;
+
+  /// No description provided for @uiPickerNoOneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No one to send to yet'**
+  String get uiPickerNoOneYet;
+
+  /// No description provided for @uiSelectionDirectPicks.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked files'**
+  String get uiSelectionDirectPicks;
+
+  /// No description provided for @uiSelectionRootFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Top folder'**
+  String get uiSelectionRootFolder;
 }
 
 class _AppLocalizationsDelegate

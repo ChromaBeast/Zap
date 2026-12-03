@@ -32,7 +32,7 @@ class _PickerHeaderState extends State<_PickerHeader> {
                 final count = controller.selectedFiles.length;
                 final primaryName = count == 1
                     ? controller.selectedFiles.first.name
-                    : '$count files';
+                    : AppCopy.count(count, 'uiFileCountOne', 'uiFileCountMany');
                 return _SheetTitleBlock(
                   title: AppCopy.text('ui7a1a59cc'),
                   subtitle: count == 0
@@ -58,6 +58,7 @@ class _PickerHeaderState extends State<_PickerHeader> {
             )),
         const SizedBox(height: AppTokens.space12),
         TextField(
+          controller: _pickerQueryController,
           onChanged: (value) => _pickerQuery.value = value,
           decoration: InputDecoration(
             hintText: AppCopy.text('ui95bc003f'),
@@ -73,6 +74,7 @@ class _PickerHeaderState extends State<_PickerHeader> {
 /// Query shared between the header field and the target list. Reset each
 /// time the picker opens.
 final _pickerQuery = ''.signal;
+final _pickerQueryController = TextEditingController();
 
 class _PickerTargets extends StatefulWidget {
   const _PickerTargets({required this.controller, required this.discovery});
@@ -89,6 +91,7 @@ class _PickerTargetsState extends State<_PickerTargets> {
   void initState() {
     super.initState();
     _pickerQuery.value = '';
+    _pickerQueryController.clear();
   }
 
   @override
@@ -100,6 +103,7 @@ class _PickerTargetsState extends State<_PickerTargets> {
     final currentUid = Zap.find<AuthService>().currentUser?.uid;
     return AppSignalBuilder(() {
       final query = _pickerQuery.value;
+      final mode = controller.sendMode.value;
       final devices = targetPrefs.sortDevices(
         controller.deviceService.myDevices
             .where((device) =>
@@ -108,9 +112,14 @@ class _PickerTargetsState extends State<_PickerTargets> {
             .toList(),
         ownerUid: currentUid,
       );
-      final peers = controller.sendMode.value == TransferSendMode.remote
-          ? <OfflineNearbyPeer>[]
-          : discovery.nearbyPeers.toList(growable: false);
+      // Same peers as Home: native discovery in Auto, and never this device
+      // or a saved device twice.
+      final peers = nearbyRecipientPeers(
+        mode: mode,
+        discovery: discovery,
+        currentDeviceId: controller.deviceService.currentDeviceId,
+        savedDeviceIds: devices.map((device) => device.id).toSet(),
+      );
       // A friend found on this network is listed once, under Nearby.
       final nearbyUids = peers.map((peer) => peer.uid).toSet();
       final friends = targetPrefs
@@ -129,8 +138,27 @@ class _PickerTargetsState extends State<_PickerTargets> {
       if (filteredDevices.isEmpty &&
           filteredFriends.isEmpty &&
           filteredPeers.isEmpty) {
+        final hasAnyone =
+            devices.isNotEmpty || friends.isNotEmpty || peers.isNotEmpty;
+        // A search that matches no one is not "still looking for devices".
+        if (hasAnyone && query.trim().isNotEmpty) {
+          return SliverToBoxAdapter(
+            child: _NoSearchMatches(
+              query: query.trim(),
+              onClear: () {
+                _pickerQueryController.clear();
+                _pickerQuery.value = '';
+              },
+            ),
+          );
+        }
         return SliverToBoxAdapter(
-            child: DevicePickerEmptyCard(mode: controller.sendMode.value));
+          child: DevicePickerEmptyCard(
+            mode: mode,
+            onUseRemote: () =>
+                controller.sendMode.value = TransferSendMode.remote,
+          ),
+        );
       }
 
       return SliverMainAxisGroup(
@@ -208,6 +236,36 @@ class _PickerFooter extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Shown when the search field filters every recipient out.
+class _NoSearchMatches extends StatelessWidget {
+  const _NoSearchMatches({required this.query, required this.onClear});
+
+  final String query;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.space24),
+      child: Column(children: [
+        Icon(LucideIcons.search_x,
+            size: 32, color: AppTokens.mutedTextFor(context)),
+        const SizedBox(height: AppTokens.space12),
+        Text(
+          AppCopy.text('uiPickerNoMatches', [query]),
+          textAlign: TextAlign.center,
+          style: AppTokens.titleMd.copyWith(color: AppTokens.textFor(context)),
+        ),
+        const SizedBox(height: AppTokens.space8),
+        TextButton(
+          onPressed: onClear,
+          child: Text(AppCopy.text('ui5a13e946')),
+        ),
+      ]),
     );
   }
 }

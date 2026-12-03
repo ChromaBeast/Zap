@@ -1459,10 +1459,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get ui625e6b4b => 'WebRTC समर्थित नहीं है';
+  String get ui625e6b4b => 'इस डिवाइस से नहीं भेज सकते';
 
   @override
-  String get ui15fdc3ba => 'यह डिवाइस सहकर्मी कनेक्शन स्थापित नहीं कर सकता.';
+  String get ui15fdc3ba =>
+      'यह डिवाइस सीधा कनेक्शन नहीं बना सकता। Zap अपडेट करें या किसी दूसरे डिवाइस से भेजें।';
 
   @override
   String get uia7785792 => 'मित्र की आवश्यकता है';
@@ -2083,7 +2084,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ui9620257b =>
-      'उसी वाई-फाई या हॉटस्पॉट पर नजदीकी डिवाइस का चयन करें, या रिमोट चुनें।';
+      'उसी Wi-Fi या हॉटस्पॉट पर पास का डिवाइस चुनें, या इंटरनेट चुनें।';
 
   @override
   String ui6e664a47(String p0) {
@@ -2117,12 +2118,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String uiec8c7db2(String p0, String p1) {
-    return '$p0 फ़ाइल(फ़ाइलों) को $p1 से जोड़ा गया।';
+    return '$p1 से $p0 फ़ाइलें जोड़ी गईं।';
   }
 
   @override
   String uicc0eb1a(String p0) {
-    return '$p0 डुप्लिकेट फ़ाइल(फ़ाइलों) को छोड़ दिया गया';
+    return '$p0 डुप्लिकेट फ़ाइलें छोड़ी गईं';
   }
 
   @override
@@ -2130,12 +2131,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String ui856d5122(String p0, String p1) {
-    return '$p1 के लिए $p0 फ़ाइलें कतारबद्ध हैं।';
+    return '$p1 के लिए $p0 फ़ाइलें कतार में हैं।';
   }
 
   @override
   String get ui300cf4c9 =>
-      'दोनों डिवाइस को एक ही वाई-फ़ाई या हॉटस्पॉट से कनेक्ट करें, या रिमोट चुनें।';
+      'दोनों डिवाइस को एक ही Wi-Fi या हॉटस्पॉट से जोड़ें, या इंटरनेट चुनें।';
 
   @override
   String get uibdb86db1 => 'पहले फ़ाइलें चुनें';
@@ -2163,7 +2164,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get uie70470ef =>
-      'एक ही वाई-फाई या हॉटस्पॉट पर एक डिवाइस चुनें, या रिमोट का उपयोग करें।';
+      'उसी Wi-Fi या हॉटस्पॉट पर कोई डिवाइस चुनें, या इंटरनेट इस्तेमाल करें।';
 
   @override
   String get ui8aca607b => 'इस डिवाइस पर स्वीकृत.';
@@ -2577,7 +2578,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह डिवाइस उसी लोकल नेटवर्क पर 15 मिनट तक दिखाई देती है।';
 
   @override
-  String get ui37c9f0fa => 'रिमोट का प्रयोग करें';
+  String get ui37c9f0fa => 'इंटरनेट इस्तेमाल करें';
 
   @override
   String get ui6a7bbb34 => 'दोस्त जोड़ें';
@@ -2586,7 +2587,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get uiaff0c27f => 'कनेक्शन के विकल्प';
 
   @override
-  String get uiafa6c0a3 => 'खोज का पुनः प्रयास करें';
+  String get uiafa6c0a3 => 'फिर से खोजें';
 
   @override
   String get uib46dd872 => 'इस सामग्री का प्रीव्यू नहीं दिखाया जा सका।';
@@ -3129,7 +3130,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String uid7a29917(String p0) {
-    return '$p0 फ़ाइल में पथ गुम है। भेजने से पहले उन्हें हटा दें या बदल दें.';
+    return '$p0 फ़ाइलों का पथ गुम है। भेजने से पहले उन्हें हटाएँ या बदलें।';
   }
 
   @override
@@ -3653,4 +3654,109 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get uiTransferFailedReceiveHint =>
       'यह फ़ाइल पूरी होने से पहले कनेक्शन टूट गया। भेजने वाले से इसे दोबारा भेजने को कहें।';
+
+  @override
+  String get uiTargetNearbyDevice => 'पास का डिवाइस';
+
+  @override
+  String get uiTargetOnYourNetwork => 'आपके नेटवर्क पर';
+
+  @override
+  String get uiTargetCloseBy => 'आपके पास';
+
+  @override
+  String get uiTargetOpenZapOnDevice => 'इस डिवाइस पर Zap खोलें';
+
+  @override
+  String get uiTargetOnYourWifi => 'आपके Wi-Fi पर';
+
+  @override
+  String get uiTargetNotFoundNearby => 'अभी पास में नहीं मिला';
+
+  @override
+  String get uiTargetOverInternet => 'इंटरनेट से';
+
+  @override
+  String get uiTargetOfflineRequest => 'ऑफ़लाइन · उन्हें अनुरोध मिलेगा';
+
+  @override
+  String get uiTargetFriendFallback => 'दोस्त';
+
+  @override
+  String get uiTargetRoleMyDevice => 'मेरा डिवाइस';
+
+  @override
+  String get uiTargetAvailable => 'उपलब्ध';
+
+  @override
+  String get uiModeAutoSummary =>
+      'अपने-आप जुड़ता है: हो सके तो पास से, नहीं तो इंटरनेट से।';
+
+  @override
+  String get uiHotspotHelpLink => 'Wi-Fi नहीं है? हॉटस्पॉट इस्तेमाल करें';
+
+  @override
+  String get uiHotspotHelpTitle => 'Wi-Fi के बिना शेयर करें';
+
+  @override
+  String get uiHotspotHelpIntro =>
+      'किसी एक फ़ोन का हॉटस्पॉट ही नेटवर्क बन सकता है। फिर Zap दोनों डिवाइस के बीच सीधे भेजता है।';
+
+  @override
+  String get uiHotspotStepTurnOn =>
+      'एक फ़ोन पर, सेटिंग्स में मोबाइल हॉटस्पॉट चालू करें।';
+
+  @override
+  String get uiHotspotStepJoin =>
+      'दूसरे डिवाइस पर, उस हॉटस्पॉट के Wi-Fi नेटवर्क से जुड़ें।';
+
+  @override
+  String get uiHotspotStepOpen =>
+      'दोनों पर Zap खोलें। दूसरा डिवाइस \"आस-पास\" के नीचे दिखेगा।';
+
+  @override
+  String get uiHotspotHelpNoData =>
+      'इस तरह भेजी गई फ़ाइलें मोबाइल डेटा इस्तेमाल नहीं करतीं।';
+
+  @override
+  String get uiHotspotHelpDone => 'समझ गया';
+
+  @override
+  String uiPickerNoMatches(String p0) {
+    return '\"$p0\" से कोई मेल नहीं खाता';
+  }
+
+  @override
+  String get uiFileCountOne => '1 फ़ाइल';
+
+  @override
+  String uiFileCountMany(String p0) {
+    return '$p0 फ़ाइलें';
+  }
+
+  @override
+  String uiFilesQueuedOne(String p0, String p1) {
+    return '$p1 के लिए 1 फ़ाइल कतार में है।';
+  }
+
+  @override
+  String uiFilesAddedOne(String p0, String p1) {
+    return '$p1 से 1 फ़ाइल जोड़ी गई।';
+  }
+
+  @override
+  String get uiDuplicatesSkippedOne => '1 डुप्लिकेट फ़ाइल छोड़ी गई';
+
+  @override
+  String get uiMissingPathOne =>
+      '1 फ़ाइल का पथ गुम है। भेजने से पहले उसे हटाएँ या बदलें।';
+
+  @override
+  String get uiPickerNoOneYet => 'अभी भेजने के लिए कोई नहीं है';
+
+  @override
+  String get uiSelectionDirectPicks => 'चुनी गई फ़ाइलें';
+
+  @override
+  String get uiSelectionRootFolder => 'मुख्य फ़ोल्डर';
 }

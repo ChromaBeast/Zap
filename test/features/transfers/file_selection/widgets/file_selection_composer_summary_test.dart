@@ -84,7 +84,7 @@ void main() {
         summarizeSelectedFiles(controller.selectedFiles).countLabel, '2 files');
     expect(find.text('1'), findsOneWidget);
     expect(
-      find.textContaining('file(s) are missing a path'),
+      find.textContaining('missing a path'),
       findsOneWidget,
     );
     expect(find.text('Remove invalid files'), findsOneWidget);

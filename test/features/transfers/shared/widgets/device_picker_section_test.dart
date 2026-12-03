@@ -85,7 +85,7 @@ void main() {
     await pump(tester);
     expect(find.text('Ava nearby'), findsNothing);
     expect(find.text('Ava'), findsOneWidget);
-    expect(find.textContaining('Friend · Internet'), findsWidgets);
+    expect(find.textContaining('Friend · Over the internet'), findsWidgets);
     await tester.tap(find.text('Ava'));
     await tester.pump();
     expect(workflow.friendSends, ['ava']);
@@ -116,7 +116,7 @@ void main() {
     ]);
     await pump(tester);
     expect(find.text('Native only'), findsNothing);
-    expect(find.textContaining('Local connection needs discovery'),
+    expect(find.textContaining('Not found nearby yet'),
         findsOneWidget);
     expect(find.textContaining('My device · Open Zap on this device'),
         findsOneWidget);
@@ -133,7 +133,7 @@ void main() {
     workflow.sendMode.value = TransferSendMode.local;
     await tester.pump();
     await tester.pumpAndSettle();
-    final retry = find.text('Retry discovery');
+    final retry = find.text('Search again');
     expect(retry, findsOneWidget);
     await tester.tap(retry);
     expect(nearby.retries, 1);
