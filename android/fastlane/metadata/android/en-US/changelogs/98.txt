@@ -1,0 +1,3 @@
+• Faster, lighter installs: the app now takes less storage space on your phone.
+• Smoother sending of text and documents over the internet.
+• QR scanning uses Google Play services, making the download smaller.

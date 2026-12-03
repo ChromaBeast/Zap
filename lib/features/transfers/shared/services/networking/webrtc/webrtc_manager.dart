@@ -11,8 +11,7 @@ import 'dart:io'
         Platform,
         FileMode,
         FileSystemException,
-        RandomAccessFile,
-        ZLibEncoder;
+        RandomAccessFile;
 import 'package:flutter/foundation.dart'
     show kDebugMode, kIsWeb, visibleForTesting;
 import 'package:flutter/widgets.dart' show WidgetsBinding, AppLifecycleState;
@@ -42,6 +41,7 @@ import 'models/webrtc_incremental_digest.dart';
 import 'transfer/webrtc_incremental_digest_factory.dart';
 import 'transfer/webrtc_adaptive_send_window.dart';
 import 'transfer/webrtc_compression_policy.dart';
+import 'transfer/webrtc_gzip_worker.dart';
 import 'models/webrtc_stream_inflater.dart';
 
 import 'package:zap/shared/utils/web_file_saver.dart'

@@ -178,6 +178,24 @@ class AnalyticsService extends AppResource {
     }
   }
 
+  /// Log cold-start timing, measured from `bootstrapZapApp`: [preRunMs] up to
+  /// `runApp`, [firstFrameMs] up to the first rendered frame.
+  Future<void> logStartupTiming({
+    required int preRunMs,
+    required int firstFrameMs,
+  }) async {
+    if (!_collectionEnabled) return;
+    try {
+      final analytics = _analytics ?? FirebaseAnalytics.instance;
+      await analytics.logEvent(
+        name: 'startup_timing',
+        parameters: {'pre_run_ms': preRunMs, 'first_frame_ms': firstFrameMs},
+      );
+    } catch (e) {
+      Zap.log('AnalyticsService: logStartupTiming failed: $e');
+    }
+  }
+
   /// Log a custom feature interaction event.
   Future<void> logFeatureUsed(
     String featureName, {

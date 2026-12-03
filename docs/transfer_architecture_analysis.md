@@ -33,9 +33,10 @@ This document provides a comprehensive analysis of the Zap file transfer archite
 > analysis and are historical. Verified against current code:
 > - 2.1 fixed: `lib/shared/utils/transfer_checksum.dart` hashes files of 10MB
 >   or more in a background isolate and reports progress.
-> - 2.2 still open for Nearby Native: `nearby_native_transport_service.dart`
->   still computes each file's checksum inside the per-file loop, so
->   preparation is not pipelined with the previous file's transfer.
+> - 2.2 fixed for peers that advertise `deferredHashCap`: Nearby Native sends
+>   the file at once and hashes it alongside (`_queueDigest` in
+>   `nearby_native_transport_service_digest.dart`). Only legacy peers that
+>   never send a hello still get the checksum up front.
 > - 2.3 partly changed: RTDB progress writes are now throttled to 1500ms
 >   (`_minTimeBetweenWritesMs` in `transfer_progress_helpers.dart`), not 500ms.
 > - 2.4-2.8 not re-verified.
@@ -289,8 +290,11 @@ await _waitForBufferedAmountBelow(
   AAD `fileSize` and the incremental digest all stay in original-file bytes.
   `end` reports `wireBytes`, and finalization waits for it. Output past the
   declared size, or corrupt gzip, fails the receive.
-- Not measured: real SCTP throughput and the CPU cost of gzip on the root
-  isolate. Tests use a fake channel with a simulated drain rate.
+- Deflate runs on a worker isolate (`gzipOnWorker` in
+  `webrtc_gzip_worker.dart`) with at most four read chunks in flight, so it
+  no longer competes with the send loop on the root isolate.
+- Not measured: real SCTP throughput. Tests use a fake channel with a
+  simulated drain rate.
 
 ### 2.9 Encrypted LAN fast path for friends (WebRTC, native)
 

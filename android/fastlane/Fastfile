@@ -17,6 +17,8 @@ platform :android do
 
     # Use absolute path for the AAB file
     aab_path = File.join(project_root, 'build', 'app', 'outputs', 'bundle', 'prodRelease', 'app-prod-release.aab')
+    # Native libs ship uncompressed, so every .so must be 16 KB aligned.
+    sh "python3 #{File.join(project_root, 'scripts', 'check_16kb_page_alignment.py')} #{aab_path}"
     api_key_path = File.expand_path("api-key.json", __dir__)
     pubspec = File.read(File.join(project_root, 'pubspec.yaml'))
     version_code = pubspec.match(/version: .*\+(\d+)/)[1]

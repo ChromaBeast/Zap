@@ -28,7 +28,9 @@ channel, on top of DTLS/SCTP:
    a universal `libzap_crypto.dylib` embedded in `Zap.app/Contents/Frameworks`)
    build the library when Rust is installed; release CI sets
    `ZAP_REQUIRE_NATIVE_CRYPTO=1` so it cannot ship without it. iOS and web use
-   the pool (web never imports `dart:ffi`).
+   the pool (web never imports `dart:ffi`). A first attempt at linking a
+   static library on iOS is on branch `claude/ios-rust-crypto-wip`: it built,
+   but the `zap_*` symbols were not visible in the release binary.
 5. The same library (`lib/shared/native/`) also backs the offline nearby
    cipher (`createOfflineNearbyCipher`, ~39× the Dart pool, which re-expanded
    the key per chunk) and the streaming transfer SHA-256 paths
