@@ -1023,7 +1023,7 @@
   "ui3e142d5e": "Teks",
   "ui8e08e589": "Tautan",
   "ui7e289577": "File {p0} dari {p1}",
-  "uide98eb3e": "Kesalahan render di AppSignalBuilder:",
+  "uide98eb3e": "Layar ini tidak dapat ditampilkan:",
   "uif1c67ab1": "Simpan ke",
   "uief87c8fb": "Jika file sudah ada",
   "uic6e4fcbf": "Permintaan berikutnya akan memakai folder tersimpan dan aturan duplikat Anda.",
@@ -1256,5 +1256,8 @@
   "uiDesktopUpdateInstalling": "Menginstal pembaruan. Zap akan dibuka lagi…",
   "uiDesktopUpdateReadOnly": "Pindahkan Zap ke folder Applications yang dapat ditulis, lalu coba perbarui lagi.",
   "uiDesktopUpdateFailed": "Pembaruan tidak dapat diselesaikan. Periksa koneksi Anda dan coba lagi.",
-  "uiChecklistGetStarted": "Ayo kita siapkan!"
+  "uiChecklistGetStarted": "Ayo kita siapkan!",
+  "uiThemeMatchDevice": "Ikuti perangkat",
+  "uiThemeMatchDeviceHint": "Terang atau gelap, mengikuti perangkat Anda",
+  "uiLanguageMatchDevice": "Bahasa perangkat"
 }

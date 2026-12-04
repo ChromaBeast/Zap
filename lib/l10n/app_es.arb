@@ -1023,7 +1023,7 @@
   "ui3e142d5e": "Texto",
   "ui8e08e589": "Enlace",
   "ui7e289577": "Archivo {p0} de {p1}",
-  "uide98eb3e": "Error de renderizado en AppSignalBuilder:",
+  "uide98eb3e": "No se pudo mostrar esta pantalla:",
   "uif1c67ab1": "Guardar en",
   "uief87c8fb": "Si el archivo ya existe",
   "uic6e4fcbf": "Las próximas solicitudes usarán tu carpeta guardada y tu política de duplicados.",
@@ -1256,5 +1256,8 @@
   "uiDesktopUpdateInstalling": "Instalando actualización. Zap se volverá a abrir…",
   "uiDesktopUpdateReadOnly": "Mueve Zap a una carpeta de Aplicaciones con permiso de escritura y vuelve a intentarlo.",
   "uiDesktopUpdateFailed": "No se pudo completar la actualización. Revisa tu conexión e inténtalo de nuevo.",
-  "uiChecklistGetStarted": "¡Vamos a configurarlo todo!"
+  "uiChecklistGetStarted": "¡Vamos a configurarlo todo!",
+  "uiThemeMatchDevice": "Como el dispositivo",
+  "uiThemeMatchDeviceHint": "Claro u oscuro, según tu dispositivo",
+  "uiLanguageMatchDevice": "Idioma del dispositivo"
 }

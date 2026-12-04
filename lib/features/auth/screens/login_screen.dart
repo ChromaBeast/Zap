@@ -52,7 +52,7 @@ class _LoginScreenState extends State<LoginScreen> {
       await applyStaySignedIn(_rememberMe);
       await Zap.find<AuthService>().signInWithEmailAndPassword(
         _emailController.text.trim(),
-        _passwordController.text.trim(),
+        _passwordController.text,
       );
       TextInput.finishAutofillContext();
       await Zap.offAllNamed(AppRoutes.root);

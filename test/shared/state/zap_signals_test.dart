@@ -156,7 +156,7 @@ void main() {
     })));
     counter.value = 1;
     await tester.pump();
-    expect(find.text('Render Error in AppSignalBuilder:'), findsOneWidget);
+    expect(find.text("This screen couldn't be shown:"), findsOneWidget);
     expect(find.textContaining('Render failed'), findsWidgets);
     counter.value = 2;
     await tester.pump();

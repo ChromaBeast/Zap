@@ -1023,7 +1023,7 @@
   "ui3e142d5e": "テキスト",
   "ui8e08e589": "リンク",
   "ui7e289577": "ファイル {p0}/{p1}",
-  "uide98eb3e": "AppSignalBuilderでの描画エラー:",
+  "uide98eb3e": "この画面を表示できませんでした:",
   "uif1c67ab1": "保存先",
   "uief87c8fb": "ファイルがすでに存在する場合",
   "uic6e4fcbf": "今後のリクエストでは保存済みのフォルダと重複時の設定が使われます。",
@@ -1256,5 +1256,8 @@
   "uiDesktopUpdateInstalling": "アップデートをインストール中です。Zap は再度開きます…",
   "uiDesktopUpdateReadOnly": "Zap を書き込み可能なアプリケーションフォルダーに移動してから、もう一度アップデートしてください。",
   "uiDesktopUpdateFailed": "アップデートを完了できませんでした。接続を確認してもう一度お試しください。",
-  "uiChecklistGetStarted": "セットアップを始めましょう！"
+  "uiChecklistGetStarted": "セットアップを始めましょう！",
+  "uiThemeMatchDevice": "端末に合わせる",
+  "uiThemeMatchDeviceHint": "端末の設定に合わせてライトまたはダーク",
+  "uiLanguageMatchDevice": "端末の言語"
 }

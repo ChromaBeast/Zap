@@ -3387,7 +3387,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get uide98eb3e => 'Ошибка отрисовки в AppSignalBuilder:';
+  String get uide98eb3e => 'Не удалось показать этот экран:';
 
   @override
   String get uif1c67ab1 => 'Сохранить в';
@@ -4199,4 +4199,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get uiChecklistGetStarted => 'Давайте всё настроим!';
+
+  @override
+  String get uiThemeMatchDevice => 'Как на устройстве';
+
+  @override
+  String get uiThemeMatchDeviceHint => 'Светлая или тёмная, как на устройстве';
+
+  @override
+  String get uiLanguageMatchDevice => 'Язык устройства';
 }

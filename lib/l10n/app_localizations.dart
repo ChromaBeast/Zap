@@ -6262,7 +6262,7 @@ abstract class AppLocalizations {
   /// No description provided for @uide98eb3e.
   ///
   /// In en, this message translates to:
-  /// **'Render Error in AppSignalBuilder:'**
+  /// **'This screen couldn\'t be shown:'**
   String get uide98eb3e;
 
   /// No description provided for @uif1c67ab1.
@@ -7662,6 +7662,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Let\'s get you set up!'**
   String get uiChecklistGetStarted;
+
+  /// No description provided for @uiThemeMatchDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Match device'**
+  String get uiThemeMatchDevice;
+
+  /// No description provided for @uiThemeMatchDeviceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Light or dark, following your device'**
+  String get uiThemeMatchDeviceHint;
+
+  /// No description provided for @uiLanguageMatchDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device language'**
+  String get uiLanguageMatchDevice;
 }
 
 class _AppLocalizationsDelegate

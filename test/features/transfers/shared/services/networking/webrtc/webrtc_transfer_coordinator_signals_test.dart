@@ -20,6 +20,7 @@ void main() {
   late FakeTurnCredentialsService turnService;
   late FakeTransferLogFileService logFile;
   late WebRTCManager manager;
+  final webrtcCalls = <String>[];
 
   setUp(() async {
     Zap.reset();
@@ -28,6 +29,7 @@ void main() {
     const webrtcChannel = MethodChannel('FlutterWebRTC.Method');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(webrtcChannel, (call) async {
+      webrtcCalls.add(call.method);
       switch (call.method) {
         case 'initialize':
           return null;
@@ -64,7 +66,8 @@ void main() {
 
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('FlutterWebRTC.Method'), null);
+        .setMockMethodCallHandler(
+            const MethodChannel('FlutterWebRTC.Method'), null);
     manager.dispose();
     firebaseDatabase.dispose();
     Zap.reset();
@@ -86,9 +89,7 @@ void main() {
   }
 
   void push(Map<String, Object?> payload) {
-    firebaseDatabase
-        .signalingRef('coord-uid', 'device-1')
-        .emitChild(payload);
+    firebaseDatabase.signalingRef('coord-uid', 'device-1').emitChild(payload);
   }
 
   Iterable<String> loggedStages(String stage) => logFile.lines
@@ -105,7 +106,8 @@ void main() {
       final match = RegExp(r'stage: ([a-z_]+)').firstMatch(line);
       return match?.group(1);
     }).toSet();
-    expect(stages, containsAll(<String>['signaling_init', 'signaling_listening']));
+    expect(
+        stages, containsAll(<String>['signaling_init', 'signaling_listening']));
   });
 
   test('offer for unknown RTDB session retries validation then rejects',
@@ -118,24 +120,42 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 1200));
 
     expect(loggedStages('offer_received'), hasLength(1));
-    expect(loggedStages('session_validation_failed_missing_session'),
-        hasLength(3), reason: 'three attempts before giving up');
+    expect(
+        loggedStages('session_validation_failed_missing_session'), hasLength(3),
+        reason: 'three attempts before giving up');
     expect(loggedStages('session_validation_retrying'), hasLength(2));
     final retries = logFile.lines
-        .where((line) =>
-            line.contains('stage: session_validation_retrying'))
+        .where((line) => line.contains('stage: session_validation_retrying'))
         .toList();
     expect(retries.first, contains('attempt: 1'));
     expect(retries.last, contains('attempt: 2'));
 
-    final rejected = logFile.lines.lastWhere((line) =>
-        line.contains('stage: offer_rejected_invalid_session'));
+    final rejected = logFile.lines.lastWhere(
+        (line) => line.contains('stage: offer_rejected_invalid_session'));
     expect(rejected, contains('transferId: offer-t1'));
     expect(loggedStages('session_validation_passed'), isEmpty,
-        reason: 'validation never succeeded, so no peer connection work starts');
+        reason:
+            'validation never succeeded, so no peer connection work starts');
   });
 
-  test('answer for unknown session is ignored with mismatch metadata', () async {
+  test('an offer for an unverified session is never applied', () async {
+    webrtcCalls.clear();
+    push(signal('offer',
+        transferId: 'offer-unverified',
+        extra: {'sdp': 'v=0 offer', 'sdpType': 'offer'}));
+
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
+
+    expect(loggedStages('offer_rejected_invalid_session'), hasLength(1));
+    expect(
+      webrtcCalls.where((method) => method.contains('RemoteDescription')),
+      isEmpty,
+      reason: 'the sender was never validated, so its SDP must not be used',
+    );
+  });
+
+  test('answer for unknown session is ignored with mismatch metadata',
+      () async {
     push(signal('answer',
         transferId: 'ghost-answer',
         extra: {'sdp': 'v=0 answer', 'sdpType': 'answer'}));
@@ -150,14 +170,12 @@ void main() {
 
   test('candidate for unknown un-admitted transfer is treated as mismatch',
       () async {
-    push(signal('candidate',
-        transferId: 'ghost-candidate',
-        extra: {
-          'candidate':
-              'candidate:842163049 1 udp 1677729535 192.168.1.50 54400 typ host',
-          'sdpMid': '0',
-          'sdpMLineIndex': 0,
-        }));
+    push(signal('candidate', transferId: 'ghost-candidate', extra: {
+      'candidate':
+          'candidate:842163049 1 udp 1677729535 192.168.1.50 54400 typ host',
+      'sdpMid': '0',
+      'sdpMLineIndex': 0,
+    }));
     await pumpEventQueue();
 
     expect(loggedStages('candidate_mismatch'), hasLength(1));
@@ -233,15 +251,16 @@ void main() {
         .length;
     expect(queuedCount, 500);
 
-    final dropped = logFile.lines.lastWhere((line) =>
-        line.contains('stage: candidate_queue_limit_exceeded'));
+    final dropped = logFile.lines.lastWhere(
+        (line) => line.contains('stage: candidate_queue_limit_exceeded'));
     expect(dropped, contains('queuedCount: 500'));
     expect(dropped, contains('maxQueuedCandidates: 500'));
     expect(dropped, contains('reason: peer_connection_null'));
     expect(dropped, contains('transferId: cap-1'));
   });
 
-  test('malformed signals are dropped by the signaling layer without reaching handlers',
+  test(
+      'malformed signals are dropped by the signaling layer without reaching handlers',
       () async {
     final capture = ZapLogCapture()..install();
     try {

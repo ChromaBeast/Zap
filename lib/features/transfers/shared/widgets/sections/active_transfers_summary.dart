@@ -1,3 +1,4 @@
+import 'package:zap/shared/utils/locale_format.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -57,7 +58,7 @@ class ActiveTransfersSummary extends StatelessWidget {
     final detail = moved != null && total != null
         ? AppCopy.text(
             'uiTransferBytesOf', [_formatBytes(moved), _formatBytes(total)])
-        : '$percent%';
+        : LocaleFormat.percent(percent);
     final muted = AppTokens.mutedTextFor(context);
     return Container(
       margin: const EdgeInsets.only(top: AppTokens.space4),
@@ -104,7 +105,7 @@ class ActiveTransfersSummary extends StatelessWidget {
             padding: const EdgeInsets.only(right: AppTokens.space8),
             child: Semantics(
               label: AppCopy.text('uif61870e7', ['${running.length}']),
-              value: '$percent%',
+              value: LocaleFormat.percent(percent),
               child: AppProgressBar(value: aggregate.progress, height: 6),
             ),
           ),
@@ -116,8 +117,8 @@ class ActiveTransfersSummary extends StatelessWidget {
 
 String _formatBytes(int bytes) {
   const gb = 1024 * 1024 * 1024, mb = 1024 * 1024;
-  if (bytes >= gb) return '${(bytes / gb).toStringAsFixed(1)} GB';
-  if (bytes >= mb) return '${(bytes / mb).toStringAsFixed(1)} MB';
-  if (bytes >= 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
+  if (bytes >= gb) return '${LocaleFormat.fixed(bytes / gb, 1)} GB';
+  if (bytes >= mb) return '${LocaleFormat.fixed(bytes / mb, 1)} MB';
+  if (bytes >= 1024) return '${LocaleFormat.fixed(bytes / 1024, 0)} KB';
   return '$bytes B';
 }

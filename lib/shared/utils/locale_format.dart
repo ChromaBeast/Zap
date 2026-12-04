@@ -1,0 +1,49 @@
+import 'package:intl/intl.dart';
+import 'package:zap/l10n/app_copy.dart';
+
+/// Dates and numbers in the app language, not the device default.
+class LocaleFormat {
+  LocaleFormat._();
+
+  /// The intl locale for dates in [language] (the app language by default).
+  ///
+  /// English uses intl's built-in default. Other languages need date symbols
+  /// (loaded by the Material localizations delegate); until they are, dates
+  /// fall back to English instead of throwing.
+  static String? dateLocale([String? language]) {
+    final code = language ?? AppCopy.language;
+    if (code.isEmpty || code == 'en') return null;
+    try {
+      return DateFormat.localeExists(code) ? code : null;
+    } on Exception {
+      return null;
+    }
+  }
+
+  static String _numberLocale() {
+    final code = AppCopy.language;
+    if (code.isEmpty) return 'en';
+    try {
+      return NumberFormat.localeExists(code) ? code : 'en';
+    } on Exception {
+      return 'en';
+    }
+  }
+
+  /// [value] with exactly [decimals] digits after the separator.
+  static String fixed(num value, int decimals) {
+    final pattern = decimals <= 0 ? '0' : '0.${'0' * decimals}';
+    return NumberFormat(pattern, _numberLocale()).format(value);
+  }
+
+  /// A whole percentage such as "42%", written the local way.
+  static String percent(int percent) =>
+      NumberFormat.percentPattern(_numberLocale()).format(percent / 100);
+
+  /// "10:42" in the app language.
+  static String time(DateTime at) => DateFormat.Hm(dateLocale()).format(at);
+
+  /// "Mar 3" in the app language.
+  static String monthDay(DateTime at) =>
+      DateFormat.MMMd(dateLocale()).format(at);
+}

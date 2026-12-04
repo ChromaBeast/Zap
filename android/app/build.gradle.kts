@@ -188,6 +188,23 @@ android.sourceSets.getByName("main").jniLibs.srcDir(zapCryptoJniLibs.get().asFil
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }
     .configureEach { dependsOn(buildZapCrypto) }
 
+// A release build without key.properties would be silently unsigned and
+// could not be uploaded, so stop it unless an unsigned build is asked for.
+gradle.taskGraph.whenReady {
+    val buildsRelease = allTasks.any { task ->
+        task.project == project &&
+            (task.name.startsWith("assemble") || task.name.startsWith("bundle")) &&
+            task.name.endsWith("Release")
+    }
+    val allowUnsigned = System.getenv("ZAP_ALLOW_UNSIGNED_RELEASE") == "true"
+    if (buildsRelease && !rootProject.file("key.properties").exists() && !allowUnsigned) {
+        throw GradleException(
+            "Release builds need android/key.properties. " +
+                "Set ZAP_ALLOW_UNSIGNED_RELEASE=true for a local unsigned build."
+        )
+    }
+}
+
 val firebaseCoreProject = project(":firebase_core")
 val firebaseSdkVersion = firebaseCoreProject.findProperty("FirebaseSDKVersion") as String
 

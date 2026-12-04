@@ -121,6 +121,25 @@ extension WebRTCSignalingHandler on WebRTCManager {
       return;
     }
 
+    // Validation runs while the peer is being built, but nothing from an
+    // unverified sender is applied: its offer and queued candidates would
+    // start connectivity checks toward addresses it chose.
+    if (validationFuture != null && !await validationFuture) {
+      Zap.log('WebRTC: Session validation failed; ignoring offer');
+      _resetConnectionArtifacts(
+        reason: 'invalid_session_rejected',
+        preserveTransferSlot: true,
+        preserveSignalingContext: true,
+        targetTransferSessionId: sessionId,
+      );
+      unawaited(peerConnection.close());
+      return;
+    }
+    if (!identical(session.peerConnection, peerConnection)) {
+      unawaited(peerConnection.close());
+      return;
+    }
+
     await peerConnection.setRemoteDescription(offer);
     if (sessionId != null) {
       _throwIfTransferCancelled(sessionId);
@@ -149,21 +168,6 @@ extension WebRTCSignalingHandler on WebRTCManager {
     _logTransferState('answer_created', transferId: sessionId, data: {
       'sdpType': answer.type,
     });
-
-    if (validationFuture != null) {
-      final isValid = await validationFuture;
-      if (!isValid) {
-        Zap.log('WebRTC: Session validation failed; aborting answer');
-        _resetConnectionArtifacts(
-          reason: 'invalid_session_rejected',
-          preserveTransferSlot: true,
-          preserveSignalingContext: true,
-          targetTransferSessionId: sessionId,
-        );
-        unawaited(peerConnection.close());
-        return;
-      }
-    }
 
     if (_myDeviceId != null &&
         session.remoteDeviceId != null &&

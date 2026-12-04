@@ -3247,7 +3247,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get uide98eb3e => 'AppSignalBuilder 渲染错误：';
+  String get uide98eb3e => '无法显示此界面：';
 
   @override
   String get uif1c67ab1 => '保存到';
@@ -4018,4 +4018,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get uiChecklistGetStarted => '我们来完成设置吧！';
+
+  @override
+  String get uiThemeMatchDevice => '跟随设备';
+
+  @override
+  String get uiThemeMatchDeviceHint => '根据设备显示浅色或深色';
+
+  @override
+  String get uiLanguageMatchDevice => '设备语言';
 }

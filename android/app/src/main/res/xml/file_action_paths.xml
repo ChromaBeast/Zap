@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Only the folders Zap saves received files to. The app's own files and
+     caches are left out, so an open-file request can never share them. -->
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <files-path name="files" path="." />
     <files-path name="flutter_documents" path="../app_flutter/" />
-    <cache-path name="cache" path="." />
     <external-files-path name="external_files" path="." />
-    <external-cache-path name="external_cache" path="." />
     <external-path name="external" path="." />
 </paths>

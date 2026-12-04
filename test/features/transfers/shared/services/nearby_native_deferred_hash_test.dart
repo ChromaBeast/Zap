@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nearby_connections/nearby_connections.dart';
@@ -117,6 +118,22 @@ void main() {
       await nearby.deliver(NearbyNativeProtocol.digestMessage(7, digest));
       expect((await result())['status'], 'completed');
       expect(saved().readAsBytesSync(), content);
+    });
+
+    test('bytes that are not valid text are dropped without failing', () async {
+      nearby.received!(
+          peerId,
+          Payload(
+            id: 999,
+            type: PayloadType.BYTES,
+            bytes: Uint8List.fromList(const [0xff, 0xfe, 0xfd]),
+          ));
+      await Future<void>.delayed(Duration.zero);
+      expect(nearby.sent, isEmpty);
+
+      await nearby.deliver(meta(sha: digest));
+      await nearby.deliverFile(7, uri, content.length);
+      expect((await result())['status'], 'completed');
     });
 
     test('a digest that arrived before the payload finished is used', () async {

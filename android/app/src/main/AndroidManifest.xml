@@ -24,6 +24,12 @@
     
     <!-- QR Code Scanning -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Scanning is optional, so devices without a camera or Bluetooth can
+         still install Zap. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
 
     <!-- Notifications (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -38,7 +44,7 @@
          restore them onto a new device. Encrypted blobs would also lose
          their Keystore key on restore and become unreadable. -->
     <application
-        android:label="Zap"
+        android:label="@string/app_name"
         android:name=".ZapApplication"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"

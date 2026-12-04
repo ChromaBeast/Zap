@@ -3380,7 +3380,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get uide98eb3e => 'Kesalahan render di AppSignalBuilder:';
+  String get uide98eb3e => 'Layar ini tidak dapat ditampilkan:';
 
   @override
   String get uif1c67ab1 => 'Simpan ke';
@@ -4193,4 +4193,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get uiChecklistGetStarted => 'Ayo kita siapkan!';
+
+  @override
+  String get uiThemeMatchDevice => 'Ikuti perangkat';
+
+  @override
+  String get uiThemeMatchDeviceHint =>
+      'Terang atau gelap, mengikuti perangkat Anda';
+
+  @override
+  String get uiLanguageMatchDevice => 'Bahasa perangkat';
 }

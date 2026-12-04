@@ -3379,7 +3379,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get uide98eb3e => 'AppSignalBuilder\'da çizim hatası:';
+  String get uide98eb3e => 'Bu ekran gösterilemedi:';
 
   @override
   String get uif1c67ab1 => 'Kaydetme yeri';
@@ -4187,4 +4187,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get uiChecklistGetStarted => 'Hadi kurulumu yapalım!';
+
+  @override
+  String get uiThemeMatchDevice => 'Cihazla aynı';
+
+  @override
+  String get uiThemeMatchDeviceHint => 'Cihazınıza göre açık veya koyu';
+
+  @override
+  String get uiLanguageMatchDevice => 'Cihaz dili';
 }

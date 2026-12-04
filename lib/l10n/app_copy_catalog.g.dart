@@ -1259,6 +1259,9 @@ String _appCopy(String key, List<String> arguments, AppLocalizations locale) => 
   'uiDesktopUpdateReadOnly' => locale.uiDesktopUpdateReadOnly,
   'uiDesktopUpdateFailed' => locale.uiDesktopUpdateFailed,
   'uiChecklistGetStarted' => locale.uiChecklistGetStarted,
+  'uiThemeMatchDevice' => locale.uiThemeMatchDevice,
+  'uiThemeMatchDeviceHint' => locale.uiThemeMatchDeviceHint,
+  'uiLanguageMatchDevice' => locale.uiLanguageMatchDevice,
   _ => key,
 };
 const _appCopySourceKeys = <String, String>{
@@ -2163,7 +2166,7 @@ const _appCopySourceKeys = <String, String>{
   "Automatic (recommended)": 'ui1b4eb2a',
   "Text": 'ui3e142d5e',
   "Link": 'ui8e08e589',
-  "Render Error in AppSignalBuilder:": 'uide98eb3e',
+  "This screen couldn't be shown:": 'uide98eb3e',
   "Save to": 'uif1c67ab1',
   "If a file already exists": 'uief87c8fb',
   "Future requests will use your saved folder and duplicate policy.": 'uic6e4fcbf',
@@ -2359,4 +2362,7 @@ const _appCopySourceKeys = <String, String>{
   "Move Zap to a writable Applications folder, then try the update again.": 'uiDesktopUpdateReadOnly',
   "The update could not be completed. Check your connection and try again.": 'uiDesktopUpdateFailed',
   "Let's get you set up!": 'uiChecklistGetStarted',
+  "Match device": 'uiThemeMatchDevice',
+  "Light or dark, following your device": 'uiThemeMatchDeviceHint',
+  "Device language": 'uiLanguageMatchDevice',
 };

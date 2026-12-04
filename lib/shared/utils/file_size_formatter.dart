@@ -1,3 +1,5 @@
+import 'package:zap/shared/utils/locale_format.dart';
+
 /// Utility to format raw byte counts into human-readable strings.
 class FileSizeFormatter {
   FileSizeFormatter._();
@@ -12,8 +14,8 @@ class FileSizeFormatter {
       i++;
     }
     final formatted = size == size.truncateToDouble()
-        ? size.toInt().toString()
-        : size.toStringAsFixed(1);
+        ? LocaleFormat.fixed(size, 0)
+        : LocaleFormat.fixed(size, 1);
     return '$formatted ${units[i]}';
   }
 }

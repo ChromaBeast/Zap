@@ -10,10 +10,11 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       return;
     }
     if (payload.type != PayloadType.BYTES || payload.bytes == null) return;
-    final decoded = utf8.decode(payload.bytes!);
     NearbyNativePayloadMessage message;
     try {
-      final raw = jsonDecode(decoded) as Map<String, dynamic>;
+      // Any nearby endpoint can send bytes; malformed text is dropped here.
+      final raw =
+          jsonDecode(utf8.decode(payload.bytes!)) as Map<String, dynamic>;
       message = NearbyNativePayloadMessage.fromMap(raw);
     } catch (_) {
       return;

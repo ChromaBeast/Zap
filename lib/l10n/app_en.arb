@@ -1661,7 +1661,7 @@
       }
     }
   },
-  "uide98eb3e": "Render Error in AppSignalBuilder:",
+  "uide98eb3e": "This screen couldn't be shown:",
   "uif1c67ab1": "Save to",
   "uief87c8fb": "If a file already exists",
   "uic6e4fcbf": "Future requests will use your saved folder and duplicate policy.",
@@ -2147,5 +2147,8 @@
   "uiDesktopUpdateInstalling": "Installing update. Zap will reopen…",
   "uiDesktopUpdateReadOnly": "Move Zap to a writable Applications folder, then try the update again.",
   "uiDesktopUpdateFailed": "The update could not be completed. Check your connection and try again.",
-  "uiChecklistGetStarted": "Let's get you set up!"
+  "uiChecklistGetStarted": "Let's get you set up!",
+  "uiThemeMatchDevice": "Match device",
+  "uiThemeMatchDeviceHint": "Light or dark, following your device",
+  "uiLanguageMatchDevice": "Device language"
 }
