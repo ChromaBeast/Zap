@@ -18,6 +18,7 @@ import 'package:zap/features/profile/screens/settings_screen.dart';
 import 'package:zap/features/transfers/history/screens/history_screen.dart';
 import 'package:zap/features/transfers/qr_share/screens/show_qr_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
+import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/state/zap.dart';
 
 import '../features/app_shell/screens/main_screen_rendering_test.dart';
@@ -37,6 +38,12 @@ class _StoreAuth extends FakeAuthService {
   fb.User? get currentUser => _StoreUser();
   @override
   fb.User? get user => _StoreUser();
+}
+
+/// A realistic device id, so the My code card shows a plausible short code.
+class _StoreDevice extends FakeDeviceService {
+  @override
+  String? get currentDeviceId => 'k7q2m9xd4f';
 }
 
 /// Renders the Play Store captures in the Eclipse theme at 1080x2339 and
@@ -68,6 +75,7 @@ void main() {
         await setupFakes();
         await loadPreviewData();
         Zap.put<AuthService>(_StoreAuth());
+        Zap.put<DeviceService>(_StoreDevice());
         final manifest =
             jsonDecode(await rootBundle.loadString('FontManifest.json'))
                 as List;
