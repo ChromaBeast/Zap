@@ -49,6 +49,11 @@ describe("presence", () => {
     await assertSucceeds(db("bob").ref("presence/alice").get());
   });
 
+  it("rejects fields other than isOnline and lastSeen", async () => {
+    await assertFails(db("alice").ref("presence/alice/d1")
+      .set({ ...presence, note: "x".repeat(1000) }));
+  });
+
   it("denies unauthenticated reads", async () => {
     await seed("presence/alice/d1", presence);
     await assertFails(env.unauthenticatedContext().database()
@@ -91,6 +96,15 @@ describe("transfer_requests", () => {
       acceptedDeviceId: "dev1",
     }));
     await assertSucceeds(db("alice").ref(path).update({ status: "cancelled" }));
+  });
+
+  it("rejects unknown fields added while accepting", async () => {
+    await seed(path, request());
+    await assertFails(db("bob").ref(path).update({
+      status: "accepted",
+      acceptedDeviceId: "dev1",
+      padding: "x".repeat(1000),
+    }));
   });
 
   it("forbids transitions out of a non-pending status", async () => {
@@ -163,6 +177,37 @@ describe("transfer_sessions and signaling", () => {
       .set(offer({ senderId: "bob" })));
     await assertFails(db("alice").ref("signaling/bob/dev1/m2")
       .set(offer({ sdp: "x".repeat(200001) })));
+  });
+
+  it("rejects signaling once the session has expired", async () => {
+    await seed("transfer_sessions/alice/t1", { ...session, expiresAt: now - 1 });
+    await assertFails(db("alice").ref("signaling/bob/dev1/m1").set(offer()));
+    await assertFails(db("bob").ref("signaling/alice/dev1/m1")
+      .set(offer({ senderId: "bob", type: "answer", sdpType: "answer" })));
+  });
+
+  it("rejects extra fields that bypass the size limits", async () => {
+    await seed("transfer_sessions/alice/t1", session);
+    await assertFails(db("alice").ref("signaling/bob/dev1/m1")
+      .set(offer({ padding: "x".repeat(1000) })));
+  });
+
+  it("caps the number of candidates in one batch", async () => {
+    await seed("transfer_sessions/alice/t1", session);
+    const batch = (count: number) => ({
+      type: "candidate_batch",
+      senderId: "alice",
+      senderDeviceId: "d1",
+      transferId: "t1",
+      ts: now,
+      candidates: Array.from({ length: count }, () => ({
+        candidate: "candidate:1 1 udp 1 10.0.0.1 9 typ host",
+        sdpMid: "0",
+        sdpMLineIndex: 0,
+      })),
+    });
+    await assertSucceeds(db("alice").ref("signaling/bob/dev1/m1").set(batch(20)));
+    await assertFails(db("alice").ref("signaling/bob/dev1/m2").set(batch(33)));
   });
 
   it("lets only the inbox owner read it", async () => {

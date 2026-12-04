@@ -6,6 +6,7 @@ import {
   getBatchOperations,
   getFirestoreValue,
   resetHarness,
+  setFirestoreValue,
 } from "./test_harness";
 
 import * as blockUserModule from "./block_user_callable";
@@ -46,6 +47,10 @@ describe("block user callable", () => {
     });
     addFriendEdge("alice", "bob");
     addFriendEdge("bob", "alice");
+    setFirestoreValue("users/alice/friends/bob", {
+      email: "bob@example.com",
+      displayName: "Bob",
+    });
     addIncomingRequestEdge("alice", "bob");
     addOutgoingRequestEdge("alice", "bob");
 
@@ -85,6 +90,18 @@ describe("block user callable", () => {
         }),
       ])
     );
+  });
+
+  test("never copies the private email of someone hidden from the blocker", async () => {
+    addUserProfile("bob", {
+      email: "bob@example.com",
+      displayName: "Bob",
+      visibility: "hidden",
+    });
+    await BlockUser({ targetUid: "bob" }, { auth: { uid: "alice" } });
+    const record = getFirestoreValue("users/alice/blockedUsers/bob");
+    expect(record.email).toBe("");
+    expect(record.displayName).toBe("");
   });
 
   test("falls back to request payload metadata when the profile is sparse", async () => {
