@@ -47,9 +47,9 @@ class FriendsTab extends StatelessWidget {
         final empty = ResponsiveContent(
           child: AppEmptyState(
             icon: const FriendEmptyIcon(icon: LucideIcons.users),
-            headline: 'Add your first friend',
-            subtext: 'Share files over the internet with people you trust.',
-            actionLabel: 'Add friend',
+            headline: AppCopy.text('uiAddFirstFriend'),
+            subtext: AppCopy.text('uiAddFirstFriendBody'),
+            actionLabel: AppCopy.text('ui6a7bbb34'),
             onAction: onAddFriend ?? () => context.push(AppRoutes.addFriend),
           ),
         );

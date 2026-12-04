@@ -75,13 +75,13 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
                   ? AppCopy.text('ui98f5003c',
                       [(shorebird.nextPatchVersion.value).toString()])
                   : AppCopy.text('uic309c973'),
-              primaryActionLabel: 'Restart app',
+              primaryActionLabel: AppCopy.text('uiRestartApp'),
               canDismiss: true,
               primaryActionEnabled: true,
               onPrimaryAction: () {
                 unawaited(shorebird.restartApp());
               },
-              secondaryActionLabel: 'Later',
+              secondaryActionLabel: AppCopy.text('uif7f62b49'),
               onSecondaryAction: shorebird.dismissRestartPrompt,
             );
       if (shorebirdRestartState != null) {

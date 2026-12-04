@@ -28,8 +28,8 @@ class FriendRequestTile extends StatelessWidget {
     final primaryLabel = displayName.isNotEmpty ? displayName : email;
     final secondaryLabel = displayName.isNotEmpty &&
             displayName.toLowerCase() != email.toLowerCase()
-        ? 'Incoming request • $email'
-        : 'Incoming request';
+        ? AppCopy.text('uiIncomingRequestFrom', [email])
+        : AppCopy.text('ui67dde974');
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),

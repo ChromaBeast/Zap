@@ -51,12 +51,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               final notices = snapshot.data ?? [];
 
               if (notices.isEmpty) {
-                return const Center(
+                return Center(
                   child: AppEmptyState(
                     iconData: LucideIcons.bell_off,
-                    headline: 'No notifications yet',
-                    subtext:
-                        'Transfer updates and friend requests will appear here.',
+                    headline: AppCopy.text('uiNoNotificationsYet'),
+                    subtext: AppCopy.text('uiNoNotificationsBody'),
                   ),
                 );
               }

@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -22,9 +23,10 @@ class HistoryItemText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final peerName = this.peerName ?? historyPeerLabel(item.userOrDeviceName);
-    final direction = item.isSender ? 'Sent' : 'Received';
+    final direction = AppCopy.text(item.isSender ? 'uie28dfb9f' : 'ui5cf817d2');
     final peerPart = peerName.isNotEmpty
-        ? (item.isSender ? 'Sent to $peerName' : 'Received from $peerName')
+        ? AppCopy.text(
+            item.isSender ? 'uiSentToPeer' : 'uiReceivedFromPeer', [peerName])
         : direction;
     final subtitle = '$peerPart · ${historyTimeLabel(item.timestamp)}';
 

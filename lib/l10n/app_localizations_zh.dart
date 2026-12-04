@@ -3733,4 +3733,289 @@ class AppLocalizationsZh extends AppLocalizations {
   String uiNavItemWithCount(String p0, String p1) {
     return '$p0，$p1 条新内容';
   }
+
+  @override
+  String get uiSignOut => '退出登录';
+
+  @override
+  String get uiHandleRules => '用户名只能包含字母、数字和下划线（3-20 个字符）';
+
+  @override
+  String get uiHandleAvailable => '可用';
+
+  @override
+  String get uiHandleTaken => '该用户名已被占用';
+
+  @override
+  String get uiHandleCheckFailed => '无法检查是否可用，请重试。';
+
+  @override
+  String get uiRestartApp => '重启应用';
+
+  @override
+  String get uiZapUser => 'Zap 用户';
+
+  @override
+  String get uiSetupFilesReady => '文件选择器已就绪。';
+
+  @override
+  String get uiSetupNoSetupNeeded => '无需设置';
+
+  @override
+  String get uiSetupCameraWeb => '扫描时浏览器会请求使用相机。';
+
+  @override
+  String get uiSetupCameraReady => '已经很正式了！';
+
+  @override
+  String get uiSetupNearbyTitle => '附近共享';
+
+  @override
+  String get uiSetupNearbyReady => 'Zap 可以找到你附近的手机。';
+
+  @override
+  String get uiSetupNotificationsReady => '已开启传输提醒！';
+
+  @override
+  String uiSetupTimeSeconds(String p0) {
+    return '约 $p0 秒';
+  }
+
+  @override
+  String get uiChecklistAllActive => '全部就绪！';
+
+  @override
+  String get uiChecklistHalfway => '已完成一半以上！';
+
+  @override
+  String get uiChecklistGreatStart => '开局不错！继续加油。';
+
+  @override
+  String get uiChecklistAlreadyDone => '已完成';
+
+  @override
+  String get uiSaveFolderIos => '保存到应用的文稿文件夹（由 iOS 管理）';
+
+  @override
+  String get uiSaveFolderAndroid => '保存到 Downloads/Zap（由 Android 管理）';
+
+  @override
+  String get uiChooseDefaultReceiveFolder => '选择默认接收文件夹';
+
+  @override
+  String get uiSaveFolderWeb => '下载内容由浏览器保存。';
+
+  @override
+  String get uiAnalyticsTitle => '帮助我们改进产品';
+
+  @override
+  String get uiAnalyticsSubtitle => '共享匿名的连接和性能数据';
+
+  @override
+  String get uiUpdatePreferenceSaveFailed => '无法保存更新偏好，请重试。';
+
+  @override
+  String get uiDiscoveryOn => '现在别人可以通过用户名找到你';
+
+  @override
+  String get uiDiscoveryOff => '已关闭通过用户名查找';
+
+  @override
+  String get uiVisibilityUpdated => '可见性已更新';
+
+  @override
+  String get uiFriendRequestsOn => '已开启好友请求';
+
+  @override
+  String get uiFriendRequestsOff => '已关闭好友请求';
+
+  @override
+  String get uiPresenceOnline => '好友会看到你在线';
+
+  @override
+  String get uiPresenceOffline => '你现在显示为离线';
+
+  @override
+  String get uiTurnOnNotifications => '开启通知';
+
+  @override
+  String get uiOpenSystemSettings => '打开系统设置';
+
+  @override
+  String get uiNoDevicesFound => '未找到设备';
+
+  @override
+  String get uiFriendRequestSent => '已发送请求';
+
+  @override
+  String get uiFriendRequestReceived => '收到请求';
+
+  @override
+  String get uiNoPendingRequests => '没有待处理的请求';
+
+  @override
+  String get uiNoPendingRequestsBody => '新请求会显示在这里。';
+
+  @override
+  String get uiAddFirstFriend => '添加你的第一位好友';
+
+  @override
+  String get uiAddFirstFriendBody => '通过互联网与信任的人分享文件。';
+
+  @override
+  String uiIncomingRequestFrom(String p0) {
+    return '收到的请求 • $p0';
+  }
+
+  @override
+  String get uiRemoveSavedDeviceTitle => '移除已保存的设备？';
+
+  @override
+  String uiRemoveSavedDeviceBody(String p0, String p1) {
+    return '要从设备列表中移除“$p0”吗？在该设备上打开 Zap 后它会再次出现。\n\n上次活跃：$p1';
+  }
+
+  @override
+  String get uiSavedDeviceRemoved => '已移除保存的设备';
+
+  @override
+  String get uiRemoveDeviceFailed => '无法移除设备，请重试。';
+
+  @override
+  String uiSentToPeer(String p0) {
+    return '已发送给 $p0';
+  }
+
+  @override
+  String uiReceivedFromPeer(String p0) {
+    return '接收自 $p0';
+  }
+
+  @override
+  String get uiDismissPreview => '关闭预览';
+
+  @override
+  String get uiCategoryMusicAudio => '音乐与音频';
+
+  @override
+  String get uiCategoryDocuments => '文档';
+
+  @override
+  String get uiCategoryArchives => '压缩包';
+
+  @override
+  String get uiTransferWasCancelled => '传输已取消。';
+
+  @override
+  String get uiTransferFailedToComplete => '传输未能完成。';
+
+  @override
+  String get uiInvalidQrCode => '无效的二维码';
+
+  @override
+  String get uiFileSendFailed => '文件发送失败';
+
+  @override
+  String get uiNoNotificationsYet => '暂无通知';
+
+  @override
+  String get uiNoNotificationsBody => '传输动态和好友请求会显示在这里。';
+
+  @override
+  String uiAlertSettingOn(String p0) {
+    return '$p0：开';
+  }
+
+  @override
+  String uiAlertSettingOff(String p0) {
+    return '$p0：关';
+  }
+
+  @override
+  String get uiGreetingAnonymous => '你好';
+
+  @override
+  String uiGreetingNamed(String p0) {
+    return '你好，$p0';
+  }
+
+  @override
+  String get uiKeychainError =>
+      'Zap 无法访问安全钥匙串。请安装最新的 Mac 版本，并在提示时允许访问 macOS 钥匙串。';
+
+  @override
+  String get uiDesktopUpdateTitle => '应用更新';
+
+  @override
+  String get uiDesktopUpdatePreference => '更新偏好';
+
+  @override
+  String get uiDesktopUpdateManual => '仅手动检查';
+
+  @override
+  String get uiDesktopUpdateNotify => '启动时通知我';
+
+  @override
+  String get uiDesktopUpdateAutomatic => '启动时自动安装';
+
+  @override
+  String get uiDesktopUpdateCheck => '检查更新';
+
+  @override
+  String get uiDesktopUpdateInstall => '安装并重启';
+
+  @override
+  String get uiDesktopUpdateCancel => '取消待安装的更新';
+
+  @override
+  String get uiDesktopUpdateDescription => 'Zap 运行期间每 6 小时检查一次。更新会等待进行中的传输完成。';
+
+  @override
+  String get uiDesktopUpdateManualDescription =>
+      '只有在你选择“检查更新”时 Zap 才会检查。安装会等待进行中的传输完成。';
+
+  @override
+  String get uiDesktopUpdateUnconfigured => '此版本无法更新，请安装正式版本。';
+
+  @override
+  String get uiDesktopUpdateAvailableTitle => 'Zap 有可用更新';
+
+  @override
+  String uiDesktopUpdateAvailableBody(String p0) {
+    return 'Zap $p0 已就绪。打开 设置 → 应用更新 进行安装。';
+  }
+
+  @override
+  String get uiDesktopUpdateIdle => '准备好后再检查。';
+
+  @override
+  String get uiDesktopUpdateChecking => '正在检查更新…';
+
+  @override
+  String get uiDesktopUpdateCurrent => '你已是最新版本。';
+
+  @override
+  String uiDesktopUpdateVersionAvailable(String p0) {
+    return '版本 $p0 可用。';
+  }
+
+  @override
+  String uiDesktopUpdateDownloading(String p0) {
+    return '正在下载更新… $p0%';
+  }
+
+  @override
+  String get uiDesktopUpdateWaiting => '更新已下载。正在等待传输完成后重启。';
+
+  @override
+  String get uiDesktopUpdateInstalling => '正在安装更新，Zap 将重新打开…';
+
+  @override
+  String get uiDesktopUpdateReadOnly => '请将 Zap 移到可写入的“应用程序”文件夹，然后重试更新。';
+
+  @override
+  String get uiDesktopUpdateFailed => '无法完成更新。请检查网络后重试。';
+
+  @override
+  String get uiChecklistGetStarted => '我们来完成设置吧！';
 }

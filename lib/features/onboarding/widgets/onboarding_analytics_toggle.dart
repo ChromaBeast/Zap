@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -31,8 +32,8 @@ class _OnboardingAnalyticsToggleState extends State<OnboardingAnalyticsToggle> {
           setState(() {});
           TransferPerformanceReportingService.setEnabled(val);
         },
-        label: 'Help us improve the product',
-        subtitle: 'Share anonymous connection and performance data',
+        label: AppCopy.text('uiAnalyticsTitle'),
+        subtitle: AppCopy.text('uiAnalyticsSubtitle'),
       ),
     );
   }

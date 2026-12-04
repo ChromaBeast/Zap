@@ -96,8 +96,9 @@ class _RecentActivityRow extends StatelessWidget {
     final (icon, tone) = _visualFor(file.fileName);
     final peer = file.userOrDeviceName.trim();
     final subtitle = peer.isEmpty
-        ? (file.isSender ? 'Sent' : 'Received')
-        : (file.isSender ? 'Sent to $peer' : 'Received from $peer');
+        ? AppCopy.text(file.isSender ? 'uie28dfb9f' : 'ui5cf817d2')
+        : AppCopy.text(
+            file.isSender ? 'uiSentToPeer' : 'uiReceivedFromPeer', [peer]);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppTokens.r12),

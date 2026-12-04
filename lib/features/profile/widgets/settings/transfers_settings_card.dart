@@ -48,8 +48,8 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
       !kIsWeb && (PlatformDetector.isAndroid || PlatformDetector.isIOS);
 
   String get _managedSubtitle => PlatformDetector.isIOS
-      ? 'Saving to the app documents folder (managed by iOS)'
-      : 'Saving to Downloads/Zap (managed by Android)';
+      ? AppCopy.text('uiSaveFolderIos')
+      : AppCopy.text('uiSaveFolderAndroid');
 
   Future<void> _pickDirectory() async {
     if (!_supportsDirectoryPicker || _isPicking) return;
@@ -58,7 +58,7 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
       // dart:io needs a path; pickDirectory() returns a content:// Uri on Android.
       // ignore: deprecated_member_use
       final path = await FilePicker.getDirectoryPath(
-        dialogTitle: 'Choose default receive folder',
+        dialogTitle: AppCopy.text('uiChooseDefaultReceiveFolder'),
         initialDirectory: _directory,
       );
       if (path != null && path.isNotEmpty) {
@@ -84,7 +84,7 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
             leading: const AppSettingsIconTile(icon: Icons.folder_open_rounded),
             title: AppCopy.text('ui9ccbf986'),
             subtitle: PlatformDetector.isWeb
-                ? 'Downloads are saved by your browser.'
+                ? AppCopy.text('uiSaveFolderWeb')
                 : managedSave
                     ? _managedSubtitle
                     : (_directory ?? AppCopy.text('uic4e2f181')),

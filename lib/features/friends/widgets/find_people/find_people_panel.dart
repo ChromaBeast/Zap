@@ -116,17 +116,20 @@ class FindPeopleResultTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = result.primaryLabel.trim().isEmpty
-        ? 'Zap user'
+        ? AppCopy.text('uiZapUser')
         : result.primaryLabel.trim();
     final title = result.displayName.trim().isEmpty ? name : result.displayName;
     final (String label, FriendPillTone tone) = switch (result.relationship) {
-      FriendRelationshipState.friend => ('Friends', FriendPillTone.friend),
+      FriendRelationshipState.friend => (
+          AppCopy.text('ui63cc7b7a'),
+          FriendPillTone.friend
+        ),
       FriendRelationshipState.outgoingRequest => (
-          'Request sent',
+          AppCopy.text('uiFriendRequestSent'),
           FriendPillTone.neutral
         ),
       FriendRelationshipState.incomingRequest => (
-          'Request received',
+          AppCopy.text('uiFriendRequestReceived'),
           FriendPillTone.accent
         ),
       FriendRelationshipState.self => ('You', FriendPillTone.neutral),

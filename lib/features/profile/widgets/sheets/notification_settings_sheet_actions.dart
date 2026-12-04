@@ -91,8 +91,10 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
         NotificationPermissionState.notRequired ||
         NotificationPermissionState.granted =>
           null,
-        NotificationPermissionState.denied => 'Turn on notifications',
-        NotificationPermissionState.permanentlyDenied => 'Open system settings',
+        NotificationPermissionState.denied =>
+          AppCopy.text('uiTurnOnNotifications'),
+        NotificationPermissionState.permanentlyDenied =>
+          AppCopy.text('uiOpenSystemSettings'),
       };
 
   void _showFriendOverridesSheet(BuildContext context) {
@@ -104,7 +106,7 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
     _showOverridesSheet(
       context,
       title: AppCopy.text('uid5487daf'),
-      emptyMessage: 'No friends found',
+      emptyMessage: AppCopy.text('ui5c29b1fb'),
       items: friends,
       tileBuilder: (friend) => _OverrideEditorTile(
         title: friend.friendDisplayName.isNotEmpty
@@ -129,7 +131,7 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
     _showOverridesSheet(
       context,
       title: AppCopy.text('uif998f5a9'),
-      emptyMessage: 'No devices found',
+      emptyMessage: AppCopy.text('uiNoDevicesFound'),
       items: devices,
       tileBuilder: (device) => _OverrideEditorTile(
         title: device.name,

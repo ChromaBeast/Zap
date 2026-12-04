@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_progress_ring.dart';
@@ -16,13 +17,13 @@ class ChecklistProgressBanner extends StatelessWidget {
 
   String _progressTitle() {
     if (completion >= 1.0) {
-      return 'All systems active!';
+      return AppCopy.text('uiChecklistAllActive');
     } else if (completion >= 0.5) {
-      return 'More than halfway there!';
+      return AppCopy.text('uiChecklistHalfway');
     } else if (completion > 0.0) {
-      return 'Great start! Keep going.';
+      return AppCopy.text('uiChecklistGreatStart');
     } else {
-      return "Let's get you set up!";
+      return AppCopy.text('uiChecklistGetStarted');
     }
   }
 

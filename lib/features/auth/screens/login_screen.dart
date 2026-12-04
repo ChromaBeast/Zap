@@ -160,7 +160,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const AuthOrDivider(),
               const SizedBox(height: AppTokens.space16),
               AuthButton(
-                label: 'Create account',
+                label: AppCopy.text('ui50dc6622'),
                 isOutlined: true,
                 onTap: () => Zap.toNamed(AppRoutes.signup),
               ),

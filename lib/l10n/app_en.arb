@@ -1980,5 +1980,172 @@
         "type": "String"
       }
     }
-  }
+  },
+  "uiSignOut": "Sign out",
+  "uiHandleRules": "Usernames can only contain letters, numbers, and underscores (3-20 chars)",
+  "uiHandleAvailable": "Available",
+  "uiHandleTaken": "That handle is taken",
+  "uiHandleCheckFailed": "Could not check availability. Try again.",
+  "uiRestartApp": "Restart app",
+  "uiZapUser": "Zap user",
+  "uiSetupFilesReady": "File picker is ready to use.",
+  "uiSetupNoSetupNeeded": "No setup needed",
+  "uiSetupCameraWeb": "Your browser asks for camera access when you scan.",
+  "uiSetupCameraReady": "Looking official already!",
+  "uiSetupNearbyTitle": "Nearby sharing",
+  "uiSetupNearbyReady": "Zap can find phones around you.",
+  "uiSetupNotificationsReady": "Transfer alerts enabled!",
+  "uiSetupTimeSeconds": "~ {p0} sec",
+  "@uiSetupTimeSeconds": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiChecklistAllActive": "All systems active!",
+  "uiChecklistHalfway": "More than halfway there!",
+  "uiChecklistGreatStart": "Great start! Keep going.",
+  "uiChecklistAlreadyDone": "Already done",
+  "uiSaveFolderIos": "Saving to the app documents folder (managed by iOS)",
+  "uiSaveFolderAndroid": "Saving to Downloads/Zap (managed by Android)",
+  "uiChooseDefaultReceiveFolder": "Choose default receive folder",
+  "uiSaveFolderWeb": "Downloads are saved by your browser.",
+  "uiAnalyticsTitle": "Help us improve the product",
+  "uiAnalyticsSubtitle": "Share anonymous connection and performance data",
+  "uiUpdatePreferenceSaveFailed": "Could not save update preference. Please try again.",
+  "uiDiscoveryOn": "People can now find you by username",
+  "uiDiscoveryOff": "Username discovery turned off",
+  "uiVisibilityUpdated": "Visibility updated",
+  "uiFriendRequestsOn": "Friend requests turned on",
+  "uiFriendRequestsOff": "Friend requests turned off",
+  "uiPresenceOnline": "You appear online to friends",
+  "uiPresenceOffline": "You now appear offline",
+  "uiTurnOnNotifications": "Turn on notifications",
+  "uiOpenSystemSettings": "Open system settings",
+  "uiNoDevicesFound": "No devices found",
+  "uiFriendRequestSent": "Request sent",
+  "uiFriendRequestReceived": "Request received",
+  "uiNoPendingRequests": "No pending requests",
+  "uiNoPendingRequestsBody": "New requests will show up here.",
+  "uiAddFirstFriend": "Add your first friend",
+  "uiAddFirstFriendBody": "Share files over the internet with people you trust.",
+  "uiIncomingRequestFrom": "Incoming request • {p0}",
+  "@uiIncomingRequestFrom": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiRemoveSavedDeviceTitle": "Remove saved device?",
+  "uiRemoveSavedDeviceBody": "Remove “{p0}” from your device list? It will appear again if you open Zap on that device.\n\nLast active: {p1}",
+  "@uiRemoveSavedDeviceBody": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSavedDeviceRemoved": "Saved device removed",
+  "uiRemoveDeviceFailed": "Could not remove device. Please try again.",
+  "uiSentToPeer": "Sent to {p0}",
+  "@uiSentToPeer": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiReceivedFromPeer": "Received from {p0}",
+  "@uiReceivedFromPeer": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDismissPreview": "Dismiss preview",
+  "uiCategoryMusicAudio": "Music & Audio",
+  "uiCategoryDocuments": "Documents",
+  "uiCategoryArchives": "Archives",
+  "uiTransferWasCancelled": "Transfer was cancelled.",
+  "uiTransferFailedToComplete": "Transfer failed to complete.",
+  "uiInvalidQrCode": "Invalid QR code",
+  "uiFileSendFailed": "File send failed",
+  "uiNoNotificationsYet": "No notifications yet",
+  "uiNoNotificationsBody": "Transfer updates and friend requests will appear here.",
+  "uiAlertSettingOn": "{p0} on",
+  "@uiAlertSettingOn": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAlertSettingOff": "{p0} off",
+  "@uiAlertSettingOff": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiGreetingAnonymous": "Hey there",
+  "uiGreetingNamed": "Hey, {p0}",
+  "@uiGreetingNamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiKeychainError": "Zap could not access secure Keychain storage. Install the latest Mac build and approve macOS Keychain access if prompted.",
+  "uiDesktopUpdateTitle": "App updates",
+  "uiDesktopUpdatePreference": "Update preference",
+  "uiDesktopUpdateManual": "Manual checks only",
+  "uiDesktopUpdateNotify": "Notify me at startup",
+  "uiDesktopUpdateAutomatic": "Install automatically at startup",
+  "uiDesktopUpdateCheck": "Check for updates",
+  "uiDesktopUpdateInstall": "Install and restart",
+  "uiDesktopUpdateCancel": "Cancel pending update",
+  "uiDesktopUpdateDescription": "Startup checks repeat every 6 hours while Zap is running. Updates wait for active transfers to finish.",
+  "uiDesktopUpdateManualDescription": "Zap checks only when you choose Check for updates. Installation waits for active transfers to finish.",
+  "uiDesktopUpdateUnconfigured": "Updates are unavailable in this build. Install an official release.",
+  "uiDesktopUpdateAvailableTitle": "A Zap update is available",
+  "uiDesktopUpdateAvailableBody": "Zap {p0} is ready. Open Settings → App updates to install.",
+  "@uiDesktopUpdateAvailableBody": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDesktopUpdateIdle": "Check when you are ready.",
+  "uiDesktopUpdateChecking": "Checking for updates…",
+  "uiDesktopUpdateCurrent": "You have the latest version.",
+  "uiDesktopUpdateVersionAvailable": "Version {p0} is available.",
+  "@uiDesktopUpdateVersionAvailable": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDesktopUpdateDownloading": "Downloading update… {p0}%",
+  "@uiDesktopUpdateDownloading": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDesktopUpdateWaiting": "Update downloaded. Waiting for transfers to finish before restarting.",
+  "uiDesktopUpdateInstalling": "Installing update. Zap will reopen…",
+  "uiDesktopUpdateReadOnly": "Move Zap to a writable Applications folder, then try the update again.",
+  "uiDesktopUpdateFailed": "The update could not be completed. Check your connection and try again.",
+  "uiChecklistGetStarted": "Let's get you set up!"
 }

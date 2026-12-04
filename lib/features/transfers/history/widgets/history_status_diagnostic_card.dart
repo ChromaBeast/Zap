@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/transfers/history/widgets/history_style.dart';
@@ -32,8 +33,8 @@ class HistoryStatusDiagnosticCard extends StatelessWidget {
 
     final detail = metadata?.detail ??
         (isCancelled
-            ? 'Transfer was cancelled.'
-            : (isSuccess ? null : 'Transfer failed to complete.'));
+            ? AppCopy.text('uiTransferWasCancelled')
+            : (isSuccess ? null : AppCopy.text('uiTransferFailedToComplete')));
 
     final route = metadata?.routeLabel ?? '';
     return Container(

@@ -100,11 +100,15 @@ class _StatusCard extends StatelessWidget {
             ),
         };
 
+String _alertChip(String labelKey, bool enabled) => AppCopy.text(
+    enabled ? 'uiAlertSettingOn' : 'uiAlertSettingOff',
+    [AppCopy.text(labelKey)]);
+
 String _preferencesSummary(NotificationPreferencesSnapshot preferences) {
   final chips = <String>[
-    'Requests ${preferences.requestAlertsEnabled ? 'on' : 'off'}',
-    'Progress ${preferences.progressAlertsEnabled ? 'on' : 'off'}',
-    'Completion ${preferences.completionAlertsEnabled ? 'on' : 'off'}',
+    _alertChip('ui340586f3', preferences.requestAlertsEnabled),
+    _alertChip('ui1a36a166', preferences.progressAlertsEnabled),
+    _alertChip('uieb58d4c7', preferences.completionAlertsEnabled),
   ];
   return chips.join(' | ');
 }
