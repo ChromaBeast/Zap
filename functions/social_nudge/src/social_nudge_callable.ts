@@ -1,7 +1,7 @@
 import * as admin from "firebase-admin";
 import { logger } from "firebase-functions/v2";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
-import { requireVerifiedUser } from "./auth_guard";
+import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
 import { isWarmupRequest, WARMUP_RESPONSE } from "./warmup";
 import {
   TRANSFER_REQUEST_THREAD_ID,
@@ -18,6 +18,11 @@ import {
   loadDevices,
   lookupSenderName,
 } from "./social_nudge_helpers";
+import {
+  clampNudgeFilename,
+  enforceNudgeRateLimit,
+  pendingRequestFileName,
+} from "./social_nudge_limits";
 
 interface SocialNudgeRequest {
   senderId: string;
@@ -31,8 +36,14 @@ interface SocialNudgeRequest {
 export const SocialNudge = onCall(
   { secrets: [NETWORK_HINT_SECRET] },
   async (request: CallableRequest<SocialNudgeRequest>) => {
+    // Even a warm-up needs a signed-in caller, so anonymous traffic can't
+    // spin up instances.
+    if (!request.auth) {
+      throw new HttpsError("unauthenticated", "Sign in to continue");
+    }
     if (isWarmupRequest(request.data)) return WARMUP_RESPONSE;
     const data = request.data;
+    requireAppCheckWhenEnforced(request);
     const authenticatedUid = requireVerifiedUser(request);
     const {
       senderId,
@@ -43,7 +54,7 @@ export const SocialNudge = onCall(
       requestId,
     } =
       data;
-    if (!senderId || !recipientUid || !filename) {
+    if (!senderId || !recipientUid || typeof filename !== "string" || !filename) {
       throw new HttpsError(
         "invalid-argument",
         "Missing required fields: senderId, recipientUid, filename"
@@ -82,6 +93,14 @@ export const SocialNudge = onCall(
         "Only your devices and friends can receive file requests"
       );
     }
+    const isFriendNudge =
+      authorization.authorizationMode === TransferAuthorizationMode.friends;
+    const notifiedName = clampNudgeFilename(
+      isFriendNudge
+        ? await pendingRequestFileName(senderId, recipientUid, requestId)
+        : filename
+    );
+    await enforceNudgeRateLimit(senderId, recipientUid);
     const payloadRecipientDeviceId =
       authorization.authorizationMode === TransferAuthorizationMode.friends
         ? undefined
@@ -116,14 +135,14 @@ export const SocialNudge = onCall(
           : {}),
         ...(requestId ? { requestId } : {}),
         senderName,
-        filename,
+        filename: notifiedName,
       },
       android: { priority: "high" },
       apns: {
         headers: { "apns-priority": "10" },
         payload: {
           aps: {
-            alert: transferRequestAlert(senderName, filename),
+            alert: transferRequestAlert(senderName, notifiedName),
             category: "transfer_request_actions",
             "thread-id": TRANSFER_REQUEST_THREAD_ID,
             sound: "default",

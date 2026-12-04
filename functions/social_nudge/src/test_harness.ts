@@ -487,6 +487,10 @@ jest.mock("firebase-functions/v2/database", () => ({
   }),
 }));
 
+jest.mock("firebase-functions/v2/scheduler", () => ({
+  onSchedule: (_schedule: unknown, handler: any) => ({ handler }),
+}));
+
 jest.mock("firebase-functions/params", () => ({
   defineSecret: (name: string) => ({
     name,
