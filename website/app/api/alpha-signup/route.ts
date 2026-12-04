@@ -8,13 +8,21 @@ export async function POST(request: Request) {
     return Response.json({ error: "invalid-request" }, { status: 400 });
   }
 
-  const forwarded = request.headers.get("x-forwarded-for");
+  // The hosting platform sets these from the connection, so they name the
+  // real visitor. The function only trusts them alongside the shared secret;
+  // without it, the function rate-limits by this server's own address.
+  const visitor =
+    request.headers.get("x-real-ip") ??
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const secret = process.env.ALPHA_SIGNUP_PROXY_SECRET;
   try {
     const res = await fetch(UPSTREAM, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...(forwarded ? { "X-Forwarded-For": forwarded } : {}),
+        ...(secret && visitor
+          ? { "X-Zap-Client-Ip": visitor, "X-Zap-Proxy-Secret": secret }
+          : {}),
       },
       body: JSON.stringify(body),
       cache: "no-store",

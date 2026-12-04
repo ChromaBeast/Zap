@@ -1,7 +1,7 @@
 import { createHmac } from "crypto";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
-import { requireVerifiedUser } from "./auth_guard";
+import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
 
 interface TurnCredentialsRequest {
   ttlSeconds?: number;
@@ -22,6 +22,7 @@ const MAX_TTL_SECONDS = 6 * 60 * 60;
 export const GetTurnCredentials = onCall(
   { secrets: [TURN_SHARED_SECRET] },
   async (request: CallableRequest<TurnCredentialsRequest>) => {
+    requireAppCheckWhenEnforced(request);
     const uid = requireVerifiedUser(request);
 
     const sharedSecret = TURN_SHARED_SECRET.value();
