@@ -71,4 +71,46 @@ platform :android do
       skip_upload_screenshots: true
     )
   end
+
+  desc "Upload fastlane/listing_images (screenshots and feature graphic) to every store listing language on Play"
+  desc "No build, no listing text. The languages come from Play, so a listing language is never guessed."
+  lane :listing_images do
+    require "supply"
+    require "tmpdir"
+    require "fileutils"
+
+    json_key = File.expand_path("api-key.json", __dir__)
+    package = CredentialsManager::AppfileConfig.try_fetch_value(:package_name)
+    Supply.config = FastlaneCore::Configuration.create(
+      Supply::Options.available_options,
+      { package_name: package, json_key: json_key }
+    )
+    client = Supply::Client.make_from_config
+    client.begin_edit(package_name: package)
+    languages = client.listings.map(&:language)
+    client.abort_current_edit
+    UI.user_error!("Google Play has no store listing for #{package}") if languages.empty?
+    UI.message("Store listing languages on Google Play: #{languages.join(', ')}")
+
+    source = File.expand_path("listing_images", __dir__)
+    staged = Dir.mktmpdir("zap-listing")
+    languages.each do |language|
+      FileUtils.mkdir_p(File.join(staged, language))
+      FileUtils.cp_r(source, File.join(staged, language, "images"))
+    end
+
+    upload_to_play_store(
+      # supply looks up a release on this track even with changelogs skipped,
+      # and Zap has no production release yet.
+      track: "internal",
+      json_key: json_key,
+      metadata_path: staged,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: false,
+      skip_upload_screenshots: false
+    )
+  end
 end
