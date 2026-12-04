@@ -393,6 +393,11 @@ function firestoreApi(): any {
       return operation;
     },
     batch: () => new MockFirestoreBatch(),
+    // Docs and their subcollections share one nested object here, so
+    // removing the doc's path removes everything under it.
+    recursiveDelete: async (ref: MockFirestoreDocument) => {
+      removeAtPath(firestoreState, ref.path);
+    },
   };
 }
 
@@ -508,6 +513,14 @@ function resetHarness(): void {
   mockGetUser.mockReset();
   mockDeleteUser.mockReset();
   mockDeleteUser.mockResolvedValue(undefined);
+}
+
+function setRtdbValue(path: string, value: unknown): void {
+  setAtPath(rtdbState, path, value);
+}
+
+function setFirestoreValue(path: string, value: unknown): void {
+  setAtPath(firestoreState, path, value);
 }
 
 function setSecretValue(name: string, value: string): void {
@@ -643,5 +656,7 @@ export {
   mockGetUser,
   mockSendEachForMulticast,
   resetHarness,
+  setFirestoreValue,
+  setRtdbValue,
   setSecretValue,
 };
