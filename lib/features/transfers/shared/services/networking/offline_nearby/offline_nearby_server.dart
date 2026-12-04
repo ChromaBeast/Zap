@@ -48,6 +48,8 @@ extension OfflineNearbyServer on OfflineNearbyService {
       await _writeJson(request.response, HttpStatus.ok, _capabilitiesJson());
     } else if (request.method == 'POST' && path == '/nearby/request') {
       await _handleIncomingRequest(request);
+    } else if (request.method == 'POST' && path == '/nearby/reveal') {
+      await _handleRevealRequest(request);
     } else if (request.method == 'POST' && path == '/nearby/confirm') {
       await _handleConfirmRequest(request);
     } else if (request.method == 'POST' && path == '/nearby/cancel') {
@@ -105,6 +107,14 @@ extension OfflineNearbyServer on OfflineNearbyService {
       if (authorization != null && senderUid != claimedSenderUid) {
         throw const _OfflineNearbyRequestRefused('sender-mismatch');
       }
+      if (!session.friendAuthenticated) {
+        // Without a commitment the code could be ground; see the reveal.
+        final commitment = decrypted['codeCommitment'];
+        if (commitment is! String || commitment.isEmpty) {
+          throw const _OfflineNearbyRequestRefused('code-commitment-required');
+        }
+        session.senderCommitment = commitment;
+      }
       final files = ((decrypted['files'] as List?) ?? const [])
           .whereType<Map>()
           .map((item) => _OfflineNearbyRequestFile.fromJson(
@@ -144,6 +154,9 @@ extension OfflineNearbyServer on OfflineNearbyService {
       }
       _acceptedRequests[requestId] = accepted;
       _secureSessions[requestId] = session;
+      if (!session.friendAuthenticated) {
+        session.receiverNonce = OfflineNearbyPairing.newNonce();
+      }
       await _writeJson(
         request.response,
         HttpStatus.ok,
@@ -152,13 +165,13 @@ extension OfflineNearbyServer on OfflineNearbyService {
           'deferredSha256': true,
           'deferredSha256Proof': _confirmProof(session),
           'acceptedFileIds': accepted.files.keys.toList(growable: false),
+          if (session.receiverNonce != null)
+            'codeNonce': OfflineNearbyPairing.encodeNonce(session.receiverNonce!),
         },
       );
-      if (session.friendAuthenticated) {
-        session.receiverReady = true;
-      } else {
-        unawaited(_showReceiverVerification(senderName, session));
-      }
+      // A code-verified session shows its code once the sender reveals.
+      session.senderLabel = senderName;
+      if (session.friendAuthenticated) session.receiverReady = true;
     } on OfflineNearbyJsonRequestException catch (error) {
       await _writeJson(
         request.response,

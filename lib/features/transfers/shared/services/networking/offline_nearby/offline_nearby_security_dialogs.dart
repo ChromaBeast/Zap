@@ -12,7 +12,7 @@ extension OfflineNearbySecurityDialogs on OfflineNearbyService {
         ),
         content: VerificationCodeBody(
           message: AppCopy.text('ui6199fa64', [peer.displayName]),
-          code: session.verificationCode,
+          code: session.verificationCode ?? '',
         ),
         primaryLabel: AppCopy.text('uie526e4a9'),
         onPrimary: () => Zap.back(result: true),
@@ -37,15 +37,41 @@ extension OfflineNearbySecurityDialogs on OfflineNearbyService {
         ),
         content: VerificationCodeBody(
           message: AppCopy.text('ui5455f616', [senderLabel]),
-          code: session.verificationCode,
+          code: session.verificationCode ?? '',
         ),
         primaryLabel: AppCopy.text('uie526e4a9'),
         onPrimary: () {
           session.receiverReady = true;
           Zap.back<void>();
         },
+        // The codes differ: someone may be in between, so nothing is kept.
+        secondaryLabel: AppCopy.text('uicb4844e6'),
+        onSecondary: () {
+          Zap.back<void>();
+          unawaited(_rejectNearbyVerification(session));
+        },
       ),
       barrierDismissible: false,
     );
+  }
+
+  /// The receiver saw a different code. Nothing from this request is kept,
+  /// and the sender's confirm is answered with verification-rejected.
+  Future<void> _rejectNearbyVerification(
+    _OfflineNearbySecureSession session,
+  ) async {
+    session.receiverRejected = true;
+    final requestId = session.requestId;
+    final accepted = _acceptedRequests[requestId];
+    if (accepted != null) {
+      for (final file in accepted.files.values.toList(growable: false)) {
+        session.markTransferCancelled(file.transferId,
+            actor: 'receiver', reason: 'verification-rejected');
+        await _performNearbyIncomingCancel(
+            requestId: requestId, accepted: accepted, file: file);
+      }
+      _acceptedRequests.remove(requestId);
+    }
+    _secureSessions[requestId] = session;
   }
 }

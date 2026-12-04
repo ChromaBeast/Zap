@@ -16,9 +16,13 @@ class _OfflineNearbyPeerCapabilities {
   const _OfflineNearbyPeerCapabilities({
     this.deferredSha256 = false,
     this.streamUpload = false,
+    this.codeCommit = false,
   });
   final bool deferredSha256;
   final bool streamUpload;
+
+  /// Whether its verification codes use committed nonces from both sides.
+  final bool codeCommit;
 }
 
 extension OfflineNearbyStreamUpload on OfflineNearbyService {
@@ -39,6 +43,7 @@ extension OfflineNearbyStreamUpload on OfflineNearbyService {
       return _OfflineNearbyPeerCapabilities(
         deferredSha256: data['deferredSha256'] == true,
         streamUpload: version is int && version >= _nearbyStreamProtocolVersion,
+        codeCommit: data['codeCommit'] == true,
       );
     } catch (_) {
       return const _OfflineNearbyPeerCapabilities();
