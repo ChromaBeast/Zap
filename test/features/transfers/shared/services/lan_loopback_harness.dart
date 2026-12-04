@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +16,10 @@ import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/services/system/storage/storage_health_service.dart';
 import 'package:zap/shared/state/zap.dart';
+
+import 'raw_lan_peer.dart';
+
+export 'raw_lan_peer.dart';
 
 const ownerUid = 'owner';
 
@@ -89,7 +92,7 @@ class LoopbackStorage extends StorageHealthService {
   }
 }
 
-DeviceModel _deviceModel(String id, {int? port}) => DeviceModel(
+DeviceModel _deviceModel(String id, {int? port, String? key}) => DeviceModel(
       id: id,
       name: id == 'sender' ? 'Sender Phone' : 'Receiver Laptop',
       os: 'macos',
@@ -98,6 +101,7 @@ DeviceModel _deviceModel(String id, {int? port}) => DeviceModel(
       ipAddress: '127.0.0.1',
       lanDirectEnabled: port != null,
       lanDirectPort: port,
+      lanDirectKey: key,
     );
 
 /// A sender and a receiver [LanDirectTransportService] talking over a real
@@ -143,8 +147,17 @@ class LanLoopback {
 
   String get inbox => prefs.directory;
   int get port => receiver.hostingPort!;
-  DeviceModel get target => _deviceModel('receiver', port: port);
-  DeviceModel targetOn(int port) => _deviceModel('receiver', port: port);
+  DeviceModel get target =>
+      _deviceModel('receiver', port: port, key: receiver.localAuthKey);
+  DeviceModel targetOn(int port) =>
+      _deviceModel('receiver', port: port, key: receiver.localAuthKey);
+
+  /// The real receiver's key, for a hand-driven receiver to impersonate it.
+  Uint8List get receiverKey => base64Decode(receiver.localAuthKey);
+
+  /// The receiver as a sender would see it with a stale or forged key.
+  DeviceModel targetWithKey(String key) =>
+      _deviceModel('receiver', port: port, key: key);
 
   Future<void> dispose() async {
     await receiver.stopHosting();
@@ -183,82 +196,26 @@ class LanLoopback {
 
   /// A hand-driven sender, for cases the real sender cannot produce, such as
   /// a lying checksum or a connection dropped halfway through a file.
-  Future<RawLanPeer> connectRaw() async {
-    final socket = await Socket.connect(InternetAddress.loopbackIPv4, port);
-    final peer = RawLanPeer(socket);
-    peer.send({
-      'type': 'hello',
-      'version': receiver.protocolVersion,
-      'senderUid': ownerUid,
-      'senderDeviceId': 'sender',
-      'targetDeviceId': 'receiver',
-    });
+  /// It authenticates with the receiver's real key unless [key] is given.
+  Future<RawLanPeer> connectRaw({Uint8List? key}) async {
+    final peer = await authenticate(key: key);
     expect((await peer.read())['accepted'], isTrue);
     return peer;
   }
-}
 
-class RawLanPeer {
-  RawLanPeer(this.socket) {
-    socket.listen(_buffer.addAll,
-        onDone: () => _closed = true, onError: (Object _) => _closed = true);
+  /// Authenticates and stops before reading the receiver's accepted frame.
+  Future<RawLanPeer> authenticate({
+    Uint8List? key,
+    Map<String, Object?> hello = const {},
+  }) async {
+    final peer = await openRaw();
+    final challenge = await peer.hello(fields: hello);
+    expect(challenge['type'], 'auth_challenge');
+    await peer.answer(challenge, key ?? base64Decode(receiver.localAuthKey));
+    return peer;
   }
 
-  final Socket socket;
-  final _buffer = <int>[];
-  var _closed = false;
-
-  void send(Map<String, Object?> frame) {
-    final payload = utf8.encode(jsonEncode(frame));
-    socket
-        .add((ByteData(4)..setUint32(0, payload.length)).buffer.asUint8List());
-    socket.add(payload);
-  }
-
-  Future<Map<String, dynamic>> read() async {
-    final deadline = DateTime.now().add(const Duration(seconds: 10));
-    while (DateTime.now().isBefore(deadline)) {
-      if (_buffer.length >= 4) {
-        final length =
-            ByteData.sublistView(Uint8List.fromList(_buffer.sublist(0, 4)))
-                .getUint32(0);
-        if (_buffer.length >= 4 + length) {
-          final body = utf8.decode(_buffer.sublist(4, 4 + length));
-          _buffer.removeRange(0, 4 + length);
-          return jsonDecode(body) as Map<String, dynamic>;
-        }
-      }
-      if (_closed) throw StateError('Receiver closed the connection');
-      await Future<void>.delayed(const Duration(milliseconds: 10));
-    }
-    throw TimeoutException('No frame from receiver');
-  }
-
-  /// Reads exactly [length] raw bytes (a file body, not a frame).
-  Future<List<int>> readRaw(int length) async {
-    final deadline = DateTime.now().add(const Duration(seconds: 10));
-    while (DateTime.now().isBefore(deadline)) {
-      if (_buffer.length >= length) {
-        final bytes = _buffer.sublist(0, length);
-        _buffer.removeRange(0, length);
-        return bytes;
-      }
-      if (_closed) throw StateError('Peer closed the connection');
-      await Future<void>.delayed(const Duration(milliseconds: 10));
-    }
-    throw TimeoutException('No body from peer');
-  }
-
-  /// Offers a file and returns the receiver's decision frame.
-  Future<Map<String, dynamic>> offer(String name, List<int> bytes,
-      {String? sha256Override}) {
-    send({
-      'type': 'file_offer',
-      'transferId': 'raw_$name',
-      'fileName': name,
-      'size': bytes.length,
-      'sha256': sha256Override ?? sha256.convert(bytes).toString(),
-    });
-    return read();
-  }
+  /// A connected peer that has sent nothing yet.
+  Future<RawLanPeer> openRaw() async =>
+      RawLanPeer(await Socket.connect(InternetAddress.loopbackIPv4, port));
 }

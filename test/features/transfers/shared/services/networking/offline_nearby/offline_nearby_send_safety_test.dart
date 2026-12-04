@@ -105,6 +105,28 @@ void main() {
     expect(http.uploads, 0);
   });
 
+  test('a receiver without committed codes is never offered a file',
+      () async {
+    http.legacyReceiver = true;
+    final result = await send();
+    expect(result.status, NearbySendStatus.safeFailure);
+    expect(result.terminalFailure, isFalse);
+    expect(http.requests, 0);
+    expect(http.uploads, 0);
+  });
+
+  test('the sender reveals its nonce before showing the code', () async {
+    final result = await send();
+    expect(result.status, NearbySendStatus.cancelled);
+    expect(http.reveals, 1);
+  });
+
+  test('a friend session skips the reveal', () async {
+    http.reject = true;
+    await send(friend: true);
+    expect(http.reveals, 0);
+  });
+
   test('refused connection remains safe for fallback', () async {
     http.requestError =
         SocketException('Refused', osError: OSError('Refused', 61));

@@ -102,6 +102,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
         remoteUserId: request.remoteUserId,
         relativePath: request.relativePath,
         sha256: request.sha256,
+        transferSessionId: request.transferSessionId,
       );
       return true;
     };
@@ -160,6 +161,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
     String? remoteUserId,
     String? relativePath,
     String? sha256,
+    String? transferSessionId,
   }) {
     return _handleRemoteShareAcceptDialog(
       this,
@@ -170,6 +172,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
       remoteUserId: remoteUserId,
       relativePath: relativePath,
       sha256: sha256,
+      transferSessionId: transferSessionId,
     );
   }
 }

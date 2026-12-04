@@ -2,7 +2,8 @@ part of '../local_share_workflow.dart';
 
 mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
   Future<void> _showAcceptDialog(
-      String fileName, String deviceId, int size, String transferId) async {
+      String fileName, String deviceId, int size, String transferId,
+      {String? transferSessionId}) async {
     final receivePrefs = Zap.find<ReceivePreferencesService>();
     final automation = Zap.find<TransferAutomationService>();
     final storageHealth = Zap.find<StorageHealthService>();
@@ -48,7 +49,8 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
           ],
         ),
       );
-      _webRTCManager.acceptIncomingTransfer();
+      _webRTCManager.acceptIncomingTransfer(
+          transferSessionId: transferSessionId, transferId: transferId);
       _update(
         transferId,
         status: 'Downloading…',
@@ -78,7 +80,8 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
           ],
         ),
       );
-      _webRTCManager.acceptIncomingTransfer();
+      _webRTCManager.acceptIncomingTransfer(
+          transferSessionId: transferSessionId, transferId: transferId);
       _update(
         transferId,
         status: 'Downloading…',
@@ -137,7 +140,8 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       return;
     }
     if (decision == null) {
-      _webRTCManager.rejectIncomingTransfer();
+      _webRTCManager.rejectIncomingTransfer(
+          transferSessionId: transferSessionId, transferId: transferId);
       _update(
         transferId,
         status: 'Rejected',
@@ -156,7 +160,8 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
         AppCopy.text('ui708f6d67'),
         detail: storageResult.errorMessage ?? AppCopy.text('ui9a8f1dc1'),
       );
-      unawaited(_showAcceptDialog(fileName, deviceId, size, transferId));
+      unawaited(_showAcceptDialog(fileName, deviceId, size, transferId,
+          transferSessionId: transferSessionId));
       return;
     }
 
@@ -173,7 +178,8 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
         ],
       ),
     );
-    _webRTCManager.acceptIncomingTransfer();
+    _webRTCManager.acceptIncomingTransfer(
+        transferSessionId: transferSessionId, transferId: transferId);
     _update(
       transferId,
       status: 'Downloading…',

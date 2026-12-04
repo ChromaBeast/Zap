@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/transfers/shared/services/lan_direct_secure_channel.dart';
 import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/auto_transfer_orchestrator.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/smart_transfer_transport_adapters.dart';
@@ -16,6 +16,7 @@ import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 
 import '../../../../../../support/smart_transfer_test_support.dart';
+import '../../lan_loopback_harness.dart' show RawLanPeer;
 
 class _User extends Fake implements User {
   @override
@@ -52,29 +53,20 @@ void main() {
     final file =
         await File('${directory.path}/sample.txt').writeAsString('hello');
     server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    final key = LanDirectAuth.newKey();
     subscription = server.listen((socket) {
-      final buffer = <int>[];
-      socket.listen((bytes) {
-        buffer.addAll(bytes);
-        while (buffer.length >= 4) {
-          final length =
-              ByteData.sublistView(Uint8List.fromList(buffer)).getUint32(0);
-          if (buffer.length < length + 4) return;
-          final frame =
-              jsonDecode(utf8.decode(buffer.sublist(4, length + 4))) as Map;
-          buffer.removeRange(0, length + 4);
-          if (frame['type'] == 'hello') {
-            final payload = utf8.encode(
-                jsonEncode({'accepted': true, 'senderDeviceId': 'device-2'}));
-            final header = ByteData(4)..setUint32(0, payload.length);
-            socket.add(header.buffer.asUint8List());
-            socket.add(payload);
-          } else if (frame['type'] == 'file_offer') {
-            // Simulate loss after the batch has offered a file.
-            socket.destroy();
-          }
+      final peer = RawLanPeer(socket);
+      () async {
+        try {
+          await peer.acceptSender(key);
+          peer.send({'accepted': true, 'senderDeviceId': 'device-2'});
+          await peer.read(); // file_offer
+        } on Object {
+          // The sender gave up; nothing to answer.
         }
-      }, onError: (Object _) {}, onDone: socket.destroy);
+        // Simulate loss after the batch has offered a file.
+        socket.destroy();
+      }();
     });
     final device = DeviceModel(
         id: 'device-2',
@@ -84,7 +76,8 @@ void main() {
         isOnline: true,
         ipAddress: '127.0.0.1',
         lanDirectPort: server.port,
-        lanDirectEnabled: true);
+        lanDirectEnabled: true,
+        lanDirectKey: base64Encode(key));
     // The receiver drops every connection after the offer, so each retry
     // fails the same way; keep the retries but not the production back-off.
     final service = LanDirectTransportService(

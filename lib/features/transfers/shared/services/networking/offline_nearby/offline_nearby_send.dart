@@ -70,6 +70,10 @@ extension OfflineNearbySend on OfflineNearbyService {
     try {
       _rememberNearbyRecovery(peer, descriptors);
       final capabilities = await _fetchPeerCapabilities(peer);
+      if (!friendMode && !capabilities.codeCommit) {
+        // Its codes could be ground, so it is never offered a file.
+        throw StateError('The receiver needs a newer Zap for nearby sharing');
+      }
       final deferredSha256 = capabilities.deferredSha256;
       final requestFiles = <Map<String, dynamic>>[];
       for (final desc in descriptors) {
@@ -101,6 +105,10 @@ extension OfflineNearbySend on OfflineNearbyService {
         senderDeviceId: _deviceService.currentDeviceId ?? '',
         targetDeviceId: peer.deviceId,
         friendSessionId: friendSessionId,
+        codeCommitment: friendMode
+            ? null
+            : OfflineNearbyPairing.commitment(
+                session.senderNonce = OfflineNearbyPairing.newNonce()),
         files: requestFiles,
       ).timeout(handshakeTimeout);
       final acceptedIds = response.acceptedIds;
@@ -156,6 +164,10 @@ extension OfflineNearbySend on OfflineNearbyService {
         );
       }
 
+      if (!friendMode) {
+        await _revealPairingNonce(peer, session, response.codeNonce)
+            .timeout(handshakeTimeout);
+      }
       final verified = await (friendMode
               ? Future<bool>.value(true)
               : _confirmSenderVerification(peer, session))
