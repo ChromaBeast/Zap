@@ -62,7 +62,6 @@ void main() {
           DateTime.now().add(const Duration(hours: 1)).millisecondsSinceEpoch,
     });
     final checksum = sha256.convert([1, 2, 3]).toString();
-    harness.manager.setAutoAcceptNext();
     harness.plan(checksum: checksum);
     harness.metadata(checksum: checksum);
     await harness.waitForMessage('accept');
@@ -169,15 +168,17 @@ void main() {
         contains('receive_buffered_chunks_flushed'));
   });
 
-  test('compressed content is verified after decompression', () async {
+  test('legacy whole-file gzip is refused before any byte is kept', () async {
+    // It inflates with no size cap before the checksum runs, and no current
+    // sender uses it.
     final payload = gzip.encode([1, 2, 3]);
     harness.plan(
         size: payload.length, checksum: sha256.convert([1, 2, 3]).toString());
     harness.metadata(size: payload.length, compressed: true);
-    await harness.waitForMessage('accept');
-    expect((await finish(payload))['status'], 'completed');
-    expect(await File('${harness.directory.path}/file.txt').readAsBytes(),
-        [1, 2, 3]);
+    await harness.waitForMessage('reject');
+    expect(harness.manager.debugEvents.map((e) => e.stage),
+        contains('receive_rejected_legacy_compression'));
+    expect(File('${harness.directory.path}/file.txt').existsSync(), isFalse);
   });
 
   test('cancellation removes partial bytes and ignores later frames', () async {
@@ -229,8 +230,7 @@ void main() {
     crossAccount.plan();
     crossAccount.metadata();
     expect(await crossAccount.waitForMessage('reject'), isNotNull);
-    expect(
-        crossAccount.controlMessages.where((m) => m['type'] == 'accept'),
+    expect(crossAccount.controlMessages.where((m) => m['type'] == 'accept'),
         isEmpty);
     expect(
         crossAccount.manager.debugEvents

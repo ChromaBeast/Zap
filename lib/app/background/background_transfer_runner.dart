@@ -6,6 +6,7 @@ import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:zap/shared/services/device/device_installation_identity.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_approvals.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
@@ -90,7 +91,8 @@ class BackgroundTransferRunner {
     // 5. Setup WebRTC auto-accept
     final webrtc = Zap.find<WebRTCManager>();
     await webrtc.init(myDeviceId);
-    webrtc.setAutoAcceptNext();
+    webrtc.approveIncomingFiles(approvedIncomingFiles(request),
+        senderUid: request.senderId);
 
     // Listen before accepting: the sender may complete a small transfer quickly.
     final completer = Completer<bool>();
