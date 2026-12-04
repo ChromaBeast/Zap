@@ -49,7 +49,8 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
     } catch (e) {
       _activeRemoteTransfers
           .removeWhere((t) => t.id == _requestTransferId(request.id));
-      AppToast.error(AppCopy.text('ui14d643a6'), detail: e.toString());
+      AppToast.error(AppCopy.text('ui14d643a6'),
+          detail: ErrorFeedbackMapper.toastDetail(e));
       Zap.log('acceptRequest failed: $e');
       _requestActionsInFlight.remove(request.id);
       return;

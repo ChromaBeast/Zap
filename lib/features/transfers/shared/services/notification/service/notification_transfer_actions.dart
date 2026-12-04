@@ -157,7 +157,7 @@ Future<_TransferActionResult> _executeTransferRequestAction({
     if (context == _TransferActionContext.foreground) {
       AppToast.error(
         accept ? AppCopy.text('uidb2a1cea') : AppCopy.text('uif7b0257e'),
-        detail: error.toString(),
+        detail: ErrorFeedbackMapper.toastDetail(error),
       );
     }
     return _TransferActionResult(

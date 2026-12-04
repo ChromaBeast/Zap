@@ -29,6 +29,7 @@ import 'package:zap/features/transfers/shared/services/transfer/background/backg
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/cancel/transfer_cancel_router.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
+import 'package:zap/shared/services/system/error/error_feedback.dart';
 
 part 'service/notification_service_init.dart';
 part 'service/notification_service_init_darwin.dart';

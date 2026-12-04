@@ -19,6 +19,7 @@ import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/features/friends/models/friend_discovery_models.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/models/friend_request_model.dart';
+import 'package:zap/shared/services/system/error/error_feedback.dart';
 
 part 'requests/friends_service_requests.dart';
 part 'management/friends_service_management.dart';

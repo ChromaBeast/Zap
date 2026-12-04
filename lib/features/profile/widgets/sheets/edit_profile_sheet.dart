@@ -5,6 +5,7 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/asset_directory.dart';
+import 'package:zap/shared/services/system/error/error_feedback.dart';
 
 class EditProfileSheet extends StatefulWidget {
   final String currentName;
@@ -93,7 +94,8 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
         Navigator.pop(context);
       }
     } catch (e) {
-      AppToast.error(AppCopy.text('uia2efbfb7'), detail: e.toString());
+      AppToast.error(AppCopy.text('uia2efbfb7'),
+          detail: ErrorFeedbackMapper.toastDetail(e));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

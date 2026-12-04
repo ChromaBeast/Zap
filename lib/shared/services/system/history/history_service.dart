@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:zap/shared/state/zap.dart';
 import 'package:drift/drift.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/models/transfer_outcome.dart';
+import 'package:zap/shared/services/system/review/review_prompt.dart';
 import 'package:zap/shared/services/system/storage/sensitive_data_cipher_service.dart';
 
 part 'history_service_crypto.dart';
@@ -102,6 +105,13 @@ class HistoryService extends AppResource {
     await db.into(db.transferHistoryTable).insertOnConflictUpdate(
           await _protectCompanion(entry),
         );
+    if (entry.status.present &&
+        entry.id.present &&
+        canonicalTransferStatus(entry.status.value) ==
+            TransferOutcome.completed.token) {
+      // Not awaited: the rating prompt must never hold up saving history.
+      unawaited(ReviewPrompt.instance.recordSuccess(entry.id.value));
+    }
   }
 
   Future<void> deleteEntry(String id) async {

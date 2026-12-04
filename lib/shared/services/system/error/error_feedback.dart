@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/shared/state/zap.dart';
 
 enum ErrorKind {
   timeout,
@@ -196,11 +197,42 @@ class ErrorFeedbackMapper {
         text.contains('service');
   }
 
-  static String _cleanDetail(String raw, String? fallbackDetail) {
-    final firstLine = raw.split('\n').first.trim();
-    if (firstLine.isEmpty || firstLine.length > 140) {
-      return fallbackDetail ?? 'Something went wrong. Please retry.';
-    }
-    return firstLine;
+  /// A plain-language detail line for a toast about [error]. The raw error
+  /// is kept out of the UI and left as a Crashlytics breadcrumb instead.
+  static String toastDetail(Object error) {
+    Zap.log('Error toast: ${error.runtimeType}');
+    return classify(error, fallbackTitle: '').detail;
   }
+
+  static final _codePrefix = RegExp(r'^\[[^\]]*\]\s*');
+  static final _typePrefix = RegExp(r'^[A-Za-z]*(Exception|Error):\s*');
+  static final _ascii = RegExp(r'^[\x00-\x7F]+$');
+  static final _technical = RegExp(
+    r'[\[\]{}<>_#]|://|\bnull\b|Instance of|\.dart|0x[0-9a-f]',
+    caseSensitive: false,
+  );
+
+  /// The first line of [raw] with error-code and type prefixes removed, or
+  /// null when what is left reads like a code, stack fragment or type name.
+  static String? readableDetail(String raw) {
+    var line = raw.split('\n').first.trim();
+    line = line.replaceFirst(_codePrefix, '').replaceFirst(_typePrefix, '');
+    // A lone ASCII word ("internal", "unavailable") is a code, not a sentence.
+    // Scripts written without spaces (Japanese, Chinese) still pass.
+    final loneWord = !line.contains(' ') && _ascii.hasMatch(line);
+    final readable = line.length >= 4 &&
+        line.length <= 140 &&
+        !loneWord &&
+        !_technical.hasMatch(line) &&
+        !_shouting(line);
+    return readable ? line : null;
+  }
+
+  /// All caps ("INTERNAL", "DEADLINE EXCEEDED") reads as a code. Scripts
+  /// without case, such as Japanese, never count as shouting.
+  static bool _shouting(String line) =>
+      line.toUpperCase() == line && line.toLowerCase() != line;
+
+  static String _cleanDetail(String raw, String? fallbackDetail) =>
+      readableDetail(raw) ?? fallbackDetail ?? AppCopy.text('uiae9f3da4');
 }

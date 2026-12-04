@@ -1,0 +1,3 @@
+• Clearer error messages: when something goes wrong you now see a plain explanation instead of technical error text.
+• Long email addresses on the sign-in screens wrap so you can check what you typed.
+• After a few successful transfers, Zap may ask you to rate it.

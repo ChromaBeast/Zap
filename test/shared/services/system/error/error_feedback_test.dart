@@ -77,4 +77,37 @@ void main() {
       expect(feedback.detail, 'Please retry.');
     });
   });
+
+  group('ErrorFeedbackMapper.readableDetail', () {
+    test('keeps sentences written for people', () {
+      expect(
+        ErrorFeedbackMapper.readableDetail(
+            '[firebase_functions/not-found] That user no longer exists.'),
+        'That user no longer exists.',
+      );
+      expect(ErrorFeedbackMapper.readableDetail('Exception: File is too big'),
+          'File is too big');
+      expect(
+          ErrorFeedbackMapper.readableDetail('ファイルを開けませんでした'), 'ファイルを開けませんでした');
+    });
+
+    test('drops codes, type names and stack fragments', () {
+      for (final raw in [
+        '[firebase_functions/internal] INTERNAL',
+        'internal',
+        "Null check operator used on a null value",
+        "Instance of 'ZapCallableException'",
+        'Bad state: rtc_peer_connection closed',
+        'PlatformException(error, null, null, null)',
+      ]) {
+        expect(ErrorFeedbackMapper.readableDetail(raw), isNull, reason: raw);
+      }
+    });
+
+    test('toast detail never shows a raw exception', () {
+      final detail = ErrorFeedbackMapper.toastDetail(
+          StateError('Bad state: rtc_peer_connection closed'));
+      expect(detail, isNot(contains('rtc_peer_connection')));
+    });
+  });
 }

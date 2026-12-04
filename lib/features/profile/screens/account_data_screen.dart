@@ -10,6 +10,7 @@ import 'package:zap/features/profile/services/account_deletion_service.dart';
 import 'package:zap/features/profile/services/user_data_export_service.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'account_data_widgets.dart';
+import 'package:zap/shared/services/system/error/error_feedback.dart';
 
 class AccountDataScreen extends StatefulWidget {
   const AccountDataScreen({super.key});
@@ -36,7 +37,8 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
       await s.requestExport();
       AppToast.success(AppCopy.text('ui5bce1716'));
     } catch (e) {
-      AppToast.error(AppCopy.text('ui2ffbfcdc'), detail: e.toString());
+      AppToast.error(AppCopy.text('ui2ffbfcdc'),
+          detail: ErrorFeedbackMapper.toastDetail(e));
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -52,7 +54,8 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
       AppToast.success(AppCopy.text('ui9c9a92a1'));
       Zap.offAllNamed(AppRoutes.root);
     } catch (e) {
-      AppToast.error(AppCopy.text('ui644e46a1'), detail: e.toString());
+      AppToast.error(AppCopy.text('ui644e46a1'),
+          detail: ErrorFeedbackMapper.toastDetail(e));
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }

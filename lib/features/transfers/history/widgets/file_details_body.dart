@@ -22,6 +22,7 @@ import 'package:zap/shared/models/transfer_outcome.dart';
 import 'package:zap/shared/services/system/history/history_presentation.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
+import 'package:zap/shared/services/system/error/error_feedback.dart';
 
 /// File details content shared by the mobile details screen and the desktop
 /// History detail pane.
@@ -217,7 +218,8 @@ class FileDetailsBody extends StatelessWidget {
       );
       AppToast.success(AppCopy.text('ui74b93237'));
     } catch (e) {
-      AppToast.error(AppCopy.text('ui2094b3ad'), detail: e.toString());
+      AppToast.error(AppCopy.text('ui2094b3ad'),
+          detail: ErrorFeedbackMapper.toastDetail(e));
     }
   }
 }

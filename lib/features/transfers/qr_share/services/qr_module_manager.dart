@@ -17,6 +17,7 @@ import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/core/widgets/app_page_header.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/shared/services/system/error/error_feedback.dart';
 
 part 'scanner/qr_scanner_manager.dart';
 part 'qr_module_manager_models.dart';
@@ -176,7 +177,8 @@ class QRModuleManager extends AppResource {
 
       return true;
     } catch (e) {
-      AppToast.error(AppCopy.text('ui70048249'), detail: e.toString());
+      AppToast.error(AppCopy.text('ui70048249'),
+          detail: ErrorFeedbackMapper.toastDetail(e));
       return false;
     }
   }
