@@ -1165,5 +1165,9 @@
   "uiBrowseOrDropFiles": "Dosyaları buraya bırakın veya fotoğraf, video, belge ya da arşiv seçin",
   "uiUndo": "Geri al",
   "uiSelectionClearedOne": "Seçiminizden 1 dosya kaldırıldı",
-  "uiSelectionClearedMany": "Seçiminizden {p0} dosya kaldırıldı"
+  "uiSelectionClearedMany": "Seçiminizden {p0} dosya kaldırıldı",
+  "uiDurationSeconds": "{p0} sn",
+  "uiDurationMinutes": "{p0} dk",
+  "uiDurationHours": "{p0} sa",
+  "uiNavItemWithCount": "{p0}, {p1} yeni"
 }

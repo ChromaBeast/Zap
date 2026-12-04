@@ -3729,4 +3729,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String uiSelectionClearedMany(String p0) {
     return '選択から $p0 個のファイルを削除しました';
   }
+
+  @override
+  String uiDurationSeconds(String p0) {
+    return '$p0秒';
+  }
+
+  @override
+  String uiDurationMinutes(String p0) {
+    return '$p0分';
+  }
+
+  @override
+  String uiDurationHours(String p0) {
+    return '$p0時間';
+  }
+
+  @override
+  String uiNavItemWithCount(String p0, String p1) {
+    return '$p0、新着$p1件';
+  }
 }

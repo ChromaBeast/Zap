@@ -52,7 +52,8 @@ void main() {
       expect(find.text("Let's Sign in"), findsOneWidget);
       expect(find.text('Email'), findsOneWidget);
       expect(find.text('Password'), findsOneWidget);
-      expect(find.text('Remember me'), findsOneWidget);
+      // The apps always stay signed in; only the web offers Remember me.
+      expect(find.text('Remember me'), findsNothing);
       expect(find.text('Sign in'), findsOneWidget);
       expect(find.text('Create account'), findsOneWidget);
     });

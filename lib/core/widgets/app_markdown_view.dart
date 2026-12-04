@@ -102,7 +102,7 @@ class AppMarkdownView extends StatelessWidget {
 
       case MarkdownBlockType.bullet:
         return Padding(
-          padding: const EdgeInsets.only(left: AppTokens.space8),
+          padding: const EdgeInsetsDirectional.only(start: AppTokens.space8),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

@@ -3871,4 +3871,24 @@ class AppLocalizationsId extends AppLocalizations {
   String uiSelectionClearedMany(String p0) {
     return '$p0 file dihapus dari pilihan Anda';
   }
+
+  @override
+  String uiDurationSeconds(String p0) {
+    return '$p0 dtk';
+  }
+
+  @override
+  String uiDurationMinutes(String p0) {
+    return '$p0 mnt';
+  }
+
+  @override
+  String uiDurationHours(String p0) {
+    return '$p0 j';
+  }
+
+  @override
+  String uiNavItemWithCount(String p0, String p1) {
+    return '$p0, $p1 baru';
+  }
 }

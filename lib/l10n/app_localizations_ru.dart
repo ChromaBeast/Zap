@@ -3876,4 +3876,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String uiSelectionClearedMany(String p0) {
     return 'Из выбора удалено файлов: $p0';
   }
+
+  @override
+  String uiDurationSeconds(String p0) {
+    return '$p0 с';
+  }
+
+  @override
+  String uiDurationMinutes(String p0) {
+    return '$p0 мин';
+  }
+
+  @override
+  String uiDurationHours(String p0) {
+    return '$p0 ч';
+  }
+
+  @override
+  String uiNavItemWithCount(String p0, String p1) {
+    return '$p0, новых: $p1';
+  }
 }

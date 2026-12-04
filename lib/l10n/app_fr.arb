@@ -1165,5 +1165,9 @@
   "uiBrowseOrDropFiles": "Déposez des fichiers ici ou choisissez des photos, vidéos, documents ou archives",
   "uiUndo": "Annuler",
   "uiSelectionClearedOne": "1 fichier retiré de votre sélection",
-  "uiSelectionClearedMany": "{p0} fichiers retirés de votre sélection"
+  "uiSelectionClearedMany": "{p0} fichiers retirés de votre sélection",
+  "uiDurationSeconds": "{p0} s",
+  "uiDurationMinutes": "{p0} min",
+  "uiDurationHours": "{p0} h",
+  "uiNavItemWithCount": "{p0}, {p1} nouveaux"
 }

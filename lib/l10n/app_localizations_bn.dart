@@ -3843,4 +3843,24 @@ class AppLocalizationsBn extends AppLocalizations {
   String uiSelectionClearedMany(String p0) {
     return 'আপনার নির্বাচন থেকে $p0টি ফাইল সরানো হয়েছে';
   }
+
+  @override
+  String uiDurationSeconds(String p0) {
+    return '$p0 সে';
+  }
+
+  @override
+  String uiDurationMinutes(String p0) {
+    return '$p0 মি';
+  }
+
+  @override
+  String uiDurationHours(String p0) {
+    return '$p0 ঘ';
+  }
+
+  @override
+  String uiNavItemWithCount(String p0, String p1) {
+    return '$p0, $p1টি নতুন';
+  }
 }

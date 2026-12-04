@@ -7116,6 +7116,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed {p0} files from your selection'**
   String uiSelectionClearedMany(String p0);
+
+  /// No description provided for @uiDurationSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{p0} s'**
+  String uiDurationSeconds(String p0);
+
+  /// No description provided for @uiDurationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{p0} min'**
+  String uiDurationMinutes(String p0);
+
+  /// No description provided for @uiDurationHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{p0} h'**
+  String uiDurationHours(String p0);
+
+  /// No description provided for @uiNavItemWithCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{p0}, {p1} new'**
+  String uiNavItemWithCount(String p0, String p1);
 }
 
 class _AppLocalizationsDelegate

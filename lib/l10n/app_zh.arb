@@ -1165,5 +1165,9 @@
   "uiBrowseOrDropFiles": "将文件拖放到此处，或选择照片、视频、文档或压缩包",
   "uiUndo": "撤销",
   "uiSelectionClearedOne": "已从所选内容中移除 1 个文件",
-  "uiSelectionClearedMany": "已从所选内容中移除 {p0} 个文件"
+  "uiSelectionClearedMany": "已从所选内容中移除 {p0} 个文件",
+  "uiDurationSeconds": "{p0}秒",
+  "uiDurationMinutes": "{p0}分钟",
+  "uiDurationHours": "{p0}小时",
+  "uiNavItemWithCount": "{p0}，{p1} 条新内容"
 }

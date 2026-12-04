@@ -42,7 +42,7 @@ class AppDeviceCard extends StatelessWidget {
         duration: AppMotion.hoverDuration,
         curve: AppMotion.ease,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 14),
           decoration: BoxDecoration(
             color: AppTokens.cardFor(context),
             borderRadius: BorderRadius.circular(AppTokens.r20),

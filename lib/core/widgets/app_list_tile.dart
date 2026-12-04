@@ -113,9 +113,9 @@ class _ZapListTileState extends State<AppListTile> {
       children: [
         content,
         Padding(
-          padding: EdgeInsets.only(
+          padding: EdgeInsetsDirectional.only(
             // Align with the title: 16 padding + 40 leading tile + 12 gap.
-            left: widget.leading != null ? 68 : AppTokens.space16,
+            start: widget.leading != null ? 68 : AppTokens.space16,
           ),
           child: Container(
             height: 1,

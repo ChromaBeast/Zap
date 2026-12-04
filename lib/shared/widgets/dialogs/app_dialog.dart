@@ -79,7 +79,8 @@ class AppDialog extends StatelessWidget {
               if (icon != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                  child: Align(alignment: Alignment.centerLeft, child: icon),
+                  child: Align(
+                      alignment: AlignmentDirectional.centerStart, child: icon),
                 ),
               if (titleWidget != null)
                 Padding(

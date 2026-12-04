@@ -53,7 +53,7 @@ class AppConfirmSheet extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: Container(
             width: 48,
             height: 48,
@@ -62,7 +62,9 @@ class AppConfirmSheet extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Icon(
-              destructive ? LucideIcons.triangle_exclamation_point : LucideIcons.info,
+              destructive
+                  ? LucideIcons.triangle_exclamation_point
+                  : LucideIcons.info,
               color: signal,
               size: 22,
             ),

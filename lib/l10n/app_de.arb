@@ -1165,5 +1165,9 @@
   "uiBrowseOrDropFiles": "Dateien hier ablegen oder Fotos, Videos, Dokumente oder Archive auswählen",
   "uiUndo": "Rückgängig",
   "uiSelectionClearedOne": "1 Datei aus deiner Auswahl entfernt",
-  "uiSelectionClearedMany": "{p0} Dateien aus deiner Auswahl entfernt"
+  "uiSelectionClearedMany": "{p0} Dateien aus deiner Auswahl entfernt",
+  "uiDurationSeconds": "{p0} s",
+  "uiDurationMinutes": "{p0} Min.",
+  "uiDurationHours": "{p0} Std.",
+  "uiNavItemWithCount": "{p0}, {p1} neu"
 }

@@ -80,6 +80,13 @@ class NearbyCopyHandler(context: Context) {
                     }
                 }
             }
+        } catch (error: Exception) {
+            // Never leave a partial file behind (a full disk, a closed stream);
+            // the failure goes back to the sender, who can send the file again.
+            if (destination.exists() && !destination.delete()) {
+                Log.w(TAG, "Could not delete partial file: ${destination.path}")
+            }
+            throw error
         } finally {
             deleteSource(uri)
         }

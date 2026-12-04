@@ -1165,5 +1165,9 @@
   "uiBrowseOrDropFiles": "Перетащите файлы сюда или выберите фото, видео, документы или архивы",
   "uiUndo": "Отменить",
   "uiSelectionClearedOne": "Из выбора удалён 1 файл",
-  "uiSelectionClearedMany": "Из выбора удалено файлов: {p0}"
+  "uiSelectionClearedMany": "Из выбора удалено файлов: {p0}",
+  "uiDurationSeconds": "{p0} с",
+  "uiDurationMinutes": "{p0} мин",
+  "uiDurationHours": "{p0} ч",
+  "uiNavItemWithCount": "{p0}, новых: {p1}"
 }
