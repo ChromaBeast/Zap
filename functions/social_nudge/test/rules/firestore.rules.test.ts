@@ -22,8 +22,10 @@ async function seed(fn: (db: any) => Promise<void>) {
 
 describe("users/{uid}", () => {
   it("lets owners create their profile and blocks others", async () => {
-    await assertSucceeds(fs("alice").doc("users/alice").set({ name: "A" }));
-    await assertFails(fs("mallory").doc("users/alice").set({ name: "A" }));
+    await assertSucceeds(fs("alice").doc("users/alice")
+      .set({ displayName: "A" }));
+    await assertFails(fs("mallory").doc("users/alice")
+      .set({ displayName: "A" }));
     await assertFails(env.unauthenticatedContext().firestore()
       .doc("users/alice").get());
   });
@@ -36,7 +38,8 @@ describe("users/{uid}", () => {
   it("rejects handle changes on update", async () => {
     await seed((db) => db.doc("users/alice").set({ handle: "a" }));
     await assertFails(fs("alice").doc("users/alice").update({ handle: "b" }));
-    await assertSucceeds(fs("alice").doc("users/alice").update({ name: "B" }));
+    await assertSucceeds(fs("alice").doc("users/alice")
+      .update({ displayName: "B" }));
   });
 
   it("rejects an email that does not match the auth token", async () => {
@@ -44,6 +47,44 @@ describe("users/{uid}", () => {
       .set({ email: "someone-else@example.com" }));
     await assertSucceeds(fs("alice").doc("users/alice")
       .set({ email: "alice@example.com" }));
+  });
+});
+
+describe("profile shape", () => {
+  const verified = (uid: string) =>
+    env.authenticatedContext(uid, {
+      email: `${uid}@example.com`,
+      email_verified: true,
+    }).firestore();
+
+  it("makes an email searchable only once it is verified", async () => {
+    await assertFails(fs("alice").doc("users/alice")
+      .set({ email: "alice@example.com", searchableEmail: "alice@example.com" }));
+    await assertSucceeds(fs("alice").doc("users/alice")
+      .set({ email: "alice@example.com", searchableEmail: null }));
+    await assertSucceeds(verified("alice").doc("users/alice")
+      .set({ email: "alice@example.com", searchableEmail: "alice@example.com" }));
+  });
+
+  it("rejects unknown fields and oversized values", async () => {
+    await assertFails(fs("alice").doc("users/alice")
+      .set({ displayName: "A", blob: "x" }));
+    await assertFails(fs("alice").doc("users/alice")
+      .set({ displayName: "x".repeat(101) }));
+    await assertFails(fs("alice").doc("users/alice/public/profile")
+      .set({ displayName: "A", bio: "x" }));
+    await assertFails(fs("alice").doc("users/alice/public/profile")
+      .set({ photoURL: "javascript:alert(1)" }));
+    await assertSucceeds(fs("alice").doc("users/alice/public/profile")
+      .set({ displayName: "A", photoURL: "https://example.com/a.png",
+        acceptsInvites: true }));
+  });
+
+  it("still lets an older doc with a retired field be edited", async () => {
+    await seed((db) => db.doc("users/alice").set({ legacy: 1 }));
+    await assertSucceeds(fs("alice").doc("users/alice")
+      .update({ displayName: "A" }));
+    await assertFails(fs("alice").doc("users/alice").update({ legacy: 2 }));
   });
 });
 

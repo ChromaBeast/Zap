@@ -4,6 +4,7 @@ import {
   addIncomingRequestEdge,
   addOutgoingRequestEdge,
   addUserProfile,
+  mockGetUser,
   resetHarness,
   setSecretValue,
 } from "./test_harness";
@@ -213,6 +214,43 @@ describe("people lookup callable", () => {
       canInvite: true,
       canRequest: false,
     });
+  });
+
+  test("does not confirm a friends_only account to a non-friend", async () => {
+    addUserProfile("bob", {
+      searchableEmail: "bob@example.com",
+      email: "bob@example.com",
+      displayName: "Bob",
+      visibility: "friends_only",
+    });
+
+    const stranger = await FindPeopleByEmail(
+      { email: "bob@example.com" },
+      { auth: { uid: "alice" } }
+    );
+    expect(stranger).toEqual({ status: "invite", canInvite: true, canRequest: false });
+
+    addFriendEdge("alice", "bob");
+    const friend = await FindPeopleByEmail(
+      { email: "bob@example.com" },
+      { auth: { uid: "alice" } }
+    );
+    expect(friend).toMatchObject({ status: "found", relationship: "friend" });
+  });
+
+  test("never matches an email its account has not verified", async () => {
+    addUserProfile("squatter", {
+      searchableEmail: "bob@example.com",
+      email: "bob@example.com",
+      displayName: "Not Bob",
+    });
+    mockGetUser.mockResolvedValue({ emailVerified: false });
+
+    const result = await FindPeopleByEmail(
+      { email: "bob@example.com" },
+      { auth: { uid: "alice" } }
+    );
+    expect(result).toEqual({ status: "invite", canInvite: true, canRequest: false });
   });
 
   test("rate limits repeated lookups", async () => {

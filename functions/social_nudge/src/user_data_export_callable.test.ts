@@ -5,6 +5,7 @@ import {
   addOutgoingRequestEdge,
   addUserProfile,
   resetHarness,
+  setRtdbValue,
 } from "./test_harness";
 
 import * as userDataExportModule from "./user_data_export_callable";
@@ -41,7 +42,7 @@ describe("user data export callable", () => {
     );
 
     expect(result).toMatchObject({
-      version: 1,
+      version: 2,
       user: {
         email: "alice@example.com",
         displayName: "Alice",
@@ -60,5 +61,41 @@ describe("user data export callable", () => {
       ],
     });
     expect(result.generatedAt).toBeDefined();
+  });
+
+  test("exports the handle, public profile, devices and transfer records", async () => {
+    addUserProfile("alice", {
+      displayName: "Alice",
+      handle: "alice",
+      handleNormalized: "alice",
+    });
+    setRtdbValue("users/alice/devices/d1", {
+      name: "Pixel",
+      private: { fcmToken: "secret-token", lanDirectEnabled: true },
+    });
+    setRtdbValue("users/alice/transfer_requests/r1", {
+      senderId: "bob",
+      fileName: "a.txt",
+    });
+    setRtdbValue("transfers/alice/t1", { recipientUid: "bob", progress: 1 });
+
+    const result = await user_data_export_v1({}, { auth: { uid: "alice" } });
+
+    expect(result.handle).toBe("alice");
+    expect(result.devices).toEqual([
+      {
+        id: "d1",
+        name: "Pixel",
+        private: { hasFcmToken: true, lanDirectEnabled: true },
+      },
+    ]);
+    expect(JSON.stringify(result)).not.toContain("secret-token");
+    expect(result.transferRequests).toEqual([
+      { id: "r1", senderId: "bob", fileName: "a.txt" },
+    ]);
+    expect(result.sentTransfers).toEqual([
+      { id: "t1", recipientUid: "bob", progress: 1 },
+    ]);
+    expect(Array.isArray(result.inviteRecords)).toBe(true);
   });
 });

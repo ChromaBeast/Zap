@@ -515,6 +515,7 @@ function resetHarness(): void {
   secretValues.clear();
   mockSendEachForMulticast.mockReset();
   mockGetUser.mockReset();
+  mockGetUser.mockResolvedValue({ emailVerified: true });
   mockDeleteUser.mockReset();
   mockDeleteUser.mockResolvedValue(undefined);
 }

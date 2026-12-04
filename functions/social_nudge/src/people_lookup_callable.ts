@@ -57,9 +57,16 @@ export const FindPeopleByEmail = onCall(
     if (targetUid !== requesterUid) {
       const blocked = await isBlockedEitherWay(requesterUid, targetUid);
       if (blocked || visibility === "hidden") return inviteResponse();
+      if (!(await ownsVerifiedEmail(targetUid))) return inviteResponse();
     }
 
     const relationship = await getRelationship(firestore, requesterUid, targetUid);
+    // A friends_only account is found by email only by its friends; anyone
+    // else gets the same answer as for an address with no account.
+    if (visibility === "friends_only" && relationship !== "friend" &&
+        relationship !== "self") {
+      return inviteResponse();
+    }
     const canRequest =
       relationship === "eligible" && acceptsInvites && targetUid !== requesterUid;
     const lookupToken = createPeopleLookupToken({
@@ -183,6 +190,9 @@ export const SearchPeople = onCall(
             visibility === "discoverable_by_exact_email" ||
             (visibility === "friends_only" && relationship === "friend"));
         if (blocked || (!handleVisible && !emailVisible)) return null;
+        if (!handleVisible && !isSelf && !(await ownsVerifiedEmail(candidate.uid))) {
+          return null;
+        }
 
         const matchedBy = handleVisible ? "handle" : "email";
         const identifier =
@@ -233,6 +243,20 @@ export const SearchPeople = onCall(
 
 async function enforceLookupQuota(requesterUid: string): Promise<void> {
   await enforcePeopleLookupRateLimit({ requesterUid });
+}
+
+/**
+ * Rules now only accept a verified searchable email, but older accounts may
+ * still carry one they never verified, so check before matching by email.
+ */
+async function ownsVerifiedEmail(uid: string): Promise<boolean> {
+  try {
+    const user = await admin.auth().getUser(uid);
+    return user?.emailVerified === true;
+  } catch (error: any) {
+    if (error?.code === "auth/user-not-found") return false;
+    throw error;
+  }
 }
 
 function inviteResponse(): Record<string, unknown> {

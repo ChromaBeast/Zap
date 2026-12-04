@@ -16,6 +16,9 @@ interface HandleRequest {
 const HANDLE_PATTERN = /^[a-z0-9_]{3,20}$/;
 const AVAILABILITY_LIMIT = 60;
 const AVAILABILITY_WINDOW_MS = 60 * 1000;
+// A handle claimed by an account that never verifies its email is held for
+// this long, then anyone else may take it.
+export const UNVERIFIED_HOLD_MS = 7 * 24 * 60 * 60 * 1000;
 
 export const CheckHandleAvailability = onCall(
   async (request: CallableRequest<HandleRequest>) => {
@@ -29,8 +32,13 @@ export const CheckHandleAvailability = onCall(
       .doc(normalizedHandle)
       .get();
     const owner = reservation.data()?.uid;
+    const releasable =
+      reservation.exists &&
+      owner !== request.auth?.uid &&
+      (await isReleasableReservation(reservation.data()));
     return {
-      available: !reservation.exists || owner === request.auth?.uid,
+      available:
+        !reservation.exists || owner === request.auth?.uid || releasable,
       handle: normalizedHandle,
       normalizedHandle,
     };
@@ -59,7 +67,16 @@ export const ClaimHandle = onCall(
       );
     }
 
+    const verified = isVerifiedToken(request);
     const firestore = admin.firestore();
+    const existing = await firestore
+      .collection("handles")
+      .doc(normalizedHandle)
+      .get();
+    const releaseStale =
+      existing.exists &&
+      existing.data()?.uid !== uid &&
+      (await isReleasableReservation(existing.data()));
     const userRef = firestore.collection("users").doc(uid);
     const publicRef = userRef.collection("public").doc("profile");
     const newReservationRef = firestore
@@ -81,7 +98,11 @@ export const ClaimHandle = onCall(
       ]);
 
       const reservationOwner = newReservation.data()?.uid;
-      if (newReservation.exists && reservationOwner !== uid) {
+      const takingStale =
+        releaseStale &&
+        newReservation.data()?.uid === existing.data()?.uid &&
+        newReservation.data()?.claimedAtMs === existing.data()?.claimedAtMs;
+      if (newReservation.exists && reservationOwner !== uid && !takingStale) {
         throw new HttpsError(
           "already-exists",
           "That handle is already taken. Choose another one."
@@ -111,7 +132,15 @@ export const ClaimHandle = onCall(
         updatedAt,
       };
 
-      transaction.set(newReservationRef, { uid, handle: normalizedHandle });
+      transaction.set(newReservationRef, {
+        uid,
+        handle: normalizedHandle,
+        verified,
+        claimedAtMs: Date.now(),
+      });
+      if (takingStale && typeof reservationOwner === "string") {
+        releaseHandleFrom(transaction, firestore, reservationOwner, normalizedHandle);
+      }
       if (
         oldHandle &&
         oldHandle !== normalizedHandle &&
@@ -131,6 +160,50 @@ export const ClaimHandle = onCall(
     };
   }
 );
+
+function isVerifiedToken(request: CallableRequest<HandleRequest>): boolean {
+  const token = (request.auth?.token ?? {}) as Record<string, any>;
+  return (
+    token.email_verified === true &&
+    token.firebase?.sign_in_provider !== "anonymous"
+  );
+}
+
+/**
+ * A reservation can be taken over only when it was made unverified, the hold
+ * has passed, and its owner still has not verified (or no longer exists).
+ * Reservations from before this field existed are never released.
+ */
+async function isReleasableReservation(
+  data: Record<string, any> | undefined
+): Promise<boolean> {
+  if (!data || data.verified !== false) return false;
+  const claimedAtMs = typeof data.claimedAtMs === "number" ? data.claimedAtMs : 0;
+  if (Date.now() - claimedAtMs < UNVERIFIED_HOLD_MS) return false;
+  if (typeof data.uid !== "string" || !data.uid) return true;
+  try {
+    const owner = await admin.auth().getUser(data.uid);
+    return owner.emailVerified !== true;
+  } catch (error: any) {
+    if (error?.code === "auth/user-not-found") return true;
+    throw error;
+  }
+}
+
+function releaseHandleFrom(
+  transaction: FirebaseFirestore.Transaction,
+  firestore: FirebaseFirestore.Firestore,
+  ownerUid: string,
+  handle: string
+): void {
+  const cleared = { handle: null, handleNormalized: null };
+  const ownerRef = firestore.collection("users").doc(ownerUid);
+  transaction.set(ownerRef, cleared, { merge: true });
+  transaction.set(ownerRef.collection("public").doc("profile"), cleared, {
+    merge: true,
+  });
+  console.info(`Released stale unverified handle ${handle}`);
+}
 
 function normalizeHandle(value: string | undefined): string {
   const candidate = (value ?? "").trim().replace(/^@/, "").toLowerCase();

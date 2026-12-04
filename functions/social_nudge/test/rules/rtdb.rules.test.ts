@@ -49,6 +49,11 @@ describe("presence", () => {
     await assertSucceeds(db("bob").ref("presence/alice").get());
   });
 
+  it("accepts presence without lastSeen when status sharing is off", async () => {
+    await assertSucceeds(db("alice").ref("presence/alice/d2")
+      .set({ isOnline: false }));
+  });
+
   it("rejects fields other than isOnline and lastSeen", async () => {
     await assertFails(db("alice").ref("presence/alice/d1")
       .set({ ...presence, note: "x".repeat(1000) }));
@@ -217,7 +222,42 @@ describe("transfer_sessions and signaling", () => {
   });
 });
 
+describe("transfers", () => {
+  const record = {
+    recipientUid: "bob",
+    fileName: "a.txt",
+    fileSize: 10,
+    progress: 0,
+    status: "pending",
+  };
+
+  it("lets the recipient update progress but not the file details", async () => {
+    await seed("transfers/alice/t1", record);
+    await assertSucceeds(db("bob").ref("transfers/alice/t1")
+      .update({ progress: 0.5, receiverState: "transferring", updatedAt: now }));
+    await assertFails(db("bob").ref("transfers/alice/t1")
+      .update({ fileName: "evil.exe" }));
+    await assertFails(db("bob").ref("transfers/alice/t1").set(record));
+    await assertFails(db("bob").ref("transfers/alice/t1").remove());
+    await assertFails(db("mallory").ref("transfers/alice/t1")
+      .update({ progress: 1 }));
+  });
+
+  it("lets the sender write and remove its own record", async () => {
+    await assertSucceeds(db("alice").ref("transfers/alice/t1").set(record));
+    await assertSucceeds(db("alice").ref("transfers/alice/t1")
+      .update({ terminalDetail: "x".repeat(600) }));
+    await assertSucceeds(db("alice").ref("transfers/alice/t1").remove());
+  });
+});
+
 describe("server-only nodes", () => {
+  it("keeps the retired discovery node closed", async () => {
+    await assertFails(db("alice").ref("discovery/h/alice/d1").get());
+    await assertFails(db("alice").ref("discovery/h/alice/d1")
+      .set({ uid: "alice" }));
+  });
+
   it.each(["transfer_request_rate", "nearby_rate", "nearby_audit"])(
     "denies client access to %s",
     async (node) => {

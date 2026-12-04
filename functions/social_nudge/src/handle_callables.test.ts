@@ -1,6 +1,7 @@
 import {
   addUserProfile,
   getFirestoreValue,
+  mockGetUser,
   resetHarness,
 } from "./test_harness";
 import * as handleCallables from "./handle_callables";
@@ -147,5 +148,86 @@ describe("handle callables", () => {
         { auth: { uid: "bob" } }
       )
     ).rejects.toMatchObject({ code: "already-exists" });
+  });
+
+  describe("unverified reservations", () => {
+    const unverified = { email_verified: false };
+
+    async function claimUnverified(uid: string, handle: string) {
+      addUserProfile(uid, { displayName: uid });
+      return ClaimHandle(
+        { handle, displayName: uid },
+        { auth: { uid, token: unverified } }
+      );
+    }
+
+    afterEach(() => jest.useRealTimers());
+
+    test("records whether the claimer was verified", async () => {
+      await claimUnverified("squatter", "prime_name");
+      expect(getFirestoreValue("handles/prime_name")).toMatchObject({
+        uid: "squatter",
+        verified: false,
+      });
+      addUserProfile("alice", { displayName: "Alice" });
+      await ClaimHandle(
+        { handle: "alice_name", displayName: "Alice" },
+        { auth: { uid: "alice" } }
+      );
+      expect(getFirestoreValue("handles/alice_name").verified).toBe(true);
+    });
+
+    test("holds an unverified handle until the hold passes", async () => {
+      await claimUnverified("squatter", "prime_name");
+      mockGetUser.mockResolvedValue({ emailVerified: false });
+      addUserProfile("bob", { displayName: "Bob" });
+      await expect(
+        ClaimHandle(
+          { handle: "prime_name", displayName: "Bob" },
+          { auth: { uid: "bob" } }
+        )
+      ).rejects.toMatchObject({ code: "already-exists" });
+    });
+
+    test("releases a stale handle whose owner never verified", async () => {
+      await claimUnverified("squatter", "prime_name");
+      const later = Date.now() + handleCallables.UNVERIFIED_HOLD_MS + 1000;
+      jest.useFakeTimers({ now: later, doNotFake: ["nextTick", "setImmediate"] });
+      mockGetUser.mockResolvedValue({ emailVerified: false });
+
+      const check = await CheckHandleAvailability(
+        { handle: "prime_name" },
+        { auth: { uid: "bob" } }
+      );
+      expect(check.available).toBe(true);
+
+      addUserProfile("bob", { displayName: "Bob" });
+      await ClaimHandle(
+        { handle: "prime_name", displayName: "Bob" },
+        { auth: { uid: "bob" } }
+      );
+      expect(getFirestoreValue("handles/prime_name")).toMatchObject({
+        uid: "bob",
+        verified: true,
+      });
+      expect(getFirestoreValue("users/squatter").handleNormalized).toBeNull();
+      expect(
+        getFirestoreValue("users/squatter/public/profile").handleNormalized
+      ).toBeNull();
+    });
+
+    test("keeps a stale handle once its owner has verified", async () => {
+      await claimUnverified("slow", "prime_name");
+      const later = Date.now() + handleCallables.UNVERIFIED_HOLD_MS + 1000;
+      jest.useFakeTimers({ now: later, doNotFake: ["nextTick", "setImmediate"] });
+      mockGetUser.mockResolvedValue({ emailVerified: true });
+      addUserProfile("bob", { displayName: "Bob" });
+      await expect(
+        ClaimHandle(
+          { handle: "prime_name", displayName: "Bob" },
+          { auth: { uid: "bob" } }
+        )
+      ).rejects.toMatchObject({ code: "already-exists" });
+    });
   });
 });
