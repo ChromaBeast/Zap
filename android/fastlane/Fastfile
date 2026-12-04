@@ -76,6 +76,9 @@ platform :android do
   desc "No build, no listing text: only metadata/android/<lang>/images is sent."
   lane :listing_images do
     upload_to_play_store(
+      # supply looks up a release on this track even with changelogs skipped,
+      # and Zap has no production release yet.
+      track: "internal",
       json_key: File.expand_path("api-key.json", __dir__),
       skip_upload_apk: true,
       skip_upload_aab: true,
