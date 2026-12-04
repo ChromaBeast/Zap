@@ -1286,5 +1286,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "uiDurationSeconds": "{p0} ث",
+  "uiDurationMinutes": "{p0} د",
+  "uiDurationHours": "{p0} س",
+  "uiNavItemWithCount": "{p0}، {p1} جديد"
 }

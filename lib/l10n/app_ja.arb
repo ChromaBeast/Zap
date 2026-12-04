@@ -1165,5 +1165,9 @@
   "uiBrowseOrDropFiles": "ここにファイルをドロップするか、写真、動画、ドキュメント、アーカイブを選択",
   "uiUndo": "元に戻す",
   "uiSelectionClearedOne": "選択から1個のファイルを削除しました",
-  "uiSelectionClearedMany": "選択から {p0} 個のファイルを削除しました"
+  "uiSelectionClearedMany": "選択から {p0} 個のファイルを削除しました",
+  "uiDurationSeconds": "{p0}秒",
+  "uiDurationMinutes": "{p0}分",
+  "uiDurationHours": "{p0}時間",
+  "uiNavItemWithCount": "{p0}、新着{p1}件"
 }

@@ -56,7 +56,7 @@ class _TransferAcceptFolderGroupState extends State<TransferAcceptFolderGroup> {
         ),
         if (_expanded)
           Padding(
-            padding: const EdgeInsets.only(left: 24),
+            padding: const EdgeInsetsDirectional.only(start: 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [

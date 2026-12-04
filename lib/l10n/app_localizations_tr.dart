@@ -3867,4 +3867,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String uiSelectionClearedMany(String p0) {
     return 'Seçiminizden $p0 dosya kaldırıldı';
   }
+
+  @override
+  String uiDurationSeconds(String p0) {
+    return '$p0 sn';
+  }
+
+  @override
+  String uiDurationMinutes(String p0) {
+    return '$p0 dk';
+  }
+
+  @override
+  String uiDurationHours(String p0) {
+    return '$p0 sa';
+  }
+
+  @override
+  String uiNavItemWithCount(String p0, String p1) {
+    return '$p0, $p1 yeni';
+  }
 }

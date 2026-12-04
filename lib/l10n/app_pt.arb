@@ -1165,5 +1165,9 @@
   "uiBrowseOrDropFiles": "Solte arquivos aqui ou escolha fotos, vídeos, documentos ou arquivos compactados",
   "uiUndo": "Desfazer",
   "uiSelectionClearedOne": "1 arquivo removido da sua seleção",
-  "uiSelectionClearedMany": "{p0} arquivos removidos da sua seleção"
+  "uiSelectionClearedMany": "{p0} arquivos removidos da sua seleção",
+  "uiDurationSeconds": "{p0} s",
+  "uiDurationMinutes": "{p0} min",
+  "uiDurationHours": "{p0} h",
+  "uiNavItemWithCount": "{p0}, {p1} novos"
 }

@@ -1914,5 +1914,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "uiDurationSeconds": "{p0} से",
+  "uiDurationMinutes": "{p0} मि",
+  "uiDurationHours": "{p0} घं",
+  "uiNavItemWithCount": "{p0}, {p1} नए"
 }

@@ -3713,4 +3713,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String uiSelectionClearedMany(String p0) {
     return '已从所选内容中移除 $p0 个文件';
   }
+
+  @override
+  String uiDurationSeconds(String p0) {
+    return '$p0秒';
+  }
+
+  @override
+  String uiDurationMinutes(String p0) {
+    return '$p0分钟';
+  }
+
+  @override
+  String uiDurationHours(String p0) {
+    return '$p0小时';
+  }
+
+  @override
+  String uiNavItemWithCount(String p0, String p1) {
+    return '$p0，$p1 条新内容';
+  }
 }

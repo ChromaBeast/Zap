@@ -57,7 +57,7 @@ void main() {
 
     // Verify speed and ETA are visible
     expect(find.textContaining('MB/s'), findsOneWidget);
-    expect(find.textContaining('5s left'), findsOneWidget);
+    expect(find.text('About 5 s left'), findsOneWidget);
 
     // Verify byte progress is visible
     expect(find.textContaining('45.0 MB / 100.0 MB'), findsOneWidget);
@@ -232,7 +232,7 @@ void main() {
     ));
 
     expect(find.text('File 3 of 8'), findsOneWidget);
-    expect(find.textContaining('3m left'), findsOneWidget);
+    expect(find.textContaining('3 min left'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

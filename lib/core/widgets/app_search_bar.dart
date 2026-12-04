@@ -108,7 +108,7 @@ class _ZapSearchBarState extends State<AppSearchBar> {
               color: AppTokens.mutedTextFor(context),
             ),
             prefixIcon: Padding(
-              padding: const EdgeInsets.only(left: 16, right: 10),
+              padding: const EdgeInsetsDirectional.only(start: 16, end: 10),
               child: Icon(
                 LucideIcons.search,
                 size: 20,
@@ -128,7 +128,7 @@ class _ZapSearchBarState extends State<AppSearchBar> {
             filled: true,
             fillColor: Colors.transparent,
             isDense: true,
-            contentPadding: const EdgeInsets.fromLTRB(0, 14, 16, 14),
+            contentPadding: const EdgeInsetsDirectional.fromSTEB(0, 14, 16, 14),
             border: InputBorder.none,
             enabledBorder: InputBorder.none,
             focusedBorder: InputBorder.none,

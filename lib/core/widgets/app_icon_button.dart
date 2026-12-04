@@ -85,8 +85,8 @@ class _ZapIconButtonState extends State<AppIconButton> {
             clipBehavior: Clip.none,
             children: [
               button,
-              Positioned(
-                right: 0,
+              PositionedDirectional(
+                end: 0,
                 top: 0,
                 child: Container(
                   constraints:

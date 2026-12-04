@@ -1165,5 +1165,9 @@
   "uiBrowseOrDropFiles": "এখানে ফাইল ছাড়ুন, অথবা ছবি, ভিডিও, ডকুমেন্ট বা আর্কাইভ বাছুন",
   "uiUndo": "পূর্বাবস্থায় ফেরান",
   "uiSelectionClearedOne": "আপনার নির্বাচন থেকে ১টি ফাইল সরানো হয়েছে",
-  "uiSelectionClearedMany": "আপনার নির্বাচন থেকে {p0}টি ফাইল সরানো হয়েছে"
+  "uiSelectionClearedMany": "আপনার নির্বাচন থেকে {p0}টি ফাইল সরানো হয়েছে",
+  "uiDurationSeconds": "{p0} সে",
+  "uiDurationMinutes": "{p0} মি",
+  "uiDurationHours": "{p0} ঘ",
+  "uiNavItemWithCount": "{p0}, {p1}টি নতুন"
 }

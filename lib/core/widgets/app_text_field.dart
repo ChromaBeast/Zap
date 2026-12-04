@@ -139,7 +139,7 @@ class _ZapTextFieldState extends State<AppTextField> {
         widget.suffixIcon!,
       if (hasError)
         Padding(
-          padding: const EdgeInsets.only(left: AppTokens.space4),
+          padding: const EdgeInsetsDirectional.only(start: AppTokens.space4),
           child: Icon(LucideIcons.circle_exclamation_point,
               size: 20, color: danger),
         ),
@@ -218,9 +218,9 @@ class _ZapTextFieldState extends State<AppTextField> {
               prefixIcon: widget.prefixIcon == null
                   ? null
                   : Padding(
-                      padding: const EdgeInsets.only(
-                        left: AppTokens.space16,
-                        right: AppTokens.space12,
+                      padding: const EdgeInsetsDirectional.only(
+                        start: AppTokens.space16,
+                        end: AppTokens.space12,
                       ),
                       child: Align(
                         widthFactor: 1,
@@ -235,7 +235,8 @@ class _ZapTextFieldState extends State<AppTextField> {
               suffixIcon: trailing.isEmpty
                   ? null
                   : Padding(
-                      padding: const EdgeInsets.only(right: AppTokens.space12),
+                      padding: const EdgeInsetsDirectional.only(
+                          end: AppTokens.space12),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: trailing,
