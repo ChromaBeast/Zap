@@ -87,10 +87,10 @@ describe("send friend request callable", () => {
     );
 
     expect(result).toMatchObject({
-      targetUid: "bob",
       email: "bob@example.com",
       displayName: "Bob",
     });
+    expect(result).not.toHaveProperty("targetUid");
     expect(getFirestoreValue("users/bob/incomingRequests/alice")).toMatchObject({
       fromUserId: "alice",
       fromEmail: "alice@example.com",
@@ -131,10 +131,8 @@ describe("send friend request callable", () => {
       { auth: { uid: "alice" } }
     );
 
-    expect(result).toMatchObject({
-      targetUid: "bob",
-      email: "bob@example.com",
-    });
+    expect(result).toMatchObject({ email: "bob@example.com" });
+    expect(result).not.toHaveProperty("targetUid");
   });
 
   test("handle requests never return or store the target email in the sender copy", async () => {
@@ -157,7 +155,8 @@ describe("send friend request callable", () => {
       { auth: { uid: "alice" } }
     );
 
-    expect(result).toMatchObject({ targetUid: "bob", displayName: "Bob" });
+    expect(result).toMatchObject({ displayName: "Bob" });
+    expect(result).not.toHaveProperty("targetUid");
     expect(result).not.toHaveProperty("email");
     expect(getFirestoreValue("users/bob/incomingRequests/alice")).toMatchObject({
       toEmail: "hidden@example.com",

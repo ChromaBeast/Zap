@@ -157,8 +157,7 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
     await user.sendEmailVerification();
   }
 
-  /// Create or update user document in Firestore user directory.
-  /// Fix #9: separates createdAt (only on first write) from updatedAt.
+  /// Creates or updates the user's directory docs; createdAt is set once.
   Future<void> _createOrUpdateUserDocument(User user) async {
     final ref = _firestore.collection('users').doc(user.uid);
     final publicRef = ref.collection('public').doc('profile');
@@ -182,10 +181,11 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
     if (!snap.exists) {
       data['createdAt'] = FieldValue.serverTimestamp();
     }
+    // Others can read the public profile: no email, and clear any older copy.
     final publicData = {
       'uid': user.uid,
-      'email': user.email,
-      'searchableEmail': user.email?.toLowerCase(),
+      'email': FieldValue.delete(),
+      'searchableEmail': FieldValue.delete(),
       'displayName': user.displayName ?? '',
       'photoURL': user.photoURL,
       'visibility': visibility,
