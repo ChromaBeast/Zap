@@ -111,32 +111,14 @@ mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
         .toList();
 
     if (customUrls.isNotEmpty) {
-      final customStuns =
-          customUrls.where((u) => u.startsWith('stun:')).toList();
-      final customTurns = customUrls
-          .where((u) => u.startsWith('turn:') || u.startsWith('turns:'))
-          .toList();
       // Warn on plaintext relays so users know to prefer turns:.
-      // Credentials over turn: (UDP/TCP) travel unencrypted.
-      if (customTurns.any((u) => u.startsWith('turn:'))) {
+      if (customUrls.any((u) => u.startsWith('turn:'))) {
         Zap.log(
           'WebRTC: custom ICE uses plaintext turn:. Prefer turns: when '
           'your server supports it.',
         );
       }
-
-      for (final stun in customStuns) {
-        iceServers.add({'urls': stun});
-      }
-      if (customTurns.isNotEmpty) {
-        final turnUsername = _callableTurnUsername?.trim() ?? '';
-        final turnCredential = _callableTurnCredential?.trim() ?? '';
-        iceServers.add({
-          'urls': customTurns,
-          if (turnUsername.isNotEmpty) 'username': turnUsername,
-          if (turnCredential.isNotEmpty) 'credential': turnCredential,
-        });
-      }
+      iceServers.addAll(customIceServers(customUrls));
     } else {
       iceServers.addAll(
           _defaultStunUrls.map((url) => <String, dynamic>{'urls': url}));
@@ -171,8 +153,7 @@ mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
 
     if (actualForceRelay &&
         !iceServers.any((server) => _hasTurnServer(server))) {
-      throw StateError(
-          'Relay-only routing requires an available TURN server.');
+      throw StateError('Relay-only routing requires an available TURN server.');
     }
 
     return {
@@ -186,7 +167,6 @@ mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
     final urls = server['urls'];
     final turnUrls = urls is List ? urls : [urls];
     return turnUrls.any((url) =>
-        url is String &&
-        (url.startsWith('turn:') || url.startsWith('turns:')));
+        url is String && (url.startsWith('turn:') || url.startsWith('turns:')));
   }
 }

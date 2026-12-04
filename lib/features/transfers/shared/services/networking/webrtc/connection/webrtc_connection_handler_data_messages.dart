@@ -138,10 +138,8 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
   /// channel's message callback, which matters twice over:
   ///
   ///  * Flow control only observes real backlog if `pendingWriteBytes` grows as
-  ///    frames arrive. Incrementing it inside the queue closure — where the
-  ///    matching decrement ran in the same closure's `finally` — meant it never
-  ///    held more than a single chunk, so the pause branch was unreachable and
-  ///    the receiver never asked a faster sender to back off.
+  ///    frames arrive, not inside the queue closure that also decrements it.
+  ///    A sender that ignores pause requests is cut off at a hard cap.
   ///  * Dispatching decryption here lets the cipher pool chew through several
   ///    frames while the head frame is still being written to disk. The queue
   ///    then serialises only the writes, which is the part that must stay
@@ -162,18 +160,19 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
     }
 
     final frameBytes = message.binary.length;
-    // Only allocated for the first frame of a transfer. The queue can be
-    // several frames behind by the time it runs this one, and this is a
-    // wire-latency metric, so it has to be stamped on arrival.
+    // First-frame wire latency must be stamped on arrival, not in the queue.
     final arrivedAt =
         session.incomingFirstByteAt == null ? DateTime.now() : null;
 
     session.pendingWriteBytes += frameBytes;
     _refreshReceiveFlowControlMarks(session);
+    if (_rejectReceiveOverrun(session,
+        frameBytes: frameBytes, transferSessionId: transferSessionId)) {
+      return;
+    }
     _maybePauseRemoteSender(session, channel: channel);
 
-    // _decodeIncomingBinaryChunk takes its chunk index synchronously, so
-    // dispatch order fixes chunk order even though the futures land out of it.
+    // Chunk indexes are taken synchronously, so dispatch order fixes order.
     final decrypted = _decodeIncomingBinaryChunk(session, message.binary, cipher: cipher);
 
     session.dataQueue = session.dataQueue.then((_) async {
