@@ -30,6 +30,7 @@ import 'models/webrtc_transfer_admission_policy.dart';
 import 'models/webrtc_transfer_admission_registry.dart';
 import 'models/webrtc_browser_receive_buffer.dart';
 import 'models/webrtc_transfer_models.dart';
+import 'models/webrtc_incoming_approvals.dart';
 import 'models/webrtc_transfer_session.dart';
 import 'models/webrtc_transfer_session_store.dart';
 import 'transfer/webrtc_chunk_cipher_factory.dart';

@@ -98,10 +98,15 @@ extension WebRTCTransferReceiver on WebRTCManager {
       'Incoming file metadata received '
       '(compressed: ${session.isCompressed})',
     );
-    if (session.isInitiator ||
-        _autoAcceptRemaining > 0 ||
-        session.fileSink != null) {
-      if (_autoAcceptRemaining > 0) _autoAcceptRemaining -= 1;
+    // Only a file the user already approved, from that sender, with that id,
+    // name and size, goes through unasked; anything else gets the prompt.
+    if (session.fileSink != null ||
+        _incomingApprovals.take(
+          senderUid: session.remoteUserId,
+          transferId: session.incomingTransferId,
+          fileName: session.incomingFileName ?? '',
+          size: session.expectedSize,
+        )) {
       Zap.log('Auto-accepting/resuming already accepted transfer');
       _logTransferState('receive_auto_accept_resume',
           transferId: session.incomingTransferId);
@@ -145,7 +150,8 @@ extension WebRTCTransferReceiver on WebRTCManager {
           transferId: session.incomingTransferId!,
           remoteUserId: session.remoteUserId,
           relativePath: metadata.relativePath,
-          sha256: metadata.sha256);
+          sha256: metadata.sha256,
+          transferSessionId: transferSessionId ?? _activeTransferSessionId);
       if (!_dispatchIncomingRequest(request)) {
         Zap.log('WebRTC: No listener for incoming request, buffering...');
         session.bufferedIncomingRequest = request;
