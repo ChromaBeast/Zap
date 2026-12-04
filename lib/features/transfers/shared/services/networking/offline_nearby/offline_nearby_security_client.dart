@@ -10,6 +10,7 @@ extension OfflineNearbySecurityClient on OfflineNearbyService {
     required String senderDeviceId,
     required String targetDeviceId,
     String? friendSessionId,
+    String? codeCommitment,
     required List<Map<String, dynamic>> files,
   }) async {
     final client = HttpClient();
@@ -18,11 +19,15 @@ extension OfflineNearbySecurityClient on OfflineNearbyService {
     );
     final payload = await _encryptJson(
       session,
-      {'senderName': senderName, 'senderUid': senderUid, 'files': files},
+      {
+        'senderName': senderName,
+        'senderUid': senderUid,
+        if (codeCommitment != null) 'codeCommitment': codeCommitment,
+        'files': files,
+      },
       context: 'request:$requestId',
     );
-    request.headers.set(HttpHeaders.contentTypeHeader, 'application/json');
-    request.write(jsonEncode({
+    writeNearbyJson(request, {
       'requestId': requestId,
       'senderPublicKey': await _identityPublicKeyB64(),
       if (friendSessionId != null) 'friendSessionId': friendSessionId,
@@ -30,7 +35,7 @@ extension OfflineNearbySecurityClient on OfflineNearbyService {
       if (friendSessionId != null) 'senderDeviceId': senderDeviceId,
       if (friendSessionId != null) 'targetDeviceId': targetDeviceId,
       'payload': payload.toJson(),
-    }));
+    });
     final response = await request.close();
     final body = await utf8.decoder.bind(response).join();
     client.close(force: true);
@@ -44,9 +49,47 @@ extension OfflineNearbySecurityClient on OfflineNearbyService {
     return _OfflineNearbyRequestResponse(
       deferredSha256: data['deferredSha256'] == true,
       deferredSha256Proof: data['deferredSha256Proof'] as String?,
+      codeNonce: data['codeNonce'] as String?,
       acceptedIds: ((data['acceptedFileIds'] as List?) ?? const [])
           .whereType<String>()
           .toSet(),
+    );
+  }
+
+  /// Reveals the nonce committed to in the request, now that the receiver
+  /// has fixed its own, and works out the code both screens will show.
+  Future<void> _revealPairingNonce(
+    OfflineNearbyPeer peer,
+    _OfflineNearbySecureSession session,
+    String? receiverNonceB64,
+  ) async {
+    final receiverNonce = OfflineNearbyPairing.decodeNonce(receiverNonceB64);
+    final senderNonce = session.senderNonce;
+    if (receiverNonce == null || senderNonce == null) {
+      throw StateError('The receiver did not take part in code verification');
+    }
+    final client = HttpClient();
+    try {
+      final request = await client.postUrl(
+        Uri.http('${peer.address}:${peer.port}', '/nearby/reveal'),
+      );
+      writeNearbyJson(request, {
+        'requestId': session.requestId,
+        'nonce': OfflineNearbyPairing.encodeNonce(senderNonce),
+      });
+      final response = await request.close();
+      await response.drain<void>();
+      if (response.statusCode != HttpStatus.ok) {
+        throw StateError('Nearby verification failed');
+      }
+    } finally {
+      client.close(force: true);
+    }
+    session.verificationCode = OfflineNearbyPairing.verificationCode(
+      session.authKey,
+      requestId: session.requestId,
+      senderNonce: senderNonce,
+      receiverNonce: receiverNonce,
     );
   }
 
@@ -59,11 +102,10 @@ extension OfflineNearbySecurityClient on OfflineNearbyService {
       final request = await client.postUrl(
         Uri.http('${peer.address}:${peer.port}', '/nearby/confirm'),
       );
-      request.headers.set(HttpHeaders.contentTypeHeader, 'application/json');
-      request.write(jsonEncode({
+      writeNearbyJson(request, {
         'requestId': session.requestId,
         'proof': _confirmProof(session),
-      }));
+      });
       final response = await request.close();
       final body = await utf8.decoder.bind(response).join();
       if (response.statusCode == HttpStatus.ok) {

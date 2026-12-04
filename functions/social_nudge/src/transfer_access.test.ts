@@ -7,6 +7,7 @@ import {
   mockGetUser,
   mockSendEachForMulticast,
   resetHarness,
+  setRtdbValue,
   setSecretValue,
 } from "./test_harness";
 
@@ -356,6 +357,38 @@ describe("transfer access contract", () => {
     });
   });
 
+  test("KeepTransferSessionAlive ends the session once either side blocks", async () => {
+    addFriendEdge("alice", "bob");
+    addDevice("bob", "laptop");
+    const alice = { auth: { uid: "alice", token: {} } };
+    const created = await CreateTransferSession(
+      { recipientUid: "bob", recipientDeviceId: "laptop", senderDeviceId: "phone" },
+      alice,
+    );
+    addBlockedEdge("bob", "alice");
+
+    await expect(
+      KeepTransferSessionAlive({ transferId: created.transferId }, alice),
+    ).rejects.toMatchObject({ code: "permission-denied" });
+    expect(getRtdbValue(`transfer_sessions/alice/${created.transferId}`)).toBeFalsy();
+  });
+
+  test("KeepTransferSessionAlive refuses sessions older than a day", async () => {
+    addFriendEdge("alice", "bob");
+    addDevice("bob", "laptop");
+    const alice = { auth: { uid: "alice", token: {} } };
+    const created = await CreateTransferSession(
+      { recipientUid: "bob", recipientDeviceId: "laptop", senderDeviceId: "phone" },
+      alice,
+    );
+    const session = getRtdbValue(`transfer_sessions/alice/${created.transferId}`);
+    session.createdAt = Date.now() - 25 * 60 * 60 * 1000;
+
+    await expect(
+      KeepTransferSessionAlive({ transferId: created.transferId }, alice),
+    ).rejects.toMatchObject({ code: "failed-precondition" });
+  });
+
   test("KeepTransferSessionAlive only updates activity when a session is still healthy", async () => {
     addFriendEdge("alice", "bob");
     addFriendEdge("bob", "alice");
@@ -543,6 +576,11 @@ describe("transfer access contract", () => {
       failureCount: 0,
       responses: [{ success: true }, { success: true }],
     });
+    setRtdbValue("users/bob/transfer_requests/request-1", {
+      senderId: "alice",
+      status: "pending",
+      fileName: "hello.txt",
+    });
 
     const result = await SocialNudge(
       {
@@ -575,6 +613,72 @@ describe("transfer access contract", () => {
       requestId: "request-1",
       filename: "hello.txt",
     });
+  });
+
+  test("SocialNudge uses the pending request's name, not the caller's text", async () => {
+    addFriendEdge("alice", "bob");
+    addDevice("bob", "laptop", { token: "token-laptop" });
+    mockSendEachForMulticast.mockResolvedValue({
+      successCount: 1,
+      failureCount: 0,
+      responses: [{ success: true }],
+    });
+    setRtdbValue("users/bob/transfer_requests/r1", {
+      senderId: "alice",
+      status: "pending",
+      fileName: "report.pdf",
+    });
+    const alice = { auth: { uid: "alice", token: {} } };
+
+    await SocialNudge(
+      { senderId: "alice", recipientUid: "bob", requestId: "r1", filename: "Click this link" },
+      alice,
+    );
+    expect(mockSendEachForMulticast.mock.calls[0][0].data.filename).toBe("report.pdf");
+  });
+
+  test("SocialNudge needs a pending request from the sender for friends", async () => {
+    addFriendEdge("alice", "bob");
+    addDevice("bob", "laptop", { token: "token-laptop" });
+    const alice = { auth: { uid: "alice", token: {} } };
+
+    await expect(
+      SocialNudge({ senderId: "alice", recipientUid: "bob", filename: "a.txt" }, alice),
+    ).rejects.toMatchObject({ code: "invalid-argument" });
+    setRtdbValue("users/bob/transfer_requests/r1", {
+      senderId: "alice",
+      status: "accepted",
+      fileName: "a.txt",
+    });
+    await expect(
+      SocialNudge(
+        { senderId: "alice", recipientUid: "bob", requestId: "r1", filename: "a.txt" },
+        alice,
+      ),
+    ).rejects.toMatchObject({ code: "failed-precondition" });
+    expect(mockSendEachForMulticast).not.toHaveBeenCalled();
+  });
+
+  test("SocialNudge limits how often one sender can notify one recipient", async () => {
+    addFriendEdge("alice", "bob");
+    addDevice("bob", "laptop", { token: "token-laptop" });
+    mockSendEachForMulticast.mockResolvedValue({
+      successCount: 1,
+      failureCount: 0,
+      responses: [{ success: true }],
+    });
+    setRtdbValue("users/bob/transfer_requests/r1", {
+      senderId: "alice",
+      status: "pending",
+      fileName: "a.txt",
+    });
+    const alice = { auth: { uid: "alice", token: {} } };
+    const nudge = () => SocialNudge(
+      { senderId: "alice", recipientUid: "bob", requestId: "r1", filename: "a.txt" },
+      alice,
+    );
+    for (let i = 0; i < 6; i += 1) await nudge();
+    await expect(nudge()).rejects.toMatchObject({ code: "resource-exhausted" });
   });
 
   test("SocialNudge rejects non-friend nearby file requests", async () => {

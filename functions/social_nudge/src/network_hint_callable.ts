@@ -5,7 +5,7 @@ import {
   type CallableRequest,
 } from "firebase-functions/v2/https";
 
-import { requireVerifiedUser } from "./auth_guard";
+import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
 import {
   NETWORK_HINT_SECRET,
   clientNetworkScope,
@@ -25,6 +25,7 @@ interface NetworkHintRequest {
 export const GetNetworkHint = onCall(
   { secrets: [NETWORK_HINT_SECRET] },
   async (request: CallableRequest<NetworkHintRequest>) => {
+    requireAppCheckWhenEnforced(request);
     const uid = requireVerifiedUser(request);
     const deviceId = request.data?.deviceId?.trim();
     if (!deviceId) {

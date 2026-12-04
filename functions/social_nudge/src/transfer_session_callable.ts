@@ -5,7 +5,7 @@ import {
   HttpsError,
   type CallableRequest,
 } from "firebase-functions/v2/https";
-import { requireVerifiedUser } from "./auth_guard";
+import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
 import { isWarmupRequest, WARMUP_RESPONSE } from "./warmup";
 import {
   enforceNearbyDeviceRateLimit,
@@ -13,6 +13,8 @@ import {
 } from "./nearby_limits";
 import { resolveTransferAuthorization } from "./transfer_access";
 import { NETWORK_HINT_SECRET, clientNetworkScope } from "./network_hint";
+import { areMutualFriends, isBlockedEitherWay } from "./friend_access";
+import { MAX_SESSION_LIFETIME_MS } from "./transfer_session_cleanup";
 
 interface TransferSessionRequest {
   recipientUid: string;
@@ -40,6 +42,7 @@ export const CreateTransferSession = onCall(
   async (request: CallableRequest<TransferSessionRequest>) => {
     if (isWarmupRequest(request.data)) return WARMUP_RESPONSE;
     const data = request.data;
+    requireAppCheckWhenEnforced(request);
     const senderId = requireVerifiedUser(request);
     const { recipientUid, recipientDeviceId, senderDeviceId, transferId, friendRequestId } =
       data;
@@ -151,6 +154,7 @@ export const CreateTransferSession = onCall(
 
 export const KeepTransferSessionAlive = onCall(
   async (request: CallableRequest<KeepTransferSessionAliveRequest>) => {
+    requireAppCheckWhenEnforced(request);
     const senderId = requireVerifiedUser(request);
     const transferId = request.data?.transferId?.trim();
     if (!transferId) {
@@ -170,15 +174,40 @@ export const KeepTransferSessionAlive = onCall(
 
     const session = snapshot.val() as {
       expiresAt?: number;
+      createdAt?: number;
+      recipientUid?: string;
+      authorizationMode?: string;
     };
     const now = Date.now();
     const currentExpiresAt =
       typeof session.expiresAt === "number" ? session.expiresAt : 0;
-    if (currentExpiresAt > 0 && now > currentExpiresAt) {
+    const createdAt =
+      typeof session.createdAt === "number" ? session.createdAt : 0;
+    if (
+      (currentExpiresAt > 0 && now > currentExpiresAt) ||
+      (createdAt > 0 && now - createdAt > MAX_SESSION_LIFETIME_MS)
+    ) {
       throw new HttpsError(
         "failed-precondition",
         "Transfer session has expired",
       );
+    }
+
+    // Keeping a session alive must not outlast the relationship it was
+    // granted for: a block, or an unfriend on a friends session, ends it.
+    const recipientUid = session.recipientUid;
+    if (recipientUid && recipientUid !== senderId) {
+      const blocked = await isBlockedEitherWay(senderId, recipientUid);
+      const lostFriendship =
+        session.authorizationMode === "friends" &&
+        !(await areMutualFriends(senderId, recipientUid));
+      if (blocked || lostFriendship) {
+        await transferRef.remove();
+        throw new HttpsError(
+          "permission-denied",
+          "This transfer is no longer allowed",
+        );
+      }
     }
 
     const shouldExtend =
@@ -208,6 +237,7 @@ export const KeepTransferSessionAlive = onCall(
  */
 export const CancelTransferSession = onCall(
   async (request: CallableRequest<CancelTransferSessionRequest>) => {
+    requireAppCheckWhenEnforced(request);
     const senderId = requireVerifiedUser(request);
     const transferId = request.data?.transferId?.trim();
     if (!transferId) {

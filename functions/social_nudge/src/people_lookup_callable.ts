@@ -106,6 +106,9 @@ export const SearchPeople = onCall(
 
     const firestore = admin.firestore();
     const searchHandles = !handleOnly && /^[a-z0-9_]+$/.test(query);
+    // Email is matched whole, never by prefix, so search cannot be used to
+    // list every address that starts with a few letters.
+    const searchEmail = !handleOnly && looksLikeEmail(query);
     const [handleResults, emailResults] = await Promise.all([
       searchHandles || handleOnly
         ? firestore
@@ -115,14 +118,13 @@ export const SearchPeople = onCall(
             .limit(MAX_QUERY_CANDIDATES)
             .get()
         : Promise.resolve({ docs: [] as any[] }),
-      handleOnly
-        ? Promise.resolve({ docs: [] as any[] })
-        : firestore
+      searchEmail
+        ? firestore
             .collection("users")
-            .where("searchableEmail", ">=", query)
-            .where("searchableEmail", "<=", `${query}\uf8ff`)
+            .where("searchableEmail", "==", query)
             .limit(MAX_QUERY_CANDIDATES)
-            .get(),
+            .get()
+        : Promise.resolve({ docs: [] as any[] }),
     ]);
 
     const candidates = new Map<string, Candidate>();
@@ -146,7 +148,7 @@ export const SearchPeople = onCall(
         typeof data.searchableEmail === "string"
           ? data.searchableEmail.toLowerCase()
           : "";
-      if (!searchableEmail.startsWith(query)) continue;
+      if (searchableEmail !== query) continue;
       const existing = candidates.get(doc.id);
       if (existing) {
         existing.emailMatch = true;
@@ -235,6 +237,10 @@ async function enforceLookupQuota(requesterUid: string): Promise<void> {
 
 function inviteResponse(): Record<string, unknown> {
   return { status: "invite", canInvite: true, canRequest: false };
+}
+
+function looksLikeEmail(value: string): boolean {
+  return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value);
 }
 
 function normalizeVisibility(value: unknown): string {

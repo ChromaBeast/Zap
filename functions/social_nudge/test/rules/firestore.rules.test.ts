@@ -70,6 +70,47 @@ describe("public profile visibility", () => {
     await assertSucceeds(fs("bob").doc(profile).get());
   });
 
+  it("keeps friends_only profiles from strangers", async () => {
+    await seed(async (db) => {
+      await db.doc("users/alice").set({ visibility: "friends_only" });
+      await db.doc(profile).set({ name: "A" });
+    });
+    await assertFails(fs("bob").doc(profile).get());
+    await seed(async (db) => {
+      await db.doc("users/alice/friends/bob").set({});
+      await db.doc("users/bob/friends/alice").set({});
+    });
+    await assertSucceeds(fs("bob").doc(profile).get());
+  });
+
+  it("opens a hidden profile to people it asked, not to people asking it", async () => {
+    await seed(async (db) => {
+      await db.doc("users/alice").set({ visibility: "hidden" });
+      await db.doc(profile).set({ name: "A" });
+      // mallory asked alice.
+      await db.doc("users/alice/incomingRequests/mallory").set({});
+      await db.doc("users/mallory/outgoingRequests/alice").set({});
+    });
+    await assertFails(fs("mallory").doc(profile).get());
+    await seed(async (db) => {
+      // alice asked bob.
+      await db.doc("users/bob/incomingRequests/alice").set({});
+      await db.doc("users/alice/outgoingRequests/bob").set({});
+    });
+    await assertSucceeds(fs("bob").doc(profile).get());
+  });
+
+  it("never stores an email on the public profile", async () => {
+    await assertFails(fs("alice").doc(profile)
+      .set({ displayName: "A", email: "alice@example.com" }));
+    await assertFails(fs("alice").doc(profile)
+      .set({ displayName: "A", searchableEmail: "alice@example.com" }));
+    await assertSucceeds(fs("alice").doc(profile).set({ displayName: "A" }));
+    await seed((db) => db.doc(profile).set({ email: "alice@example.com" }));
+    await assertFails(fs("alice").doc(profile).set({ displayName: "B" },
+      { merge: true }));
+  });
+
   it("denies reads when either side blocked the other", async () => {
     await seed(async (db) => {
       await db.doc("users/alice").set({ visibility: "everyone" });

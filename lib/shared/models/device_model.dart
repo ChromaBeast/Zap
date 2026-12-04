@@ -12,6 +12,10 @@ class DeviceModel {
   final int? lanDirectPort;
   final int? lanDirectVersion;
 
+  /// Base64 key a LAN Direct sender must prove it knows. Stored in the
+  /// owner-only `private` node, so only this account's devices can read it.
+  final String? lanDirectKey;
+
   /// Set by the backend when FCM reports this installation's token as
   /// unregistered (the app was uninstalled); cleared on re-registration.
   final DateTime? appRemovedAt;
@@ -38,6 +42,7 @@ class DeviceModel {
     this.lanDirectEnabled = false,
     this.lanDirectPort,
     this.lanDirectVersion,
+    this.lanDirectKey,
     this.appRemovedAt,
   });
 
@@ -73,6 +78,7 @@ class DeviceModel {
       'lanDirectEnabled': lanDirectEnabled,
       'lanDirectPort': lanDirectPort,
       'lanDirectVersion': lanDirectVersion,
+      'lanDirectKey': lanDirectKey,
     };
   }
 
@@ -100,6 +106,8 @@ class DeviceModel {
           priv?['lanDirectPort'] as int? ?? json['lanDirectPort'] as int?,
       lanDirectVersion:
           priv?['lanDirectVersion'] as int? ?? json['lanDirectVersion'] as int?,
+      // Only ever read from the private node: a flat value is not trusted.
+      lanDirectKey: priv?['lanDirectKey'] as String?,
       appRemovedAt: switch (priv?['appRemovedAt']) {
         final int ms => DateTime.fromMillisecondsSinceEpoch(ms),
         _ => null,

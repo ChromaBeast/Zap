@@ -27,12 +27,23 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
         targetDeviceId: hello['targetDeviceId'] as String?,
         currentDeviceId: _deviceService.currentDeviceId,
       );
-      if (!admission.shouldAutoAccept) {
+      final clientNonce = LanDirectAuth.decodeNonce(hello['clientNonce']);
+      final refusal = !admission.shouldAutoAccept
+          ? admission.reason
+          : (hello['authVersion'] != 1 || clientNonce == null)
+              ? 'lan_auth_required'
+              : null;
+      if (refusal != null) {
         await _writeFrame(socket, {
           'accepted': false,
           'senderDeviceId': _deviceService.currentDeviceId,
-          'reason': admission.reason,
+          'reason': refusal,
         });
+        return;
+      }
+      // The uid in the hello is only a claim: the sender is admitted once it
+      // proves it can read this device's key, which only this account can.
+      if (!await _authenticateSender(socket, reader, hello, clientNonce!)) {
         return;
       }
       // Reserved before replying, so concurrent hellos cannot all see a free
@@ -71,8 +82,59 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
       Zap.log('LanDirectTransport: incoming socket failed: $error');
     } finally {
       reader.close();
-      await socket.flush();
-      await socket.close();
+      try {
+        await _socketFlush(socket);
+        await socket.close();
+      } catch (error) {
+        Zap.log('LanDirectTransport: closing incoming socket failed: $error');
+        socket.destroy();
+      }
+      _disposeLanEncryption(socket);
     }
+  }
+}
+
+extension LanDirectTransportServiceReceiverAuth on LanDirectTransportService {
+  /// Proves this device holds its key, checks the sender proves the same and
+  /// switches the socket to encrypted records. False (and nothing more is
+  /// sent) when the sender's proof is missing or wrong.
+  Future<bool> _authenticateSender(
+    Socket socket,
+    _SocketReader reader,
+    LanSocketFrame hello,
+    Uint8List clientNonce,
+  ) async {
+    final serverNonce = LanDirectAuth.newNonce();
+    final senderDeviceId = hello['senderDeviceId'] as String? ?? '';
+    final targetDeviceId = hello['targetDeviceId'] as String? ?? '';
+    Uint8List proofFor(String label) => LanDirectAuth.proof(
+          _localAuthKey,
+          label: label,
+          clientNonce: clientNonce,
+          serverNonce: serverNonce,
+          senderDeviceId: senderDeviceId,
+          targetDeviceId: targetDeviceId,
+        );
+    await _writeFrame(socket, {
+      'type': 'auth_challenge',
+      'senderDeviceId': _deviceService.currentDeviceId,
+      'serverNonce': base64Encode(serverNonce),
+      'proof': base64Encode(proofFor(LanDirectAuth.receiverLabel)),
+    });
+    final response = await reader.readFrame(
+      timeout: LanDirectTransportService._frameTimeout,
+    );
+    if (response.type != 'auth_response' ||
+        !LanDirectAuth.proofMatches(
+            proofFor(LanDirectAuth.senderLabel), response['proof'])) {
+      Zap.log('LanDirectTransport: sender failed authentication, '
+          'closing $senderDeviceId');
+      return false;
+    }
+    final keys = await LanDirectAuth.streamKeys(_localAuthKey,
+        clientNonce: clientNonce, serverNonce: serverNonce);
+    _enableLanEncryption(socket, reader,
+        sendKey: keys.toSender, receiveKey: keys.toReceiver);
+    return true;
   }
 }

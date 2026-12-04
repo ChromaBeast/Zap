@@ -43,6 +43,12 @@ service cloud.firestore {
       ]) || emailFieldsMatchAuth();
     }
 
+    // Email lives only on the owner's private users/{uid} doc. The public
+    // profile is readable by other users, so it must never carry one.
+    function hasNoEmailFields() {
+      return !request.resource.data.keys().hasAny(['email', 'searchableEmail']);
+    }
+
     function userVisibility(userId) {
       return get(/databases/$(database)/documents/users/$(userId)).data.visibility;
     }
@@ -94,17 +100,18 @@ service cloud.firestore {
             (
               !isBlockedEitherWay(request.auth.uid, userId) &&
               (
-                userVisibility(userId) != 'hidden' ||
+                !(userVisibility(userId) in ['hidden', 'friends_only']) ||
                 areFriends(request.auth.uid, userId) ||
-                hasPendingFriendRequest(request.auth.uid, userId) ||
+                // Someone who asked to be your friend can be looked at, but
+                // asking someone does not open their profile to you.
                 hasPendingFriendRequest(userId, request.auth.uid)
               )
             )
           );
         allow create: if isOwner(userId) && doc == 'profile' &&
-          hasNoHandleIdentity() && emailFieldsMatchAuth();
+          hasNoHandleIdentity() && hasNoEmailFields();
         allow update: if isOwner(userId) && doc == 'profile' &&
-          handleIdentityUnchanged() && emailFieldsUnchangedOrMatchAuth();
+          handleIdentityUnchanged() && hasNoEmailFields();
       }
 
       match /friends/{friendId} {

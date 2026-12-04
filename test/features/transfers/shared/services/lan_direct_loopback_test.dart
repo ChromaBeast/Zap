@@ -125,7 +125,7 @@ void main() {
     addTearDown(server.close);
     server.listen((socket) async {
       final peer = RawLanPeer(socket);
-      await peer.read(); // hello
+      await peer.acceptSender(lan.receiverKey);
       peer.send({'accepted': true, 'senderDeviceId': 'receiver'});
       await peer.read(); // file_offer
       peer.send({'action': 'receive', 'offset': 0});
@@ -192,8 +192,7 @@ void main() {
       expect(lan.tempLeftovers(), isEmpty);
     });
 
-    test('an unopenable temp file fails the card instead of hanging',
-        () async {
+    test('an unopenable temp file fails the card instead of hanging', () async {
       // A directory squatting on the partial's path makes the open throw.
       Directory('${lan.inbox}/.zap-temp/raw_locked.bin.part')
           .createSync(recursive: true);

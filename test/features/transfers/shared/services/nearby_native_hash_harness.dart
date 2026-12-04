@@ -17,6 +17,7 @@ import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/services/system/permission/service/nearby_permissions.dart';
 import 'package:zap/shared/services/system/storage/storage_health_service.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
 
 import 'lan_loopback_harness.dart';
 
@@ -89,6 +90,10 @@ class FakeNearby extends Fake implements Nearby {
   OnPayloadReceived? received;
   OnPayloadTransferUpdate? updates;
   late OnConnectionInitiated initiated;
+  late OnDisconnected _disconnected;
+
+  /// The connection to [id] drops.
+  void disconnect(String id) => _disconnected(id);
   var _nextBytesId = 1000;
 
   Iterable<Map<String, dynamic>> sentOfType(String type) =>
@@ -127,6 +132,7 @@ class FakeNearby extends Fake implements Nearby {
       required OnDisconnected onDisconnected,
       String serviceId = ''}) async {
     initiated = onConnectionInitiated;
+    _disconnected = onDisconnected;
     return true;
   }
 
@@ -197,7 +203,15 @@ Future<Directory> setUpReceiver() async {
   Zap.testMode = true;
   await Zap.reset();
   final dir = await Directory.systemTemp.createTemp('zap_nearby_hash');
-  Zap.put<ReceivePreferencesService>(_Prefs('${dir.path}/inbox'));
+  final prefs = _Prefs('${dir.path}/inbox');
+  Zap.put<ReceivePreferencesService>(prefs);
+  // The user accepts each prompt into the inbox.
+  NearbyNativeTransportServiceIncomingAccept.debugAcceptPrompt =
+      (file) async => TransferAcceptDecision(
+            acceptedFileIds: [file.id],
+            destinationDirectory: '${dir.path}/inbox',
+            duplicatePolicy: prefs.duplicatePolicy,
+          );
   Zap.put<StorageHealthService>(LoopbackStorage());
   return dir;
 }
