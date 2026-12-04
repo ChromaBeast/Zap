@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'assets/banners/play-store/phone-ready'
 RAW = ROOT / 'assets/banners/play-store/screenshots/raw'
 # fastlane supply uploads these with the listing_images lane.
-PLAY = ROOT / 'android/fastlane/metadata/android/en-US/images/phoneScreenshots'
+PLAY = ROOT / 'android/fastlane/listing_images/phoneScreenshots'
 FONT = ROOT / 'assets/fonts'
 OUT.mkdir(parents=True, exist_ok=True)
 

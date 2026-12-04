@@ -30,7 +30,7 @@ SCREENS = ["store-home", "store-friends", "store-history"]
 RAW = ROOT / "assets/banners/play-store/screenshots/raw"
 FEATURE_OUT = ROOT / "assets/banners/play-store/zap-feature-graphic-1024x500.png"
 SHOWCASE_OUT = ROOT / "assets/banners/play-store/zap-showcase-1920x1080.png"
-PLAY_FEATURE = ROOT / "android/fastlane/metadata/android/en-US/images/featureGraphic.png"
+PLAY_FEATURE = ROOT / "android/fastlane/listing_images/featureGraphic.png"
 # -----------------------------------------------------------------------------
 
 
