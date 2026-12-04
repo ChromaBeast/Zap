@@ -3,6 +3,9 @@ part of '../webrtc_manager.dart';
 /// The only streamed encoding this build produces or accepts.
 const String webRtcStreamCompressionGzip = 'gzip';
 
+/// Compressed bytes inflated at a time; at most about 4 MB of output.
+const int _inflateSliceBytes = 4 * 1024;
+
 /// Receive side of streamed compression (`streamCompression: gzip`).
 ///
 /// Frames are inflated as they arrive, before anything else sees them, so the
@@ -49,13 +52,20 @@ extension WebRTCTransferReceiverInflate on WebRTCManager {
           finalizeIfReady: finalizeIfReady);
     }
     session.incomingWireBytes += chunk.length;
-    final pieces = inflater.add(
-      chunk,
-      remainingBytes: session.expectedSize - session.receivedBytes,
-    );
-    for (final piece in pieces) {
-      await _storeIncomingChunk(piece,
-          transferSessionId: transferSessionId, finalizeIfReady: false);
+    // One frame can inflate a thousandfold. Feeding it in small slices and
+    // writing each slice's output before the next keeps memory bounded.
+    for (var start = 0; start < chunk.length; start += _inflateSliceBytes) {
+      final end = start + _inflateSliceBytes < chunk.length
+          ? start + _inflateSliceBytes
+          : chunk.length;
+      final pieces = inflater.add(
+        Uint8List.sublistView(chunk, start, end),
+        remainingBytes: session.expectedSize - session.receivedBytes,
+      );
+      for (final piece in pieces) {
+        await _storeIncomingChunk(piece,
+            transferSessionId: transferSessionId, finalizeIfReady: false);
+      }
     }
     if (finalizeIfReady) {
       await _finalizeIncomingTransferIfReady(

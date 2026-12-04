@@ -175,7 +175,7 @@ class _SignalBars extends StatelessWidget {
         return Container(
           width: 3,
           height: 6 + index * 3,
-          margin: const EdgeInsets.only(right: 2),
+          margin: const EdgeInsetsDirectional.only(end: 2),
           decoration: BoxDecoration(
             color: active
                 ? AppTokens.successFor(context)

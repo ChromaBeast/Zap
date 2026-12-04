@@ -116,7 +116,6 @@ class _OfflineNearbyReceiveResolution {
 class _OfflineNearbySecureSession {
   _OfflineNearbySecureSession({
     required this.requestId,
-    required this.verificationCode,
     required this.encryptionKey,
     required this.encryptionKeyBytes,
     required this.authKey,
@@ -126,7 +125,24 @@ class _OfflineNearbySecureSession {
   });
 
   final String requestId;
-  final String verificationCode;
+
+  /// The code both screens show. Set once both pairing nonces are known
+  /// (see OfflineNearbyPairing); friend-authenticated sessions have none.
+  String? verificationCode;
+
+  /// The sender's pairing nonce: generated on the sender, revealed to the
+  /// receiver only after it has sent [receiverNonce].
+  Uint8List? senderNonce;
+
+  /// What the receiver holds until the reveal: a hash of [senderNonce].
+  String? senderCommitment;
+  Uint8List? receiverNonce;
+
+  /// Who the receiver's verification dialog names.
+  String senderLabel = '';
+
+  /// The receiver said the codes do not match.
+  bool receiverRejected = false;
   final SecretKey encryptionKey;
   final Uint8List encryptionKeyBytes;
   final List<int> authKey;
@@ -200,12 +216,16 @@ class _OfflineNearbyRequestResponse {
     required this.acceptedIds,
     this.deferredSha256 = false,
     this.deferredSha256Proof,
+    this.codeNonce,
     this.error,
   });
 
   final Set<String> acceptedIds;
   final bool deferredSha256;
   final String? deferredSha256Proof;
+
+  /// The receiver's pairing nonce, which the code depends on.
+  final String? codeNonce;
 
   /// Receiver refusal code; null when the receiver's user declined.
   final String? error;

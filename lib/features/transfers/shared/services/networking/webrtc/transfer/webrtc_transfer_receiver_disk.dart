@@ -130,8 +130,13 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
         this,
         session: session,
       );
-      session.incomingTempPath = resolution.tempPath;
-      final tempFile = File(resolution.tempPath);
+      // The bytes are in the file opened at accept; the plan may have changed
+      // since, and recomputing the path would orphan that file.
+      final opened = session.incomingTempPath;
+      final tempPath =
+          opened != null && opened.isNotEmpty ? opened : resolution.tempPath;
+      session.incomingTempPath = tempPath;
+      final tempFile = File(tempPath);
 
       try {
         final decision = await _resolveIncomingFinalizeDecision(resolution);

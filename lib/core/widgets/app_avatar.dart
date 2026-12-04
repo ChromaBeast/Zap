@@ -80,9 +80,9 @@ class AppAvatar extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         avatarContainer,
-        Positioned(
+        PositionedDirectional(
           bottom: 0,
-          right: 0,
+          end: 0,
           child: Container(
             width: badgeSize,
             height: badgeSize,

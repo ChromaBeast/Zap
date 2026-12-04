@@ -5,6 +5,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/auth/services/auth/auth_session_persistence.dart';
 import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
 import 'package:zap/features/auth/widgets/auth_button.dart';
 import 'package:zap/features/auth/widgets/auth_checkbox.dart';
@@ -48,6 +49,7 @@ class _LoginScreenState extends State<LoginScreen> {
       _error = null;
     });
     try {
+      await applyStaySignedIn(_rememberMe);
       await Zap.find<AuthService>().signInWithEmailAndPassword(
         _emailController.text.trim(),
         _passwordController.text.trim(),
@@ -97,7 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [
                   AutofillHints.username,
-                  AutofillHints.email
+                  AutofillHints.email,
                 ],
                 onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                 validator: (value) {
@@ -134,11 +136,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 alignment: WrapAlignment.spaceBetween,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  AuthCheckbox(
-                    value: _rememberMe,
-                    onChanged: (v) => setState(() => _rememberMe = v),
-                    labelText: AppCopy.text('ui844e6efc'),
-                  ),
+                  // The apps always stay signed in, so only the web asks.
+                  if (canChooseToStaySignedIn)
+                    AuthCheckbox(
+                      value: _rememberMe,
+                      onChanged: (v) => setState(() => _rememberMe = v),
+                      labelText: AppCopy.text('ui844e6efc'),
+                    ),
                   AuthInlineLink(
                     label: AppCopy.text('uie2619568'),
                     onTap: () => Zap.toNamed(AppRoutes.forgotPassword),

@@ -26,17 +26,26 @@ String _formatBytes(int bytes) {
   return '$bytes B';
 }
 
+/// A localized remaining time, such as "2 min 5 s". The caller adds "left"
+/// through uiTransferTimeLeft, so this never says it.
 String _formatEta(int seconds) {
   if (seconds <= 0) return '';
-  if (seconds < 60) return '${seconds}s';
+  String unit(String key, int value) => AppCopy.text(key, ['$value']);
+  if (seconds < 60) return unit('uiDurationSeconds', seconds);
   final minutes = seconds ~/ 60;
   final remainingSec = seconds % 60;
   if (minutes < 60) {
-    return remainingSec == 0 ? '${minutes}m' : '${minutes}m ${remainingSec}s';
+    return remainingSec == 0
+        ? unit('uiDurationMinutes', minutes)
+        : '${unit('uiDurationMinutes', minutes)} '
+            '${unit('uiDurationSeconds', remainingSec)}';
   }
   final hours = minutes ~/ 60;
   final remainingMin = minutes % 60;
-  return remainingMin == 0 ? '${hours}h' : '${hours}h ${remainingMin}m';
+  return remainingMin == 0
+      ? unit('uiDurationHours', hours)
+      : '${unit('uiDurationHours', hours)} '
+          '${unit('uiDurationMinutes', remainingMin)}';
 }
 
 _TransferMetricsData _buildTransferProgressMetrics(ActiveTransfer transfer) {

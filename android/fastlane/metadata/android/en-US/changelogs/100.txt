@@ -1,0 +1,1 @@
+• Fixes a problem that could interrupt a file send to a friend, especially when you tap Send again after a failed attempt.

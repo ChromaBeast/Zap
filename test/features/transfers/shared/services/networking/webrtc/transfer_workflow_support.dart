@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_incoming_approvals.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/features/transfers/shared/services/transfer/cancel/transfer_cancel_router.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
@@ -83,13 +84,17 @@ class TransferHarness {
       {DuplicateNamePolicy policy = DuplicateNamePolicy.rename,
       String? relativePath,
       String? checksum,
-      int size = 3}) {
+      int size = 3,
+      String name = 'file.txt'}) {
+    // A plan stands for the user's Accept, which also approves the file.
+    manager.approveIncomingFiles(
+        [ApprovedIncomingFile(fileName: name, size: size, transferId: 'file')]);
     preferences.setPendingPlan(PendingReceivePlan(
       destinationDirectory: directory.path,
       duplicatePolicy: policy,
       files: [
         ReceiveFilePlan(
-            fileName: 'file.txt',
+            fileName: name,
             size: size,
             transferId: 'file',
             relativePath: relativePath,

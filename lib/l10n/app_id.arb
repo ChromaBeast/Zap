@@ -1165,5 +1165,9 @@
   "uiBrowseOrDropFiles": "Letakkan file di sini, atau pilih foto, video, dokumen, atau arsip",
   "uiUndo": "Urungkan",
   "uiSelectionClearedOne": "1 file dihapus dari pilihan Anda",
-  "uiSelectionClearedMany": "{p0} file dihapus dari pilihan Anda"
+  "uiSelectionClearedMany": "{p0} file dihapus dari pilihan Anda",
+  "uiDurationSeconds": "{p0} dtk",
+  "uiDurationMinutes": "{p0} mnt",
+  "uiDurationHours": "{p0} j",
+  "uiNavItemWithCount": "{p0}, {p1} baru"
 }

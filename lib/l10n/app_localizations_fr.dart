@@ -3919,4 +3919,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String uiSelectionClearedMany(String p0) {
     return '$p0 fichiers retirés de votre sélection';
   }
+
+  @override
+  String uiDurationSeconds(String p0) {
+    return '$p0 s';
+  }
+
+  @override
+  String uiDurationMinutes(String p0) {
+    return '$p0 min';
+  }
+
+  @override
+  String uiDurationHours(String p0) {
+    return '$p0 h';
+  }
+
+  @override
+  String uiNavItemWithCount(String p0, String p1) {
+    return '$p0, $p1 nouveaux';
+  }
 }

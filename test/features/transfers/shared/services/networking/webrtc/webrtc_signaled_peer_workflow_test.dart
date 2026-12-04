@@ -210,9 +210,12 @@ void main() {
       signal('offer', extra: {'sdp': 'invalid-offer', 'sdpType': 'offer'});
       await waitFor('offer_rejected_invalid_session');
       expect(harness.db.signalingRef('me', 'remote-device').writes, isEmpty);
-      await waitFor('connection_artifacts_reset');
-      expect(harness.manager.debugEvents.map((e) => e.stage),
-          isNot(contains('answer_sent')));
+      await flushPeerCallbacks();
+      // An unvalidated sender never reaches offer handling, so it can
+      // neither answer nor displace a session already in progress.
+      final stages = harness.manager.debugEvents.map((e) => e.stage);
+      expect(stages, isNot(contains('offer_handling_started')));
+      expect(stages, isNot(contains('answer_sent')));
     });
   }
 }

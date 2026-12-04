@@ -4,6 +4,7 @@ import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/app_shell/models/nav_badge_state.dart';
 import 'package:zap/features/app_shell/widgets/main_screen_destinations.dart';
+import 'package:zap/l10n/app_copy.dart';
 
 class MainScreenNavBar extends StatelessWidget {
   final int selectedIndex;
@@ -60,6 +61,14 @@ class MainScreenNavBar extends StatelessWidget {
   }
 }
 
+/// A nav slot is 56 dp at normal text size and grows with the label, so large
+/// text never overflows it: a 32 dp pill, a 4 dp gap, the label and 6 dp slack.
+double _navItemHeight(BuildContext context) {
+  final label = MediaQuery.textScalerOf(context).scale(12) * 1.2;
+  final height = 32 + AppTokens.space4 + label + 6;
+  return height < 56 ? 56 : height;
+}
+
 class _NavBarItemButton extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -87,13 +96,16 @@ class _NavBarItemButton extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isSelected,
-      label: label,
+      // The badge is hidden from screen readers, so the count goes in the label.
+      label: count > 0
+          ? AppCopy.text('uiNavItemWithCount', [label, '$count'])
+          : label,
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: SizedBox(
-          height: 56,
+          height: _navItemHeight(context),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -152,7 +164,7 @@ class _NavBarShareButton extends StatelessWidget {
           onTap: onTap,
           behavior: HitTestBehavior.opaque,
           child: SizedBox(
-            height: 56,
+            height: _navItemHeight(context),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -204,7 +216,7 @@ class _NavBarBadge extends StatelessWidget {
     final label = count > 99 ? '99+' : '$count';
     return Badge(
       label: Text(label),
-      alignment: Alignment.topRight,
+      alignment: AlignmentDirectional.topEnd,
       child: child,
     );
   }

@@ -257,6 +257,7 @@ mixin _LocalShareWebRTCMixin
         request.deviceId,
         request.size,
         request.transferId,
+        transferSessionId: request.transferSessionId,
       );
       return true;
     };

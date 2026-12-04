@@ -4,12 +4,13 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
   bool _rejectInvalidIncomingMetadata(WebRTCTransferSession session) {
     if (session.expectedSize < 0 ||
         session.expectedSize > _maxFileSizeBytes ||
-        (kIsWeb && session.isCompressed)) {
-      final compressedOnWeb = kIsWeb && session.isCompressed;
+        // Whole-file gzip inflates with no size cap before the checksum
+        // runs, and no current sender uses it, so it is refused everywhere.
+        session.isCompressed) {
       Zap.log('WebRTC: Rejecting unsupported incoming metadata');
       _logTransferState(
-          compressedOnWeb
-              ? 'receive_rejected_browser_compression'
+          session.isCompressed
+              ? 'receive_rejected_legacy_compression'
               : 'receive_rejected_size_limit',
           transferId: session.incomingTransferId,
           data: {'fileSize': session.expectedSize, 'limit': _maxFileSizeBytes});
@@ -69,11 +70,20 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
     session.cancelTransferId = null;
   }
 
-  void acceptIncomingTransfer({String? transferSessionId}) async {
+  /// Accepts the file waiting on [transferSessionId]. With [transferId], a
+  /// newer file that has since replaced it on that connection is left alone.
+  void acceptIncomingTransfer({
+    String? transferSessionId,
+    String? transferId,
+  }) async {
     final session = transferSessionId == null
         ? _session
         : _existingSessionForTransfer(transferSessionId);
     if (session == null || session.incomingFileName == null) return;
+    if (transferId != null && session.incomingTransferId != transferId) {
+      _logTransferState('receive_accept_stale', transferId: transferId);
+      return;
+    }
 
     Zap.log('Accepting incoming transfer');
     _logTransferState('receive_accept_sent',
@@ -126,17 +136,24 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
     );
   }
 
-  void rejectIncomingTransfer({String? transferSessionId}) {
+  void rejectIncomingTransfer({String? transferSessionId, String? transferId}) {
     final session = transferSessionId == null
         ? _session
         : _existingSessionForTransfer(transferSessionId);
     if (session == null) return;
+    if (transferId != null && session.incomingTransferId != transferId) {
+      _logTransferState('receive_reject_stale', transferId: transferId);
+      return;
+    }
     Zap.log('Rejecting transfer');
     _logTransferState('receive_reject_sent',
         transferId: session.incomingTransferId,
         data: {
           'fileName': session.incomingFileName,
         });
+    // A declined file's plan must not linger for a later file to pick up.
+    _registeredReceivePreferences()
+        ?.completeTransfer(session.incomingTransferId);
     session.incomingFileName = null;
     session.expectedSize = 0;
     session.fileSink = null;

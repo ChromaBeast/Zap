@@ -4,7 +4,7 @@ import {
   HttpsError,
   type CallableRequest,
 } from "firebase-functions/v2/https";
-import { requireVerifiedUser } from "./auth_guard";
+import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
 import { assertMutualFriends } from "./friend_access";
 import { sendTransferRequestPush } from "./transfer_request_push";
 import { isWarmupRequest, WARMUP_RESPONSE } from "./warmup";
@@ -34,6 +34,7 @@ export const CreateTransferRequest = onCall(
   async (request: CallableRequest<TransferRequestCreate>) => {
     if (isWarmupRequest(request.data)) return WARMUP_RESPONSE;
     const data = request.data;
+    requireAppCheckWhenEnforced(request);
     const senderId = requireVerifiedUser(request);
     const {
       recipientUid,

@@ -1945,5 +1945,40 @@
         "type": "String"
       }
     }
+  },
+  "uiDurationSeconds": "{p0} s",
+  "@uiDurationSeconds": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDurationMinutes": "{p0} min",
+  "@uiDurationMinutes": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDurationHours": "{p0} h",
+  "@uiDurationHours": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiNavItemWithCount": "{p0}, {p1} new",
+  "@uiNavItemWithCount": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
   }
 }

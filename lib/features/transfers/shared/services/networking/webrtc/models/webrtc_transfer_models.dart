@@ -198,6 +198,10 @@ class IncomingTransferRequest {
   final String? relativePath;
   final String? sha256;
 
+  /// The connection this file arrived on. Accept and Reject act on it alone,
+  /// never on whichever connection happens to be active.
+  final String? transferSessionId;
+
   const IncomingTransferRequest({
     required this.fileName,
     required this.deviceId,
@@ -206,6 +210,7 @@ class IncomingTransferRequest {
     required this.remoteUserId,
     this.relativePath,
     this.sha256,
+    this.transferSessionId,
   });
 }
 

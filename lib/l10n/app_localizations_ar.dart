@@ -3823,4 +3823,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String uiSelectionClearedMany(String p0) {
     return 'تمت إزالة $p0 ملفات من اختيارك';
   }
+
+  @override
+  String uiDurationSeconds(String p0) {
+    return '$p0 ث';
+  }
+
+  @override
+  String uiDurationMinutes(String p0) {
+    return '$p0 د';
+  }
+
+  @override
+  String uiDurationHours(String p0) {
+    return '$p0 س';
+  }
+
+  @override
+  String uiNavItemWithCount(String p0, String p1) {
+    return '$p0، $p1 جديد';
+  }
 }

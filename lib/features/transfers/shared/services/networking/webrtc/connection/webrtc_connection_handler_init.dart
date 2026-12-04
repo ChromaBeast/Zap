@@ -64,17 +64,22 @@ extension WebRTCConnectionHandlerInit on WebRTCManager {
       'listenDeviceId': myDeviceId,
     });
 
-    _signaling?.onOffer = (data) async {
-      await _handleIncomingOfferSignal(data);
-    };
-
-    _signaling?.onAnswer = (data) async {
-      await _handleIncomingAnswerSignal(data);
-    };
-
-    _signaling?.onIceCandidate = (data) async {
-      await _handleIncomingIceCandidateSignal(data);
-    };
+    _signaling?.onOffer = (data) => _guardSignalHandler(
+          'offer',
+          data.transferId,
+          () => _handleIncomingOfferSignal(data),
+        );
+    _signaling?.onAnswer = (data) => _guardSignalHandler(
+          'answer',
+          data.transferId,
+          () => _handleIncomingAnswerSignal(data),
+        );
+    _signaling?.onIceCandidate = (data) => _guardSignalHandler(
+          'candidate',
+          data.transferId,
+          () => _handleIncomingIceCandidateSignal(data),
+          resetOnFailure: false,
+        );
 
     // Pre-warm TURN the instant ANY signal arrives — before offer handling
     // even starts. This overlaps the credential fetch with RTDB delivery
@@ -95,7 +100,8 @@ extension WebRTCConnectionHandlerInit on WebRTCManager {
     _logTransferState('signaling_listening', data: {
       'listenDeviceId': myDeviceId,
     });
-    Zap.log('WebRTC: Proactive TURN configuration refresh triggered on device init');
+    Zap.log(
+        'WebRTC: Proactive TURN configuration refresh triggered on device init');
     unawaited(_refreshTurnConfiguration().catchError((e) {
       Zap.log('WebRTC: Proactive TURN refresh failed on device init: $e');
     }));

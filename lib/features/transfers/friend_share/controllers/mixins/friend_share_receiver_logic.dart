@@ -40,11 +40,10 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
       request: request,
       files: files,
     );
-    if (files.isNotEmpty) {
-      _webRTCManager.setAutoAcceptForCount(files.length);
-    } else {
-      _webRTCManager.setAutoAcceptNext();
-    }
+    _webRTCManager.approveIncomingFiles(
+      approvedIncomingFiles(request, files),
+      senderUid: request.senderId,
+    );
 
     final ready = await _ensureReceiverReadyForAccept(
       requestId: requestId,

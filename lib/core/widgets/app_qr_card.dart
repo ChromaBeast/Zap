@@ -65,8 +65,8 @@ class AppQRCard extends StatelessWidget {
                 ),
           ),
           if (onCopy != null)
-            Positioned(
-              right: 4,
+            PositionedDirectional(
+              end: 4,
               bottom: 4,
               child: AppIconButton(
                 icon: LucideIcons.copy,

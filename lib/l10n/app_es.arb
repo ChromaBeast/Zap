@@ -1165,5 +1165,9 @@
   "uiBrowseOrDropFiles": "Suelta archivos aquí o elige fotos, vídeos, documentos o archivos comprimidos",
   "uiUndo": "Deshacer",
   "uiSelectionClearedOne": "Se quitó 1 archivo de tu selección",
-  "uiSelectionClearedMany": "Se quitaron {p0} archivos de tu selección"
+  "uiSelectionClearedMany": "Se quitaron {p0} archivos de tu selección",
+  "uiDurationSeconds": "{p0} s",
+  "uiDurationMinutes": "{p0} min",
+  "uiDurationHours": "{p0} h",
+  "uiNavItemWithCount": "{p0}, {p1} nuevos"
 }

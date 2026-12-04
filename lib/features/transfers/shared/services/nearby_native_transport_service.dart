@@ -1,6 +1,7 @@
 import 'package:zap/features/transfers/shared/services/nearby_send_result.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'dart:convert';
 import 'dart:io';
 
@@ -89,6 +90,7 @@ class NearbyNativeTransportService extends AppResource {
   final Map<String, Completer<bool>> _connectionWaiters = {};
   final Map<int, _OutgoingNearbyTransfer> _outgoingTransfers = {};
   final Map<int, _IncomingNearbyMeta> _incomingMetas = {};
+  final Map<String, _AcceptedIncomingNearbyTransfer> _approvedEndpoints = {};
 
   /// Open accept dialogs by payload id, closed when the payload is abandoned.
   final Map<int, TransferOfferWatch> _pendingAcceptOffers = {};

@@ -61,7 +61,7 @@ Future<_Pair> _connect({required String senderUid}) async {
 
 Future<void> _send(_Pair pair, List<int> bytes,
     {String name = 'rows.json', String? sha256}) async {
-  pair.receiver.plan(size: bytes.length);
+  pair.receiver.plan(size: bytes.length, name: name);
   final result = await pair.sender.manager
       .sendData(
         name: name,

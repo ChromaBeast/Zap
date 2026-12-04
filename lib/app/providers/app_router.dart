@@ -102,7 +102,8 @@ GoRouter appRouter(Ref ref) {
     onException: (context, state, router) {
       Zap.log('GoRouter exception for ${state.uri}: ${state.error}');
       final auth = ref.read(authServiceProvider);
-      router.go(auth.hasVerifiedSession ? AppRoutes.navigation : AppRoutes.root);
+      router
+          .go(auth.hasVerifiedSession ? AppRoutes.navigation : AppRoutes.root);
     },
     routes: [
       _zapRoute(
@@ -241,7 +242,7 @@ GoRoute _zapRoute(
           secondaryAnimation,
           child,
         ) {
-          return _buildTransition(transition, animation, child);
+          return _buildTransition(context, transition, animation, child);
         },
       );
     },
@@ -258,6 +259,7 @@ Duration _transitionDuration(_ZapRouteTransition transition) {
 }
 
 Widget _buildTransition(
+  BuildContext context,
   _ZapRouteTransition transition,
   Animation<double> animation,
   Widget child,
@@ -275,7 +277,9 @@ Widget _buildTransition(
         opacity: curved,
         child: child,
       ),
+    // A pushed page comes in from the reading end, so from the left in RTL.
     _ZapRouteTransition.push => SlideTransition(
+        textDirection: Directionality.maybeOf(context),
         position: Tween<Offset>(
           begin: const Offset(1, 0),
           end: Offset.zero,
