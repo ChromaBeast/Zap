@@ -51,5 +51,24 @@ describe("GetTurnCredentials callable", () => {
       code: "invalid-argument",
     });
   });
-});
 
+  test("caps long lifetimes at the maximum instead of failing", async () => {
+    const result = await GetTurnCredentials(
+      { ttlSeconds: 6 * 60 * 60 },
+      { auth: { uid: "alice" } }
+    );
+    expect(result.ttlSeconds).toBe(turnCredentialsModule.MAX_TTL_SECONDS);
+  });
+
+  test("limits how many credentials one account can mint", async () => {
+    for (let index = 0; index < turnCredentialsModule.RATE_MAX; index += 1) {
+      await GetTurnCredentials({}, { auth: { uid: "alice" } });
+    }
+    await expect(
+      GetTurnCredentials({}, { auth: { uid: "alice" } })
+    ).rejects.toMatchObject({ code: "resource-exhausted" });
+    await expect(
+      GetTurnCredentials({}, { auth: { uid: "bob" } })
+    ).resolves.toMatchObject({ username: expect.stringMatching(/:bob$/) });
+  });
+});

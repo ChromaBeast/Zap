@@ -85,9 +85,8 @@ extension LanDirectTransportServiceReceivePlan on LanDirectTransportService {
         resumeKey is String && _resumeKeyPattern.hasMatch(resumeKey);
     final resolved = await _resolveIncomingPaths(
       destinationDirectory: destination,
-      tempKey: resumable
-          ? 'r_${senderDeviceId ?? 'peer'}_$resumeKey'
-          : transferId,
+      tempKey:
+          resumable ? 'r_${senderDeviceId ?? 'peer'}_$resumeKey' : transferId,
       fileName: plan.fileName,
       relativePath: offer['relativePath'] as String?,
       duplicatePolicy: prefs.duplicatePolicy,
@@ -99,7 +98,10 @@ extension LanDirectTransportServiceReceivePlan on LanDirectTransportService {
         ..detail = 'Skipped because the file already exists.';
     }
     plan.resumable = resumable;
-    if (resumable) plan.offset = await _partialOffset(resolved.tempPath, size);
+    if (resumable) {
+      await _settlePartialWriter(resolved.tempPath);
+      plan.offset = await _partialOffset(resolved.tempPath, size);
+    }
 
     _putTransfer(
       ActiveTransfer(

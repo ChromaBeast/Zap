@@ -25,6 +25,7 @@ describe("unified people search", () => {
     mockGetUser.mockResolvedValue({
       email: "alice@example.com",
       displayName: "Alice",
+      emailVerified: true,
     });
   });
 
@@ -250,6 +251,21 @@ describe("unified people search", () => {
     expect(exact.results.map((entry: any) => entry.identifier)).toEqual([
       "ann@example.com",
     ]);
+  });
+
+  test("does not list an account under an email it has not verified", async () => {
+    addUserProfile("squatter", {
+      searchableEmail: "ann@example.com",
+      email: "ann@example.com",
+      displayName: "Not Ann",
+    });
+    mockGetUser.mockResolvedValue({ emailVerified: false });
+
+    const result = await SearchPeople(
+      { query: "ann@example.com" },
+      { auth: { uid: "alice" } }
+    );
+    expect(result.results).toEqual([]);
   });
 
   test("applies one requester quota across different query prefixes", async () => {

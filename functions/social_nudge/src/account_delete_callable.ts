@@ -23,6 +23,7 @@ const RTDB_ROOTS = [
   "transfer_request_audit",
   "transfer_request_rate",
   "nearby_audit",
+  "turn_credentials_rate",
 ];
 
 const BATCH_LIMIT = 400;

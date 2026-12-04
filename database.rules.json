@@ -75,7 +75,8 @@
         ".read": "auth != null && (auth.uid == $uid || (root.child('users/' + auth.uid + '/friends/' + $uid).val() == true && root.child('users/' + $uid + '/friends/' + auth.uid).val() == true))",
         "$deviceId": {
           ".write": "auth != null && auth.uid == $uid",
-          ".validate": "newData.hasChildren(['isOnline','lastSeen']) && newData.child('isOnline').isBoolean() && newData.child('lastSeen').isNumber()",
+          // lastSeen is left out when the user does not share online status.
+          ".validate": "newData.hasChildren(['isOnline']) && newData.child('isOnline').isBoolean() && (!newData.child('lastSeen').exists() || newData.child('lastSeen').isNumber())",
           "isOnline": {".validate": "newData.isBoolean()"},
           "lastSeen": {".validate": "newData.isNumber()"},
           "$other": {".validate": false}
@@ -134,6 +135,10 @@
         }
       }
     },
+    "turn_credentials_rate": {
+      ".read": false,
+      ".write": false
+    },
     "signaling_rate": {
       ".read": false,
       ".write": false
@@ -150,8 +155,23 @@
       "$senderUid": {
         "$transferId": {
           ".read": "auth != null && (auth.uid == $senderUid || data.child('recipientUid').val() == auth.uid)",
-          ".write": "auth != null && (auth.uid == $senderUid || (data.exists() && data.child('recipientUid').val() == auth.uid))",
-          ".validate": "!newData.exists() || (newData.hasChildren(['recipientUid']) && newData.child('recipientUid').isString() && newData.child('recipientUid').val() != '' && (!data.exists() || newData.child('recipientUid').val() == data.child('recipientUid').val()) && (!newData.child('fileSize').exists() || (newData.child('fileSize').isNumber() && newData.child('fileSize').val() >= 0 && newData.child('fileSize').val() <= 2147483648)) && (!newData.child('progress').exists() || (newData.child('progress').isNumber() && newData.child('progress').val() >= 0 && newData.child('progress').val() <= 1)) && (!newData.child('bytesTransferred').exists() || (newData.child('bytesTransferred').isNumber() && newData.child('bytesTransferred').val() >= 0)))"
+          // Only the sender writes the record. The recipient may update the
+          // progress and state fields below, never the file details, and may
+          // not delete it.
+          ".write": "auth != null && auth.uid == $senderUid",
+          ".validate": "!newData.exists() || (newData.hasChildren(['recipientUid']) && newData.child('recipientUid').isString() && newData.child('recipientUid').val() != '' && (!data.exists() || newData.child('recipientUid').val() == data.child('recipientUid').val()) && (!newData.child('fileSize').exists() || (newData.child('fileSize').isNumber() && newData.child('fileSize').val() >= 0 && newData.child('fileSize').val() <= 2147483648)) && (!newData.child('progress').exists() || (newData.child('progress').isNumber() && newData.child('progress').val() >= 0 && newData.child('progress').val() <= 1)) && (!newData.child('bytesTransferred').exists() || (newData.child('bytesTransferred').isNumber() && newData.child('bytesTransferred').val() >= 0)))",
+          "progress": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 1)"},
+          "status": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 64)"},
+          "stage": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 64)"},
+          "receiverState": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 64)"},
+          "senderState": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 64)"},
+          "completionReason": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 64)"},
+          "cancelledBy": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 64)"},
+          "failureReason": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 512)"},
+          "terminalDetail": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 512)"},
+          "completedAt": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isNumber())"},
+          "updatedAt": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isNumber())"},
+          "retentionUntil": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isNumber())"}
         }
       }
     },
@@ -165,16 +185,9 @@
       }
     },
     "discovery": {
+      // Retired: the app no longer advertises itself here.
       ".read": false,
-      "$networkHintHash": {
-        ".read": "auth != null",
-        "$uid": {
-          "$deviceId": {
-            ".write": "auth != null && auth.uid == $uid",
-            ".validate": "!newData.exists() || (newData.hasChildren(['uid','displayName','deviceId','expiresAt','networkHintHash']) && newData.child('uid').isString() && newData.child('uid').val() == $uid && newData.child('displayName').isString() && newData.child('deviceId').isString() && newData.child('deviceId').val() == $deviceId && newData.child('expiresAt').isNumber() && newData.child('networkHintHash').isString() && newData.child('networkHintHash').val() == $networkHintHash)"
-          }
-        }
-      }
+      ".write": false
     }
   }
 }

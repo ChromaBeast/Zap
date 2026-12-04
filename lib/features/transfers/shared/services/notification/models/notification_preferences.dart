@@ -86,6 +86,25 @@ class NotificationPreferencesSnapshot {
   bool get anyEnabled =>
       requestAlertsEnabled || progressAlertsEnabled || completionAlertsEnabled;
 
+  /// A plain copy for the user's data export.
+  Map<String, dynamic> toJson() => {
+        'requestAlertsEnabled': requestAlertsEnabled,
+        'progressAlertsEnabled': progressAlertsEnabled,
+        'completionAlertsEnabled': completionAlertsEnabled,
+        'quietHoursStart': quietHoursStart,
+        'quietHoursEnd': quietHoursEnd,
+        'friendOverridesEnabled': friendOverridesEnabled,
+        'deviceOverridesEnabled': deviceOverridesEnabled,
+        'friendOverrides': {
+          for (final entry in friendOverrides.entries)
+            entry.key: entry.value.toJson(),
+        },
+        'deviceOverrides': {
+          for (final entry in deviceOverrides.entries)
+            entry.key: entry.value.toJson(),
+        },
+      };
+
   NotificationPreferencesSnapshot copyWith({
     bool? requestAlertsEnabled,
     bool? progressAlertsEnabled,
@@ -228,4 +247,3 @@ NotificationPreferencesSnapshot _readNotificationPreferencesSafely({
     );
   }
 }
-
