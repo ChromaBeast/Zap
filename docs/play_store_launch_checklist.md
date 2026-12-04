@@ -25,8 +25,11 @@ the CI run, force-update and per-route kill switch exist in Remote Config.
 - [x] `v1.0.87` tagged; the Dec 3 deploy run uploaded it to internal. **[repo]**
 - [x] `1.0.88+99` with `99.txt` changelogs: plain-language error messages,
       wrapping email field, in-app rating prompt. **[repo]**
+- [x] `v1.0.88` tagged from `main`. **[repo]**
+- [x] `1.0.89+100` with `100.txt` changelogs: fixes friend sends failing
+      with a permission-denied error, mostly after "Send again". **[repo]**
 - [ ] Merge the version bump, then tag it from `main`
-      (`git tag v1.0.88 && git push origin v1.0.88`) so the
+      (`git tag v1.0.89 && git push origin v1.0.89`) so the
       `deploy_android.yml` workflow builds the signed AAB and uploads to
       internal → closed (alpha). **[repo]**
 - [ ] Confirm the CI run passed and the AAB in Play Console shows
