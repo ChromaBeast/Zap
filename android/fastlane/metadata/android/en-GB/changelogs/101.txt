@@ -1,0 +1,4 @@
+• Sending to a nearby device on your Wi-Fi is now encrypted, and Zap asks before connecting.
+• Transfers that drop partway now resume cleanly.
+• More of the app is translated, and screen readers describe more buttons.
+• Many smaller fixes for privacy and reliability.
