@@ -46,6 +46,7 @@ class TransferProgressService extends AppResource {
   final Map<String, TransferProgressWindowSampler> _snapshotSamplers = {};
   final Map<String, int> _lastSnapshotEmitMs = {};
   final Set<String> _activeTransferIds = {};
+  final Map<String, Timer> _cleanupTimers = {};
 
   void _markTransferActive(String transferId) {
     if (!_activeTransferIds.add(transferId)) return;
@@ -111,6 +112,7 @@ class TransferProgressService extends AppResource {
   }) async {
     final uid = _resolvedAuthService.currentUser?.uid;
     if (uid == null) return;
+    _cancelScheduledCleanup(transferId);
     _throttleGate.reset(transferId);
     _knownFileSizes[transferId] = fileSize;
     _snapshotSamplers[transferId]?.reset();
@@ -154,6 +156,10 @@ class TransferProgressService extends AppResource {
     _knownFileSizes.clear();
     _snapshotSamplers.clear();
     _lastSnapshotEmitMs.clear();
+    for (final timer in _cleanupTimers.values) {
+      timer.cancel();
+    }
+    _cleanupTimers.clear();
     for (final id in _activeTransferIds.toList()) {
       _markTransferInactive(id);
     }

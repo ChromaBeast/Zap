@@ -102,7 +102,7 @@ extension TransferProgressServiceLifecycle on TransferProgressService {
       nowMs: now,
     );
 
-    await _db.ref('transfers/$uid/$transferId').update({
+    await _writeRuntime('transfers/$uid/$transferId', {
       'progress': progress >= 1.0 ? 1.0 : progress,
       'status': progress >= 1.0
           ? TransferProgressStatus.done

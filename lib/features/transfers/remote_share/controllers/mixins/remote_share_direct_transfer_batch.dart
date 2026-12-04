@@ -71,6 +71,21 @@ Future<void> _sendDirectFilesToTargetBatch(
     }),
   );
 
+  // Start creating the runtime nodes before connecting: connect status and
+  // `session_created` callbacks mark them connecting while the connection is
+  // still being set up, and an update() on a missing node is rejected by the
+  // rules. RTDB applies this client's writes in order, so issuing the sets
+  // first is enough; they are awaited once the connection is up.
+  final progressNodesCreated = Future.wait([
+    for (final entry in runtime.entries)
+      controller._progressService.createProgressNode(
+        transferId: entry.transferId,
+        recipientUid: targetUid,
+        fileName: entry.file.name,
+        fileSize: entry.file.size,
+      ),
+  ])
+    ..ignore();
   DirectTransferConnection? connection = preparedConnection;
   var keepWarm = false;
   try {
@@ -112,17 +127,7 @@ Future<void> _sendDirectFilesToTargetBatch(
       _bindPreparedBatchConnection(controller, runtime, connection);
     }
 
-    await Future.wait([
-      for (final entry in runtime.entries)
-        controller._progressService.createProgressNode(
-          transferId: entry.transferId,
-          recipientUid: targetUid,
-          fileName: entry.file.name,
-          fileSize: entry.file.size,
-          routeKind: connection.routeKind,
-          connectionSubtype: connection.connectionSubtype,
-        ),
-    ]);
+    await progressNodesCreated;
     for (final entry in runtime.entries) {
       controller._watchTransferRuntime(
         transferId: entry.transferId,

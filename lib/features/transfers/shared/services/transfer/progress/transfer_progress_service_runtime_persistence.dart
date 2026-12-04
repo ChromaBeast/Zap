@@ -6,9 +6,40 @@ extension TransferProgressServiceRuntimePersistence on TransferProgressService {
   }
 
   void _scheduleCleanup(String uid, String transferId) {
-    Future.delayed(TransferProgressService.defaultTerminalRetention, () {
-      _db.ref('transfers/$uid/$transferId').remove();
+    _cancelScheduledCleanup(transferId);
+    _cleanupTimers[transferId] =
+        Timer(TransferProgressService.defaultTerminalRetention, () {
+      _cleanupTimers.remove(transferId);
+      unawaited(_removeRuntime('transfers/$uid/$transferId'));
     });
+  }
+
+  /// A retry reuses its transfer id, so the previous attempt's pending
+  /// cleanup must not delete the node the retry has just created.
+  void _cancelScheduledCleanup(String transferId) {
+    _cleanupTimers.remove(transferId)?.cancel();
+  }
+
+  Future<void> _removeRuntime(String path) async {
+    try {
+      await _db.ref(path).remove();
+    } catch (error) {
+      if (!isPermissionDeniedReadError(error)) rethrow;
+      Zap.log('TransferProgress: cleanup rejected for $path: $error');
+    }
+  }
+
+  /// Runtime writes mirror transfer state and are mostly fire-and-forget.
+  /// RTDB reports a write that fails `.validate` as permission-denied, which
+  /// is what an `update()` on a missing node does (it lacks `recipientUid`).
+  /// Drop those instead of surfacing them as uncaught zone errors.
+  Future<void> _writeRuntime(String path, Map<String, Object?> data) async {
+    try {
+      await _db.ref(path).update(data);
+    } catch (error) {
+      if (!isPermissionDeniedReadError(error)) rethrow;
+      Zap.log('TransferProgress: write rejected for $path: $error');
+    }
   }
 
   Future<void> _updateOwnRuntime(
@@ -17,7 +48,7 @@ extension TransferProgressServiceRuntimePersistence on TransferProgressService {
   ) async {
     final uid = _resolvedAuthService.currentUser?.uid;
     if (uid == null) return;
-    await _db.ref('transfers/$uid/$transferId').update(data);
+    await _writeRuntime('transfers/$uid/$transferId', data);
   }
 
   Future<void> _updateRuntimeForSender(
@@ -25,9 +56,10 @@ extension TransferProgressServiceRuntimePersistence on TransferProgressService {
     String transferId,
     Map<String, Object?> data,
   ) {
-    return _db
-        .ref('transfers/$senderUid/$transferId')
-        .update(Map<String, Object?>.from(data));
+    return _writeRuntime(
+      'transfers/$senderUid/$transferId',
+      Map<String, Object?>.from(data),
+    );
   }
 
   Future<void> _markCompleted({
