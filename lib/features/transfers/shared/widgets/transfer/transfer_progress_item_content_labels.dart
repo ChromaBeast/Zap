@@ -15,13 +15,13 @@ class _TransferMetricsData {
 String _formatBytes(int bytes) {
   final abs = bytes.abs();
   if (abs >= 1024 * 1024 * 1024) {
-    return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
+    return '${LocaleFormat.fixed(bytes / (1024 * 1024 * 1024), 1)} GB';
   }
   if (abs >= 1024 * 1024) {
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    return '${LocaleFormat.fixed(bytes / (1024 * 1024), 1)} MB';
   }
   if (abs >= 1024) {
-    return '${(bytes / 1024).toStringAsFixed(0)} KB';
+    return '${LocaleFormat.fixed(bytes / 1024, 0)} KB';
   }
   return '$bytes B';
 }

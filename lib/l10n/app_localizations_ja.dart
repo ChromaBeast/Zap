@@ -3260,7 +3260,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get uide98eb3e => 'AppSignalBuilderでの描画エラー:';
+  String get uide98eb3e => 'この画面を表示できませんでした:';
 
   @override
   String get uif1c67ab1 => '保存先';
@@ -4039,4 +4039,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get uiChecklistGetStarted => 'セットアップを始めましょう！';
+
+  @override
+  String get uiThemeMatchDevice => '端末に合わせる';
+
+  @override
+  String get uiThemeMatchDeviceHint => '端末の設定に合わせてライトまたはダーク';
+
+  @override
+  String get uiLanguageMatchDevice => '端末の言語';
 }

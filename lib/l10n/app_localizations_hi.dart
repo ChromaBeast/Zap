@@ -3385,7 +3385,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get uide98eb3e => 'AppSignalBuilder में त्रुटि प्रस्तुत करें:';
+  String get uide98eb3e => 'यह स्क्रीन नहीं दिखाई जा सकी:';
 
   @override
   String get uif1c67ab1 => 'में सुरक्षित करें';
@@ -4192,4 +4192,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get uiChecklistGetStarted => 'चलिए सेटअप शुरू करते हैं!';
+
+  @override
+  String get uiThemeMatchDevice => 'डिवाइस जैसा';
+
+  @override
+  String get uiThemeMatchDeviceHint => 'आपके डिवाइस के अनुसार लाइट या डार्क';
+
+  @override
+  String get uiLanguageMatchDevice => 'डिवाइस की भाषा';
 }

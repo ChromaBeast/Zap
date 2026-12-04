@@ -3427,7 +3427,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get uide98eb3e => 'Erreur de rendu dans AppSignalBuilder :';
+  String get uide98eb3e => 'Impossible d\'afficher cet écran :';
 
   @override
   String get uif1c67ab1 => 'Enregistrer dans';
@@ -4247,4 +4247,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get uiChecklistGetStarted => 'Configurons tout ça !';
+
+  @override
+  String get uiThemeMatchDevice => 'Comme l\'appareil';
+
+  @override
+  String get uiThemeMatchDeviceHint => 'Clair ou sombre, selon votre appareil';
+
+  @override
+  String get uiLanguageMatchDevice => 'Langue de l\'appareil';
 }

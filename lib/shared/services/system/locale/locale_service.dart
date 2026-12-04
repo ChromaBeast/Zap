@@ -21,6 +21,9 @@ class LocaleService extends AppResource {
 
   final locale = const Locale('en').signal;
 
+  /// Whether the app language follows the device instead of a saved choice.
+  final followsDevice = true.signal;
+
   @override
   void onInit() {
     super.onInit();
@@ -33,16 +36,29 @@ class LocaleService extends AppResource {
               .any((value) => value.languageCode == restored.languageCode)
           ? Locale(restored.languageCode)
           : const Locale('en');
+      followsDevice.value = false;
     } else {
       // No choice saved yet: follow the device language when supported.
-      final device = _deviceLocales().firstWhere(
-        (value) => supportedLocales
-            .any((supported) => supported.languageCode == value.languageCode),
-        orElse: () => const Locale('en'),
-      );
-      locale.value = Locale(device.languageCode);
+      locale.value = _deviceLocale();
+      followsDevice.value = true;
     }
     AppCopy.language = locale.value.languageCode;
+  }
+
+  Locale _deviceLocale() {
+    final device = _deviceLocales().firstWhere(
+      (value) => supportedLocales
+          .any((supported) => supported.languageCode == value.languageCode),
+      orElse: () => const Locale('en'),
+    );
+    return Locale(device.languageCode);
+  }
+
+  /// Drops the saved language so the app follows the device again.
+  Future<void> followDevice() async {
+    followsDevice.value = true;
+    await _storage.remove(_localeKey);
+    await _apply(_deviceLocale());
   }
 
   Future<void> setLocale(Locale next) async {
@@ -50,12 +66,17 @@ class LocaleService extends AppResource {
         supportedLocales.any((value) => value.languageCode == next.languageCode)
             ? Locale(next.languageCode)
             : const Locale('en');
-    locale.value = next;
-    AppCopy.language = next.languageCode;
+    followsDevice.value = false;
     final code = next.countryCode == null
         ? next.languageCode
         : '${next.languageCode}_${next.countryCode}';
     await _storage.write(_localeKey, code);
+    await _apply(next);
+  }
+
+  Future<void> _apply(Locale next) async {
+    locale.value = next;
+    AppCopy.language = next.languageCode;
     Zap.updateLocale(next);
     await Zap.maybeFind<DesktopIntegrationService>()?.updateConfiguration();
   }

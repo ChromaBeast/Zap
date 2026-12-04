@@ -1,3 +1,4 @@
+import 'package:zap/shared/utils/locale_format.dart';
 import 'package:intl/intl.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/database/database.dart';
@@ -24,7 +25,7 @@ List<HistoryTimelineSection> groupHistoryIntoSections(
   final clock = now ?? DateTime.now();
   final today = DateTime(clock.year, clock.month, clock.day);
   final yesterday = DateTime(clock.year, clock.month, clock.day - 1);
-  final monthFormat = DateFormat.yMMMM(_dateLocale(locale ?? AppCopy.language));
+  final monthFormat = DateFormat.yMMMM(LocaleFormat.dateLocale(locale));
   final sections = <int, HistoryTimelineSection>{};
 
   for (final item in history) {
@@ -53,15 +54,3 @@ List<HistoryTimelineSection> groupHistoryIntoSections(
 
 /// Above any month index, so today/yesterday always lead.
 const int _todayOrder = 1 << 40;
-
-/// English uses intl's built-in default locale. Other languages need date
-/// symbols (loaded by the Material localizations delegate); until they are,
-/// month names fall back to English instead of throwing.
-String? _dateLocale(String language) {
-  if (language.isEmpty || language == 'en') return null;
-  try {
-    return DateFormat.localeExists(language) ? language : null;
-  } on Exception {
-    return null;
-  }
-}

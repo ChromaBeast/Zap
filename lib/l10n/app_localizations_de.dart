@@ -3421,7 +3421,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get uide98eb3e => 'Renderfehler in AppSignalBuilder:';
+  String get uide98eb3e => 'Dieser Bildschirm konnte nicht angezeigt werden:';
 
   @override
   String get uif1c67ab1 => 'Speichern in';
@@ -4234,4 +4234,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get uiChecklistGetStarted => 'Lass uns loslegen!';
+
+  @override
+  String get uiThemeMatchDevice => 'Wie Gerät';
+
+  @override
+  String get uiThemeMatchDeviceHint => 'Hell oder dunkel, wie auf deinem Gerät';
+
+  @override
+  String get uiLanguageMatchDevice => 'Gerätesprache';
 }

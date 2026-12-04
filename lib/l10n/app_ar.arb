@@ -1023,7 +1023,7 @@
   "ui3e142d5e": "نص",
   "ui8e08e589": "وصلة",
   "ui7e289577": "ملف {p0} من {p1}",
-  "uide98eb3e": "خطأ في العرض في AppSignalBuilder:",
+  "uide98eb3e": "تعذّر عرض هذه الشاشة:",
   "uif1c67ab1": "حفظ ل",
   "uief87c8fb": "إذا كان الملف موجودًا بالفعل",
   "uic6e4fcbf": "ستستخدم الطلبات المستقبلية المجلد المحفوظ والسياسة المكررة.",
@@ -1377,5 +1377,8 @@
   "uiDesktopUpdateInstalling": "جارٍ تثبيت التحديث. سيُعاد فتح Zap…",
   "uiDesktopUpdateReadOnly": "انقل Zap إلى مجلد تطبيقات قابل للكتابة، ثم حاول التحديث مرة أخرى.",
   "uiDesktopUpdateFailed": "تعذّر إكمال التحديث. تحقق من اتصالك وحاول مرة أخرى.",
-  "uiChecklistGetStarted": "لنبدأ الإعداد!"
+  "uiChecklistGetStarted": "لنبدأ الإعداد!",
+  "uiThemeMatchDevice": "مثل الجهاز",
+  "uiThemeMatchDeviceHint": "فاتح أو داكن حسب جهازك",
+  "uiLanguageMatchDevice": "لغة الجهاز"
 }

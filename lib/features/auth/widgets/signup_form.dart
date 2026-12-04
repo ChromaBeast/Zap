@@ -101,7 +101,7 @@ class _SignupFormState extends State<SignupForm> {
       if (!_accountCreated) {
         await auth.createUserWithEmailAndPassword(
           _emailController.text.trim(),
-          _passwordController.text.trim(),
+          _passwordController.text,
         );
         _accountCreated = true;
       }

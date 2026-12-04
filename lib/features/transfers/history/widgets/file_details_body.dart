@@ -1,8 +1,8 @@
+import 'package:zap/shared/utils/locale_format.dart';
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -149,11 +149,11 @@ class FileDetailsBody extends StatelessWidget {
     final now = DateTime.now();
     final day = DateTime(at.year, at.month, at.day);
     final today = DateTime(now.year, now.month, now.day);
-    final time = DateFormat.Hm().format(at);
+    final time = LocaleFormat.time(at);
     final diff = today.difference(day).inDays;
     if (diff == 0) return '${AppCopy.translate('Today')}, $time';
     if (diff == 1) return '${AppCopy.translate('Yesterday')}, $time';
-    return '${DateFormat.MMMd().format(at)}, $time';
+    return '${LocaleFormat.monthDay(at)}, $time';
   }
 
   void _copy(String text) {

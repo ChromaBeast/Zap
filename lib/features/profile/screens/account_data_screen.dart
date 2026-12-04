@@ -72,7 +72,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
         builder: (context, setSheetState) {
           final phraseMatches =
               _deletePhraseController.text.trim().toUpperCase() == 'DELETE';
-          final hasPassword = _passwordController.text.trim().isNotEmpty;
+          final hasPassword = _passwordController.text.isNotEmpty;
           final canDelete = phraseMatches && hasPassword && !_isBusy;
 
           return Column(
@@ -108,7 +108,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                     ? () async {
                         Navigator.pop(context);
                         await _deleteAccount(
-                            email, _passwordController.text.trim());
+                            email, _passwordController.text);
                       }
                     : null,
               ),

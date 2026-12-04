@@ -22,6 +22,7 @@ class LanguagePickerSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final localeService = ref.watch(localeServiceProvider);
     final currentLang = localeService.locale.value.languageCode;
+    final followsDevice = localeService.followsDevice.value;
 
     final languages = [
       for (final entry in appLanguageNames.entries)
@@ -30,19 +31,30 @@ class LanguagePickerSheet extends ConsumerWidget {
 
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: languages.map((lang) {
-        final isSelected = currentLang == lang.code;
-
-        return _PickerOption(
-          selected: isSelected,
-          icon: Icons.language_rounded,
-          title: lang.label,
+      children: [
+        _PickerOption(
+          selected: followsDevice,
+          icon: Icons.phone_android_rounded,
+          title: AppCopy.text('uiLanguageMatchDevice'),
           onTap: () {
-            localeService.setLocale(Locale(lang.code));
+            localeService.followDevice();
             Navigator.pop(context);
           },
-        );
-      }).toList(),
+        ),
+        ...languages.map((lang) {
+          final isSelected = !followsDevice && currentLang == lang.code;
+
+          return _PickerOption(
+            selected: isSelected,
+            icon: Icons.language_rounded,
+            title: lang.label,
+            onTap: () {
+              localeService.setLocale(Locale(lang.code));
+              Navigator.pop(context);
+            },
+          );
+        }),
+      ],
     );
   }
 }
@@ -83,20 +95,33 @@ class ThemePickerSheet extends ConsumerWidget {
 
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: themes.map((t) {
-        final isSelected = currentSelection == t.selection;
-
-        return _PickerOption(
-          selected: isSelected,
-          icon: t.icon,
-          title: t.selection.label,
-          subtitle: t.subtitle,
+      children: [
+        _PickerOption(
+          selected: ctrl.followsDevice,
+          icon: Icons.brightness_auto_rounded,
+          title: AppCopy.text('uiThemeMatchDevice'),
+          subtitle: AppCopy.text('uiThemeMatchDeviceHint'),
           onTap: () {
-            ctrl.setSelection(t.selection);
+            ctrl.followDevice();
             Navigator.pop(context);
           },
-        );
-      }).toList(),
+        ),
+        ...themes.map((t) {
+          final isSelected =
+              !ctrl.followsDevice && currentSelection == t.selection;
+
+          return _PickerOption(
+            selected: isSelected,
+            icon: t.icon,
+            title: t.selection.label,
+            subtitle: t.subtitle,
+            onTap: () {
+              ctrl.setSelection(t.selection);
+              Navigator.pop(context);
+            },
+          );
+        }),
+      ],
     );
   }
 }

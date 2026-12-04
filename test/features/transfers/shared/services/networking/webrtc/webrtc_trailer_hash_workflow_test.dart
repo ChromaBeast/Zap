@@ -241,4 +241,38 @@ void main() {
     expect(receiver.manager.debugEvents.map((e) => e.stage),
         contains('receive_finalize_saved'));
   });
+
+  test('a resent file never reuses the sealed trailer nonce', () async {
+    final receiver = TransferHarness();
+    await receiver.init();
+    final sender = PeerHarness(uid: 'sender');
+    final sendingPeer = await sender.connect(targetUserId: 'me');
+    sendingPeer.channel.open();
+    sendingPeer.channel.respond = receiver.channel.onMessage;
+    receiver.channel.respond = sendingPeer.channel.onMessage;
+    addTearDown(() async {
+      sender.dispose();
+      await receiver.dispose();
+    });
+    sender.manager.debugSetRemoteTransferFeatures('session', _trailerCapable);
+    final content = utf8.encode('Resent trailer contents ' * 2000);
+    for (var attempt = 0; attempt < 2; attempt++) {
+      receiver.plan(size: content.length);
+      await sender.manager.sendData(
+        name: 'file.txt',
+        size: content.length,
+        transferId: 'file',
+        transferSessionId: 'session',
+        computeSha256: () => Completer<String?>().future,
+        createStream: (_) => Stream.value(content),
+      );
+    }
+    final nonces = _controlMessages(sendingPeer.channel)
+        .where((m) => m['type'] == 'end' && m['trailer'] is Map)
+        .map((m) => (m['trailer'] as Map)['nonce'])
+        .toList();
+    expect(nonces, hasLength(2));
+    expect(nonces.first, isNot(nonces.last),
+        reason: 'the same key and context must not seal with the same nonce');
+  });
 }

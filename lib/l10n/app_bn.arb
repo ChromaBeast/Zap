@@ -1023,7 +1023,7 @@
   "ui3e142d5e": "টেক্সট",
   "ui8e08e589": "লিংক",
   "ui7e289577": "ফাইল {p0}/{p1}",
-  "uide98eb3e": "AppSignalBuilder-এ রেন্ডার ত্রুটি:",
+  "uide98eb3e": "এই স্ক্রিনটি দেখানো যায়নি:",
   "uif1c67ab1": "এখানে সংরক্ষণ করুন",
   "uief87c8fb": "ফাইল আগে থেকে থাকলে",
   "uic6e4fcbf": "ভবিষ্যতের অনুরোধে আপনার সংরক্ষিত ফোল্ডার ও ডুপ্লিকেট নীতি ব্যবহার হবে।",
@@ -1256,5 +1256,8 @@
   "uiDesktopUpdateInstalling": "আপডেট ইনস্টল হচ্ছে। Zap আবার খুলবে…",
   "uiDesktopUpdateReadOnly": "Zap-কে লেখা যায় এমন Applications ফোল্ডারে সরিয়ে আবার আপডেট করুন।",
   "uiDesktopUpdateFailed": "আপডেট শেষ করা যায়নি। কানেকশন দেখে আবার চেষ্টা করুন।",
-  "uiChecklistGetStarted": "চলুন সেটআপ শুরু করি!"
+  "uiChecklistGetStarted": "চলুন সেটআপ শুরু করি!",
+  "uiThemeMatchDevice": "ডিভাইসের মতো",
+  "uiThemeMatchDeviceHint": "আপনার ডিভাইস অনুযায়ী হালকা বা গাঢ়",
+  "uiLanguageMatchDevice": "ডিভাইসের ভাষা"
 }

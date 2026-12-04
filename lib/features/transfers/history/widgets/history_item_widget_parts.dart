@@ -1,6 +1,6 @@
+import 'package:zap/shared/utils/locale_format.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/transfers/history/widgets/history_style.dart';
 import 'package:zap/shared/database/database.dart';
@@ -65,9 +65,9 @@ String historyTimeLabel(DateTime timestamp, {DateTime? now}) {
   final today = DateTime(ref.year, ref.month, ref.day);
   final day = DateTime(local.year, local.month, local.day);
   if (!day.isBefore(today.subtract(const Duration(days: 1)))) {
-    return DateFormat.Hm().format(local);
+    return LocaleFormat.time(local);
   }
-  return DateFormat.MMMd().format(local);
+  return LocaleFormat.monthDay(local);
 }
 
 /// Right column: size (12/500 tertiary) above the status pill.

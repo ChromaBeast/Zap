@@ -1023,7 +1023,7 @@
   "ui3e142d5e": "Texte",
   "ui8e08e589": "Lien",
   "ui7e289577": "Fichier {p0} sur {p1}",
-  "uide98eb3e": "Erreur de rendu dans AppSignalBuilder :",
+  "uide98eb3e": "Impossible d'afficher cet écran :",
   "uif1c67ab1": "Enregistrer dans",
   "uief87c8fb": "Si un fichier existe déjà",
   "uic6e4fcbf": "Les prochaines demandes utiliseront votre dossier enregistré et votre règle pour les doublons.",
@@ -1256,5 +1256,8 @@
   "uiDesktopUpdateInstalling": "Installation de la mise à jour. Zap va se rouvrir…",
   "uiDesktopUpdateReadOnly": "Déplacez Zap dans un dossier Applications accessible en écriture, puis réessayez.",
   "uiDesktopUpdateFailed": "La mise à jour n'a pas pu aboutir. Vérifiez votre connexion et réessayez.",
-  "uiChecklistGetStarted": "Configurons tout ça !"
+  "uiChecklistGetStarted": "Configurons tout ça !",
+  "uiThemeMatchDevice": "Comme l'appareil",
+  "uiThemeMatchDeviceHint": "Clair ou sombre, selon votre appareil",
+  "uiLanguageMatchDevice": "Langue de l'appareil"
 }

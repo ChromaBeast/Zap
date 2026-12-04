@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/models/transfer_outcome.dart';
 import 'dart:convert';
+import 'dart:math' show Random;
 import 'dart:io'
     show
         File,
@@ -17,7 +18,6 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/widgets.dart' show WidgetsBinding, AppLifecycleState;
 import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
-import 'package:crypto/crypto.dart' as legacy_crypto;
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:file_picker/file_picker.dart';

@@ -86,6 +86,25 @@ void main() {
     service.onClose();
   });
 
+  test('choosing the device language drops the saved choice', () async {
+    await storage.write('app.locale', 'fr');
+    final service = LocaleService(
+      storage: storage,
+      deviceLocales: () => const [Locale('de', 'AT')],
+    )..onInit();
+    expect(service.locale.value, const Locale('fr'));
+    expect(service.followsDevice.value, isFalse);
+
+    await service.followDevice();
+    expect(service.followsDevice.value, isTrue);
+    expect(service.locale.value, const Locale('de'));
+    expect(storage.read<String>('app.locale'), isNull);
+
+    await service.setLocale(const Locale('ja'));
+    expect(service.followsDevice.value, isFalse);
+    service.onClose();
+  });
+
   test(
       'locale writes supported choice and normalizes unsupported choices to English',
       () async {

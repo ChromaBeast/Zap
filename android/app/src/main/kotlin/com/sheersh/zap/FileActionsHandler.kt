@@ -16,7 +16,7 @@ class FileActionsHandler(private val activity: Activity) {
             return
         }
         val path = call.argument<String>("path")
-        if (path.isNullOrBlank() || !File(path).isFile) {
+        if (path.isNullOrBlank() || !File(path).isFile || !isShareable(File(path))) {
             result.success(false)
             return
         }
@@ -39,5 +39,19 @@ class FileActionsHandler(private val activity: Activity) {
         } catch (error: Exception) {
             result.error("open-file", error.message, null)
         }
+    }
+
+    /// Inside the app's private storage, only files saved straight into the
+    /// fallback receive folder can be opened, never the app's own data.
+    private fun isShareable(file: File): Boolean {
+        val target = file.canonicalFile
+        val dataDir = activity.filesDir.parentFile?.canonicalFile ?: return true
+        if (!target.path.startsWith(dataDir.path + File.separator)) return true
+        val receiveDir = File(dataDir, "app_flutter").canonicalFile
+        if (target.parentFile != receiveDir) return false
+        val name = target.name
+        return !name.startsWith("db.sqlite") &&
+            !name.startsWith("GetStorage") &&
+            !name.startsWith(".")
     }
 }

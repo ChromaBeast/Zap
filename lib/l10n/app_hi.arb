@@ -1644,7 +1644,7 @@
       }
     }
   },
-  "uide98eb3e": "AppSignalBuilder में त्रुटि प्रस्तुत करें:",
+  "uide98eb3e": "यह स्क्रीन नहीं दिखाई जा सकी:",
   "uif1c67ab1": "में सुरक्षित करें",
   "uief87c8fb": "यदि कोई फ़ाइल पहले से मौजूद है",
   "uic6e4fcbf": "भविष्य के अनुरोध आपके सहेजे गए फ़ोल्डर और डुप्लिकेट नीति का उपयोग करेंगे।",
@@ -2005,5 +2005,8 @@
   "uiDesktopUpdateInstalling": "अपडेट इंस्टॉल हो रहा है। ज़ैप फिर खुलेगा…",
   "uiDesktopUpdateReadOnly": "ज़ैप को लिखने योग्य Applications फ़ोल्डर में ले जाएँ, फिर अपडेट करें।",
   "uiDesktopUpdateFailed": "अपडेट पूरा नहीं हो सका। कनेक्शन जाँचें और फिर कोशिश करें।",
-  "uiChecklistGetStarted": "चलिए सेटअप शुरू करते हैं!"
+  "uiChecklistGetStarted": "चलिए सेटअप शुरू करते हैं!",
+  "uiThemeMatchDevice": "डिवाइस जैसा",
+  "uiThemeMatchDeviceHint": "आपके डिवाइस के अनुसार लाइट या डार्क",
+  "uiLanguageMatchDevice": "डिवाइस की भाषा"
 }

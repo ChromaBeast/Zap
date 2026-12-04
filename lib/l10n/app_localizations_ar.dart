@@ -3340,7 +3340,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get uide98eb3e => 'خطأ في العرض في AppSignalBuilder:';
+  String get uide98eb3e => 'تعذّر عرض هذه الشاشة:';
 
   @override
   String get uif1c67ab1 => 'حفظ ل';
@@ -4135,4 +4135,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get uiChecklistGetStarted => 'لنبدأ الإعداد!';
+
+  @override
+  String get uiThemeMatchDevice => 'مثل الجهاز';
+
+  @override
+  String get uiThemeMatchDeviceHint => 'فاتح أو داكن حسب جهازك';
+
+  @override
+  String get uiLanguageMatchDevice => 'لغة الجهاز';
 }

@@ -89,8 +89,9 @@ void main() {
       for (final saved in ['system', 'unsupported']) {
         await storage.write('zap_theme_mode', saved);
         final restored = ThemeSettingsState(storage: storage)..onInit();
-        expect(restored.materialThemeMode,
-            brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light);
+        expect(restored.followsDevice, isTrue);
+        expect(restored.materialThemeMode, ThemeMode.system);
+        expect(restored.isDark, brightness == Brightness.dark);
         restored.onClose();
       }
     }

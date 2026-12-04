@@ -3359,7 +3359,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get uide98eb3e => 'AppSignalBuilder-এ রেন্ডার ত্রুটি:';
+  String get uide98eb3e => 'এই স্ক্রিনটি দেখানো যায়নি:';
 
   @override
   String get uif1c67ab1 => 'এখানে সংরক্ষণ করুন';
@@ -4163,4 +4163,13 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get uiChecklistGetStarted => 'চলুন সেটআপ শুরু করি!';
+
+  @override
+  String get uiThemeMatchDevice => 'ডিভাইসের মতো';
+
+  @override
+  String get uiThemeMatchDeviceHint => 'আপনার ডিভাইস অনুযায়ী হালকা বা গাঢ়';
+
+  @override
+  String get uiLanguageMatchDevice => 'ডিভাইসের ভাষা';
 }

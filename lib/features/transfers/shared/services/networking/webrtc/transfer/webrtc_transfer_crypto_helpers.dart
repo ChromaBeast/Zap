@@ -60,8 +60,7 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
     required int plainSize,
     required int fileSize,
   }) {
-    return utf8.encoder
-        .convert('$transferId|$chunkIndex|$plainSize|$fileSize');
+    return utf8.encoder.convert('$transferId|$chunkIndex|$plainSize|$fileSize');
   }
 
   Future<_WebRTCEncryptedPayload> _encryptJson(
@@ -69,7 +68,10 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
     Map<String, dynamic> data, {
     required String context,
   }) async {
-    final nonce = _digest(cryptoState.authKey, 'json:$context').sublist(0, 12);
+    // A key can be reused when a transfer is retried, so a nonce derived
+    // from the context would repeat. The nonce travels with the payload, so
+    // a random one needs nothing from the peer.
+    final nonce = _randomJsonNonce();
     return _encryptBytes(
       cryptoState,
       utf8.encode(jsonEncode(data)),
@@ -192,12 +194,6 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
     );
   }
 
-  List<int> _digest(List<int> key, String value) {
-    return legacy_crypto.Hmac(legacy_crypto.sha256, key)
-        .convert(utf8.encode(value))
-        .bytes;
-  }
-
   void _throwIfNonceCounterUnsafe(int chunkIndex) {
     if (chunkIndex >= _maxSafeNonceCounter) {
       throw StateError(
@@ -261,5 +257,11 @@ extension WebRTCTransferCryptoHelpers on WebRTCManager {
         mac: frame.sublist(4, 20),
       ),
     );
+  }
+
+  Uint8List _randomJsonNonce() {
+    final random = Random.secure();
+    return Uint8List.fromList(
+        List<int>.generate(12, (_) => random.nextInt(256)));
   }
 }

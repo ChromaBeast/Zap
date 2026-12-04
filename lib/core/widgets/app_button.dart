@@ -103,6 +103,9 @@ class _ZapButtonState extends State<AppButton> {
         button: true,
         enabled: enabled,
         label: AppCopy.translate(widget.semanticLabel ?? widget.label),
+        // The visible label is already announced through [label].
+        excludeSemantics: true,
+        onTap: enabled ? _handleTap : null,
         child: AppPressable(
           onTap: enabled ? _handleTap : null,
           builder: (context,

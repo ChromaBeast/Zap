@@ -1,3 +1,4 @@
+import 'package:zap/shared/utils/locale_format.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';

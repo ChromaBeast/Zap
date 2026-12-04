@@ -1023,7 +1023,7 @@
   "ui3e142d5e": "Metin",
   "ui8e08e589": "Bağlantı",
   "ui7e289577": "Dosya {p0}/{p1}",
-  "uide98eb3e": "AppSignalBuilder'da çizim hatası:",
+  "uide98eb3e": "Bu ekran gösterilemedi:",
   "uif1c67ab1": "Kaydetme yeri",
   "uief87c8fb": "Dosya zaten varsa",
   "uic6e4fcbf": "Sonraki istekler kayıtlı klasörünüzü ve yineleme kuralınızı kullanacak.",
@@ -1256,5 +1256,8 @@
   "uiDesktopUpdateInstalling": "Güncelleme yükleniyor. Zap yeniden açılacak…",
   "uiDesktopUpdateReadOnly": "Zap'i yazılabilir bir Uygulamalar klasörüne taşıyın ve güncellemeyi tekrar deneyin.",
   "uiDesktopUpdateFailed": "Güncelleme tamamlanamadı. Bağlantınızı kontrol edip tekrar deneyin.",
-  "uiChecklistGetStarted": "Hadi kurulumu yapalım!"
+  "uiChecklistGetStarted": "Hadi kurulumu yapalım!",
+  "uiThemeMatchDevice": "Cihazla aynı",
+  "uiThemeMatchDeviceHint": "Cihazınıza göre açık veya koyu",
+  "uiLanguageMatchDevice": "Cihaz dili"
 }
