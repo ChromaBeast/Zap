@@ -115,6 +115,34 @@ extension OfflineNearbyStreamDebug on OfflineNearbyService {
     await _transferAcceptedFile(peer, session, desc, capabilities);
   }
 
+  /// Posts a request the way a sender does, for receiver admission tests.
+  @visibleForTesting
+  Future<({Set<String> accepted, String? error, String? codeNonce})>
+      debugPostRequest({
+    required OfflineNearbyPeer peer,
+    required String requestId,
+    required Map<String, dynamic> file,
+    bool withCommitment = true,
+  }) async {
+    final session = await _createSecureSession(requestId, peer.publicKey);
+    final response = await _sendNearbyRequest(peer,
+        requestId: requestId,
+        session: session,
+        senderName: 'Sender',
+        senderUid: _auth.currentUser?.uid ?? '',
+        senderDeviceId: 'sender',
+        targetDeviceId: peer.deviceId,
+        codeCommitment: withCommitment
+            ? OfflineNearbyPairing.commitment(OfflineNearbyPairing.newNonce())
+            : null,
+        files: [file]);
+    return (
+      accepted: response.acceptedIds,
+      error: response.error,
+      codeNonce: response.codeNonce,
+    );
+  }
+
   @visibleForTesting
   Future<void> debugCancelOutgoing(String transferId) {
     final ctx = _debugOutgoing[this]![transferId]!;

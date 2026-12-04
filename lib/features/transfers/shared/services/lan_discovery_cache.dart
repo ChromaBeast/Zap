@@ -1,7 +1,8 @@
 part of 'lan_discovery_service.dart';
 
 extension LanDiscoveryCache on LanDiscoveryService {
-  Future<void> _saveEndpointsToCache(Map<String, LanDiscoveredEndpoint> endpoints) async {
+  Future<void> _saveEndpointsToCache(
+      Map<String, LanDiscoveredEndpoint> endpoints) async {
     try {
       final raw = _storage.read(LanDiscoveryService._cacheKey)
           as Map<dynamic, dynamic>?;
@@ -52,12 +53,12 @@ extension LanDiscoveryCache on LanDiscoveryService {
       final raw = _storage.read(LanDiscoveryService._cacheKey)
           as Map<dynamic, dynamic>?;
       if (raw == null) return null;
-      final entry = raw['$ownerUid::$deviceId'];
+      final entry = raw[LanDiscoveryService._endpointKey(ownerUid, deviceId)];
       if (entry == null) return null;
       final endpoint =
           LanDiscoveredEndpoint.fromJson(Map<dynamic, dynamic>.from(entry));
       if (DateTime.now().difference(endpoint.discoveredAt) > maxAge) {
-        raw.remove('$ownerUid::$deviceId');
+        raw.remove(LanDiscoveryService._endpointKey(ownerUid, deviceId));
         unawaited(_storage.write(LanDiscoveryService._cacheKey, raw));
         return null;
       }
@@ -69,12 +70,13 @@ extension LanDiscoveryCache on LanDiscoveryService {
   }
 
   Future<void> purgeCachedEndpoint(String ownerUid, String deviceId) async {
-    resolvedEndpoints.remove('$ownerUid::$deviceId');
+    resolvedEndpoints
+        .remove(LanDiscoveryService._endpointKey(ownerUid, deviceId));
     try {
       final raw = _storage.read(LanDiscoveryService._cacheKey)
           as Map<dynamic, dynamic>?;
       if (raw != null) {
-        raw.remove('$ownerUid::$deviceId');
+        raw.remove(LanDiscoveryService._endpointKey(ownerUid, deviceId));
         await _storage.write(LanDiscoveryService._cacheKey, raw);
       }
     } catch (error) {

@@ -6,6 +6,8 @@ final Expando<bool> _legacyReceiverMode = Expando<bool>();
 extension OfflineNearbyReceiveStream on OfflineNearbyService {
   Map<String, dynamic> _capabilitiesJson() => {
         'deferredSha256': true,
+        // Codes use a committed nonce from each side (see /nearby/reveal).
+        'codeCommit': true,
         if (_legacyReceiverMode[this] != true) ...{
           'protocolVersion': OfflineNearbyService._protocolVersion,
         },

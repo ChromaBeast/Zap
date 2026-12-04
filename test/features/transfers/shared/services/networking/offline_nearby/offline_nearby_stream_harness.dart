@@ -8,6 +8,7 @@ import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
@@ -111,7 +112,7 @@ class StreamHarness {
   late final String senderPublicKey;
   var _counter = 0;
 
-  static Future<StreamHarness> create() async {
+  static Future<StreamHarness> create({AuthService? auth}) async {
     final h = StreamHarness();
     Zap.reset();
     h.dir = await Directory.systemTemp.createTemp('nearby_stream_');
@@ -121,10 +122,10 @@ class StreamHarness {
     Zap.put<TransferRecoveryService>(SendRecovery());
     Zap.put<HistoryService>(_FakeHistory());
     Zap.put<ReceivePreferencesService>(ReceivePreferencesService());
-    h.sender =
-        LocalNearbyService(auth: SendAuth(), deviceService: SendDevice());
-    h.receiver =
-        LocalNearbyService(auth: SendAuth(), deviceService: SendDevice());
+    h.sender = LocalNearbyService(
+        auth: auth ?? SendAuth(), deviceService: SendDevice());
+    h.receiver = LocalNearbyService(
+        auth: auth ?? SendAuth(), deviceService: SendDevice());
     final senderKey = await X25519().newKeyPair();
     final receiverKey = await X25519().newKeyPair();
     final senderPublic = await senderKey.extractPublicKey();

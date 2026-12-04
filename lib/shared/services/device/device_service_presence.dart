@@ -107,6 +107,7 @@ extension DeviceServicePresence on DeviceService {
     required bool enabled,
     int? port,
     int version = 1,
+    String? authKey,
   }) async {
     final user = _auth.currentUser;
     if (user == null || _currentDeviceId == null) return;
@@ -117,6 +118,7 @@ extension DeviceServicePresence on DeviceService {
       'lanDirectEnabled': enabled,
       'lanDirectPort': enabled ? port : null,
       'lanDirectVersion': enabled ? version : null,
+      'lanDirectKey': enabled ? authKey : null,
     });
   }
 
