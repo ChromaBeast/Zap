@@ -30,6 +30,7 @@ SCREENS = ["store-home", "store-friends", "store-history"]
 RAW = ROOT / "assets/banners/play-store/screenshots/raw"
 FEATURE_OUT = ROOT / "assets/banners/play-store/zap-feature-graphic-1024x500.png"
 SHOWCASE_OUT = ROOT / "assets/banners/play-store/zap-showcase-1920x1080.png"
+PLAY_FEATURE = ROOT / "android/fastlane/metadata/android/en-US/images/featureGraphic.png"
 # -----------------------------------------------------------------------------
 
 
@@ -124,6 +125,8 @@ def feature():
     phone(img, back, 880, 96, 210)
     phone(img, front, 700, 50, 240)
     img.save(FEATURE_OUT, optimize=True)
+    PLAY_FEATURE.parent.mkdir(parents=True, exist_ok=True)
+    PLAY_FEATURE.write_bytes(FEATURE_OUT.read_bytes())
     return FEATURE_OUT
 
 

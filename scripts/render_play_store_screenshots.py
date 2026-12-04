@@ -7,6 +7,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'assets/banners/play-store/phone-ready'
 RAW = ROOT / 'assets/banners/play-store/screenshots/raw'
+# fastlane supply uploads these with the listing_images lane.
+PLAY = ROOT / 'android/fastlane/metadata/android/en-US/images/phoneScreenshots'
 FONT = ROOT / 'assets/fonts'
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -99,4 +101,9 @@ if __name__ == '__main__':
     manifest = [{'file': p.name, 'size': '1080x1920', 'mode': 'RGB',
                  'bytes': p.stat().st_size} for p in paths]
     (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
+    PLAY.mkdir(parents=True, exist_ok=True)
+    for old in PLAY.glob('*.png'):
+        old.unlink()
+    for path in paths:
+        (PLAY / path.name).write_bytes(path.read_bytes())
     print(f'Exported {len(paths)} RGB PNG screenshots and upload ZIP to {OUT}')

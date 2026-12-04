@@ -5,6 +5,11 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      listing_only:
+        description: Only upload the store screenshots and feature graphic (no build or release)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -19,6 +24,7 @@ env:
 jobs:
   deploy:
     name: Build & Deploy to Internal Track
+    if: ${{ !inputs.listing_only }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -211,3 +217,42 @@ jobs:
           rm -f android/fastlane/api-key.json
           rm -f android/key.properties
 
+  listing:
+    name: Upload store screenshots and feature graphic
+    if: ${{ inputs.listing_only }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Setup Fastlane
+        working-directory: android
+        run: |
+          bundle config set --local path 'vendor/bundle'
+          bundle install --jobs 4 --retry 3
+
+      - name: Create Google Play API key
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON }}
+        run: |
+          printf '%s' "$GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_JSON" > android/fastlane/api-key.json
+          jq -e . android/fastlane/api-key.json > /dev/null
+
+      - name: Upload listing images
+        working-directory: android
+        env:
+          LC_ALL: en_US.UTF-8
+          LANG: en_US.UTF-8
+        run: bundle exec fastlane listing_images
+
+      - name: Remove Google Play API key
+        if: always()
+        run: rm -f android/fastlane/api-key.json
