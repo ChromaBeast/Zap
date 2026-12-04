@@ -30,10 +30,14 @@ service cloud.firestore {
     function emailFieldsMatchAuth() {
       let email = request.auth.token.get('email', null);
       let data = request.resource.data;
+      // Only a verified address may be searchable, so an account cannot be
+      // found under an email it typed but does not own.
       return (!('email' in data) || data.email == email) &&
         (!('searchableEmail' in data) ||
-          (email == null && data.searchableEmail == null) ||
-          (email != null && data.searchableEmail == email.lower()));
+          data.searchableEmail == null ||
+          (email != null &&
+            request.auth.token.get('email_verified', false) == true &&
+            data.searchableEmail == email.lower()));
     }
 
     function emailFieldsUnchangedOrMatchAuth() {
@@ -41,6 +45,60 @@ service cloud.firestore {
         'email',
         'searchableEmail'
       ]) || emailFieldsMatchAuth();
+    }
+
+    // Email lives only on the owner's private users/{uid} doc. The public
+    // profile is readable by other users, so it must never carry one.
+    function hasNoEmailFields() {
+      return !request.resource.data.keys().hasAny(['email', 'searchableEmail']);
+    }
+
+    function userKeys() {
+      return ['uid', 'email', 'searchableEmail', 'displayName', 'photoURL',
+        'visibility', 'acceptsInvites', 'shareOnlineStatus',
+        'handleSearchEnabled', 'updatedAt', 'createdAt'];
+    }
+
+    function publicProfileKeys() {
+      return ['uid', 'displayName', 'photoURL', 'visibility', 'acceptsInvites',
+        'shareOnlineStatus', 'handleSearchEnabled', 'updatedAt'];
+    }
+
+    function optionalString(data, key, maxSize) {
+      return !(key in data) || data[key] == null ||
+        (data[key] is string && data[key].size() <= maxSize);
+    }
+
+    function optionalBool(data, key) {
+      return !(key in data) || data[key] == null || data[key] is bool;
+    }
+
+    // Profiles are read by other people, so keep them to the fields the app
+    // writes and to small values: a name, an https photo link, a few flags.
+    function profileValuesValid() {
+      let data = request.resource.data;
+      return optionalString(data, 'uid', 128) &&
+        optionalString(data, 'email', 320) &&
+        optionalString(data, 'searchableEmail', 320) &&
+        optionalString(data, 'displayName', 100) &&
+        optionalString(data, 'visibility', 40) &&
+        optionalString(data, 'photoURL', 2048) &&
+        (!('photoURL' in data) || data.photoURL == null ||
+          data.photoURL.matches('https://.*')) &&
+        optionalBool(data, 'acceptsInvites') &&
+        optionalBool(data, 'shareOnlineStatus') &&
+        optionalBool(data, 'handleSearchEnabled');
+    }
+
+    // New docs may hold only known fields; an update may change only known
+    // fields, so older docs with retired fields can still be edited.
+    function onlyKeysOnCreate(allowed) {
+      return request.resource.data.keys().hasOnly(allowed);
+    }
+
+    function onlyKeysOnUpdate(allowed) {
+      return request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(allowed);
     }
 
     function userVisibility(userId) {
@@ -82,9 +140,11 @@ service cloud.firestore {
     match /users/{userId} {
       allow read, delete: if isOwner(userId);
       allow create: if isOwner(userId) && hasNoHandleIdentity() &&
-        emailFieldsMatchAuth();
+        emailFieldsMatchAuth() && onlyKeysOnCreate(userKeys()) &&
+        profileValuesValid();
       allow update: if isOwner(userId) && handleIdentityUnchanged() &&
-        emailFieldsUnchangedOrMatchAuth();
+        emailFieldsUnchangedOrMatchAuth() && onlyKeysOnUpdate(userKeys()) &&
+        profileValuesValid();
 
       match /public/{doc} {
         allow read: if doc == 'profile' &&
@@ -94,17 +154,23 @@ service cloud.firestore {
             (
               !isBlockedEitherWay(request.auth.uid, userId) &&
               (
-                userVisibility(userId) != 'hidden' ||
+                !(userVisibility(userId) in ['hidden', 'friends_only']) ||
                 areFriends(request.auth.uid, userId) ||
-                hasPendingFriendRequest(request.auth.uid, userId) ||
+                // Someone who asked to be your friend can be looked at, but
+                // asking someone does not open their profile to you.
                 hasPendingFriendRequest(userId, request.auth.uid)
               )
             )
           );
         allow create: if isOwner(userId) && doc == 'profile' &&
-          hasNoHandleIdentity() && emailFieldsMatchAuth();
+          hasNoHandleIdentity() && hasNoEmailFields() &&
+          onlyKeysOnCreate(publicProfileKeys()) && profileValuesValid();
+        // email and searchableEmail may appear here only as removals.
         allow update: if isOwner(userId) && doc == 'profile' &&
-          handleIdentityUnchanged() && emailFieldsUnchangedOrMatchAuth();
+          handleIdentityUnchanged() && hasNoEmailFields() &&
+          onlyKeysOnUpdate(publicProfileKeys().concat(['email',
+            'searchableEmail'])) &&
+          profileValuesValid();
       }
 
       match /friends/{friendId} {

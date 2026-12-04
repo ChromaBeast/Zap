@@ -25,10 +25,11 @@ describe("unified people search", () => {
     mockGetUser.mockResolvedValue({
       email: "alice@example.com",
       displayName: "Alice",
+      emailVerified: true,
     });
   });
 
-  test("searches handle and email prefixes and returns only the matching identifier", async () => {
+  test("searches handle prefixes and whole emails and returns only the matching identifier", async () => {
     addUserProfile("bob", {
       handle: "robin",
       handleNormalized: "robin",
@@ -60,8 +61,14 @@ describe("unified people search", () => {
     });
     expect(handleResult.results[0].email).toBeUndefined();
 
+    const prefixResult = await SearchPeople(
+      { query: "carol@exa" },
+      { auth: { uid: "alice" } }
+    );
+    expect(prefixResult.results).toEqual([]);
+
     const emailResult = await SearchPeople(
-      { query: "car" },
+      { query: "Carol@Example.com" },
       { auth: { uid: "alice" } }
     );
     expect(emailResult.results).toHaveLength(1);
@@ -207,7 +214,8 @@ describe("unified people search", () => {
       { lookupToken: match.lookupToken },
       { auth: { uid: "alice" } }
     );
-    expect(sent).toMatchObject({ targetUid: "bob", displayName: "Bob" });
+    expect(sent).toMatchObject({ displayName: "Bob" });
+    expect(sent).not.toHaveProperty("targetUid");
     expect(sent).not.toHaveProperty("email");
     expect(getFirestoreValue("users/bob/incomingRequests/alice")).toMatchObject({
       toUserId: "bob",
@@ -221,6 +229,43 @@ describe("unified people search", () => {
         { auth: { uid: "mallory" } }
       )
     ).rejects.toMatchObject({ code: "permission-denied" });
+  });
+
+  test("never lists addresses that only start with the query", async () => {
+    for (const uid of ["ann", "anna", "annie"]) {
+      addUserProfile(uid, {
+        searchableEmail: `${uid}@example.com`,
+        email: `${uid}@example.com`,
+        visibility: "discoverable_by_exact_email",
+        displayName: uid,
+      });
+    }
+    for (const query of ["an", "ann", "ann@", "ann@example"]) {
+      const result = await SearchPeople({ query }, { auth: { uid: "alice" } });
+      expect(result.results).toEqual([]);
+    }
+    const exact = await SearchPeople(
+      { query: "ann@example.com" },
+      { auth: { uid: "alice" } }
+    );
+    expect(exact.results.map((entry: any) => entry.identifier)).toEqual([
+      "ann@example.com",
+    ]);
+  });
+
+  test("does not list an account under an email it has not verified", async () => {
+    addUserProfile("squatter", {
+      searchableEmail: "ann@example.com",
+      email: "ann@example.com",
+      displayName: "Not Ann",
+    });
+    mockGetUser.mockResolvedValue({ emailVerified: false });
+
+    const result = await SearchPeople(
+      { query: "ann@example.com" },
+      { auth: { uid: "alice" } }
+    );
+    expect(result.results).toEqual([]);
   });
 
   test("applies one requester quota across different query prefixes", async () => {

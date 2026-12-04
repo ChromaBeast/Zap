@@ -78,7 +78,17 @@ extension FriendsServiceDiscoveryPreferences on FriendsService {
     final publicRef = rootRef.collection('public').doc('profile');
     final batch = _firestore.batch();
     batch.set(rootRef, updates, SetOptions(merge: true));
-    batch.set(publicRef, updates, SetOptions(merge: true));
+    // The public profile never holds an email; clear any older copy so the
+    // write is allowed.
+    batch.set(
+      publicRef,
+      {
+        ...updates,
+        'email': FieldValue.delete(),
+        'searchableEmail': FieldValue.delete(),
+      },
+      SetOptions(merge: true),
+    );
     await batch.commit();
   }
 }

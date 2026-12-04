@@ -22,7 +22,8 @@
             "private": {
               ".read": "auth != null && auth.uid == $uid",
               ".write": "auth != null && auth.uid == $uid"
-            }
+            },
+            "$other": {".validate": false}
           }
         },
         "friends": {
@@ -38,7 +39,30 @@
           "$requestId": {
             ".read": "auth != null && (auth.uid == $uid || data.child('senderId').val() == auth.uid)",
             ".write": "auth != null && ((!newData.exists() && (auth.uid == $uid || auth.uid == data.child('senderId').val())) || (data.exists() && auth.uid == $uid && data.child('status').val() == 'pending' && (newData.child('status').val() == 'accepted' || newData.child('status').val() == 'rejected')) || (data.exists() && auth.uid == data.child('senderId').val() && data.child('status').val() == 'pending' && newData.child('status').val() == 'cancelled'))",
-            ".validate": "!newData.exists() || (newData.hasChildren(['senderId','senderName','fileName','fileSize','timestamp','status']) && newData.child('senderId').isString() && newData.child('senderName').isString() && newData.child('fileName').isString() && newData.child('fileSize').isNumber() && newData.child('fileSize').val() >= 0 && newData.child('fileSize').val() <= 2147483648 && newData.child('timestamp').isNumber() && (!newData.child('senderTransferId').exists() || newData.child('senderTransferId').isString()) && (!newData.child('acceptedTimestamp').exists() || newData.child('acceptedTimestamp').isNumber()) && (!newData.child('rejectedTimestamp').exists() || newData.child('rejectedTimestamp').isNumber()) && (!newData.child('cancelledTimestamp').exists() || newData.child('cancelledTimestamp').isNumber()) && (!data.exists() || (newData.child('senderId').val() == data.child('senderId').val() && newData.child('senderName').val() == data.child('senderName').val() && newData.child('fileName').val() == data.child('fileName').val() && newData.child('fileSize').val() == data.child('fileSize').val() && newData.child('timestamp').val() == data.child('timestamp').val())) && (newData.child('status').val() == 'pending' || (newData.child('status').val() == 'accepted' && newData.child('acceptedDeviceId').isString()) || (newData.child('status').val() == 'rejected') || (newData.child('status').val() == 'cancelled')))"
+            ".validate": "!newData.exists() || (newData.hasChildren(['senderId','senderName','fileName','fileSize','timestamp','status']) && newData.child('senderId').isString() && newData.child('senderName').isString() && newData.child('fileName').isString() && newData.child('fileSize').isNumber() && newData.child('fileSize').val() >= 0 && newData.child('fileSize').val() <= 2147483648 && newData.child('timestamp').isNumber() && (!newData.child('senderTransferId').exists() || newData.child('senderTransferId').isString()) && (!newData.child('acceptedTimestamp').exists() || newData.child('acceptedTimestamp').isNumber()) && (!newData.child('rejectedTimestamp').exists() || newData.child('rejectedTimestamp').isNumber()) && (!newData.child('cancelledTimestamp').exists() || newData.child('cancelledTimestamp').isNumber()) && (!data.exists() || (newData.child('senderId').val() == data.child('senderId').val() && newData.child('senderName').val() == data.child('senderName').val() && newData.child('fileName').val() == data.child('fileName').val() && newData.child('fileSize').val() == data.child('fileSize').val() && newData.child('timestamp').val() == data.child('timestamp').val())) && (newData.child('status').val() == 'pending' || (newData.child('status').val() == 'accepted' && newData.child('acceptedDeviceId').isString()) || (newData.child('status').val() == 'rejected') || (newData.child('status').val() == 'cancelled')))",
+            "senderId": {".validate": true},
+            "senderDeviceId": {".validate": true},
+            "senderName": {".validate": true},
+            "recipientUid": {".validate": true},
+            "recipientDeviceId": {".validate": true},
+            "fileName": {".validate": true},
+            "fileSize": {".validate": true},
+            "files": {".validate": true},
+            "fileCount": {".validate": true},
+            "totalSize": {".validate": true},
+            "timestamp": {".validate": true},
+            "status": {".validate": true},
+            "senderTransferId": {".validate": true},
+            "acceptedDeviceId": {".validate": true},
+            "claimedByDeviceId": {".validate": true},
+            "acceptedSenderTransferIds": {".validate": true},
+            "claimedAt": {".validate": true},
+            "notificationGroupId": {".validate": true},
+            "acceptedTimestamp": {".validate": true},
+            "rejectedTimestamp": {".validate": true},
+            "cancelledTimestamp": {".validate": true},
+            "expiresAt": {".validate": true},
+            "$other": {".validate": false}
           }
         }
       }
@@ -51,7 +75,11 @@
         ".read": "auth != null && (auth.uid == $uid || (root.child('users/' + auth.uid + '/friends/' + $uid).val() == true && root.child('users/' + $uid + '/friends/' + auth.uid).val() == true))",
         "$deviceId": {
           ".write": "auth != null && auth.uid == $uid",
-          ".validate": "newData.hasChildren(['isOnline','lastSeen']) && newData.child('isOnline').isBoolean() && newData.child('lastSeen').isNumber()"
+          // lastSeen is left out when the user does not share online status.
+          ".validate": "newData.hasChildren(['isOnline']) && newData.child('isOnline').isBoolean() && (!newData.child('lastSeen').exists() || newData.child('lastSeen').isNumber())",
+          "isOnline": {".validate": "newData.isBoolean()"},
+          "lastSeen": {".validate": "newData.isNumber()"},
+          "$other": {".validate": false}
         }
       }
     },
@@ -77,17 +105,39 @@
         "$deviceId": {
           ".write": "auth != null && auth.uid == $uid && !newData.exists()",
           "$messageId": {
-            ".write": "auth != null && ((data.exists() && !newData.exists() && auth.uid == $uid) || (!data.exists() && newData.exists() && newData.child('senderId').val() == auth.uid && newData.child('transferId').isString() && (root.child('transfer_sessions/' + auth.uid + '/' + newData.child('transferId').val() + '/recipientUid').val() == $uid || root.child('transfer_sessions/' + $uid + '/' + newData.child('transferId').val() + '/recipientUid').val() == auth.uid)))",
+            ".write": "auth != null && ((data.exists() && !newData.exists() && auth.uid == $uid) || (!data.exists() && newData.exists() && newData.child('senderId').val() == auth.uid && newData.child('transferId').isString() && ((root.child('transfer_sessions/' + auth.uid + '/' + newData.child('transferId').val() + '/recipientUid').val() == $uid && root.child('transfer_sessions/' + auth.uid + '/' + newData.child('transferId').val() + '/expiresAt').val() > now) || (root.child('transfer_sessions/' + $uid + '/' + newData.child('transferId').val() + '/recipientUid').val() == auth.uid && root.child('transfer_sessions/' + $uid + '/' + newData.child('transferId').val() + '/expiresAt').val() > now))))",
             ".validate": "!newData.exists() || (newData.hasChildren(['type','senderId','senderDeviceId','transferId','ts']) && newData.child('type').isString() && newData.child('senderId').isString() && newData.child('senderDeviceId').isString() && newData.child('transferId').isString() && newData.child('ts').isNumber() && newData.child('senderId').val() == auth.uid && newData.child('senderId').val() != '' && newData.child('senderDeviceId').val() != '' && newData.child('transferId').val() != '' && newData.child('ts').val() > 0 && ((newData.child('type').val() == 'offer' || newData.child('type').val() == 'answer') && newData.child('sdp').isString() && newData.child('sdp').val() != '' && newData.child('sdp').val().length <= 200000 && newData.child('sdpType').isString() && (newData.child('sdpType').val() == 'offer' || newData.child('sdpType').val() == 'answer') && newData.child('sdpType').val() == newData.child('type').val() || newData.child('type').val() == 'candidate' && newData.child('candidate').isString() && newData.child('candidate').val() != '' && newData.child('candidate').val().length <= 4096 && (!newData.child('sdpMid').exists() || newData.child('sdpMid').isString()) && (!newData.child('sdpMLineIndex').exists() || newData.child('sdpMLineIndex').isNumber()) || newData.child('type').val() == 'candidate_batch' && newData.child('candidates').hasChildren()))"
             ,
+            "type": {".validate": true},
+            "senderId": {".validate": true},
+            "senderDeviceId": {".validate": "newData.val().length <= 256"},
+            "transferId": {".validate": "newData.val().length <= 256"},
+            "ts": {".validate": true},
+            "sdp": {".validate": true},
+            "sdpType": {".validate": true},
+            "candidate": {".validate": true},
+            "sdpMid": {".validate": "newData.val().length <= 64"},
+            "sdpMLineIndex": {".validate": true},
+            "supportsCandidateBatching": {".validate": "newData.isBoolean()"},
+            "supportsNegotiatedDc": {".validate": "newData.isBoolean()"},
+            "transferFeatures": {".validate": "newData.isString() && newData.val().length <= 512"},
             "candidates": {
               "$candidateIndex": {
-                ".validate": "newData.hasChildren(['candidate']) && newData.child('candidate').isString() && newData.child('candidate').val() != '' && newData.child('candidate').val().length <= 4096 && (!newData.child('sdpMid').exists() || newData.child('sdpMid').isString()) && (!newData.child('sdpMLineIndex').exists() || newData.child('sdpMLineIndex').isNumber())"
+                ".validate": "$candidateIndex.matches(/^([0-9]|[12][0-9]|3[01])$/) && newData.hasChildren(['candidate']) && newData.child('candidate').isString() && newData.child('candidate').val() != '' && newData.child('candidate').val().length <= 4096 && (!newData.child('sdpMid').exists() || (newData.child('sdpMid').isString() && newData.child('sdpMid').val().length <= 64)) && (!newData.child('sdpMLineIndex').exists() || newData.child('sdpMLineIndex').isNumber())",
+                "candidate": {".validate": true},
+                "sdpMid": {".validate": true},
+                "sdpMLineIndex": {".validate": true},
+                "$other": {".validate": false}
               }
-            }
+            },
+            "$other": {".validate": false}
           }
         }
       }
+    },
+    "turn_credentials_rate": {
+      ".read": false,
+      ".write": false
     },
     "signaling_rate": {
       ".read": false,
@@ -105,8 +155,23 @@
       "$senderUid": {
         "$transferId": {
           ".read": "auth != null && (auth.uid == $senderUid || data.child('recipientUid').val() == auth.uid)",
-          ".write": "auth != null && (auth.uid == $senderUid || (data.exists() && data.child('recipientUid').val() == auth.uid))",
-          ".validate": "!newData.exists() || (newData.hasChildren(['recipientUid']) && newData.child('recipientUid').isString() && newData.child('recipientUid').val() != '' && (!data.exists() || newData.child('recipientUid').val() == data.child('recipientUid').val()) && (!newData.child('fileSize').exists() || (newData.child('fileSize').isNumber() && newData.child('fileSize').val() >= 0 && newData.child('fileSize').val() <= 2147483648)) && (!newData.child('progress').exists() || (newData.child('progress').isNumber() && newData.child('progress').val() >= 0 && newData.child('progress').val() <= 1)) && (!newData.child('bytesTransferred').exists() || (newData.child('bytesTransferred').isNumber() && newData.child('bytesTransferred').val() >= 0)))"
+          // Only the sender writes the record. The recipient may update the
+          // progress and state fields below, never the file details, and may
+          // not delete it.
+          ".write": "auth != null && auth.uid == $senderUid",
+          ".validate": "!newData.exists() || (newData.hasChildren(['recipientUid']) && newData.child('recipientUid').isString() && newData.child('recipientUid').val() != '' && (!data.exists() || newData.child('recipientUid').val() == data.child('recipientUid').val()) && (!newData.child('fileSize').exists() || (newData.child('fileSize').isNumber() && newData.child('fileSize').val() >= 0 && newData.child('fileSize').val() <= 2147483648)) && (!newData.child('progress').exists() || (newData.child('progress').isNumber() && newData.child('progress').val() >= 0 && newData.child('progress').val() <= 1)) && (!newData.child('bytesTransferred').exists() || (newData.child('bytesTransferred').isNumber() && newData.child('bytesTransferred').val() >= 0)))",
+          "progress": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 1)"},
+          "status": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 64)"},
+          "stage": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 64)"},
+          "receiverState": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 64)"},
+          "senderState": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 64)"},
+          "completionReason": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 64)"},
+          "cancelledBy": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 64)"},
+          "failureReason": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 512)"},
+          "terminalDetail": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 512)"},
+          "completedAt": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isNumber())"},
+          "updatedAt": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isNumber())"},
+          "retentionUntil": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isNumber())"}
         }
       }
     },
@@ -120,16 +185,9 @@
       }
     },
     "discovery": {
+      // Retired: the app no longer advertises itself here.
       ".read": false,
-      "$networkHintHash": {
-        ".read": "auth != null",
-        "$uid": {
-          "$deviceId": {
-            ".write": "auth != null && auth.uid == $uid",
-            ".validate": "!newData.exists() || (newData.hasChildren(['uid','displayName','deviceId','expiresAt','networkHintHash']) && newData.child('uid').isString() && newData.child('uid').val() == $uid && newData.child('displayName').isString() && newData.child('deviceId').isString() && newData.child('deviceId').val() == $deviceId && newData.child('expiresAt').isNumber() && newData.child('networkHintHash').isString() && newData.child('networkHintHash').val() == $networkHintHash)"
-          }
-        }
-      }
+      ".write": false
     }
   }
 }

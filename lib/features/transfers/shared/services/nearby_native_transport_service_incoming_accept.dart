@@ -2,6 +2,11 @@ part of 'nearby_native_transport_service.dart';
 
 extension NearbyNativeTransportServiceIncomingAccept
     on NearbyNativeTransportService {
+  /// Answers the accept prompt in tests, in place of the dialog.
+  @visibleForTesting
+  static Future<TransferAcceptDecision?> Function(
+      TransferAcceptFileOption file)? debugAcceptPrompt;
+
   Future<_AcceptedIncomingNearbyTransfer?> _acceptIncomingTransfer(
     _IncomingNearbyMeta meta, {
     required ReceivePreferencesService receivePrefs,
@@ -23,61 +28,47 @@ extension NearbyNativeTransportServiceIncomingAccept
       currentDeviceId: _deviceService.currentDeviceId,
       allowTrustedFriendAutoAccept: true,
     );
-    final isSameAccount =
-        senderUid != null && myUid != null && senderUid == myUid;
 
-    if (admission.shouldAutoAccept &&
-        initialHealth.writable &&
-        initialHealth.enoughSpace) {
-      receivePrefs.setPendingPlan(
-        PendingReceivePlan(
-          destinationDirectory: initialDirectory,
-          duplicatePolicy: receivePrefs.duplicatePolicy,
-          files: [
-            ReceiveFilePlan(
-              fileName: meta.fileName,
-              size: meta.size,
-              transferId: meta.transferId,
-              relativePath: meta.relativePath,
-              sha256: meta.sha256,
-            ),
-          ],
-        ),
-      );
-      return _AcceptedIncomingNearbyTransfer(
-        destinationDirectory: initialDirectory,
-        duplicatePolicy: receivePrefs.duplicatePolicy,
-      );
-    }
-
+    // Nearby Connections accepts any endpoint, and the uid comes from the
+    // sender's own file_meta, so it is only a claim. Nothing is saved
+    // unasked: the user approves a device once per connection, and a
+    // claimed identity is never remembered as trusted.
     if (admission.shouldReject || admission.shouldNotifyForClaim) {
       return null;
+    }
+    final approved = _approvedEndpoints[meta.endpointId];
+    if (approved != null) {
+      final health = await storageHealth.checkIncomingCapacity(
+        directoryPath: approved.destinationDirectory,
+        bytesNeeded: meta.size,
+      );
+      if (health.writable && health.enoughSpace) {
+        receivePrefs.setPendingPlan(_planFor(meta, approved));
+        return approved;
+      }
     }
 
     final offer = TransferOfferWatch();
     _pendingAcceptOffers[meta.payloadId] = offer;
-    final decision = await TransferAcceptDialog.show(
-      titleText: AppCopy.text('ui2a951d42'),
-      senderLabel: senderLabel,
-      summaryName: meta.fileName,
-      sizeLabel: '${(meta.size / (1024 * 1024)).toStringAsFixed(2)} MB',
-      fileOptions: [
-        TransferAcceptFileOption(
-          id: meta.transferId,
-          name: meta.fileName,
-          size: meta.size,
-          relativePath: meta.relativePath,
-          sha256: meta.sha256,
-        ),
-      ],
-      initialDirectory: initialDirectory,
-      initialDuplicatePolicy: receivePrefs.duplicatePolicy,
-      availableBytes: initialHealth.availableBytes,
-      rememberSenderLabel: senderUid == myUid || senderUid == null
-          ? null
-          : 'Always auto-accept from this sender',
-      dismissWhen: offer.gone,
+    final option = TransferAcceptFileOption(
+      id: meta.transferId,
+      name: meta.fileName,
+      size: meta.size,
+      relativePath: meta.relativePath,
+      sha256: meta.sha256,
     );
+    final decision = await (debugAcceptPrompt?.call(option) ??
+        TransferAcceptDialog.show(
+          titleText: AppCopy.text('ui2a951d42'),
+          senderLabel: senderLabel,
+          summaryName: meta.fileName,
+          sizeLabel: '${(meta.size / (1024 * 1024)).toStringAsFixed(2)} MB',
+          fileOptions: [option],
+          initialDirectory: initialDirectory,
+          initialDuplicatePolicy: receivePrefs.duplicatePolicy,
+          availableBytes: initialHealth.availableBytes,
+          dismissWhen: offer.gone,
+        ));
     if (identical(_pendingAcceptOffers[meta.payloadId], offer)) {
       _pendingAcceptOffers.remove(meta.payloadId);
     }
@@ -99,17 +90,22 @@ extension NearbyNativeTransportServiceIncomingAccept
       return _acceptIncomingTransfer(meta, receivePrefs: receivePrefs);
     }
 
-    if (!isSameAccount &&
-        senderUid != null &&
-        senderUid.trim().isNotEmpty &&
-        decision.rememberSenderTrust) {
-      receivePrefs.setFriendAutoAccept(senderUid, true);
-    }
+    final accepted = _AcceptedIncomingNearbyTransfer(
+      destinationDirectory: decision.destinationDirectory,
+      duplicatePolicy: decision.duplicatePolicy,
+    );
+    _approvedEndpoints[meta.endpointId] = accepted;
+    receivePrefs.setPendingPlan(_planFor(meta, accepted));
+    return accepted;
+  }
 
-    receivePrefs.setPendingPlan(
+  PendingReceivePlan _planFor(
+    _IncomingNearbyMeta meta,
+    _AcceptedIncomingNearbyTransfer accepted,
+  ) =>
       PendingReceivePlan(
-        destinationDirectory: decision.destinationDirectory,
-        duplicatePolicy: decision.duplicatePolicy,
+        destinationDirectory: accepted.destinationDirectory,
+        duplicatePolicy: accepted.duplicatePolicy,
         files: [
           ReceiveFilePlan(
             fileName: meta.fileName,
@@ -119,11 +115,5 @@ extension NearbyNativeTransportServiceIncomingAccept
             sha256: meta.sha256,
           ),
         ],
-      ),
-    );
-    return _AcceptedIncomingNearbyTransfer(
-      destinationDirectory: decision.destinationDirectory,
-      duplicatePolicy: decision.duplicatePolicy,
-    );
-  }
+      );
 }

@@ -21,6 +21,7 @@ extension LanDirectTransportServiceReceiveBody on LanDirectTransportService {
     var written = plan.offset;
     var lastProgressMs = DateTime.now().millisecondsSinceEpoch;
     RandomAccessFile? output;
+    final writer = _claimPartialWriter(tempFile.path, reader);
     try {
       // Opened inside the try so an unwritable destination still fails the
       // card instead of leaving it "Receiving…".
@@ -33,6 +34,9 @@ extension LanDirectTransportServiceReceiveBody on LanDirectTransportService {
               : LanDirectTransportService._chunkSize,
           timeout: const Duration(seconds: 30),
         );
+        if (writer.stopped) {
+          throw StateError('A newer attempt took over this file.');
+        }
         await digest?.add(chunk);
         await output.writeFrom(chunk);
         written += chunk.length;
@@ -56,8 +60,8 @@ extension LanDirectTransportServiceReceiveBody on LanDirectTransportService {
         final trailer = await reader.readFrame(
           timeout: LanDirectTransportService.resultTimeoutFor(size),
         );
-        _takeTrailerDigest(plan, trailer.type == 'file_trailer',
-            trailer['sha256']);
+        _takeTrailerDigest(
+            plan, trailer.type == 'file_trailer', trailer['sha256']);
       }
     } catch (error) {
       // A dropped socket mid-file must still end the card, history and
@@ -66,6 +70,8 @@ extension LanDirectTransportServiceReceiveBody on LanDirectTransportService {
       await output?.close();
       await _abandonIncoming(plan, error);
       rethrow;
+    } finally {
+      _releasePartialWriter(tempFile.path, writer);
     }
   }
 

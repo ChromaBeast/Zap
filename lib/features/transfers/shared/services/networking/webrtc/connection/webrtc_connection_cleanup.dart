@@ -124,6 +124,7 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     targetSession.peerConnection = null;
     targetSession.dataChannel = null;
     if (!preserveSignalingContext) {
+      _abandonInterruptedReceive(targetSession, reason: reason);
       targetSession.activeTransferSessionId = null;
       targetSession.remoteDeviceId = null;
       targetSession.remoteUserId = null;
@@ -157,8 +158,20 @@ extension WebRTCConnectionCleanup on WebRTCManager {
       targetSession.cancelTransferId = null;
     }
     targetSession.bufferedIncomingRequest = null;
+    // Fail anyone still waiting, rather than leaving a sender on its 5-minute
+    // acceptance timeout after the connection is gone.
+    final acceptance = targetSession.transferAcceptanceCompleter;
     targetSession.transferAcceptanceCompleter = null;
+    if (acceptance != null && !acceptance.isCompleted) {
+      acceptance.completeError(StateError('Connection closed: $reason'));
+      acceptance.future.ignore();
+    }
+    final handshake = targetSession.cryptoHandshakeCompleter;
     targetSession.cryptoHandshakeCompleter = null;
+    if (handshake != null && !handshake.isCompleted) {
+      handshake.completeError(StateError('Connection closed: $reason'));
+      handshake.future.ignore();
+    }
     targetSession.pendingCryptoKeyPair = null;
     targetSession.cryptoState?.cipherPool?.dispose();
     targetSession.cryptoState = null;

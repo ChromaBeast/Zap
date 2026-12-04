@@ -1,6 +1,7 @@
 import * as admin from "firebase-admin";
 import { onRequest } from "firebase-functions/v2/https";
 import {
+  alphaClientAddress,
   alphaRateBucketId,
   alphaSignupDocId,
   normalizeAlphaEmail,
@@ -8,6 +9,8 @@ import {
 
 const RATE_WINDOW_MS = 60 * 60 * 1000;
 const RATE_MAX = 10;
+/** Bounds bulk enrolment however many addresses a caller rotates through. */
+const GLOBAL_RATE_MAX = 300;
 
 /**
  * Public signup for the Play alpha track. Consumer Google Groups have no
@@ -29,22 +32,31 @@ export const alphaSignup = onRequest(
     }
 
     const db = admin.firestore();
-    const ip = String(req.headers["x-forwarded-for"] ?? req.ip ?? "")
-      .split(",")[0]
-      .trim();
-    const bucket = db.collection("alpha_signup_rate").doc(alphaRateBucketId(ip));
+    const ip = alphaClientAddress(
+      req.headers,
+      req.ip,
+      process.env.ALPHA_SIGNUP_PROXY_SECRET
+    );
+    const rates = db.collection("alpha_signup_rate");
+    const buckets = [
+      { ref: rates.doc(alphaRateBucketId(ip)), max: RATE_MAX },
+      { ref: rates.doc("all"), max: GLOBAL_RATE_MAX },
+    ];
     const now = Date.now();
 
     const allowed = await db.runTransaction(async (tx) => {
-      const snap = await tx.get(bucket);
-      const start = snap.get("windowStart") as number | undefined;
-      const count = (snap.get("count") as number | undefined) ?? 0;
-      if (!start || now - start > RATE_WINDOW_MS) {
-        tx.set(bucket, { windowStart: now, count: 1 });
-        return true;
-      }
-      if (count >= RATE_MAX) return false;
-      tx.update(bucket, { count: count + 1 });
+      const snaps = await Promise.all(buckets.map((b) => tx.get(b.ref)));
+      const next = snaps.map((snap, i) => {
+        const start = snap.get("windowStart") as number | undefined;
+        const count = (snap.get("count") as number | undefined) ?? 0;
+        return !start || now - start > RATE_WINDOW_MS
+          ? { windowStart: now, count: 1, over: false }
+          : { windowStart: start, count: count + 1, over: count >= buckets[i].max };
+      });
+      if (next.some((n) => n.over)) return false;
+      next.forEach((n, i) =>
+        tx.set(buckets[i].ref, { windowStart: n.windowStart, count: n.count })
+      );
       return true;
     });
     if (!allowed) {

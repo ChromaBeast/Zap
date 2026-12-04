@@ -196,7 +196,7 @@ void main() {
       server.listen((socket) {
         final peer = RawLanPeer(socket);
         () async {
-          await peer.read(); // hello
+          await peer.acceptSender(lan.receiverKey);
           peer.send({
             'accepted': true,
             'senderDeviceId': 'receiver',

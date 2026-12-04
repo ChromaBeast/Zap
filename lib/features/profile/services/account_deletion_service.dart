@@ -10,16 +10,21 @@ class AccountDeletionService extends AppResource {
     FirebaseFunctions? functions,
     FirebaseAuth? auth,
     AuthService? authService,
+    Future<void> Function()? deleteOnServer,
   })  : _functions = functions,
         _auth = auth ?? FirebaseAuth.instance,
-        _authService = authService ?? Zap.find<AuthService>();
+        _authService = authService ?? Zap.find<AuthService>(),
+        _deleteOnServerOverride = deleteOnServer;
 
   /// Nullable so Windows can run without the cloud_functions plugin; when
   /// null, [zapInvokeFunction] routes calls over its desktop REST fallback.
   final FirebaseFunctions? _functions;
   final FirebaseAuth _auth;
   final AuthService _authService;
+  final Future<void> Function()? _deleteOnServerOverride;
 
+  /// Confirms the password, then has the server delete the account and all
+  /// of its data, sign-in included. Unverified accounts can delete too.
   Future<void> deleteAccountWithReauth({
     required String email,
     required String password,
@@ -32,12 +37,14 @@ class AccountDeletionService extends AppResource {
     final credential =
         EmailAuthProvider.credential(email: email, password: password);
     await user.reauthenticateWithCredential(credential);
-    await ensureCallableAuthReady(auth: _auth, requireVerifiedEmail: true);
+    await ensureCallableAuthReady(auth: _auth);
 
-    await zapInvokeFunction(
-        _functions, 'account_delete_v1', <String, dynamic>{});
+    await (_deleteOnServerOverride?.call() ??
+        zapInvokeFunction(
+            _functions, 'account_delete_v1', <String, dynamic>{}));
 
-    await user.delete();
+    // The server has already removed the sign-in account, so deleting it here
+    // as well would fail. Signing out clears this device's copy.
     await _authService.signOut();
   }
 }

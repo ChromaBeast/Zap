@@ -27,14 +27,20 @@ class _SocketReader {
     _peerGone.future.ignore();
     _subscription = socket.listen((List<int> data) {
       final bytes = data is Uint8List ? data : Uint8List.fromList(data);
-      _chunks.addLast(bytes);
-      _chunksTotal += bytes.length;
-      _checkBuffer();
+      final opener = _opener;
+      if (opener != null) {
+        opener.add(bytes);
+      } else {
+        _addPlain(bytes);
+      }
       _pauseIfBufferIsFull();
     }, onDone: () {
-      _closed = true;
-      _checkBuffer();
-      _signalPeerGone(const SocketException('Connection closed by peer.'));
+      // Records still being decrypted are delivered before the close.
+      (_opener?.idle ?? Future<void>.value()).then((_) {
+        _closed = true;
+        _checkBuffer();
+        _signalPeerGone(const SocketException('Connection closed by peer.'));
+      });
     }, onError: (Object error, StackTrace _) {
       _error = error;
       _checkBuffer();
@@ -53,6 +59,44 @@ class _SocketReader {
   }
 
   late final StreamSubscription<List<int>> _subscription;
+  LanRecordOpener? _opener;
+
+  void _addPlain(Uint8List bytes) {
+    _chunks.addLast(bytes);
+    _chunksTotal += bytes.length;
+    _checkBuffer();
+  }
+
+  /// From here on every byte read is an encrypted record. Bytes already
+  /// buffered past the last frame read are records too, so they are fed in
+  /// first.
+  void enableDecryption(WebRTCChunkCipher cipher) {
+    final leftover = <Uint8List>[];
+    var first = true;
+    for (final chunk in _chunks) {
+      leftover.add(first && _frontOffset > 0
+          ? Uint8List.sublistView(chunk, _frontOffset)
+          : chunk);
+      first = false;
+    }
+    _chunks.clear();
+    _chunksTotal = 0;
+    _frontOffset = 0;
+    final opener = _opener = LanRecordOpener(
+      cipher,
+      onPlain: _addPlain,
+      onError: (Object error) {
+        _error ??= error;
+        _checkBuffer();
+        _signalPeerGone(error);
+      },
+    );
+    for (final chunk in leftover) {
+      opener.add(chunk);
+    }
+  }
+
+  int get _bufferedBytes => _chunksTotal + (_opener?.pendingBytes ?? 0);
   final Queue<Uint8List> _chunks = Queue<Uint8List>();
   final List<_PendingRead> _pendingReads = [];
   bool _closed = false;
@@ -108,7 +152,7 @@ class _SocketReader {
   }
 
   void _pauseIfBufferIsFull() {
-    if (_subscriptionPaused || _closed || _chunksTotal < _maxBufferedBytes) {
+    if (_subscriptionPaused || _closed || _bufferedBytes < _maxBufferedBytes) {
       return;
     }
     _subscriptionPaused = true;
@@ -118,7 +162,7 @@ class _SocketReader {
   void _resumeIfBufferedDataDrained() {
     if (!_subscriptionPaused ||
         _closed ||
-        _chunksTotal > _resumeBufferedBytes) {
+        _bufferedBytes > _resumeBufferedBytes) {
       return;
     }
     _subscriptionPaused = false;
@@ -163,10 +207,47 @@ class _SocketReader {
 
   void close() {
     _subscription.cancel();
+    _opener?.dispose();
     _closed = true;
     _error = StateError('Reader closed.');
     _checkBuffer();
   }
+}
+
+/// Encrypts what is written to a socket once its handshake has finished.
+final Expando<LanRecordSealer> _lanSealers = Expando<LanRecordSealer>();
+
+/// Switches [socket] to encrypted records in both directions.
+void _enableLanEncryption(
+  Socket socket,
+  _SocketReader reader, {
+  required Uint8List sendKey,
+  required Uint8List receiveKey,
+}) {
+  _lanSealers[socket] =
+      LanRecordSealer(LanDirectAuth.newCipher(sendKey), socket.add);
+  reader.enableDecryption(LanDirectAuth.newCipher(receiveKey));
+}
+
+void _disposeLanEncryption(Socket socket) {
+  _lanSealers[socket]?.dispose();
+  _lanSealers[socket] = null;
+}
+
+/// Writes [bytes] to [socket], encrypted once the handshake has finished.
+void _socketAdd(Socket socket, Uint8List bytes) {
+  final sealer = _lanSealers[socket];
+  if (sealer == null) {
+    socket.add(bytes);
+  } else {
+    sealer.add(bytes);
+  }
+}
+
+/// Waits for queued records to be encrypted, then flushes [socket].
+Future<void> _socketFlush(Socket socket) async {
+  await _lanSealers[socket]?.drain();
+  await socket.flush();
 }
 
 Future<void> _writeFrame(Socket socket, dynamic value) async {
@@ -174,8 +255,9 @@ Future<void> _writeFrame(Socket socket, dynamic value) async {
       ? value.toMap()
       : Map<String, dynamic>.from(value as Map);
   final payload = utf8.encode(jsonEncode(map));
-  final header = ByteData(4)..setUint32(0, payload.length);
-  socket.add(header.buffer.asUint8List());
-  socket.add(payload);
-  await socket.flush();
+  final framed = Uint8List(4 + payload.length);
+  ByteData.sublistView(framed).setUint32(0, payload.length);
+  framed.setRange(4, framed.length, payload);
+  _socketAdd(socket, framed);
+  await _socketFlush(socket);
 }

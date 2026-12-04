@@ -34,6 +34,7 @@ import 'package:zap/features/transfers/shared/services/transfer/receive/receive_
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_approvals.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/terminal/web_rtc_terminal_effects.dart';
 import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';

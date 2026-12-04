@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/database/database.dart';
 import 'package:zap/app/bindings/authenticated_session_binding.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
@@ -16,6 +17,7 @@ import 'package:zap/features/transfers/shared/services/notification/notification
 
 part 'auth_service_session_invalidation.dart';
 part 'auth_service_handle.dart';
+part 'auth_user_directory.dart';
 
 class AuthService extends AppResource implements SmartTransferAuthGateway {
   final FirebaseAuth _auth;
@@ -157,46 +159,9 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
     await user.sendEmailVerification();
   }
 
-  /// Create or update user document in Firestore user directory.
-  /// Fix #9: separates createdAt (only on first write) from updatedAt.
-  Future<void> _createOrUpdateUserDocument(User user) async {
-    final ref = _firestore.collection('users').doc(user.uid);
-    final publicRef = ref.collection('public').doc('profile');
-    final snap = await ref.get();
-    final existingData = snap.data();
-    final visibility =
-        (existingData?['visibility'] as String?)?.trim().isNotEmpty == true
-            ? (existingData!['visibility'] as String).trim()
-            : 'discoverable_by_exact_email';
-    final acceptsInvites = existingData?['acceptsInvites'] as bool? ?? true;
-    final Map<String, Object?> data = {
-      'uid': user.uid,
-      'email': user.email,
-      'searchableEmail': user.email?.toLowerCase(),
-      'displayName': user.displayName ?? '',
-      'photoURL': user.photoURL,
-      'visibility': visibility,
-      'acceptsInvites': acceptsInvites,
-      'updatedAt': FieldValue.serverTimestamp(),
-    };
-    if (!snap.exists) {
-      data['createdAt'] = FieldValue.serverTimestamp();
-    }
-    final publicData = {
-      'uid': user.uid,
-      'email': user.email,
-      'searchableEmail': user.email?.toLowerCase(),
-      'displayName': user.displayName ?? '',
-      'photoURL': user.photoURL,
-      'visibility': visibility,
-      'acceptsInvites': acceptsInvites,
-      'updatedAt': FieldValue.serverTimestamp(),
-    };
-    final batch = _firestore.batch();
-    batch.set(ref, data, SetOptions(merge: true));
-    batch.set(publicRef, publicData, SetOptions(merge: true));
-    await batch.commit();
-  }
+  /// Creates or updates the user's directory docs; createdAt is set once.
+  Future<void> _createOrUpdateUserDocument(User user) =>
+      _writeUserDirectory(_firestore, user);
 
   Future<void> _syncUserDirectoryIfNeeded(User? user) async {
     if (user == null) {
@@ -207,6 +172,7 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
     final key = [
       user.uid,
       user.email ?? '',
+      '${user.emailVerified}',
       user.displayName ?? '',
       user.photoURL ?? '',
     ].join('|');
@@ -258,8 +224,9 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
     // the RTDB onDisconnect handler (which only fires on connection loss).
     try {
       if (Zap.isRegistered<DeviceService>()) {
-        await Zap.find<DeviceService>().goOffline();
-        await Zap.find<DeviceService>().removeCurrentDevice();
+        final devices = Zap.find<DeviceService>();
+        await devices.goOffline();
+        await devices.removeCurrentDevice();
       }
     } catch (e) {
       Zap.log('Error setting offline status: $e');
@@ -291,6 +258,13 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
       }
     } catch (e) {
       Zap.log('Error clearing secrets on logout: $e');
+    }
+    try {
+      if (Zap.isRegistered<AppDatabase>()) {
+        await Zap.find<AppDatabase>().clearAll();
+      }
+    } catch (e) {
+      Zap.log('Error clearing local database on logout: $e');
     }
     await AppShellBinding.disposeDependencies();
     await AuthenticatedSessionBinding.disposeDependencies();

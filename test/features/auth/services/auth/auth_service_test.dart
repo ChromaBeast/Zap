@@ -35,13 +35,60 @@ void main() {
       expect(userSet.data['uid'], 'alice');
       expect(userSet.data['email'], 'alice@example.com');
       expect(userSet.data['searchableEmail'], 'alice@example.com');
+      // The rules check the token's verified claim, so it is refreshed first.
+      expect(user.tokenRefreshes, 1);
       expect(userSet.data['displayName'], 'Alice');
 
       final publicSet =
           batch.setCalls.firstWhere((call) => identical(call.ref, publicDoc));
       expect(publicSet.data['uid'], 'alice');
-      expect(publicSet.data['email'], 'alice@example.com');
-      expect(publicSet.data['searchableEmail'], 'alice@example.com');
+      // Other users can read the public profile, so its email is cleared.
+      expect(publicSet.data['email'], FieldValue.delete());
+      expect(publicSet.data['searchableEmail'], FieldValue.delete());
+      expect(publicSet.data['displayName'], 'Alice');
+    });
+
+    test('leaves an unverified email out of search', () async {
+      final user = _FakeUser(
+        uid: 'alice',
+        email: 'alice@example.com',
+        displayName: 'Alice',
+        emailVerified: false,
+      );
+      final auth = _FakeFirebaseAuth(user);
+      final batch = _FakeWriteBatch();
+      final snapshot = _FakeDocumentSnapshot();
+      final publicDoc = _FakeDocumentReference();
+      final publicCollection = _FakePublicCollection(publicDoc);
+      final userDoc = _FakeUserDocument(publicCollection, snapshot);
+      final users = _FakeUsersCollection(userDoc);
+      final firestore = _FakeFirebaseFirestore(users, batch);
+
+      final service = AuthService(auth: auth, firestore: firestore);
+      service.onInit();
+      // Two zero-duration flushes to let onInit's async stream events land.
+      // No real waiting here — for timed behavior use fake_async instead.
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(batch.commitCalls, 1);
+      expect(batch.setCalls, hasLength(2));
+
+      final userSet =
+          batch.setCalls.firstWhere((call) => identical(call.ref, userDoc));
+      expect(userSet.data['uid'], 'alice');
+      expect(userSet.data['email'], 'alice@example.com');
+      expect(userSet.data.containsKey('searchableEmail'), isTrue);
+      expect(userSet.data['searchableEmail'], isNull);
+      expect(user.tokenRefreshes, 0);
+      expect(userSet.data['displayName'], 'Alice');
+
+      final publicSet =
+          batch.setCalls.firstWhere((call) => identical(call.ref, publicDoc));
+      expect(publicSet.data['uid'], 'alice');
+      // Other users can read the public profile, so its email is cleared.
+      expect(publicSet.data['email'], FieldValue.delete());
+      expect(publicSet.data['searchableEmail'], FieldValue.delete());
       expect(publicSet.data['displayName'], 'Alice');
     });
   });
@@ -180,7 +227,22 @@ class _FakeUser extends Fake implements User {
     required this.uid,
     required this.email,
     required this.displayName,
+    this.emailVerified = true,
   });
+
+  @override
+  final bool emailVerified;
+
+  int tokenRefreshes = 0;
+
+  @override
+  bool get isAnonymous => false;
+
+  @override
+  Future<String?> getIdToken([bool forceRefresh = false]) async {
+    if (forceRefresh) tokenRefreshes++;
+    return 'token';
+  }
 
   @override
   final String uid;

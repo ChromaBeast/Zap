@@ -79,4 +79,20 @@ class AppDatabase extends _$AppDatabase {
           }
         },
       );
+
+  /// Empties every local table, so the next account on this device starts
+  /// with no history, friends or notices from the last one.
+  Future<void> clearAll() => transaction(() async {
+        for (final table in allTables) {
+          await delete(table).go();
+        }
+        // Only databases upgraded from version 3 have this cache table.
+        final legacyCache = await customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          "AND name = 'lan_discovery_cache_table'",
+        ).get();
+        if (legacyCache.isNotEmpty) {
+          await customStatement('DELETE FROM lan_discovery_cache_table');
+        }
+      });
 }

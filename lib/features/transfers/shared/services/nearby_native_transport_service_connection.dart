@@ -57,6 +57,7 @@ extension NearbyNativeTransportServiceConnection
 
   void _onDisconnected(String id) {
     _connectedEndpoints.remove(id);
+    _approvedEndpoints.remove(id);
     _forgetEndpointDigests(id);
     unawaited(_resumeRadios());
     // Transfers that were still in flight on this endpoint can no longer finish.

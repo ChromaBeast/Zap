@@ -93,25 +93,11 @@ extension WebRTCTransferReceiverCancel on WebRTCManager {
   Future<void> _cleanupCancelledIncomingTransfer(
     WebRTCTransferSession session,
   ) async {
+    // Let a write already in flight finish before the file is closed under it.
+    await _drainIncomingWrites(session);
     final sink = session.fileSink;
     session.fileSink = null;
-    if (!kIsWeb) {
-      if (sink is RandomAccessFile) {
-        try {
-          await sink.flush();
-        } catch (_) {}
-        try {
-          await sink.close();
-        } catch (_) {}
-      } else if (sink is IOSink) {
-        try {
-          await sink.flush();
-        } catch (_) {}
-        try {
-          await sink.close();
-        } catch (_) {}
-      }
-    }
+    await _closeIncomingSink(sink);
     session.webReceivedChunks.clear();
     session.bufferedIncomingChunks.clear();
     session.decryptedWriteBuffer.clear();
@@ -122,9 +108,12 @@ extension WebRTCTransferReceiverCancel on WebRTCManager {
     if (!kIsWeb) {
       final tempPath = session.incomingTempPath;
       if (tempPath != null && tempPath.isNotEmpty) {
-        final tempFile = File(tempPath);
-        if (await tempFile.exists()) {
-          await tempFile.delete();
+        try {
+          final tempFile = File(tempPath);
+          if (await tempFile.exists()) await tempFile.delete();
+        } catch (e) {
+          // A locked file (Windows) must not turn a cancel into a crash.
+          Zap.log('WebRTC: could not delete cancelled temp file: $e');
         }
       }
     }

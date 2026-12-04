@@ -8,10 +8,19 @@ import 'package:zap/shared/services/system/cloud_functions/zap_function_calls.da
 import 'package:zap/shared/state/zap.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 
 class UserDataExportService extends AppResource {
-  UserDataExportService({FirebaseFunctions? functions})
-      : _functions = functions;
+  UserDataExportService({
+    FirebaseFunctions? functions,
+    Map<String, dynamic> Function()? readLocalPreferences,
+  })  : _functions = functions,
+        _readLocalPreferences = readLocalPreferences ??
+            (() => NotificationPreferencesStore().read().toJson());
+
+  /// Notification settings live only on this device, so the server export
+  /// cannot include them; they are added here.
+  final Map<String, dynamic> Function() _readLocalPreferences;
 
   /// Nullable so Windows can run without the cloud_functions plugin; when
   /// null, [zapInvokeFunction] routes calls over its desktop REST fallback.
@@ -25,6 +34,11 @@ class UserDataExportService extends AppResource {
     final response = await zapInvokeFunction(
         _functions, 'user_data_export_v1', <String, dynamic>{});
     final rawMap = Map<String, dynamic>.from(response as Map);
+    try {
+      rawMap['notificationPreferences'] = _readLocalPreferences();
+    } catch (e) {
+      Zap.log('Export left out notification settings: ${e.runtimeType}');
+    }
     final result = UserDataExportResult.fromMap(rawMap);
     _lastExport.value = result;
     return result;

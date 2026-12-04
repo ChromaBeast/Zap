@@ -68,14 +68,13 @@ extension OfflineNearbyTransferCancellation on OfflineNearbyService {
       final request = await client.postUrl(
         Uri.http('${peer.address}:${peer.port}', '/nearby/cancel'),
       );
-      request.headers.set(HttpHeaders.contentTypeHeader, 'application/json');
       request.headers.set('x-zap-auth', _sessionToken(session));
-      request.write(jsonEncode({
+      writeNearbyJson(request, {
         'requestId': requestId,
         'transferId': transferId,
         'actor': actor,
         'reason': reason,
-      }));
+      });
       await request.close();
     } catch (e) {
       Zap.log(

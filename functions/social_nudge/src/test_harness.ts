@@ -393,6 +393,11 @@ function firestoreApi(): any {
       return operation;
     },
     batch: () => new MockFirestoreBatch(),
+    // Docs and their subcollections share one nested object here, so
+    // removing the doc's path removes everything under it.
+    recursiveDelete: async (ref: MockFirestoreDocument) => {
+      removeAtPath(firestoreState, ref.path);
+    },
   };
 }
 
@@ -482,6 +487,10 @@ jest.mock("firebase-functions/v2/database", () => ({
   }),
 }));
 
+jest.mock("firebase-functions/v2/scheduler", () => ({
+  onSchedule: (_schedule: unknown, handler: any) => ({ handler }),
+}));
+
 jest.mock("firebase-functions/params", () => ({
   defineSecret: (name: string) => ({
     name,
@@ -506,8 +515,17 @@ function resetHarness(): void {
   secretValues.clear();
   mockSendEachForMulticast.mockReset();
   mockGetUser.mockReset();
+  mockGetUser.mockResolvedValue({ emailVerified: true });
   mockDeleteUser.mockReset();
   mockDeleteUser.mockResolvedValue(undefined);
+}
+
+function setRtdbValue(path: string, value: unknown): void {
+  setAtPath(rtdbState, path, value);
+}
+
+function setFirestoreValue(path: string, value: unknown): void {
+  setAtPath(firestoreState, path, value);
 }
 
 function setSecretValue(name: string, value: string): void {
@@ -643,5 +661,7 @@ export {
   mockGetUser,
   mockSendEachForMulticast,
   resetHarness,
+  setFirestoreValue,
+  setRtdbValue,
   setSecretValue,
 };

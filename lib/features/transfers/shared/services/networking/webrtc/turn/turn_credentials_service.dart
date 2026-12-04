@@ -31,7 +31,7 @@ class TurnCredentialsService {
 
   static const Duration defaultTtl = Duration(hours: 1);
   static const Duration minTtl = Duration(minutes: 1);
-  static const Duration maxTtl = Duration(hours: 6);
+  static const Duration maxTtl = Duration(hours: 2);
   static const String _persistentTurnCacheKey =
       'persistent_turn_credentials_v1';
 

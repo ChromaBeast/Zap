@@ -57,3 +57,12 @@ class OfflineNearbyRequestPayload {
     }
   }
 }
+
+/// Writes [body] as a JSON request with its length set, because receivers
+/// refuse bodies that arrive without a Content-Length.
+void writeNearbyJson(HttpClientRequest request, Map<String, Object?> body) {
+  final bytes = utf8.encode(jsonEncode(body));
+  request.headers.contentType = ContentType.json;
+  request.contentLength = bytes.length;
+  request.add(bytes);
+}

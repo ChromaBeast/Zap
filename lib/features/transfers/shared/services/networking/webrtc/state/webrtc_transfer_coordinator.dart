@@ -110,6 +110,9 @@ extension WebRTCTransferCoordinator on WebRTCManager {
       return false;
     }();
 
+    // Activating a session drops every other inactive one, so a sender that
+    // has not been validated must never get this far.
+    if (!await validationFuture) return;
     _activateTransferSession(transferId);
     session.lastReceivedOfferSdp = data.sdp;
     final offer = RTCSessionDescription(data.sdp, data.sdpType);

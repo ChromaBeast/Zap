@@ -1,6 +1,47 @@
 part of 'lan_direct_transport_service.dart';
 
+/// A receive that is writing one temp file.
+class _PartialWriter {
+  _PartialWriter(this._reader);
+
+  final _SocketReader _reader;
+  final Completer<void> _done = Completer<void>();
+  bool stopped = false;
+
+  void stop() {
+    stopped = true;
+    _reader.close();
+  }
+}
+
+/// Temp files a receive is still writing, by path.
+final Map<String, _PartialWriter> _partialWriters = {};
+
 extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
+  /// Stops any earlier receive still writing [tempPath] and waits until it has
+  /// closed the file. Bytes from a dropped attempt can still be in flight
+  /// when the sender reconnects, and must not land after the resume offset
+  /// has been read.
+  Future<void> _settlePartialWriter(String tempPath) async {
+    final writer = _partialWriters[tempPath];
+    if (writer == null) return;
+    writer.stop();
+    await writer._done.future;
+  }
+
+  _PartialWriter _claimPartialWriter(String tempPath, _SocketReader reader) {
+    final writer = _PartialWriter(reader);
+    _partialWriters[tempPath] = writer;
+    return writer;
+  }
+
+  void _releasePartialWriter(String tempPath, _PartialWriter writer) {
+    if (identical(_partialWriters[tempPath], writer)) {
+      _partialWriters.remove(tempPath);
+    }
+    writer._done.complete();
+  }
+
   /// The temp directory is created by [_resolveIncomingPaths]; a failure to
   /// create or open here must surface so the receive is marked failed.
   Future<RandomAccessFile> _openReceiveFile(File tempFile,

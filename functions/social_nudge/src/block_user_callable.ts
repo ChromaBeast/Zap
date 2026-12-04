@@ -1,6 +1,7 @@
 import * as admin from "firebase-admin";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
-import { requireVerifiedUser } from "./auth_guard";
+import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
+import { endTransferSessionsBetween } from "./transfer_session_cleanup";
 
 interface BlockUserRequest {
   targetUid?: string;
@@ -11,6 +12,7 @@ interface BlockUserRequest {
 export const BlockUser = onCall(
   async (request: CallableRequest<BlockUserRequest>) => {
     const data = request.data;
+    requireAppCheckWhenEnforced(request);
     const requesterUid = requireVerifiedUser(request);
     const targetUid = data.targetUid?.trim();
     if (!targetUid) {
@@ -27,15 +29,34 @@ export const BlockUser = onCall(
     }
 
     const firestore = admin.firestore();
-    const targetProfile = await firestore.collection("users").doc(targetUid).get();
-    const targetData = targetProfile.data() ?? {};
+    // The block record is readable by the blocker, so it only holds what they
+    // already had: their friend or request record, or what they passed in.
+    // Never the target's private email, which may be hidden from them.
+    const requesterRef = firestore.collection("users").doc(requesterUid);
+    const [friendEdge, incoming, outgoing] = await Promise.all([
+      requesterRef.collection("friends").doc(targetUid).get(),
+      requesterRef.collection("incomingRequests").doc(targetUid).get(),
+      requesterRef.collection("outgoingRequests").doc(targetUid).get(),
+    ]);
+    const known = (
+      snapshot: FirebaseFirestore.DocumentSnapshot,
+      field: string
+    ): string => {
+      const value = (snapshot.data() as Record<string, unknown> | undefined)?.[
+        field
+      ];
+      return typeof value === "string" ? value.trim() : "";
+    };
     const email =
-      (typeof targetData.email === "string" && targetData.email.trim()) ||
+      known(friendEdge, "email") ||
+      known(incoming, "fromEmail") ||
+      known(outgoing, "toEmail") ||
       data.email?.trim() ||
       "";
     const displayName =
-      (typeof targetData.displayName === "string" &&
-        targetData.displayName.trim()) ||
+      known(friendEdge, "displayName") ||
+      known(incoming, "fromDisplayName") ||
+      known(outgoing, "toDisplayName") ||
       data.displayName?.trim() ||
       "";
 
@@ -95,6 +116,8 @@ export const BlockUser = onCall(
       db.ref(`users/${requesterUid}/friends/${targetUid}`).remove(),
       db.ref(`users/${targetUid}/friends/${requesterUid}`).remove(),
     ]);
+    // Open sessions would otherwise keep their signaling access.
+    await endTransferSessionsBetween(requesterUid, targetUid);
 
     return {
       blockedUid: targetUid,

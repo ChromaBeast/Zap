@@ -1,6 +1,6 @@
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
-import { requireVerifiedUser } from "./auth_guard";
+import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
 
 /**
  * Relays anonymous WebRTC connection-timing reports to PostHog so every
@@ -41,6 +41,7 @@ const recentCalls = new Map<string, number[]>();
 export const ReportConnectionTiming = onCall(
   { secrets: [POSTHOG_API_KEY] },
   async (request: CallableRequest<Record<string, unknown>>) => {
+    requireAppCheckWhenEnforced(request);
     const uid = requireVerifiedUser(request);
     enforceRateLimit(uid);
 

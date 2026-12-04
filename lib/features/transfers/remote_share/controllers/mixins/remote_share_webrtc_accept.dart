@@ -9,6 +9,7 @@ Future<void> _handleRemoteShareAcceptDialog(
   String? remoteUserId,
   String? relativePath,
   String? sha256,
+  String? transferSessionId,
 }) async {
   final receivePrefs = Zap.find<ReceivePreferencesService>();
   final storageHealth = Zap.find<StorageHealthService>();
@@ -47,7 +48,8 @@ Future<void> _handleRemoteShareAcceptDialog(
         ],
       ),
     );
-    controller._webRTCManager.acceptIncomingTransfer();
+    controller._webRTCManager.acceptIncomingTransfer(
+        transferSessionId: transferSessionId, transferId: transferId);
     _announceTrustedAutoAccept(fileName, senderLabel);
     final effectiveId = transferId.isNotEmpty
         ? transferId
@@ -81,7 +83,8 @@ Future<void> _handleRemoteShareAcceptDialog(
   }
   if (remoteUserId != null &&
       (admission.shouldReject || admission.shouldNotifyForClaim)) {
-    controller._webRTCManager.rejectIncomingTransfer();
+    controller._webRTCManager.rejectIncomingTransfer(
+        transferSessionId: transferSessionId, transferId: transferId);
     Zap.log(
       'RemoteShare: rejected incoming transfer by admission policy '
       '(${admission.reason})',
@@ -117,7 +120,10 @@ Future<void> _handleRemoteShareAcceptDialog(
   final senderGone = offer.isGone;
   offer.dispose();
   if (decision == null) {
-    if (!senderGone) controller._webRTCManager.rejectIncomingTransfer();
+    if (!senderGone) {
+      controller._webRTCManager.rejectIncomingTransfer(
+          transferSessionId: transferSessionId, transferId: transferId);
+    }
     return;
   }
 
@@ -139,6 +145,7 @@ Future<void> _handleRemoteShareAcceptDialog(
       remoteUserId: remoteUserId,
       relativePath: relativePath,
       sha256: sha256,
+      transferSessionId: transferSessionId,
     ));
     return;
   }
@@ -158,7 +165,8 @@ Future<void> _handleRemoteShareAcceptDialog(
       ],
     ),
   );
-  controller._webRTCManager.acceptIncomingTransfer();
+  controller._webRTCManager.acceptIncomingTransfer(
+      transferSessionId: transferSessionId, transferId: transferId);
   AppToast.loading(AppCopy.text('uiddec938b', [(fileName).toString()]));
   final effectiveId = transferId.isNotEmpty
       ? transferId

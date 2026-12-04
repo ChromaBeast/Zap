@@ -57,9 +57,16 @@ export const FindPeopleByEmail = onCall(
     if (targetUid !== requesterUid) {
       const blocked = await isBlockedEitherWay(requesterUid, targetUid);
       if (blocked || visibility === "hidden") return inviteResponse();
+      if (!(await ownsVerifiedEmail(targetUid))) return inviteResponse();
     }
 
     const relationship = await getRelationship(firestore, requesterUid, targetUid);
+    // A friends_only account is found by email only by its friends; anyone
+    // else gets the same answer as for an address with no account.
+    if (visibility === "friends_only" && relationship !== "friend" &&
+        relationship !== "self") {
+      return inviteResponse();
+    }
     const canRequest =
       relationship === "eligible" && acceptsInvites && targetUid !== requesterUid;
     const lookupToken = createPeopleLookupToken({
@@ -106,6 +113,9 @@ export const SearchPeople = onCall(
 
     const firestore = admin.firestore();
     const searchHandles = !handleOnly && /^[a-z0-9_]+$/.test(query);
+    // Email is matched whole, never by prefix, so search cannot be used to
+    // list every address that starts with a few letters.
+    const searchEmail = !handleOnly && looksLikeEmail(query);
     const [handleResults, emailResults] = await Promise.all([
       searchHandles || handleOnly
         ? firestore
@@ -115,14 +125,13 @@ export const SearchPeople = onCall(
             .limit(MAX_QUERY_CANDIDATES)
             .get()
         : Promise.resolve({ docs: [] as any[] }),
-      handleOnly
-        ? Promise.resolve({ docs: [] as any[] })
-        : firestore
+      searchEmail
+        ? firestore
             .collection("users")
-            .where("searchableEmail", ">=", query)
-            .where("searchableEmail", "<=", `${query}\uf8ff`)
+            .where("searchableEmail", "==", query)
             .limit(MAX_QUERY_CANDIDATES)
-            .get(),
+            .get()
+        : Promise.resolve({ docs: [] as any[] }),
     ]);
 
     const candidates = new Map<string, Candidate>();
@@ -146,7 +155,7 @@ export const SearchPeople = onCall(
         typeof data.searchableEmail === "string"
           ? data.searchableEmail.toLowerCase()
           : "";
-      if (!searchableEmail.startsWith(query)) continue;
+      if (searchableEmail !== query) continue;
       const existing = candidates.get(doc.id);
       if (existing) {
         existing.emailMatch = true;
@@ -181,6 +190,9 @@ export const SearchPeople = onCall(
             visibility === "discoverable_by_exact_email" ||
             (visibility === "friends_only" && relationship === "friend"));
         if (blocked || (!handleVisible && !emailVisible)) return null;
+        if (!handleVisible && !isSelf && !(await ownsVerifiedEmail(candidate.uid))) {
+          return null;
+        }
 
         const matchedBy = handleVisible ? "handle" : "email";
         const identifier =
@@ -233,8 +245,26 @@ async function enforceLookupQuota(requesterUid: string): Promise<void> {
   await enforcePeopleLookupRateLimit({ requesterUid });
 }
 
+/**
+ * Rules now only accept a verified searchable email, but older accounts may
+ * still carry one they never verified, so check before matching by email.
+ */
+async function ownsVerifiedEmail(uid: string): Promise<boolean> {
+  try {
+    const user = await admin.auth().getUser(uid);
+    return user?.emailVerified === true;
+  } catch (error: any) {
+    if (error?.code === "auth/user-not-found") return false;
+    throw error;
+  }
+}
+
 function inviteResponse(): Record<string, unknown> {
   return { status: "invite", canInvite: true, canRequest: false };
+}
+
+function looksLikeEmail(value: string): boolean {
+  return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value);
 }
 
 function normalizeVisibility(value: unknown): string {
