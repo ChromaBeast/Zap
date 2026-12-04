@@ -10,23 +10,31 @@ RAW = ROOT / 'assets/banners/play-store/screenshots/raw'
 FONT = ROOT / 'assets/fonts'
 OUT.mkdir(parents=True, exist_ok=True)
 
+# Captures come from test/preview/store_screenshots_test.dart (1080x2339,
+# Eclipse theme, sample data). Crops are in capture pixels.
 shots = [
-    ('01-share-anywhere', RAW / 'home-corrected.png',
-     (40, 345, 1040, 1850), ['Your files.', 'Anywhere.'],
+    ('01-share-anywhere', RAW / 'store-home.png',
+     (0, 60, 1080, 2010), ['Your files.', 'Anywhere.'],
      'Send, receive, and connect in Zap.', 'Nearby or over the internet.'),
-    ('02-recipient-first', RAW / 'recipient-controls.png',
-     None, ['Recipient first.', 'Files next.'],
-     'Choose a friend, device, or nearby receiver.', 'Friends. Devices. Nearby.'),
-    ('03-choose-files', RAW / 'files-fixed-selected.png',
-     (0, 90, 1080, 1270), ['Choose what', 'travels.'],
-     'Photos, documents, and more.', 'Multiple files. One selection.'),
-    ('04-transfer-preferences', RAW / 'store-scrolled.png',
-     (35, 335, 1045, 1375), ['Stay in', 'the loop.'],
-     'Choose which transfer alerts reach you.', 'Notifications on your terms.'),
-    ('05-choose-your-theme', RAW / 'store-theme-blue.png',
-     (0, 1510, 1080, 2340), ['A theme for', 'your style.'],
+    ('02-send-anything', RAW / 'store-share.png',
+     (0, 1400, 1080, 2230), ['Files, text', 'or a QR code.'],
+     'Everything you share starts in one place.', 'Send. Receive. Connect.'),
+    ('03-friends', RAW / 'store-friends.png',
+     (0, 60, 1080, 2020), ['Your people,', 'one tap away.'],
+     'See who is online and send straight to them.', 'Friends. Devices. Nearby.'),
+    ('04-history', RAW / 'store-history.png',
+     (0, 60, 1080, 1900), ['Every transfer,', 'on record.'],
+     'Search, filter, and resend from history.', 'Sent and received, together.'),
+    ('05-connect-with-qr', RAW / 'store-my-code.png',
+     (0, 60, 1080, 1640), ['Connect with', 'a scan.'],
+     'Show your code on one device, scan it on the other.', 'No setup needed.'),
+    ('06-choose-your-theme', RAW / 'store-theme.png',
+     (0, 1410, 1080, 2300), ['A theme for', 'your style.'],
      'Daylight, Eclipse, or Midnight.', 'Make Zap yours.'),
 ]
+
+# Short, wide crops sit lower so they don't hang off the caption.
+WIDE = {'02-send-anything', '06-choose-your-theme'}
 
 def font(size, bold=False):
     return ImageFont.truetype(str(FONT / ('GoogleSans-Bold.ttf' if bold
@@ -57,7 +65,7 @@ def render(spec):
         capture = capture.crop(crop)
     capture = ImageOps.contain(capture, (940, 1340), Image.Resampling.LANCZOS)
     x = (1080 - capture.width) // 2
-    y = 680 if name == '05-choose-your-theme' else 455
+    y = 680 if name in WIDE else 455
     rounded = Image.new('L', capture.size, 0)
     ImageDraw.Draw(rounded).rounded_rectangle((0, 0, capture.width, capture.height),
                                                radius=30, fill=255)
@@ -77,8 +85,10 @@ def render(spec):
     return path
 
 if __name__ == '__main__':
+    for old in OUT.glob('[0-9][0-9]-*.png'):
+        old.unlink()
     paths = [render(shot) for shot in shots]
-    preview = Image.new('RGB', (1500, 550), '#111110')
+    preview = Image.new('RGB', (300 * len(paths), 550), '#111110')
     for i, path in enumerate(paths):
         tile = ImageOps.contain(Image.open(path), (288, 512), Image.Resampling.LANCZOS)
         preview.paste(tile, (i * 300 + 6, 16))

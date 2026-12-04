@@ -3,30 +3,36 @@
     "file": "01-share-anywhere.png",
     "size": "1080x1920",
     "mode": "RGB",
-    "bytes": 245147
+    "bytes": 269493
   },
   {
-    "file": "02-recipient-first.png",
+    "file": "02-send-anything.png",
     "size": "1080x1920",
     "mode": "RGB",
-    "bytes": 195216
+    "bytes": 167564
   },
   {
-    "file": "03-choose-files.png",
+    "file": "03-friends.png",
     "size": "1080x1920",
     "mode": "RGB",
-    "bytes": 212626
+    "bytes": 263245
   },
   {
-    "file": "04-transfer-preferences.png",
+    "file": "04-history.png",
     "size": "1080x1920",
     "mode": "RGB",
-    "bytes": 220942
+    "bytes": 304873
   },
   {
-    "file": "05-choose-your-theme.png",
+    "file": "05-connect-with-qr.png",
     "size": "1080x1920",
     "mode": "RGB",
-    "bytes": 131277
+    "bytes": 364533
+  },
+  {
+    "file": "06-choose-your-theme.png",
+    "size": "1080x1920",
+    "mode": "RGB",
+    "bytes": 158219
   }
 ]

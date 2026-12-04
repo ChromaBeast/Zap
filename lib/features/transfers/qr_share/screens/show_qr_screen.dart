@@ -1,4 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
+import 'package:zap/l10n/app_localizations.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -37,7 +38,8 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
       appBar: AppAppBar(
         title: _TitleBlock(
           title: AppCopy.text('uicc19f4c0'),
-          subtitle: AppCopy.text('qrScanToConnect'),
+          subtitle:
+              lookupAppLocalizations(Locale(AppCopy.language)).qrScanToConnect,
         ),
         actions: [
           AppIconButton(

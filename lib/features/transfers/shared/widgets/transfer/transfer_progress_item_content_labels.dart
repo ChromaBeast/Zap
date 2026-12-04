@@ -28,19 +28,15 @@ String _formatBytes(int bytes) {
 
 String _formatEta(int seconds) {
   if (seconds <= 0) return '';
-  if (seconds < 60) return '${seconds}s left';
+  if (seconds < 60) return '${seconds}s';
   final minutes = seconds ~/ 60;
   final remainingSec = seconds % 60;
   if (minutes < 60) {
-    return remainingSec == 0
-        ? '${minutes}m left'
-        : '${minutes}m ${remainingSec}s left';
+    return remainingSec == 0 ? '${minutes}m' : '${minutes}m ${remainingSec}s';
   }
   final hours = minutes ~/ 60;
   final remainingMin = minutes % 60;
-  return remainingMin == 0
-      ? '${hours}h left'
-      : '${hours}h ${remainingMin}m left';
+  return remainingMin == 0 ? '${hours}h' : '${hours}h ${remainingMin}m';
 }
 
 _TransferMetricsData _buildTransferProgressMetrics(ActiveTransfer transfer) {
