@@ -77,6 +77,9 @@ class AppTextField extends StatefulWidget {
 class _ZapTextFieldState extends State<AppTextField> {
   FocusNode? _internalNode;
   late bool _obscureText;
+
+  bool get _wrapsLongText =>
+      !widget.obscure && widget.keyboardType == TextInputType.emailAddress;
   bool _validatorError = false;
 
   FocusNode get _focusNode =>
@@ -137,7 +140,8 @@ class _ZapTextFieldState extends State<AppTextField> {
       if (hasError)
         Padding(
           padding: const EdgeInsets.only(left: AppTokens.space4),
-          child: Icon(LucideIcons.circle_exclamation_point, size: 20, color: danger),
+          child: Icon(LucideIcons.circle_exclamation_point,
+              size: 20, color: danger),
         ),
     ];
 
@@ -185,6 +189,10 @@ class _ZapTextFieldState extends State<AppTextField> {
             obscureText: _obscureText,
             textAlignVertical: TextAlignVertical.center,
             keyboardType: widget.keyboardType,
+            // Long email addresses wrap instead of scrolling out of view, so
+            // people can check what they typed (QA-026).
+            minLines: 1,
+            maxLines: _wrapsLongText ? 3 : 1,
             textInputAction: widget.textInputAction,
             autofillHints: widget.enabled ? widget.autofillHints : null,
             onChanged: widget.onChanged,

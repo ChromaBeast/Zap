@@ -15,6 +15,7 @@ import 'package:zap/features/transfers/friend_share/services/friend_share_runtim
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/shared/services/system/error/error_feedback.dart';
 
 part 'friends_feature_state_actions.dart';
 part 'friends_feature_state_requests.dart';

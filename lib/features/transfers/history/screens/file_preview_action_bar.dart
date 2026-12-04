@@ -7,6 +7,7 @@ import 'package:zap/shared/database/database.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/services/system/error/error_feedback.dart';
 
 class FilePreviewActionBar extends StatelessWidget {
   final TransferHistoryTableData item;
@@ -28,7 +29,8 @@ class FilePreviewActionBar extends StatelessWidget {
         AppToast.error(AppCopy.text('ui1acb7a85'));
       }
     } catch (e) {
-      AppToast.error(AppCopy.text('ui8d6d2c2f'), detail: e.toString());
+      AppToast.error(AppCopy.text('ui8d6d2c2f'),
+          detail: ErrorFeedbackMapper.toastDetail(e));
     }
   }
 
@@ -43,7 +45,8 @@ class FilePreviewActionBar extends StatelessWidget {
         ShareParams(files: <XFile>[XFile(path)]),
       );
     } catch (e) {
-      AppToast.error(AppCopy.text('ui59caa9be'), detail: e.toString());
+      AppToast.error(AppCopy.text('ui59caa9be'),
+          detail: ErrorFeedbackMapper.toastDetail(e));
     }
   }
 

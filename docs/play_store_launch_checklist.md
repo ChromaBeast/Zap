@@ -22,8 +22,11 @@ the CI run, force-update and per-route kill switch exist in Remote Config.
       and shipped by CI; Play rejects a reused version code). **[repo]**
 - [x] `98.txt` changelogs added in `en-US` and `en-GB`: smaller installs,
       smoother internet sends of documents, lighter QR scanner. **[repo]**
+- [x] `v1.0.87` tagged; the Dec 3 deploy run uploaded it to internal. **[repo]**
+- [x] `1.0.88+99` with `99.txt` changelogs: plain-language error messages,
+      wrapping email field, in-app rating prompt. **[repo]**
 - [ ] Merge the version bump, then tag it from `main`
-      (`git tag v1.0.87 && git push origin v1.0.87`) so the
+      (`git tag v1.0.88 && git push origin v1.0.88`) so the
       `deploy_android.yml` workflow builds the signed AAB and uploads to
       internal → closed (alpha). **[repo]**
 - [ ] Confirm the CI run passed and the AAB in Play Console shows
@@ -128,7 +131,7 @@ Install from the internal-testing link, not `flutter run`.
   so the x86_64 Rust target in CI is unused; fine for phones.
 - 11 dependencies have newer versions outside current constraints
   (`flutter pub outdated`) — upgrade after launch, not before.
-- In-app review prompt (`in_app_review`) to boost early ratings.
+- ~~In-app review prompt (`in_app_review`) to boost early ratings.~~ Done in 1.0.88: asks after the 3rd successful transfer, at most every 90 days.
 
 ---
 

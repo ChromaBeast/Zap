@@ -111,10 +111,12 @@ String _buildTransferSubtitle(ActiveTransfer transfer) {
 /// and what to do next, instead of a bare "Transfer failed".
 String? _transferDetailFor(ActiveTransfer transfer) {
   final detail = transfer.detail;
-  if (transfer.phase != TransferUiPhase.failed ||
-      (detail != null && detail.trim().isNotEmpty)) {
-    return detail;
-  }
+  if (transfer.phase != TransferUiPhase.failed) return detail;
+  // Failure details can carry raw exception text; show it only when it
+  // reads as a sentence for people.
+  final readable =
+      detail == null ? null : ErrorFeedbackMapper.readableDetail(detail);
+  if (readable != null) return readable;
   return AppCopy.text(transfer.isDownload
       ? 'uiTransferFailedReceiveHint'
       : 'uiTransferFailedSendHint');

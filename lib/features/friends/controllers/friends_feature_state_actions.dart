@@ -109,7 +109,8 @@ extension FriendsFeatureStateActions on FriendsFeatureState {
         displayName: displayName,
       );
     } catch (e) {
-      AppToast.error(AppCopy.text('uib0a2dbb9'), detail: e.toString());
+      AppToast.error(AppCopy.text('uib0a2dbb9'),
+          detail: ErrorFeedbackMapper.toastDetail(e));
     } finally {
       isProcessing.value = false;
     }

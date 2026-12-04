@@ -13,6 +13,7 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/shared/widgets/surfaces/bottom_sheet_drag_handle.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/services/system/error/error_feedback.dart';
 
 class OpenInSheet extends StatelessWidget {
   final TransferHistoryTableData item;
@@ -47,7 +48,8 @@ class OpenInSheet extends StatelessWidget {
         AppToast.error(AppCopy.text('ui1acb7a85'));
       }
     } catch (e) {
-      AppToast.error(AppCopy.text('ui8d6d2c2f'), detail: e.toString());
+      AppToast.error(AppCopy.text('ui8d6d2c2f'),
+          detail: ErrorFeedbackMapper.toastDetail(e));
     }
   }
 
@@ -62,7 +64,8 @@ class OpenInSheet extends StatelessWidget {
         ShareParams(files: <XFile>[XFile(path)]),
       );
     } catch (e) {
-      AppToast.error(AppCopy.text('ui59caa9be'), detail: e.toString());
+      AppToast.error(AppCopy.text('ui59caa9be'),
+          detail: ErrorFeedbackMapper.toastDetail(e));
     }
   }
 

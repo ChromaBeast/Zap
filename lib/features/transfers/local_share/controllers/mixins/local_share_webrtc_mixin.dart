@@ -83,7 +83,8 @@ mixin _LocalShareWebRTCMixin
         phase: transfer.phase,
       );
       _setLiveCancelAction(transferId);
-      AppToast.error(AppCopy.text('ui57610f00'), detail: e.toString());
+      AppToast.error(AppCopy.text('ui57610f00'),
+          detail: ErrorFeedbackMapper.toastDetail(e));
     }
   }
 

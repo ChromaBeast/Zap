@@ -6,6 +6,7 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/services/system/app_update/app_update_coordinator.dart';
 import 'package:zap/shared/services/system/app_update/app_update_models.dart';
 import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/shared/services/system/error/error_feedback.dart';
 
 class AppUpdateService extends AppResource with WidgetsBindingObserver {
   AppUpdateService({
@@ -168,7 +169,8 @@ class AppUpdateService extends AppResource with WidgetsBindingObserver {
       await _coordinator.runAction(intent);
     } catch (e) {
       lastActionError.value = e.toString();
-      AppToast.error(AppCopy.text('ui889579c'), detail: e.toString());
+      AppToast.error(AppCopy.text('ui889579c'),
+          detail: ErrorFeedbackMapper.toastDetail(e));
     } finally {
       isRunningPrimaryAction.value = false;
       await refresh();

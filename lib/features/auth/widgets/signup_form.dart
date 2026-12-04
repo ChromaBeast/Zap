@@ -115,7 +115,11 @@ class _SignupFormState extends State<SignupForm> {
       try {
         await auth.sendEmailVerification();
         if (mounted) AppToast.success(AppCopy.text('uid0c9f614'));
-      } catch (_) {}
+      } catch (e) {
+        // The verify screen that follows offers Resend; keep a breadcrumb so
+        // a delivery problem shows up in Crashlytics instead of vanishing.
+        Zap.log('Verification email not sent: ${e.runtimeType}');
+      }
       await Zap.offAllNamed(AppRoutes.root);
     } catch (e) {
       if (mounted) {

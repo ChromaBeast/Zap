@@ -78,7 +78,7 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
     } catch (e) {
       AppToast.error(
         AppCopy.text('uif66eef1d'),
-        detail: e.toString(),
+        detail: ErrorFeedbackMapper.toastDetail(e),
       );
     } finally {
       if (mounted) {

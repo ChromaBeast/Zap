@@ -10,7 +10,8 @@ import 'package:zap/shared/state/zap.dart';
 /// Usage:
 /// ```dart
 /// AppToast.success('File sent');
-/// AppToast.error('Upload failed', detail: e.toString());
+/// AppToast.error('Upload failed',
+///     detail: ErrorFeedbackMapper.toastDetail(e));
 /// AppToast.info('Coming soon');
 /// AppToast.loading('Connecting...');
 /// ```

@@ -19,7 +19,8 @@ extension FriendsServiceManagement on FriendsService {
 
       AppToast.success(AppCopy.text('ui8e251a0d'));
     } catch (e) {
-      AppToast.error(AppCopy.text('ui83750471'), detail: e.toString());
+      AppToast.error(AppCopy.text('ui83750471'),
+          detail: ErrorFeedbackMapper.toastDetail(e));
       rethrow;
     } finally {
       _isLoading.value = false;
@@ -39,7 +40,8 @@ extension FriendsServiceManagement on FriendsService {
           .doc(friend.id)
           .update({'isFavorite': !friend.isFavorite});
     } catch (e) {
-      AppToast.error(AppCopy.text('uia12c6979'), detail: e.toString());
+      AppToast.error(AppCopy.text('uia12c6979'),
+          detail: ErrorFeedbackMapper.toastDetail(e));
       rethrow;
     }
   }

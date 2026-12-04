@@ -57,7 +57,8 @@ extension FriendsServiceRequests on FriendsService {
           {'requesterUid': request.fromUserId});
       AppToast.success(AppCopy.text('uid4027991'));
     } catch (e) {
-      AppToast.error(AppCopy.text('uid349b94e'), detail: e.toString());
+      AppToast.error(AppCopy.text('uid349b94e'),
+          detail: ErrorFeedbackMapper.toastDetail(e));
       rethrow;
     } finally {
       _isLoading.value = false;
@@ -74,7 +75,8 @@ extension FriendsServiceRequests on FriendsService {
       await batch.commit();
       AppToast.success(AppCopy.text('ui3bde9a3a'));
     } catch (e) {
-      AppToast.error(AppCopy.text('ui584d551d'), detail: e.toString());
+      AppToast.error(AppCopy.text('ui584d551d'),
+          detail: ErrorFeedbackMapper.toastDetail(e));
       rethrow;
     } finally {
       _isLoading.value = false;
@@ -91,7 +93,8 @@ extension FriendsServiceRequests on FriendsService {
       await batch.commit();
       AppToast.success(AppCopy.text('ui84cf15cb'));
     } catch (e) {
-      AppToast.error(AppCopy.text('ui266258b4'), detail: e.toString());
+      AppToast.error(AppCopy.text('ui266258b4'),
+          detail: ErrorFeedbackMapper.toastDetail(e));
       rethrow;
     } finally {
       _isLoading.value = false;

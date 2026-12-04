@@ -6,6 +6,7 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/profile/widgets/settings/settings_hairline_divider.dart';
+import 'package:zap/shared/services/system/error/error_feedback.dart';
 
 class AccountSettingsCard extends StatelessWidget {
   const AccountSettingsCard({super.key});
@@ -21,7 +22,8 @@ class AccountSettingsCard extends StatelessWidget {
           await Zap.find<AuthService>().sendPasswordResetEmail(email);
           AppToast.success(AppCopy.text('ui38e640cf'));
         } catch (e) {
-          AppToast.error(AppCopy.text('ui336da2ba'), detail: e.toString());
+          AppToast.error(AppCopy.text('ui336da2ba'),
+              detail: ErrorFeedbackMapper.toastDetail(e));
         }
       },
     );
