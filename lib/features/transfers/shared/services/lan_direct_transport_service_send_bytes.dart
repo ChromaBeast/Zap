@@ -41,13 +41,13 @@ extension LanDirectTransportServiceSendBytes on LanDirectTransportService {
         // socket.add only queues in Dart memory; disk reads outrun Wi-Fi, so
         // without a periodic flush the whole file piles up in RAM and progress
         // races ahead of the wire. Flushing every few MB bounds that backlog.
-        socket.add(chunk);
+        _socketAdd(socket, chunk);
         // Paced by the hash worker: it bounds its own backlog.
         await digest?.add(chunk);
         sent += chunk.length;
         unflushed += chunk.length;
         if (unflushed >= LanDirectTransportService._maxUnflushedBytes) {
-          await connection.guard(socket.flush());
+          await connection.guard(_socketFlush(socket));
           unflushed = 0;
         }
 
@@ -67,7 +67,7 @@ extension LanDirectTransportServiceSendBytes on LanDirectTransportService {
         }
       }
 
-      await connection.guard(socket.flush());
+      await connection.guard(_socketFlush(socket));
       if (!computeHash) return null;
       final sha256 = digest != null ? await digest.finish() : await fullFileHash;
       if (sha256 == null) throw StateError('Could not checksum the file.');
