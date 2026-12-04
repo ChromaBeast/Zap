@@ -1,6 +1,7 @@
 import * as admin from "firebase-admin";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
-import { requireVerifiedUser } from "./auth_guard";
+import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
+import { endTransferSessionsBetween } from "./transfer_session_cleanup";
 
 interface RemoveFriendRequest {
   friendUid?: string;
@@ -9,6 +10,7 @@ interface RemoveFriendRequest {
 export const RemoveFriend = onCall(
   async (request: CallableRequest<RemoveFriendRequest>) => {
     const data = request.data;
+    requireAppCheckWhenEnforced(request);
     const requesterUid = requireVerifiedUser(request);
     const friendUid = data.friendUid?.trim();
     if (!friendUid) {
@@ -50,6 +52,8 @@ export const RemoveFriend = onCall(
       db.ref(`users/${requesterUid}/friends/${friendUid}`).remove(),
       db.ref(`users/${friendUid}/friends/${requesterUid}`).remove(),
     ]);
+    // Open sessions would otherwise keep their signaling access.
+    await endTransferSessionsBetween(requesterUid, friendUid);
 
     return {
       requesterRemoved: requesterDocs.size,

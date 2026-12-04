@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_incoming_approvals.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/shared/database/database.dart';
@@ -66,6 +67,11 @@ void main() {
           ),
         ],
       ));
+      // The plan stands for the user's Accept, which also approves the file.
+      receiver.manager.approveIncomingFiles([
+        ApprovedIncomingFile(
+            fileName: 'browser.txt', size: content.length, transferId: 'file'),
+      ]);
       final downloaded = <String>[];
       receiver.manager
           .addFileReceivedListener((_, path) => downloaded.add(path));

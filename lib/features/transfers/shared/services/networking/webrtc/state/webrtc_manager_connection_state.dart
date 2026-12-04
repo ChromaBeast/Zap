@@ -35,7 +35,7 @@ mixin _WebRTCManagerConnectionState {
   bool _iceRestartInProgress = false;
 
   String? _myDeviceId;
-  int _autoAcceptRemaining = 0;
+  final _incomingApprovals = WebRTCIncomingApprovals();
 
   String? get _remoteDeviceId => _session.remoteDeviceId;
 

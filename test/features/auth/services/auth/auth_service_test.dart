@@ -40,8 +40,9 @@ void main() {
       final publicSet =
           batch.setCalls.firstWhere((call) => identical(call.ref, publicDoc));
       expect(publicSet.data['uid'], 'alice');
-      expect(publicSet.data['email'], 'alice@example.com');
-      expect(publicSet.data['searchableEmail'], 'alice@example.com');
+      // Other users can read the public profile, so its email is cleared.
+      expect(publicSet.data['email'], FieldValue.delete());
+      expect(publicSet.data['searchableEmail'], FieldValue.delete());
       expect(publicSet.data['displayName'], 'Alice');
     });
   });

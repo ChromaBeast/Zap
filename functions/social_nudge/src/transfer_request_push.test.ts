@@ -75,7 +75,7 @@ describe("CreateTransferRequest push", () => {
 describe("warm-up pings", () => {
   const index = require("./index");
 
-  test.each(["CreateTransferRequest", "CreateTransferSession", "SocialNudge"])(
+  test.each(["CreateTransferRequest", "CreateTransferSession"])(
     "%s returns early without auth or side effects",
     async (name) => {
       resetHarness();
@@ -84,6 +84,19 @@ describe("warm-up pings", () => {
       expect(mockSendEachForMulticast).not.toHaveBeenCalled();
     },
   );
+
+  test("SocialNudge warms only for a signed-in caller", async () => {
+    resetHarness();
+    await expect(
+      index.SocialNudge.handler({ warmup: true }, {}),
+    ).rejects.toMatchObject({ code: "unauthenticated" });
+    const result = await index.SocialNudge.handler(
+      { warmup: true },
+      { auth: { uid: "alice", token: {} } },
+    );
+    expect(result).toEqual({ warmed: true });
+    expect(mockSendEachForMulticast).not.toHaveBeenCalled();
+  });
 });
 
 describe("transferRequestAlert", () => {

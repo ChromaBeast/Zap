@@ -7,12 +7,15 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:zap/shared/state/zap.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/transfers/shared/services/lan_direct_secure_channel.dart';
 import 'package:zap/features/transfers/shared/services/lan_discovery_service.dart';
 import 'package:zap/features/transfers/shared/services/lan_socket_frame.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_chunk_cipher.dart';
 import 'package:zap/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/cancel/transfer_cancel_router.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_helpers.dart';
@@ -75,7 +78,9 @@ class LanDirectTransportService extends AppResource {
   /// the digest in a `file_trailer` frame instead of pre-hashing the file.
   /// v3 adds bundles of small files (`bundle_offer`). Resume (`resumeKey` in
   /// an offer) needs no version: older peers ignore the key.
-  static const _protocolVersion = 3;
+  /// v4 authenticates both ends against the receiver's device key and
+  /// encrypts the stream; neither side talks to a peer that does not.
+  static const _protocolVersion = 4;
 
   /// What the hello frame carries as `version`. Receivers older than v2 accept
   /// only an exact 1, so newer senders say 1 and offer more in `maxVersion`.
@@ -100,6 +105,12 @@ class LanDirectTransportService extends AppResource {
 
   final DeviceService _deviceService;
   final AuthService _authService;
+
+  /// Only this account's devices can read it (owner-only device record).
+  final Uint8List _localAuthKey = LanDirectAuth.newKey();
+
+  @visibleForTesting
+  String get localAuthKey => base64Encode(_localAuthKey);
   final activeTransfers = <ActiveTransfer>[].signal;
   final Map<String, TransferProgressWindowSampler> _progressSamplers = {};
   final Map<String, Socket> _activeSockets = {};
@@ -195,6 +206,7 @@ class LanDirectTransportService extends AppResource {
     if (!sameAccount) return false;
     if (!_deviceService.isLikelySameLocalNetwork(device)) return false;
     return device.lanDirectEnabled &&
+        LanDirectAuth.decodeKey(device.lanDirectKey) != null &&
         (device.lanDirectPort ?? 0) > 0 &&
         (device.ipAddress?.isNotEmpty ?? false);
   }
@@ -239,6 +251,7 @@ class LanDirectTransportService extends AppResource {
         enabled: true,
         port: server.port,
         version: _protocolVersion,
+        authKey: localAuthKey,
       ));
       if (Zap.isRegistered<LanDiscoveryService>()) {
         await Zap.find<LanDiscoveryService>().syncAdvertising(

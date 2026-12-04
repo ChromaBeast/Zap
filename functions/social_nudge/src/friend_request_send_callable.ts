@@ -183,8 +183,8 @@ export const SendFriendRequest = onCall(
     );
     await batch.commit();
 
+    // No uid in the reply: it would turn an email into a stable account id.
     return {
-      targetUid,
       ...(discovery === "email" ? { email: targetEmail } : {}),
       displayName: targetDisplayName,
     };

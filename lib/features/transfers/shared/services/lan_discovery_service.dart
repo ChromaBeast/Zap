@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:zap/shared/state/zap.dart';
 import 'package:nsd/nsd.dart' as nsd;
 import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/transfers/shared/services/lan_direct_secure_channel.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -29,7 +30,7 @@ class LanDiscoveryService extends AppResource {
   final AuthService _authService;
   final DeviceService _deviceService;
   final GetStorage _storage = GetStorage();
-  static const String _cacheKey = 'lan_discovery_cache_v1';
+  static const String _cacheKey = 'lan_discovery_cache_v2';
 
   final AppSignalMap<String, LanDiscoveredEndpoint> resolvedEndpoints =
       <String, LanDiscoveredEndpoint>{}.signal;
@@ -160,7 +161,9 @@ class LanDiscoveryService extends AppResource {
       port: port,
       txt: <String, Uint8List>{
         'deviceId': Uint8List.fromList(utf8.encode(deviceId)),
-        'ownerUid': Uint8List.fromList(utf8.encode(user.uid)),
+        // A one-way tag, so the account id itself is not broadcast.
+        'ownerTag':
+            Uint8List.fromList(utf8.encode(LanDirectAuth.ownerTag(user.uid))),
         'version': Uint8List.fromList(utf8.encode(version.toString())),
         'display': Uint8List.fromList(utf8.encode(
           user.displayName?.trim().isNotEmpty == true
@@ -190,11 +193,15 @@ class LanDiscoveryService extends AppResource {
     } catch (_) {}
   }
 
+  /// Endpoints are keyed by the owner's published tag and the device id.
+  static String _endpointKey(String ownerUid, String deviceId) =>
+      '${LanDirectAuth.ownerTag(ownerUid)}::$deviceId';
+
   LanDiscoveredEndpoint? resolvedEndpointForDevice(
     String ownerUid,
     String deviceId,
   ) {
-    final endpoint = resolvedEndpoints['$ownerUid::$deviceId'];
+    final endpoint = resolvedEndpoints[_endpointKey(ownerUid, deviceId)];
     if (endpoint == null) return null;
     if (DateTime.now().difference(endpoint.discoveredAt) > endpointCacheTtl) {
       resolvedEndpoints.remove(endpoint.cacheKey);
@@ -233,7 +240,8 @@ class LanDiscoveryService extends AppResource {
   LanDiscoveredEndpoint? _endpointFromService(nsd.Service service) {
     final txt = service.txt;
     final deviceId = _decodeTxtValue(txt, 'deviceId');
-    final ownerUid = _decodeTxtValue(txt, 'ownerUid');
+    // Holds the owner's tag, not their uid: see [_endpointKey].
+    final ownerUid = _decodeTxtValue(txt, 'ownerTag');
     if (deviceId == null || ownerUid == null) return null;
 
     final host = _resolveHost(service);

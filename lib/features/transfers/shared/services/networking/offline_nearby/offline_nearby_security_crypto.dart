@@ -46,7 +46,6 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
       final authKey = keyBytes.sublist(32, 64);
       return _OfflineNearbySecureSession(
         requestId: requestId,
-        verificationCode: _verificationCode(authKey, requestId),
         encryptionKey: SecretKey(rawKeyBytes),
         encryptionKeyBytes: rawKeyBytes,
         authKey: authKey,
@@ -63,14 +62,6 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
     }
   }
 
-  String _verificationCode(List<int> authKey, String requestId) {
-    final digest = _digest(authKey, 'verify:$requestId');
-    final value =
-        ((digest[0] << 24) | (digest[1] << 16) | (digest[2] << 8) | digest[3]) %
-            1000000;
-    return value.toString().padLeft(6, '0');
-  }
-
   String _sessionToken(_OfflineNearbySecureSession session) {
     return base64UrlEncode(
         _digest(session.authKey, 'token:${session.requestId}'));
@@ -85,7 +76,8 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
   bool _isAuthorizedRequest(
       HttpRequest request, _OfflineNearbySecureSession session) {
     final token = request.headers.value('x-zap-auth') ?? '';
-    return token.isNotEmpty && token == _sessionToken(session);
+    return token.isNotEmpty &&
+        OfflineNearbyPairing.constantTimeEquals(token, _sessionToken(session));
   }
 
   Future<_OfflineNearbyEncryptedPayload> _encryptJson(

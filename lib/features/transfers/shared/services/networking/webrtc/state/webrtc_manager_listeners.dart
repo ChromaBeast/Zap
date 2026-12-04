@@ -64,14 +64,14 @@ extension WebRTCManagerListeners on WebRTCManager {
           bool Function(IncomingTransferRequest request) handler) =>
       _incomingRequestHandlers.remove(handler);
 
-  void setAutoAcceptNext() => _autoAcceptRemaining = 1;
+  /// Lets each of [files] from [senderUid] in once, without a prompt.
+  void approveIncomingFiles(
+    Iterable<ApprovedIncomingFile> files, {
+    String? senderUid,
+  }) =>
+      _incomingApprovals.approve(files, senderUid: senderUid);
 
-  void setAutoAcceptForCount(int count) {
-    if (count <= 0) return;
-    _autoAcceptRemaining = count;
-  }
-
-  void clearAutoAccept() => _autoAcceptRemaining = 0;
+  void clearAutoAccept() => _incomingApprovals.clear();
 
   void setHostedFile(PlatformFile? file) => _hostedFile = file;
 

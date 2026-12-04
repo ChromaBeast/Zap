@@ -26,16 +26,28 @@ class _IncomingFinalizeDecision {
   final bool skipped;
 }
 
+ReceivePreferencesService? _registeredReceivePreferences() =>
+    Zap.isRegistered<ReceivePreferencesService>()
+        ? Zap.find<ReceivePreferencesService>()
+        : null;
+
 Future<_IncomingReceiveResolution> _resolveIncomingReceiveResolution(
   WebRTCManager manager, {
   WebRTCTransferSession? session,
 }) async {
   final targetSession = session ?? manager._session;
-  final receivePrefs = Zap.find<ReceivePreferencesService>();
+  final receivePrefs = _registeredReceivePreferences()!;
   final pendingPlan = receivePrefs.pendingPlan;
+  // A plan entry applies only to its own file, so a stale plan never renames
+  // a later file or holds it to another file's checksum.
   final plannedFile =
       pendingPlan?.fileForTransfer(targetSession.incomingTransferId) ??
-          (pendingPlan?.files.length == 1 ? pendingPlan?.files.first : null);
+          pendingPlan?.files
+              .where((file) =>
+                  file.transferId == null &&
+                  file.size == targetSession.expectedSize &&
+                  file.fileName == targetSession.incomingFileName)
+              .firstOrNull;
   final defaultDir = await getZapDownloadDirectory();
   final destinationDirectory =
       pendingPlan?.destinationDirectory.isNotEmpty == true

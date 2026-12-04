@@ -32,7 +32,11 @@ extension OfflineNearbyReceive on OfflineNearbyService {
       allowFriendClaim: true,
     );
 
-    if ((admission.shouldAutoAccept ||
+    // The uid came inside the sender's own payload, so it is only a claim
+    // unless the session was keyed with the friend LAN secret. A bare claim
+    // of being this account or a friend gets the prompt, never auto-accept.
+    if (secureSession.friendAuthenticated &&
+        (admission.shouldAutoAccept ||
             (secureSession.friendPreaccepted &&
                 admission.shouldNotifyForClaim)) &&
         initialHealth.writable &&

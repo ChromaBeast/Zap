@@ -65,8 +65,8 @@ import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_request_payload.dart';
 import 'offline_nearby_cipher_factory.dart';
 import 'offline_nearby_receive_digest.dart';
+import 'offline_nearby_pairing.dart';
 import 'offline_nearby_stream_frames.dart';
-
 part 'offline_nearby_internal_models.dart';
 part 'offline_nearby_peer.dart';
 part 'offline_nearby_security_identity.dart';

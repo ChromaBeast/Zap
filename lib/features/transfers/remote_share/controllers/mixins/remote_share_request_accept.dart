@@ -17,11 +17,10 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
     }
 
     final files = request.files;
-    if (files.isNotEmpty) {
-      _webRTCManager.setAutoAcceptForCount(files.length);
-    } else {
-      _webRTCManager.setAutoAcceptNext();
-    }
+    _webRTCManager.approveIncomingFiles(
+      approvedIncomingFiles(request),
+      senderUid: request.senderId,
+    );
     _telemetry.event(request.id, 'incoming_request_accept_started', data: {
       'deviceId': deviceId,
       'fileCount': files.isNotEmpty ? files.length : 1,

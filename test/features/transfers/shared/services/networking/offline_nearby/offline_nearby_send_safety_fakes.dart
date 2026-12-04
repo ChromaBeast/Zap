@@ -61,16 +61,23 @@ class SendHttp extends Fake implements HttpClient {
   Object? uploadError;
   int uploads = 0;
 
+  /// Answers like a receiver from before committed verification codes.
+  bool legacyReceiver = false;
+  int requests = 0;
+  int reveals = 0;
+
   @override
   Future<HttpClientRequest> getUrl(Uri url) async => _Request(() {
         if (url.path.endsWith('capabilities')) {
-          return '{}';
+          return legacyReceiver ? '{}' : '{"codeCommit":true}';
         }
         return '{"nextChunkIndex":0}';
       });
 
   @override
   Future<HttpClientRequest> postUrl(Uri url) async {
+    if (url.path.endsWith('request')) requests++;
+    if (url.path.endsWith('reveal')) reveals++;
     if (url.path.endsWith('request') && requestError != null) {
       throw requestError!;
     }
@@ -80,7 +87,10 @@ class SendHttp extends Fake implements HttpClient {
           statusCode: HttpStatus.forbidden);
     }
     return _Request(() => url.path.endsWith('request')
-        ? jsonEncode({'acceptedFileIds': reject ? [] : acceptedIds()})
+        ? jsonEncode({
+            'acceptedFileIds': reject ? [] : acceptedIds(),
+            'codeNonce': base64UrlEncode(List<int>.filled(16, 7)),
+          })
         : '{}');
   }
 
@@ -98,6 +108,8 @@ class SendHttp extends Fake implements HttpClient {
 class _Headers extends Fake implements HttpHeaders {
   @override
   void set(String name, Object value, {bool preserveHeaderCase = false}) {}
+  @override
+  set contentType(ContentType? value) {}
 }
 
 class _Request extends Fake implements HttpClientRequest {
