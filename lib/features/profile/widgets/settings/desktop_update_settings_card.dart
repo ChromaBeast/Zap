@@ -1,3 +1,4 @@
+import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/features/profile/widgets/settings/settings_section_label.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -24,7 +25,7 @@ class _DesktopUpdateSettingsCardState extends State<DesktopUpdateSettingsCard> {
     try {
       await service.setMode(value);
     } catch (_) {
-      AppToast.error('Could not save update preference. Please try again.');
+      AppToast.error(AppCopy.text('uiUpdatePreferenceSaveFailed'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

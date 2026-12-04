@@ -19,12 +19,9 @@ AuthFeedbackMessage authFeedbackMessage(
 }) {
   if (error is FirebaseAuthException) {
     if (error.code == 'keychain-error') {
-      final hi = AppCopy.language.startsWith('hi');
       return AuthFeedbackMessage(
         title: fallbackTitle,
-        detail: hi
-            ? 'ज़ैप सुरक्षित कीचेन तक नहीं पहुँच सका। नया Mac बिल्ड इंस्टॉल करें और macOS के पूछने पर कीचेन की अनुमति दें।'
-            : 'Zap could not access secure Keychain storage. Install the latest Mac build and approve macOS Keychain access if prompted.',
+        detail: AppCopy.text('uiKeychainError'),
       );
     }
     final message = switch (error.code) {

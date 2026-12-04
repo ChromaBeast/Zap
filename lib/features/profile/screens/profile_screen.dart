@@ -61,7 +61,7 @@ class ProfileScreen extends ConsumerWidget {
 
         final userName = user?.displayName?.trim().isNotEmpty == true
             ? user!.displayName!.trim()
-            : 'Zap user';
+            : AppCopy.text('uiZapUser');
         final userEmail = user?.email ?? 'user@example.com';
         final username =
             userEmail.contains('@') ? userEmail.split('@').first : userEmail;

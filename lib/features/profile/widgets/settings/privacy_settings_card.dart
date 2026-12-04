@@ -34,8 +34,8 @@ class _PrivacySettingsCardState extends State<PrivacySettingsCard> {
           const SettingsHairlineDivider(),
           AppSettingsTile(
             icon: Icons.analytics_outlined,
-            title: 'Help us improve the product',
-            subtitle: 'Share anonymous connection and performance data',
+            title: AppCopy.text('uiAnalyticsTitle'),
+            subtitle: AppCopy.text('uiAnalyticsSubtitle'),
             trailing: AppToggle(
               value: _helpImprove,
               onChanged: (val) {

@@ -3891,4 +3891,306 @@ class AppLocalizationsId extends AppLocalizations {
   String uiNavItemWithCount(String p0, String p1) {
     return '$p0, $p1 baru';
   }
+
+  @override
+  String get uiSignOut => 'Keluar';
+
+  @override
+  String get uiHandleRules =>
+      'Nama pengguna hanya boleh berisi huruf, angka, dan garis bawah (3-20 karakter)';
+
+  @override
+  String get uiHandleAvailable => 'Tersedia';
+
+  @override
+  String get uiHandleTaken => 'Nama pengguna itu sudah dipakai';
+
+  @override
+  String get uiHandleCheckFailed =>
+      'Tidak dapat memeriksa ketersediaan. Coba lagi.';
+
+  @override
+  String get uiRestartApp => 'Mulai ulang aplikasi';
+
+  @override
+  String get uiZapUser => 'Pengguna Zap';
+
+  @override
+  String get uiSetupFilesReady => 'Pemilih file siap digunakan.';
+
+  @override
+  String get uiSetupNoSetupNeeded => 'Tidak perlu pengaturan';
+
+  @override
+  String get uiSetupCameraWeb =>
+      'Browser Anda akan meminta akses kamera saat memindai.';
+
+  @override
+  String get uiSetupCameraReady => 'Sudah terlihat resmi!';
+
+  @override
+  String get uiSetupNearbyTitle => 'Berbagi di sekitar';
+
+  @override
+  String get uiSetupNearbyReady =>
+      'Zap dapat menemukan ponsel di sekitar Anda.';
+
+  @override
+  String get uiSetupNotificationsReady => 'Peringatan transfer aktif!';
+
+  @override
+  String uiSetupTimeSeconds(String p0) {
+    return '~ $p0 dtk';
+  }
+
+  @override
+  String get uiChecklistAllActive => 'Semua aktif!';
+
+  @override
+  String get uiChecklistHalfway => 'Sudah lebih dari setengah jalan!';
+
+  @override
+  String get uiChecklistGreatStart => 'Awal yang bagus! Lanjutkan.';
+
+  @override
+  String get uiChecklistAlreadyDone => 'Sudah selesai';
+
+  @override
+  String get uiSaveFolderIos =>
+      'Disimpan ke folder dokumen aplikasi (dikelola iOS)';
+
+  @override
+  String get uiSaveFolderAndroid =>
+      'Disimpan ke Downloads/Zap (dikelola Android)';
+
+  @override
+  String get uiChooseDefaultReceiveFolder => 'Pilih folder penerimaan default';
+
+  @override
+  String get uiSaveFolderWeb => 'Unduhan disimpan oleh browser Anda.';
+
+  @override
+  String get uiAnalyticsTitle => 'Bantu kami meningkatkan produk';
+
+  @override
+  String get uiAnalyticsSubtitle => 'Bagikan data koneksi dan performa anonim';
+
+  @override
+  String get uiUpdatePreferenceSaveFailed =>
+      'Tidak dapat menyimpan preferensi pembaruan. Coba lagi.';
+
+  @override
+  String get uiDiscoveryOn =>
+      'Orang kini dapat menemukan Anda lewat nama pengguna';
+
+  @override
+  String get uiDiscoveryOff => 'Pencarian lewat nama pengguna dimatikan';
+
+  @override
+  String get uiVisibilityUpdated => 'Visibilitas diperbarui';
+
+  @override
+  String get uiFriendRequestsOn => 'Permintaan teman diaktifkan';
+
+  @override
+  String get uiFriendRequestsOff => 'Permintaan teman dimatikan';
+
+  @override
+  String get uiPresenceOnline => 'Anda terlihat online oleh teman';
+
+  @override
+  String get uiPresenceOffline => 'Anda kini terlihat offline';
+
+  @override
+  String get uiTurnOnNotifications => 'Aktifkan notifikasi';
+
+  @override
+  String get uiOpenSystemSettings => 'Buka pengaturan sistem';
+
+  @override
+  String get uiNoDevicesFound => 'Tidak ada perangkat ditemukan';
+
+  @override
+  String get uiFriendRequestSent => 'Permintaan terkirim';
+
+  @override
+  String get uiFriendRequestReceived => 'Permintaan diterima';
+
+  @override
+  String get uiNoPendingRequests => 'Tidak ada permintaan tertunda';
+
+  @override
+  String get uiNoPendingRequestsBody => 'Permintaan baru akan muncul di sini.';
+
+  @override
+  String get uiAddFirstFriend => 'Tambahkan teman pertama Anda';
+
+  @override
+  String get uiAddFirstFriendBody =>
+      'Bagikan file lewat internet dengan orang yang Anda percaya.';
+
+  @override
+  String uiIncomingRequestFrom(String p0) {
+    return 'Permintaan masuk • $p0';
+  }
+
+  @override
+  String get uiRemoveSavedDeviceTitle => 'Hapus perangkat tersimpan?';
+
+  @override
+  String uiRemoveSavedDeviceBody(String p0, String p1) {
+    return 'Hapus “$p0” dari daftar perangkat? Perangkat ini akan muncul lagi jika Anda membuka Zap di sana.\n\nTerakhir aktif: $p1';
+  }
+
+  @override
+  String get uiSavedDeviceRemoved => 'Perangkat tersimpan dihapus';
+
+  @override
+  String get uiRemoveDeviceFailed =>
+      'Tidak dapat menghapus perangkat. Coba lagi.';
+
+  @override
+  String uiSentToPeer(String p0) {
+    return 'Dikirim ke $p0';
+  }
+
+  @override
+  String uiReceivedFromPeer(String p0) {
+    return 'Diterima dari $p0';
+  }
+
+  @override
+  String get uiDismissPreview => 'Tutup pratinjau';
+
+  @override
+  String get uiCategoryMusicAudio => 'Musik & Audio';
+
+  @override
+  String get uiCategoryDocuments => 'Dokumen';
+
+  @override
+  String get uiCategoryArchives => 'Arsip';
+
+  @override
+  String get uiTransferWasCancelled => 'Transfer dibatalkan.';
+
+  @override
+  String get uiTransferFailedToComplete => 'Transfer gagal diselesaikan.';
+
+  @override
+  String get uiInvalidQrCode => 'Kode QR tidak valid';
+
+  @override
+  String get uiFileSendFailed => 'Gagal mengirim file';
+
+  @override
+  String get uiNoNotificationsYet => 'Belum ada notifikasi';
+
+  @override
+  String get uiNoNotificationsBody =>
+      'Pembaruan transfer dan permintaan teman akan muncul di sini.';
+
+  @override
+  String uiAlertSettingOn(String p0) {
+    return '$p0 aktif';
+  }
+
+  @override
+  String uiAlertSettingOff(String p0) {
+    return '$p0 nonaktif';
+  }
+
+  @override
+  String get uiGreetingAnonymous => 'Halo';
+
+  @override
+  String uiGreetingNamed(String p0) {
+    return 'Halo, $p0';
+  }
+
+  @override
+  String get uiKeychainError =>
+      'Zap tidak dapat mengakses Keychain yang aman. Instal build Mac terbaru dan izinkan akses Keychain macOS jika diminta.';
+
+  @override
+  String get uiDesktopUpdateTitle => 'Pembaruan aplikasi';
+
+  @override
+  String get uiDesktopUpdatePreference => 'Preferensi pembaruan';
+
+  @override
+  String get uiDesktopUpdateManual => 'Hanya pemeriksaan manual';
+
+  @override
+  String get uiDesktopUpdateNotify => 'Beri tahu saat memulai';
+
+  @override
+  String get uiDesktopUpdateAutomatic => 'Instal otomatis saat memulai';
+
+  @override
+  String get uiDesktopUpdateCheck => 'Periksa pembaruan';
+
+  @override
+  String get uiDesktopUpdateInstall => 'Instal dan mulai ulang';
+
+  @override
+  String get uiDesktopUpdateCancel => 'Batalkan pembaruan tertunda';
+
+  @override
+  String get uiDesktopUpdateDescription =>
+      'Pemeriksaan diulang setiap 6 jam selama Zap berjalan. Pembaruan menunggu transfer aktif selesai.';
+
+  @override
+  String get uiDesktopUpdateManualDescription =>
+      'Zap hanya memeriksa saat Anda memilih Periksa pembaruan. Instalasi menunggu transfer aktif selesai.';
+
+  @override
+  String get uiDesktopUpdateUnconfigured =>
+      'Pembaruan tidak tersedia di build ini. Instal rilis resmi.';
+
+  @override
+  String get uiDesktopUpdateAvailableTitle => 'Pembaruan Zap tersedia';
+
+  @override
+  String uiDesktopUpdateAvailableBody(String p0) {
+    return 'Zap $p0 siap. Buka Pengaturan → Pembaruan aplikasi untuk menginstal.';
+  }
+
+  @override
+  String get uiDesktopUpdateIdle => 'Periksa saat Anda siap.';
+
+  @override
+  String get uiDesktopUpdateChecking => 'Memeriksa pembaruan…';
+
+  @override
+  String get uiDesktopUpdateCurrent => 'Anda memakai versi terbaru.';
+
+  @override
+  String uiDesktopUpdateVersionAvailable(String p0) {
+    return 'Versi $p0 tersedia.';
+  }
+
+  @override
+  String uiDesktopUpdateDownloading(String p0) {
+    return 'Mengunduh pembaruan… $p0%';
+  }
+
+  @override
+  String get uiDesktopUpdateWaiting =>
+      'Pembaruan terunduh. Menunggu transfer selesai sebelum memulai ulang.';
+
+  @override
+  String get uiDesktopUpdateInstalling =>
+      'Menginstal pembaruan. Zap akan dibuka lagi…';
+
+  @override
+  String get uiDesktopUpdateReadOnly =>
+      'Pindahkan Zap ke folder Applications yang dapat ditulis, lalu coba perbarui lagi.';
+
+  @override
+  String get uiDesktopUpdateFailed =>
+      'Pembaruan tidak dapat diselesaikan. Periksa koneksi Anda dan coba lagi.';
+
+  @override
+  String get uiChecklistGetStarted => 'Ayo kita siapkan!';
 }

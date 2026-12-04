@@ -3923,4 +3923,308 @@ class AppLocalizationsPt extends AppLocalizations {
   String uiNavItemWithCount(String p0, String p1) {
     return '$p0, $p1 novos';
   }
+
+  @override
+  String get uiSignOut => 'Sair';
+
+  @override
+  String get uiHandleRules =>
+      'Nomes de usuário só podem ter letras, números e sublinhados (3-20 caracteres)';
+
+  @override
+  String get uiHandleAvailable => 'Disponível';
+
+  @override
+  String get uiHandleTaken => 'Esse nome de usuário já está em uso';
+
+  @override
+  String get uiHandleCheckFailed =>
+      'Não foi possível verificar a disponibilidade. Tente novamente.';
+
+  @override
+  String get uiRestartApp => 'Reiniciar o app';
+
+  @override
+  String get uiZapUser => 'Usuário do Zap';
+
+  @override
+  String get uiSetupFilesReady => 'O seletor de arquivos está pronto.';
+
+  @override
+  String get uiSetupNoSetupNeeded => 'Nenhuma configuração necessária';
+
+  @override
+  String get uiSetupCameraWeb =>
+      'Seu navegador pede acesso à câmera quando você escaneia.';
+
+  @override
+  String get uiSetupCameraReady => 'Já está com cara de oficial!';
+
+  @override
+  String get uiSetupNearbyTitle => 'Compartilhar por perto';
+
+  @override
+  String get uiSetupNearbyReady => 'O Zap pode encontrar celulares por perto.';
+
+  @override
+  String get uiSetupNotificationsReady => 'Alertas de transferência ativados!';
+
+  @override
+  String uiSetupTimeSeconds(String p0) {
+    return '~ $p0 s';
+  }
+
+  @override
+  String get uiChecklistAllActive => 'Tudo ativo!';
+
+  @override
+  String get uiChecklistHalfway => 'Mais da metade concluída!';
+
+  @override
+  String get uiChecklistGreatStart => 'Ótimo começo! Continue.';
+
+  @override
+  String get uiChecklistAlreadyDone => 'Já feito';
+
+  @override
+  String get uiSaveFolderIos =>
+      'Salvando na pasta de documentos do app (gerenciada pelo iOS)';
+
+  @override
+  String get uiSaveFolderAndroid =>
+      'Salvando em Downloads/Zap (gerenciada pelo Android)';
+
+  @override
+  String get uiChooseDefaultReceiveFolder =>
+      'Escolher a pasta padrão de recebimento';
+
+  @override
+  String get uiSaveFolderWeb => 'Os downloads são salvos pelo seu navegador.';
+
+  @override
+  String get uiAnalyticsTitle => 'Ajude-nos a melhorar o produto';
+
+  @override
+  String get uiAnalyticsSubtitle =>
+      'Compartilhar dados anônimos de conexão e desempenho';
+
+  @override
+  String get uiUpdatePreferenceSaveFailed =>
+      'Não foi possível salvar a preferência de atualização. Tente novamente.';
+
+  @override
+  String get uiDiscoveryOn =>
+      'Agora as pessoas podem encontrar você pelo nome de usuário';
+
+  @override
+  String get uiDiscoveryOff => 'Busca por nome de usuário desativada';
+
+  @override
+  String get uiVisibilityUpdated => 'Visibilidade atualizada';
+
+  @override
+  String get uiFriendRequestsOn => 'Pedidos de amizade ativados';
+
+  @override
+  String get uiFriendRequestsOff => 'Pedidos de amizade desativados';
+
+  @override
+  String get uiPresenceOnline => 'Você aparece online para os amigos';
+
+  @override
+  String get uiPresenceOffline => 'Agora você aparece offline';
+
+  @override
+  String get uiTurnOnNotifications => 'Ativar notificações';
+
+  @override
+  String get uiOpenSystemSettings => 'Abrir configurações do sistema';
+
+  @override
+  String get uiNoDevicesFound => 'Nenhum dispositivo encontrado';
+
+  @override
+  String get uiFriendRequestSent => 'Pedido enviado';
+
+  @override
+  String get uiFriendRequestReceived => 'Pedido recebido';
+
+  @override
+  String get uiNoPendingRequests => 'Nenhum pedido pendente';
+
+  @override
+  String get uiNoPendingRequestsBody => 'Novos pedidos aparecerão aqui.';
+
+  @override
+  String get uiAddFirstFriend => 'Adicione seu primeiro amigo';
+
+  @override
+  String get uiAddFirstFriendBody =>
+      'Compartilhe arquivos pela internet com quem você confia.';
+
+  @override
+  String uiIncomingRequestFrom(String p0) {
+    return 'Pedido recebido • $p0';
+  }
+
+  @override
+  String get uiRemoveSavedDeviceTitle => 'Remover dispositivo salvo?';
+
+  @override
+  String uiRemoveSavedDeviceBody(String p0, String p1) {
+    return 'Remover “$p0” da sua lista de dispositivos? Ele aparecerá de novo se você abrir o Zap nesse dispositivo.\n\nÚltima atividade: $p1';
+  }
+
+  @override
+  String get uiSavedDeviceRemoved => 'Dispositivo salvo removido';
+
+  @override
+  String get uiRemoveDeviceFailed =>
+      'Não foi possível remover o dispositivo. Tente novamente.';
+
+  @override
+  String uiSentToPeer(String p0) {
+    return 'Enviado para $p0';
+  }
+
+  @override
+  String uiReceivedFromPeer(String p0) {
+    return 'Recebido de $p0';
+  }
+
+  @override
+  String get uiDismissPreview => 'Fechar prévia';
+
+  @override
+  String get uiCategoryMusicAudio => 'Música e áudio';
+
+  @override
+  String get uiCategoryDocuments => 'Documentos';
+
+  @override
+  String get uiCategoryArchives => 'Arquivos compactados';
+
+  @override
+  String get uiTransferWasCancelled => 'A transferência foi cancelada.';
+
+  @override
+  String get uiTransferFailedToComplete =>
+      'Não foi possível concluir a transferência.';
+
+  @override
+  String get uiInvalidQrCode => 'Código QR inválido';
+
+  @override
+  String get uiFileSendFailed => 'Falha ao enviar o arquivo';
+
+  @override
+  String get uiNoNotificationsYet => 'Nenhuma notificação ainda';
+
+  @override
+  String get uiNoNotificationsBody =>
+      'Atualizações de transferências e pedidos de amizade aparecerão aqui.';
+
+  @override
+  String uiAlertSettingOn(String p0) {
+    return '$p0: ativado';
+  }
+
+  @override
+  String uiAlertSettingOff(String p0) {
+    return '$p0: desativado';
+  }
+
+  @override
+  String get uiGreetingAnonymous => 'Olá';
+
+  @override
+  String uiGreetingNamed(String p0) {
+    return 'Olá, $p0';
+  }
+
+  @override
+  String get uiKeychainError =>
+      'O Zap não conseguiu acessar o Keychain seguro. Instale a versão mais recente para Mac e permita o acesso ao Keychain do macOS se solicitado.';
+
+  @override
+  String get uiDesktopUpdateTitle => 'Atualizações do app';
+
+  @override
+  String get uiDesktopUpdatePreference => 'Preferência de atualização';
+
+  @override
+  String get uiDesktopUpdateManual => 'Apenas verificações manuais';
+
+  @override
+  String get uiDesktopUpdateNotify => 'Avisar ao iniciar';
+
+  @override
+  String get uiDesktopUpdateAutomatic => 'Instalar automaticamente ao iniciar';
+
+  @override
+  String get uiDesktopUpdateCheck => 'Verificar atualizações';
+
+  @override
+  String get uiDesktopUpdateInstall => 'Instalar e reiniciar';
+
+  @override
+  String get uiDesktopUpdateCancel => 'Cancelar atualização pendente';
+
+  @override
+  String get uiDesktopUpdateDescription =>
+      'A verificação se repete a cada 6 horas enquanto o Zap está aberto. As atualizações esperam as transferências ativas terminarem.';
+
+  @override
+  String get uiDesktopUpdateManualDescription =>
+      'O Zap só verifica quando você escolhe Verificar atualizações. A instalação espera as transferências ativas terminarem.';
+
+  @override
+  String get uiDesktopUpdateUnconfigured =>
+      'Atualizações não estão disponíveis nesta versão. Instale uma versão oficial.';
+
+  @override
+  String get uiDesktopUpdateAvailableTitle => 'Há uma atualização do Zap';
+
+  @override
+  String uiDesktopUpdateAvailableBody(String p0) {
+    return 'O Zap $p0 está pronto. Abra Configurações → Atualizações do app para instalar.';
+  }
+
+  @override
+  String get uiDesktopUpdateIdle => 'Verifique quando quiser.';
+
+  @override
+  String get uiDesktopUpdateChecking => 'Verificando atualizações…';
+
+  @override
+  String get uiDesktopUpdateCurrent => 'Você tem a versão mais recente.';
+
+  @override
+  String uiDesktopUpdateVersionAvailable(String p0) {
+    return 'A versão $p0 está disponível.';
+  }
+
+  @override
+  String uiDesktopUpdateDownloading(String p0) {
+    return 'Baixando atualização… $p0%';
+  }
+
+  @override
+  String get uiDesktopUpdateWaiting =>
+      'Atualização baixada. Aguardando as transferências terminarem para reiniciar.';
+
+  @override
+  String get uiDesktopUpdateInstalling =>
+      'Instalando atualização. O Zap será reaberto…';
+
+  @override
+  String get uiDesktopUpdateReadOnly =>
+      'Mova o Zap para uma pasta Aplicativos com permissão de escrita e tente atualizar de novo.';
+
+  @override
+  String get uiDesktopUpdateFailed =>
+      'Não foi possível concluir a atualização. Verifique sua conexão e tente novamente.';
+
+  @override
+  String get uiChecklistGetStarted => 'Vamos configurar tudo!';
 }

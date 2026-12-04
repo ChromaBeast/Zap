@@ -40,8 +40,8 @@ class RequestsTab extends StatelessWidget {
         return ResponsiveContent(
           child: AppEmptyState(
             icon: const FriendEmptyIcon(icon: Icons.inbox_outlined),
-            headline: 'No pending requests',
-            subtext: 'New requests will show up here.',
+            headline: AppCopy.text('uiNoPendingRequests'),
+            subtext: AppCopy.text('uiNoPendingRequestsBody'),
           ),
         );
       }

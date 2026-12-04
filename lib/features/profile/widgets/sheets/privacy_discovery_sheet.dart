@@ -176,8 +176,8 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
     await _savePreferences(
       prefs.copyWith(handleSearchEnabled: value),
       successMessage: value
-          ? 'People can now find you by username'
-          : 'Username discovery turned off',
+          ? AppCopy.text('uiDiscoveryOn')
+          : AppCopy.text('uiDiscoveryOff'),
     );
   }
 
@@ -186,7 +186,7 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
     if (prefs == null) return;
     await _savePreferences(
       prefs.copyWith(visibility: value),
-      successMessage: 'Visibility updated',
+      successMessage: AppCopy.text('uiVisibilityUpdated'),
     );
   }
 
@@ -196,7 +196,7 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
     await _savePreferences(
       prefs.copyWith(acceptsInvites: value),
       successMessage:
-          value ? 'Friend requests turned on' : 'Friend requests turned off',
+          AppCopy.text(value ? 'uiFriendRequestsOn' : 'uiFriendRequestsOff'),
     );
   }
 
@@ -206,7 +206,7 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
     await _savePreferences(
       prefs.copyWith(shareOnlineStatus: value),
       successMessage:
-          value ? 'You appear online to friends' : 'You now appear offline',
+          AppCopy.text(value ? 'uiPresenceOnline' : 'uiPresenceOffline'),
       // Routed through FriendsService so the RTDB presence node is rewritten
       // straight away, not just the Firestore preference.
       write: () => _friendsService.setOnlineStatusSharing(value),

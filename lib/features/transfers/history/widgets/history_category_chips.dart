@@ -18,9 +18,9 @@ class HistoryCategoryChips extends StatelessWidget {
       HistoryCategory.all => AppCopy.text('ui1ed50feb'),
       HistoryCategory.images => AppCopy.text('ui17ec53cb'),
       HistoryCategory.videos => AppCopy.text('ui63609fed'),
-      HistoryCategory.audio => 'Music & Audio',
-      HistoryCategory.documents => 'Documents',
-      HistoryCategory.archives => 'Archives',
+      HistoryCategory.audio => AppCopy.text('uiCategoryMusicAudio'),
+      HistoryCategory.documents => AppCopy.text('uiCategoryDocuments'),
+      HistoryCategory.archives => AppCopy.text('uiCategoryArchives'),
     };
   }
 

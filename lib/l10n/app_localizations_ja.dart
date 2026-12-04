@@ -3749,4 +3749,294 @@ class AppLocalizationsJa extends AppLocalizations {
   String uiNavItemWithCount(String p0, String p1) {
     return '$p0、新着$p1件';
   }
+
+  @override
+  String get uiSignOut => 'サインアウト';
+
+  @override
+  String get uiHandleRules => 'ユーザー名に使えるのは英字、数字、アンダースコアのみです（3〜20文字）';
+
+  @override
+  String get uiHandleAvailable => '利用できます';
+
+  @override
+  String get uiHandleTaken => 'このユーザー名は使用されています';
+
+  @override
+  String get uiHandleCheckFailed => '利用可能か確認できませんでした。もう一度お試しください。';
+
+  @override
+  String get uiRestartApp => 'アプリを再起動';
+
+  @override
+  String get uiZapUser => 'Zap ユーザー';
+
+  @override
+  String get uiSetupFilesReady => 'ファイル選択を使用できます。';
+
+  @override
+  String get uiSetupNoSetupNeeded => '設定は不要です';
+
+  @override
+  String get uiSetupCameraWeb => 'スキャン時にブラウザーがカメラへのアクセスを求めます。';
+
+  @override
+  String get uiSetupCameraReady => '準備万端です！';
+
+  @override
+  String get uiSetupNearbyTitle => '近くの共有';
+
+  @override
+  String get uiSetupNearbyReady => 'Zap は近くのスマートフォンを見つけられます。';
+
+  @override
+  String get uiSetupNotificationsReady => '転送の通知が有効になりました！';
+
+  @override
+  String uiSetupTimeSeconds(String p0) {
+    return '約$p0秒';
+  }
+
+  @override
+  String get uiChecklistAllActive => 'すべて有効です！';
+
+  @override
+  String get uiChecklistHalfway => '半分以上完了しました！';
+
+  @override
+  String get uiChecklistGreatStart => 'いいスタートです！続けましょう。';
+
+  @override
+  String get uiChecklistAlreadyDone => '完了済み';
+
+  @override
+  String get uiSaveFolderIos => 'アプリの書類フォルダーに保存（iOS が管理）';
+
+  @override
+  String get uiSaveFolderAndroid => 'Downloads/Zap に保存（Android が管理）';
+
+  @override
+  String get uiChooseDefaultReceiveFolder => '既定の受信フォルダーを選択';
+
+  @override
+  String get uiSaveFolderWeb => 'ダウンロードはブラウザーが保存します。';
+
+  @override
+  String get uiAnalyticsTitle => '製品の改善にご協力ください';
+
+  @override
+  String get uiAnalyticsSubtitle => '匿名の接続・パフォーマンスデータを共有';
+
+  @override
+  String get uiUpdatePreferenceSaveFailed =>
+      'アップデートの設定を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get uiDiscoveryOn => 'ユーザー名で見つけてもらえるようになりました';
+
+  @override
+  String get uiDiscoveryOff => 'ユーザー名での検索をオフにしました';
+
+  @override
+  String get uiVisibilityUpdated => '公開範囲を更新しました';
+
+  @override
+  String get uiFriendRequestsOn => '友達リクエストをオンにしました';
+
+  @override
+  String get uiFriendRequestsOff => '友達リクエストをオフにしました';
+
+  @override
+  String get uiPresenceOnline => '友達にオンラインと表示されます';
+
+  @override
+  String get uiPresenceOffline => 'オフラインと表示されるようになりました';
+
+  @override
+  String get uiTurnOnNotifications => '通知をオンにする';
+
+  @override
+  String get uiOpenSystemSettings => 'システム設定を開く';
+
+  @override
+  String get uiNoDevicesFound => 'デバイスが見つかりません';
+
+  @override
+  String get uiFriendRequestSent => 'リクエスト送信済み';
+
+  @override
+  String get uiFriendRequestReceived => 'リクエストを受信';
+
+  @override
+  String get uiNoPendingRequests => '保留中のリクエストはありません';
+
+  @override
+  String get uiNoPendingRequestsBody => '新しいリクエストはここに表示されます。';
+
+  @override
+  String get uiAddFirstFriend => '最初の友達を追加';
+
+  @override
+  String get uiAddFirstFriendBody => '信頼できる相手とインターネット経由でファイルを共有しましょう。';
+
+  @override
+  String uiIncomingRequestFrom(String p0) {
+    return '受信リクエスト • $p0';
+  }
+
+  @override
+  String get uiRemoveSavedDeviceTitle => '保存したデバイスを削除しますか？';
+
+  @override
+  String uiRemoveSavedDeviceBody(String p0, String p1) {
+    return '「$p0」をデバイス一覧から削除しますか？そのデバイスで Zap を開くと再び表示されます。\n\n最終アクティブ：$p1';
+  }
+
+  @override
+  String get uiSavedDeviceRemoved => '保存したデバイスを削除しました';
+
+  @override
+  String get uiRemoveDeviceFailed => 'デバイスを削除できませんでした。もう一度お試しください。';
+
+  @override
+  String uiSentToPeer(String p0) {
+    return '$p0 に送信';
+  }
+
+  @override
+  String uiReceivedFromPeer(String p0) {
+    return '$p0 から受信';
+  }
+
+  @override
+  String get uiDismissPreview => 'プレビューを閉じる';
+
+  @override
+  String get uiCategoryMusicAudio => '音楽・オーディオ';
+
+  @override
+  String get uiCategoryDocuments => '書類';
+
+  @override
+  String get uiCategoryArchives => 'アーカイブ';
+
+  @override
+  String get uiTransferWasCancelled => '転送はキャンセルされました。';
+
+  @override
+  String get uiTransferFailedToComplete => '転送を完了できませんでした。';
+
+  @override
+  String get uiInvalidQrCode => '無効な QR コード';
+
+  @override
+  String get uiFileSendFailed => 'ファイルを送信できませんでした';
+
+  @override
+  String get uiNoNotificationsYet => 'まだ通知はありません';
+
+  @override
+  String get uiNoNotificationsBody => '転送の更新や友達リクエストがここに表示されます。';
+
+  @override
+  String uiAlertSettingOn(String p0) {
+    return '$p0：オン';
+  }
+
+  @override
+  String uiAlertSettingOff(String p0) {
+    return '$p0：オフ';
+  }
+
+  @override
+  String get uiGreetingAnonymous => 'こんにちは';
+
+  @override
+  String uiGreetingNamed(String p0) {
+    return 'こんにちは、$p0さん';
+  }
+
+  @override
+  String get uiKeychainError =>
+      'Zap が安全なキーチェーンにアクセスできませんでした。最新の Mac 版をインストールし、求められたら macOS のキーチェーンへのアクセスを許可してください。';
+
+  @override
+  String get uiDesktopUpdateTitle => 'アプリのアップデート';
+
+  @override
+  String get uiDesktopUpdatePreference => 'アップデートの設定';
+
+  @override
+  String get uiDesktopUpdateManual => '手動確認のみ';
+
+  @override
+  String get uiDesktopUpdateNotify => '起動時に通知';
+
+  @override
+  String get uiDesktopUpdateAutomatic => '起動時に自動インストール';
+
+  @override
+  String get uiDesktopUpdateCheck => 'アップデートを確認';
+
+  @override
+  String get uiDesktopUpdateInstall => 'インストールして再起動';
+
+  @override
+  String get uiDesktopUpdateCancel => '保留中のアップデートをキャンセル';
+
+  @override
+  String get uiDesktopUpdateDescription =>
+      'Zap の実行中は 6 時間ごとに確認します。アップデートは進行中の転送が終わるまで待ちます。';
+
+  @override
+  String get uiDesktopUpdateManualDescription =>
+      'Zap は「アップデートを確認」を選んだときだけ確認します。インストールは進行中の転送が終わるまで待ちます。';
+
+  @override
+  String get uiDesktopUpdateUnconfigured =>
+      'このビルドではアップデートを利用できません。公式リリースをインストールしてください。';
+
+  @override
+  String get uiDesktopUpdateAvailableTitle => 'Zap のアップデートがあります';
+
+  @override
+  String uiDesktopUpdateAvailableBody(String p0) {
+    return 'Zap $p0 の準備ができました。設定 → アプリのアップデートからインストールしてください。';
+  }
+
+  @override
+  String get uiDesktopUpdateIdle => '準備ができたら確認してください。';
+
+  @override
+  String get uiDesktopUpdateChecking => 'アップデートを確認しています…';
+
+  @override
+  String get uiDesktopUpdateCurrent => '最新バージョンです。';
+
+  @override
+  String uiDesktopUpdateVersionAvailable(String p0) {
+    return 'バージョン $p0 が利用できます。';
+  }
+
+  @override
+  String uiDesktopUpdateDownloading(String p0) {
+    return 'アップデートをダウンロード中… $p0%';
+  }
+
+  @override
+  String get uiDesktopUpdateWaiting =>
+      'アップデートをダウンロードしました。再起動の前に転送が終わるのを待っています。';
+
+  @override
+  String get uiDesktopUpdateInstalling => 'アップデートをインストール中です。Zap は再度開きます…';
+
+  @override
+  String get uiDesktopUpdateReadOnly =>
+      'Zap を書き込み可能なアプリケーションフォルダーに移動してから、もう一度アップデートしてください。';
+
+  @override
+  String get uiDesktopUpdateFailed => 'アップデートを完了できませんでした。接続を確認してもう一度お試しください。';
+
+  @override
+  String get uiChecklistGetStarted => 'セットアップを始めましょう！';
 }

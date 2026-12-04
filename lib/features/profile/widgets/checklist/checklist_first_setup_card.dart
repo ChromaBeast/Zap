@@ -61,7 +61,7 @@ class ChecklistFirstSetupCard extends StatelessWidget {
           ],
           if (completedItems.isNotEmpty) ...[
             const SizedBox(height: AppTokens.space20),
-            _buildSectionLabel(context, 'Already done'),
+            _buildSectionLabel(context, AppCopy.text('uiChecklistAlreadyDone')),
             const SizedBox(height: AppTokens.space8 + 2),
             ...completedItems.map((item) => Padding(
                   padding: const EdgeInsets.only(bottom: AppTokens.space8 + 2),

@@ -29,7 +29,7 @@ class FilePreviewContextMenu extends StatelessWidget {
     showGeneralDialog(
       context: context,
       barrierDismissible: true,
-      barrierLabel: 'Dismiss preview',
+      barrierLabel: AppCopy.text('uiDismissPreview'),
       barrierColor: Colors.black.withValues(alpha: 0.4),
       transitionDuration: const Duration(milliseconds: 250),
       pageBuilder: (context, animation, secondaryAnimation) {

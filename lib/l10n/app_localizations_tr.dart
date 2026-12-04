@@ -3887,4 +3887,304 @@ class AppLocalizationsTr extends AppLocalizations {
   String uiNavItemWithCount(String p0, String p1) {
     return '$p0, $p1 yeni';
   }
+
+  @override
+  String get uiSignOut => 'Oturumu kapat';
+
+  @override
+  String get uiHandleRules =>
+      'Kullanıcı adları yalnızca harf, rakam ve alt çizgi içerebilir (3-20 karakter)';
+
+  @override
+  String get uiHandleAvailable => 'Kullanılabilir';
+
+  @override
+  String get uiHandleTaken => 'Bu kullanıcı adı alınmış';
+
+  @override
+  String get uiHandleCheckFailed =>
+      'Uygunluk kontrol edilemedi. Tekrar deneyin.';
+
+  @override
+  String get uiRestartApp => 'Uygulamayı yeniden başlat';
+
+  @override
+  String get uiZapUser => 'Zap kullanıcısı';
+
+  @override
+  String get uiSetupFilesReady => 'Dosya seçici kullanıma hazır.';
+
+  @override
+  String get uiSetupNoSetupNeeded => 'Kurulum gerekmez';
+
+  @override
+  String get uiSetupCameraWeb =>
+      'Tarama yaptığınızda tarayıcınız kamera izni ister.';
+
+  @override
+  String get uiSetupCameraReady => 'Şimdiden resmi görünüyor!';
+
+  @override
+  String get uiSetupNearbyTitle => 'Yakın paylaşım';
+
+  @override
+  String get uiSetupNearbyReady => 'Zap çevrenizdeki telefonları bulabilir.';
+
+  @override
+  String get uiSetupNotificationsReady => 'Aktarım uyarıları açıldı!';
+
+  @override
+  String uiSetupTimeSeconds(String p0) {
+    return '~ $p0 sn';
+  }
+
+  @override
+  String get uiChecklistAllActive => 'Her şey etkin!';
+
+  @override
+  String get uiChecklistHalfway => 'Yarıdan fazlası tamam!';
+
+  @override
+  String get uiChecklistGreatStart => 'Harika başlangıç! Devam edin.';
+
+  @override
+  String get uiChecklistAlreadyDone => 'Zaten tamam';
+
+  @override
+  String get uiSaveFolderIos =>
+      'Uygulama belgeler klasörüne kaydediliyor (iOS tarafından yönetilir)';
+
+  @override
+  String get uiSaveFolderAndroid =>
+      'Downloads/Zap klasörüne kaydediliyor (Android tarafından yönetilir)';
+
+  @override
+  String get uiChooseDefaultReceiveFolder => 'Varsayılan alma klasörünü seçin';
+
+  @override
+  String get uiSaveFolderWeb => 'İndirmeleri tarayıcınız kaydeder.';
+
+  @override
+  String get uiAnalyticsTitle => 'Ürünü geliştirmemize yardım edin';
+
+  @override
+  String get uiAnalyticsSubtitle =>
+      'Anonim bağlantı ve performans verilerini paylaş';
+
+  @override
+  String get uiUpdatePreferenceSaveFailed =>
+      'Güncelleme tercihi kaydedilemedi. Tekrar deneyin.';
+
+  @override
+  String get uiDiscoveryOn => 'Artık kullanıcı adınızla bulunabilirsiniz';
+
+  @override
+  String get uiDiscoveryOff => 'Kullanıcı adıyla bulunma kapatıldı';
+
+  @override
+  String get uiVisibilityUpdated => 'Görünürlük güncellendi';
+
+  @override
+  String get uiFriendRequestsOn => 'Arkadaşlık istekleri açıldı';
+
+  @override
+  String get uiFriendRequestsOff => 'Arkadaşlık istekleri kapatıldı';
+
+  @override
+  String get uiPresenceOnline => 'Arkadaşlarınız sizi çevrimiçi görür';
+
+  @override
+  String get uiPresenceOffline => 'Artık çevrimdışı görünüyorsunuz';
+
+  @override
+  String get uiTurnOnNotifications => 'Bildirimleri aç';
+
+  @override
+  String get uiOpenSystemSettings => 'Sistem ayarlarını aç';
+
+  @override
+  String get uiNoDevicesFound => 'Cihaz bulunamadı';
+
+  @override
+  String get uiFriendRequestSent => 'İstek gönderildi';
+
+  @override
+  String get uiFriendRequestReceived => 'İstek alındı';
+
+  @override
+  String get uiNoPendingRequests => 'Bekleyen istek yok';
+
+  @override
+  String get uiNoPendingRequestsBody => 'Yeni istekler burada görünür.';
+
+  @override
+  String get uiAddFirstFriend => 'İlk arkadaşınızı ekleyin';
+
+  @override
+  String get uiAddFirstFriendBody =>
+      'Güvendiğiniz kişilerle internet üzerinden dosya paylaşın.';
+
+  @override
+  String uiIncomingRequestFrom(String p0) {
+    return 'Gelen istek • $p0';
+  }
+
+  @override
+  String get uiRemoveSavedDeviceTitle => 'Kayıtlı cihaz kaldırılsın mı?';
+
+  @override
+  String uiRemoveSavedDeviceBody(String p0, String p1) {
+    return '“$p0” cihaz listenizden kaldırılsın mı? Zap\'i o cihazda açarsanız yeniden görünür.\n\nSon etkinlik: $p1';
+  }
+
+  @override
+  String get uiSavedDeviceRemoved => 'Kayıtlı cihaz kaldırıldı';
+
+  @override
+  String get uiRemoveDeviceFailed => 'Cihaz kaldırılamadı. Tekrar deneyin.';
+
+  @override
+  String uiSentToPeer(String p0) {
+    return '$p0 kişisine gönderildi';
+  }
+
+  @override
+  String uiReceivedFromPeer(String p0) {
+    return '$p0 kişisinden alındı';
+  }
+
+  @override
+  String get uiDismissPreview => 'Önizlemeyi kapat';
+
+  @override
+  String get uiCategoryMusicAudio => 'Müzik ve Ses';
+
+  @override
+  String get uiCategoryDocuments => 'Belgeler';
+
+  @override
+  String get uiCategoryArchives => 'Arşivler';
+
+  @override
+  String get uiTransferWasCancelled => 'Aktarım iptal edildi.';
+
+  @override
+  String get uiTransferFailedToComplete => 'Aktarım tamamlanamadı.';
+
+  @override
+  String get uiInvalidQrCode => 'Geçersiz QR kodu';
+
+  @override
+  String get uiFileSendFailed => 'Dosya gönderilemedi';
+
+  @override
+  String get uiNoNotificationsYet => 'Henüz bildirim yok';
+
+  @override
+  String get uiNoNotificationsBody =>
+      'Aktarım güncellemeleri ve arkadaşlık istekleri burada görünür.';
+
+  @override
+  String uiAlertSettingOn(String p0) {
+    return '$p0 açık';
+  }
+
+  @override
+  String uiAlertSettingOff(String p0) {
+    return '$p0 kapalı';
+  }
+
+  @override
+  String get uiGreetingAnonymous => 'Merhaba';
+
+  @override
+  String uiGreetingNamed(String p0) {
+    return 'Merhaba, $p0';
+  }
+
+  @override
+  String get uiKeychainError =>
+      'Zap güvenli Anahtar Zinciri\'ne erişemedi. En yeni Mac sürümünü yükleyin ve sorulursa macOS Anahtar Zinciri erişimine izin verin.';
+
+  @override
+  String get uiDesktopUpdateTitle => 'Uygulama güncellemeleri';
+
+  @override
+  String get uiDesktopUpdatePreference => 'Güncelleme tercihi';
+
+  @override
+  String get uiDesktopUpdateManual => 'Yalnızca elle denetim';
+
+  @override
+  String get uiDesktopUpdateNotify => 'Başlangıçta bildir';
+
+  @override
+  String get uiDesktopUpdateAutomatic => 'Başlangıçta otomatik yükle';
+
+  @override
+  String get uiDesktopUpdateCheck => 'Güncellemeleri denetle';
+
+  @override
+  String get uiDesktopUpdateInstall => 'Yükle ve yeniden başlat';
+
+  @override
+  String get uiDesktopUpdateCancel => 'Bekleyen güncellemeyi iptal et';
+
+  @override
+  String get uiDesktopUpdateDescription =>
+      'Zap çalışırken denetim her 6 saatte bir tekrarlanır. Güncellemeler etkin aktarımların bitmesini bekler.';
+
+  @override
+  String get uiDesktopUpdateManualDescription =>
+      'Zap yalnızca Güncellemeleri denetle\'yi seçtiğinizde denetler. Yükleme etkin aktarımların bitmesini bekler.';
+
+  @override
+  String get uiDesktopUpdateUnconfigured =>
+      'Bu sürümde güncellemeler kullanılamıyor. Resmi bir sürüm yükleyin.';
+
+  @override
+  String get uiDesktopUpdateAvailableTitle => 'Zap güncellemesi var';
+
+  @override
+  String uiDesktopUpdateAvailableBody(String p0) {
+    return 'Zap $p0 hazır. Yüklemek için Ayarlar → Uygulama güncellemeleri\'ni açın.';
+  }
+
+  @override
+  String get uiDesktopUpdateIdle => 'Hazır olduğunuzda denetleyin.';
+
+  @override
+  String get uiDesktopUpdateChecking => 'Güncellemeler denetleniyor…';
+
+  @override
+  String get uiDesktopUpdateCurrent => 'En son sürüme sahipsiniz.';
+
+  @override
+  String uiDesktopUpdateVersionAvailable(String p0) {
+    return '$p0 sürümü kullanılabilir.';
+  }
+
+  @override
+  String uiDesktopUpdateDownloading(String p0) {
+    return 'Güncelleme indiriliyor… %$p0';
+  }
+
+  @override
+  String get uiDesktopUpdateWaiting =>
+      'Güncelleme indirildi. Yeniden başlatmadan önce aktarımların bitmesi bekleniyor.';
+
+  @override
+  String get uiDesktopUpdateInstalling =>
+      'Güncelleme yükleniyor. Zap yeniden açılacak…';
+
+  @override
+  String get uiDesktopUpdateReadOnly =>
+      'Zap\'i yazılabilir bir Uygulamalar klasörüne taşıyın ve güncellemeyi tekrar deneyin.';
+
+  @override
+  String get uiDesktopUpdateFailed =>
+      'Güncelleme tamamlanamadı. Bağlantınızı kontrol edip tekrar deneyin.';
+
+  @override
+  String get uiChecklistGetStarted => 'Hadi kurulumu yapalım!';
 }

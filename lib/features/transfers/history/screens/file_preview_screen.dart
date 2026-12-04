@@ -99,8 +99,9 @@ class _FilePreviewScreenState extends State<FilePreviewScreen> {
             ),
             Text(
               '${FileSizeFormatter.format(currentItem.fileSize)} · '
-              '${currentItem.isSender ? 'Sent to' : 'Received from'} '
-              '${currentItem.userOrDeviceName}',
+              '${AppCopy.text(currentItem.isSender ? 'uiSentToPeer' : 'uiReceivedFromPeer', [
+                    currentItem.userOrDeviceName
+                  ])}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

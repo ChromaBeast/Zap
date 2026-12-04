@@ -7140,6 +7140,528 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{p0}, {p1} new'**
   String uiNavItemWithCount(String p0, String p1);
+
+  /// No description provided for @uiSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get uiSignOut;
+
+  /// No description provided for @uiHandleRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Usernames can only contain letters, numbers, and underscores (3-20 chars)'**
+  String get uiHandleRules;
+
+  /// No description provided for @uiHandleAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get uiHandleAvailable;
+
+  /// No description provided for @uiHandleTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'That handle is taken'**
+  String get uiHandleTaken;
+
+  /// No description provided for @uiHandleCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check availability. Try again.'**
+  String get uiHandleCheckFailed;
+
+  /// No description provided for @uiRestartApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart app'**
+  String get uiRestartApp;
+
+  /// No description provided for @uiZapUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Zap user'**
+  String get uiZapUser;
+
+  /// No description provided for @uiSetupFilesReady.
+  ///
+  /// In en, this message translates to:
+  /// **'File picker is ready to use.'**
+  String get uiSetupFilesReady;
+
+  /// No description provided for @uiSetupNoSetupNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'No setup needed'**
+  String get uiSetupNoSetupNeeded;
+
+  /// No description provided for @uiSetupCameraWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Your browser asks for camera access when you scan.'**
+  String get uiSetupCameraWeb;
+
+  /// No description provided for @uiSetupCameraReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking official already!'**
+  String get uiSetupCameraReady;
+
+  /// No description provided for @uiSetupNearbyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby sharing'**
+  String get uiSetupNearbyTitle;
+
+  /// No description provided for @uiSetupNearbyReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Zap can find phones around you.'**
+  String get uiSetupNearbyReady;
+
+  /// No description provided for @uiSetupNotificationsReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer alerts enabled!'**
+  String get uiSetupNotificationsReady;
+
+  /// No description provided for @uiSetupTimeSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'~ {p0} sec'**
+  String uiSetupTimeSeconds(String p0);
+
+  /// No description provided for @uiChecklistAllActive.
+  ///
+  /// In en, this message translates to:
+  /// **'All systems active!'**
+  String get uiChecklistAllActive;
+
+  /// No description provided for @uiChecklistHalfway.
+  ///
+  /// In en, this message translates to:
+  /// **'More than halfway there!'**
+  String get uiChecklistHalfway;
+
+  /// No description provided for @uiChecklistGreatStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Great start! Keep going.'**
+  String get uiChecklistGreatStart;
+
+  /// No description provided for @uiChecklistAlreadyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Already done'**
+  String get uiChecklistAlreadyDone;
+
+  /// No description provided for @uiSaveFolderIos.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving to the app documents folder (managed by iOS)'**
+  String get uiSaveFolderIos;
+
+  /// No description provided for @uiSaveFolderAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving to Downloads/Zap (managed by Android)'**
+  String get uiSaveFolderAndroid;
+
+  /// No description provided for @uiChooseDefaultReceiveFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose default receive folder'**
+  String get uiChooseDefaultReceiveFolder;
+
+  /// No description provided for @uiSaveFolderWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads are saved by your browser.'**
+  String get uiSaveFolderWeb;
+
+  /// No description provided for @uiAnalyticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help us improve the product'**
+  String get uiAnalyticsTitle;
+
+  /// No description provided for @uiAnalyticsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share anonymous connection and performance data'**
+  String get uiAnalyticsSubtitle;
+
+  /// No description provided for @uiUpdatePreferenceSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save update preference. Please try again.'**
+  String get uiUpdatePreferenceSaveFailed;
+
+  /// No description provided for @uiDiscoveryOn.
+  ///
+  /// In en, this message translates to:
+  /// **'People can now find you by username'**
+  String get uiDiscoveryOn;
+
+  /// No description provided for @uiDiscoveryOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Username discovery turned off'**
+  String get uiDiscoveryOff;
+
+  /// No description provided for @uiVisibilityUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility updated'**
+  String get uiVisibilityUpdated;
+
+  /// No description provided for @uiFriendRequestsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend requests turned on'**
+  String get uiFriendRequestsOn;
+
+  /// No description provided for @uiFriendRequestsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend requests turned off'**
+  String get uiFriendRequestsOff;
+
+  /// No description provided for @uiPresenceOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'You appear online to friends'**
+  String get uiPresenceOnline;
+
+  /// No description provided for @uiPresenceOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You now appear offline'**
+  String get uiPresenceOffline;
+
+  /// No description provided for @uiTurnOnNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications'**
+  String get uiTurnOnNotifications;
+
+  /// No description provided for @uiOpenSystemSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open system settings'**
+  String get uiOpenSystemSettings;
+
+  /// No description provided for @uiNoDevicesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No devices found'**
+  String get uiNoDevicesFound;
+
+  /// No description provided for @uiFriendRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get uiFriendRequestSent;
+
+  /// No description provided for @uiFriendRequestReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Request received'**
+  String get uiFriendRequestReceived;
+
+  /// No description provided for @uiNoPendingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending requests'**
+  String get uiNoPendingRequests;
+
+  /// No description provided for @uiNoPendingRequestsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New requests will show up here.'**
+  String get uiNoPendingRequestsBody;
+
+  /// No description provided for @uiAddFirstFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first friend'**
+  String get uiAddFirstFriend;
+
+  /// No description provided for @uiAddFirstFriendBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Share files over the internet with people you trust.'**
+  String get uiAddFirstFriendBody;
+
+  /// No description provided for @uiIncomingRequestFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming request • {p0}'**
+  String uiIncomingRequestFrom(String p0);
+
+  /// No description provided for @uiRemoveSavedDeviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove saved device?'**
+  String get uiRemoveSavedDeviceTitle;
+
+  /// No description provided for @uiRemoveSavedDeviceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove “{p0}” from your device list? It will appear again if you open Zap on that device.\n\nLast active: {p1}'**
+  String uiRemoveSavedDeviceBody(String p0, String p1);
+
+  /// No description provided for @uiSavedDeviceRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved device removed'**
+  String get uiSavedDeviceRemoved;
+
+  /// No description provided for @uiRemoveDeviceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove device. Please try again.'**
+  String get uiRemoveDeviceFailed;
+
+  /// No description provided for @uiSentToPeer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {p0}'**
+  String uiSentToPeer(String p0);
+
+  /// No description provided for @uiReceivedFromPeer.
+  ///
+  /// In en, this message translates to:
+  /// **'Received from {p0}'**
+  String uiReceivedFromPeer(String p0);
+
+  /// No description provided for @uiDismissPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss preview'**
+  String get uiDismissPreview;
+
+  /// No description provided for @uiCategoryMusicAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Music & Audio'**
+  String get uiCategoryMusicAudio;
+
+  /// No description provided for @uiCategoryDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get uiCategoryDocuments;
+
+  /// No description provided for @uiCategoryArchives.
+  ///
+  /// In en, this message translates to:
+  /// **'Archives'**
+  String get uiCategoryArchives;
+
+  /// No description provided for @uiTransferWasCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer was cancelled.'**
+  String get uiTransferWasCancelled;
+
+  /// No description provided for @uiTransferFailedToComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer failed to complete.'**
+  String get uiTransferFailedToComplete;
+
+  /// No description provided for @uiInvalidQrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid QR code'**
+  String get uiInvalidQrCode;
+
+  /// No description provided for @uiFileSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'File send failed'**
+  String get uiFileSendFailed;
+
+  /// No description provided for @uiNoNotificationsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get uiNoNotificationsYet;
+
+  /// No description provided for @uiNoNotificationsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer updates and friend requests will appear here.'**
+  String get uiNoNotificationsBody;
+
+  /// No description provided for @uiAlertSettingOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{p0} on'**
+  String uiAlertSettingOn(String p0);
+
+  /// No description provided for @uiAlertSettingOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{p0} off'**
+  String uiAlertSettingOff(String p0);
+
+  /// No description provided for @uiGreetingAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'Hey there'**
+  String get uiGreetingAnonymous;
+
+  /// No description provided for @uiGreetingNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Hey, {p0}'**
+  String uiGreetingNamed(String p0);
+
+  /// No description provided for @uiKeychainError.
+  ///
+  /// In en, this message translates to:
+  /// **'Zap could not access secure Keychain storage. Install the latest Mac build and approve macOS Keychain access if prompted.'**
+  String get uiKeychainError;
+
+  /// No description provided for @uiDesktopUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App updates'**
+  String get uiDesktopUpdateTitle;
+
+  /// No description provided for @uiDesktopUpdatePreference.
+  ///
+  /// In en, this message translates to:
+  /// **'Update preference'**
+  String get uiDesktopUpdatePreference;
+
+  /// No description provided for @uiDesktopUpdateManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual checks only'**
+  String get uiDesktopUpdateManual;
+
+  /// No description provided for @uiDesktopUpdateNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify me at startup'**
+  String get uiDesktopUpdateNotify;
+
+  /// No description provided for @uiDesktopUpdateAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Install automatically at startup'**
+  String get uiDesktopUpdateAutomatic;
+
+  /// No description provided for @uiDesktopUpdateCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get uiDesktopUpdateCheck;
+
+  /// No description provided for @uiDesktopUpdateInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install and restart'**
+  String get uiDesktopUpdateInstall;
+
+  /// No description provided for @uiDesktopUpdateCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel pending update'**
+  String get uiDesktopUpdateCancel;
+
+  /// No description provided for @uiDesktopUpdateDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Startup checks repeat every 6 hours while Zap is running. Updates wait for active transfers to finish.'**
+  String get uiDesktopUpdateDescription;
+
+  /// No description provided for @uiDesktopUpdateManualDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Zap checks only when you choose Check for updates. Installation waits for active transfers to finish.'**
+  String get uiDesktopUpdateManualDescription;
+
+  /// No description provided for @uiDesktopUpdateUnconfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates are unavailable in this build. Install an official release.'**
+  String get uiDesktopUpdateUnconfigured;
+
+  /// No description provided for @uiDesktopUpdateAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A Zap update is available'**
+  String get uiDesktopUpdateAvailableTitle;
+
+  /// No description provided for @uiDesktopUpdateAvailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Zap {p0} is ready. Open Settings → App updates to install.'**
+  String uiDesktopUpdateAvailableBody(String p0);
+
+  /// No description provided for @uiDesktopUpdateIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check when you are ready.'**
+  String get uiDesktopUpdateIdle;
+
+  /// No description provided for @uiDesktopUpdateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates…'**
+  String get uiDesktopUpdateChecking;
+
+  /// No description provided for @uiDesktopUpdateCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the latest version.'**
+  String get uiDesktopUpdateCurrent;
+
+  /// No description provided for @uiDesktopUpdateVersionAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {p0} is available.'**
+  String uiDesktopUpdateVersionAvailable(String p0);
+
+  /// No description provided for @uiDesktopUpdateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading update… {p0}%'**
+  String uiDesktopUpdateDownloading(String p0);
+
+  /// No description provided for @uiDesktopUpdateWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Update downloaded. Waiting for transfers to finish before restarting.'**
+  String get uiDesktopUpdateWaiting;
+
+  /// No description provided for @uiDesktopUpdateInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing update. Zap will reopen…'**
+  String get uiDesktopUpdateInstalling;
+
+  /// No description provided for @uiDesktopUpdateReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Move Zap to a writable Applications folder, then try the update again.'**
+  String get uiDesktopUpdateReadOnly;
+
+  /// No description provided for @uiDesktopUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The update could not be completed. Check your connection and try again.'**
+  String get uiDesktopUpdateFailed;
+
+  /// No description provided for @uiChecklistGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s get you set up!'**
+  String get uiChecklistGetStarted;
 }
 
 class _AppLocalizationsDelegate

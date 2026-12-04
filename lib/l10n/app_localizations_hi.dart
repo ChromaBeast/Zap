@@ -3891,4 +3891,305 @@ class AppLocalizationsHi extends AppLocalizations {
   String uiNavItemWithCount(String p0, String p1) {
     return '$p0, $p1 नए';
   }
+
+  @override
+  String get uiSignOut => 'साइन आउट करें';
+
+  @override
+  String get uiHandleRules =>
+      'यूज़रनेम में केवल अक्षर, अंक और अंडरस्कोर हो सकते हैं (3-20 अक्षर)';
+
+  @override
+  String get uiHandleAvailable => 'उपलब्ध';
+
+  @override
+  String get uiHandleTaken => 'यह यूज़रनेम पहले से लिया जा चुका है';
+
+  @override
+  String get uiHandleCheckFailed =>
+      'उपलब्धता जाँची नहीं जा सकी। फिर से कोशिश करें।';
+
+  @override
+  String get uiRestartApp => 'ऐप फिर से शुरू करें';
+
+  @override
+  String get uiZapUser => 'Zap उपयोगकर्ता';
+
+  @override
+  String get uiSetupFilesReady => 'फ़ाइल पिकर इस्तेमाल के लिए तैयार है।';
+
+  @override
+  String get uiSetupNoSetupNeeded => 'किसी सेटअप की ज़रूरत नहीं';
+
+  @override
+  String get uiSetupCameraWeb =>
+      'स्कैन करते समय आपका ब्राउज़र कैमरे की अनुमति माँगेगा।';
+
+  @override
+  String get uiSetupCameraReady => 'पहले से ही बढ़िया लग रहा है!';
+
+  @override
+  String get uiSetupNearbyTitle => 'आस-पास शेयरिंग';
+
+  @override
+  String get uiSetupNearbyReady => 'Zap आपके आस-पास के फ़ोन ढूँढ सकता है।';
+
+  @override
+  String get uiSetupNotificationsReady => 'ट्रांसफ़र अलर्ट चालू हैं!';
+
+  @override
+  String uiSetupTimeSeconds(String p0) {
+    return '~ $p0 से';
+  }
+
+  @override
+  String get uiChecklistAllActive => 'सब कुछ चालू है!';
+
+  @override
+  String get uiChecklistHalfway => 'आधे से ज़्यादा हो गया!';
+
+  @override
+  String get uiChecklistGreatStart => 'बढ़िया शुरुआत! आगे बढ़ते रहें।';
+
+  @override
+  String get uiChecklistAlreadyDone => 'पहले ही हो चुका है';
+
+  @override
+  String get uiSaveFolderIos =>
+      'ऐप के डॉक्यूमेंट फ़ोल्डर में सेव हो रहा है (iOS द्वारा प्रबंधित)';
+
+  @override
+  String get uiSaveFolderAndroid =>
+      'Downloads/Zap में सेव हो रहा है (Android द्वारा प्रबंधित)';
+
+  @override
+  String get uiChooseDefaultReceiveFolder => 'डिफ़ॉल्ट रिसीव फ़ोल्डर चुनें';
+
+  @override
+  String get uiSaveFolderWeb => 'डाउनलोड आपका ब्राउज़र सेव करता है।';
+
+  @override
+  String get uiAnalyticsTitle => 'प्रोडक्ट बेहतर बनाने में हमारी मदद करें';
+
+  @override
+  String get uiAnalyticsSubtitle =>
+      'गुमनाम कनेक्शन और परफ़ॉर्मेंस डेटा शेयर करें';
+
+  @override
+  String get uiUpdatePreferenceSaveFailed =>
+      'अपडेट की पसंद सेव नहीं हो सकी। फिर से कोशिश करें।';
+
+  @override
+  String get uiDiscoveryOn => 'अब लोग आपको यूज़रनेम से ढूँढ सकते हैं';
+
+  @override
+  String get uiDiscoveryOff => 'यूज़रनेम से खोज बंद कर दी गई';
+
+  @override
+  String get uiVisibilityUpdated => 'दृश्यता अपडेट हो गई';
+
+  @override
+  String get uiFriendRequestsOn => 'फ़्रेंड रिक्वेस्ट चालू हो गईं';
+
+  @override
+  String get uiFriendRequestsOff => 'फ़्रेंड रिक्वेस्ट बंद हो गईं';
+
+  @override
+  String get uiPresenceOnline => 'दोस्तों को आप ऑनलाइन दिखेंगे';
+
+  @override
+  String get uiPresenceOffline => 'अब आप ऑफ़लाइन दिखेंगे';
+
+  @override
+  String get uiTurnOnNotifications => 'सूचनाएँ चालू करें';
+
+  @override
+  String get uiOpenSystemSettings => 'सिस्टम सेटिंग खोलें';
+
+  @override
+  String get uiNoDevicesFound => 'कोई डिवाइस नहीं मिला';
+
+  @override
+  String get uiFriendRequestSent => 'रिक्वेस्ट भेजी गई';
+
+  @override
+  String get uiFriendRequestReceived => 'रिक्वेस्ट मिली';
+
+  @override
+  String get uiNoPendingRequests => 'कोई लंबित रिक्वेस्ट नहीं';
+
+  @override
+  String get uiNoPendingRequestsBody => 'नई रिक्वेस्ट यहाँ दिखेंगी।';
+
+  @override
+  String get uiAddFirstFriend => 'अपना पहला दोस्त जोड़ें';
+
+  @override
+  String get uiAddFirstFriendBody =>
+      'जिन पर भरोसा है उनके साथ इंटरनेट से फ़ाइलें शेयर करें।';
+
+  @override
+  String uiIncomingRequestFrom(String p0) {
+    return 'आने वाली रिक्वेस्ट • $p0';
+  }
+
+  @override
+  String get uiRemoveSavedDeviceTitle => 'सेव किया डिवाइस हटाएँ?';
+
+  @override
+  String uiRemoveSavedDeviceBody(String p0, String p1) {
+    return 'अपनी डिवाइस सूची से “$p0” हटाएँ? उस डिवाइस पर Zap खोलने पर यह फिर दिखेगा।\n\nआखिरी बार सक्रिय: $p1';
+  }
+
+  @override
+  String get uiSavedDeviceRemoved => 'सेव किया डिवाइस हटा दिया गया';
+
+  @override
+  String get uiRemoveDeviceFailed =>
+      'डिवाइस हटाया नहीं जा सका। फिर से कोशिश करें।';
+
+  @override
+  String uiSentToPeer(String p0) {
+    return '$p0 को भेजा';
+  }
+
+  @override
+  String uiReceivedFromPeer(String p0) {
+    return '$p0 से मिला';
+  }
+
+  @override
+  String get uiDismissPreview => 'प्रीव्यू बंद करें';
+
+  @override
+  String get uiCategoryMusicAudio => 'संगीत और ऑडियो';
+
+  @override
+  String get uiCategoryDocuments => 'दस्तावेज़';
+
+  @override
+  String get uiCategoryArchives => 'आर्काइव';
+
+  @override
+  String get uiTransferWasCancelled => 'ट्रांसफ़र रद्द कर दिया गया।';
+
+  @override
+  String get uiTransferFailedToComplete => 'ट्रांसफ़र पूरा नहीं हो सका।';
+
+  @override
+  String get uiInvalidQrCode => 'अमान्य QR कोड';
+
+  @override
+  String get uiFileSendFailed => 'फ़ाइल नहीं भेजी जा सकी';
+
+  @override
+  String get uiNoNotificationsYet => 'अभी कोई सूचना नहीं';
+
+  @override
+  String get uiNoNotificationsBody =>
+      'ट्रांसफ़र अपडेट और फ़्रेंड रिक्वेस्ट यहाँ दिखेंगी।';
+
+  @override
+  String uiAlertSettingOn(String p0) {
+    return '$p0 चालू';
+  }
+
+  @override
+  String uiAlertSettingOff(String p0) {
+    return '$p0 बंद';
+  }
+
+  @override
+  String get uiGreetingAnonymous => 'नमस्ते';
+
+  @override
+  String uiGreetingNamed(String p0) {
+    return 'नमस्ते, $p0';
+  }
+
+  @override
+  String get uiKeychainError =>
+      'ज़ैप सुरक्षित कीचेन तक नहीं पहुँच सका। नया Mac बिल्ड इंस्टॉल करें और macOS के पूछने पर कीचेन की अनुमति दें।';
+
+  @override
+  String get uiDesktopUpdateTitle => 'ऐप अपडेट';
+
+  @override
+  String get uiDesktopUpdatePreference => 'अपडेट की पसंद';
+
+  @override
+  String get uiDesktopUpdateManual => 'केवल मैन्युअल जाँच';
+
+  @override
+  String get uiDesktopUpdateNotify => 'शुरू होने पर बताएँ';
+
+  @override
+  String get uiDesktopUpdateAutomatic => 'शुरू होने पर अपने आप इंस्टॉल करें';
+
+  @override
+  String get uiDesktopUpdateCheck => 'अपडेट जाँचें';
+
+  @override
+  String get uiDesktopUpdateInstall => 'इंस्टॉल करें और फिर खोलें';
+
+  @override
+  String get uiDesktopUpdateCancel => 'लंबित अपडेट रद्द करें';
+
+  @override
+  String get uiDesktopUpdateDescription =>
+      'ज़ैप चलने पर हर 6 घंटे में फिर जाँच होगी। अपडेट चालू ट्रांसफर पूरे होने तक इंतज़ार करेंगे।';
+
+  @override
+  String get uiDesktopUpdateManualDescription =>
+      'ज़ैप केवल आपके अपडेट जाँचें चुनने पर जाँच करता है। इंस्टॉल करने से पहले चालू ट्रांसफर पूरे होने का इंतज़ार होगा।';
+
+  @override
+  String get uiDesktopUpdateUnconfigured =>
+      'इस बिल्ड में अपडेट उपलब्ध नहीं हैं। आधिकारिक रिलीज़ इंस्टॉल करें।';
+
+  @override
+  String get uiDesktopUpdateAvailableTitle => 'ज़ैप का अपडेट उपलब्ध है';
+
+  @override
+  String uiDesktopUpdateAvailableBody(String p0) {
+    return 'ज़ैप $p0 उपलब्ध है। सेटिंग्स → ऐप अपडेट से इंस्टॉल करें।';
+  }
+
+  @override
+  String get uiDesktopUpdateIdle => 'जब चाहें अपडेट जाँचें।';
+
+  @override
+  String get uiDesktopUpdateChecking => 'अपडेट जाँचे जा रहे हैं…';
+
+  @override
+  String get uiDesktopUpdateCurrent => 'आपके पास नया संस्करण है।';
+
+  @override
+  String uiDesktopUpdateVersionAvailable(String p0) {
+    return 'संस्करण $p0 उपलब्ध है।';
+  }
+
+  @override
+  String uiDesktopUpdateDownloading(String p0) {
+    return 'अपडेट डाउनलोड हो रहा है… $p0%';
+  }
+
+  @override
+  String get uiDesktopUpdateWaiting =>
+      'अपडेट डाउनलोड हो गया। फिर खोलने से पहले ट्रांसफर पूरे होने का इंतज़ार है।';
+
+  @override
+  String get uiDesktopUpdateInstalling =>
+      'अपडेट इंस्टॉल हो रहा है। ज़ैप फिर खुलेगा…';
+
+  @override
+  String get uiDesktopUpdateReadOnly =>
+      'ज़ैप को लिखने योग्य Applications फ़ोल्डर में ले जाएँ, फिर अपडेट करें।';
+
+  @override
+  String get uiDesktopUpdateFailed =>
+      'अपडेट पूरा नहीं हो सका। कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get uiChecklistGetStarted => 'चलिए सेटअप शुरू करते हैं!';
 }

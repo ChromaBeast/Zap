@@ -65,6 +65,8 @@ class HomeHeader extends ConsumerWidget {
     final user = auth.user;
     final name =
         user?.displayName?.split(' ').first ?? user?.email?.split('@').first;
-    return name == null || name.isEmpty ? 'Hey there' : 'Hey, $name';
+    return name == null || name.isEmpty
+        ? AppCopy.text('uiGreetingAnonymous')
+        : AppCopy.text('uiGreetingNamed', [name]);
   }
 }

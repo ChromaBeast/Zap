@@ -73,15 +73,14 @@ class _HandleAvailabilityFieldState extends State<HandleAvailabilityField> {
     if (!AccountHandleService.isValid(trimmed)) {
       setState(() {
         _status = HandleAvailabilityStatus.invalid;
-        _message =
-            'Usernames can only contain letters, numbers, and underscores (3-20 chars)';
+        _message = AppCopy.text('uiHandleRules');
       });
       return;
     }
 
     setState(() {
       _status = HandleAvailabilityStatus.checking;
-      _message = 'Checking...';
+      _message = AppCopy.text('ui87f62cb7');
     });
 
     _debounce = Timer(const Duration(milliseconds: 300), () async {
@@ -92,14 +91,15 @@ class _HandleAvailabilityFieldState extends State<HandleAvailabilityField> {
           _status = available
               ? HandleAvailabilityStatus.available
               : HandleAvailabilityStatus.taken;
-          _message = available ? 'Available' : 'That handle is taken';
+          _message =
+              AppCopy.text(available ? 'uiHandleAvailable' : 'uiHandleTaken');
         });
         widget.onAvailabilityChanged(available);
       } catch (_) {
         if (!mounted || generation != _generation) return;
         setState(() {
           _status = HandleAvailabilityStatus.error;
-          _message = 'Could not check availability. Try again.';
+          _message = AppCopy.text('uiHandleCheckFailed');
         });
       }
     });

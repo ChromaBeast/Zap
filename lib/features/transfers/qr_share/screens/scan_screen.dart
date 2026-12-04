@@ -81,7 +81,7 @@ class _ScanScreenState extends State<ScanScreen> {
       setState(() {
         _isProcessing = false;
         _success = false;
-        _errorMessage = 'Invalid QR code';
+        _errorMessage = AppCopy.text('uiInvalidQrCode');
       });
       return;
     }
@@ -109,7 +109,7 @@ class _ScanScreenState extends State<ScanScreen> {
     setState(() {
       _isProcessing = false;
       _success = false;
-      _errorMessage = 'File send failed';
+      _errorMessage = AppCopy.text('uiFileSendFailed');
     });
   }
 

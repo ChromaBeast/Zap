@@ -23,7 +23,7 @@ class OutgoingRequestTile extends StatelessWidget {
             ? request.toIdentifier.trim()
             : request.toEmail.trim().isNotEmpty
                 ? request.toEmail.trim()
-                : 'Zap user';
+                : AppCopy.text('uiZapUser');
     final identifier = request.toIdentifier.trim().isNotEmpty
         ? request.toIdentifier.trim()
         : request.toEmail.trim();

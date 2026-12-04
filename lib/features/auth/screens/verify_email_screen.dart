@@ -194,7 +194,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
             },
           ),
           AuthFooterLink(
-            actionLabel: 'Sign out',
+            actionLabel: AppCopy.text('uiSignOut'),
             actionColor: AppTokens.dangerFor(context),
             onTap: () async {
               await _authService.signOut();

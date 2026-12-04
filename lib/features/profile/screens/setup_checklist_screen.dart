@@ -74,8 +74,8 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
         SetupItem(
           title: AppCopy.text('uia0c93121'),
           subtitle: AppCopy.text('ui6a53f14d'),
-          completedSubtitle: 'File picker is ready to use.',
-          estimatedTime: 'No setup needed',
+          completedSubtitle: AppCopy.text('uiSetupFilesReady'),
+          estimatedTime: AppCopy.text('uiSetupNoSetupNeeded'),
           complete: _storageGranted,
           icon: Icons.folder_open_rounded,
           color: AppTokens.signalBlue,
@@ -89,9 +89,9 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
             title: AppCopy.text('ui1684f7fd'),
             subtitle: AppCopy.text('uibb8748ee'),
             completedSubtitle: PlatformDetector.isWeb
-                ? 'Your browser asks for camera access when you scan.'
-                : 'Looking official already!',
-            estimatedTime: '~ 30 sec',
+                ? AppCopy.text('uiSetupCameraWeb')
+                : AppCopy.text('uiSetupCameraReady'),
+            estimatedTime: AppCopy.text('uiSetupTimeSeconds', ['30']),
             complete: _cameraGranted,
             icon: Icons.qr_code_scanner_rounded,
             color: AppTokens.signalPurple,
@@ -106,10 +106,10 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
           ),
         if (PlatformDetector.isAndroid)
           SetupItem(
-            title: 'Nearby sharing',
+            title: AppCopy.text('uiSetupNearbyTitle'),
             subtitle: NearbyPermissions.describe(_nearbyBlocker),
-            completedSubtitle: 'Zap can find phones around you.',
-            estimatedTime: '~ 20 sec',
+            completedSubtitle: AppCopy.text('uiSetupNearbyReady'),
+            estimatedTime: AppCopy.text('uiSetupTimeSeconds', ['20']),
             complete: _nearbyBlocker == NearbyBlocker.none,
             icon: Icons.bluetooth_searching_rounded,
             color: AppTokens.signalBlue,
@@ -119,8 +119,8 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
           SetupItem(
             title: AppCopy.text('uied8c0511'),
             subtitle: AppCopy.text('ui8693f92b'),
-            completedSubtitle: 'Transfer alerts enabled!',
-            estimatedTime: '~ 15 sec',
+            completedSubtitle: AppCopy.text('uiSetupNotificationsReady'),
+            estimatedTime: AppCopy.text('uiSetupTimeSeconds', ['15']),
             complete: _notificationsGranted,
             icon: Icons.notifications_active_rounded,
             color: AppTokens.signalGreen,
