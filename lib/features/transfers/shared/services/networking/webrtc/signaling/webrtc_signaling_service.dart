@@ -5,10 +5,25 @@ import 'webrtc_signaling_models.dart';
 
 part 'webrtc_signaling_queue.dart';
 
-typedef OfferSignalingCallback = void Function(WebRTCOfferSignal data);
-typedef AnswerSignalingCallback = void Function(WebRTCAnswerSignal data);
-typedef IceCandidateSignalingCallback = void Function(
+typedef OfferSignalingCallback = FutureOr<void> Function(
+    WebRTCOfferSignal data);
+typedef AnswerSignalingCallback = FutureOr<void> Function(
+    WebRTCAnswerSignal data);
+typedef IceCandidateSignalingCallback = FutureOr<void> Function(
     WebRTCIceCandidateSignal data);
+
+/// Runs a signal handler so that an async failure is logged here instead of
+/// escaping as an uncaught (and crash-reported) error.
+void _runSignalHandler(String kind, FutureOr<void> Function() handler) {
+  void log(Object error) =>
+      Zap.log('WebRTC Signaling: $kind handler failed: $error');
+  try {
+    final result = handler();
+    if (result is Future<void>) unawaited(result.catchError(log));
+  } catch (e) {
+    log(e);
+  }
+}
 
 class WebRTCSignalingService {
   static const int maxCandidatesPerBatch = 20;
@@ -75,17 +90,29 @@ class WebRTCSignalingService {
         onFirstSignalReceived?.call();
         switch (signal) {
           case final WebRTCOfferSignal offer:
-            onOffer?.call(offer);
+            final handler = onOffer;
+            if (handler != null) {
+              _runSignalHandler('offer', () => handler(offer));
+            }
             break;
           case final WebRTCAnswerSignal answer:
-            onAnswer?.call(answer);
+            final handler = onAnswer;
+            if (handler != null) {
+              _runSignalHandler('answer', () => handler(answer));
+            }
             break;
           case final WebRTCIceCandidateSignal candidate:
-            onIceCandidate?.call(candidate);
+            final handler = onIceCandidate;
+            if (handler != null) {
+              _runSignalHandler('candidate', () => handler(candidate));
+            }
             break;
           case final WebRTCIceCandidateBatchSignal batch:
+            final handler = onIceCandidate;
             for (final candidate in batch.candidates) {
-              onIceCandidate?.call(candidate);
+              if (handler != null) {
+                _runSignalHandler('candidate', () => handler(candidate));
+              }
             }
             break;
           default:
