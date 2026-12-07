@@ -52,85 +52,105 @@ class AppFileGlyph extends StatelessWidget {
     );
   }
 
+  static const _imageExtensions = [
+    '.png',
+    '.jpg',
+    '.jpeg',
+    '.gif',
+    '.webp',
+    '.svg',
+    '.heic',
+    '.avif',
+    '.bmp'
+  ];
+  static const _videoExtensions = [
+    '.mp4',
+    '.mkv',
+    '.mov',
+    '.avi',
+    '.webm',
+    '.flv',
+    '.wmv',
+    '.m4v'
+  ];
+  static const _audioExtensions = [
+    '.mp3',
+    '.wav',
+    '.flac',
+    '.aac',
+    '.m4a',
+    '.ogg',
+    '.opus',
+    '.wma'
+  ];
+  static const _sheetExtensions = ['.xls', '.xlsx', '.csv', '.numbers'];
+  static const _archiveExtensions = [
+    '.zip',
+    '.rar',
+    '.7z',
+    '.tar',
+    '.gz',
+    '.bz2',
+    '.xz',
+    '.iso'
+  ];
+  static const _codeExtensions = [
+    '.dart',
+    '.js',
+    '.ts',
+    '.html',
+    '.css',
+    '.json',
+    '.xml',
+    '.py',
+    '.java',
+    '.cpp',
+    '.rs',
+    '.go'
+  ];
+  static const _installerExtensions = [
+    '.apk',
+    '.exe',
+    '.dmg',
+    '.deb',
+    '.msi',
+    '.pkg'
+  ];
+  static const _documentExtensions = ['.doc', '.docx', '.txt', '.rtf', '.md'];
+
   static (IconData, Color) _resolveGlyph(String? name, String? mime) {
     final combined = '${mime ?? ''} ${(name ?? '').toLowerCase()}'.trim();
     if (combined.isEmpty) {
       return (LucideIcons.file, AppTokens.signalBlue);
     }
 
-    if (combined.startsWith('image/') ||
-        _hasExt(combined, const [
-          '.png',
-          '.jpg',
-          '.jpeg',
-          '.gif',
-          '.webp',
-          '.svg',
-          '.heic',
-          '.avif',
-          '.bmp'
-        ])) {
+    if (combined.startsWith('image/') || _hasExt(combined, _imageExtensions)) {
       return (LucideIcons.image, AppTokens.signalPurple);
     }
-    if (combined.startsWith('video/') ||
-        _hasExt(combined, const [
-          '.mp4',
-          '.mkv',
-          '.mov',
-          '.avi',
-          '.webm',
-          '.flv',
-          '.wmv',
-          '.m4v'
-        ])) {
+    if (combined.startsWith('video/') || _hasExt(combined, _videoExtensions)) {
       return (LucideIcons.video, AppTokens.signalBlue);
     }
-    if (combined.startsWith('audio/') ||
-        _hasExt(combined, const [
-          '.mp3',
-          '.wav',
-          '.flac',
-          '.aac',
-          '.m4a',
-          '.ogg',
-          '.opus',
-          '.wma'
-        ])) {
+    if (combined.startsWith('audio/') || _hasExt(combined, _audioExtensions)) {
       return (LucideIcons.eighth_notes, AppTokens.signalGreen);
     }
     if (combined.contains('pdf') || _hasExt(combined, const ['.pdf'])) {
       return (LucideIcons.file_text, AppTokens.tealSignal);
     }
-    if (_hasExt(combined, const ['.xls', '.xlsx', '.csv', '.numbers'])) {
+    if (_hasExt(combined, _sheetExtensions)) {
       return (LucideIcons.file_spreadsheet, AppTokens.signalGreen);
     }
-    if (_hasExt(combined,
-        const ['.zip', '.rar', '.7z', '.tar', '.gz', '.bz2', '.xz', '.iso'])) {
+    if (_hasExt(combined, _archiveExtensions)) {
       return (LucideIcons.archive, AppTokens.signalAmber);
     }
-    if (_hasExt(combined, const [
-      '.dart',
-      '.js',
-      '.ts',
-      '.html',
-      '.css',
-      '.json',
-      '.xml',
-      '.py',
-      '.java',
-      '.cpp',
-      '.rs',
-      '.go'
-    ])) {
+    if (_hasExt(combined, _codeExtensions)) {
       return (LucideIcons.file_code, AppTokens.signalPurple);
     }
-    if (_hasExt(
-        combined, const ['.apk', '.exe', '.dmg', '.deb', '.msi', '.pkg'])) {
+    if (_hasExt(combined, _installerExtensions)) {
       return (LucideIcons.box, AppTokens.signalPurple);
     }
     if (combined.contains('document') ||
         combined.contains('text') ||
-        _hasExt(combined, const ['.doc', '.docx', '.txt', '.rtf', '.md'])) {
+        _hasExt(combined, _documentExtensions)) {
       return (LucideIcons.file_text, AppTokens.tealSignal);
     }
 

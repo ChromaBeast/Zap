@@ -49,7 +49,40 @@ class _ZapIconButtonState extends State<AppIconButton> {
 
   @override
   Widget build(BuildContext context) {
-    final button = GestureDetector(
+    final button = _buildButton(context);
+
+    final showBadge = widget.showBadgeDot || widget.badgeCount > 0;
+    Widget result = showBadge
+        ? Stack(
+            clipBehavior: Clip.none,
+            children: [
+              button,
+              PositionedDirectional(
+                end: 0,
+                top: 0,
+                child: _buildBadge(context),
+              ),
+            ],
+          )
+        : button;
+
+    final effectiveLabel = widget.semanticLabel ?? widget.tooltip;
+    result = Semantics(
+      label: effectiveLabel,
+      button: true,
+      enabled: widget.onTap != null,
+      child: result,
+    );
+
+    if (widget.tooltip != null) {
+      result = Tooltip(message: widget.tooltip!, child: result);
+    }
+
+    return result;
+  }
+
+  Widget _buildButton(BuildContext context) {
+    return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: (_) => _setPressed(true),
       onTapUp: (_) => _setPressed(false),
@@ -78,59 +111,31 @@ class _ZapIconButtonState extends State<AppIconButton> {
         ),
       ),
     );
+  }
 
-    final showBadge = widget.showBadgeDot || widget.badgeCount > 0;
-    Widget result = showBadge
-        ? Stack(
-            clipBehavior: Clip.none,
-            children: [
-              button,
-              PositionedDirectional(
-                end: 0,
-                top: 0,
-                child: Container(
-                  constraints:
-                      const BoxConstraints(minWidth: 10, minHeight: 10),
-                  padding: widget.badgeCount > 0
-                      ? const EdgeInsets.symmetric(horizontal: 4)
-                      : EdgeInsets.zero,
-                  decoration: BoxDecoration(
-                    color: AppTokens.dangerFor(context),
-                    shape: BoxShape.circle,
-                  ),
-                  child: widget.badgeCount > 0
-                      ? Center(
-                          child: Text(
-                            widget.badgeCount > 99
-                                ? '99+'
-                                : '${widget.badgeCount}',
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.onError,
-                              fontSize: 12,
-                              height: 1,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        )
-                      : null,
+  Widget _buildBadge(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minWidth: 10, minHeight: 10),
+      padding: widget.badgeCount > 0
+          ? const EdgeInsets.symmetric(horizontal: 4)
+          : EdgeInsets.zero,
+      decoration: BoxDecoration(
+        color: AppTokens.dangerFor(context),
+        shape: BoxShape.circle,
+      ),
+      child: widget.badgeCount > 0
+          ? Center(
+              child: Text(
+                widget.badgeCount > 99 ? '99+' : '${widget.badgeCount}',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onError,
+                  fontSize: 12,
+                  height: 1,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-            ],
-          )
-        : button;
-
-    final effectiveLabel = widget.semanticLabel ?? widget.tooltip;
-    result = Semantics(
-      label: effectiveLabel,
-      button: true,
-      enabled: widget.onTap != null,
-      child: result,
+            )
+          : null,
     );
-
-    if (widget.tooltip != null) {
-      result = Tooltip(message: widget.tooltip!, child: result);
-    }
-
-    return result;
   }
 }

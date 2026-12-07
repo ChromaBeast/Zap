@@ -46,38 +46,7 @@ class AppMarkdownView extends StatelessWidget {
         );
 
       case MarkdownBlockType.h2:
-        return Padding(
-          padding: const EdgeInsets.only(
-            top: AppTokens.space16,
-            bottom: AppTokens.space4,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 3,
-                height: 22,
-                margin: const EdgeInsets.only(
-                  top: 3,
-                  right: AppTokens.space12,
-                ),
-                decoration: BoxDecoration(
-                  color: AppTokens.signalBlue.withValues(alpha: 0.7),
-                  borderRadius: BorderRadius.circular(AppTokens.rFull),
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  block.text,
-                  style: AppTokens.titleMd.copyWith(
-                    color: AppTokens.textFor(context),
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
+        return _buildH2(context, block);
 
       case MarkdownBlockType.h3:
         return Padding(
@@ -101,37 +70,7 @@ class AppMarkdownView extends StatelessWidget {
         );
 
       case MarkdownBlockType.bullet:
-        return Padding(
-          padding: const EdgeInsetsDirectional.only(start: AppTokens.space8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 5,
-                height: 5,
-                margin: const EdgeInsets.only(
-                  top: 8,
-                  right: AppTokens.space12,
-                ),
-                decoration: BoxDecoration(
-                  color: AppTokens.signalBlue.withValues(alpha: 0.8),
-                  shape: BoxShape.circle,
-                ),
-              ),
-              Expanded(
-                child: RichText(
-                  text: TextSpan(
-                    style: textStyle,
-                    children: AppMarkdownParser.parseInlineSpans(
-                      block.text,
-                      context,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
+        return _buildBullet(context, block, textStyle);
 
       case MarkdownBlockType.quote:
         return AppGlassCard(
@@ -161,6 +100,76 @@ class AppMarkdownView extends StatelessWidget {
           ),
         );
     }
+  }
+
+  Widget _buildH2(BuildContext context, MarkdownBlock block) {
+    return Padding(
+      padding: const EdgeInsets.only(
+        top: AppTokens.space16,
+        bottom: AppTokens.space4,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 3,
+            height: 22,
+            margin: const EdgeInsets.only(
+              top: 3,
+              right: AppTokens.space12,
+            ),
+            decoration: BoxDecoration(
+              color: AppTokens.signalBlue.withValues(alpha: 0.7),
+              borderRadius: BorderRadius.circular(AppTokens.rFull),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              block.text,
+              style: AppTokens.titleMd.copyWith(
+                color: AppTokens.textFor(context),
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBullet(
+      BuildContext context, MarkdownBlock block, TextStyle textStyle) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: AppTokens.space8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 5,
+            height: 5,
+            margin: const EdgeInsets.only(
+              top: 8,
+              right: AppTokens.space12,
+            ),
+            decoration: BoxDecoration(
+              color: AppTokens.signalBlue.withValues(alpha: 0.8),
+              shape: BoxShape.circle,
+            ),
+          ),
+          Expanded(
+            child: RichText(
+              text: TextSpan(
+                style: textStyle,
+                children: AppMarkdownParser.parseInlineSpans(
+                  block.text,
+                  context,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildTableCard(BuildContext context, List<List<String>> rows) {

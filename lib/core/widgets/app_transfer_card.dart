@@ -31,12 +31,6 @@ class AppTransferCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final badgeFg = isOngoing
-        ? AppTokens.accentFor(context)
-        : AppTokens.successFor(context);
-    final badgeBg =
-        badgeFg.withValues(alpha: AppTokens.isDark(context) ? 0.18 : 0.12);
-
     final card = Container(
       margin: const EdgeInsets.only(bottom: AppTokens.space12),
       padding: const EdgeInsets.all(AppTokens.space16),
@@ -58,77 +52,7 @@ class AppTransferCard extends StatelessWidget {
           ),
           const SizedBox(width: 14),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        name,
-                        style: AppTokens.titleMd.copyWith(
-                          color: AppTokens.textFor(context),
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: AppTokens.space8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: badgeBg,
-                        borderRadius: BorderRadius.circular(AppTokens.rFull),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                                color: badgeFg, shape: BoxShape.circle),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            badge,
-                            style: TextStyle(
-                              fontFamily: AppTokens.fontFamily,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: badgeFg,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  meta,
-                  style: AppTokens.bodyMd.copyWith(
-                    color: AppTokens.mutedTextFor(context),
-                  ),
-                ),
-                if (isOngoing && progress != null) ...[
-                  const SizedBox(height: 10),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(AppTokens.rFull),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      minHeight: 6,
-                      backgroundColor: AppTokens.elevatedFor(context),
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        AppTokens.signalBlue,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
+            child: _buildDetails(context),
           ),
         ],
       ),
@@ -150,6 +74,88 @@ class AppTransferCard extends StatelessWidget {
             child: card,
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildDetails(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                name,
+                style: AppTokens.titleMd.copyWith(
+                  color: AppTokens.textFor(context),
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: AppTokens.space8),
+            _buildBadge(context),
+          ],
+        ),
+        const SizedBox(height: 2),
+        Text(
+          meta,
+          style: AppTokens.bodyMd.copyWith(
+            color: AppTokens.mutedTextFor(context),
+          ),
+        ),
+        if (isOngoing && progress != null) ...[
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppTokens.rFull),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 6,
+              backgroundColor: AppTokens.elevatedFor(context),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                AppTokens.signalBlue,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildBadge(BuildContext context) {
+    final badgeFg = isOngoing
+        ? AppTokens.accentFor(context)
+        : AppTokens.successFor(context);
+    final badgeBg =
+        badgeFg.withValues(alpha: AppTokens.isDark(context) ? 0.18 : 0.12);
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: 3,
+      ),
+      decoration: BoxDecoration(
+        color: badgeBg,
+        borderRadius: BorderRadius.circular(AppTokens.rFull),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: badgeFg, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            badge,
+            style: TextStyle(
+              fontFamily: AppTokens.fontFamily,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: badgeFg,
+            ),
+          ),
+        ],
       ),
     );
   }

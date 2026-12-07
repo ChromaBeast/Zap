@@ -40,47 +40,7 @@ class _ZapListTileState extends State<AppListTile> {
         vertical: AppTokens.space12,
         horizontal: AppTokens.space16,
       ),
-      child: Row(
-        children: [
-          if (widget.leading != null) ...[
-            widget.leading!,
-            const SizedBox(width: AppTokens.space12),
-          ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                widget.titleWidget ??
-                    Text(
-                      widget.title ?? '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTokens.titleMd.copyWith(
-                        color: widget.titleColor ?? AppTokens.textFor(context),
-                      ),
-                    ),
-                if (widget.subtitle != null) ...[
-                  const SizedBox(height: AppTokens.space2),
-                  Text(
-                    widget.subtitle!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTokens.bodyMd.copyWith(
-                      color: AppTokens.mutedTextFor(context),
-                      height: 1.4,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          if (widget.trailing != null) ...[
-            const SizedBox(width: AppTokens.space12),
-            widget.trailing!,
-          ],
-        ],
-      ),
+      child: _buildRow(context),
     );
 
     Widget content = tileContent;
@@ -122,6 +82,50 @@ class _ZapListTileState extends State<AppListTile> {
             color: AppTokens.subtleBorderFor(context),
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildRow(BuildContext context) {
+    return Row(
+      children: [
+        if (widget.leading != null) ...[
+          widget.leading!,
+          const SizedBox(width: AppTokens.space12),
+        ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              widget.titleWidget ??
+                  Text(
+                    widget.title ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTokens.titleMd.copyWith(
+                      color: widget.titleColor ?? AppTokens.textFor(context),
+                    ),
+                  ),
+              if (widget.subtitle != null) ...[
+                const SizedBox(height: AppTokens.space2),
+                Text(
+                  widget.subtitle!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTokens.bodyMd.copyWith(
+                    color: AppTokens.mutedTextFor(context),
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (widget.trailing != null) ...[
+          const SizedBox(width: AppTokens.space12),
+          widget.trailing!,
+        ],
       ],
     );
   }

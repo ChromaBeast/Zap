@@ -73,7 +73,6 @@ class AppToast {
     final bg = isDark ? scheme.surfaceContainerHigh : scheme.onSurface;
     final fg = isDark ? scheme.onSurface : scheme.surface;
     final border = isDark ? scheme.outline : Colors.transparent;
-    final hasDetail = detail != null && detail.isNotEmpty;
     final hasAction = actionLabel != null && onAction != null;
 
     Zap.rawSnackbar(
@@ -98,53 +97,74 @@ class AppToast {
       isDismissible: true,
       forwardAnimationCurve: Curves.easeOutCubic,
       reverseAnimationCurve: Curves.easeInCubic,
-      messageText: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Icon(icon, color: iconColor ?? fg, size: 20),
-          const SizedBox(width: AppTokens.space12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
+      messageText: _message(
+          title: title,
+          detail: detail,
+          icon: icon,
+          iconColor: iconColor,
+          fg: fg,
+          actionLabel: actionLabel,
+          onAction: onAction),
+    );
+  }
+
+  static Widget _message(
+      {required String title,
+      required String? detail,
+      required IconData icon,
+      required Color? iconColor,
+      required Color fg,
+      required String? actionLabel,
+      required VoidCallback? onAction}) {
+    final hasDetail = detail != null && detail.isNotEmpty;
+    final hasAction = actionLabel != null && onAction != null;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Icon(icon, color: iconColor ?? fg, size: 20),
+        const SizedBox(width: AppTokens.space12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  fontFamily: AppTokens.fontFamily,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: fg,
+                  height: 1.5,
+                ),
+              ),
+              if (hasDetail) ...[
+                const SizedBox(height: AppTokens.space4),
                 Text(
-                  title,
+                  detail,
                   style: TextStyle(
                     fontFamily: AppTokens.fontFamily,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: fg,
-                    height: 1.5,
+                    fontSize: 12,
+                    color: fg.withValues(alpha: 0.78),
+                    height: 1.4,
                   ),
                 ),
-                if (hasDetail) ...[
-                  const SizedBox(height: AppTokens.space4),
-                  Text(
-                    detail,
-                    style: TextStyle(
-                      fontFamily: AppTokens.fontFamily,
-                      fontSize: 12,
-                      color: fg.withValues(alpha: 0.78),
-                      height: 1.4,
-                    ),
-                  ),
-                ],
               ],
-            ),
+            ],
           ),
-          if (hasAction)
-            TextButton(
-              onPressed: () {
-                if (Zap.isSnackbarOpen) Zap.closeCurrentSnackbar();
-                onAction();
-              },
-              style: TextButton.styleFrom(foregroundColor: fg),
-              child: Text(actionLabel,
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
-            ),
-        ],
-      ),
+        ),
+        if (hasAction)
+          TextButton(
+            onPressed: () {
+              if (Zap.isSnackbarOpen) Zap.closeCurrentSnackbar();
+              onAction();
+            },
+            style: TextButton.styleFrom(foregroundColor: fg),
+            child: Text(actionLabel,
+                style: const TextStyle(fontWeight: FontWeight.w600)),
+          ),
+      ],
     );
   }
 }
