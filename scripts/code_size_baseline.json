@@ -9,15 +9,11 @@
     "lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_single.dart::FriendShareSenderSingle.sendToFriend": 172,
     "lib/features/transfers/local_share/controllers/mixins/local_share_receiver_mixin.dart::_LocalShareReceiverMixin._showAcceptDialog": 187,
     "lib/features/transfers/local_share/controllers/mixins/local_share_webrtc_mixin.dart::_LocalShareWebRTCMixin._bindWebRTCCallbacks": 175,
-    "lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_batch.dart::_sendDirectFilesToTargetBatch": 289,
-    "lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_batch_entries.dart::_sendDirectTransferEntries": 197,
     "lib/features/transfers/remote_share/controllers/mixins/remote_share_friend_send_mixin.dart::_RemoteShareFriendSendMixin.initiateUserTransfer": 223,
     "lib/features/transfers/remote_share/controllers/mixins/remote_share_request_accept.dart::_RemoteShareRequestAccept._acceptRequest": 117,
     "lib/features/transfers/remote_share/controllers/mixins/remote_share_webrtc_accept.dart::_handleRemoteShareAcceptDialog": 206,
     "lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive.dart::OfflineNearbyReceive._promptIncomingRequest": 222,
-    "lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive_stream.dart::OfflineNearbyReceiveStream._handleIncomingUploadStream": 165,
-    "lib/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart::DirectTransferService.connectToTarget": 204,
-    "lib/features/transfers/shared/services/transfer/transport/auto_transfer_orchestrator.dart::AutoTransferOrchestrator.send": 230
+    "lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive_stream.dart::OfflineNearbyReceiveStream._handleIncomingUploadStream": 165
   },
   "smallParts": []
 }

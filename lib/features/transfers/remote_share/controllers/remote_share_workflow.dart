@@ -66,6 +66,7 @@ part 'mixins/remote_share_direct_transfer_helpers.dart';
 part 'mixins/remote_share_direct_transfer_retry.dart';
 part 'mixins/remote_share_direct_transfer_setup.dart';
 part 'mixins/remote_share_direct_transfer_batch.dart';
+part 'mixins/remote_share_direct_transfer_batch_steps.dart';
 part 'mixins/remote_share_direct_transfer_prepared.dart';
 part 'mixins/remote_share_direct_transfer_batch_runtime.dart';
 part 'mixins/remote_share_direct_transfer_batch_entries.dart';
