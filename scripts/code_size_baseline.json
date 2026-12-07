@@ -17,13 +17,6 @@
     "lib/features/transfers/shared/services/nearby_native_transport_service_payload.dart::NearbyNativeTransportServicePayload._finalizeIncoming": 121,
     "lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive.dart::OfflineNearbyReceive._promptIncomingRequest": 222,
     "lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive_stream.dart::OfflineNearbyReceiveStream._handleIncomingUploadStream": 165,
-    "lib/features/transfers/shared/services/networking/webrtc/connection/webrtc_connection_handler_connect.dart::WebRTCConnectionHandlerConnect.startConnection": 211,
-    "lib/features/transfers/shared/services/networking/webrtc/connection/webrtc_connection_handler_data.dart::WebRTCConnectionHandlerData._setupDataChannel": 163,
-    "lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_signaling_handler.dart::WebRTCSignalingHandler._handleOffer": 174,
-    "lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_receiver.dart::WebRTCTransferReceiver._handleIncomingMetadata": 162,
-    "lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_receiver_disk.dart::WebRTCTransferReceiverDisk._finalizeFile": 207,
-    "lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_sender.dart::WebRTCTransferSender.sendData": 152,
-    "lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_sender_payload.dart::WebRTCTransferSenderPayload._sendOutgoingPayload": 207,
     "lib/features/transfers/shared/services/smart_transfer_route_planner.dart::SmartTransferRoutePlanner.raceLocal": 115,
     "lib/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart::DirectTransferService.connectToTarget": 204,
     "lib/features/transfers/shared/services/transfer/transport/auto_transfer_orchestrator.dart::AutoTransferOrchestrator.send": 230

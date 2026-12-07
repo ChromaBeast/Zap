@@ -42,9 +42,49 @@ extension WebRTCTransferReceiver on WebRTCManager {
 
     if (_rejectInvalidIncomingMetadata(session)) return;
 
+    final (partialSize: partialSize, expectedSha256: expectedSha256) =
+        await _resolveIncomingResume(session);
+    session.receivedBytes = partialSize;
+    _startIncomingDigest(
+      session,
+      expectedSha256: expectedSha256,
+      resumeOffset: partialSize,
+    );
+    _announceResumeIfPartial(session);
+    Zap.log(
+      'Incoming file metadata received '
+      '(compressed: ${session.isCompressed})',
+    );
+    // Only a file the user already approved, from that sender, with that id,
+    // name and size, goes through unasked; anything else gets the prompt.
+    if (session.fileSink != null ||
+        _incomingApprovals.take(
+          senderUid: session.remoteUserId,
+          transferId: session.incomingTransferId,
+          fileName: session.incomingFileName ?? '',
+          size: session.expectedSize,
+        )) {
+      Zap.log('Auto-accepting/resuming already accepted transfer');
+      _logTransferState('receive_auto_accept_resume',
+          transferId: session.incomingTransferId);
+      acceptIncomingTransfer(transferSessionId: transferSessionId);
+      return;
+    }
+    _notifyIncomingRequest(session);
+    _dispatchIncomingRequestFor(
+      session,
+      metadata,
+      transferSessionId: transferSessionId,
+    );
+  }
+
+  /// How much of the file a partial temp file already holds, and the checksum
+  /// to expect. The resolution is the authority on the expected checksum: it
+  /// may come from a planned batch entry rather than from the metadata.
+  Future<({int partialSize, String? expectedSha256})> _resolveIncomingResume(
+    WebRTCTransferSession session,
+  ) async {
     int partialSize = 0;
-    // The resolution is the authority on the expected checksum: it may come from
-    // a planned batch entry rather than from this message.
     String? expectedSha256 = session.incomingSha256;
     if (kIsWeb) {
       expectedSha256 = _expectedBrowserChecksum(session);
@@ -69,12 +109,10 @@ extension WebRTCTransferReceiver on WebRTCManager {
         partialSize = 0;
       }
     }
-    session.receivedBytes = partialSize;
-    _startIncomingDigest(
-      session,
-      expectedSha256: expectedSha256,
-      resumeOffset: partialSize,
-    );
+    return (partialSize: partialSize, expectedSha256: expectedSha256);
+  }
+
+  void _announceResumeIfPartial(WebRTCTransferSession session) {
     if (session.receivedBytes > 0 &&
         session.expectedSize > 0 &&
         session.incomingTransferId != null) {
@@ -94,25 +132,9 @@ extension WebRTCTransferReceiver on WebRTCManager {
             'expectedBytes': session.expectedSize
           });
     }
-    Zap.log(
-      'Incoming file metadata received '
-      '(compressed: ${session.isCompressed})',
-    );
-    // Only a file the user already approved, from that sender, with that id,
-    // name and size, goes through unasked; anything else gets the prompt.
-    if (session.fileSink != null ||
-        _incomingApprovals.take(
-          senderUid: session.remoteUserId,
-          transferId: session.incomingTransferId,
-          fileName: session.incomingFileName ?? '',
-          size: session.expectedSize,
-        )) {
-      Zap.log('Auto-accepting/resuming already accepted transfer');
-      _logTransferState('receive_auto_accept_resume',
-          transferId: session.incomingTransferId);
-      acceptIncomingTransfer(transferSessionId: transferSessionId);
-      return;
-    }
+  }
+
+  void _notifyIncomingRequest(WebRTCTransferSession session) {
     try {
       if (Zap.isRegistered<NotificationService>()) {
         final notificationService = Zap.find<NotificationService>();
@@ -142,6 +164,13 @@ extension WebRTCTransferReceiver on WebRTCManager {
           transferId: session.incomingTransferId,
           data: {'error': e.toString()});
     }
+  }
+
+  void _dispatchIncomingRequestFor(
+    WebRTCTransferSession session,
+    IncomingTransferMetadata metadata, {
+    required String? transferSessionId,
+  }) {
     if (session.incomingTransferId != null) {
       final request = IncomingTransferRequest(
           fileName: session.incomingFileName ?? '',
