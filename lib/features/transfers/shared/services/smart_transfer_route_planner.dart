@@ -66,96 +66,111 @@ class SmartTransferRoutePlanner extends AppResource {
     // and an incomplete count would end the race before the others begin.
     final pending = (canUseLan ? 1 : 0) + (canUseNearby ? 1 : 0);
 
-    final completer = Completer<SmartTransferRouteResult?>();
-    var finished = 0;
-
-    void complete(SmartTransferRouteResult? result) {
-      if (completer.isCompleted) return;
-      completer.complete(result);
-    }
-
-    void miss() {
-      finished += 1;
-      if (finished >= pending) {
-        complete(null);
-      }
-    }
-
+    final race = _LocalRace(pending);
     if (canUseLan) {
-      unawaited(() async {
-        try {
-          final endpoint = _lanDiscoveryService!
-                  .resolvedEndpointForDevice(myUid, device.id) ??
-              _lanDiscoveryService!.cachedEndpointForDevice(myUid, device.id);
-          if (endpoint == null) {
-            miss();
-            return;
-          }
-          final reachable = await _lanDiscoveryService!.pingEndpoint(
-            endpoint,
-            timeout: timeout,
-          );
-          if (!reachable) {
-            miss();
-            return;
-          }
-          complete(SmartTransferRouteResult(
-            selectedRoute: SmartTransferRouteKind.lan,
-            connectionSubtype: SmartTransferConnectionSubtype.lanSocket,
-            fallbackChain: _deviceFallbackChain(),
-            autoAcceptPolicy: SmartTransferAutoAcceptPolicy.automatic,
-            sameAccount: sameAccount,
-            sameLocalNetwork: sameLocalNetwork,
-            matchedDeviceId: device.id,
-            matchedUserId: myUid,
-            notes: <String>[
-              ...notes,
-              'lan_direct_capable',
-              'lan_handshake_won',
-            ],
-          ));
-        } catch (_) {
-          miss();
-        }
-      }());
+      unawaited(_raceLan(race, device,
+          myUid: myUid,
+          timeout: timeout,
+          sameAccount: sameAccount,
+          sameLocalNetwork: sameLocalNetwork,
+          notes: notes));
     }
-
     if (canUseNearby) {
-      unawaited(() async {
-        try {
-          final peer = await _nearbyNativeTransportService.waitForDevicePeer(
-            uid: myUid,
-            deviceId: device.id,
-            timeout: timeout,
-          );
-          if (peer == null) {
-            miss();
-            return;
-          }
-          complete(SmartTransferRouteResult(
-            selectedRoute: SmartTransferRouteKind.nearby,
-            connectionSubtype: SmartTransferConnectionSubtype.nearbyNative,
-            fallbackChain: const <String>[SmartTransferRouteKind.remote],
-            autoAcceptPolicy: SmartTransferAutoAcceptPolicy.automatic,
-            sameAccount: sameAccount,
-            sameLocalNetwork: sameLocalNetwork,
-            matchedNearbyPeer: true,
-            matchedDeviceId: device.id,
-            matchedUserId: myUid,
-            notes: <String>[
-              ...notes,
-              'nearby_native_handshake_won',
-            ],
-          ));
-        } catch (_) {
-          miss();
-        }
-      }());
+      unawaited(_raceNearby(race, device,
+          myUid: myUid,
+          timeout: timeout,
+          sameAccount: sameAccount,
+          sameLocalNetwork: sameLocalNetwork,
+          notes: notes));
     }
 
     if (pending == 0) return null;
-    final timer = Timer(timeout, () => complete(null));
-    return completer.future.whenComplete(timer.cancel);
+    final timer = Timer(timeout, () => race.complete(null));
+    return race.completer.future.whenComplete(timer.cancel);
+  }
+
+  Future<void> _raceLan(
+    _LocalRace race,
+    DeviceModel device, {
+    required String myUid,
+    required Duration timeout,
+    required bool sameAccount,
+    required bool sameLocalNetwork,
+    required List<String> notes,
+  }) async {
+    try {
+      final endpoint =
+          _lanDiscoveryService!.resolvedEndpointForDevice(myUid, device.id) ??
+              _lanDiscoveryService!.cachedEndpointForDevice(myUid, device.id);
+      if (endpoint == null) {
+        race.miss();
+        return;
+      }
+      final reachable = await _lanDiscoveryService!.pingEndpoint(
+        endpoint,
+        timeout: timeout,
+      );
+      if (!reachable) {
+        race.miss();
+        return;
+      }
+      race.complete(SmartTransferRouteResult(
+        selectedRoute: SmartTransferRouteKind.lan,
+        connectionSubtype: SmartTransferConnectionSubtype.lanSocket,
+        fallbackChain: _deviceFallbackChain(),
+        autoAcceptPolicy: SmartTransferAutoAcceptPolicy.automatic,
+        sameAccount: sameAccount,
+        sameLocalNetwork: sameLocalNetwork,
+        matchedDeviceId: device.id,
+        matchedUserId: myUid,
+        notes: <String>[
+          ...notes,
+          'lan_direct_capable',
+          'lan_handshake_won',
+        ],
+      ));
+    } catch (_) {
+      race.miss();
+    }
+  }
+
+  Future<void> _raceNearby(
+    _LocalRace race,
+    DeviceModel device, {
+    required String myUid,
+    required Duration timeout,
+    required bool sameAccount,
+    required bool sameLocalNetwork,
+    required List<String> notes,
+  }) async {
+    try {
+      final peer = await _nearbyNativeTransportService.waitForDevicePeer(
+        uid: myUid,
+        deviceId: device.id,
+        timeout: timeout,
+      );
+      if (peer == null) {
+        race.miss();
+        return;
+      }
+      race.complete(SmartTransferRouteResult(
+        selectedRoute: SmartTransferRouteKind.nearby,
+        connectionSubtype: SmartTransferConnectionSubtype.nearbyNative,
+        fallbackChain: const <String>[SmartTransferRouteKind.remote],
+        autoAcceptPolicy: SmartTransferAutoAcceptPolicy.automatic,
+        sameAccount: sameAccount,
+        sameLocalNetwork: sameLocalNetwork,
+        matchedNearbyPeer: true,
+        matchedDeviceId: device.id,
+        matchedUserId: myUid,
+        notes: <String>[
+          ...notes,
+          'nearby_native_handshake_won',
+        ],
+      ));
+    } catch (_) {
+      race.miss();
+    }
   }
 
   Future<SmartTransferRouteResult> planForDevice(DeviceModel device) async {
@@ -221,5 +236,28 @@ class SmartTransferRoutePlanner extends AppResource {
         'remote_fallback',
       ],
     );
+  }
+}
+
+/// The first racer to win completes it; it ends empty once every racer
+/// missed.
+class _LocalRace {
+  _LocalRace(this.pending);
+
+  final int pending;
+  final Completer<SmartTransferRouteResult?> completer =
+      Completer<SmartTransferRouteResult?>();
+  int _finished = 0;
+
+  void complete(SmartTransferRouteResult? result) {
+    if (completer.isCompleted) return;
+    completer.complete(result);
+  }
+
+  void miss() {
+    _finished += 1;
+    if (_finished >= pending) {
+      complete(null);
+    }
   }
 }

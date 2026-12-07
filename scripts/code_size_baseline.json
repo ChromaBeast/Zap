@@ -14,10 +14,8 @@
     "lib/features/transfers/remote_share/controllers/mixins/remote_share_friend_send_mixin.dart::_RemoteShareFriendSendMixin.initiateUserTransfer": 223,
     "lib/features/transfers/remote_share/controllers/mixins/remote_share_request_accept.dart::_RemoteShareRequestAccept._acceptRequest": 117,
     "lib/features/transfers/remote_share/controllers/mixins/remote_share_webrtc_accept.dart::_handleRemoteShareAcceptDialog": 206,
-    "lib/features/transfers/shared/services/nearby_native_transport_service_payload.dart::NearbyNativeTransportServicePayload._finalizeIncoming": 121,
     "lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive.dart::OfflineNearbyReceive._promptIncomingRequest": 222,
     "lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive_stream.dart::OfflineNearbyReceiveStream._handleIncomingUploadStream": 165,
-    "lib/features/transfers/shared/services/smart_transfer_route_planner.dart::SmartTransferRoutePlanner.raceLocal": 115,
     "lib/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart::DirectTransferService.connectToTarget": 204,
     "lib/features/transfers/shared/services/transfer/transport/auto_transfer_orchestrator.dart::AutoTransferOrchestrator.send": 230
   },
