@@ -2,14 +2,9 @@
   "_comment": "Pre-existing exceptions to scripts/check_dart_code_size.dart. Entries may shrink or disappear; never add new ones by hand.",
   "longMembers": {
     "lib/app/background/background_transfer_runner.dart::BackgroundTransferRunner._processJob": 134,
-    "lib/features/transfers/friend_share/controllers/mixins/friend_share_receiver_prompt.dart::_promptFriendShareRequestAcceptance": 186,
-    "lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_batch.dart::FriendShareSenderBatch.sendBatchToFriend": 155,
-    "lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_connection.dart::FriendShareSenderConnection._streamFilesOverConnection": 206,
-    "lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_connection_setup.dart::FriendShareSenderConnectionSetup._establishConnectionAndSend": 225,
-    "lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_single.dart::FriendShareSenderSingle.sendToFriend": 172,
+    "lib/features/transfers/friend_share/controllers/mixins/friend_share_receiver_prompt.dart::_promptFriendShareRequestAcceptance": 97,
     "lib/features/transfers/local_share/controllers/mixins/local_share_receiver_mixin.dart::_LocalShareReceiverMixin._showAcceptDialog": 187,
     "lib/features/transfers/local_share/controllers/mixins/local_share_webrtc_mixin.dart::_LocalShareWebRTCMixin._bindWebRTCCallbacks": 175,
-    "lib/features/transfers/remote_share/controllers/mixins/remote_share_webrtc_accept.dart::_handleRemoteShareAcceptDialog": 101,
     "lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive.dart::OfflineNearbyReceive._promptIncomingRequest": 222,
     "lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive_stream.dart::OfflineNearbyReceiveStream._handleIncomingUploadStream": 165
   },

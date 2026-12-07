@@ -46,82 +46,105 @@ extension FriendShareSenderBatch on FriendShareWorkflow {
     }
 
     try {
-      await _prepareBatchDescriptorsForSend(
+      await _runBatchSend(descriptors, friendUid, friendName);
+    } catch (e) {
+      await _handleBatchSendError(descriptors, friendUid, friendName, e);
+    } finally {
+      _releaseTransferAdmissionFor(
+        lockSeed,
+        reason: 'friend_batch_finished',
+      );
+    }
+  }
+
+  Future<void> _runBatchSend(
+    List<_BatchFileDescriptor> descriptors,
+    String friendUid,
+    String? friendName,
+  ) async {
+    await _prepareBatchDescriptorsForSend(
+      descriptors,
+      friendUid,
+      friendName: friendName,
+    );
+    final requestId = await _createBatchRequest(descriptors, friendUid);
+
+    _updateBatchStatus(descriptors, 'Waiting for acceptance…');
+    _armBatchCancelAction(descriptors, friendUid, requestId);
+    AppToast.loading(AppCopy.text('ui34a5f472'));
+
+    final result = await _waitForAcceptance(
+      friendUid,
+      requestId,
+      descriptors.first.transferId,
+      resendNotification: () => _resendNudge(
+        friendUid,
+        '${descriptors.length} files',
+        requestId: requestId,
+        fileCount: descriptors.length,
+        totalSize: descriptors.fold<int>(0, (sum, d) => sum + d.file.size),
+      ),
+    );
+    for (final desc in descriptors) {
+      _setAction(desc.transferId);
+    }
+
+    if (result.decision == _AcceptanceDecision.cancelled) return;
+    if (result.decision == _AcceptanceDecision.requestUnavailable) {
+      await _handleRequestUnavailable(
+        friendUid,
+        requestId,
+        descriptors.map((d) => d.transferId),
+      );
+      _retryBatch(descriptors, friendUid, friendName: friendName);
+      return;
+    }
+    if (result.decision != _AcceptanceDecision.accepted ||
+        result.deviceId == null) {
+      await _handleRejectionOrTimeout(friendUid, requestId,
+          descriptors.map((d) => d.transferId), 'no-accept');
+      _retryBatch(
         descriptors,
         friendUid,
         friendName: friendName,
+        label: result.decision == _AcceptanceDecision.rejected
+            ? AppCopy.text('uif5910557')
+            : AppCopy.text('ui8d95e2ad'),
       );
-      final requestId = await _createBatchRequest(descriptors, friendUid);
-
-      _updateBatchStatus(descriptors, 'Waiting for acceptance…');
-      _armBatchCancelAction(descriptors, friendUid, requestId);
-      AppToast.loading(AppCopy.text('ui34a5f472'));
-
-      final result = await _waitForAcceptance(
-        friendUid,
-        requestId,
-        descriptors.first.transferId,
-        resendNotification: () => _resendNudge(
-          friendUid,
-          '${descriptors.length} files',
-          requestId: requestId,
-          fileCount: descriptors.length,
-          totalSize: descriptors.fold<int>(0, (sum, d) => sum + d.file.size),
-        ),
-      );
-      for (final desc in descriptors) {
-        _setAction(desc.transferId);
-      }
-
-      if (result.decision == _AcceptanceDecision.cancelled) return;
-      if (result.decision == _AcceptanceDecision.requestUnavailable) {
-        await _handleRequestUnavailable(
-          friendUid,
-          requestId,
-          descriptors.map((d) => d.transferId),
-        );
-        _retryBatch(descriptors, friendUid, friendName: friendName);
-        return;
-      }
-      if (result.decision != _AcceptanceDecision.accepted ||
-          result.deviceId == null) {
-        await _handleRejectionOrTimeout(friendUid, requestId,
-            descriptors.map((d) => d.transferId), 'no-accept');
-        _retryBatch(
-          descriptors,
-          friendUid,
-          friendName: friendName,
-          label: result.decision == _AcceptanceDecision.rejected
-              ? AppCopy.text('uif5910557')
-              : AppCopy.text('ui8d95e2ad'),
-        );
-        return;
-      }
-      final acceptedDescriptors =
-          _acceptedDescriptorsForRequest(result.request!, descriptors);
-      if (acceptedDescriptors.isEmpty) {
-        await _handleRejectionOrTimeout(friendUid, requestId,
-            descriptors.map((d) => d.transferId), 'empty-selection');
-        _retryBatch(descriptors, friendUid, friendName: friendName);
-        return;
-      }
-      await _finishUnselectedBatchFiles(descriptors, acceptedDescriptors);
-      for (final desc in acceptedDescriptors) {
-        _update(desc.transferId, detail: '');
-      }
-      _orchestration.markRequestResolved(requestId);
-      await _connectAcceptedBatch(
-        acceptedDescriptors,
-        friendUid,
-        result.deviceId!,
-        requestId: requestId,
-        friendName: friendName,
-      );
-    } on WebRTCTransferCancelledException {
-      // Per-file cancellation is handled inside the shared connection sender path.
       return;
-    } on ZapCallableException catch (e) {
-      if (e.code == 'resource-exhausted') {
+    }
+    final acceptedDescriptors =
+        _acceptedDescriptorsForRequest(result.request!, descriptors);
+    if (acceptedDescriptors.isEmpty) {
+      await _handleRejectionOrTimeout(friendUid, requestId,
+          descriptors.map((d) => d.transferId), 'empty-selection');
+      _retryBatch(descriptors, friendUid, friendName: friendName);
+      return;
+    }
+    await _finishUnselectedBatchFiles(descriptors, acceptedDescriptors);
+    for (final desc in acceptedDescriptors) {
+      _update(desc.transferId, detail: '');
+    }
+    _orchestration.markRequestResolved(requestId);
+    await _connectAcceptedBatch(
+      acceptedDescriptors,
+      friendUid,
+      result.deviceId!,
+      requestId: requestId,
+      friendName: friendName,
+    );
+  }
+
+  Future<void> _handleBatchSendError(
+    List<_BatchFileDescriptor> descriptors,
+    String friendUid,
+    String? friendName,
+    Object error,
+  ) async {
+    // Per-file cancellation is handled inside the shared connection sender path.
+    if (error is WebRTCTransferCancelledException) return;
+    if (error is ZapCallableException) {
+      if (error.code == 'resource-exhausted') {
         for (final desc in descriptors) {
           await _progressService.markCancelled(desc.transferId);
         }
@@ -135,27 +158,22 @@ extension FriendShareSenderBatch on FriendShareWorkflow {
       await _failBatchDescriptors(
         descriptors,
         status: 'Failed (request)',
-        detail: e.message,
+        detail: error.message,
         telemetryEnd: 'failed',
-        telemetryData: {'code': e.code, 'message': e.message},
+        telemetryData: {'code': error.code, 'message': error.message},
       );
       _retryBatch(descriptors, friendUid, friendName: friendName);
-      AppToast.error(AppCopy.text('uia884d27c'), detail: e.message);
-    } catch (e) {
-      await _failBatchDescriptors(
-        descriptors,
-        status: 'Failed (send)',
-        detail: e.toString(),
-        telemetryEnd: 'failed',
-        telemetryData: {'error': e.toString()},
-      );
-      _retryBatch(descriptors, friendUid, friendName: friendName);
-    } finally {
-      _releaseTransferAdmissionFor(
-        lockSeed,
-        reason: 'friend_batch_finished',
-      );
+      AppToast.error(AppCopy.text('uia884d27c'), detail: error.message);
+      return;
     }
+    await _failBatchDescriptors(
+      descriptors,
+      status: 'Failed (send)',
+      detail: error.toString(),
+      telemetryEnd: 'failed',
+      telemetryData: {'error': error.toString()},
+    );
+    _retryBatch(descriptors, friendUid, friendName: friendName);
   }
 }
 

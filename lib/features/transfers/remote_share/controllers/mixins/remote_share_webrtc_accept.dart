@@ -18,10 +18,10 @@ Future<void> _handleRemoteShareAcceptDialog(
     directoryPath: initialDirectory,
     bytesNeeded: size,
   );
-  final myUid = controller._authService.currentUser?.uid;
   final offer = _RemoteIncomingOffer(
     controller,
     fileName: fileName,
+    senderId: senderId,
     size: size,
     transferId: transferId,
     remoteUserId: remoteUserId,
@@ -36,15 +36,14 @@ Future<void> _handleRemoteShareAcceptDialog(
   );
   final admission = TransferAdmissionService.resolve().evaluateIncoming(
     senderUid: remoteUserId,
-    recipientUid: myUid,
+    recipientUid: controller._authService.currentUser?.uid,
     currentDeviceId: controller._deviceService.currentDeviceId,
     allowTrustedFriendAutoAccept: true,
   );
   if (admission.shouldAutoAccept &&
       initialHealth.writable &&
       initialHealth.enoughSpace) {
-    offer.setPlan(receivePrefs, initialDirectory, receivePrefs.duplicatePolicy);
-    offer.accept();
+    offer.accept(receivePrefs, initialDirectory, receivePrefs.duplicatePolicy);
     _announceTrustedAutoAccept(fileName, offer.senderLabel);
     offer.trackDownload();
     return;
@@ -62,44 +61,45 @@ Future<void> _handleRemoteShareAcceptDialog(
       await offer.ask(receivePrefs, initialDirectory, initialHealth);
   if (decision == null) return;
 
+  if (!await _remoteDecisionHasRoom(storageHealth, decision, size)) {
+    unawaited(offer.promptAgain());
+    return;
+  }
+
+  offer.accept(
+      receivePrefs, decision.destinationDirectory, decision.duplicatePolicy);
+  AppToast.loading(AppCopy.text('uiddec938b', [(fileName).toString()]));
+  final effectiveId = offer.trackDownload();
+  _notifyRemoteReceiving(effectiveId, fileName);
+}
+
+Future<bool> _remoteDecisionHasRoom(
+  StorageHealthService storageHealth,
+  TransferAcceptDecision decision,
+  int size,
+) async {
   final storageResult = await storageHealth.checkIncomingCapacity(
     directoryPath: decision.destinationDirectory,
     bytesNeeded: size,
   );
-  if (!storageResult.writable || !storageResult.enoughSpace) {
-    AppToast.error(
-      AppCopy.text('ui708f6d67'),
-      detail: storageResult.errorMessage ?? AppCopy.text('ui9a8f1dc1'),
-    );
-    unawaited(_handleRemoteShareAcceptDialog(
-      controller,
-      fileName: fileName,
-      senderId: senderId,
-      size: size,
-      transferId: transferId,
-      remoteUserId: remoteUserId,
-      relativePath: relativePath,
-      sha256: sha256,
-      transferSessionId: transferSessionId,
-    ));
-    return;
-  }
+  if (storageResult.writable && storageResult.enoughSpace) return true;
+  AppToast.error(
+    AppCopy.text('ui708f6d67'),
+    detail: storageResult.errorMessage ?? AppCopy.text('ui9a8f1dc1'),
+  );
+  return false;
+}
 
-  offer.setPlan(
-      receivePrefs, decision.destinationDirectory, decision.duplicatePolicy);
-  offer.accept();
-  AppToast.loading(AppCopy.text('uiddec938b', [(fileName).toString()]));
-  final effectiveId = offer.trackDownload();
-  if (Zap.isRegistered<NotificationService>()) {
-    Zap.find<NotificationService>().showTransferStartedNotification(
-      transferId: effectiveId,
-      fileName: fileName,
-      isDownload: true,
-      status: 'Receiving on this device…',
-      detail: AppCopy.text('ui9396bdf6'),
-      stage: TransferNotificationStage.transferring,
-    );
-  }
+void _notifyRemoteReceiving(String transferId, String fileName) {
+  if (!Zap.isRegistered<NotificationService>()) return;
+  Zap.find<NotificationService>().showTransferStartedNotification(
+    transferId: transferId,
+    fileName: fileName,
+    isDownload: true,
+    status: 'Receiving on this device…',
+    detail: AppCopy.text('ui9396bdf6'),
+    stage: TransferNotificationStage.transferring,
+  );
 }
 
 /// One incoming remote file offer and the steps for accepting, rejecting or
@@ -108,6 +108,7 @@ class _RemoteIncomingOffer {
   _RemoteIncomingOffer(
     this.controller, {
     required this.fileName,
+    required this.senderId,
     required this.size,
     required this.transferId,
     required this.remoteUserId,
@@ -119,6 +120,7 @@ class _RemoteIncomingOffer {
 
   final _RemoteShareStateMixin controller;
   final String fileName;
+  final String senderId;
   final int size;
   final String transferId;
   final String? remoteUserId;
@@ -149,8 +151,29 @@ class _RemoteIncomingOffer {
     );
   }
 
-  void accept() => controller._webRTCManager.acceptIncomingTransfer(
-      transferSessionId: transferSessionId, transferId: transferId);
+  /// Records where the file is saved, then tells the sender to start.
+  void accept(
+    ReceivePreferencesService receivePrefs,
+    String destinationDirectory,
+    DuplicateNamePolicy duplicatePolicy,
+  ) {
+    setPlan(receivePrefs, destinationDirectory, duplicatePolicy);
+    controller._webRTCManager.acceptIncomingTransfer(
+        transferSessionId: transferSessionId, transferId: transferId);
+  }
+
+  /// Asks again, e.g. after the chosen folder turned out to be too small.
+  Future<void> promptAgain() => _handleRemoteShareAcceptDialog(
+        controller,
+        fileName: fileName,
+        senderId: senderId,
+        size: size,
+        transferId: transferId,
+        remoteUserId: remoteUserId,
+        relativePath: relativePath,
+        sha256: sha256,
+        transferSessionId: transferSessionId,
+      );
 
   void reject() => controller._webRTCManager.rejectIncomingTransfer(
       transferSessionId: transferSessionId, transferId: transferId);
