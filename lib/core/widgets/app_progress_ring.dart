@@ -45,13 +45,18 @@ class AppProgressRing extends StatelessWidget {
               tween: Tween(begin: 0, end: clamped),
               duration: AppMotion.quick,
               curve: AppMotion.ease,
+              // A loose Stack let the indicator fall back to its 36px default
+              // instead of [size], leaving the child too little room.
               builder: (context, val, child) {
-                return CircularProgressIndicator(
-                  value: val,
-                  strokeWidth: strokeWidth,
-                  strokeCap: StrokeCap.round,
-                  valueColor: AlwaysStoppedAnimation<Color>(activeColor),
-                  backgroundColor: inactiveColor,
+                return SizedBox.square(
+                  dimension: size,
+                  child: CircularProgressIndicator(
+                    value: val,
+                    strokeWidth: strokeWidth,
+                    strokeCap: StrokeCap.round,
+                    valueColor: AlwaysStoppedAnimation<Color>(activeColor),
+                    backgroundColor: inactiveColor,
+                  ),
                 );
               },
             ),

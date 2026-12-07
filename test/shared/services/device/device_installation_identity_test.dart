@@ -1,10 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zap/shared/services/device/device_installation_identity.dart';
 
+// The fake's failure switches are set per test.
+// ignore: must_be_immutable
 class _MemoryPreferences extends Fake implements SharedPreferencesAsync {
   final Map<String, String> disk;
   bool failWrites = false;

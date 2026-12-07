@@ -178,29 +178,41 @@ class FileDetailsBody extends StatelessWidget {
 
   Widget _buildActions(
       HistoryFeatureState controller, TransferHistoryMetadata? metadata) {
-    return Row(
-      children: [
-        Expanded(
-          child: AppButton(
-            onTap: () => _shareProof(metadata),
-            icon: Icons.ios_share_rounded,
-            label: AppCopy.text('ui210d68ec'),
-            variant: AppButtonVariant.secondary,
-          ),
-        ),
-        const SizedBox(width: AppTokens.space12),
-        Expanded(
-          child: AppButton(
-            onTap: () async {
-              await controller.resendEntry(item);
-            },
-            icon: Icons.refresh_rounded,
-            label: AppCopy.text('ui2514b55c'),
-            variant: AppButtonVariant.primary,
-          ),
-        ),
-      ],
+    final share = AppButton(
+      onTap: () => _shareProof(metadata),
+      icon: Icons.ios_share_rounded,
+      label: AppCopy.text('ui210d68ec'),
+      variant: AppButtonVariant.secondary,
     );
+    final resend = AppButton(
+      onTap: () async {
+        await controller.resendEntry(item);
+      },
+      icon: Icons.refresh_rounded,
+      label: AppCopy.text('ui2514b55c'),
+      variant: AppButtonVariant.primary,
+    );
+    // Side by side, each label gets under half a phone's width and wraps
+    // ("Share / receipt"), so phones stack them with the primary on top.
+    return LayoutBuilder(builder: (context, constraints) {
+      if (constraints.maxWidth < 420) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            resend,
+            const SizedBox(height: AppTokens.space12),
+            share,
+          ],
+        );
+      }
+      return Row(
+        children: [
+          Expanded(child: share),
+          const SizedBox(width: AppTokens.space12),
+          Expanded(child: resend),
+        ],
+      );
+    });
   }
 
   Future<void> _shareProof(TransferHistoryMetadata? metadata) async {

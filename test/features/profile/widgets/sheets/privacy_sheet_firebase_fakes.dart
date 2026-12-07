@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:drift/native.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart' hide Query;
@@ -23,13 +22,11 @@ class PrivacyFirestore extends Fake implements FirebaseFirestore {
 }
 
 class PrivacyFriends extends FriendsService {
-  PrivacyFriends(PrivacyFirestore firestore, AppDatabase db,
-      {FirebaseFunctions? functions})
+  PrivacyFriends(PrivacyFirestore firestore, AppDatabase db, {super.functions})
       : super(
             firestore: firestore,
             auth: _Auth(),
             rtdb: _Database(),
-            functions: functions,
             localDb: db);
   @override
   void onInit() {}
@@ -62,6 +59,7 @@ class _Collection extends Fake
     implements CollectionReference<Map<String, dynamic>> {
   _Collection(this.db, this.path);
   final PrivacyFirestore db;
+  @override
   final String path;
   @override
   DocumentReference<Map<String, dynamic>> doc([String? id]) =>
@@ -86,6 +84,7 @@ class _Document extends Fake
     implements DocumentReference<Map<String, dynamic>> {
   _Document(this.db, this.path);
   final PrivacyFirestore db;
+  @override
   final String path;
   @override
   CollectionReference<Map<String, dynamic>> collection(String child) =>

@@ -138,7 +138,10 @@ void main() {
     await tester.pump();
     expect(find.text('active'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
+    // The point of the test is that unmounting drops every subscription.
+    // ignore: invalid_use_of_protected_member
     expect(chooseFirst.hasListeners, isFalse);
+    // ignore: invalid_use_of_protected_member
     expect(second.hasListeners, isFalse);
     chooseFirst.dispose();
     first.dispose();

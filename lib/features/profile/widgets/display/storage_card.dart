@@ -76,8 +76,8 @@ class StorageCard extends StatelessWidget {
             const SizedBox(height: AppTokens.space12),
             StorageBreakdownBar(
               segments: [
-                StorageSegment(
-                    AppCopy.text('ui63609fed'), videoBytes, AppTokens.signalBlue),
+                StorageSegment(AppCopy.text('ui63609fed'), videoBytes,
+                    AppTokens.signalBlue),
                 StorageSegment(AppCopy.text('ui17ec53cb'), imageBytes,
                     AppTokens.signalPurple),
                 StorageSegment(AppCopy.text('ui8fcacbf2'), documentBytes,

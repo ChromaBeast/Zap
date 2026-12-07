@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 
 class RequestAuth extends Fake implements AuthService {
+  @override
   User? user = RequestUser('sender');
   final changes = StreamController<User?>.broadcast(sync: true);
   @override

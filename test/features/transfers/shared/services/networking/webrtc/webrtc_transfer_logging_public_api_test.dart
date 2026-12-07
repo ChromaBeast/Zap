@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_admission.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_diagnostics_policy.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart';
@@ -45,7 +44,8 @@ void main() {
     Zap.reset();
   });
 
-  test('each stage emits one TransferState line to debugPrint and the file sink',
+  test(
+      'each stage emits one TransferState line to debugPrint and the file sink',
       () {
     final capture = ZapLogCapture()..install();
     try {
@@ -65,7 +65,8 @@ void main() {
     }
   });
 
-  test('telemetry sink receives raw id plus allowlist-sanitized payload', () async {
+  test('telemetry sink receives raw id plus allowlist-sanitized payload',
+      () async {
     // keepWarm is the close path that logs WITH a transferId; the
     // missing-session reset branch logs without one and skips telemetry.
     await manager.closeTransferSession(
@@ -81,7 +82,8 @@ void main() {
     expect(events.single.step, 'webrtc_connection_kept_warm');
 
     final sanitized = events.single.data!;
-    expect(sanitized['transferHash'], TransferDiagnosticsPolicy.publicId('tid-sanitize'));
+    expect(sanitized['transferHash'],
+        TransferDiagnosticsPolicy.publicId('tid-sanitize'));
     expect(sanitized['reason'], 'closed-x');
     expect(sanitized['initiator'], isFalse);
     expect(sanitized.keys, isNot(contains('targetTransferSessionId')),
@@ -122,9 +124,11 @@ void main() {
 
     expect(report, startsWith('Zap WebRTC Debug Report'));
     expect(report, contains('generatedAt='));
-    expect(report, contains('candidateSummary='
-        'localRelayCandidate=no | remoteRelayCandidate=no | '
-        'remoteRelayAdded=no | selectedRelayPair=no | dataChannelOpened=no'));
+    expect(
+        report,
+        contains('candidateSummary='
+            'localRelayCandidate=no | remoteRelayCandidate=no | '
+            'remoteRelayAdded=no | selectedRelayPair=no | dataChannelOpened=no'));
     expect(report, contains('selectedPair=none'));
     expect(report, contains('connectionState='));
     expect(report, contains('iceConnectionState='));
@@ -132,11 +136,14 @@ void main() {
     expect(report, contains('dataChannelState='));
     expect(report, contains('events=1'));
     expect(report, contains('---'));
-    expect(report, matches(RegExp(r'\[\d{4}-\d{2}-\d{2}T[^\]]+\] '
-        r'connection_artifacts_reset_missing_session \{')));
+    expect(
+        report,
+        matches(RegExp(r'\[\d{4}-\d{2}-\d{2}T[^\]]+\] '
+            r'connection_artifacts_reset_missing_session \{')));
   });
 
-  test('buildDebugReport falls back to recent events when the public-id filter misses',
+  test(
+      'buildDebugReport falls back to recent events when the public-id filter misses',
       () async {
     await manager.closeTransferSession(
       transferSessionId: 'report-a',

@@ -18,8 +18,7 @@ void main() {
     expect(node.label, 'Send');
     expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
 
-    tester.binding.pipelineOwner.semanticsOwner!
-        .performAction(node.id, SemanticsAction.tap);
+    node.owner!.performAction(node.id, SemanticsAction.tap);
     await tester.pump();
     expect(taps, 1);
     handle.dispose();

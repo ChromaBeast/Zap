@@ -5,7 +5,6 @@ import 'package:zap/features/transfers/shared/services/transfer/progress/transfe
 import 'package:zap/features/transfers/shared/widgets/transfer/dismissed_transfers.dart';
 import 'package:zap/features/transfers/shared/widgets/transfer/transfer_progress_item.dart';
 import 'package:zap/shared/models/active_transfer.dart';
-import 'package:zap/shared/models/transfer_action_kind.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/shared/state/zap.dart';
 

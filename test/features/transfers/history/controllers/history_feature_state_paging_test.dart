@@ -250,7 +250,9 @@ class _PagedHistoryService extends Fake implements HistoryService {
   List<TransferHistoryTableData> store = [];
   final List<int> limits = [];
 
+  @override
   void onInit() {}
+  @override
   void onClose() {}
 
   @override
@@ -268,7 +270,9 @@ class _PagedHistoryService extends Fake implements HistoryService {
 class _Metadata extends Fake implements TransferHistoryMetadataService {
   Map<String, TransferHistoryMetadata> entries = {};
 
+  @override
   void onInit() {}
+  @override
   void onClose() {}
 
   @override

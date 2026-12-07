@@ -26,30 +26,19 @@ List<_DirectTransferBatchEntry> _buildDirectTransferEntries(
     controller._transferCleanupTimers.remove(effectiveTransferId);
     controller._setTransferActions(effectiveTransferId);
     controller._currentTransferId ??= effectiveTransferId;
-    final existingIndex = controller._activeRemoteTransfers
-        .indexWhere((transfer) => transfer.id == effectiveTransferId);
-    if (existingIndex == -1) {
-      controller._addTransfer(ActiveTransfer(
-        id: effectiveTransferId,
-        fileName: files[i].name,
-        status: 'Preparing…',
-        progress: 0.0,
-        isDownload: false,
-        targetLabel: displayName,
-        batchIndex: i + 1,
-        batchCount: files.length,
-        phase: TransferUiPhase.preparing,
-      ));
-    } else {
-      controller._updateTransfer(
-        effectiveTransferId,
-        status: 'Preparing…',
-        targetLabel: displayName,
-        batchIndex: i + 1,
-        batchCount: files.length,
-        phase: TransferUiPhase.preparing,
-      );
-    }
+    // A retry reuses the failed card's id; adding resets that card in place.
+    // An update could not: a terminal card ignores non-terminal updates.
+    controller._addTransfer(ActiveTransfer(
+      id: effectiveTransferId,
+      fileName: files[i].name,
+      status: 'Preparing…',
+      progress: 0.0,
+      isDownload: false,
+      targetLabel: displayName,
+      batchIndex: i + 1,
+      batchCount: files.length,
+      phase: TransferUiPhase.preparing,
+    ));
     controller._telemetry
         .start(effectiveTransferId, type: telemetryType, context: {
       'batchId': batchId,

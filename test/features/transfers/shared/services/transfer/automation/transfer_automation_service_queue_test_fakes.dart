@@ -23,8 +23,7 @@ class _FakeUser extends Fake implements User {
 }
 
 class _FakeDeviceService extends Fake implements DeviceService {
-  _FakeDeviceService(List<DeviceModel> devices, {bool sameNetwork = true})
-      : sameNetwork = sameNetwork {
+  _FakeDeviceService(List<DeviceModel> devices, {this.sameNetwork = true}) {
     _devices.assignAll(devices);
   }
 

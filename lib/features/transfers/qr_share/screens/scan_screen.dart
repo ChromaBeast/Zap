@@ -147,30 +147,37 @@ class _ScanScreenState extends State<ScanScreen> {
               ],
               Positioned(
                 top: 0,
-                left: 0,
+                left: AppTokens.space12,
                 right: 0,
-                child: AppAppBar(
-                  titleText: AppCopy.text('ui7a27ff7d'),
-                  leading: AppIconButton(
-                    icon: AppDirectionalIcons.arrowLeft,
-                    onTap: () => Zap.back(result: false),
-                  ),
-                  actions: [
-                    if (cameraReady && !AppPlatform.isWeb)
-                      AppIconButton(
-                        icon: Icons.flash_on_rounded,
-                        onTap: () => _scannerController?.toggleTorch(),
-                      ),
-                    if (cameraReady) ...[
-                      const SizedBox(width: AppTokens.space8),
-                      AppIconButton(
-                        icon: LucideIcons.keyboard,
-                        tooltip: AppCopy.text('ui14f08730'),
-                        onTap: _showManualEntrySheet,
-                      ),
+                // The page is always dark (camera or its stand-in), so the bar
+                // takes the dark scheme; the light one drew its title in
+                // near-black on black.
+                child: Theme(
+                  data: Theme.of(context)
+                      .copyWith(colorScheme: AppColorSchemes.dark),
+                  child: AppAppBar(
+                    titleText: AppCopy.text('ui7a27ff7d'),
+                    leading: AppIconButton(
+                      icon: AppDirectionalIcons.arrowLeft,
+                      onTap: () => Zap.back(result: false),
+                    ),
+                    actions: [
+                      if (cameraReady && !AppPlatform.isWeb)
+                        AppIconButton(
+                          icon: Icons.flash_on_rounded,
+                          onTap: () => _scannerController?.toggleTorch(),
+                        ),
+                      if (cameraReady) ...[
+                        const SizedBox(width: AppTokens.space8),
+                        AppIconButton(
+                          icon: LucideIcons.keyboard,
+                          tooltip: AppCopy.text('ui14f08730'),
+                          onTap: _showManualEntrySheet,
+                        ),
+                      ],
+                      const SizedBox(width: AppTokens.space12),
                     ],
-                    const SizedBox(width: AppTokens.space12),
-                  ],
+                  ),
                 ),
               ),
               if (cameraReady) ...[

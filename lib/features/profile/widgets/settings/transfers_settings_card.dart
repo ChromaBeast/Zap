@@ -103,7 +103,15 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
             const SettingsHairlineDivider(),
             AppListTile(
               leading: const AppSettingsIconTile(icon: Icons.file_copy_rounded),
-              title: AppCopy.text('uie1eb1c2f'),
+              // The dropdown takes most of the row on phones; wrap rather
+              // than cut the title to "Duplicate handl…".
+              titleWidget: Text(
+                AppCopy.text('uie1eb1c2f'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTokens.titleMd
+                    .copyWith(color: AppTokens.textFor(context)),
+              ),
               subtitle: AppCopy.text('uib10902e'),
               trailing: DropdownButtonHideUnderline(
                 child: DropdownButton<DuplicateNamePolicy>(

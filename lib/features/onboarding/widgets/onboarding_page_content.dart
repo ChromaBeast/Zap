@@ -21,10 +21,15 @@ class OnboardingPageContent extends StatelessWidget {
     final isLast = data.stepKind == OnboardingStepKind.verified;
     // The preview scales (FittedBox), so give it less room on short screens
     // and at large text sizes, keeping the feature chips above the fold.
-    final maxHero = isLast ? 250.0 : 290.0;
+    // The last page also carries the analytics consent switch, which must be
+    // visible without scrolling: its preview is smaller and its feature chips
+    // (which repeat the description) are left out.
+    final maxHero = isLast ? 200.0 : 290.0;
+    final heroShare = isLast ? 0.25 : 0.4;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
-    final heroHeight = (MediaQuery.sizeOf(context).height * 0.4 / textScale)
-        .clamp(140.0, maxHero);
+    final heroHeight =
+        (MediaQuery.sizeOf(context).height * heroShare / textScale)
+            .clamp(isLast ? 120.0 : 140.0, maxHero);
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: AppTokens.space20),
       child: Center(
@@ -45,8 +50,10 @@ class OnboardingPageContent extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: AppTokens.space16),
-              OnboardingBadgeRow(data: data),
+              if (!isLast) ...[
+                const SizedBox(height: AppTokens.space16),
+                OnboardingBadgeRow(data: data),
+              ],
               const SizedBox(height: AppTokens.space32),
               Semantics(
                 header: true,

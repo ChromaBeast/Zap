@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/app/theme/theme_settings_state.dart';
@@ -50,9 +49,6 @@ class _FakePermissionService extends AppResource implements PermissionService {
 
   @override
   Future<bool> requestNotificationPermission() async => true;
-
-  @override
-  Future<bool> shouldShowCustomRationale() async => false;
 }
 
 class _FakeReceivePreferencesService extends AppResource

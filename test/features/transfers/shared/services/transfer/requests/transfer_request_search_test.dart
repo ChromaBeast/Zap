@@ -13,6 +13,8 @@ class _Firestore extends Fake implements FirebaseFirestore {
   }
 }
 
+// A recording fake: mutable, and Query is sealed to production code.
+// ignore: subtype_of_sealed_class, must_be_immutable
 class _Query extends Fake implements Query<Map<String, dynamic>> {
   final conditions = <({Object field, Object? value})>[];
   final outcomes = <List<QueryDocumentSnapshot<Map<String, dynamic>>>>[];
@@ -55,6 +57,7 @@ class _Snapshot extends Fake implements QuerySnapshot<Map<String, dynamic>> {
   final List<QueryDocumentSnapshot<Map<String, dynamic>>> docs;
 }
 
+// ignore: subtype_of_sealed_class
 class _Doc extends Fake implements QueryDocumentSnapshot<Map<String, dynamic>> {
   _Doc(this.value);
   final Map<String, dynamic> value;

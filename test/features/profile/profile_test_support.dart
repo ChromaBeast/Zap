@@ -46,8 +46,6 @@ class ProfileAuth extends Fake implements AuthService {
   @override
   User? get currentUser => profileUser;
   @override
-  Future<String?> currentAccountHandle() async => 'existing_handle';
-  @override
   Future<void> updateProfile(
       {required String displayName, required String photoURL}) async {
     updates.add((displayName, photoURL));

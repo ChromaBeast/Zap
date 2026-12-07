@@ -75,14 +75,13 @@ GoRouter appRouter(Ref ref) {
         return AppRoutes.login;
       }
 
-      if (hasSession && matchedLocation != AppRoutes.handleSetup) {
-        final handle = await authService.currentAccountHandle();
-        if (accountNeedsHandleClaim(
+      if (hasSession) {
+        final gate = handleGateAction(
           hasVerifiedSession: hasSession,
-          handle: handle,
-        )) {
-          return AppRoutes.handleSetup;
-        }
+          hasHandle: await authService.currentAccountHasHandle(),
+          onHandleSetup: matchedLocation == AppRoutes.handleSetup,
+        ).route;
+        if (gate != null) return gate;
       }
 
       if (hasSession && (isAuthRoute || matchedLocation == AppRoutes.root)) {

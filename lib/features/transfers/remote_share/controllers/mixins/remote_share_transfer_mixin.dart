@@ -28,9 +28,25 @@ Duration? _remoteTransferEtaFor(
 }
 
 mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
+  /// Shows [transfer], replacing any card with the same id. A retry reuses the
+  /// failed attempt's id: appending would leave two cards, and every update
+  /// would land on the old terminal one and be dropped, freezing the new card.
   @override
   void _addTransfer(ActiveTransfer transfer) {
     final startedAt = _remoteTransferStartTimesFor(this);
+    final existing =
+        _activeRemoteTransfers.indexWhere((item) => item.id == transfer.id);
+    if (existing != -1) {
+      startedAt[transfer.id] = DateTime.now();
+      _activeRemoteTransfers[existing] = transfer;
+      Zap.log('RemoteShareTransfer: restarted'
+          ' id=${transfer.id} status=${transfer.status}');
+      _telemetry.event(transfer.id, 'ui_transfer_restarted', data: {
+        'status': transfer.status,
+        'isDownload': transfer.isDownload,
+      });
+      return;
+    }
     while (_activeRemoteTransfers.length >= _maxTransfers) {
       final oldest = _activeRemoteTransfers.first;
       final id = oldest.id;

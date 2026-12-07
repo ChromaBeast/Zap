@@ -172,7 +172,12 @@ Future<void> loadPreviewData() async {
   Zap.put<ReceivePreferencesService>(
       ReceivePreferencesService(storage: Zap.find<GetStorage>()));
   final box = Zap.find<GetStorage>();
-  Zap.put<NotificationService>(FakeNotificationService());
+  // A real service in test mode: the settings card reads preferences
+  // through an extension a Fake cannot provide.
+  Zap.put<NotificationService>(NotificationService(
+    storage: box,
+    skipPlatformInitializationForTesting: true,
+  ));
   Zap.put<QRModuleManager>(FakeQRModuleManager());
   Zap.put<FeedbackSettingsState>(FeedbackSettingsState(storage: box));
   Zap.put<DesktopIntegrationService>(DesktopIntegrationService(storage: box));

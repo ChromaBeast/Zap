@@ -43,9 +43,6 @@ class FakePermissionService extends AppResource implements PermissionService {
 
   @override
   Future<bool> requestNotificationPermission() async => true;
-
-  @override
-  Future<bool> shouldShowCustomRationale() async => false;
 }
 
 void main() {

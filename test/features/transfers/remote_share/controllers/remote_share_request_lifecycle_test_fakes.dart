@@ -106,7 +106,7 @@ class _StubSessionService extends Fake implements TransferSessionService {
 
 class _StubDeviceService extends Fake implements DeviceService {
   _StubDeviceService(this._deviceId);
-  String? _deviceId;
+  final String? _deviceId;
 
   @override
   String? get currentDeviceId => _deviceId;
@@ -143,8 +143,6 @@ class _FakeAppDatabase extends Fake implements AppDatabase {}
 class _FakeCipher extends Fake implements SensitiveDataCipherService {}
 
 class _FakeFirebaseFirestore extends Fake implements FirebaseFirestore {}
-
-class _FakeFirebaseFunctions extends RequestFunctions {}
 
 class _FakeRecoveryService extends AppResource
     implements TransferRecoveryService {

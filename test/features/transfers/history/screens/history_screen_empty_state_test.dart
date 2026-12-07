@@ -90,12 +90,16 @@ class _History extends HistoryFeatureState {
 }
 
 class _HistoryService extends Fake implements HistoryService {
+  @override
   void onInit() {}
+  @override
   void onClose() {}
 }
 
 class _Metadata extends Fake implements TransferHistoryMetadataService {
+  @override
   void onInit() {}
+  @override
   void onClose() {}
   @override
   TransferHistoryMetadata? metadataForHistory(String id) => null;
