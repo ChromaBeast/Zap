@@ -65,6 +65,25 @@ Future<void> _promptFriendShareRequestAcceptance(
     return;
   }
 
+  await _acceptFriendShareDecision(
+    controller,
+    request,
+    decision,
+    files,
+    receivePrefs,
+    storageHealth,
+  );
+}
+
+Future<void> _acceptFriendShareDecision(
+  FriendShareWorkflow controller,
+  TransferRequest request,
+  TransferAcceptDecision decision,
+  List<TransferRequestFile> files,
+  ReceivePreferencesService receivePrefs,
+  StorageHealthService storageHealth,
+) async {
+  final requestTransferId = controller._requestTransferId(request.id);
   if (request.senderId != null) {
     receivePrefs.setFriendAutoAccept(
       request.senderId!,
