@@ -113,8 +113,7 @@ class OpenInSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const BottomSheetDragHandle(),
-            const SizedBox(height: 8),
-            const SizedBox(height: AppTokens.space8),
+            const SizedBox(height: AppTokens.space16),
             _OpenInHeader(
               ext: ext,
               item: item,
@@ -124,55 +123,37 @@ class OpenInSheet extends StatelessWidget {
               icon: LucideIcons.arrow_up_right,
               subtitle: AppCopy.translate('Open with the default app'),
               label: AppCopy.text('uid485938d'),
-              onTap: () {
-                Zap.back();
-                _handleOpen();
-              },
+              onTap: _handleOpen,
             ),
             _SheetAction(
               icon: LucideIcons.share_2,
               subtitle: AppCopy.translate('Send with another app'),
               label: AppCopy.text('ui1236df3e'),
-              onTap: () {
-                Zap.back();
-                _handleShare();
-              },
+              onTap: _handleShare,
             ),
             _SheetAction(
               icon: LucideIcons.folder_open,
               subtitle: AppCopy.translate('Show in folder'),
               label: AppCopy.translate('Reveal'),
-              onTap: () {
-                Zap.back();
-                _handleReveal();
-              },
+              onTap: _handleReveal,
             ),
             _SheetAction(
               icon: LucideIcons.info,
               subtitle: AppCopy.translate('File & Transfer Details'),
               label: AppCopy.text('ui136a35ae'),
-              onTap: () {
-                Zap.back();
-                Zap.toNamed(AppRoutes.fileDetails, arguments: item);
-              },
+              onTap: () => Zap.toNamed(AppRoutes.fileDetails, arguments: item),
             ),
             if (controller != null) ...[
               _SheetAction(
                 icon: LucideIcons.archive,
                 label: AppCopy.text('ui5f9ef9c3'),
-                onTap: () {
-                  Zap.back();
-                  controller!.removeEntry(item);
-                },
+                onTap: () => controller!.removeEntry(item),
               ),
               _SheetAction(
                 icon: LucideIcons.trash,
                 label: AppCopy.text('uiade3b28d'),
                 danger: true,
-                onTap: () {
-                  Zap.back();
-                  _confirmDelete();
-                },
+                onTap: _confirmDelete,
               ),
             ],
           ],
@@ -182,7 +163,8 @@ class OpenInSheet extends StatelessWidget {
   }
 }
 
-/// Action row: 40 raised tile + Title M label.
+/// Action row: 40 raised tile + Title M label. Closes the sheet, then runs
+/// [onTap].
 class _SheetAction extends StatelessWidget {
   const _SheetAction({
     required this.icon,
@@ -202,7 +184,10 @@ class _SheetAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       borderRadius: BorderRadius.circular(AppTokens.r16),
-      onTap: onTap,
+      onTap: () {
+        Zap.back();
+        onTap();
+      },
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AppTokens.space8),
         child: Row(

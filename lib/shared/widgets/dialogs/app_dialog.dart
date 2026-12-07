@@ -39,25 +39,12 @@ class AppDialog extends StatelessWidget {
         contentPadding ?? const EdgeInsets.fromLTRB(24, 10, 24, 0);
     final effectiveActionsPadding =
         actionsPadding ?? const EdgeInsets.fromLTRB(24, 24, 24, 24);
+    final titleText = this.titleText;
+    final contentText = this.contentText;
     final titleWidget = title ??
-        (titleText != null
-            ? Text(
-                titleText!,
-                style: AppTokens.displayMd.copyWith(
-                  color: AppTokens.textFor(context),
-                ),
-              )
-            : null);
+        (titleText != null ? _DialogText(titleText, isTitle: true) : null);
     final contentWidget = content ??
-        (contentText != null
-            ? Text(
-                contentText!,
-                style: AppTokens.body.copyWith(
-                  color: AppTokens.mutedTextFor(context),
-                  height: 1.5,
-                ),
-              )
-            : null);
+        (contentText != null ? _DialogText(contentText, isTitle: false) : null);
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -101,23 +88,14 @@ class AppDialog extends StatelessWidget {
                         : contentWidget,
                   ),
                 ),
-              if (actions != null && actions!.isNotEmpty)
+              if (actions case final actions? when actions.isNotEmpty)
                 Padding(
                   padding: effectiveActionsPadding,
-                  child: icon != null
-                      ? Row(children: [
-                          for (var i = 0; i < actions!.length; i++) ...[
-                            if (i > 0) const SizedBox(width: 12),
-                            Expanded(child: actions![i]),
-                          ],
-                        ])
-                      : Wrap(
-                          alignment: _wrapAlignment(
-                              actionsAlignment ?? MainAxisAlignment.end),
-                          spacing: 12,
-                          runSpacing: 12,
-                          children: actions!,
-                        ),
+                  child: _DialogActions(
+                    actions: actions,
+                    equalWidth: icon != null,
+                    alignment: actionsAlignment ?? MainAxisAlignment.end,
+                  ),
                 )
               else
                 const SizedBox(height: 24),
@@ -125,6 +103,59 @@ class AppDialog extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Title (display) or body (muted) text for the string constructors.
+class _DialogText extends StatelessWidget {
+  const _DialogText(this.text, {required this.isTitle});
+
+  final String text;
+  final bool isTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: isTitle
+          ? AppTokens.displayMd.copyWith(color: AppTokens.textFor(context))
+          : AppTokens.body.copyWith(
+              color: AppTokens.mutedTextFor(context),
+              height: 1.5,
+            ),
+    );
+  }
+}
+
+/// Equal-width actions side by side, or a wrapping row aligned by
+/// [alignment].
+class _DialogActions extends StatelessWidget {
+  const _DialogActions({
+    required this.actions,
+    required this.equalWidth,
+    required this.alignment,
+  });
+
+  final List<Widget> actions;
+  final bool equalWidth;
+  final MainAxisAlignment alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    if (equalWidth) {
+      return Row(children: [
+        for (var i = 0; i < actions.length; i++) ...[
+          if (i > 0) const SizedBox(width: 12),
+          Expanded(child: actions[i]),
+        ],
+      ]);
+    }
+    return Wrap(
+      alignment: _wrapAlignment(alignment),
+      spacing: 12,
+      runSpacing: 12,
+      children: actions,
     );
   }
 }

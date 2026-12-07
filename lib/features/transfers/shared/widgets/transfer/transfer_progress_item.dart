@@ -91,10 +91,8 @@ class _TransferProgressItemState extends State<TransferProgressItem> {
   }
 
   @override
-  Widget build(BuildContext context) => _buildTransferProgressContent(
-        context: context,
-        transfer: _transferForDisplay(widget.transfer),
-      );
+  Widget build(BuildContext context) =>
+      _TransferProgressContent(transfer: _transferForDisplay(widget.transfer));
 }
 
 /// Tinted rounded-square file icon tile for transfer progress rows.

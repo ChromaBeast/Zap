@@ -1,113 +1,115 @@
 part of 'transfer_progress_item.dart';
 
-Widget? _buildTransferProgressFooter({
-  required BuildContext context,
-  required ThemeData theme,
-  required String? detail,
-  required Color tertiaryText,
-  required bool hasAction,
-  required VoidCallback? action,
-  required String? actionLabel,
-  required TransferActionKind? actionKind,
-  required bool hasSecondaryAction,
-  required VoidCallback? secondaryAction,
-  required String? secondaryActionLabel,
-  required Color accent,
-  String? fallbackActionLabel,
-  VoidCallback? fallbackAction,
-  String? fallbackSecondaryActionLabel,
-  VoidCallback? fallbackSecondaryAction,
-}) {
-  final hasDetail = detail != null && detail.trim().isNotEmpty;
-  final hasFallbackAction =
-      fallbackActionLabel != null && fallbackAction != null;
-  final hasFallbackSecondaryAction =
-      fallbackSecondaryActionLabel != null && fallbackSecondaryAction != null;
-  if (!hasDetail &&
-      !hasAction &&
-      !hasSecondaryAction &&
-      !hasFallbackAction &&
-      !hasFallbackSecondaryAction) {
-    return null;
+typedef _TransferFooterAction = ({
+  String label,
+  VoidCallback onPressed,
+  bool isPrimary,
+});
+
+/// Detail line and action buttons under a transfer card.
+class _TransferProgressFooter extends StatelessWidget {
+  const _TransferProgressFooter({
+    required this.detail,
+    required this.primary,
+    required this.secondary,
+  });
+
+  /// Picks the transfer's own actions, or recovery actions where it set none:
+  /// a failed row whose producer set no actions must still offer a way
+  /// forward. [showPrimaryAction] is false when the primary action is shown
+  /// elsewhere (Cancel as the card's close button).
+  factory _TransferProgressFooter.forTransfer(
+    ActiveTransfer transfer, {
+    required bool showPrimaryAction,
+  }) {
+    final recovery = _deriveFallbackRecoveryAction(transfer);
+    return _TransferProgressFooter(
+      detail: _transferDetailFor(transfer),
+      primary: showPrimaryAction
+          ? (
+              label: transfer.actionLabel!,
+              onPressed: transfer.action!,
+              isPrimary: transfer.actionKind != TransferActionKind.cancel,
+            )
+          : _footerAction(
+              recovery.primaryLabel,
+              recovery.primaryAction,
+              isPrimary: true,
+            ),
+      secondary: _footerAction(
+            transfer.secondaryActionLabel,
+            transfer.secondaryAction,
+            isPrimary: false,
+          ) ??
+          _footerAction(
+            recovery.secondaryLabel,
+            recovery.secondaryAction,
+            isPrimary: false,
+          ),
+    );
   }
 
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const SizedBox(height: 12),
-      if (hasDetail)
-        Text(
-          AppCopy.translate(detail),
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: tertiaryText,
-            height: 1.25,
-            fontFeatures: AppTokens.tabularNums,
-          ),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-      // Cancel is the common running-transfer action; keep it quiet so the
-      // card's progress, not the button, leads (Figma shows a plain dismiss).
-      // Fallback recovery buttons count too: a failed row whose producer set
-      // no actions must still offer a way forward.
-      if (hasAction ||
-          hasSecondaryAction ||
-          hasFallbackAction ||
-          hasFallbackSecondaryAction) ...[
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            if (hasSecondaryAction)
-              _transferProgressActionButton(
-                context: context,
-                onPressed: secondaryAction,
-                label: secondaryActionLabel,
-                isPrimary: false,
-              ),
-            if (!hasSecondaryAction && hasFallbackSecondaryAction)
-              _transferProgressActionButton(
-                context: context,
-                onPressed: fallbackSecondaryAction,
-                label: fallbackSecondaryActionLabel,
-                isPrimary: false,
-              ),
-            if (hasAction)
-              _transferProgressActionButton(
-                context: context,
-                onPressed: action,
-                label: actionLabel,
-                isPrimary: actionKind != TransferActionKind.cancel,
-                accent: accent,
-              ),
-            if (!hasAction && hasFallbackAction)
-              _transferProgressActionButton(
-                context: context,
-                onPressed: fallbackAction,
-                label: fallbackActionLabel,
-                isPrimary: true,
-                accent: accent,
-              ),
-          ],
-        ),
-      ],
-    ],
-  );
-}
+  final String? detail;
+  final _TransferFooterAction? primary;
+  final _TransferFooterAction? secondary;
 
-Widget _transferProgressActionButton({
-  required BuildContext context,
-  required VoidCallback? onPressed,
-  required String? label,
-  required bool isPrimary,
-  Color? accent,
-}) {
-  return AppButton(
-    onTap: onPressed,
-    label: label ?? '',
-    size: AppButtonSize.small,
-    variant:
-        isPrimary ? AppButtonVariant.primary : AppButtonVariant.secondary,
-  );
+  bool get _hasDetail {
+    final detail = this.detail;
+    return detail != null && detail.trim().isNotEmpty;
+  }
+
+  /// False when there is nothing to show, so the card adds no gap for it.
+  bool get isVisible => _hasDetail || primary != null || secondary != null;
+
+  static _TransferFooterAction? _footerAction(
+    String? label,
+    VoidCallback? onPressed, {
+    required bool isPrimary,
+  }) {
+    if (label == null || onPressed == null) return null;
+    return (label: label, onPressed: onPressed, isPrimary: isPrimary);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final detail = this.detail;
+    final actions = [secondary, primary].whereType<_TransferFooterAction>();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 12),
+        if (_hasDetail && detail != null)
+          Text(
+            AppCopy.translate(detail),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppTokens.mutedTextFor(context),
+                  height: 1.25,
+                  fontFeatures: AppTokens.tabularNums,
+                ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        // Cancel is the common running-transfer action; keep it quiet so the
+        // card's progress, not the button, leads (Figma shows a plain dismiss).
+        if (actions.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final action in actions)
+                AppButton(
+                  onTap: action.onPressed,
+                  label: action.label,
+                  size: AppButtonSize.small,
+                  variant: action.isPrimary
+                      ? AppButtonVariant.primary
+                      : AppButtonVariant.secondary,
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
 }

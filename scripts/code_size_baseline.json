@@ -17,14 +17,11 @@
     "lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_single.dart::FriendShareSenderSingle.sendToFriend": 172,
     "lib/features/transfers/friend_share/controllers/mixins/friend_share_webrtc.dart::FriendShareWebRtc._bindWebRTCCallbacks": 88,
     "lib/features/transfers/friend_share/controllers/mixins/friend_share_webrtc_terminal.dart::FriendShareWebRtcTerminal._handleTransferFinalized": 114,
-    "lib/features/transfers/history/widgets/open_in_sheet.dart::OpenInSheet.build": 84,
     "lib/features/transfers/local_share/controllers/mixins/local_share_receiver_mixin.dart::_LocalShareReceiverMixin._showAcceptDialog": 187,
     "lib/features/transfers/local_share/controllers/mixins/local_share_webrtc_mixin.dart::_LocalShareWebRTCMixin._bindWebRTCCallbacks": 175,
-    "lib/features/transfers/remote_share/controllers/mixins/remote_share_dialog_helpers.dart::_showRemoteShareDeviceSelectionDialog": 140,
     "lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_batch.dart::_sendDirectFilesToTargetBatch": 289,
     "lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_batch_entries.dart::_sendDirectTransferEntries": 197,
     "lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_setup.dart::_buildDirectTransferEntries": 88,
-    "lib/features/transfers/remote_share/controllers/mixins/remote_share_friend_dialog_helper.dart::_showRemoteShareFriendSelectionDialog": 102,
     "lib/features/transfers/remote_share/controllers/mixins/remote_share_friend_send_mixin.dart::_RemoteShareFriendSendMixin.initiateUserTransfer": 223,
     "lib/features/transfers/remote_share/controllers/mixins/remote_share_request_accept.dart::_RemoteShareRequestAccept._acceptRequest": 117,
     "lib/features/transfers/remote_share/controllers/mixins/remote_share_request_mixin.dart::_RemoteShareRequestMixin._syncPendingRequestCards": 85,
@@ -72,14 +69,8 @@
     "lib/features/transfers/shared/services/transfer/telemetry/connection_timing_report.dart::ConnectionTimingReport.build": 98,
     "lib/features/transfers/shared/services/transfer/telemetry/transfer_performance_reporting_service.dart::TransferPerformanceReportingService.reportTransfer": 161,
     "lib/features/transfers/shared/services/transfer/transport/auto_transfer_orchestrator.dart::AutoTransferOrchestrator.send": 230,
-    "lib/features/transfers/shared/widgets/sections/device_picker_card.dart::CircularTargetCard.build": 105,
-    "lib/features/transfers/shared/widgets/sections/device_picker_section.dart::DevicePickerSection.build": 116,
-    "lib/features/transfers/shared/widgets/transfer/transfer_progress_item_content.dart::_buildTransferProgressContent": 142,
-    "lib/features/transfers/shared/widgets/transfer/transfer_progress_item_footer.dart::_buildTransferProgressFooter": 95,
-    "lib/features/transfers/shared/widgets/transfer/transfer_progress_item_metrics.dart::_TransferProgressItemMetrics.build": 90,
     "lib/shared/services/device/device_service_registration.dart::DeviceServiceRegistration._registerCurrentDevice": 118,
-    "lib/shared/services/system/error/error_feedback.dart::ErrorFeedbackMapper.classify": 121,
-    "lib/shared/widgets/dialogs/app_dialog.dart::AppDialog.build": 95
+    "lib/shared/services/system/error/error_feedback.dart::ErrorFeedbackMapper.classify": 121
   },
   "smallParts": []
 }
