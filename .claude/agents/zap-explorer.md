@@ -35,8 +35,9 @@ transfers/
 the live QR code is `features/transfers/qr_share/`.
 
 Stack: Riverpod (+ custom `Zap` locator), GoRouter, Drift, `flutter_webrtc`,
-`nsd`, Firebase. Handwritten files are capped at 300 LOC, so a feature is
-normally spread across many small files with a shared prefix — for example
+`nsd`, Firebase. Files used to be capped at 300 LOC (the size check
+now allows 600-line files and 80-line functions), so a feature is often
+spread across many files with a shared prefix — for example
 `webrtc_transfer_sender*.dart`. Finding one file means checking its siblings.
 
 # Method
