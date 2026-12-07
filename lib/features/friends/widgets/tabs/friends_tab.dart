@@ -43,7 +43,14 @@ class FriendsTab extends StatelessWidget {
         return const Center(child: AppProgressIndicator());
       }
 
-      if (list.isEmpty) return _buildEmpty(context);
+      if (list.isEmpty) {
+        return _FriendsEmptyState(
+          onAddFriend: onAddFriend,
+          onSelect: onSelect,
+          horizontalPadding: horizontalPadding,
+          bottomPadding: bottomPadding,
+        );
+      }
 
       final friends = sortFriends(list, query: controller.listQuery.value);
       final online = friends.where((f) => f.isOnline.value).toList();
@@ -77,14 +84,24 @@ class FriendsTab extends StatelessWidget {
                             text: '${AppCopy.text('uibc3b88aa')} · '
                                 '${online.length}',
                           ),
-                          _group(context, online),
+                          _FriendGroup(
+                            items: online,
+                            selectedFriendId: selectedFriendId,
+                            onSelect: onSelect,
+                            controller: controller,
+                          ),
                         ],
                         if (offline.isNotEmpty) ...[
                           FriendSectionLabel(
                             text: '${AppCopy.text('uic47c37c8')} · '
                                 '${offline.length}',
                           ),
-                          _group(context, offline),
+                          _FriendGroup(
+                            items: offline,
+                            selectedFriendId: selectedFriendId,
+                            onSelect: onSelect,
+                            controller: controller,
+                          ),
                         ],
                       ],
                     ),
@@ -98,7 +115,115 @@ class FriendsTab extends StatelessWidget {
     });
   }
 
-  Widget _buildEmpty(BuildContext context) {
+  // The desktop list pane shows rows directly on the pane; mobile groups
+  // them into cards.
+}
+
+/// Favorites first, then online, then by name / email. Filters by [query].
+List<Friend> sortFriends(Iterable<Friend> friends, {required String query}) {
+  final sorted = friends.toList();
+  final q = query.trim().toLowerCase();
+  if (q.isNotEmpty) {
+    sorted.removeWhere((friend) {
+      final label = friend.friendDisplayName.trim().isNotEmpty
+          ? friend.friendDisplayName
+          : friend.friendEmail;
+      return !('$label ${friend.friendEmail}'.toLowerCase().contains(q));
+    });
+  }
+
+  sorted.sort((a, b) {
+    final favoriteCompare =
+        (b.isFavorite ? 1 : 0).compareTo(a.isFavorite ? 1 : 0);
+    if (favoriteCompare != 0) return favoriteCompare;
+
+    final onlineCompare =
+        (b.isOnline.value ? 1 : 0).compareTo(a.isOnline.value ? 1 : 0);
+    if (onlineCompare != 0) return onlineCompare;
+
+    final nameA = a.friendDisplayName.trim().toLowerCase();
+    final nameB = b.friendDisplayName.trim().toLowerCase();
+    if (nameA.isNotEmpty && nameB.isNotEmpty) {
+      return nameA.compareTo(nameB);
+    }
+    return a.friendEmail.toLowerCase().compareTo(b.friendEmail.toLowerCase());
+  });
+  return sorted;
+}
+
+class _FriendTile extends StatelessWidget {
+  const _FriendTile({
+    required this.friend,
+    required this.selectedFriendId,
+    required this.onSelect,
+    required this.controller,
+  });
+
+  final Friend friend;
+  final String? selectedFriendId;
+  final void Function(Friend)? onSelect;
+  final FriendsFeatureState controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return FriendListTile(
+      friend: friend,
+      selected: friend.id == selectedFriendId,
+      onTap: onSelect != null
+          ? () => onSelect!(friend)
+          : () => FriendDetailSheet.show(context, friend, controller),
+      onSend: () => controller.sendFileToFriend(friend),
+      onRemove: () => controller.removeFriend(friend),
+      onToggleFavorite: () => controller.toggleFavorite(friend),
+    );
+  }
+}
+
+class _FriendGroup extends StatelessWidget {
+  const _FriendGroup({
+    required this.items,
+    required this.selectedFriendId,
+    required this.onSelect,
+    required this.controller,
+  });
+
+  final List<Friend> items;
+  final String? selectedFriendId;
+  final void Function(Friend)? onSelect;
+  final FriendsFeatureState controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final tiles = [
+      for (final friend in items)
+        _FriendTile(
+          friend: friend,
+          selectedFriendId: selectedFriendId,
+          onSelect: onSelect,
+          controller: controller,
+        )
+    ];
+    return onSelect != null
+        ? Column(children: tiles)
+        : FriendGroupCard(children: tiles);
+  }
+}
+
+class _FriendsEmptyState extends StatelessWidget {
+  const _FriendsEmptyState({
+    required this.onAddFriend,
+    required this.onSelect,
+    required this.horizontalPadding,
+    required this.bottomPadding,
+  });
+
+  final void Function()? onAddFriend;
+  final void Function(Friend)? onSelect;
+  final double horizontalPadding;
+  final double bottomPadding;
+
+  @override
+  Widget build(BuildContext context) {
     final empty = ResponsiveContent(
       child: AppEmptyState(
         icon: const FriendEmptyIcon(icon: LucideIcons.users),
@@ -143,56 +268,4 @@ class FriendsTab extends StatelessWidget {
       ],
     );
   }
-
-  Widget _tile(BuildContext context, Friend friend) => FriendListTile(
-        friend: friend,
-        selected: friend.id == selectedFriendId,
-        onTap: onSelect != null
-            ? () => onSelect!(friend)
-            : () => FriendDetailSheet.show(context, friend, controller),
-        onSend: () => controller.sendFileToFriend(friend),
-        onRemove: () => controller.removeFriend(friend),
-        onToggleFavorite: () => controller.toggleFavorite(friend),
-      );
-
-  // The desktop list pane shows rows directly on the pane; mobile groups
-  // them into cards.
-  Widget _group(BuildContext context, List<Friend> items) {
-    final tiles = [for (final friend in items) _tile(context, friend)];
-    return onSelect != null
-        ? Column(children: tiles)
-        : FriendGroupCard(children: tiles);
-  }
-}
-
-/// Favorites first, then online, then by name / email. Filters by [query].
-List<Friend> sortFriends(Iterable<Friend> friends, {required String query}) {
-  final sorted = friends.toList();
-  final q = query.trim().toLowerCase();
-  if (q.isNotEmpty) {
-    sorted.removeWhere((friend) {
-      final label = friend.friendDisplayName.trim().isNotEmpty
-          ? friend.friendDisplayName
-          : friend.friendEmail;
-      return !('$label ${friend.friendEmail}'.toLowerCase().contains(q));
-    });
-  }
-
-  sorted.sort((a, b) {
-    final favoriteCompare =
-        (b.isFavorite ? 1 : 0).compareTo(a.isFavorite ? 1 : 0);
-    if (favoriteCompare != 0) return favoriteCompare;
-
-    final onlineCompare =
-        (b.isOnline.value ? 1 : 0).compareTo(a.isOnline.value ? 1 : 0);
-    if (onlineCompare != 0) return onlineCompare;
-
-    final nameA = a.friendDisplayName.trim().toLowerCase();
-    final nameB = b.friendDisplayName.trim().toLowerCase();
-    if (nameA.isNotEmpty && nameB.isNotEmpty) {
-      return nameA.compareTo(nameB);
-    }
-    return a.friendEmail.toLowerCase().compareTo(b.friendEmail.toLowerCase());
-  });
-  return sorted;
 }

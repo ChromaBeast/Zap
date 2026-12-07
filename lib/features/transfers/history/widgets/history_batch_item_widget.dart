@@ -69,38 +69,9 @@ class HistoryBatchItemWidget extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: AppTokens.space4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        _MiniBadge(
-                            label: metadata?.routeLabel ??
-                                AppCopy.text('uicc200e59')),
-                        _MiniBadge(
-                          label: metadata?.encrypted == true
-                              ? AppCopy.text('uif333e253')
-                              : AppCopy.text('ui538b10e9'),
-                        ),
-                        if (controller != null)
-                          InkWell(
-                            borderRadius:
-                                BorderRadius.circular(AppTokens.rFull),
-                            onTap: () =>
-                                controller.resendBatch(metadata?.batchId),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 4, vertical: 2),
-                              child: Text(
-                                AppCopy.text('ui38781f66'),
-                                style: AppTokens.bodyMd.copyWith(
-                                  color: AppTokens.accentFor(context),
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
+                    _BatchItemMeta(
+                      controller: controller,
+                      metadata: metadata,
                     ),
                   ],
                 ),
@@ -141,6 +112,50 @@ class _MiniBadge extends StatelessWidget {
           fontSize: 12,
         ),
       ),
+    );
+  }
+}
+
+class _BatchItemMeta extends StatelessWidget {
+  const _BatchItemMeta({
+    required this.controller,
+    required this.metadata,
+  });
+
+  final HistoryFeatureState? controller;
+  final TransferHistoryMetadata? metadata;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = this.controller;
+    final metadata = this.metadata;
+    return Wrap(
+      spacing: 6,
+      runSpacing: AppTokens.space4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        _MiniBadge(label: metadata?.routeLabel ?? AppCopy.text('uicc200e59')),
+        _MiniBadge(
+          label: metadata?.encrypted == true
+              ? AppCopy.text('uif333e253')
+              : AppCopy.text('ui538b10e9'),
+        ),
+        if (controller != null)
+          InkWell(
+            borderRadius: BorderRadius.circular(AppTokens.rFull),
+            onTap: () => controller.resendBatch(metadata?.batchId),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              child: Text(
+                AppCopy.text('ui38781f66'),
+                style: AppTokens.bodyMd.copyWith(
+                  color: AppTokens.accentFor(context),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

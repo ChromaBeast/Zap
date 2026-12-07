@@ -50,7 +50,11 @@ class _DesktopUpdateSettingsCardState extends State<DesktopUpdateSettingsCard> {
                   style: AppTokens.titleMd
                       .copyWith(color: AppTokens.textFor(context))),
               const SizedBox(height: AppTokens.space16),
-              _buildModePicker(context, service),
+              _UpdateModePicker(
+                service: service,
+                saving: _saving,
+                setMode: _setMode,
+              ),
               const SizedBox(height: AppTokens.space12),
               Text(service.mode == DesktopUpdateMode.manual
                   ? DesktopUpdateCopy.manualDescription
@@ -71,15 +75,30 @@ class _DesktopUpdateSettingsCardState extends State<DesktopUpdateSettingsCard> {
                     maxLines: 8, overflow: TextOverflow.ellipsis),
               ],
               const SizedBox(height: AppTokens.space12),
-              _buildActions(context, service),
+              _UpdateActions(
+                service: service,
+              ),
             ]),
           ),
         ]),
       ),
     );
   }
+}
 
-  Widget _buildModePicker(BuildContext context, DesktopUpdateService service) {
+class _UpdateModePicker extends StatelessWidget {
+  const _UpdateModePicker({
+    required this.service,
+    required this.saving,
+    required this.setMode,
+  });
+
+  final DesktopUpdateService service;
+  final bool saving;
+  final Future<void> Function(DesktopUpdateService, DesktopUpdateMode) setMode;
+
+  @override
+  Widget build(BuildContext context) {
     return DropdownButtonFormField<DesktopUpdateMode>(
       key: ValueKey(service.mode),
       initialValue: service.mode,
@@ -92,15 +111,24 @@ class _DesktopUpdateSettingsCardState extends State<DesktopUpdateSettingsCard> {
                     maxLines: 2, overflow: TextOverflow.ellipsis),
               ))
           .toList(),
-      onChanged: _saving || service.status == DesktopUpdateStatus.installing
+      onChanged: saving || service.status == DesktopUpdateStatus.installing
           ? null
           : (mode) {
-              if (mode != null) _setMode(service, mode);
+              if (mode != null) setMode(service, mode);
             },
     );
   }
+}
 
-  Widget _buildActions(BuildContext context, DesktopUpdateService service) {
+class _UpdateActions extends StatelessWidget {
+  const _UpdateActions({
+    required this.service,
+  });
+
+  final DesktopUpdateService service;
+
+  @override
+  Widget build(BuildContext context) {
     return Wrap(
       spacing: AppTokens.space8,
       runSpacing: AppTokens.space8,

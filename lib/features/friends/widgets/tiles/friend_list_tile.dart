@@ -76,7 +76,11 @@ class FriendListTile extends StatelessWidget {
                     tooltip: AppCopy.text('ui13788018'),
                     onPressed: onSend,
                   ),
-                _buildMenu(context),
+                _FriendTileMenu(
+                  onToggleFavorite: onToggleFavorite,
+                  onRemove: onRemove,
+                  friend: friend,
+                ),
               ],
             ),
           ),
@@ -84,8 +88,32 @@ class FriendListTile extends StatelessWidget {
       );
     });
   }
+}
 
-  Widget _buildMenu(BuildContext context) {
+String friendLabel(Friend friend) {
+  if (friend.friendDisplayName.trim().isNotEmpty) {
+    return friend.friendDisplayName.trim();
+  }
+  final email = friend.friendEmail.trim();
+  if (email.contains('@')) {
+    return email.split('@').first.toLowerCase();
+  }
+  return email.isNotEmpty ? email : 'Friend';
+}
+
+class _FriendTileMenu extends StatelessWidget {
+  const _FriendTileMenu({
+    required this.onToggleFavorite,
+    required this.onRemove,
+    required this.friend,
+  });
+
+  final void Function()? onToggleFavorite;
+  final void Function()? onRemove;
+  final Friend friend;
+
+  @override
+  Widget build(BuildContext context) {
     return PopupMenuButton<String>(
       tooltip: AppCopy.text('ui3074e04b'),
       icon: Icon(
@@ -115,15 +143,4 @@ class FriendListTile extends StatelessWidget {
       ],
     );
   }
-}
-
-String friendLabel(Friend friend) {
-  if (friend.friendDisplayName.trim().isNotEmpty) {
-    return friend.friendDisplayName.trim();
-  }
-  final email = friend.friendEmail.trim();
-  if (email.contains('@')) {
-    return email.split('@').first.toLowerCase();
-  }
-  return email.isNotEmpty ? email : 'Friend';
 }

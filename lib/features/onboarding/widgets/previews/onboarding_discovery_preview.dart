@@ -24,16 +24,32 @@ class OnboardingDiscoveryPreview extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           // Device 1: Primary Target
-          _buildPrimaryDevice(context, cardSurface),
+          _PrimaryDeviceCard(
+            cardSurface: cardSurface,
+            accentColor: accentColor,
+          ),
           const SizedBox(height: 12),
           // Device 2: Secondary Target
-          _buildSecondaryDevice(context, cardSurface),
+          _SecondaryDeviceCard(
+            cardSurface: cardSurface,
+          ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildPrimaryDevice(BuildContext context, Color cardSurface) {
+class _PrimaryDeviceCard extends StatelessWidget {
+  const _PrimaryDeviceCard({
+    required this.cardSurface,
+    required this.accentColor,
+  });
+
+  final Color cardSurface;
+  final Color accentColor;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
@@ -101,8 +117,17 @@ class OnboardingDiscoveryPreview extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildSecondaryDevice(BuildContext context, Color cardSurface) {
+class _SecondaryDeviceCard extends StatelessWidget {
+  const _SecondaryDeviceCard({
+    required this.cardSurface,
+  });
+
+  final Color cardSurface;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(

@@ -68,44 +68,13 @@ class SelectedFilesList extends StatelessWidget {
         itemBuilder: (context, index) {
           final file = sortedFiles[index];
           final sizeLabel = FileSizeFormatter.format(file.size);
-          final key = ValueKey(shareableFileSelectionKey(file));
+          final itemKey = ValueKey(shareableFileSelectionKey(file));
 
-          return Padding(
-            key: key,
-            padding: const EdgeInsets.only(bottom: AppTokens.space4),
-            child: Dismissible(
-              key: ValueKey('dismiss-${shareableFileSelectionKey(file)}'),
-              direction: DismissDirection.endToStart,
-              onDismissed: (_) {
-                controller.removeSelectedFile(file);
-              },
-              background: Container(
-                alignment: Alignment.centerRight,
-                padding: const EdgeInsets.only(right: AppTokens.space20),
-                decoration: BoxDecoration(
-                  color: AppTokens.dangerFor(context).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppTokens.r16),
-                ),
-                child: Icon(
-                  LucideIcons.trash,
-                  color: AppTokens.dangerFor(context),
-                ),
-              ),
-              child: AppFileCard(
-                name: file.name,
-                size: sizeLabel,
-                type: _fileTypeLabel(file.name),
-                onTap: () => _showFilePreview(context, file, sizeLabel),
-                thumbnail: AppFileThumb.isThumbnailable(file.name)
-                    ? AppFileThumb(
-                        fileName: file.name,
-                        path: file.path,
-                        size: 44,
-                      )
-                    : AppFileGlyph(fileName: file.name, size: 44, tile: true),
-                onRemove: () => controller.removeSelectedFile(file),
-              ),
-            ),
+          return _SelectedFileRow(
+            key: itemKey,
+            file: file,
+            sizeLabel: sizeLabel,
+            controller: controller,
           );
         },
       );
@@ -226,4 +195,57 @@ String _fileTypeLabel(String name) {
   if (parts.length < 2) return 'FILE';
   final ext = parts.last.trim();
   return ext.isEmpty ? 'FILE' : ext.toUpperCase();
+}
+
+class _SelectedFileRow extends StatelessWidget {
+  const _SelectedFileRow({
+    super.key,
+    required this.file,
+    required this.sizeLabel,
+    required this.controller,
+  });
+
+  final ShareableFile file;
+  final String sizeLabel;
+  final RemoteShareWorkflow controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppTokens.space4),
+      child: Dismissible(
+        key: ValueKey('dismiss-${shareableFileSelectionKey(file)}'),
+        direction: DismissDirection.endToStart,
+        onDismissed: (_) {
+          controller.removeSelectedFile(file);
+        },
+        background: Container(
+          alignment: Alignment.centerRight,
+          padding: const EdgeInsets.only(right: AppTokens.space20),
+          decoration: BoxDecoration(
+            color: AppTokens.dangerFor(context).withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(AppTokens.r16),
+          ),
+          child: Icon(
+            LucideIcons.trash,
+            color: AppTokens.dangerFor(context),
+          ),
+        ),
+        child: AppFileCard(
+          name: file.name,
+          size: sizeLabel,
+          type: _fileTypeLabel(file.name),
+          onTap: () => _showFilePreview(context, file, sizeLabel),
+          thumbnail: AppFileThumb.isThumbnailable(file.name)
+              ? AppFileThumb(
+                  fileName: file.name,
+                  path: file.path,
+                  size: 44,
+                )
+              : AppFileGlyph(fileName: file.name, size: 44, tile: true),
+          onRemove: () => controller.removeSelectedFile(file),
+        ),
+      ),
+    );
+  }
 }

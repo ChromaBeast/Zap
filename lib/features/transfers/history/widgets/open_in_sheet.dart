@@ -115,39 +115,9 @@ class OpenInSheet extends StatelessWidget {
             const BottomSheetDragHandle(),
             const SizedBox(height: 8),
             const SizedBox(height: AppTokens.space8),
-            Row(
-              children: [
-                const HistoryIconTile(
-                  icon: Icons.insert_drive_file_outlined,
-                  tone: HistoryTone.info,
-                ),
-                const SizedBox(width: AppTokens.space12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.fileName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTokens.titleLg.copyWith(
-                          color: AppTokens.textFor(context),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        AppCopy.text('uiece34790', [
-                          (FileSizeFormatter.format(item.fileSize)).toString(),
-                          (ext).toString()
-                        ]),
-                        style: AppTokens.bodyMd.copyWith(
-                          color: AppTokens.mutedTextFor(context),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            _OpenInHeader(
+              ext: ext,
+              item: item,
             ),
             const SizedBox(height: AppTokens.space16),
             _SheetAction(
@@ -278,6 +248,54 @@ class _SheetAction extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _OpenInHeader extends StatelessWidget {
+  const _OpenInHeader({
+    required this.ext,
+    required this.item,
+  });
+
+  final String ext;
+  final TransferHistoryTableData item;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const HistoryIconTile(
+          icon: Icons.insert_drive_file_outlined,
+          tone: HistoryTone.info,
+        ),
+        const SizedBox(width: AppTokens.space12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                item.fileName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTokens.titleLg.copyWith(
+                  color: AppTokens.textFor(context),
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                AppCopy.text('uiece34790', [
+                  (FileSizeFormatter.format(item.fileSize)).toString(),
+                  (ext).toString()
+                ]),
+                style: AppTokens.bodyMd.copyWith(
+                  color: AppTokens.mutedTextFor(context),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

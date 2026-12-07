@@ -31,10 +31,12 @@ class OnboardingTransferPreview extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Top: Speed badge & Protocol
-            _buildHeader(context),
+            _PreviewHeader(),
             const SizedBox(height: 12),
             // Progress Bar
-            _buildProgressBar(context),
+            _PreviewProgressBar(
+              accentColor: accentColor,
+            ),
             const SizedBox(height: 10),
             // Metrics line
             Wrap(
@@ -64,8 +66,17 @@ class OnboardingTransferPreview extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildProgressBar(BuildContext context) {
+class _PreviewProgressBar extends StatelessWidget {
+  const _PreviewProgressBar({
+    required this.accentColor,
+  });
+
+  final Color accentColor;
+
+  @override
+  Widget build(BuildContext context) {
     return Stack(
       children: [
         Container(
@@ -89,8 +100,13 @@ class OnboardingTransferPreview extends StatelessWidget {
       ],
     );
   }
+}
 
-  Widget _buildHeader(BuildContext context) {
+class _PreviewHeader extends StatelessWidget {
+  const _PreviewHeader();
+
+  @override
+  Widget build(BuildContext context) {
     return Wrap(
       spacing: 8,
       runSpacing: 8,

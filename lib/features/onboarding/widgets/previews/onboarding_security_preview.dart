@@ -68,9 +68,14 @@ class OnboardingSecurityPreview extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                _buildCodeRow(context, chipSurface),
+                _VerificationCodeRow(
+                  chipSurface: chipSurface,
+                ),
                 const SizedBox(height: 10),
-                _buildStatus(context, chipSurface),
+                _SecurityStatus(
+                  chipSurface: chipSurface,
+                  accentColor: accentColor,
+                ),
               ],
             ),
           ),
@@ -78,13 +83,23 @@ class OnboardingSecurityPreview extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildCodeRow(BuildContext context, Color chipSurface) {
+class _VerificationCodeRow extends StatelessWidget {
+  const _VerificationCodeRow({
+    required this.chipSurface,
+  });
+
+  final Color chipSurface;
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final group in _sampleCodeGroups) ...[
-          if (group != _sampleCodeGroups.first) const SizedBox(width: 6),
+        for (final group in OnboardingSecurityPreview._sampleCodeGroups) ...[
+          if (group != OnboardingSecurityPreview._sampleCodeGroups.first)
+            const SizedBox(width: 6),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
@@ -109,8 +124,19 @@ class OnboardingSecurityPreview extends StatelessWidget {
       ],
     );
   }
+}
 
-  Widget _buildStatus(BuildContext context, Color chipSurface) {
+class _SecurityStatus extends StatelessWidget {
+  const _SecurityStatus({
+    required this.chipSurface,
+    required this.accentColor,
+  });
+
+  final Color chipSurface;
+  final Color accentColor;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       decoration: BoxDecoration(

@@ -59,26 +59,13 @@ class _ZapFileCardState extends State<AppFileCard> {
         duration: AppMotion.transferDuration,
         curve: AppMotion.ease,
         builder: (context, removeProgress, child) {
-          return AnimatedSlide(
-            offset: Offset(removed ? 1.25 : 0, lifted ? -0.015 : 0),
-            duration: AppMotion.hoverDuration,
-            curve: AppMotion.ease,
-            child: AnimatedScale(
-              scale: dragging
-                  ? 1.035
-                  : visualState == AppFileCardState.dropped
-                      ? 1.015
-                      : 1,
-              duration: AppMotion.hoverDuration,
-              curve: AppMotion.spring,
-              child: Transform.rotate(
-                angle: dragging ? -math.pi / 90 : 0,
-                child: Opacity(
-                  opacity: removed ? 1 - removeProgress : 1,
-                  child: child,
-                ),
-              ),
-            ),
+          return _FileCardMotion(
+            child: child,
+            visualState: visualState,
+            dragging: dragging,
+            lifted: lifted,
+            removed: removed,
+            removeProgress: removeProgress,
           );
         },
         child: Material(
@@ -107,78 +94,20 @@ class _ZapFileCardState extends State<AppFileCard> {
                               .withValues(alpha: 0),
                 ),
               ),
-              child: _buildRow(context, textPrimary, textSecondary),
+              child: _FileCardRow(
+                textPrimary: textPrimary,
+                textSecondary: textSecondary,
+                thumbnail: widget.thumbnail,
+                name: widget.name,
+                type: widget.type,
+                size: widget.size,
+                date: widget.date,
+                onRemove: widget.onRemove,
+              ),
             ),
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildRow(
-      BuildContext context, Color textPrimary, Color textSecondary) {
-    return Row(
-      children: [
-        SizedBox(
-          width: 44,
-          height: 44,
-          child: widget.thumbnail ??
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AppTokens.signalPurple.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppTokens.r12),
-                ),
-                child: Icon(
-                  LucideIcons.file,
-                  color: AppTokens.isDark(context)
-                      ? AppTokens.signalPurple
-                      : AppTokens.friendStrong,
-                  size: 22,
-                ),
-              ),
-        ),
-        const SizedBox(width: AppTokens.space16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                widget.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTokens.titleMd.copyWith(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: textPrimary,
-                ),
-              ),
-              const SizedBox(height: AppTokens.space2),
-              _MetaLine(
-                parts: [
-                  if ((widget.type ?? '').isNotEmpty) widget.type!,
-                  widget.size,
-                  if ((widget.date ?? '').isNotEmpty) widget.date!,
-                ],
-                color: textSecondary,
-              ),
-            ],
-          ),
-        ),
-        if (widget.onRemove != null) ...[
-          const SizedBox(width: AppTokens.space8),
-          IconButton(
-            icon: const Icon(LucideIcons.x, size: 20),
-            onPressed: widget.onRemove,
-            tooltip: AppCopy.text('uiabcd3a39'),
-            constraints: const BoxConstraints(
-              minWidth: 44,
-              minHeight: 44,
-            ),
-            color: textPrimary,
-          ),
-        ],
-      ],
     );
   }
 }
@@ -213,6 +142,139 @@ class _FileMeta extends StatelessWidget {
       style: AppTokens.bodyMd.copyWith(fontSize: 13, color: color),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
+    );
+  }
+}
+
+class _FileCardRow extends StatelessWidget {
+  const _FileCardRow({
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.thumbnail,
+    required this.name,
+    required this.type,
+    required this.size,
+    required this.date,
+    required this.onRemove,
+  });
+
+  final Color textPrimary;
+  final Color textSecondary;
+  final Widget? thumbnail;
+  final String name;
+  final String? type;
+  final String size;
+  final String? date;
+  final void Function()? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 44,
+          height: 44,
+          child: thumbnail ??
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppTokens.signalPurple.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppTokens.r12),
+                ),
+                child: Icon(
+                  LucideIcons.file,
+                  color: AppTokens.isDark(context)
+                      ? AppTokens.signalPurple
+                      : AppTokens.friendStrong,
+                  size: 22,
+                ),
+              ),
+        ),
+        const SizedBox(width: AppTokens.space16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTokens.titleMd.copyWith(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: textPrimary,
+                ),
+              ),
+              const SizedBox(height: AppTokens.space2),
+              _MetaLine(
+                parts: [
+                  if ((type ?? '').isNotEmpty) type!,
+                  size,
+                  if ((date ?? '').isNotEmpty) date!,
+                ],
+                color: textSecondary,
+              ),
+            ],
+          ),
+        ),
+        if (onRemove != null) ...[
+          const SizedBox(width: AppTokens.space8),
+          IconButton(
+            icon: const Icon(LucideIcons.x, size: 20),
+            onPressed: onRemove,
+            tooltip: AppCopy.text('uiabcd3a39'),
+            constraints: const BoxConstraints(
+              minWidth: 44,
+              minHeight: 44,
+            ),
+            color: textPrimary,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _FileCardMotion extends StatelessWidget {
+  const _FileCardMotion({
+    required this.child,
+    required this.visualState,
+    required this.dragging,
+    required this.lifted,
+    required this.removed,
+    required this.removeProgress,
+  });
+
+  final Widget? child;
+  final AppFileCardState visualState;
+  final bool dragging;
+  final bool lifted;
+  final bool removed;
+  final double removeProgress;
+
+  @override
+  Widget build(BuildContext context) {
+    final child = this.child;
+    return AnimatedSlide(
+      offset: Offset(removed ? 1.25 : 0, lifted ? -0.015 : 0),
+      duration: AppMotion.hoverDuration,
+      curve: AppMotion.ease,
+      child: AnimatedScale(
+        scale: dragging
+            ? 1.035
+            : visualState == AppFileCardState.dropped
+                ? 1.015
+                : 1,
+        duration: AppMotion.hoverDuration,
+        curve: AppMotion.spring,
+        child: Transform.rotate(
+          angle: dragging ? -math.pi / 90 : 0,
+          child: Opacity(
+            opacity: removed ? 1 - removeProgress : 1,
+            child: child,
+          ),
+        ),
+      ),
     );
   }
 }

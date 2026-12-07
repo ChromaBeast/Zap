@@ -77,26 +77,9 @@ class AddFilesZone extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppTokens.space16),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      spacing: AppTokens.space8,
-                      runSpacing: AppTokens.space8,
-                      children: [
-                        AppButton(
-                          label: AppCopy.text('uidd45c7bb'),
-                          icon: LucideIcons.plus,
-                          size: AppButtonSize.sm,
-                          onTap: pickAny,
-                        ),
-                        if (CapabilityDetector.hasDirectoryPickerSupport())
-                          AppButton(
-                            label: AppCopy.text('ui542fed8a'),
-                            icon: LucideIcons.folder,
-                            variant: AppButtonVariant.secondary,
-                            size: AppButtonSize.sm,
-                            onTap: controller.pickFolder,
-                          ),
-                      ],
+                    _AddFilesActions(
+                      pickAny: pickAny,
+                      controller: controller,
                     ),
                   ],
                 ),
@@ -105,6 +88,41 @@ class AddFilesZone extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _AddFilesActions extends StatelessWidget {
+  const _AddFilesActions({
+    required this.pickAny,
+    required this.controller,
+  });
+
+  final void Function() pickAny;
+  final RemoteShareWorkflow controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: AppTokens.space8,
+      runSpacing: AppTokens.space8,
+      children: [
+        AppButton(
+          label: AppCopy.text('uidd45c7bb'),
+          icon: LucideIcons.plus,
+          size: AppButtonSize.sm,
+          onTap: pickAny,
+        ),
+        if (CapabilityDetector.hasDirectoryPickerSupport())
+          AppButton(
+            label: AppCopy.text('ui542fed8a'),
+            icon: LucideIcons.folder,
+            variant: AppButtonVariant.secondary,
+            size: AppButtonSize.sm,
+            onTap: controller.pickFolder,
+          ),
+      ],
     );
   }
 }

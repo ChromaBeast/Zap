@@ -66,118 +66,21 @@ class FilePreviewContextMenu extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              decoration: BoxDecoration(
-                color: dialogBg,
-                borderRadius: BorderRadius.circular(AppTokens.r28),
-                border: Border.all(color: hairline),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppTokens.r28),
-                child: Column(
-                  children: [
-                    if (fileExists && FileTypeUtils.isImage(item.fileName))
-                      SizedBox(
-                        height: 180,
-                        width: double.infinity,
-                        child: Image.file(File(path!),
-                            fit: BoxFit.cover, cacheHeight: 540),
-                      )
-                    else
-                      Container(
-                        height: 120,
-                        width: double.infinity,
-                        color: AppTokens.cardFor(context),
-                        child: Icon(
-                          FileTypeUtils.isVideo(item.fileName)
-                              ? Icons.play_circle_fill_rounded
-                              : FileTypeUtils.isAudio(item.fileName)
-                                  ? Icons.audiotrack_rounded
-                                  : Icons.insert_drive_file_outlined,
-                          size: 48,
-                          color: AppTokens.accentFor(context),
-                        ),
-                      ),
-                    Padding(
-                      padding: const EdgeInsets.all(18),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.fileName,
-                            style: AppTokens.titleMd
-                                .copyWith(color: AppTokens.textFor(context)),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${FileSizeFormatter.format(item.fileSize)} • ${item.isSender ? "Sent to" : "Received from"} ${item.userOrDeviceName}',
-                            style: AppTokens.bodyMd.copyWith(
-                              color: AppTokens.mutedTextFor(context),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            _ContextMenuPreview(
+              hairline: hairline,
+              dialogBg: dialogBg,
+              fileExists: fileExists,
+              path: path,
+              item: item,
             ),
             const SizedBox(height: 12),
-            Container(
-              decoration: BoxDecoration(
-                color: dialogBg,
-                borderRadius: BorderRadius.circular(AppTokens.r20),
-                border: Border.all(color: hairline),
-              ),
-              child: Column(
-                children: [
-                  if (fileExists) ...[
-                    _buildMenuAction(
-                      context,
-                      icon: Icons.open_in_new_rounded,
-                      label: AppCopy.text('ui9c85df05'),
-                      onTap: () {
-                        Zap.back();
-                        FileTypeUtils.handleTap(item, controller);
-                      },
-                    ),
-                    const Divider(height: 1),
-                  ],
-                  _buildMenuAction(
-                    context,
-                    icon: Icons.info_outline_rounded,
-                    label: AppCopy.text('ui136a35ae'),
-                    onTap: () {
-                      Zap.back();
-                      Zap.toNamed(AppRoutes.fileDetails, arguments: item);
-                    },
-                  ),
-                  const Divider(height: 1),
-                  _buildMenuAction(
-                    context,
-                    icon: Icons.check_box_outlined,
-                    label: AppCopy.text('uib26d54ce'),
-                    onTap: () {
-                      Zap.back();
-                      controller.toggleBulkSelectionMode(true);
-                      controller.toggleBulkEntry(item.id);
-                    },
-                  ),
-                  const Divider(height: 1),
-                  _buildMenuAction(
-                    context,
-                    icon: Icons.delete_outline_rounded,
-                    label: AppCopy.text('ui5f9ef9c3'),
-                    isDestructive: true,
-                    onTap: () {
-                      Zap.back();
-                      controller.removeEntry(item);
-                    },
-                  ),
-                ],
-              ),
+            _ContextMenuActions(
+              fileExists: fileExists,
+              hairline: hairline,
+              dialogBg: dialogBg,
+              buildMenuAction: _buildMenuAction,
+              item: item,
+              controller: controller,
             ),
           ],
         ),
@@ -214,6 +117,164 @@ class FilePreviewContextMenu extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ContextMenuPreview extends StatelessWidget {
+  const _ContextMenuPreview({
+    required this.hairline,
+    required this.dialogBg,
+    required this.fileExists,
+    required this.path,
+    required this.item,
+  });
+
+  final Color hairline;
+  final Color dialogBg;
+  final bool fileExists;
+  final String? path;
+  final TransferHistoryTableData item;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: dialogBg,
+        borderRadius: BorderRadius.circular(AppTokens.r28),
+        border: Border.all(color: hairline),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppTokens.r28),
+        child: Column(
+          children: [
+            if (fileExists && FileTypeUtils.isImage(item.fileName))
+              SizedBox(
+                height: 180,
+                width: double.infinity,
+                child: Image.file(File(path!),
+                    fit: BoxFit.cover, cacheHeight: 540),
+              )
+            else
+              Container(
+                height: 120,
+                width: double.infinity,
+                color: AppTokens.cardFor(context),
+                child: Icon(
+                  FileTypeUtils.isVideo(item.fileName)
+                      ? Icons.play_circle_fill_rounded
+                      : FileTypeUtils.isAudio(item.fileName)
+                          ? Icons.audiotrack_rounded
+                          : Icons.insert_drive_file_outlined,
+                  size: 48,
+                  color: AppTokens.accentFor(context),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.fileName,
+                    style: AppTokens.titleMd
+                        .copyWith(color: AppTokens.textFor(context)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${FileSizeFormatter.format(item.fileSize)} • ${item.isSender ? "Sent to" : "Received from"} ${item.userOrDeviceName}',
+                    style: AppTokens.bodyMd.copyWith(
+                      color: AppTokens.mutedTextFor(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ContextMenuActions extends StatelessWidget {
+  const _ContextMenuActions({
+    required this.fileExists,
+    required this.hairline,
+    required this.dialogBg,
+    required this.buildMenuAction,
+    required this.item,
+    required this.controller,
+  });
+
+  final bool fileExists;
+  final Color hairline;
+  final Color dialogBg;
+  final Widget Function(BuildContext,
+      {required IconData icon,
+      bool isDestructive,
+      required String label,
+      required void Function() onTap}) buildMenuAction;
+  final TransferHistoryTableData item;
+  final HistoryFeatureState controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: dialogBg,
+        borderRadius: BorderRadius.circular(AppTokens.r20),
+        border: Border.all(color: hairline),
+      ),
+      child: Column(
+        children: [
+          if (fileExists) ...[
+            buildMenuAction(
+              context,
+              icon: Icons.open_in_new_rounded,
+              label: AppCopy.text('ui9c85df05'),
+              onTap: () {
+                Zap.back();
+                FileTypeUtils.handleTap(item, controller);
+              },
+            ),
+            const Divider(height: 1),
+          ],
+          buildMenuAction(
+            context,
+            icon: Icons.info_outline_rounded,
+            label: AppCopy.text('ui136a35ae'),
+            onTap: () {
+              Zap.back();
+              Zap.toNamed(AppRoutes.fileDetails, arguments: item);
+            },
+          ),
+          const Divider(height: 1),
+          buildMenuAction(
+            context,
+            icon: Icons.check_box_outlined,
+            label: AppCopy.text('uib26d54ce'),
+            onTap: () {
+              Zap.back();
+              controller.toggleBulkSelectionMode(true);
+              controller.toggleBulkEntry(item.id);
+            },
+          ),
+          const Divider(height: 1),
+          buildMenuAction(
+            context,
+            icon: Icons.delete_outline_rounded,
+            label: AppCopy.text('ui5f9ef9c3'),
+            isDestructive: true,
+            onTap: () {
+              Zap.back();
+              controller.removeEntry(item);
+            },
+          ),
+        ],
       ),
     );
   }

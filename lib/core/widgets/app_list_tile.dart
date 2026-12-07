@@ -40,7 +40,14 @@ class _ZapListTileState extends State<AppListTile> {
         vertical: AppTokens.space12,
         horizontal: AppTokens.space16,
       ),
-      child: _buildRow(context),
+      child: _ListTileRow(
+        leading: widget.leading,
+        titleWidget: widget.titleWidget,
+        title: widget.title,
+        titleColor: widget.titleColor,
+        subtitle: widget.subtitle,
+        trailing: widget.trailing,
+      ),
     );
 
     Widget content = tileContent;
@@ -85,12 +92,31 @@ class _ZapListTileState extends State<AppListTile> {
       ],
     );
   }
+}
 
-  Widget _buildRow(BuildContext context) {
+class _ListTileRow extends StatelessWidget {
+  const _ListTileRow({
+    required this.leading,
+    required this.titleWidget,
+    required this.title,
+    required this.titleColor,
+    required this.subtitle,
+    required this.trailing,
+  });
+
+  final Widget? leading;
+  final Widget? titleWidget;
+  final String? title;
+  final Color? titleColor;
+  final String? subtitle;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       children: [
-        if (widget.leading != null) ...[
-          widget.leading!,
+        if (leading != null) ...[
+          leading!,
           const SizedBox(width: AppTokens.space12),
         ],
         Expanded(
@@ -98,19 +124,19 @@ class _ZapListTileState extends State<AppListTile> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              widget.titleWidget ??
+              titleWidget ??
                   Text(
-                    widget.title ?? '',
+                    title ?? '',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTokens.titleMd.copyWith(
-                      color: widget.titleColor ?? AppTokens.textFor(context),
+                      color: titleColor ?? AppTokens.textFor(context),
                     ),
                   ),
-              if (widget.subtitle != null) ...[
+              if (subtitle != null) ...[
                 const SizedBox(height: AppTokens.space2),
                 Text(
-                  widget.subtitle!,
+                  subtitle!,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppTokens.bodyMd.copyWith(
@@ -122,9 +148,9 @@ class _ZapListTileState extends State<AppListTile> {
             ],
           ),
         ),
-        if (widget.trailing != null) ...[
+        if (trailing != null) ...[
           const SizedBox(width: AppTokens.space12),
-          widget.trailing!,
+          trailing!,
         ],
       ],
     );

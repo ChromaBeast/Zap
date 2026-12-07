@@ -101,7 +101,11 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
           ),
           if (!PlatformDetector.isWeb) ...[
             const SettingsHairlineDivider(),
-            _buildDuplicateTile(context, policy),
+            _DuplicateHandlingTile(
+              policy: policy,
+              receivePreferences: _receivePreferences,
+              onChanged: () => setState(() {}),
+            ),
           ],
           const SettingsHairlineDivider(inset: false),
           Padding(
@@ -123,8 +127,21 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
       ),
     );
   }
+}
 
-  Widget _buildDuplicateTile(BuildContext context, DuplicateNamePolicy policy) {
+class _DuplicateHandlingTile extends StatelessWidget {
+  const _DuplicateHandlingTile({
+    required this.policy,
+    required this.receivePreferences,
+    required this.onChanged,
+  });
+
+  final DuplicateNamePolicy policy;
+  final ReceivePreferencesService receivePreferences;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
     return AppListTile(
       leading: const AppSettingsIconTile(icon: Icons.file_copy_rounded),
       // The dropdown takes most of the row on phones; wrap rather
@@ -146,8 +163,8 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
           }).toList(),
           onChanged: (newPolicy) {
             if (newPolicy != null) {
-              _receivePreferences.updateDefaults(duplicatePolicy: newPolicy);
-              setState(() {});
+              receivePreferences.updateDefaults(duplicatePolicy: newPolicy);
+              onChanged();
             }
           },
         ),

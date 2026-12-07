@@ -22,80 +22,46 @@ class AppDeviceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (onTap == null) {
-      return _surface(context, hovered: false, pressed: false, focused: false);
+      return _DeviceCardSurface(
+        hovered: false,
+        pressed: false,
+        focused: false,
+        isReady: isReady,
+        deviceIcon: deviceIcon,
+        name: name,
+        meta: meta,
+      );
     }
     return AppPressable(
       onTap: onTap,
       builder: (context,
               {required hovered, required pressed, required focused}) =>
-          _surface(
-        context,
+          _DeviceCardSurface(
         hovered: hovered,
         pressed: pressed,
         focused: focused,
+        isReady: isReady,
+        deviceIcon: deviceIcon,
+        name: name,
+        meta: meta,
       ),
     );
   }
+}
 
-  Widget _surface(
-    BuildContext context, {
-    required bool hovered,
-    required bool pressed,
-    required bool focused,
-  }) {
-    return AnimatedScale(
-      scale: pressed ? 0.98 : 1,
-      duration: AppMotion.hoverDuration,
-      curve: AppMotion.ease,
-      child: Container(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 14),
-        decoration: BoxDecoration(
-          color: AppTokens.cardFor(context),
-          borderRadius: BorderRadius.circular(AppTokens.r20),
-          border: Border.all(
-            color: focused
-                ? AppTokens.accentFor(context)
-                : hovered
-                    ? AppTokens.borderFor(context)
-                    : AppTokens.subtleBorderFor(context),
-            width: focused ? 2 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            _deviceTile(context),
-            const SizedBox(width: 14),
-            Expanded(child: _details(context)),
-            Icon(Icons.chevron_right,
-                size: 20, color: AppTokens.mutedTextFor(context)),
-          ],
-        ),
-      ),
-    );
-  }
+class _Details extends StatelessWidget {
+  const _Details({
+    required this.isReady,
+    required this.name,
+    required this.meta,
+  });
 
-  Widget _deviceTile(BuildContext context) {
-    final tileColor = isReady
-        ? (AppTokens.isDark(context)
-            ? AppTokens.tealSignal.withValues(alpha: 0.16)
-            : AppTokens.tintTeal)
-        : AppTokens.elevatedFor(context);
-    return Container(
-      width: 48,
-      height: 48,
-      decoration: BoxDecoration(
-        color: tileColor,
-        borderRadius: BorderRadius.circular(AppTokens.r12),
-      ),
-      child: Icon(deviceIcon,
-          size: 24,
-          color: isReady
-              ? AppTokens.textFor(context)
-              : AppTokens.mutedTextFor(context)),
-    );
-  }
+  final bool isReady;
+  final String name;
+  final String meta;
 
-  Widget _details(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final dotColor = isReady
         ? AppTokens.successFor(context)
         : AppTokens.mutedTextFor(context);
@@ -130,6 +96,99 @@ class AppDeviceCard extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+class _DeviceTile extends StatelessWidget {
+  const _DeviceTile({
+    required this.isReady,
+    required this.deviceIcon,
+  });
+
+  final bool isReady;
+  final IconData deviceIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final tileColor = isReady
+        ? (AppTokens.isDark(context)
+            ? AppTokens.tealSignal.withValues(alpha: 0.16)
+            : AppTokens.tintTeal)
+        : AppTokens.elevatedFor(context);
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(
+        color: tileColor,
+        borderRadius: BorderRadius.circular(AppTokens.r12),
+      ),
+      child: Icon(deviceIcon,
+          size: 24,
+          color: isReady
+              ? AppTokens.textFor(context)
+              : AppTokens.mutedTextFor(context)),
+    );
+  }
+}
+
+class _DeviceCardSurface extends StatelessWidget {
+  const _DeviceCardSurface({
+    required this.hovered,
+    required this.pressed,
+    required this.focused,
+    required this.isReady,
+    required this.deviceIcon,
+    required this.name,
+    required this.meta,
+  });
+
+  final bool hovered;
+  final bool pressed;
+  final bool focused;
+  final bool isReady;
+  final IconData deviceIcon;
+  final String name;
+  final String meta;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedScale(
+      scale: pressed ? 0.98 : 1,
+      duration: AppMotion.hoverDuration,
+      curve: AppMotion.ease,
+      child: Container(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 14),
+        decoration: BoxDecoration(
+          color: AppTokens.cardFor(context),
+          borderRadius: BorderRadius.circular(AppTokens.r20),
+          border: Border.all(
+            color: focused
+                ? AppTokens.accentFor(context)
+                : hovered
+                    ? AppTokens.borderFor(context)
+                    : AppTokens.subtleBorderFor(context),
+            width: focused ? 2 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            _DeviceTile(
+              isReady: isReady,
+              deviceIcon: deviceIcon,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+                child: _Details(
+              isReady: isReady,
+              name: name,
+              meta: meta,
+            )),
+            Icon(Icons.chevron_right,
+                size: 20, color: AppTokens.mutedTextFor(context)),
+          ],
+        ),
+      ),
     );
   }
 }

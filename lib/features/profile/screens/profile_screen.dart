@@ -56,85 +56,10 @@ class ProfileScreen extends ConsumerWidget {
           const SizedBox(width: AppTokens.space8),
         ],
       ),
-      body: AppSignalBuilder(() => _buildBody(context, profileCtrl)),
-    );
-  }
-
-  Widget _buildBody(BuildContext context, ProfileFeatureState profileCtrl) {
-    final authService = Zap.find<AuthService>();
-    final user = authService.user;
-
-    final userName = user?.displayName?.trim().isNotEmpty == true
-        ? user!.displayName!.trim()
-        : AppCopy.text('uiZapUser');
-    final userEmail = user?.email ?? 'user@example.com';
-    final username =
-        userEmail.contains('@') ? userEmail.split('@').first : userEmail;
-
-    return ResponsiveContent(
-      padding: EdgeInsets.zero,
-      child: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppTokens.space16,
-              vertical: AppTokens.space16,
-            ),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                // ── 1. Hero Card: Avatar & Handle ──────────────────
-                UserProfileCard(
-                  name: userName,
-                  subtitle: '@$username · $userEmail',
-                  trailing: _LogoutButton(onTap: () => _logout(context)),
-                  imageUrl: user?.photoURL,
-                  onTap: () => EditProfileSheet.show(
-                    context,
-                    userName,
-                    user?.photoURL,
-                  ),
-                ),
-                const SizedBox(height: AppTokens.space16),
-
-                // ── 2. Stats Row ───────────────────────────────────
-                ProfileStatsRow(
-                  filesShared: profileCtrl.totalFiles.value,
-                  friendCount: profileCtrl.friendCount,
-                  deviceCount: profileCtrl.deviceCount,
-                ),
-                const SizedBox(height: AppTokens.space16),
-
-                // ── 3. Storage & Activity Card ─────────────────────
-                StorageCard(
-                  totalBytes: profileCtrl.totalBytes,
-                  totalFiles: profileCtrl.totalFiles.value,
-                  friendCount: profileCtrl.friendCount,
-                  deviceCount: profileCtrl.deviceCount,
-                  videoBytes: profileCtrl.videoBytes.value,
-                  imageBytes: profileCtrl.imageBytes.value,
-                  documentBytes: profileCtrl.documentBytes.value,
-                ),
-                const SizedBox(height: AppTokens.space16),
-
-                // ── 4. Log out (in the hero on wide layouts) ─────
-                LayoutBuilder(
-                  builder: (context, c) => c.maxWidth >= 610
-                      ? const SizedBox.shrink()
-                      : _LogoutButton(
-                          onTap: () => _logout(context),
-                          fullWidth: true,
-                        ),
-                ),
-                const SizedBox(height: AppTokens.space32),
-                const Center(
-                  child: AppVersionLabel(),
-                ),
-                const SizedBox(height: AppTokens.space24),
-              ]),
-            ),
-          ),
-        ],
-      ),
+      body: AppSignalBuilder(() => _ProfileBody(
+            profileCtrl: profileCtrl,
+            logout: _logout,
+          )),
     );
   }
 }
@@ -155,5 +80,96 @@ class _LogoutButton extends StatelessWidget {
       fullWidth: fullWidth,
       onTap: onTap,
     );
+  }
+}
+
+class _ProfileBody extends StatelessWidget {
+  const _ProfileBody({
+    required this.profileCtrl,
+    required this.logout,
+  });
+
+  final ProfileFeatureState profileCtrl;
+  final Future<void> Function(BuildContext) logout;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppSignalBuilder(() {
+      final authService = Zap.find<AuthService>();
+      final user = authService.user;
+
+      final userName = user?.displayName?.trim().isNotEmpty == true
+          ? user!.displayName!.trim()
+          : AppCopy.text('uiZapUser');
+      final userEmail = user?.email ?? 'user@example.com';
+      final username =
+          userEmail.contains('@') ? userEmail.split('@').first : userEmail;
+
+      return ResponsiveContent(
+        padding: EdgeInsets.zero,
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.space16,
+                vertical: AppTokens.space16,
+              ),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  // ── 1. Hero Card: Avatar & Handle ──────────────────
+                  UserProfileCard(
+                    name: userName,
+                    subtitle: '@$username · $userEmail',
+                    trailing: _LogoutButton(onTap: () => logout(context)),
+                    imageUrl: user?.photoURL,
+                    onTap: () => EditProfileSheet.show(
+                      context,
+                      userName,
+                      user?.photoURL,
+                    ),
+                  ),
+                  const SizedBox(height: AppTokens.space16),
+
+                  // ── 2. Stats Row ───────────────────────────────────
+                  ProfileStatsRow(
+                    filesShared: profileCtrl.totalFiles.value,
+                    friendCount: profileCtrl.friendCount,
+                    deviceCount: profileCtrl.deviceCount,
+                  ),
+                  const SizedBox(height: AppTokens.space16),
+
+                  // ── 3. Storage & Activity Card ─────────────────────
+                  StorageCard(
+                    totalBytes: profileCtrl.totalBytes,
+                    totalFiles: profileCtrl.totalFiles.value,
+                    friendCount: profileCtrl.friendCount,
+                    deviceCount: profileCtrl.deviceCount,
+                    videoBytes: profileCtrl.videoBytes.value,
+                    imageBytes: profileCtrl.imageBytes.value,
+                    documentBytes: profileCtrl.documentBytes.value,
+                  ),
+                  const SizedBox(height: AppTokens.space16),
+
+                  // ── 4. Log out (in the hero on wide layouts) ─────
+                  LayoutBuilder(
+                    builder: (context, c) => c.maxWidth >= 610
+                        ? const SizedBox.shrink()
+                        : _LogoutButton(
+                            onTap: () => logout(context),
+                            fullWidth: true,
+                          ),
+                  ),
+                  const SizedBox(height: AppTokens.space32),
+                  const Center(
+                    child: AppVersionLabel(),
+                  ),
+                  const SizedBox(height: AppTokens.space24),
+                ]),
+              ),
+            ),
+          ],
+        ),
+      );
+    });
   }
 }

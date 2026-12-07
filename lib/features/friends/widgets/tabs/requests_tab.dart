@@ -68,9 +68,15 @@ class RequestsTab extends StatelessWidget {
                     FriendSectionLabel(
                       text: '${AppCopy.text('ui5cf817d2')} · '
                           '${incoming.length}',
-                      trailing: _buildBulkActions(context, incoming.length),
+                      trailing: _BulkActions(
+                        count: incoming.length,
+                        controller: controller,
+                      ),
                     ),
-                    _buildIncomingCard(incoming),
+                    _IncomingRequestsCard(
+                      incoming: incoming,
+                      controller: controller,
+                    ),
                   ],
                   if (outgoing.isNotEmpty) ...[
                     FriendSectionLabel(
@@ -96,8 +102,19 @@ class RequestsTab extends StatelessWidget {
       );
     });
   }
+}
 
-  Widget _buildBulkActions(BuildContext context, int count) {
+class _BulkActions extends StatelessWidget {
+  const _BulkActions({
+    required this.count,
+    required this.controller,
+  });
+
+  final int count;
+  final FriendsFeatureState controller;
+
+  @override
+  Widget build(BuildContext context) {
     return BulkRequestActions(
       onAcceptAll: () => confirmBulkAction(
         context,
@@ -113,8 +130,19 @@ class RequestsTab extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildIncomingCard(List<FriendRequest> incoming) {
+class _IncomingRequestsCard extends StatelessWidget {
+  const _IncomingRequestsCard({
+    required this.incoming,
+    required this.controller,
+  });
+
+  final List<FriendRequest> incoming;
+  final FriendsFeatureState controller;
+
+  @override
+  Widget build(BuildContext context) {
     return FriendGroupCard(
       children: [
         for (final request in incoming)

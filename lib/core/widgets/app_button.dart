@@ -63,8 +63,8 @@ class _ZapButtonState extends State<AppButton> {
     final enabled = widget.onTap != null && !_loading;
     final size =
         widget.size ?? (widget.compact ? AppButtonSize.sm : AppButtonSize.md);
-    final colors = _ZapButtonColors.resolve(context, widget.variant, enabled)
-        .copyWith(
+    final colors =
+        _ZapButtonColors.resolve(context, widget.variant, enabled).copyWith(
       background: widget.backgroundColor,
       foreground: widget.foregroundColor,
     );
@@ -82,14 +82,21 @@ class _ZapButtonState extends State<AppButton> {
           onTap: enabled ? _handleTap : null,
           builder: (context,
                   {required hovered, required pressed, required focused}) =>
-              _buildFace(
-            context,
+              _ButtonFace(
             size: size,
             colors: colors,
             enabled: enabled,
             hovered: hovered,
             pressed: pressed,
             focused: focused,
+            shape: widget.shape,
+            state: widget.state,
+            fill: _fill,
+            variant: widget.variant,
+            fullWidth: widget.fullWidth,
+            loading: _loading,
+            label: widget.label,
+            icon: widget.icon,
           ),
         ),
       ),
@@ -100,81 +107,6 @@ class _ZapButtonState extends State<AppButton> {
     }
 
     return button;
-  }
-
-  Widget _buildFace(
-    BuildContext context, {
-    required AppButtonSize size,
-    required _ZapButtonColors colors,
-    required bool enabled,
-    required bool hovered,
-    required bool pressed,
-    required bool focused,
-  }) {
-    // M3 Expressive: compact 40px, regular 52px, large 56px; round by default.
-    final minimumHeight = switch (size) {
-      AppButtonSize.sm => 40.0,
-      AppButtonSize.md => 52.0,
-      AppButtonSize.lg => 56.0,
-    };
-    final horizontalPadding = switch (size) {
-      AppButtonSize.sm => 14.0,
-      AppButtonSize.md => AppTokens.space20,
-      AppButtonSize.lg => AppTokens.space24,
-    };
-    final radius = switch (widget.shape) {
-      M3EButtonShape.round || null => minimumHeight / 2,
-      M3EButtonShape.square =>
-        size == AppButtonSize.sm ? AppTokens.r12 : AppTokens.r16,
-    };
-    final scheme = Theme.of(context).colorScheme;
-    final success = widget.state == ButtonState.success;
-    final error = widget.state == ButtonState.error;
-    // M3 focus indicator: 2px ring in the secondary role.
-    final ring = focused
-        ? BoxShadow(color: scheme.secondary, blurRadius: 0, spreadRadius: 2)
-        : null;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 40.0),
-      child: Center(
-        heightFactor: 1.0,
-        child: AnimatedSlide(
-          offset: Offset.zero,
-          duration: M3EMotion.short3,
-          curve: M3EMotion.standard,
-          child: AnimatedScale(
-            scale: pressed ? 0.98 : 1.0,
-            duration: M3EMotion.short3,
-            curve: AppMotion.spring,
-            child: AnimatedContainer(
-              duration: M3EMotion.short3,
-              curve: M3EMotion.standard,
-              constraints: BoxConstraints(
-                minWidth: size == AppButtonSize.sm ? 64 : 88,
-                minHeight: minimumHeight,
-              ),
-              padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-              decoration: BoxDecoration(
-                color: _fill(context, colors, enabled, hovered, pressed),
-                borderRadius: BorderRadius.circular(radius),
-                border: colors.border,
-                boxShadow: [
-                  if (enabled)
-                    ..._buildButtonShadows(
-                      variant: widget.variant,
-                      success: success,
-                      error: error,
-                      pressed: pressed,
-                    ),
-                  if (ring != null) ring,
-                ],
-              ),
-              child: _buildContent(context, size, colors),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 
   /// Hover/press darken the fill (design "bg/hover" overlay).
@@ -205,14 +137,31 @@ class _ZapButtonState extends State<AppButton> {
       background,
     );
   }
+}
 
-  Widget _buildContent(
-    BuildContext context,
-    AppButtonSize size,
-    _ZapButtonColors colors,
-  ) {
-    final success = widget.state == ButtonState.success;
-    final error = widget.state == ButtonState.error;
+class _ButtonContent extends StatelessWidget {
+  const _ButtonContent({
+    required this.size,
+    required this.colors,
+    required this.state,
+    required this.fullWidth,
+    required this.loading,
+    required this.label,
+    required this.icon,
+  });
+
+  final AppButtonSize size;
+  final _ZapButtonColors colors;
+  final ButtonState state;
+  final bool fullWidth;
+  final bool loading;
+  final String label;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final success = state == ButtonState.success;
+    final error = state == ButtonState.error;
     final labelColor = success
         ? (AppTokens.isDark(context) ? const Color(0xFF003823) : Colors.white)
         : error
@@ -223,20 +172,130 @@ class _ZapButtonState extends State<AppButton> {
       children: [
         if (success) const Positioned.fill(child: _SuccessPulse()),
         Center(
-          widthFactor: widget.fullWidth ? 1 : null,
+          widthFactor: fullWidth ? 1 : null,
           child: AnimatedSwitcher(
             duration: AppMotion.quick,
-            child: _loading
+            child: loading
                 ? _ButtonShimmer(color: colors.foreground)
                 : _ButtonLabel(
-                    label: AppCopy.translate(widget.label),
-                    icon: widget.icon,
+                    label: AppCopy.translate(label),
+                    icon: icon,
                     color: labelColor,
                     small: size == AppButtonSize.sm,
                   ),
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ButtonFace extends StatelessWidget {
+  const _ButtonFace({
+    required this.size,
+    required this.colors,
+    required this.enabled,
+    required this.hovered,
+    required this.pressed,
+    required this.focused,
+    required this.shape,
+    required this.state,
+    required this.fill,
+    required this.variant,
+    required this.fullWidth,
+    required this.loading,
+    required this.label,
+    required this.icon,
+  });
+
+  final AppButtonSize size;
+  final _ZapButtonColors colors;
+  final bool enabled;
+  final bool hovered;
+  final bool pressed;
+  final bool focused;
+  final M3EButtonShape? shape;
+  final ButtonState state;
+  final Color Function(BuildContext, _ZapButtonColors, bool, bool, bool) fill;
+  final AppButtonVariant variant;
+  final bool fullWidth;
+  final bool loading;
+  final String label;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    // M3 Expressive: compact 40px, regular 52px, large 56px; round by default.
+    final minimumHeight = switch (size) {
+      AppButtonSize.sm => 40.0,
+      AppButtonSize.md => 52.0,
+      AppButtonSize.lg => 56.0,
+    };
+    final horizontalPadding = switch (size) {
+      AppButtonSize.sm => 14.0,
+      AppButtonSize.md => AppTokens.space20,
+      AppButtonSize.lg => AppTokens.space24,
+    };
+    final radius = switch (shape) {
+      M3EButtonShape.round || null => minimumHeight / 2,
+      M3EButtonShape.square =>
+        size == AppButtonSize.sm ? AppTokens.r12 : AppTokens.r16,
+    };
+    final scheme = Theme.of(context).colorScheme;
+    final success = state == ButtonState.success;
+    final error = state == ButtonState.error;
+    // M3 focus indicator: 2px ring in the secondary role.
+    final ring = focused
+        ? BoxShadow(color: scheme.secondary, blurRadius: 0, spreadRadius: 2)
+        : null;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 40.0),
+      child: Center(
+        heightFactor: 1.0,
+        child: AnimatedSlide(
+          offset: Offset.zero,
+          duration: M3EMotion.short3,
+          curve: M3EMotion.standard,
+          child: AnimatedScale(
+            scale: pressed ? 0.98 : 1.0,
+            duration: M3EMotion.short3,
+            curve: AppMotion.spring,
+            child: AnimatedContainer(
+              duration: M3EMotion.short3,
+              curve: M3EMotion.standard,
+              constraints: BoxConstraints(
+                minWidth: size == AppButtonSize.sm ? 64 : 88,
+                minHeight: minimumHeight,
+              ),
+              padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+              decoration: BoxDecoration(
+                color: fill(context, colors, enabled, hovered, pressed),
+                borderRadius: BorderRadius.circular(radius),
+                border: colors.border,
+                boxShadow: [
+                  if (enabled)
+                    ..._buildButtonShadows(
+                      variant: variant,
+                      success: success,
+                      error: error,
+                      pressed: pressed,
+                    ),
+                  if (ring != null) ring,
+                ],
+              ),
+              child: _ButtonContent(
+                size: size,
+                colors: colors,
+                state: state,
+                fullWidth: fullWidth,
+                loading: loading,
+                label: label,
+                icon: icon,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

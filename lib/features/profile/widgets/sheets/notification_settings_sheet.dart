@@ -88,11 +88,27 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                   ),
                 ),
                 const SizedBox(height: 16),
-                _buildFirstCard(context, preferences),
+                _InAppAlertsCard(
+                  preferences: preferences,
+                  isBusy: _isBusy,
+                  updatePreferences: _updatePreferences,
+                ),
                 const SizedBox(height: 16),
-                _buildSecondCard(context, preferences),
+                _QuietHoursCard(
+                  preferences: preferences,
+                  quietStartController: _quietStartController,
+                  quietEndController: _quietEndController,
+                  isBusy: _isBusy,
+                  updatePreferences: _updatePreferences,
+                ),
                 const SizedBox(height: 16),
-                _buildThirdCard(context, preferences),
+                _AdvancedOverridesCard(
+                  preferences: preferences,
+                  isBusy: _isBusy,
+                  updatePreferences: _updatePreferences,
+                  showFriendOverridesSheet: _showFriendOverridesSheet,
+                  showDeviceOverridesSheet: _showDeviceOverridesSheet,
+                ),
                 if (permissionState == NotificationPermissionState.denied ||
                     permissionState ==
                         NotificationPermissionState.permanentlyDenied) ...[
@@ -116,9 +132,29 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
             ),
     );
   }
+}
 
-  Widget _buildFirstCard(
-      BuildContext context, NotificationPreferencesSnapshot preferences) {
+class _InAppAlertsCard extends StatelessWidget {
+  const _InAppAlertsCard({
+    required this.preferences,
+    required this.isBusy,
+    required this.updatePreferences,
+  });
+
+  final NotificationPreferencesSnapshot preferences;
+  final bool isBusy;
+  final Future<void> Function(
+      {bool clearQuietHours,
+      bool? completionAlertsEnabled,
+      bool? deviceOverridesEnabled,
+      bool? friendOverridesEnabled,
+      bool? progressAlertsEnabled,
+      String? quietHoursEnd,
+      String? quietHoursStart,
+      bool? requestAlertsEnabled}) updatePreferences;
+
+  @override
+  Widget build(BuildContext context) {
     return _NotificationPreferenceCard(
       title: AppCopy.text('ui66fb0320'),
       subtitle: AppCopy.text('uic663e65c'),
@@ -131,9 +167,9 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
             WidgetState.selected: Icon(Icons.download_rounded),
             WidgetState.any: Icon(Icons.close_rounded),
           }),
-          onChanged: _isBusy
+          onChanged: isBusy
               ? null
-              : (value) => _updatePreferences(
+              : (value) => updatePreferences(
                     requestAlertsEnabled: value,
                   ),
         ),
@@ -146,9 +182,9 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
             WidgetState.selected: Icon(Icons.sync_rounded),
             WidgetState.any: Icon(Icons.close_rounded),
           }),
-          onChanged: _isBusy
+          onChanged: isBusy
               ? null
-              : (value) => _updatePreferences(
+              : (value) => updatePreferences(
                     progressAlertsEnabled: value,
                   ),
         ),
@@ -161,31 +197,55 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
             WidgetState.selected: Icon(Icons.check_circle_rounded),
             WidgetState.any: Icon(Icons.close_rounded),
           }),
-          onChanged: _isBusy
+          onChanged: isBusy
               ? null
-              : (value) => _updatePreferences(
+              : (value) => updatePreferences(
                     completionAlertsEnabled: value,
                   ),
         ),
       ],
     );
   }
+}
 
-  Widget _buildSecondCard(
-      BuildContext context, NotificationPreferencesSnapshot preferences) {
+class _QuietHoursCard extends StatelessWidget {
+  const _QuietHoursCard({
+    required this.preferences,
+    required this.quietStartController,
+    required this.quietEndController,
+    required this.isBusy,
+    required this.updatePreferences,
+  });
+
+  final NotificationPreferencesSnapshot preferences;
+  final TextEditingController quietStartController;
+  final TextEditingController quietEndController;
+  final bool isBusy;
+  final Future<void> Function(
+      {bool clearQuietHours,
+      bool? completionAlertsEnabled,
+      bool? deviceOverridesEnabled,
+      bool? friendOverridesEnabled,
+      bool? progressAlertsEnabled,
+      String? quietHoursEnd,
+      String? quietHoursStart,
+      bool? requestAlertsEnabled}) updatePreferences;
+
+  @override
+  Widget build(BuildContext context) {
     return _NotificationPreferenceCard(
       title: AppCopy.text('ui721abce4'),
       subtitle: AppCopy.text('ui9eedccd0'),
       children: [
         TextField(
-          controller: _quietStartController,
+          controller: quietStartController,
           decoration: InputDecoration(
             labelText: AppCopy.text('uia5605bc0'),
           ),
         ),
         const SizedBox(height: 8),
         TextField(
-          controller: _quietEndController,
+          controller: quietEndController,
           decoration: InputDecoration(
             labelText: AppCopy.text('uid596144d'),
           ),
@@ -195,9 +255,9 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
           children: [
             Expanded(
               child: AppButton(
-                onTap: _isBusy
+                onTap: isBusy
                     ? null
-                    : () => _updatePreferences(clearQuietHours: true),
+                    : () => updatePreferences(clearQuietHours: true),
                 label: AppCopy.text('uic08934ed'),
                 variant: AppButtonVariant.secondary,
                 size: AppButtonSize.sm,
@@ -206,11 +266,11 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
             const SizedBox(width: 8),
             Expanded(
               child: AppButton(
-                onTap: _isBusy
+                onTap: isBusy
                     ? null
-                    : () => _updatePreferences(
-                          quietHoursStart: _quietStartController.text.trim(),
-                          quietHoursEnd: _quietEndController.text.trim(),
+                    : () => updatePreferences(
+                          quietHoursStart: quietStartController.text.trim(),
+                          quietHoursEnd: quietEndController.text.trim(),
                         ),
                 label: AppCopy.text('uia61b1804'),
                 variant: AppButtonVariant.primary,
@@ -222,9 +282,33 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
       ],
     );
   }
+}
 
-  Widget _buildThirdCard(
-      BuildContext context, NotificationPreferencesSnapshot preferences) {
+class _AdvancedOverridesCard extends StatelessWidget {
+  const _AdvancedOverridesCard({
+    required this.preferences,
+    required this.isBusy,
+    required this.updatePreferences,
+    required this.showFriendOverridesSheet,
+    required this.showDeviceOverridesSheet,
+  });
+
+  final NotificationPreferencesSnapshot preferences;
+  final bool isBusy;
+  final Future<void> Function(
+      {bool clearQuietHours,
+      bool? completionAlertsEnabled,
+      bool? deviceOverridesEnabled,
+      bool? friendOverridesEnabled,
+      bool? progressAlertsEnabled,
+      String? quietHoursEnd,
+      String? quietHoursStart,
+      bool? requestAlertsEnabled}) updatePreferences;
+  final void Function(BuildContext) showFriendOverridesSheet;
+  final void Function(BuildContext) showDeviceOverridesSheet;
+
+  @override
+  Widget build(BuildContext context) {
     return _NotificationPreferenceCard(
       title: AppCopy.text('ui79d57a06'),
       subtitle: AppCopy.text('uiea0dd92d'),
@@ -237,9 +321,9 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
             WidgetState.selected: Icon(Icons.person_outline_rounded),
             WidgetState.any: Icon(Icons.close_rounded),
           }),
-          onChanged: _isBusy
+          onChanged: isBusy
               ? null
-              : (value) => _updatePreferences(
+              : (value) => updatePreferences(
                     friendOverridesEnabled: value,
                   ),
         ),
@@ -251,7 +335,7 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
             subtitle: AppCopy.text('ui8d39bbdf',
                 [(preferences.friendOverrides.length).toString()]),
             trailing: const AppSettingsChevron(),
-            onTap: _isBusy ? null : () => _showFriendOverridesSheet(context),
+            onTap: isBusy ? null : () => showFriendOverridesSheet(context),
           ),
         ],
         Container(height: 1, color: AppTokens.subtleBorderFor(context)),
@@ -263,9 +347,9 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
             WidgetState.selected: Icon(Icons.devices_rounded),
             WidgetState.any: Icon(Icons.close_rounded),
           }),
-          onChanged: _isBusy
+          onChanged: isBusy
               ? null
-              : (value) => _updatePreferences(
+              : (value) => updatePreferences(
                     deviceOverridesEnabled: value,
                   ),
         ),
@@ -277,7 +361,7 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
             subtitle: AppCopy.text('ui8d39bbdf',
                 [(preferences.deviceOverrides.length).toString()]),
             trailing: const AppSettingsChevron(),
-            onTap: _isBusy ? null : () => _showDeviceOverridesSheet(context),
+            onTap: isBusy ? null : () => showDeviceOverridesSheet(context),
           ),
         ],
       ],

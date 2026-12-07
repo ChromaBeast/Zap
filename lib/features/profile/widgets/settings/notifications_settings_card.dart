@@ -39,9 +39,17 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
       padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
       child: Column(
         children: [
-          _buildFirstSection(context, notificationService, prefs),
+          _CompletionAlertsToggle(
+            notificationService: notificationService,
+            prefs: prefs,
+            onChanged: () => setState(() {}),
+          ),
           const SettingsHairlineDivider(inset: false),
-          _buildSecondSection(context, notificationService, prefs),
+          _RequestAlertsToggle(
+            notificationService: notificationService,
+            prefs: prefs,
+            onChanged: () => setState(() {}),
+          ),
           if (feedback != null) ...[
             const SettingsHairlineDivider(inset: false),
             Padding(
@@ -88,11 +96,21 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
       ),
     );
   }
+}
 
-  Widget _buildFirstSection(
-      BuildContext context,
-      NotificationService notificationService,
-      NotificationPreferencesSnapshot prefs) {
+class _CompletionAlertsToggle extends StatelessWidget {
+  const _CompletionAlertsToggle({
+    required this.notificationService,
+    required this.prefs,
+    required this.onChanged,
+  });
+
+  final NotificationService notificationService;
+  final NotificationPreferencesSnapshot prefs;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppTokens.space16,
@@ -104,18 +122,28 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
           await notificationService.updateNotificationPreferences(
             completionAlertsEnabled: val,
           );
-          setState(() {});
+          onChanged();
         },
         label: AppCopy.text('uia61983c1'),
         subtitle: AppCopy.text('uie72ef35f'),
       ),
     );
   }
+}
 
-  Widget _buildSecondSection(
-      BuildContext context,
-      NotificationService notificationService,
-      NotificationPreferencesSnapshot prefs) {
+class _RequestAlertsToggle extends StatelessWidget {
+  const _RequestAlertsToggle({
+    required this.notificationService,
+    required this.prefs,
+    required this.onChanged,
+  });
+
+  final NotificationService notificationService;
+  final NotificationPreferencesSnapshot prefs;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppTokens.space16,
@@ -127,7 +155,7 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
           await notificationService.updateNotificationPreferences(
             requestAlertsEnabled: val,
           );
-          setState(() {});
+          onChanged();
         },
         label: AppCopy.text('uic07e2bc4'),
         subtitle: AppCopy.text('ui23d195e1'),

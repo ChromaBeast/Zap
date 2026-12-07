@@ -67,7 +67,11 @@ class NotificationTile extends ConsumerWidget {
               ),
               const SizedBox(width: AppTokens.space12),
               Expanded(
-                child: _buildText(context, unread),
+                child: _NotificationText(
+                  unread: unread,
+                  notice: notice,
+                  formatTime: _formatTime,
+                ),
               ),
             ],
           ),
@@ -76,7 +80,28 @@ class NotificationTile extends ConsumerWidget {
     );
   }
 
-  Widget _buildText(BuildContext context, bool unread) {
+  String _formatTime(DateTime dt) {
+    final diff = DateTime.now().difference(dt);
+    if (diff.inMinutes < 1) return 'Just now';
+    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
+    if (diff.inHours < 24) return '${diff.inHours}h ago';
+    return '${diff.inDays}d ago';
+  }
+}
+
+class _NotificationText extends StatelessWidget {
+  const _NotificationText({
+    required this.unread,
+    required this.notice,
+    required this.formatTime,
+  });
+
+  final bool unread;
+  final SystemNoticesTableData notice;
+  final String Function(DateTime) formatTime;
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -95,7 +120,7 @@ class NotificationTile extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
-                _formatTime(notice.timestamp),
+                formatTime(notice.timestamp),
                 style: TextStyle(
                   fontFamily: AppTokens.fontFamily,
                   fontSize: 12,
@@ -125,13 +150,5 @@ class NotificationTile extends ConsumerWidget {
         ),
       ],
     );
-  }
-
-  String _formatTime(DateTime dt) {
-    final diff = DateTime.now().difference(dt);
-    if (diff.inMinutes < 1) return 'Just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    return '${diff.inDays}d ago';
   }
 }

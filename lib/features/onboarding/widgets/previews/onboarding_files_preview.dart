@@ -24,16 +24,30 @@ class OnboardingFilesPreview extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           // File Item 1: Raw Photos Folder
-          _buildPhotosItem(context, cardSurface),
+          _PhotosFolderItem(
+            cardSurface: cardSurface,
+          ),
           const SizedBox(height: 8),
           // File Item 2: 4K Video
-          _buildVideoItem(context, cardSurface),
+          _VideoFileItem(
+            cardSurface: cardSurface,
+            accentColor: accentColor,
+          ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildPhotosItem(BuildContext context, Color cardSurface) {
+class _PhotosFolderItem extends StatelessWidget {
+  const _PhotosFolderItem({
+    required this.cardSurface,
+  });
+
+  final Color cardSurface;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
@@ -101,8 +115,19 @@ class OnboardingFilesPreview extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildVideoItem(BuildContext context, Color cardSurface) {
+class _VideoFileItem extends StatelessWidget {
+  const _VideoFileItem({
+    required this.cardSurface,
+    required this.accentColor,
+  });
+
+  final Color cardSurface;
+  final Color accentColor;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(

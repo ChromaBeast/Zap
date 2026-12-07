@@ -149,7 +149,12 @@ class _ZapTextFieldState extends State<AppTextField> {
       children: [
         if (widget.label != null) ...[
           // The field itself carries the label for screen readers below.
-          _buildLabel(muted, danger),
+          _FieldLabel(
+            muted: muted,
+            danger: danger,
+            label: widget.label,
+            isRequired: widget.isRequired,
+          ),
           const SizedBox(height: AppTokens.space8),
         ],
         Semantics(
@@ -184,33 +189,6 @@ class _ZapTextFieldState extends State<AppTextField> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildLabel(Color muted, Color danger) {
-    return ExcludeSemantics(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: Text(
-              widget.label!,
-              style: AppTokens.bodyMd.copyWith(
-                fontWeight: FontWeight.w500,
-                color: muted,
-              ),
-            ),
-          ),
-          if (widget.isRequired)
-            Text(
-              ' *',
-              style: AppTokens.bodyMd.copyWith(
-                fontWeight: FontWeight.w600,
-                color: danger,
-              ),
-            ),
-        ],
-      ),
     );
   }
 
@@ -281,6 +259,48 @@ class _ZapTextFieldState extends State<AppTextField> {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppTokens.r16),
       borderSide: BorderSide(color: color, width: width),
+    );
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel({
+    required this.muted,
+    required this.danger,
+    required this.label,
+    required this.isRequired,
+  });
+
+  final Color muted;
+  final Color danger;
+  final String? label;
+  final bool isRequired;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              label!,
+              style: AppTokens.bodyMd.copyWith(
+                fontWeight: FontWeight.w500,
+                color: muted,
+              ),
+            ),
+          ),
+          if (isRequired)
+            Text(
+              ' *',
+              style: AppTokens.bodyMd.copyWith(
+                fontWeight: FontWeight.w600,
+                color: danger,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

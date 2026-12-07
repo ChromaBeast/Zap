@@ -117,7 +117,9 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
       form: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildEmailCard(context, email),
+          _EmailCard(
+            email: email,
+          ),
           if (_stillUnverified) ...[
             const SizedBox(height: AppTokens.space12),
             Semantics(
@@ -151,11 +153,22 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
           ),
         ],
       ),
-      footer: _buildFooter(context),
+      footer: _VerifyEmailFooter(
+        authService: _authService,
+      ),
     );
   }
+}
 
-  Widget _buildEmailCard(BuildContext context, String email) {
+class _EmailCard extends StatelessWidget {
+  const _EmailCard({
+    required this.email,
+  });
+
+  final String email;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       constraints: const BoxConstraints(minHeight: 52),
       padding: const EdgeInsets.symmetric(
@@ -189,8 +202,17 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
       ),
     );
   }
+}
 
-  Widget _buildFooter(BuildContext context) {
+class _VerifyEmailFooter extends StatelessWidget {
+  const _VerifyEmailFooter({
+    required this.authService,
+  });
+
+  final AuthService authService;
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -198,7 +220,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
           prompt: AppCopy.text('uiVerifyEmailWrongAddress'),
           actionLabel: AppCopy.text('uiVerifyEmailUseDifferent'),
           onTap: () async {
-            await _authService.signOut();
+            await authService.signOut();
             await Zap.offAllNamed(AppRoutes.signup);
           },
         ),
@@ -206,7 +228,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
           actionLabel: AppCopy.text('uiSignOut'),
           actionColor: AppTokens.dangerFor(context),
           onTap: () async {
-            await _authService.signOut();
+            await authService.signOut();
             await Zap.offAllNamed(AppRoutes.login);
           },
         ),

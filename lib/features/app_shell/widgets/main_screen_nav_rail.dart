@@ -56,7 +56,10 @@ class MainScreenNavRail extends StatelessWidget {
         groupAlignment: -1,
         backgroundColor: Colors.transparent,
         useIndicator: true,
-        leading: _buildHeader(context),
+        leading: _NavRailHeader(
+          expanded: expanded,
+          onToggleExpanded: onToggleExpanded,
+        ),
         selectedIconTheme: IconThemeData(color: accent, size: 20),
         unselectedIconTheme: IconThemeData(
           color: AppTokens.mutedTextFor(context),
@@ -78,12 +81,37 @@ class MainScreenNavRail extends StatelessWidget {
               ),
             ),
         ],
-        trailing: onQuickActions == null ? null : _buildShareAction(),
+        trailing: onQuickActions == null
+            ? null
+            : _NavRailShareAction(
+                expanded: expanded,
+                onQuickActions: onQuickActions,
+              ),
       ),
     );
   }
+}
 
-  Widget _buildShareAction() {
+Widget _destinationIcon(MainScreenDestination destination) {
+  final icon = Icon(destination.icon, size: 20);
+  if (destination.count <= 0) return icon;
+  return Badge(
+    label: Text(destination.count > 99 ? '99+' : '${destination.count}'),
+    child: icon,
+  );
+}
+
+class _NavRailShareAction extends StatelessWidget {
+  const _NavRailShareAction({
+    required this.expanded,
+    required this.onQuickActions,
+  });
+
+  final bool expanded;
+  final void Function()? onQuickActions;
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: expanded
@@ -116,8 +144,19 @@ class MainScreenNavRail extends StatelessWidget {
             ),
     );
   }
+}
 
-  Widget _buildHeader(BuildContext context) {
+class _NavRailHeader extends StatelessWidget {
+  const _NavRailHeader({
+    required this.expanded,
+    required this.onToggleExpanded,
+  });
+
+  final bool expanded;
+  final void Function() onToggleExpanded;
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 16),
       child: SizedBox(
@@ -154,13 +193,4 @@ class MainScreenNavRail extends StatelessWidget {
       ),
     );
   }
-}
-
-Widget _destinationIcon(MainScreenDestination destination) {
-  final icon = Icon(destination.icon, size: 20);
-  if (destination.count <= 0) return icon;
-  return Badge(
-    label: Text(destination.count > 99 ? '99+' : '${destination.count}'),
-    child: icon,
-  );
 }

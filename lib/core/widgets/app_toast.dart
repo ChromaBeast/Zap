@@ -97,25 +97,43 @@ class AppToast {
       isDismissible: true,
       forwardAnimationCurve: Curves.easeOutCubic,
       reverseAnimationCurve: Curves.easeInCubic,
-      messageText: _message(
-          title: title,
-          detail: detail,
-          icon: icon,
-          iconColor: iconColor,
-          fg: fg,
-          actionLabel: actionLabel,
-          onAction: onAction),
+      messageText: _ToastMessage(
+        title: title,
+        detail: detail,
+        icon: icon,
+        iconColor: iconColor,
+        fg: fg,
+        actionLabel: actionLabel,
+        onAction: onAction,
+      ),
     );
   }
+}
 
-  static Widget _message(
-      {required String title,
-      required String? detail,
-      required IconData icon,
-      required Color? iconColor,
-      required Color fg,
-      required String? actionLabel,
-      required VoidCallback? onAction}) {
+class _ToastMessage extends StatelessWidget {
+  const _ToastMessage({
+    required this.title,
+    required this.detail,
+    required this.icon,
+    required this.iconColor,
+    required this.fg,
+    required this.actionLabel,
+    required this.onAction,
+  });
+
+  final String title;
+  final String? detail;
+  final IconData icon;
+  final Color? iconColor;
+  final Color fg;
+  final String? actionLabel;
+  final void Function()? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final detail = this.detail;
+    final actionLabel = this.actionLabel;
+    final onAction = this.onAction;
     final hasDetail = detail != null && detail.isNotEmpty;
     final hasAction = actionLabel != null && onAction != null;
 

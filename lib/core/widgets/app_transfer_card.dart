@@ -52,7 +52,13 @@ class AppTransferCard extends StatelessWidget {
           ),
           const SizedBox(width: 14),
           Expanded(
-            child: _buildDetails(context),
+            child: _TransferCardDetails(
+              name: name,
+              isOngoing: isOngoing,
+              badge: badge,
+              meta: meta,
+              progress: progress,
+            ),
           ),
         ],
       ),
@@ -77,52 +83,19 @@ class AppTransferCard extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildDetails(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                name,
-                style: AppTokens.titleMd.copyWith(
-                  color: AppTokens.textFor(context),
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(width: AppTokens.space8),
-            _buildBadge(context),
-          ],
-        ),
-        const SizedBox(height: 2),
-        Text(
-          meta,
-          style: AppTokens.bodyMd.copyWith(
-            color: AppTokens.mutedTextFor(context),
-          ),
-        ),
-        if (isOngoing && progress != null) ...[
-          const SizedBox(height: 10),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppTokens.rFull),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 6,
-              backgroundColor: AppTokens.elevatedFor(context),
-              valueColor: AlwaysStoppedAnimation<Color>(
-                AppTokens.signalBlue,
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
+class _TransferCardBadge extends StatelessWidget {
+  const _TransferCardBadge({
+    required this.isOngoing,
+    required this.badge,
+  });
 
-  Widget _buildBadge(BuildContext context) {
+  final bool isOngoing;
+  final String badge;
+
+  @override
+  Widget build(BuildContext context) {
     final badgeFg = isOngoing
         ? AppTokens.accentFor(context)
         : AppTokens.successFor(context);
@@ -157,6 +130,70 @@ class AppTransferCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _TransferCardDetails extends StatelessWidget {
+  const _TransferCardDetails({
+    required this.name,
+    required this.isOngoing,
+    required this.badge,
+    required this.meta,
+    required this.progress,
+  });
+
+  final String name;
+  final bool isOngoing;
+  final String badge;
+  final String meta;
+  final double? progress;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                name,
+                style: AppTokens.titleMd.copyWith(
+                  color: AppTokens.textFor(context),
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: AppTokens.space8),
+            _TransferCardBadge(
+              isOngoing: isOngoing,
+              badge: badge,
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        Text(
+          meta,
+          style: AppTokens.bodyMd.copyWith(
+            color: AppTokens.mutedTextFor(context),
+          ),
+        ),
+        if (isOngoing && progress != null) ...[
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppTokens.rFull),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 6,
+              backgroundColor: AppTokens.elevatedFor(context),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                AppTokens.signalBlue,
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

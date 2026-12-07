@@ -89,13 +89,26 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: AppTokens.space16),
               ],
-              _buildEmailField(iconColor),
+              _EmailField(
+                iconColor: iconColor,
+                emailController: _emailController,
+                emailFocus: _emailFocus,
+                passwordFocus: _passwordFocus,
+              ),
               const SizedBox(height: AppTokens.space16),
-              _buildPasswordField(iconColor),
+              _PasswordField(
+                iconColor: iconColor,
+                passwordController: _passwordController,
+                passwordFocus: _passwordFocus,
+                handleLogin: _handleLogin,
+              ),
               const SizedBox(height: AppTokens.space12),
               // Wrap so large text moves "Forgot password?" onto its own line
               // instead of squeezing "Remember me" a few letters per line.
-              _buildOptionsRow(),
+              _LoginOptionsRow(
+                rememberMe: _rememberMe,
+                onRememberMeChanged: (v) => setState(() => _rememberMe = v),
+              ),
               // The Remember me row is a 48dp target, so less gap is needed.
               const SizedBox(height: AppTokens.space16),
               AuthButton(
@@ -117,13 +130,28 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+}
 
-  Widget _buildEmailField(Color iconColor) {
+class _EmailField extends StatelessWidget {
+  const _EmailField({
+    required this.iconColor,
+    required this.emailController,
+    required this.emailFocus,
+    required this.passwordFocus,
+  });
+
+  final Color iconColor;
+  final TextEditingController emailController;
+  final FocusNode emailFocus;
+  final FocusNode passwordFocus;
+
+  @override
+  Widget build(BuildContext context) {
     return AuthTextField(
       label: AppCopy.text('ui43352167'),
       hint: AppCopy.text('ui94e61966'),
-      controller: _emailController,
-      focusNode: _emailFocus,
+      controller: emailController,
+      focusNode: emailFocus,
       prefixIcon: Icon(LucideIcons.mail, size: 20, color: iconColor),
       keyboardType: TextInputType.emailAddress,
       textInputAction: TextInputAction.next,
@@ -131,7 +159,7 @@ class _LoginScreenState extends State<LoginScreen> {
         AutofillHints.username,
         AutofillHints.email,
       ],
-      onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
+      onFieldSubmitted: (_) => passwordFocus.requestFocus(),
       validator: (value) {
         if (value == null || value.isEmpty) {
           return AppCopy.text('uid36dc6d0');
@@ -141,18 +169,33 @@ class _LoginScreenState extends State<LoginScreen> {
       },
     );
   }
+}
 
-  Widget _buildPasswordField(Color iconColor) {
+class _PasswordField extends StatelessWidget {
+  const _PasswordField({
+    required this.iconColor,
+    required this.passwordController,
+    required this.passwordFocus,
+    required this.handleLogin,
+  });
+
+  final Color iconColor;
+  final TextEditingController passwordController;
+  final FocusNode passwordFocus;
+  final Future<void> Function() handleLogin;
+
+  @override
+  Widget build(BuildContext context) {
     return AuthTextField(
       label: AppCopy.text('ui2cc30838'),
       hint: '••••••••',
-      controller: _passwordController,
-      focusNode: _passwordFocus,
+      controller: passwordController,
+      focusNode: passwordFocus,
       prefixIcon: Icon(LucideIcons.lock, size: 20, color: iconColor),
       obscure: true,
       textInputAction: TextInputAction.done,
       autofillHints: const [AutofillHints.password],
-      onFieldSubmitted: (_) => _handleLogin(),
+      onFieldSubmitted: (_) => handleLogin(),
       validator: (value) {
         if (value == null || value.isEmpty) {
           return AppCopy.text('uif8b9b41');
@@ -162,8 +205,19 @@ class _LoginScreenState extends State<LoginScreen> {
       },
     );
   }
+}
 
-  Widget _buildOptionsRow() {
+class _LoginOptionsRow extends StatelessWidget {
+  const _LoginOptionsRow({
+    required this.rememberMe,
+    required this.onRememberMeChanged,
+  });
+
+  final bool rememberMe;
+  final ValueChanged<bool> onRememberMeChanged;
+
+  @override
+  Widget build(BuildContext context) {
     return Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -171,8 +225,8 @@ class _LoginScreenState extends State<LoginScreen> {
         // The apps always stay signed in, so only the web asks.
         if (canChooseToStaySignedIn)
           AuthCheckbox(
-            value: _rememberMe,
-            onChanged: (v) => setState(() => _rememberMe = v),
+            value: rememberMe,
+            onChanged: onRememberMeChanged,
             labelText: AppCopy.text('ui844e6efc'),
           ),
         AuthInlineLink(

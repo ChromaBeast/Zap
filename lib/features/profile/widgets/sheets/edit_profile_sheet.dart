@@ -131,7 +131,15 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
           ),
         ),
         const SizedBox(height: AppTokens.space8),
-        _buildAvatarPicker(context, isDark),
+        _AvatarPicker(
+          isDark: isDark,
+          avatars: _avatars,
+          selectedAvatar: _selectedAvatar,
+          onSelectedAvatarChanged: (value) =>
+              setState(() => _selectedAvatar = value),
+          colorValue: _colorValue,
+          selectedBg: _selectedBg,
+        ),
         const SizedBox(height: AppTokens.space20),
         Text(
           AppCopy.text('ui6e3c0713'),
@@ -141,7 +149,13 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
           ),
         ),
         const SizedBox(height: AppTokens.space8),
-        _buildBackgroundPicker(context, isDark),
+        _BackgroundPicker(
+          isDark: isDark,
+          bgColors: _bgColors,
+          colorValue: _colorValue,
+          selectedBg: _selectedBg,
+          onSelectedBgChanged: (value) => setState(() => _selectedBg = value),
+        ),
         const SizedBox(height: AppTokens.space32),
         AppButton(
           label: AppCopy.text('ui61efb279'),
@@ -153,25 +167,44 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
       ],
     );
   }
+}
 
-  Widget _buildAvatarPicker(BuildContext context, bool isDark) {
+class _AvatarPicker extends StatelessWidget {
+  const _AvatarPicker({
+    required this.isDark,
+    required this.avatars,
+    required this.selectedAvatar,
+    required this.onSelectedAvatarChanged,
+    required this.colorValue,
+    required this.selectedBg,
+  });
+
+  final bool isDark;
+  final List<String> avatars;
+  final String selectedAvatar;
+  final ValueChanged<String> onSelectedAvatarChanged;
+  final Color Function(String) colorValue;
+  final String selectedBg;
+
+  @override
+  Widget build(BuildContext context) {
     return SizedBox(
       height: 60,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: _avatars.length,
+        itemCount: avatars.length,
         separatorBuilder: (context, index) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
-          final avatar = _avatars[index];
-          final isSelected = _selectedAvatar == avatar;
+          final avatar = avatars[index];
+          final isSelected = selectedAvatar == avatar;
 
           return GestureDetector(
-            onTap: () => setState(() => _selectedAvatar = avatar),
+            onTap: () => onSelectedAvatarChanged(avatar),
             child: Container(
               width: 56,
               height: 56,
               decoration: BoxDecoration(
-                color: _colorValue(_selectedBg).withValues(alpha: 0.15),
+                color: colorValue(selectedBg).withValues(alpha: 0.15),
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: isSelected
@@ -196,21 +229,38 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
       ),
     );
   }
+}
 
-  Widget _buildBackgroundPicker(BuildContext context, bool isDark) {
+class _BackgroundPicker extends StatelessWidget {
+  const _BackgroundPicker({
+    required this.isDark,
+    required this.bgColors,
+    required this.colorValue,
+    required this.selectedBg,
+    required this.onSelectedBgChanged,
+  });
+
+  final bool isDark;
+  final List<String> bgColors;
+  final Color Function(String) colorValue;
+  final String selectedBg;
+  final ValueChanged<String> onSelectedBgChanged;
+
+  @override
+  Widget build(BuildContext context) {
     return SizedBox(
       height: 44,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: _bgColors.length,
+        itemCount: bgColors.length,
         separatorBuilder: (context, index) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
-          final bg = _bgColors[index];
-          final color = _colorValue(bg);
-          final isSelected = _selectedBg == bg;
+          final bg = bgColors[index];
+          final color = colorValue(bg);
+          final isSelected = selectedBg == bg;
 
           return GestureDetector(
-            onTap: () => setState(() => _selectedBg = bg),
+            onTap: () => onSelectedBgChanged(bg),
             child: Container(
               width: 40,
               height: 40,
