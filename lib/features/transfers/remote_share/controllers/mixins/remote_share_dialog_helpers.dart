@@ -140,3 +140,14 @@ Future<void> _showRemoteShareDeviceSelectionDialog(
     ),
   );
 }
+
+mixin _RemoteShareDialogsMixin
+    on _RemoteShareStateMixin, _RemoteSharePickerMixin {
+  Future<void> showDeviceSelectionDialog() {
+    return _showRemoteShareDeviceSelectionDialog(this);
+  }
+
+  Future<void> showFriendSelectionDialog() {
+    return _showRemoteShareFriendSelectionDialog(this);
+  }
+}

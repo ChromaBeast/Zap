@@ -12,7 +12,6 @@ import 'package:zap/features/transfers/shared/services/transfer/transport/auto_t
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_route_kill_switch.dart';
 
 part 'auto_transfer_orchestrator_diagnostics.dart';
-part 'auto_transfer_mode_policy.dart';
 part 'auto_transfer_probe_run.dart';
 
 class AutoTransferOrchestrator {
@@ -284,3 +283,31 @@ class AutoTransferOrchestrator {
   TransferTransport? _transportById(String id) =>
       _transports.firstWhereOrNull((transport) => transport.id == id);
 }
+
+const _friendLanTransportId = 'friend_lan_secure';
+
+List<TransferTransport> _transportsForMode(
+  List<TransferTransport> transports,
+  TransferSendMode mode,
+) =>
+    transports
+        .where((transport) => switch (mode) {
+              TransferSendMode.auto => true,
+              TransferSendMode.remote =>
+                transport.id == SmartTransferConnectionSubtype.webrtcDirect,
+              TransferSendMode.local => {
+                  SmartTransferConnectionSubtype.lanSocket,
+                  SmartTransferConnectionSubtype.nearbyNative,
+                  SmartTransferConnectionSubtype.nearbyCompat,
+                  _friendLanTransportId,
+                }.contains(transport.id),
+            })
+        .toList();
+
+String _unavailableRouteMessage(TransferSendMode mode) => mode ==
+        TransferSendMode.local
+    ? 'Local connection unavailable. Connect both devices to the same Wi-Fi or hotspot, or choose Remote.'
+    : 'No available transfer route could start.';
+
+double _score(TransportProbeResult probe, double qualityAdjustment) =>
+    probe.score + qualityAdjustment;

@@ -126,33 +126,5 @@
     "lib/shared/services/system/error/error_feedback.dart::ErrorFeedbackMapper.classify": 121,
     "lib/shared/widgets/dialogs/app_dialog.dart::AppDialog.build": 95
   },
-  "smallParts": [
-    "lib/app/theme/app_theme_foundations.dart",
-    "lib/features/friends/controllers/friends_feature_state_sharing.dart",
-    "lib/features/friends/services/friends/presence/friends_service_rtdb_sync.dart",
-    "lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_batch_failure.dart",
-    "lib/features/transfers/friend_share/models/friend_share_models.dart",
-    "lib/features/transfers/qr_share/services/qr_module_manager_models.dart",
-    "lib/features/transfers/remote_share/controllers/mixins/remote_share_device_send_mixin.dart",
-    "lib/features/transfers/remote_share/controllers/mixins/remote_share_dialogs_mixin.dart",
-    "lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_failure.dart",
-    "lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_mixin.dart",
-    "lib/features/transfers/remote_share/controllers/mixins/remote_share_external_share_mixin.dart",
-    "lib/features/transfers/remote_share/controllers/mixins/remote_share_friend_send_actions.dart",
-    "lib/features/transfers/remote_share/controllers/mixins/remote_share_friend_send_failure.dart",
-    "lib/features/transfers/remote_share/controllers/mixins/remote_share_friend_send_lookup_mixin.dart",
-    "lib/features/transfers/remote_share/controllers/mixins/remote_share_friend_send_transfer_mixin.dart",
-    "lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_http_request.dart",
-    "lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_peer.dart",
-    "lib/features/transfers/shared/services/networking/webrtc/connection/webrtc_connection_handler.dart",
-    "lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_cancel_route.dart",
-    "lib/features/transfers/shared/services/notification/models/live_transfer_notification_payload.dart",
-    "lib/features/transfers/shared/services/notification/service/notification_service_permissions.dart",
-    "lib/features/transfers/shared/services/notification/service/notification_service_stage_inferrer.dart",
-    "lib/features/transfers/shared/services/transfer/automation/transfer_automation_service_plan.dart",
-    "lib/features/transfers/shared/services/transfer/history/transfer_history_content.dart",
-    "lib/features/transfers/shared/services/transfer/progress/transfer_progress_write_state.dart",
-    "lib/features/transfers/shared/services/transfer/transport/auto_transfer_mode_policy.dart",
-    "lib/features/transfers/shared/widgets/transfer/transfer_progress_item_icon.dart"
-  ]
+  "smallParts": []
 }

@@ -4,7 +4,6 @@ import 'package:zap/core/theme/app_tokens.dart';
 
 part 'app_theme_components.dart';
 part 'app_theme_button_styles.dart';
-part 'app_theme_foundations.dart';
 
 /// Material 3 Expressive themes with the Neutral colour scheme.
 class AppTheme {
@@ -147,4 +146,23 @@ class AppTheme {
       dividerTheme: _buildDividerTheme(subtle),
     );
   }
+}
+
+/// Material 3 baseline type with Zap's Google Sans, plus the 12px floor for
+/// Label Small (M3 default 11px).
+TextTheme _textTheme(ColorScheme scheme) {
+  final base = Typography.material2021(platform: TargetPlatform.android)
+      .englishLike
+      .merge(scheme.brightness == Brightness.dark
+          ? Typography.material2021().white
+          : Typography.material2021().black);
+  return base
+      .copyWith(
+        labelSmall: base.labelSmall?.copyWith(fontSize: 12, height: 16 / 12),
+      )
+      .apply(
+        fontFamily: AppTokens.fontFamily,
+        bodyColor: scheme.onSurface,
+        displayColor: scheme.onSurface,
+      );
 }

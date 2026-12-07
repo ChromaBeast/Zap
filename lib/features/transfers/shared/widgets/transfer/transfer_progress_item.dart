@@ -19,7 +19,6 @@ import 'package:zap/shared/services/system/error/error_feedback.dart';
 part 'transfer_progress_item_content.dart';
 part 'transfer_progress_item_content_labels.dart';
 part 'transfer_progress_item_footer.dart';
-part 'transfer_progress_item_icon.dart';
 part 'transfer_progress_item_metrics.dart';
 part 'transfer_progress_item_recovery.dart';
 
@@ -96,4 +95,36 @@ class _TransferProgressItemState extends State<TransferProgressItem> {
         context: context,
         transfer: _transferForDisplay(widget.transfer),
       );
+}
+
+/// Tinted rounded-square file icon tile for transfer progress rows.
+class _TransferProgressItemIcon extends StatelessWidget {
+  const _TransferProgressItemIcon({
+    required this.fileName,
+    required this.accentColor,
+    this.size = 46.0,
+  });
+
+  final String fileName;
+  final Color accentColor;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: accentColor.withValues(
+            alpha: AppTokens.isDark(context) ? 0.16 : 0.12),
+        borderRadius: BorderRadius.circular(AppTokens.r12),
+      ),
+      alignment: Alignment.center,
+      child: AppFileGlyph(
+        fileName: fileName,
+        size: size * 0.56,
+        glow: false,
+      ),
+    );
+  }
 }

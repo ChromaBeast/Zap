@@ -232,3 +232,122 @@ mixin _RemoteShareFriendSendMixin
     }
   }
 }
+
+mixin _RemoteShareFriendSendLookupMixin
+    on
+        _RemoteShareStateMixin,
+        _RemoteSharePreflightMixin,
+        _RemoteShareNudgeMixin {
+  Future<void> initiateTransferByEmail(ShareableFile file, String email) async {
+    if (sendMode.value == TransferSendMode.local) {
+      AppToast.info(AppCopy.text('ui6d441aba'),
+          detail: AppCopy.text('ui9620257b'));
+      return;
+    }
+    try {
+      Zap.dialog(const Center(child: AppProgressIndicator()),
+          barrierDismissible: false);
+      final user = await _requestService.searchUserByEmail(email);
+      Zap.back();
+      if (user == null) {
+        AppToast.error(AppCopy.text('ui6e664a47', [(email).toString()]));
+        return;
+      }
+      await initiateUserTransfer(file, user['uid']!);
+    } catch (e) {
+      if (Zap.isDialogOpen ?? false) Zap.back();
+      ErrorFeedbackMapper.showToast(
+        e,
+        fallbackTitle: AppCopy.text('ui4593fae8'),
+        fallbackDetail: AppCopy.text('ui6631dde3'),
+      );
+    }
+  }
+}
+
+mixin _RemoteShareFriendSendActionsMixin on _RemoteShareStateMixin {
+  void _scheduleRemoteFriendRetry({
+    required ShareableFile file,
+    required String targetUid,
+    required String transferId,
+    String label = 'Retry',
+  }) {
+    _setTransferActions(
+      transferId,
+      primaryLabel: label,
+      primaryAction: () {
+        _setTransferActions(transferId);
+        unawaited(initiateUserTransfer(
+          file,
+          targetUid,
+          transferId: transferId,
+        ));
+      },
+      secondaryLabel: AppCopy.text('ui265915f3'),
+      secondaryAction: () {
+        _clearRemoteRecovery([transferId]);
+        _dismissRemoteTransfer(this, transferId);
+      },
+    );
+  }
+}
+
+mixin _RemoteShareFriendSendTransferMixin
+    on
+        _RemoteShareStateMixin,
+        _RemoteSharePreflightMixin,
+        _RemoteShareDirectTransferMixin {
+  @override
+  Future<void> _startTransferToUserDevice(
+      ShareableFile file, String targetUid, String targetDeviceId,
+      {String? transferId, String? friendRequestId}) async {
+    final friend = _friendsService.friends
+        .firstWhereOrNull((item) => item.friendUserId == targetUid);
+    final displayName = friend?.friendDisplayName.trim().isNotEmpty == true
+        ? friend!.friendDisplayName
+        : friend?.friendEmail ?? targetUid;
+    await _sendDirectFileToTarget(
+      file: file,
+      targetUid: targetUid,
+      targetDeviceId: targetDeviceId,
+      displayName: displayName,
+      telemetryType: 'remote_friend_direct_send',
+      preference: DirectTransferPreference.auto,
+      transferId: transferId,
+      friendRequestId: friendRequestId,
+    );
+  }
+}
+
+mixin _RemoteShareFriendSendFailureMixin
+    on _RemoteShareStateMixin, _RemoteShareFriendSendActionsMixin {
+  void _failRemoteFriendTransfer({
+    required ShareableFile file,
+    required String targetUid,
+    required String transferId,
+    required String status,
+    required String detail,
+    required String telemetryEnd,
+    String retryLabel = 'Retry',
+    Map<String, Object?>? telemetryData,
+    String? toastTitle,
+    String? toastDetail,
+    bool infoToast = false,
+  }) {
+    _updateTransfer(transferId,
+        status: status, detail: detail, phase: TransferUiPhase.failed);
+    _updateRemoteRecovery([transferId], status: status, detail: detail);
+    _scheduleRemoteFriendRetry(
+      file: file,
+      targetUid: targetUid,
+      transferId: transferId,
+      label: retryLabel,
+    );
+    if (toastTitle != null) {
+      infoToast
+          ? AppToast.info(toastTitle, detail: toastDetail)
+          : AppToast.error(toastTitle, detail: toastDetail);
+    }
+    _telemetry.end(transferId, telemetryEnd, data: telemetryData ?? const {});
+  }
+}

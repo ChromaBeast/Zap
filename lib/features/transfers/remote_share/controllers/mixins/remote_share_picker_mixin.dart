@@ -47,3 +47,56 @@ mixin _RemoteSharePickerMixin
     return selectedFiles.isNotEmpty;
   }
 }
+
+mixin _RemoteShareDeviceSendMixin
+    on _RemoteShareStateMixin, _RemoteShareDirectTransferMixin {
+  Future<void> sendFileToDevice(DeviceModel device) async {
+    if (!_ensureAuthenticatedForSend()) return;
+    final mode = sendMode.value;
+    try {
+      final result = await FilePicker.pickFiles();
+      if (result.isEmpty) return;
+      final files = await ShareableFile.fromPlatformFiles(result);
+      await Zap.find<SmartTransferCoordinator>().sendToDevice(
+        device,
+        files,
+        mode: mode,
+      );
+    } catch (e) {
+      ErrorFeedbackMapper.showToast(
+        e,
+        fallbackTitle: AppCopy.text('ui9a1e579f'),
+        fallbackDetail: AppCopy.text('ui43abdc9'),
+      );
+    }
+  }
+}
+
+mixin _RemoteShareExternalShareMixin on _RemoteShareStateMixin {
+  void onFilesShared(List<dynamic> files) {
+    if (files.isEmpty) return;
+    final shareableFiles = <ShareableFile>[];
+    final seenPaths = <String>{};
+    for (final file in files) {
+      final path = (file.path as String?)?.trim();
+      if (path == null || path.isEmpty || !seenPaths.add(path)) {
+        continue;
+      }
+      shareableFiles.add(
+        ShareableFile(
+          name: path.split(Platform.pathSeparator).last,
+          path: path,
+          size: File(path).lengthSync(),
+        ),
+      );
+    }
+    if (shareableFiles.isEmpty) return;
+
+    final controller = this as RemoteShareWorkflow;
+    controller.replaceSelectedFiles(shareableFiles);
+    unawaited(controller.showSendTargetPicker(
+      pickIfEmpty: false,
+      allowChangeFiles: true,
+    ));
+  }
+}

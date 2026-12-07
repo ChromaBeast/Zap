@@ -19,7 +19,6 @@ import 'package:zap/shared/services/system/error/error_feedback.dart';
 
 part 'friends_feature_state_actions.dart';
 part 'friends_feature_state_requests.dart';
-part 'friends_feature_state_sharing.dart';
 
 class FriendsFeatureState extends AppFeatureState {
   final FriendsService _friendsService = Zap.find<FriendsService>();
@@ -139,5 +138,24 @@ class FriendsFeatureState extends AppFeatureState {
       AppToast.success(
           AppCopy.text('ui1d6dd199', [(pending.length).toString()]));
     }
+  }
+}
+
+extension FriendsFeatureStateSharing on FriendsFeatureState {
+  Future<void> sendFileToFriend(Friend friend) async {
+    final result = await FilePicker.pickFiles();
+    if (result.isEmpty) return;
+    final shareableFiles = await ShareableFile.fromPlatformFiles(result);
+    final files = uniqueShareableFiles(shareableFiles);
+    if (files.isEmpty) return;
+
+    final label = friend.friendDisplayName.isNotEmpty
+        ? friend.friendDisplayName
+        : friend.friendEmail;
+    unawaited(Zap.find<FriendShareRuntimeService>().queueSendBatch(
+      files,
+      friend.friendUserId,
+      friendName: label,
+    ));
   }
 }

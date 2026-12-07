@@ -41,7 +41,7 @@ portability. Every claim carries a `file:line` anchor. Companion context:
 - Banner close button: no tooltip, deprecated `splashRadius` — `promoted_notifications_banner.dart:90-96`
 - Send-screen QR icon-only button unlabeled — `transfer_action_buttons.dart:74-86`
 - History overflow menu trigger unlabeled — `history_item_widget.dart:93-94`
-- Bare spinner dialogs during friend lookup/send — `remote_share_friend_send_lookup_mixin.dart:10`, `remote_share_friend_send_mixin.dart:103`
+- Bare spinner dialogs during friend lookup/send — `remote_share_friend_send_mixin.dart:103`
 - Friends tab uses full-screen indeterminate spinner vs Home's skeleton warmup — `friends_tab.dart:26-28`
 - One primary button morphs across three jobs ("Add Files"/"Remove Invalid Files"/"Choose Target") — `transfer_action_buttons.dart:34-38`; prefer stable "Continue" + separate invalid count
 - "Add Friend" disabled state says only "Pending" (already-friend vs awaiting-response indistinguishable) — `add_friend_screen.dart:154-159`

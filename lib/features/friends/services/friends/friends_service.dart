@@ -26,7 +26,6 @@ part 'management/friends_service_management.dart';
 part 'lifecycle/friends_service_lifecycle.dart';
 part 'lifecycle/friends_service_firestore_sync.dart';
 part 'presence/friends_service_presence.dart';
-part 'presence/friends_service_rtdb_sync.dart';
 part 'presence/friends_service_visibility.dart';
 part 'profiles/friends_service_profiles.dart';
 part 'discovery/friends_service_discovery.dart';

@@ -88,3 +88,66 @@ List<_DirectTransferBatchEntry> _buildDirectTransferEntries(
   );
   return entries;
 }
+
+mixin _RemoteShareDirectTransferMixin
+    on _RemoteShareStateMixin, _RemoteShareNudgeMixin {
+  @override
+  Future<void> _sendDirectFileToTarget({
+    required ShareableFile file,
+    required String targetUid,
+    required String targetDeviceId,
+    required String displayName,
+    required String telemetryType,
+    required DirectTransferPreference preference,
+    bool? sameLocalNetworkHint,
+    String? transferId,
+    String? friendRequestId,
+  }) async {
+    await _sendDirectFilesToTargetBatch(
+      this,
+      files: [file],
+      targetUid: targetUid,
+      targetDeviceId: targetDeviceId,
+      displayName: displayName,
+      telemetryType: telemetryType,
+      preference: preference,
+      sameLocalNetworkHint: sameLocalNetworkHint,
+      transferIds: transferId == null ? null : [transferId],
+      friendRequestId: friendRequestId,
+    );
+  }
+}
+
+void _failDirectTransferEntries(
+  _RemoteShareStateMixin controller,
+  Iterable<_DirectTransferBatchEntry> entries, {
+  required String targetUid,
+  required String targetDeviceId,
+  required String displayName,
+  required String telemetryType,
+  required DirectTransferPreference preference,
+  required bool? sameLocalNetworkHint,
+  required String status,
+  required String detail,
+  TransferFailureReason? failureReason,
+  required String telemetryEnd,
+}) {
+  for (final entry in entries) {
+    controller._updateTransfer(entry.transferId,
+        status: status, detail: detail, failureReason: failureReason);
+    controller._updateRemoteRecovery([entry.transferId],
+        status: status, detail: detail);
+    _scheduleDirectTransferRetry(
+      controller,
+      entry,
+      targetUid: targetUid,
+      targetDeviceId: targetDeviceId,
+      displayName: displayName,
+      telemetryType: telemetryType,
+      preference: preference,
+      sameLocalNetworkHint: sameLocalNetworkHint,
+    );
+    controller._telemetry
+        .end(entry.transferId, telemetryEnd, data: {'error': detail});
+  }
+}
