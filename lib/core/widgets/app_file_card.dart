@@ -60,12 +60,12 @@ class _ZapFileCardState extends State<AppFileCard> {
         curve: AppMotion.ease,
         builder: (context, removeProgress, child) {
           return _FileCardMotion(
-            child: child,
             visualState: visualState,
             dragging: dragging,
             lifted: lifted,
             removed: removed,
             removeProgress: removeProgress,
+            child: child,
           );
         },
         child: Material(
