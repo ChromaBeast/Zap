@@ -15,33 +15,13 @@ mixin _RemoteShareFriendSendMixin
   }) async {
     if (!_ensureAuthenticatedForSend()) return;
     if (!await _preflightFriendTransfer(file, targetUid)) return;
-    final friend = _friendsService.friends
-        .firstWhereOrNull((item) => item.friendUserId == targetUid);
-    final targetLabel = friend?.friendDisplayName.trim().isNotEmpty == true
-        ? friend!.friendDisplayName
-        : friend?.friendEmail ?? targetUid;
-    final effectiveTransferId =
-        transferId ?? DateTime.now().millisecondsSinceEpoch.toString();
-    _currentTransferId = effectiveTransferId;
-    _transferCleanupTimers[effectiveTransferId]?.cancel();
-    _transferCleanupTimers.remove(effectiveTransferId);
-    _setTransferActions(effectiveTransferId);
-    _addTransfer(ActiveTransfer(
-      id: effectiveTransferId,
-      fileName: file.name,
-      status: 'Preparing…',
-      progress: 0.0,
-      isDownload: false,
-      targetLabel: targetLabel,
-      batchIndex: 1,
-      batchCount: 1,
-      phase: TransferUiPhase.preparing,
-    ));
-    _telemetry.start(effectiveTransferId, type: 'remote_friend_send', context: {
-      'targetUid': targetUid,
-      'fileName': file.name,
-      'fileSize': file.size,
-    });
+    final targetLabel = _friendSendLabel(targetUid);
+    final effectiveTransferId = _beginFriendSend(
+      file,
+      targetUid,
+      targetLabel,
+      transferId ?? DateTime.now().millisecondsSinceEpoch.toString(),
+    );
     final rateWait = _requestService.rateLimitRemaining(targetUid);
     if (rateWait != null) {
       _applyRateLimitToTransfer(
@@ -60,23 +40,11 @@ mixin _RemoteShareFriendSendMixin
         transferId: effectiveTransferId,
         displayName: targetLabel,
       );
-      _updateTransfer(
+      final progressNodeFuture = _beginFriendRequest(
+        file,
+        targetUid,
+        targetLabel,
         effectiveTransferId,
-        status: 'Creating request…',
-        targetLabel: targetLabel,
-        batchIndex: 1,
-        batchCount: 1,
-        phase: TransferUiPhase.waiting,
-      );
-      final progressNodeFuture = _progressService.createProgressNode(
-        transferId: effectiveTransferId,
-        recipientUid: targetUid,
-        fileName: file.name,
-        fileSize: file.size,
-      );
-      _watchTransferRuntime(
-        transferId: effectiveTransferId,
-        senderUid: _authService.currentUser?.uid ?? '',
       );
       final dispatch = await _orchestration.ensureFriendRequest(
         recipientUid: targetUid,
@@ -99,137 +67,122 @@ mixin _RemoteShareFriendSendMixin
           totalSize: file.size,
         ),
       );
-      final requestId = dispatch.requestId;
       Zap.dialog(const Center(child: AppProgressIndicator()),
           barrierDismissible: false);
-      StreamSubscription<TransferRequest?>? streamSub;
-      Timer? fallbackTimer;
-      void closeWaiters() {
-        streamSub?.cancel();
-        fallbackTimer?.cancel();
-        if (Zap.isDialogOpen ?? false) Zap.back();
-      }
+      _FriendRequestWait(
+        this,
+        file: file,
+        targetUid: targetUid,
+        transferId: effectiveTransferId,
+        requestId: dispatch.requestId,
+        progressNodeFuture: progressNodeFuture,
+      ).start();
+    } catch (e) {
+      _failFriendRequestSend(file, targetUid, effectiveTransferId, e);
+    }
+  }
 
-      streamSub = _requestService.watchRequest(targetUid, requestId).listen(
-        (event) async {
-          if (event == null) return;
-          if (event.status == TransferRequestStatus.accepted &&
-              event.acceptedDeviceId != null) {
-            closeWaiters();
-            _orchestration.markRequestResolved(requestId);
-            await progressNodeFuture;
-            unawaited(_progressService.markAccepted(effectiveTransferId));
-            unawaited(_progressService.markConnecting(effectiveTransferId));
-            _clearRemoteRecovery([effectiveTransferId]);
-            _startTransferToUserDevice(
-              file,
-              targetUid,
-              event.acceptedDeviceId!,
-              transferId: effectiveTransferId,
-              friendRequestId: requestId,
-            );
-            return;
-          }
-          if (event.status == TransferRequestStatus.rejected) {
-            closeWaiters();
-            _orchestration.markRequestResolved(requestId);
-            unawaited(
-              _progressService.markCancelled(effectiveTransferId),
-            );
-            _failRemoteFriendTransfer(
-              file: file,
-              targetUid: targetUid,
-              transferId: effectiveTransferId,
-              status: 'Rejected',
-              detail: AppCopy.text('ui567eaecc'),
-              telemetryEnd: 'rejected',
-              retryLabel: 'Send again',
-              toastTitle: 'Transfer rejected by recipient',
-              infoToast: true,
-            );
-            return;
-          }
-          if (event.status == TransferRequestStatus.accepted) {
-            closeWaiters();
-            _orchestration.markRequestResolved(requestId);
-            _failRemoteFriendTransfer(
-              file: file,
-              targetUid: targetUid,
-              transferId: effectiveTransferId,
-              status: 'Failed (request)',
-              detail: AppCopy.text('ui5717ee8e'),
-              telemetryEnd: 'failed',
-              telemetryData: {'reason': 'accepted_device_missing'},
-              toastTitle: 'Accepted request missing target device',
-            );
-          }
-        },
-        onError: (Object error) {
-          closeWaiters();
-          final unavailable =
-              _requestService.isPermissionDeniedReadError(error);
-          _failRemoteFriendTransfer(
-            file: file,
-            targetUid: targetUid,
-            transferId: effectiveTransferId,
-            status: unavailable ? 'Request unavailable' : 'Failed (request)',
-            detail: unavailable ? AppCopy.text('ui9b839d1') : error.toString(),
-            telemetryEnd: unavailable ? 'request_unavailable' : 'failed',
-            telemetryData: {'error': error.toString()},
-            toastTitle: unavailable
-                ? 'Transfer request is no longer available'
-                : 'Failed to read request status',
-            toastDetail: unavailable ? null : error.toString(),
-            infoToast: unavailable,
-          );
-        },
-      );
-      fallbackTimer = Timer(const Duration(seconds: 60), () {
-        closeWaiters();
-        _orchestration.markRequestResolved(requestId);
-        _failRemoteFriendTransfer(
-          file: file,
-          targetUid: targetUid,
-          transferId: effectiveTransferId,
-          status: 'No response',
-          detail: AppCopy.text('ui28765aea'),
-          telemetryEnd: 'timeout',
-          toastTitle: 'No response from recipient',
-          infoToast: true,
-        );
-      });
-    } on ZapCallableException catch (e) {
-      if (Zap.isDialogOpen ?? false) Zap.back();
-      if (e.code == 'resource-exhausted') {
-        _applyRateLimitToTransfer(effectiveTransferId, targetUid,
-            serverTriggered: true);
+  Future<void> _beginFriendRequest(
+    ShareableFile file,
+    String targetUid,
+    String targetLabel,
+    String transferId,
+  ) {
+    _updateTransfer(
+      transferId,
+      status: 'Creating request…',
+      targetLabel: targetLabel,
+      batchIndex: 1,
+      batchCount: 1,
+      phase: TransferUiPhase.waiting,
+    );
+    final progressNodeFuture = _progressService.createProgressNode(
+      transferId: transferId,
+      recipientUid: targetUid,
+      fileName: file.name,
+      fileSize: file.size,
+    );
+    _watchTransferRuntime(
+      transferId: transferId,
+      senderUid: _authService.currentUser?.uid ?? '',
+    );
+    return progressNodeFuture;
+  }
+
+  String _friendSendLabel(String targetUid) {
+    final friend = _friendsService.friends
+        .firstWhereOrNull((item) => item.friendUserId == targetUid);
+    return friend?.friendDisplayName.trim().isNotEmpty == true
+        ? friend!.friendDisplayName
+        : friend?.friendEmail ?? targetUid;
+  }
+
+  /// Registers the outgoing transfer as preparing and returns its id.
+  String _beginFriendSend(
+    ShareableFile file,
+    String targetUid,
+    String targetLabel,
+    String effectiveTransferId,
+  ) {
+    _currentTransferId = effectiveTransferId;
+    _transferCleanupTimers[effectiveTransferId]?.cancel();
+    _transferCleanupTimers.remove(effectiveTransferId);
+    _setTransferActions(effectiveTransferId);
+    _addTransfer(ActiveTransfer(
+      id: effectiveTransferId,
+      fileName: file.name,
+      status: 'Preparing…',
+      progress: 0.0,
+      isDownload: false,
+      targetLabel: targetLabel,
+      batchIndex: 1,
+      batchCount: 1,
+      phase: TransferUiPhase.preparing,
+    ));
+    _telemetry.start(effectiveTransferId, type: 'remote_friend_send', context: {
+      'targetUid': targetUid,
+      'fileName': file.name,
+      'fileSize': file.size,
+    });
+    return effectiveTransferId;
+  }
+
+  void _failFriendRequestSend(
+    ShareableFile file,
+    String targetUid,
+    String transferId,
+    Object error,
+  ) {
+    if (Zap.isDialogOpen ?? false) Zap.back();
+    if (error is ZapCallableException) {
+      if (error.code == 'resource-exhausted') {
+        _applyRateLimitToTransfer(transferId, targetUid, serverTriggered: true);
         return;
       }
       _failRemoteFriendTransfer(
         file: file,
         targetUid: targetUid,
-        transferId: effectiveTransferId,
+        transferId: transferId,
         status: 'Failed (request)',
-        detail: e.message,
+        detail: error.message,
         telemetryEnd: 'failed',
-        telemetryData: {'code': e.code, 'message': e.message},
+        telemetryData: {'code': error.code, 'message': error.message},
         toastTitle: 'Failed to send request',
-        toastDetail: e.toString(),
+        toastDetail: error.toString(),
       );
-    } catch (e) {
-      if (Zap.isDialogOpen ?? false) Zap.back();
-      _failRemoteFriendTransfer(
-        file: file,
-        targetUid: targetUid,
-        transferId: effectiveTransferId,
-        status: 'Failed (request)',
-        detail: e.toString(),
-        telemetryEnd: 'failed',
-        telemetryData: {'error': e.toString()},
-        toastTitle: 'Failed to send request',
-        toastDetail: e.toString(),
-      );
+      return;
     }
+    _failRemoteFriendTransfer(
+      file: file,
+      targetUid: targetUid,
+      transferId: transferId,
+      status: 'Failed (request)',
+      detail: error.toString(),
+      telemetryEnd: 'failed',
+      telemetryData: {'error': error.toString()},
+      toastTitle: 'Failed to send request',
+      toastDetail: error.toString(),
+    );
   }
 }
 

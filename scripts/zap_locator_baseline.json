@@ -89,7 +89,7 @@
   "lib/features/transfers/remote_share/controllers/mixins/remote_share_picker_mixin.dart": 1,
   "lib/features/transfers/remote_share/controllers/mixins/remote_share_picker_target_flow.dart": 6,
   "lib/features/transfers/remote_share/controllers/mixins/remote_share_recovery_mixin.dart": 1,
-  "lib/features/transfers/remote_share/controllers/mixins/remote_share_request_accept.dart": 2,
+  "lib/features/transfers/remote_share/controllers/mixins/remote_share_request_accept.dart": 1,
   "lib/features/transfers/remote_share/controllers/mixins/remote_share_request_mixin.dart": 3,
   "lib/features/transfers/remote_share/controllers/mixins/remote_share_transfer_mixin.dart": 1,
   "lib/features/transfers/remote_share/controllers/mixins/remote_share_webrtc_accept.dart": 3,

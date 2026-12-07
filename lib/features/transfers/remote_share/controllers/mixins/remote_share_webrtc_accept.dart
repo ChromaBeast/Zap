@@ -19,10 +19,20 @@ Future<void> _handleRemoteShareAcceptDialog(
     bytesNeeded: size,
   );
   final myUid = controller._authService.currentUser?.uid;
-  final senderLabel = _remoteSenderLabel(
+  final offer = _RemoteIncomingOffer(
     controller,
-    senderId,
+    fileName: fileName,
+    size: size,
+    transferId: transferId,
     remoteUserId: remoteUserId,
+    relativePath: relativePath,
+    sha256: sha256,
+    transferSessionId: transferSessionId,
+    senderLabel: _remoteSenderLabel(
+      controller,
+      senderId,
+      remoteUserId: remoteUserId,
+    ),
   );
   final admission = TransferAdmissionService.resolve().evaluateIncoming(
     senderUid: remoteUserId,
@@ -33,99 +43,24 @@ Future<void> _handleRemoteShareAcceptDialog(
   if (admission.shouldAutoAccept &&
       initialHealth.writable &&
       initialHealth.enoughSpace) {
-    receivePrefs.setPendingPlan(
-      PendingReceivePlan(
-        destinationDirectory: initialDirectory,
-        duplicatePolicy: receivePrefs.duplicatePolicy,
-        files: [
-          ReceiveFilePlan(
-            fileName: fileName,
-            size: size,
-            transferId: transferId,
-            relativePath: relativePath,
-            sha256: sha256,
-          ),
-        ],
-      ),
-    );
-    controller._webRTCManager.acceptIncomingTransfer(
-        transferSessionId: transferSessionId, transferId: transferId);
-    _announceTrustedAutoAccept(fileName, senderLabel);
-    final effectiveId = transferId.isNotEmpty
-        ? transferId
-        : DateTime.now().millisecondsSinceEpoch.toString();
-    controller._currentTransferId = effectiveId;
-    controller._addTransfer(ActiveTransfer(
-      id: effectiveId,
-      fileName: fileName,
-      status: 'Downloading…',
-      progress: 0.0,
-      isDownload: true,
-      targetLabel: senderLabel,
-      batchIndex: 1,
-      batchCount: 1,
-      phase: TransferUiPhase.transferring,
-    ));
-    final acceptedSenderUid = remoteUserId;
-    if (acceptedSenderUid != null) {
-      controller._transferRuntimeOwners[effectiveId] = acceptedSenderUid;
-      controller._watchTransferRuntime(
-        transferId: effectiveId,
-        senderUid: acceptedSenderUid,
-      );
-      unawaited(controller._progressService.markReceiverAccepted(
-        senderUid: acceptedSenderUid,
-        transferId: effectiveId,
-      ));
-    }
-    controller._setLiveCancelAction(effectiveId);
+    offer.setPlan(receivePrefs, initialDirectory, receivePrefs.duplicatePolicy);
+    offer.accept();
+    _announceTrustedAutoAccept(fileName, offer.senderLabel);
+    offer.trackDownload();
     return;
   }
   if (remoteUserId != null &&
       (admission.shouldReject || admission.shouldNotifyForClaim)) {
-    controller._webRTCManager.rejectIncomingTransfer(
-        transferSessionId: transferSessionId, transferId: transferId);
+    offer.reject();
     Zap.log(
       'RemoteShare: rejected incoming transfer by admission policy '
       '(${admission.reason})',
     );
     return;
   }
-  // The sender cancelling finalizes this transfer id before it starts.
-  final offer = TransferOfferWatch()
-    ..watchListener<WebRTCTransferFinalization>(
-      add: controller._webRTCManager.addTransferFinalizedListener,
-      remove: controller._webRTCManager.removeTransferFinalizedListener,
-      isGoneEvent: (finalization) => finalization.transferId == transferId,
-    );
-  final decision = await TransferAcceptDialog.show(
-    titleText: AppCopy.text('uia20e7220'),
-    senderLabel: senderLabel,
-    summaryName: fileName,
-    sizeLabel: _humanFileSize(size),
-    fileOptions: [
-      TransferAcceptFileOption(
-        id: transferId,
-        name: fileName,
-        size: size,
-        relativePath: relativePath,
-        sha256: sha256,
-      ),
-    ],
-    initialDirectory: initialDirectory,
-    initialDuplicatePolicy: receivePrefs.duplicatePolicy,
-    availableBytes: initialHealth.availableBytes,
-    dismissWhen: offer.gone,
-  );
-  final senderGone = offer.isGone;
-  offer.dispose();
-  if (decision == null) {
-    if (!senderGone) {
-      controller._webRTCManager.rejectIncomingTransfer(
-          transferSessionId: transferSessionId, transferId: transferId);
-    }
-    return;
-  }
+  final decision =
+      await offer.ask(receivePrefs, initialDirectory, initialHealth);
+  if (decision == null) return;
 
   final storageResult = await storageHealth.checkIncomingCapacity(
     directoryPath: decision.destinationDirectory,
@@ -150,51 +85,11 @@ Future<void> _handleRemoteShareAcceptDialog(
     return;
   }
 
-  receivePrefs.setPendingPlan(
-    PendingReceivePlan(
-      destinationDirectory: decision.destinationDirectory,
-      duplicatePolicy: decision.duplicatePolicy,
-      files: [
-        ReceiveFilePlan(
-          fileName: fileName,
-          size: size,
-          transferId: transferId,
-          relativePath: relativePath,
-          sha256: sha256,
-        ),
-      ],
-    ),
-  );
-  controller._webRTCManager.acceptIncomingTransfer(
-      transferSessionId: transferSessionId, transferId: transferId);
+  offer.setPlan(
+      receivePrefs, decision.destinationDirectory, decision.duplicatePolicy);
+  offer.accept();
   AppToast.loading(AppCopy.text('uiddec938b', [(fileName).toString()]));
-  final effectiveId = transferId.isNotEmpty
-      ? transferId
-      : DateTime.now().millisecondsSinceEpoch.toString();
-  controller._currentTransferId = effectiveId;
-  controller._addTransfer(ActiveTransfer(
-    id: effectiveId,
-    fileName: fileName,
-    status: 'Downloading…',
-    progress: 0.0,
-    isDownload: true,
-    targetLabel: senderLabel,
-    batchIndex: 1,
-    batchCount: 1,
-    phase: TransferUiPhase.transferring,
-  ));
-  if (remoteUserId != null) {
-    controller._transferRuntimeOwners[effectiveId] = remoteUserId;
-    controller._watchTransferRuntime(
-      transferId: effectiveId,
-      senderUid: remoteUserId,
-    );
-    unawaited(controller._progressService.markReceiverAccepted(
-      senderUid: remoteUserId,
-      transferId: effectiveId,
-    ));
-  }
-  controller._setLiveCancelAction(effectiveId);
+  final effectiveId = offer.trackDownload();
   if (Zap.isRegistered<NotificationService>()) {
     Zap.find<NotificationService>().showTransferStartedNotification(
       transferId: effectiveId,
@@ -204,6 +99,133 @@ Future<void> _handleRemoteShareAcceptDialog(
       detail: AppCopy.text('ui9396bdf6'),
       stage: TransferNotificationStage.transferring,
     );
+  }
+}
+
+/// One incoming remote file offer and the steps for accepting, rejecting or
+/// tracking it.
+class _RemoteIncomingOffer {
+  _RemoteIncomingOffer(
+    this.controller, {
+    required this.fileName,
+    required this.size,
+    required this.transferId,
+    required this.remoteUserId,
+    required this.relativePath,
+    required this.sha256,
+    required this.transferSessionId,
+    required this.senderLabel,
+  });
+
+  final _RemoteShareStateMixin controller;
+  final String fileName;
+  final int size;
+  final String transferId;
+  final String? remoteUserId;
+  final String? relativePath;
+  final String? sha256;
+  final String? transferSessionId;
+  final String senderLabel;
+
+  void setPlan(
+    ReceivePreferencesService receivePrefs,
+    String destinationDirectory,
+    DuplicateNamePolicy duplicatePolicy,
+  ) {
+    receivePrefs.setPendingPlan(
+      PendingReceivePlan(
+        destinationDirectory: destinationDirectory,
+        duplicatePolicy: duplicatePolicy,
+        files: [
+          ReceiveFilePlan(
+            fileName: fileName,
+            size: size,
+            transferId: transferId,
+            relativePath: relativePath,
+            sha256: sha256,
+          ),
+        ],
+      ),
+    );
+  }
+
+  void accept() => controller._webRTCManager.acceptIncomingTransfer(
+      transferSessionId: transferSessionId, transferId: transferId);
+
+  void reject() => controller._webRTCManager.rejectIncomingTransfer(
+      transferSessionId: transferSessionId, transferId: transferId);
+
+  /// Shows the receiver the incoming file; null when declined or the sender
+  /// cancelled first.
+  Future<TransferAcceptDecision?> ask(
+    ReceivePreferencesService receivePrefs,
+    String initialDirectory,
+    StorageHealthResult initialHealth,
+  ) async {
+    // The sender cancelling finalizes this transfer id before it starts.
+    final offer = TransferOfferWatch()
+      ..watchListener<WebRTCTransferFinalization>(
+        add: controller._webRTCManager.addTransferFinalizedListener,
+        remove: controller._webRTCManager.removeTransferFinalizedListener,
+        isGoneEvent: (finalization) => finalization.transferId == transferId,
+      );
+    final decision = await TransferAcceptDialog.show(
+      titleText: AppCopy.text('uia20e7220'),
+      senderLabel: senderLabel,
+      summaryName: fileName,
+      sizeLabel: _humanFileSize(size),
+      fileOptions: [
+        TransferAcceptFileOption(
+          id: transferId,
+          name: fileName,
+          size: size,
+          relativePath: relativePath,
+          sha256: sha256,
+        ),
+      ],
+      initialDirectory: initialDirectory,
+      initialDuplicatePolicy: receivePrefs.duplicatePolicy,
+      availableBytes: initialHealth.availableBytes,
+      dismissWhen: offer.gone,
+    );
+    final senderGone = offer.isGone;
+    offer.dispose();
+    if (decision == null && !senderGone) reject();
+    return decision;
+  }
+
+  /// Adds the download to the live list and starts watching its runtime
+  /// state; returns the id it is tracked under.
+  String trackDownload() {
+    final effectiveId = transferId.isNotEmpty
+        ? transferId
+        : DateTime.now().millisecondsSinceEpoch.toString();
+    controller._currentTransferId = effectiveId;
+    controller._addTransfer(ActiveTransfer(
+      id: effectiveId,
+      fileName: fileName,
+      status: 'Downloading…',
+      progress: 0.0,
+      isDownload: true,
+      targetLabel: senderLabel,
+      batchIndex: 1,
+      batchCount: 1,
+      phase: TransferUiPhase.transferring,
+    ));
+    final senderUid = remoteUserId;
+    if (senderUid != null) {
+      controller._transferRuntimeOwners[effectiveId] = senderUid;
+      controller._watchTransferRuntime(
+        transferId: effectiveId,
+        senderUid: senderUid,
+      );
+      unawaited(controller._progressService.markReceiverAccepted(
+        senderUid: senderUid,
+        transferId: effectiveId,
+      ));
+    }
+    controller._setLiveCancelAction(effectiveId);
+    return effectiveId;
   }
 }
 

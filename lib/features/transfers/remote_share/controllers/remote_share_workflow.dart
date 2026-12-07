@@ -79,6 +79,7 @@ part 'mixins/remote_share_request_mixin.dart';
 part 'mixins/remote_share_request_accept.dart';
 part 'mixins/remote_share_preflight_mixin.dart';
 part 'mixins/remote_share_friend_send_mixin.dart';
+part 'mixins/remote_share_friend_request_wait.dart';
 part 'mixins/remote_share_picker_target_flow.dart';
 part 'mixins/remote_share_picker_file_selection.dart';
 part 'mixins/remote_share_picker_folder_scan.dart';

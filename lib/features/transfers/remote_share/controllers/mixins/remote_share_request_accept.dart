@@ -26,34 +26,7 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
       'fileCount': files.isNotEmpty ? files.length : 1,
     });
 
-    try {
-      await _requestService.acceptRequest(request.id, deviceId);
-    } on ZapCallableException catch (e) {
-      _activeRemoteTransfers
-          .removeWhere((t) => t.id == _requestTransferId(request.id));
-      if (e.code == 'failed-precondition' ||
-          e.code == 'not-found' ||
-          e.code == 'permission-denied') {
-        AppToast.info(
-          AppCopy.text('ui6c1f346c'),
-          detail: AppCopy.text('ui4896335f'),
-        );
-        _requestActionsInFlight.remove(request.id);
-        return;
-      }
-      AppToast.error(AppCopy.text('ui14d643a6'), detail: e.message);
-      Zap.log('acceptRequest failed: ${e.code} ${e.message}');
-      _requestActionsInFlight.remove(request.id);
-      return;
-    } catch (e) {
-      _activeRemoteTransfers
-          .removeWhere((t) => t.id == _requestTransferId(request.id));
-      AppToast.error(AppCopy.text('ui14d643a6'),
-          detail: ErrorFeedbackMapper.toastDetail(e));
-      Zap.log('acceptRequest failed: $e');
-      _requestActionsInFlight.remove(request.id);
-      return;
-    }
+    if (!await _sendRequestAcceptance(request, deviceId)) return;
 
     final senderLabel = request.senderName ?? request.senderId;
     _activeRemoteTransfers
@@ -65,57 +38,96 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
         final transferId = file.senderTransferId ??
             '${DateTime.now().millisecondsSinceEpoch}_recv_$i';
         _currentTransferId ??= transferId;
-        _addTransfer(ActiveTransfer(
-          id: transferId,
+        _trackWaitingForSender(
+          transferId: transferId,
           fileName: file.fileName,
-          status: 'Waiting for sender…',
-          progress: 0.0,
-          isDownload: true,
-          targetLabel: senderLabel,
+          senderLabel: senderLabel,
           batchIndex: i + 1,
           batchCount: files.length,
-          phase: TransferUiPhase.waiting,
-        ));
-        if (Zap.isRegistered<NotificationService>()) {
-          Zap.find<NotificationService>().showTransferStartedNotification(
-            transferId: transferId,
-            fileName: file.fileName,
-            isDownload: true,
-            status: 'Waiting for sender…',
-            detail: AppCopy.text('ui8aca607b'),
-            stage: TransferNotificationStage.waiting,
-          );
-        }
+        );
       }
     } else {
       final transferId = request.senderTransferId ??
           DateTime.now().millisecondsSinceEpoch.toString();
       _currentTransferId = transferId;
-      _addTransfer(ActiveTransfer(
-        id: transferId,
+      _trackWaitingForSender(
+        transferId: transferId,
         fileName: request.fileName ?? '',
-        status: 'Waiting for sender…',
-        progress: 0.0,
-        isDownload: true,
-        targetLabel: senderLabel,
+        senderLabel: senderLabel,
         batchIndex: 1,
         batchCount: 1,
-        phase: TransferUiPhase.waiting,
-      ));
-      if (Zap.isRegistered<NotificationService>()) {
-        Zap.find<NotificationService>().showTransferStartedNotification(
-          transferId: transferId,
-          fileName: request.fileName ?? '',
-          isDownload: true,
-          status: 'Waiting for sender…',
-          detail: AppCopy.text('ui8aca607b'),
-          stage: TransferNotificationStage.waiting,
-        );
-      }
+      );
     }
 
     AppToast.info(AppCopy.text('uid365c52f'),
         detail: AppCopy.text('ui92243173'));
     _requestActionsInFlight.remove(request.id);
+  }
+
+  /// False when the request could not be accepted; the failure is reported and
+  /// the in-flight guard released.
+  Future<bool> _sendRequestAcceptance(
+    TransferRequest request,
+    String deviceId,
+  ) async {
+    try {
+      await _requestService.acceptRequest(request.id, deviceId);
+      return true;
+    } on ZapCallableException catch (e) {
+      _activeRemoteTransfers
+          .removeWhere((t) => t.id == _requestTransferId(request.id));
+      if (e.code == 'failed-precondition' ||
+          e.code == 'not-found' ||
+          e.code == 'permission-denied') {
+        AppToast.info(
+          AppCopy.text('ui6c1f346c'),
+          detail: AppCopy.text('ui4896335f'),
+        );
+        _requestActionsInFlight.remove(request.id);
+        return false;
+      }
+      AppToast.error(AppCopy.text('ui14d643a6'), detail: e.message);
+      Zap.log('acceptRequest failed: ${e.code} ${e.message}');
+      _requestActionsInFlight.remove(request.id);
+      return false;
+    } catch (e) {
+      _activeRemoteTransfers
+          .removeWhere((t) => t.id == _requestTransferId(request.id));
+      AppToast.error(AppCopy.text('ui14d643a6'),
+          detail: ErrorFeedbackMapper.toastDetail(e));
+      Zap.log('acceptRequest failed: $e');
+      _requestActionsInFlight.remove(request.id);
+      return false;
+    }
+  }
+
+  void _trackWaitingForSender({
+    required String transferId,
+    required String fileName,
+    required String? senderLabel,
+    required int batchIndex,
+    required int batchCount,
+  }) {
+    _addTransfer(ActiveTransfer(
+      id: transferId,
+      fileName: fileName,
+      status: 'Waiting for sender…',
+      progress: 0.0,
+      isDownload: true,
+      targetLabel: senderLabel,
+      batchIndex: batchIndex,
+      batchCount: batchCount,
+      phase: TransferUiPhase.waiting,
+    ));
+    if (Zap.isRegistered<NotificationService>()) {
+      Zap.find<NotificationService>().showTransferStartedNotification(
+        transferId: transferId,
+        fileName: fileName,
+        isDownload: true,
+        status: 'Waiting for sender…',
+        detail: AppCopy.text('ui8aca607b'),
+        stage: TransferNotificationStage.waiting,
+      );
+    }
   }
 }
