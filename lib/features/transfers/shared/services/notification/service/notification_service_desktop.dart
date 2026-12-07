@@ -20,15 +20,7 @@ extension NotificationServiceDesktop on NotificationService {
     final key =
         transferId != null ? _transferNotificationKey(transferId) : null;
 
-    if (key != null) {
-      final existing = _desktopNotificationsById.remove(key);
-      if (existing != null) {
-        try {
-          await existing.close();
-          existing.destroy();
-        } catch (_) {}
-      }
-    }
+    if (key != null) await _closeDesktopNotification(key);
 
     // Desktop toasts pop up (with sound) every time they are re-shown, and the
     // app window already shows live progress. Only requests and results earn
@@ -57,7 +49,7 @@ extension NotificationServiceDesktop on NotificationService {
             : null,
       );
 
-      notification.onClick = () {
+      void openPayload() {
         if (effectivePayload != null) {
           _handleNotificationMessageData(
             this,
@@ -65,18 +57,11 @@ extension NotificationServiceDesktop on NotificationService {
             restoreContext: true,
           );
         }
-      };
+      }
 
+      notification.onClick = openPayload;
       if (appearance.stage == TransferNotificationStage.completed) {
-        notification.onClickAction = (index) {
-          if (effectivePayload != null) {
-            _handleNotificationMessageData(
-              this,
-              effectivePayload,
-              restoreContext: true,
-            );
-          }
-        };
+        notification.onClickAction = (_) => openPayload();
       }
 
       if (key != null && !isTerminal) {
@@ -87,5 +72,15 @@ extension NotificationServiceDesktop on NotificationService {
     } catch (e) {
       Zap.log('Error showing desktop notification: $e');
     }
+  }
+
+  /// Closes the toast shown earlier for [key], if one is still tracked.
+  Future<void> _closeDesktopNotification(String key) async {
+    final existing = _desktopNotificationsById.remove(key);
+    if (existing == null) return;
+    try {
+      await existing.close();
+      existing.destroy();
+    } catch (_) {}
   }
 }

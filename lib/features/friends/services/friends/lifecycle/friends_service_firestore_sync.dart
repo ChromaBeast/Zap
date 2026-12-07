@@ -46,49 +46,22 @@ extension FriendsServiceFirestoreSync on FriendsService {
       for (final friend in _friends) friend.friendUserId: friend,
     };
     for (final change in snapshot.docChanges) {
-      if (change.type == DocumentChangeType.removed) {
+      final friend = change.type == DocumentChangeType.removed
+          ? null
+          : _friendFromDoc(
+              change.doc,
+              userId: userId,
+              currentEmail: currentEmail,
+              previousByUserId: previousByUserId,
+            );
+      if (friend == null) {
         _friendsByDocumentId.remove(change.doc.id);
-        continue;
+      } else {
+        _friendsByDocumentId[change.doc.id] = friend;
       }
-      final data = change.doc.data();
-      if (data == null) {
-        _friendsByDocumentId.remove(change.doc.id);
-        continue;
-      }
-      final friendUserId = data['userId'] as String?;
-      final friendEmail = data['email'] as String? ?? '';
-      if (friendUserId == null ||
-          friendUserId.isEmpty ||
-          friendUserId == userId ||
-          (currentEmail != null &&
-              friendEmail.toLowerCase() == currentEmail.toLowerCase())) {
-        _friendsByDocumentId.remove(change.doc.id);
-        continue;
-      }
-      final existing = previousByUserId[friendUserId];
-      _friendsByDocumentId[change.doc.id] = Friend(
-        id: change.doc.id,
-        userId: userId,
-        friendUserId: friendUserId,
-        friendEmail: friendEmail,
-        friendDisplayName: data['displayName'] as String? ?? '',
-        photoUrl: data['photoURL'] as String? ?? data['photoUrl'] as String?,
-        isFavorite: data['isFavorite'] as bool? ?? false,
-        addedAt: (data['addedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
-        isOnline: existing?.isOnline.value ?? false,
-      );
     }
 
-    final byUserId = <String, Friend>{};
-    for (final candidate in _friendsByDocumentId.values) {
-      final current = byUserId[candidate.friendUserId];
-      if (current == null ||
-          (candidate.id == candidate.friendUserId &&
-              current.id != current.friendUserId)) {
-        byUserId[candidate.friendUserId] = candidate;
-      }
-    }
-    final newFriends = byUserId.values.toList();
+    final newFriends = _friendsByUserId();
     _friends.value = newFriends;
     // Presence rules depend on the mirror, so publish membership first.
     await _syncRealtimeFriendMirror(userId, newFriends);
@@ -112,6 +85,54 @@ extension FriendsServiceFirestoreSync on FriendsService {
         await _upsertLocalFriend(friend);
       }
     }
+  }
+
+  /// The friend a document describes, or null when it is empty, has no user,
+  /// or points back at this account.
+  Friend? _friendFromDoc(
+    DocumentSnapshot<Map<String, dynamic>> doc, {
+    required String userId,
+    required String? currentEmail,
+    required Map<String, Friend> previousByUserId,
+  }) {
+    final data = doc.data();
+    if (data == null) return null;
+    final friendUserId = data['userId'] as String?;
+    final friendEmail = data['email'] as String? ?? '';
+    if (friendUserId == null ||
+        friendUserId.isEmpty ||
+        friendUserId == userId ||
+        (currentEmail != null &&
+            friendEmail.toLowerCase() == currentEmail.toLowerCase())) {
+      return null;
+    }
+    final existing = previousByUserId[friendUserId];
+    return Friend(
+      id: doc.id,
+      userId: userId,
+      friendUserId: friendUserId,
+      friendEmail: friendEmail,
+      friendDisplayName: data['displayName'] as String? ?? '',
+      photoUrl: data['photoURL'] as String? ?? data['photoUrl'] as String?,
+      isFavorite: data['isFavorite'] as bool? ?? false,
+      addedAt: (data['addedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      isOnline: existing?.isOnline.value ?? false,
+    );
+  }
+
+  /// One friend per user. A document keyed by the friend's uid wins over a
+  /// legacy auto-id duplicate.
+  List<Friend> _friendsByUserId() {
+    final byUserId = <String, Friend>{};
+    for (final candidate in _friendsByDocumentId.values) {
+      final current = byUserId[candidate.friendUserId];
+      if (current == null ||
+          (candidate.id == candidate.friendUserId &&
+              current.id != current.friendUserId)) {
+        byUserId[candidate.friendUserId] = candidate;
+      }
+    }
+    return byUserId.values.toList();
   }
 }
 

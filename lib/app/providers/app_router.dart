@@ -44,166 +44,119 @@ GoRouter appRouter(Ref ref) {
           AnalyticsService.to.navigationObserver != null)
         AnalyticsService.to.navigationObserver!,
     ],
-    redirect: (context, state) async {
-      final matchedLocation = state.uri.path;
-
-      if (!authService.isReady) {
-        return null;
-      }
-
-      final hasSession = authService.hasVerifiedSession;
-      final isAuthRoute = matchedLocation == AppRoutes.login ||
-          matchedLocation == AppRoutes.signup ||
-          matchedLocation == AppRoutes.forgotPassword;
-
-      final isProtectedRoute = matchedLocation == AppRoutes.navigation ||
-          matchedLocation == AppRoutes.history ||
-          matchedLocation == AppRoutes.scanQr ||
-          matchedLocation == AppRoutes.showQr ||
-          matchedLocation == AppRoutes.fileSelection ||
-          matchedLocation == AppRoutes.profile ||
-          matchedLocation == AppRoutes.settings ||
-          matchedLocation == AppRoutes.setupChecklist ||
-          matchedLocation == AppRoutes.addFriend ||
-          matchedLocation == AppRoutes.accountData ||
-          matchedLocation == AppRoutes.handleSetup ||
-          matchedLocation == AppRoutes.notifications ||
-          matchedLocation == AppRoutes.filePreview ||
-          matchedLocation == AppRoutes.fileDetails;
-
-      if (!hasSession && isProtectedRoute) {
-        return AppRoutes.login;
-      }
-
-      if (hasSession) {
-        final gate = handleGateAction(
-          hasVerifiedSession: hasSession,
-          hasHandle: await authService.currentAccountHasHandle(),
-          onHandleSetup: matchedLocation == AppRoutes.handleSetup,
-        ).route;
-        if (gate != null) return gate;
-      }
-
-      if (hasSession && (isAuthRoute || matchedLocation == AppRoutes.root)) {
-        return AppRoutes.navigation;
-      }
-
-      final isKnownRoute = isAuthRoute ||
-          isProtectedRoute ||
-          matchedLocation == AppRoutes.root ||
-          matchedLocation == AppRoutes.onboarding;
-      if (!isKnownRoute) {
-        return hasSession ? AppRoutes.navigation : AppRoutes.root;
-      }
-
-      return null;
-    },
+    redirect: (context, state) => _redirectFor(authService, state.uri.path),
     onException: (context, state, router) {
       Zap.log('GoRouter exception for ${state.uri}: ${state.error}');
       final auth = ref.read(authServiceProvider);
       router
           .go(auth.hasVerifiedSession ? AppRoutes.navigation : AppRoutes.root);
     },
-    routes: [
-      _zapRoute(
-        AppRoutes.root,
-        const AuthWrapper(),
-        transition: _ZapRouteTransition.fade,
-      ),
-      _zapRoute(
-        AppRoutes.login,
-        const LoginScreen(),
-      ),
-      _zapRoute(
-        AppRoutes.signup,
-        const SignupScreen(),
-      ),
-      _zapRoute(
-        AppRoutes.handleSetup,
-        const HandleSetupScreen(),
-        transition: _ZapRouteTransition.fade,
-      ),
-      _zapRoute(
-        AppRoutes.forgotPassword,
-        const ForgotPasswordScreen(),
-      ),
-      _zapRoute(
-        AppRoutes.onboarding,
-        const OnboardingScreen(),
-        transition: _ZapRouteTransition.fade,
-      ),
-      _boundRoute(
-        AppRoutes.navigation,
-        const MainScreen(),
-        () => ref.read(appShellServicesProvider),
-        transition: _ZapRouteTransition.fade,
-      ),
-      _boundRoute(
-        AppRoutes.history,
-        const HistoryScreen(),
-        () => ref.read(appShellServicesProvider),
-      ),
-      _boundRoute(
-        AppRoutes.filePreview,
-        const FilePreviewScreen(),
-        () => ref.read(appShellServicesProvider),
-      ),
-      _boundRoute(
-        AppRoutes.fileDetails,
-        const FileDetailsScreen(),
-        () => ref.read(appShellServicesProvider),
-      ),
-      _boundRoute(
-        AppRoutes.scanQr,
-        const ScanScreen(),
-        () => ref.read(appShellServicesProvider),
-        transition: _ZapRouteTransition.modal,
-      ),
-      _boundRoute(
-        AppRoutes.showQr,
-        const ShowQrScreen(),
-        () => ref.read(appShellServicesProvider),
-        transition: _ZapRouteTransition.modal,
-      ),
-      _boundRoute(
-        AppRoutes.fileSelection,
-        const FileSelectionScreen(),
-        () => ref.read(appShellServicesProvider),
-      ),
-      _boundRoute(
-        AppRoutes.profile,
-        const ProfileScreen(),
-        () => ref.read(profileServicesProvider),
-        transition: _ZapRouteTransition.modal,
-      ),
-      _boundRoute(
-        AppRoutes.settings,
-        const SettingsScreen(),
-        () => ref.read(authenticatedSessionServicesProvider),
-        transition: _ZapRouteTransition.modal,
-      ),
-      _boundRoute(
-        AppRoutes.setupChecklist,
-        const SetupChecklistScreen(),
-        () => ref.read(authenticatedSessionServicesProvider),
-      ),
-      _boundRoute(
-        AppRoutes.addFriend,
-        const AddFriendScreen(),
-        () => ref.read(appShellServicesProvider),
-      ),
-      _boundRoute(
-        AppRoutes.accountData,
-        const AccountDataScreen(),
-        () => ref.read(profileServicesProvider),
-      ),
-      _boundRoute(
-        AppRoutes.notifications,
-        const NotificationsScreen(),
-        () => ref.read(appShellServicesProvider),
-      ),
-    ],
+    routes: _appRoutes(ref),
   );
+}
+
+const _authRoutes = {
+  AppRoutes.login,
+  AppRoutes.signup,
+  AppRoutes.forgotPassword,
+};
+
+/// Routes that need a verified session.
+const _protectedRoutes = {
+  AppRoutes.navigation,
+  AppRoutes.history,
+  AppRoutes.scanQr,
+  AppRoutes.showQr,
+  AppRoutes.fileSelection,
+  AppRoutes.profile,
+  AppRoutes.settings,
+  AppRoutes.setupChecklist,
+  AppRoutes.addFriend,
+  AppRoutes.accountData,
+  AppRoutes.handleSetup,
+  AppRoutes.notifications,
+  AppRoutes.filePreview,
+  AppRoutes.fileDetails,
+};
+
+/// Sends signed-out users to login, signed-in users past the auth screens and
+/// through the handle gate, and unknown locations home.
+Future<String?> _redirectFor(
+  AuthService authService,
+  String matchedLocation,
+) async {
+  if (!authService.isReady) {
+    return null;
+  }
+
+  final hasSession = authService.hasVerifiedSession;
+  final isAuthRoute = _authRoutes.contains(matchedLocation);
+  final isProtectedRoute = _protectedRoutes.contains(matchedLocation);
+
+  if (!hasSession && isProtectedRoute) {
+    return AppRoutes.login;
+  }
+
+  if (hasSession) {
+    final gate = handleGateAction(
+      hasVerifiedSession: hasSession,
+      hasHandle: await authService.currentAccountHasHandle(),
+      onHandleSetup: matchedLocation == AppRoutes.handleSetup,
+    ).route;
+    if (gate != null) return gate;
+  }
+
+  if (hasSession && (isAuthRoute || matchedLocation == AppRoutes.root)) {
+    return AppRoutes.navigation;
+  }
+
+  final isKnownRoute = isAuthRoute ||
+      isProtectedRoute ||
+      matchedLocation == AppRoutes.root ||
+      matchedLocation == AppRoutes.onboarding;
+  if (!isKnownRoute) {
+    return hasSession ? AppRoutes.navigation : AppRoutes.root;
+  }
+
+  return null;
+}
+
+List<GoRoute> _appRoutes(Ref ref) {
+  // Each screen binds the services its feature needs as it is built.
+  void shell() => ref.read(appShellServicesProvider);
+  void profile() => ref.read(profileServicesProvider);
+  void session() => ref.read(authenticatedSessionServicesProvider);
+
+  return [
+    _zapRoute(AppRoutes.root, const AuthWrapper(),
+        transition: _ZapRouteTransition.fade),
+    _zapRoute(AppRoutes.login, const LoginScreen()),
+    _zapRoute(AppRoutes.signup, const SignupScreen()),
+    _zapRoute(AppRoutes.handleSetup, const HandleSetupScreen(),
+        transition: _ZapRouteTransition.fade),
+    _zapRoute(AppRoutes.forgotPassword, const ForgotPasswordScreen()),
+    _zapRoute(AppRoutes.onboarding, const OnboardingScreen(),
+        transition: _ZapRouteTransition.fade),
+    _boundRoute(AppRoutes.navigation, const MainScreen(), shell,
+        transition: _ZapRouteTransition.fade),
+    _boundRoute(AppRoutes.history, const HistoryScreen(), shell),
+    _boundRoute(AppRoutes.filePreview, const FilePreviewScreen(), shell),
+    _boundRoute(AppRoutes.fileDetails, const FileDetailsScreen(), shell),
+    _boundRoute(AppRoutes.scanQr, const ScanScreen(), shell,
+        transition: _ZapRouteTransition.modal),
+    _boundRoute(AppRoutes.showQr, const ShowQrScreen(), shell,
+        transition: _ZapRouteTransition.modal),
+    _boundRoute(AppRoutes.fileSelection, const FileSelectionScreen(), shell),
+    _boundRoute(AppRoutes.profile, const ProfileScreen(), profile,
+        transition: _ZapRouteTransition.modal),
+    _boundRoute(AppRoutes.settings, const SettingsScreen(), session,
+        transition: _ZapRouteTransition.modal),
+    _boundRoute(
+        AppRoutes.setupChecklist, const SetupChecklistScreen(), session),
+    _boundRoute(AppRoutes.addFriend, const AddFriendScreen(), shell),
+    _boundRoute(AppRoutes.accountData, const AccountDataScreen(), profile),
+    _boundRoute(AppRoutes.notifications, const NotificationsScreen(), shell),
+  ];
 }
 
 GoRoute _boundRoute(

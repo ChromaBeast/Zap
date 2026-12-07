@@ -24,6 +24,15 @@ extension NotificationServiceInit on NotificationService {
     // re-initialisation is idempotent and doesn't double-subscribe.
     _cancelMessageSubscriptions();
 
+    await _setUpDesktopNotifier();
+    await _setUpLocalNotifications();
+    await _listenToFirebaseMessages();
+
+    _isInitialized = true;
+    return this;
+  }
+
+  Future<void> _setUpDesktopNotifier() async {
     if (!_skipPlatformInitializationForTesting &&
         !kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.windows ||
@@ -39,7 +48,9 @@ extension NotificationServiceInit on NotificationService {
         Zap.log('Error setting up local_notifier: $e');
       }
     }
+  }
 
+  Future<void> _setUpLocalNotifications() async {
     if (!_skipPlatformInitializationForTesting &&
         !kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.android ||
@@ -75,7 +86,11 @@ extension NotificationServiceInit on NotificationService {
         await _handleNotificationResponse(launchResponse);
       }
     }
+  }
 
+  /// Foreground messages, opened-app taps, the cold-start message and token
+  /// refreshes. Mobile and web only.
+  Future<void> _listenToFirebaseMessages() async {
     // Listen to foreground messages and token refresh after initialization.
     if (kIsWeb ||
         (defaultTargetPlatform == TargetPlatform.android ||
@@ -118,30 +133,7 @@ extension NotificationServiceInit on NotificationService {
       });
 
       // 6. Handle Initial Message (if app was terminated)
-      try {
-        final initialMessageProvider = _initialMessageProvider;
-        RemoteMessage? initialMessage;
-        if (initialMessageProvider != null) {
-          initialMessage = await initialMessageProvider();
-        } else {
-          final fcm = _fcm;
-          if (fcm != null) {
-            initialMessage = await fcm.getInitialMessage();
-          }
-        }
-        if (initialMessage != null) {
-          final payload = NotificationPayload.tryParse(initialMessage.data);
-          if (payload != null) {
-            _handleMessageData(
-              payload,
-              coldStart: true,
-              restoreContext: true,
-            );
-          }
-        }
-      } catch (e) {
-        Zap.log('getInitialMessage error: $e');
-      }
+      await _handleInitialMessage();
 
       _tokenRefreshSubscription = _tokenRefreshes.listen((newToken) {
         Zap.log('FCM: Token refreshed');
@@ -155,9 +147,33 @@ extension NotificationServiceInit on NotificationService {
     } else {
       Zap.log('Skipping FCM listeners on Desktop');
     }
+  }
 
-    _isInitialized = true;
-    return this;
+  Future<void> _handleInitialMessage() async {
+    try {
+      final initialMessageProvider = _initialMessageProvider;
+      RemoteMessage? initialMessage;
+      if (initialMessageProvider != null) {
+        initialMessage = await initialMessageProvider();
+      } else {
+        final fcm = _fcm;
+        if (fcm != null) {
+          initialMessage = await fcm.getInitialMessage();
+        }
+      }
+      if (initialMessage != null) {
+        final payload = NotificationPayload.tryParse(initialMessage.data);
+        if (payload != null) {
+          _handleMessageData(
+            payload,
+            coldStart: true,
+            restoreContext: true,
+          );
+        }
+      }
+    } catch (e) {
+      Zap.log('getInitialMessage error: $e');
+    }
   }
 }
 

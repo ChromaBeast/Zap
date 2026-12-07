@@ -105,49 +105,9 @@ Future<AndroidNotificationDetails> _buildAndroidTransferNotificationDetails(
       ? (progress.clamp(0.0, 1.0) * 100).round()
       : 0;
 
-  final List<AndroidNotificationAction>? actions;
-  if (isRequest) {
-    actions = _transferRequestActions();
-  } else if (ongoing) {
-    actions = <AndroidNotificationAction>[
-      AndroidNotificationAction(
-        NotificationService.cancelTransferActionId,
-        AppCopy.text('ui35afca3b'),
-        // Cancellation must run in the isolate that owns the active transports.
-        showsUserInterface: true,
-        cancelNotification: true,
-      ),
-    ];
-  } else if (stage == TransferNotificationStage.completed) {
-    actions = <AndroidNotificationAction>[
-      AndroidNotificationAction(
-        NotificationService.openFileActionId,
-        AppCopy.text('ui79d04770'),
-        showsUserInterface: true,
-        cancelNotification: true,
-      ),
-    ];
-  } else {
-    actions = null;
-  }
-
-  final (channelId, channelName, channelDescription) = isRequest
-      ? (
-          ZapNotificationChannels.requests,
-          AppCopy.text('uic07e2bc4'),
-          AppCopy.text('ui4d2c3701'),
-        )
-      : ongoing
-          ? (
-              ZapNotificationChannels.progress,
-              AppCopy.text('ui84605b6d'),
-              AppCopy.text('ui5be345b4'),
-            )
-          : (
-              ZapNotificationChannels.results,
-              AppCopy.text('ui1d2c3b8b'),
-              AppCopy.text('uif92c11a3'),
-            );
+  final actions = _androidTransferActions(stage, ongoing: ongoing);
+  final (channelId, channelName, channelDescription) =
+      _androidTransferChannel(isRequest: isRequest, ongoing: ongoing);
 
   return AndroidNotificationDetails(
     channelId,
@@ -189,6 +149,62 @@ Future<AndroidNotificationDetails> _buildAndroidTransferNotificationDetails(
     groupAlertBehavior: GroupAlertBehavior.children,
     actions: actions,
   );
+}
+
+/// Request: accept/decline; progress: cancel; completed: open; else none.
+List<AndroidNotificationAction>? _androidTransferActions(
+  TransferNotificationStage stage, {
+  required bool ongoing,
+}) {
+  if (stage == TransferNotificationStage.request) {
+    return _transferRequestActions();
+  } else if (ongoing) {
+    return <AndroidNotificationAction>[
+      AndroidNotificationAction(
+        NotificationService.cancelTransferActionId,
+        AppCopy.text('ui35afca3b'),
+        // Cancellation must run in the isolate that owns the active transports.
+        showsUserInterface: true,
+        cancelNotification: true,
+      ),
+    ];
+  } else if (stage == TransferNotificationStage.completed) {
+    return <AndroidNotificationAction>[
+      AndroidNotificationAction(
+        NotificationService.openFileActionId,
+        AppCopy.text('ui79d04770'),
+        showsUserInterface: true,
+        cancelNotification: true,
+      ),
+    ];
+  } else {
+    return null;
+  }
+}
+
+/// Requests alert on their own channel; progress runs silently; results
+/// alert once.
+(String, String, String) _androidTransferChannel({
+  required bool isRequest,
+  required bool ongoing,
+}) {
+  return isRequest
+      ? (
+          ZapNotificationChannels.requests,
+          AppCopy.text('uic07e2bc4'),
+          AppCopy.text('ui4d2c3701'),
+        )
+      : ongoing
+          ? (
+              ZapNotificationChannels.progress,
+              AppCopy.text('ui84605b6d'),
+              AppCopy.text('ui5be345b4'),
+            )
+          : (
+              ZapNotificationChannels.results,
+              AppCopy.text('ui1d2c3b8b'),
+              AppCopy.text('uif92c11a3'),
+            );
 }
 
 /// Posts (or refreshes) the silent summary that bundles finished transfers.

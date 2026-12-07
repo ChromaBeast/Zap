@@ -1,7 +1,7 @@
 {
   "lib/app/background/background_transfer_main.dart": 12,
   "lib/app/background/background_transfer_runner.dart": 3,
-  "lib/app/bindings/authenticated_session_binding.dart": 17,
+  "lib/app/bindings/authenticated_session_binding.dart": 8,
   "lib/app/bindings/authenticated_transfer_workflow_adapters.dart": 9,
   "lib/app/bootstrap/bootstrap.dart": 2,
   "lib/app/bootstrap/desktop_update_installers.dart": 4,

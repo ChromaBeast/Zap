@@ -20,78 +20,24 @@ class ConnectionTimingReport {
     String? appVersion,
     String network = 'unknown',
   }) {
-    DateTime? tStart;
-    DateTime? tOfferSent;
-    DateTime? tAnswerApplied;
-    DateTime? tIceConnected;
-    DateTime? tChannelOpen;
-    int? turnFetchMs;
-    String? profile;
-    var turnDeadlineMissed = false;
-    var watchdogFired = false;
-    var iceRestarts = 0;
-    var relayDetected = relayed;
-
-    for (final event in events) {
-      final ts = event.timestamp;
-      switch (event.stage) {
-        case 'connect_turn_refresh_started':
-        case 'connect_requested':
-        case 'offer_handling_started':
-          tStart ??= ts;
-          break;
-        case 'connect_turn_refresh_completed':
-          turnFetchMs ??= _asInt(event.data['elapsedMs']);
-          break;
-        case 'connect_configuration_built':
-          profile ??= event.data['connectionProfile']?.toString();
-          break;
-        case 'turn_deadline_missed':
-          turnDeadlineMissed = true;
-          break;
-        case 'offer_sent':
-          tOfferSent ??= ts;
-          break;
-        case 'answer_applied':
-        case 'answer_sent':
-          tAnswerApplied ??= ts;
-          break;
-        case 'ice_connection_state_changed':
-          final state = (event.data['iceConnectionState'] ?? '').toString();
-          if (state.contains('Connected') || state.contains('Completed')) {
-            tIceConnected ??= ts;
-          }
-          break;
-        case 'wait_open_completed':
-        case 'data_channel_setup':
-          tChannelOpen ??= ts;
-          break;
-        case 'ice_stalled_watchdog_triggered':
-          watchdogFired = true;
-          relayDetected = true;
-          break;
-        case 'relay_configuration_applied':
-          relayDetected = true;
-          break;
-        case 'ice_restart_offer_created':
-          iceRestarts++;
-          break;
-      }
-    }
+    final timeline = _ConnectTimeline(relayDetected: relayed);
+    events.forEach(timeline.add);
+    final profile = timeline.profile;
+    final turnFetchMs = timeline.turnFetchMs;
 
     int? gap(DateTime? from, DateTime? to) {
       if (from == null || to == null) return null;
       return to.difference(from).inMilliseconds.clamp(0, 120000);
     }
 
-    final totalMs = gap(tStart, endedAt);
-    final signalingMs = gap(tOfferSent, tAnswerApplied);
-    final iceMs = gap(tOfferSent, tIceConnected);
-    final dcOpenMs = gap(tStart, tChannelOpen);
+    final totalMs = gap(timeline.tStart, endedAt);
+    final signalingMs = gap(timeline.tOfferSent, timeline.tAnswerApplied);
+    final iceMs = gap(timeline.tOfferSent, timeline.tIceConnected);
+    final dcOpenMs = gap(timeline.tStart, timeline.tChannelOpen);
 
     return <String, Object>{
       'outcome': outcome.name,
-      'route': relayDetected
+      'route': timeline.relayDetected
           ? 'relay'
           : (outcome == ConnectionTimingOutcome.success ? 'direct' : 'unknown'),
       'platform': platform,
@@ -104,9 +50,9 @@ class ConnectionTimingReport {
       if (signalingMs != null) 'signaling_ms': signalingMs,
       if (iceMs != null) 'ice_ms': iceMs,
       if (dcOpenMs != null) 'dc_open_ms': dcOpenMs,
-      'turn_deadline_missed': turnDeadlineMissed,
-      'watchdog_fired': watchdogFired,
-      'ice_restarts': iceRestarts,
+      'turn_deadline_missed': timeline.turnDeadlineMissed,
+      'watchdog_fired': timeline.watchdogFired,
+      'ice_restarts': timeline.iceRestarts,
     };
   }
 
@@ -114,5 +60,70 @@ class ConnectionTimingReport {
     if (value is int) return value;
     if (value is num) return value.round();
     return null;
+  }
+}
+
+/// Milestones and flags gathered from one connect attempt's debug events.
+/// The first occurrence of each milestone wins.
+class _ConnectTimeline {
+  _ConnectTimeline({required this.relayDetected});
+
+  DateTime? tStart;
+  DateTime? tOfferSent;
+  DateTime? tAnswerApplied;
+  DateTime? tIceConnected;
+  DateTime? tChannelOpen;
+  int? turnFetchMs;
+  String? profile;
+  var turnDeadlineMissed = false;
+  var watchdogFired = false;
+  var iceRestarts = 0;
+  bool relayDetected;
+
+  void add(WebRTCDebugEvent event) {
+    final ts = event.timestamp;
+    switch (event.stage) {
+      case 'connect_turn_refresh_started':
+      case 'connect_requested':
+      case 'offer_handling_started':
+        tStart ??= ts;
+        break;
+      case 'connect_turn_refresh_completed':
+        turnFetchMs ??= ConnectionTimingReport._asInt(event.data['elapsedMs']);
+        break;
+      case 'connect_configuration_built':
+        profile ??= event.data['connectionProfile']?.toString();
+        break;
+      case 'turn_deadline_missed':
+        turnDeadlineMissed = true;
+        break;
+      case 'offer_sent':
+        tOfferSent ??= ts;
+        break;
+      case 'answer_applied':
+      case 'answer_sent':
+        tAnswerApplied ??= ts;
+        break;
+      case 'ice_connection_state_changed':
+        final state = (event.data['iceConnectionState'] ?? '').toString();
+        if (state.contains('Connected') || state.contains('Completed')) {
+          tIceConnected ??= ts;
+        }
+        break;
+      case 'wait_open_completed':
+      case 'data_channel_setup':
+        tChannelOpen ??= ts;
+        break;
+      case 'ice_stalled_watchdog_triggered':
+        watchdogFired = true;
+        relayDetected = true;
+        break;
+      case 'relay_configuration_applied':
+        relayDetected = true;
+        break;
+      case 'ice_restart_offer_created':
+        iceRestarts++;
+        break;
+    }
   }
 }

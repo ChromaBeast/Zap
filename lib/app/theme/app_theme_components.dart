@@ -93,3 +93,48 @@ DialogThemeData _buildDialogTheme(Color elevated) {
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
   );
 }
+
+AppBarTheme _buildAppBarTheme(Color body) {
+  return AppBarTheme(
+    backgroundColor: Colors.transparent,
+    elevation: 0,
+    surfaceTintColor: Colors.transparent,
+    scrolledUnderElevation: 0,
+    foregroundColor: body,
+    titleTextStyle: AppTokens.displayMd.copyWith(color: body),
+  );
+}
+
+CardThemeData _buildCardTheme({required Color card, required Color subtle}) {
+  return CardThemeData(
+    elevation: 0,
+    surfaceTintColor: Colors.transparent,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppTokens.r20),
+      side: BorderSide(color: subtle),
+    ),
+    color: card,
+    margin: EdgeInsets.zero,
+  );
+}
+
+NavigationBarThemeData _buildNavigationBarTheme(ColorScheme scheme) {
+  final body = scheme.onSurface;
+  final hint = scheme.onSurfaceVariant;
+  return NavigationBarThemeData(
+    backgroundColor: scheme.surfaceContainer,
+    indicatorColor: scheme.secondaryContainer,
+    elevation: 0,
+    height: 80,
+    labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+    labelTextStyle: WidgetStateProperty.resolveWith(
+      (states) => AppTheme.uiTextStyle(
+        color: states.contains(WidgetState.selected) ? body : hint,
+        fontSize: 12,
+        fontWeight: states.contains(WidgetState.selected)
+            ? FontWeight.w600
+            : FontWeight.w500,
+      ),
+    ),
+  );
+}

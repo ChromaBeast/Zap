@@ -38,121 +38,76 @@ class ErrorFeedbackMapper {
     required String fallbackTitle,
     String? fallbackDetail,
   }) {
-    if (error is TimeoutException) {
-      return ErrorFeedback(
-        kind: ErrorKind.timeout,
-        title: fallbackTitle,
-        detail: AppCopy.text('ui4941342a'),
-      );
-    }
-    if (error is SocketException) {
-      return ErrorFeedback(
-        kind: ErrorKind.network,
-        title: fallbackTitle,
-        detail: AppCopy.text('uia7c8539'),
-      );
-    }
-    if (error is FileSystemException) {
-      return ErrorFeedback(
-        kind: ErrorKind.storage,
-        title: fallbackTitle,
-        detail: AppCopy.text('ui20fb27c9'),
-      );
-    }
-    if (error is PlatformException) {
-      final code = error.code.toLowerCase();
-      if (_isPermission(code, error.message)) {
-        return ErrorFeedback(
-          kind: ErrorKind.permission,
-          title: fallbackTitle,
-          detail: AppCopy.text('ui79280c61'),
-        );
-      }
-      if (_isUnavailable(code, error.message)) {
-        return ErrorFeedback(
-          kind: ErrorKind.unavailable,
-          title: fallbackTitle,
-          detail: AppCopy.text('ui7fc42596'),
-        );
-      }
-      return ErrorFeedback(
-        kind: ErrorKind.unknown,
-        title: fallbackTitle,
-        detail: _cleanDetail(error.message ?? error.toString(), fallbackDetail),
-      );
-    }
-    if (error is FirebaseException) {
-      final code = error.code.toLowerCase();
-      if (_isPermission(code, error.message)) {
-        return ErrorFeedback(
-          kind: ErrorKind.permission,
-          title: fallbackTitle,
-          detail: AppCopy.text('ui73a78f5c'),
-        );
-      }
-      if (_isAuth(code, error.message)) {
-        return ErrorFeedback(
-          kind: ErrorKind.auth,
-          title: fallbackTitle,
-          detail: AppCopy.text('ui4877bc61'),
-        );
-      }
-      if (_isNetwork(code, error.message)) {
-        return ErrorFeedback(
-          kind: ErrorKind.network,
-          title: fallbackTitle,
-          detail: AppCopy.text('uib61a81f9'),
-        );
-      }
-      if (_isUnavailable(code, error.message)) {
-        return ErrorFeedback(
-          kind: ErrorKind.unavailable,
-          title: fallbackTitle,
-          detail: AppCopy.text('uibaf32f26'),
-        );
-      }
-      return ErrorFeedback(
-        kind: ErrorKind.unknown,
-        title: fallbackTitle,
-        detail: _cleanDetail(error.message ?? error.toString(), fallbackDetail),
-      );
-    }
+    final (kind, detail) = switch (error) {
+      TimeoutException() => (ErrorKind.timeout, AppCopy.text('ui4941342a')),
+      SocketException() => (ErrorKind.network, AppCopy.text('uia7c8539')),
+      FileSystemException() => (ErrorKind.storage, AppCopy.text('ui20fb27c9')),
+      PlatformException() => _classifyPlatform(error, fallbackDetail),
+      FirebaseException() => _classifyFirebase(error, fallbackDetail),
+      _ => _classifyMessage(error, fallbackDetail),
+    };
+    return ErrorFeedback(kind: kind, title: fallbackTitle, detail: detail);
+  }
 
+  static (ErrorKind, String) _classifyPlatform(
+    PlatformException error,
+    String? fallbackDetail,
+  ) {
+    final code = error.code.toLowerCase();
+    if (_isPermission(code, error.message)) {
+      return (ErrorKind.permission, AppCopy.text('ui79280c61'));
+    }
+    if (_isUnavailable(code, error.message)) {
+      return (ErrorKind.unavailable, AppCopy.text('ui7fc42596'));
+    }
+    return (
+      ErrorKind.unknown,
+      _cleanDetail(error.message ?? error.toString(), fallbackDetail),
+    );
+  }
+
+  static (ErrorKind, String) _classifyFirebase(
+    FirebaseException error,
+    String? fallbackDetail,
+  ) {
+    final code = error.code.toLowerCase();
+    if (_isPermission(code, error.message)) {
+      return (ErrorKind.permission, AppCopy.text('ui73a78f5c'));
+    }
+    if (_isAuth(code, error.message)) {
+      return (ErrorKind.auth, AppCopy.text('ui4877bc61'));
+    }
+    if (_isNetwork(code, error.message)) {
+      return (ErrorKind.network, AppCopy.text('uib61a81f9'));
+    }
+    if (_isUnavailable(code, error.message)) {
+      return (ErrorKind.unavailable, AppCopy.text('uibaf32f26'));
+    }
+    return (
+      ErrorKind.unknown,
+      _cleanDetail(error.message ?? error.toString(), fallbackDetail),
+    );
+  }
+
+  /// Any other error, classified by keywords in its message.
+  static (ErrorKind, String) _classifyMessage(
+    Object error,
+    String? fallbackDetail,
+  ) {
     final raw = error.toString().toLowerCase();
     if (_isPermission(raw, raw)) {
-      return ErrorFeedback(
-        kind: ErrorKind.permission,
-        title: fallbackTitle,
-        detail: AppCopy.text('ui79280c61'),
-      );
+      return (ErrorKind.permission, AppCopy.text('ui79280c61'));
     }
     if (_isNetwork(raw, raw)) {
-      return ErrorFeedback(
-        kind: ErrorKind.network,
-        title: fallbackTitle,
-        detail: AppCopy.text('uib3e407d5'),
-      );
+      return (ErrorKind.network, AppCopy.text('uib3e407d5'));
     }
     if (_isUnavailable(raw, raw)) {
-      return ErrorFeedback(
-        kind: ErrorKind.unavailable,
-        title: fallbackTitle,
-        detail: AppCopy.text('ui6a8b7280'),
-      );
+      return (ErrorKind.unavailable, AppCopy.text('ui6a8b7280'));
     }
     if (raw.contains('invalid') || raw.contains('format')) {
-      return ErrorFeedback(
-        kind: ErrorKind.validation,
-        title: fallbackTitle,
-        detail: AppCopy.text('ui4670fe76'),
-      );
+      return (ErrorKind.validation, AppCopy.text('ui4670fe76'));
     }
-
-    return ErrorFeedback(
-      kind: ErrorKind.unknown,
-      title: fallbackTitle,
-      detail: _cleanDetail(error.toString(), fallbackDetail),
-    );
+    return (ErrorKind.unknown, _cleanDetail(error.toString(), fallbackDetail));
   }
 
   static void showToast(

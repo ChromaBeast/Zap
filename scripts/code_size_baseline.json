@@ -2,11 +2,6 @@
   "_comment": "Pre-existing exceptions to scripts/check_dart_code_size.dart. Entries may shrink or disappear; never add new ones by hand.",
   "longMembers": {
     "lib/app/background/background_transfer_runner.dart::BackgroundTransferRunner._processJob": 134,
-    "lib/app/bindings/authenticated_session_binding.dart::AuthenticatedSessionBinding.dependencies": 92,
-    "lib/app/bootstrap/bootstrap.dart::bootstrapZapApp": 105,
-    "lib/app/providers/app_router.dart::appRouter": 172,
-    "lib/app/theme/app_theme.dart::AppTheme._build": 92,
-    "lib/features/friends/services/friends/lifecycle/friends_service_firestore_sync.dart::FriendsServiceFirestoreSync._applyFriendChanges": 81,
     "lib/features/transfers/friend_share/controllers/mixins/friend_share_receiver_handler.dart::FriendShareReceiverHandler._syncPendingRequestCards": 85,
     "lib/features/transfers/friend_share/controllers/mixins/friend_share_receiver_logic.dart::FriendShareReceiverLogic._acceptRequest": 98,
     "lib/features/transfers/friend_share/controllers/mixins/friend_share_receiver_progress_terminal.dart::_handleFriendShareProgressStatus": 82,
@@ -52,25 +47,15 @@
     "lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_signaling_handler.dart::WebRTCSignalingHandler._handleOffer": 174,
     "lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_signaling_handler_candidates.dart::WebRTCSignalingHandlerCandidates._handleRemoteCandidate": 129,
     "lib/features/transfers/shared/services/networking/webrtc/state/webrtc_transfer_coordinator.dart::WebRTCTransferCoordinator._handleIncomingOfferSignal": 89,
-    "lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_gzip_worker.dart::gzipOnWorker": 88,
     "lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_receiver.dart::WebRTCTransferReceiver._handleIncomingMetadata": 162,
     "lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_receiver_cancel.dart::WebRTCTransferReceiverCancel.cancelActiveTransfer": 100,
     "lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_receiver_disk.dart::WebRTCTransferReceiverDisk._finalizeFile": 207,
     "lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_sender.dart::WebRTCTransferSender.sendData": 152,
     "lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_sender_payload.dart::WebRTCTransferSenderPayload._sendOutgoingPayload": 207,
-    "lib/features/transfers/shared/services/notification/service/notification_service_android_details.dart::_buildAndroidTransferNotificationDetails": 109,
-    "lib/features/transfers/shared/services/notification/service/notification_service_desktop.dart::NotificationServiceDesktop._showDesktopTransferNotification": 81,
-    "lib/features/transfers/shared/services/notification/service/notification_service_display_models.dart::_resolveTransferNotificationAppearance": 84,
-    "lib/features/transfers/shared/services/notification/service/notification_service_init.dart::NotificationServiceInit._initOnce": 140,
-    "lib/features/transfers/shared/services/notification/service/notification_service_transfer_notifications.dart::NotificationServiceTransferNotifications.showTransferNotification": 235,
     "lib/features/transfers/shared/services/smart_transfer_route_planner.dart::SmartTransferRoutePlanner.raceLocal": 115,
     "lib/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart::DirectTransferService.connectToTarget": 204,
     "lib/features/transfers/shared/services/transfer/progress/transfer_progress_service_lifecycle.dart::TransferProgressServiceLifecycle.updateProgress": 101,
-    "lib/features/transfers/shared/services/transfer/telemetry/connection_timing_report.dart::ConnectionTimingReport.build": 98,
-    "lib/features/transfers/shared/services/transfer/telemetry/transfer_performance_reporting_service.dart::TransferPerformanceReportingService.reportTransfer": 161,
-    "lib/features/transfers/shared/services/transfer/transport/auto_transfer_orchestrator.dart::AutoTransferOrchestrator.send": 230,
-    "lib/shared/services/device/device_service_registration.dart::DeviceServiceRegistration._registerCurrentDevice": 118,
-    "lib/shared/services/system/error/error_feedback.dart::ErrorFeedbackMapper.classify": 121
+    "lib/features/transfers/shared/services/transfer/transport/auto_transfer_orchestrator.dart::AutoTransferOrchestrator.send": 230
   },
   "smallParts": []
 }
