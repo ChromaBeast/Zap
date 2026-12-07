@@ -50,26 +50,7 @@ class _DesktopUpdateSettingsCardState extends State<DesktopUpdateSettingsCard> {
                   style: AppTokens.titleMd
                       .copyWith(color: AppTokens.textFor(context))),
               const SizedBox(height: AppTokens.space16),
-              DropdownButtonFormField<DesktopUpdateMode>(
-                key: ValueKey(service.mode),
-                initialValue: service.mode,
-                isExpanded: true,
-                decoration:
-                    InputDecoration(labelText: DesktopUpdateCopy.preference),
-                items: DesktopUpdateMode.values
-                    .map((mode) => DropdownMenuItem(
-                          value: mode,
-                          child: Text(DesktopUpdateCopy.mode(mode),
-                              maxLines: 2, overflow: TextOverflow.ellipsis),
-                        ))
-                    .toList(),
-                onChanged:
-                    _saving || service.status == DesktopUpdateStatus.installing
-                        ? null
-                        : (mode) {
-                            if (mode != null) _setMode(service, mode);
-                          },
-              ),
+              _buildModePicker(context, service),
               const SizedBox(height: AppTokens.space12),
               Text(service.mode == DesktopUpdateMode.manual
                   ? DesktopUpdateCopy.manualDescription
@@ -90,35 +71,60 @@ class _DesktopUpdateSettingsCardState extends State<DesktopUpdateSettingsCard> {
                     maxLines: 8, overflow: TextOverflow.ellipsis),
               ],
               const SizedBox(height: AppTokens.space12),
-              Wrap(
-                spacing: AppTokens.space8,
-                runSpacing: AppTokens.space8,
-                children: [
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.refresh_rounded),
-                    label: Text(DesktopUpdateCopy.check),
-                    onPressed: !service.configured ||
-                            service.busy ||
-                            service.status == DesktopUpdateStatus.waiting
-                        ? null
-                        : () => service.check(userInitiated: true),
-                  ),
-                  if (service.status == DesktopUpdateStatus.waiting)
-                    TextButton(
-                        onPressed: service.cancelPendingInstall,
-                        child: Text(DesktopUpdateCopy.cancel))
-                  else if (service.release != null)
-                    FilledButton.icon(
-                      icon: const Icon(Icons.system_update_alt_rounded),
-                      label: Text(DesktopUpdateCopy.install),
-                      onPressed: service.busy ? null : () => service.install(),
-                    ),
-                ],
-              ),
+              _buildActions(context, service),
             ]),
           ),
         ]),
       ),
+    );
+  }
+
+  Widget _buildModePicker(BuildContext context, DesktopUpdateService service) {
+    return DropdownButtonFormField<DesktopUpdateMode>(
+      key: ValueKey(service.mode),
+      initialValue: service.mode,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: DesktopUpdateCopy.preference),
+      items: DesktopUpdateMode.values
+          .map((mode) => DropdownMenuItem(
+                value: mode,
+                child: Text(DesktopUpdateCopy.mode(mode),
+                    maxLines: 2, overflow: TextOverflow.ellipsis),
+              ))
+          .toList(),
+      onChanged: _saving || service.status == DesktopUpdateStatus.installing
+          ? null
+          : (mode) {
+              if (mode != null) _setMode(service, mode);
+            },
+    );
+  }
+
+  Widget _buildActions(BuildContext context, DesktopUpdateService service) {
+    return Wrap(
+      spacing: AppTokens.space8,
+      runSpacing: AppTokens.space8,
+      children: [
+        OutlinedButton.icon(
+          icon: const Icon(Icons.refresh_rounded),
+          label: Text(DesktopUpdateCopy.check),
+          onPressed: !service.configured ||
+                  service.busy ||
+                  service.status == DesktopUpdateStatus.waiting
+              ? null
+              : () => service.check(userInitiated: true),
+        ),
+        if (service.status == DesktopUpdateStatus.waiting)
+          TextButton(
+              onPressed: service.cancelPendingInstall,
+              child: Text(DesktopUpdateCopy.cancel))
+        else if (service.release != null)
+          FilledButton.icon(
+            icon: const Icon(Icons.system_update_alt_rounded),
+            label: Text(DesktopUpdateCopy.install),
+            onPressed: service.busy ? null : () => service.install(),
+          ),
+      ],
     );
   }
 }

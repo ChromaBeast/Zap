@@ -131,46 +131,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
           ),
         ),
         const SizedBox(height: AppTokens.space8),
-        SizedBox(
-          height: 60,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: _avatars.length,
-            separatorBuilder: (context, index) => const SizedBox(width: 12),
-            itemBuilder: (context, index) {
-              final avatar = _avatars[index];
-              final isSelected = _selectedAvatar == avatar;
-
-              return GestureDetector(
-                onTap: () => setState(() => _selectedAvatar = avatar),
-                child: Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: _colorValue(_selectedBg).withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isSelected
-                          ? AppTokens.accentFor(context)
-                          : AppTokens.subtleBorderFor(context),
-                      width: isSelected ? 2.5 : 1,
-                    ),
-                  ),
-                  padding: const EdgeInsets.all(6),
-                  child: Image.asset(
-                    AssetDirectory.bundledAvatar(avatar),
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, _, __) => Icon(
-                      Icons.face_rounded,
-                      color: isDark ? Colors.white70 : Colors.black54,
-                      size: 24,
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
+        _buildAvatarPicker(context, isDark),
         const SizedBox(height: AppTokens.space20),
         Text(
           AppCopy.text('ui6e3c0713'),
@@ -180,44 +141,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
           ),
         ),
         const SizedBox(height: AppTokens.space8),
-        SizedBox(
-          height: 44,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: _bgColors.length,
-            separatorBuilder: (context, index) => const SizedBox(width: 12),
-            itemBuilder: (context, index) {
-              final bg = _bgColors[index];
-              final color = _colorValue(bg);
-              final isSelected = _selectedBg == bg;
-
-              return GestureDetector(
-                onTap: () => setState(() => _selectedBg = bg),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: color,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isSelected
-                          ? AppTokens.textFor(context)
-                          : Colors.transparent,
-                      width: 2.5,
-                    ),
-                  ),
-                  child: isSelected
-                      ? const Icon(
-                          Icons.check_rounded,
-                          color: Colors.white,
-                          size: 20,
-                        )
-                      : null,
-                ),
-              );
-            },
-          ),
-        ),
+        _buildBackgroundPicker(context, isDark),
         const SizedBox(height: AppTokens.space32),
         AppButton(
           label: AppCopy.text('ui61efb279'),
@@ -227,6 +151,90 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
         ),
         const SizedBox(height: AppTokens.space8),
       ],
+    );
+  }
+
+  Widget _buildAvatarPicker(BuildContext context, bool isDark) {
+    return SizedBox(
+      height: 60,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _avatars.length,
+        separatorBuilder: (context, index) => const SizedBox(width: 12),
+        itemBuilder: (context, index) {
+          final avatar = _avatars[index];
+          final isSelected = _selectedAvatar == avatar;
+
+          return GestureDetector(
+            onTap: () => setState(() => _selectedAvatar = avatar),
+            child: Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: _colorValue(_selectedBg).withValues(alpha: 0.15),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: isSelected
+                      ? AppTokens.accentFor(context)
+                      : AppTokens.subtleBorderFor(context),
+                  width: isSelected ? 2.5 : 1,
+                ),
+              ),
+              padding: const EdgeInsets.all(6),
+              child: Image.asset(
+                AssetDirectory.bundledAvatar(avatar),
+                fit: BoxFit.contain,
+                errorBuilder: (context, _, __) => Icon(
+                  Icons.face_rounded,
+                  color: isDark ? Colors.white70 : Colors.black54,
+                  size: 24,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildBackgroundPicker(BuildContext context, bool isDark) {
+    return SizedBox(
+      height: 44,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _bgColors.length,
+        separatorBuilder: (context, index) => const SizedBox(width: 12),
+        itemBuilder: (context, index) {
+          final bg = _bgColors[index];
+          final color = _colorValue(bg);
+          final isSelected = _selectedBg == bg;
+
+          return GestureDetector(
+            onTap: () => setState(() => _selectedBg = bg),
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: isSelected
+                      ? AppTokens.textFor(context)
+                      : Colors.transparent,
+                  width: 2.5,
+                ),
+              ),
+              child: isSelected
+                  ? const Icon(
+                      Icons.check_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    )
+                  : null,
+            ),
+          );
+        },
+      ),
     );
   }
 }

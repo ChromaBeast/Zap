@@ -57,96 +57,110 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppListTile(
-                  title: AppCopy.text('ui1c08d4d9'),
-                  subtitle: _currentHandle == null
-                      ? AppCopy.text('uiedfc4af6')
-                      : '@$_currentHandle',
-                  trailing: AppButton(
-                    onTap: _isSaving ? null : _changeHandle,
-                    label: AppCopy.text('uia1de2fdd'),
-                    variant: AppButtonVariant.ghost,
-                    size: AppButtonSize.sm,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: AppToggle(
-                    value: prefs.handleSearchEnabled,
-                    onChanged: _isSaving ? null : _updateHandleSearch,
-                    label: AppCopy.text('uia9ac1cbb'),
-                    subtitle: AppCopy.text('uia70e3092'),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  AppCopy.text('ui83fd046f'),
-                  style: AppTokens.titleLg.copyWith(
-                    color: AppTokens.textFor(context),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                _VisibilityTile(
-                  value: FriendDiscoveryVisibility.discoverableByExactEmail,
-                  groupValue: prefs.visibility,
-                  onChanged: _isSaving ? null : _updateVisibility,
-                ),
-                const SizedBox(height: 10),
-                _VisibilityTile(
-                  value: FriendDiscoveryVisibility.hidden,
-                  groupValue: prefs.visibility,
-                  onChanged: _isSaving ? null : _updateVisibility,
-                ),
-                const SizedBox(height: 20),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: AppToggle(
-                    value: prefs.acceptsInvites,
-                    onChanged: _isSaving ? null : _updateAcceptsInvites,
-                    label: AppCopy.text('ui1ac70285'),
-                    subtitle: AppCopy.text('ui432b5f5c'),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: AppToggle(
-                    value: prefs.shareOnlineStatus,
-                    onChanged: _isSaving ? null : _updateShareOnlineStatus,
-                    label: AppCopy.text('ui21e3bb05'),
-                    subtitle: AppCopy.text('ui9e3aa962'),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  AppCopy.text('ui1fc1a882'),
-                  style: AppTokens.titleLg.copyWith(
-                    color: AppTokens.textFor(context),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                if (_blockedUsers.isEmpty)
-                  Text(
-                    AppCopy.text('ui4a4ae4ba'),
-                    style: AppTokens.bodyMd.copyWith(
-                      color: AppTokens.mutedTextFor(context),
-                    ),
-                  )
-                else
-                  Column(
-                    children: _blockedUsers
-                        .map(
-                          (user) => _BlockedUserTile(
-                            user: user,
-                            onUnblock: _isSaving ? null : () => _unblock(user),
-                          ),
-                        )
-                        .toList(growable: false),
-                  ),
+                ..._handleSection(prefs),
+                ..._visibilitySection(context, prefs),
+                ..._blockedSection(context),
               ],
             ),
     );
   }
+
+  List<Widget> _handleSection(FriendDiscoveryPreferences prefs) => [
+        AppListTile(
+          title: AppCopy.text('ui1c08d4d9'),
+          subtitle: _currentHandle == null
+              ? AppCopy.text('uiedfc4af6')
+              : '@$_currentHandle',
+          trailing: AppButton(
+            onTap: _isSaving ? null : _changeHandle,
+            label: AppCopy.text('uia1de2fdd'),
+            variant: AppButtonVariant.ghost,
+            size: AppButtonSize.sm,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: AppToggle(
+            value: prefs.handleSearchEnabled,
+            onChanged: _isSaving ? null : _updateHandleSearch,
+            label: AppCopy.text('uia9ac1cbb'),
+            subtitle: AppCopy.text('uia70e3092'),
+          ),
+        ),
+      ];
+
+  List<Widget> _visibilitySection(
+          BuildContext context, FriendDiscoveryPreferences prefs) =>
+      [
+        const SizedBox(height: 12),
+        Text(
+          AppCopy.text('ui83fd046f'),
+          style: AppTokens.titleLg.copyWith(
+            color: AppTokens.textFor(context),
+          ),
+        ),
+        const SizedBox(height: 12),
+        _VisibilityTile(
+          value: FriendDiscoveryVisibility.discoverableByExactEmail,
+          groupValue: prefs.visibility,
+          onChanged: _isSaving ? null : _updateVisibility,
+        ),
+        const SizedBox(height: 10),
+        _VisibilityTile(
+          value: FriendDiscoveryVisibility.hidden,
+          groupValue: prefs.visibility,
+          onChanged: _isSaving ? null : _updateVisibility,
+        ),
+        const SizedBox(height: 20),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: AppToggle(
+            value: prefs.acceptsInvites,
+            onChanged: _isSaving ? null : _updateAcceptsInvites,
+            label: AppCopy.text('ui1ac70285'),
+            subtitle: AppCopy.text('ui432b5f5c'),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: AppToggle(
+            value: prefs.shareOnlineStatus,
+            onChanged: _isSaving ? null : _updateShareOnlineStatus,
+            label: AppCopy.text('ui21e3bb05'),
+            subtitle: AppCopy.text('ui9e3aa962'),
+          ),
+        ),
+      ];
+
+  List<Widget> _blockedSection(BuildContext context) => [
+        const SizedBox(height: 20),
+        Text(
+          AppCopy.text('ui1fc1a882'),
+          style: AppTokens.titleLg.copyWith(
+            color: AppTokens.textFor(context),
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (_blockedUsers.isEmpty)
+          Text(
+            AppCopy.text('ui4a4ae4ba'),
+            style: AppTokens.bodyMd.copyWith(
+              color: AppTokens.mutedTextFor(context),
+            ),
+          )
+        else
+          Column(
+            children: _blockedUsers
+                .map(
+                  (user) => _BlockedUserTile(
+                    user: user,
+                    onUnblock: _isSaving ? null : () => _unblock(user),
+                  ),
+                )
+                .toList(growable: false),
+          ),
+      ];
 
   Future<void> _load() async {
     final prefs = await _friendsService.loadDiscoveryPreferences();

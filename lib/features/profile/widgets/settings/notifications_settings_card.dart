@@ -39,41 +39,9 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
       padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppTokens.space16,
-              vertical: AppTokens.space12,
-            ),
-            child: AppToggle(
-              value: prefs.completionAlertsEnabled,
-              onChanged: (val) async {
-                await notificationService.updateNotificationPreferences(
-                  completionAlertsEnabled: val,
-                );
-                setState(() {});
-              },
-              label: AppCopy.text('uia61983c1'),
-              subtitle: AppCopy.text('uie72ef35f'),
-            ),
-          ),
+          _buildFirstSection(context, notificationService, prefs),
           const SettingsHairlineDivider(inset: false),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppTokens.space16,
-              vertical: AppTokens.space12,
-            ),
-            child: AppToggle(
-              value: prefs.requestAlertsEnabled,
-              onChanged: (val) async {
-                await notificationService.updateNotificationPreferences(
-                  requestAlertsEnabled: val,
-                );
-                setState(() {});
-              },
-              label: AppCopy.text('uic07e2bc4'),
-              subtitle: AppCopy.text('ui23d195e1'),
-            ),
-          ),
+          _buildSecondSection(context, notificationService, prefs),
           if (feedback != null) ...[
             const SettingsHairlineDivider(inset: false),
             Padding(
@@ -117,6 +85,52 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
             onTap: NotificationSettingsSheet.show,
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildFirstSection(
+      BuildContext context,
+      NotificationService notificationService,
+      NotificationPreferencesSnapshot prefs) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTokens.space16,
+        vertical: AppTokens.space12,
+      ),
+      child: AppToggle(
+        value: prefs.completionAlertsEnabled,
+        onChanged: (val) async {
+          await notificationService.updateNotificationPreferences(
+            completionAlertsEnabled: val,
+          );
+          setState(() {});
+        },
+        label: AppCopy.text('uia61983c1'),
+        subtitle: AppCopy.text('uie72ef35f'),
+      ),
+    );
+  }
+
+  Widget _buildSecondSection(
+      BuildContext context,
+      NotificationService notificationService,
+      NotificationPreferencesSnapshot prefs) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTokens.space16,
+        vertical: AppTokens.space12,
+      ),
+      child: AppToggle(
+        value: prefs.requestAlertsEnabled,
+        onChanged: (val) async {
+          await notificationService.updateNotificationPreferences(
+            requestAlertsEnabled: val,
+          );
+          setState(() {});
+        },
+        label: AppCopy.text('uic07e2bc4'),
+        subtitle: AppCopy.text('ui23d195e1'),
       ),
     );
   }

@@ -101,37 +101,7 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
           ),
           if (!PlatformDetector.isWeb) ...[
             const SettingsHairlineDivider(),
-            AppListTile(
-              leading: const AppSettingsIconTile(icon: Icons.file_copy_rounded),
-              // The dropdown takes most of the row on phones; wrap rather
-              // than cut the title to "Duplicate handl…".
-              titleWidget: Text(
-                AppCopy.text('uie1eb1c2f'),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTokens.titleMd
-                    .copyWith(color: AppTokens.textFor(context)),
-              ),
-              subtitle: AppCopy.text('uib10902e'),
-              trailing: DropdownButtonHideUnderline(
-                child: DropdownButton<DuplicateNamePolicy>(
-                  value: policy,
-                  dropdownColor: AppTokens.cardFor(context),
-                  style: AppTokens.bodyMd
-                      .copyWith(color: AppTokens.textFor(context)),
-                  items: DuplicateNamePolicy.values.map((p) {
-                    return DropdownMenuItem(value: p, child: Text(p.label));
-                  }).toList(),
-                  onChanged: (newPolicy) {
-                    if (newPolicy != null) {
-                      _receivePreferences.updateDefaults(
-                          duplicatePolicy: newPolicy);
-                      setState(() {});
-                    }
-                  },
-                ),
-              ),
-            ),
+            _buildDuplicateTile(context, policy),
           ],
           const SettingsHairlineDivider(inset: false),
           Padding(
@@ -150,6 +120,37 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDuplicateTile(BuildContext context, DuplicateNamePolicy policy) {
+    return AppListTile(
+      leading: const AppSettingsIconTile(icon: Icons.file_copy_rounded),
+      // The dropdown takes most of the row on phones; wrap rather
+      // than cut the title to "Duplicate handl…".
+      titleWidget: Text(
+        AppCopy.text('uie1eb1c2f'),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: AppTokens.titleMd.copyWith(color: AppTokens.textFor(context)),
+      ),
+      subtitle: AppCopy.text('uib10902e'),
+      trailing: DropdownButtonHideUnderline(
+        child: DropdownButton<DuplicateNamePolicy>(
+          value: policy,
+          dropdownColor: AppTokens.cardFor(context),
+          style: AppTokens.bodyMd.copyWith(color: AppTokens.textFor(context)),
+          items: DuplicateNamePolicy.values.map((p) {
+            return DropdownMenuItem(value: p, child: Text(p.label));
+          }).toList(),
+          onChanged: (newPolicy) {
+            if (newPolicy != null) {
+              _receivePreferences.updateDefaults(duplicatePolicy: newPolicy);
+              setState(() {});
+            }
+          },
+        ),
       ),
     );
   }
