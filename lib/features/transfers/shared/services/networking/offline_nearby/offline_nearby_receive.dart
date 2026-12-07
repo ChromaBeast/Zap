@@ -8,12 +8,7 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     String? senderUid,
     required _OfflineNearbySecureSession secureSession,
   }) async {
-    for (final file in files) {
-      if (file.fileSize <= 65536) {
-        Zap.maybeFind<TransferHistoryMetadataService>()
-            ?.stageContentKind(file.transferId, file.contentKind);
-      }
-    }
+    _stageNearbyContentKinds(files);
     final receivePrefs = Zap.find<ReceivePreferencesService>();
     final storageHealth = Zap.find<StorageHealthService>();
     final totalSize = files.fold<int>(0, (sum, file) => sum + file.fileSize);
@@ -22,86 +17,20 @@ extension OfflineNearbyReceive on OfflineNearbyService {
       directoryPath: initialDirectory,
       bytesNeeded: totalSize,
     );
-    final myUid = _auth.currentUser?.uid;
-    final admission = TransferAdmissionService.resolve().evaluateIncoming(
-      senderUid: senderUid,
-      recipientUid: myUid,
-      currentDeviceId: Zap.isRegistered<DeviceService>()
-          ? Zap.find<DeviceService>().currentDeviceId
-          : null,
-      allowFriendClaim: true,
-    );
-
-    // The uid came inside the sender's own payload, so it is only a claim
-    // unless the session was keyed with the friend LAN secret. A bare claim
-    // of being this account or a friend gets the prompt, never auto-accept.
-    if (secureSession.friendAuthenticated &&
-        (admission.shouldAutoAccept ||
-            (secureSession.friendPreaccepted &&
-                admission.shouldNotifyForClaim)) &&
-        initialHealth.writable &&
-        initialHealth.enoughSpace) {
-      final liveFiles = files
-          .where((file) => !secureSession.isTransferCancelled(file.transferId))
-          .toList(growable: false);
+    final admission = _evaluateNearbyAdmission(senderUid);
+    if (_autoAcceptsNearby(admission, secureSession, initialHealth)) {
+      final liveFiles = _liveNearbyFiles(files, secureSession);
       if (liveFiles.isEmpty) return null;
-      final acceptedRequest = _OfflineNearbyAcceptedRequest(
+      return _acceptNearbyFiles(
+        receivePrefs,
         requestId: requestId,
         senderLabel: senderLabel,
         destinationDirectory: initialDirectory,
         duplicatePolicy: receivePrefs.duplicatePolicy,
         secureSession: secureSession,
-        files: {for (final file in liveFiles) file.transferId: file},
+        liveFiles: liveFiles,
+        cancelKind: TransferActionKind.cancel,
       );
-
-      receivePrefs.setPendingPlan(
-        PendingReceivePlan(
-          destinationDirectory: initialDirectory,
-          duplicatePolicy: receivePrefs.duplicatePolicy,
-          files: liveFiles
-              .map(
-                (file) => ReceiveFilePlan(
-                  fileName: file.fileName,
-                  size: file.fileSize,
-                  transferId: file.transferId,
-                  relativePath: file.relativePath,
-                  sha256: file.sha256,
-                ),
-              )
-              .toList(growable: false),
-        ),
-      );
-
-      for (var i = 0; i < liveFiles.length; i += 1) {
-        final file = liveFiles[i];
-        _addTransfer(
-          ActiveTransfer(
-            routeLabel: 'Nearby',
-            id: file.transferId,
-            fileName: file.fileName,
-            status: 'Waiting for sender…',
-            progress: 0.0,
-            isDownload: true,
-            targetLabel: senderLabel,
-            batchIndex: i + 1,
-            batchCount: liveFiles.length,
-            phase: TransferUiPhase.waiting,
-          ),
-        );
-        _setTransferActions(
-          file.transferId,
-          primaryLabel: AppCopy.text('ui35afca3b'),
-          primaryKind: TransferActionKind.cancel,
-          primaryAction: () {
-            unawaited(_cancelNearbyIncomingTransfer(
-              requestId: requestId,
-              accepted: acceptedRequest,
-              file: file,
-            ));
-          },
-        );
-      }
-      return acceptedRequest;
     }
 
     if (admission.shouldReject) {
@@ -109,6 +38,118 @@ extension OfflineNearbyReceive on OfflineNearbyService {
       throw _OfflineNearbyRequestRefused(admission.reason);
     }
 
+    final decision = await _askNearbyAcceptance(
+      receivePrefs,
+      files,
+      senderLabel,
+      secureSession,
+      initialDirectory,
+      initialHealth,
+    );
+    if (decision == null) return null;
+
+    final liveAcceptedFiles = _liveNearbyFiles(
+      files.where((file) => decision.acceptedFileIds.contains(file.transferId)),
+      secureSession,
+    );
+    if (liveAcceptedFiles.isEmpty) return null;
+
+    if (!await _nearbyDecisionHasRoom(
+        storageHealth, decision, liveAcceptedFiles)) {
+      return _promptIncomingRequest(
+        requestId,
+        senderLabel,
+        files,
+        senderUid: senderUid,
+        secureSession: secureSession,
+      );
+    }
+
+    final acceptedRequest = _acceptNearbyFiles(
+      receivePrefs,
+      requestId: requestId,
+      senderLabel: senderLabel,
+      destinationDirectory: decision.destinationDirectory,
+      duplicatePolicy: decision.duplicatePolicy,
+      secureSession: secureSession,
+      liveFiles: liveAcceptedFiles,
+    );
+    if (acceptedRequest.files.isEmpty) return null;
+    return acceptedRequest;
+  }
+
+  void _stageNearbyContentKinds(List<_OfflineNearbyRequestFile> files) {
+    for (final file in files) {
+      if (file.fileSize <= 65536) {
+        Zap.maybeFind<TransferHistoryMetadataService>()
+            ?.stageContentKind(file.transferId, file.contentKind);
+      }
+    }
+  }
+
+  TransferAdmissionDecision _evaluateNearbyAdmission(String? senderUid) {
+    return TransferAdmissionService.resolve().evaluateIncoming(
+      senderUid: senderUid,
+      recipientUid: _auth.currentUser?.uid,
+      currentDeviceId: Zap.isRegistered<DeviceService>()
+          ? Zap.find<DeviceService>().currentDeviceId
+          : null,
+      allowFriendClaim: true,
+    );
+  }
+
+  /// The uid came inside the sender's own payload, so it is only a claim
+  /// unless the session was keyed with the friend LAN secret. A bare claim
+  /// of being this account or a friend gets the prompt, never auto-accept.
+  bool _autoAcceptsNearby(
+    TransferAdmissionDecision admission,
+    _OfflineNearbySecureSession secureSession,
+    StorageHealthResult initialHealth,
+  ) {
+    return secureSession.friendAuthenticated &&
+        (admission.shouldAutoAccept ||
+            (secureSession.friendPreaccepted &&
+                admission.shouldNotifyForClaim)) &&
+        initialHealth.writable &&
+        initialHealth.enoughSpace;
+  }
+
+  List<_OfflineNearbyRequestFile> _liveNearbyFiles(
+    Iterable<_OfflineNearbyRequestFile> files,
+    _OfflineNearbySecureSession secureSession,
+  ) {
+    return files
+        .where((file) => !secureSession.isTransferCancelled(file.transferId))
+        .toList(growable: false);
+  }
+
+  Future<bool> _nearbyDecisionHasRoom(
+    StorageHealthService storageHealth,
+    TransferAcceptDecision decision,
+    List<_OfflineNearbyRequestFile> liveAcceptedFiles,
+  ) async {
+    final storageResult = await storageHealth.checkIncomingCapacity(
+      directoryPath: decision.destinationDirectory,
+      bytesNeeded:
+          liveAcceptedFiles.fold<int>(0, (sum, file) => sum + file.fileSize),
+    );
+    if (storageResult.writable && storageResult.enoughSpace) return true;
+    AppToast.error(
+      AppCopy.text('ui708f6d67'),
+      detail: storageResult.errorMessage ?? AppCopy.text('ui9a8f1dc1'),
+    );
+    return false;
+  }
+
+  Future<TransferAcceptDecision?> _askNearbyAcceptance(
+    ReceivePreferencesService receivePrefs,
+    List<_OfflineNearbyRequestFile> files,
+    String senderLabel,
+    _OfflineNearbySecureSession secureSession,
+    String initialDirectory,
+    StorageHealthResult initialHealth,
+  ) async {
+    final totalSize = files.fold<int>(0, (sum, file) => sum + file.fileSize);
     final offer = _watchOfflineNearbyOffer(secureSession, files);
     final decision = await TransferAcceptDialog.show(
       titleText: files.length > 1
@@ -135,49 +176,35 @@ extension OfflineNearbyReceive on OfflineNearbyService {
       dismissWhen: offer.gone,
     );
     offer.dispose();
-    if (decision == null) return null;
+    return decision;
+  }
 
-    final acceptedFiles = files
-        .where((file) => decision.acceptedFileIds.contains(file.transferId))
-        .toList(growable: false);
-    final liveAcceptedFiles = acceptedFiles
-        .where((file) => !secureSession.isTransferCancelled(file.transferId))
-        .toList(growable: false);
-    if (liveAcceptedFiles.isEmpty) return null;
-
-    final storageResult = await storageHealth.checkIncomingCapacity(
-      directoryPath: decision.destinationDirectory,
-      bytesNeeded:
-          liveAcceptedFiles.fold<int>(0, (sum, file) => sum + file.fileSize),
-    );
-    if (!storageResult.writable || !storageResult.enoughSpace) {
-      AppToast.error(
-        AppCopy.text('ui708f6d67'),
-        detail: storageResult.errorMessage ?? AppCopy.text('ui9a8f1dc1'),
-      );
-      return _promptIncomingRequest(
-        requestId,
-        senderLabel,
-        files,
-        senderUid: senderUid,
-        secureSession: secureSession,
-      );
-    }
-
+  /// Records the accepted files as the pending receive plan and lists each as
+  /// waiting for the sender, with a cancel action.
+  _OfflineNearbyAcceptedRequest _acceptNearbyFiles(
+    ReceivePreferencesService receivePrefs, {
+    required String requestId,
+    required String senderLabel,
+    required String destinationDirectory,
+    required DuplicateNamePolicy duplicatePolicy,
+    required _OfflineNearbySecureSession secureSession,
+    required List<_OfflineNearbyRequestFile> liveFiles,
+    TransferActionKind? cancelKind,
+  }) {
     final acceptedRequest = _OfflineNearbyAcceptedRequest(
       requestId: requestId,
       senderLabel: senderLabel,
-      destinationDirectory: decision.destinationDirectory,
-      duplicatePolicy: decision.duplicatePolicy,
+      destinationDirectory: destinationDirectory,
+      duplicatePolicy: duplicatePolicy,
       secureSession: secureSession,
-      files: {for (final file in liveAcceptedFiles) file.transferId: file},
+      files: {for (final file in liveFiles) file.transferId: file},
     );
 
     receivePrefs.setPendingPlan(
       PendingReceivePlan(
-        destinationDirectory: decision.destinationDirectory,
-        duplicatePolicy: decision.duplicatePolicy,
-        files: liveAcceptedFiles
+        destinationDirectory: destinationDirectory,
+        duplicatePolicy: duplicatePolicy,
+        files: liveFiles
             .map(
               (file) => ReceiveFilePlan(
                 fileName: file.fileName,
@@ -191,8 +218,8 @@ extension OfflineNearbyReceive on OfflineNearbyService {
       ),
     );
 
-    for (var i = 0; i < liveAcceptedFiles.length; i += 1) {
-      final file = liveAcceptedFiles[i];
+    for (var i = 0; i < liveFiles.length; i += 1) {
+      final file = liveFiles[i];
       _addTransfer(
         ActiveTransfer(
           routeLabel: 'Nearby',
@@ -203,13 +230,14 @@ extension OfflineNearbyReceive on OfflineNearbyService {
           isDownload: true,
           targetLabel: senderLabel,
           batchIndex: i + 1,
-          batchCount: liveAcceptedFiles.length,
+          batchCount: liveFiles.length,
           phase: TransferUiPhase.waiting,
         ),
       );
       _setTransferActions(
         file.transferId,
         primaryLabel: AppCopy.text('ui35afca3b'),
+        primaryKind: cancelKind,
         primaryAction: () {
           unawaited(_cancelNearbyIncomingTransfer(
             requestId: requestId,
@@ -219,8 +247,6 @@ extension OfflineNearbyReceive on OfflineNearbyService {
         },
       );
     }
-
-    if (acceptedRequest.files.isEmpty) return null;
     return acceptedRequest;
   }
 }

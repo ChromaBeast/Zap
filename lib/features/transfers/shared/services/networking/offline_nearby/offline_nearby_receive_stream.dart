@@ -57,6 +57,21 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
           request, requestId, transferId, accepted, file);
       return;
     }
+    final upload = await _openIncomingUpload(
+        request, requestId, transferId, session, accepted, file);
+    if (upload != null) await upload.run();
+  }
+
+  /// Checks that the PUT is the next expected chunk of the right length and
+  /// opens the temp file for it; null when it was refused (and answered).
+  Future<_IncomingUpload?> _openIncomingUpload(
+    HttpRequest request,
+    String requestId,
+    String transferId,
+    _OfflineNearbySecureSession session,
+    _OfflineNearbyAcceptedRequest accepted,
+    _OfflineNearbyRequestFile file,
+  ) async {
     final resolution = await _resolveReceiveResolution(accepted, file);
     final tempFile = File(resolution.tempPath);
     await tempFile.parent.create(recursive: true);
@@ -69,7 +84,7 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
     if (requested != startChunk || startChunk >= totalChunks) {
       await _writeStreamJson(request, HttpStatus.conflict,
           {'ok': false, 'error': 'unexpected-chunk'});
-      return;
+      return null;
     }
     final digestTrailer = file.deferredSha256;
     if (request.contentLength !=
@@ -80,10 +95,9 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
             digestTrailer: digestTrailer)) {
       await _writeStreamJson(request, HttpStatus.badRequest,
           {'ok': false, 'error': 'invalid-content-length'});
-      return;
+      return null;
     }
 
-    final dataFrames = totalChunks - startChunk;
     final active = _activeReceiveFiles.remove(transferId);
     if (active != null) await active.close();
     // From chunk 0 nothing on disk is kept, so the digest covers the file.
@@ -91,8 +105,6 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
         mode: startChunk == 0 ? FileMode.write : FileMode.append);
     _activeReceiveFiles[transferId] = raf;
     accepted.secureSession.lastStreamErrors.remove(transferId);
-    var written = startChunk * chunkSize;
-    String? deferredDigest;
     // Hashed as written, so finalizing needs no second pass over the file. A
     // resumed file's prefix was written by an earlier request; it is verified
     // by re-reading the finished file instead.
@@ -101,104 +113,20 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
             ? OfflineNearbyReceiveDigest(
                 failForTesting: _failStreamedDigest[this] == true)
             : null;
-    // A failed frame is answered at once, then the rest of the body is read
-    // and discarded: abandoning it would drop the connection before the
-    // sender can read the answer.
-    Object? failure;
-    Future<void> handleFrame(int i, Uint8List frame) async {
-      if (_isReceiveCancelled(session, transferId)) {
-        throw _OfflineNearbyTransferCancelledException(
-            transferId: transferId,
-            actor: 'receiver',
-            reason: 'user_cancelled');
-      }
-      if (i >= dataFrames) {
-        deferredDigest = _parseDigestTrailer(session, transferId, frame);
-        return;
-      }
-      final chunkIndex = startChunk + i;
-      final plainSize =
-          NearbyStreamFraming.plainSize(file.fileSize, chunkIndex, chunkSize);
-      final parts = NearbyStreamFraming.decodeFrame(frame);
-      final plain = await _decryptChunk(
-        session,
-        transferId,
-        chunkIndex,
-        file.fileSize,
-        plainSize,
-        _OfflineNearbyEncryptedPayload(
-          nonce: parts.nonce,
-          cipherText: parts.cipherText,
-          mac: parts.mac,
-        ),
-      );
-      if (_isReceiveCancelled(session, transferId)) {
-        throw _OfflineNearbyTransferCancelledException(
-            transferId: transferId,
-            actor: 'receiver',
-            reason: 'user_cancelled');
-      }
-      await raf.writeFrom(plain);
-      await digest?.add(plain);
-      written += plainSize;
-      _updateTransfer(
-        transferId,
-        status: startChunk > 0 ? 'Resuming…' : 'Receiving…',
-        progress: file.fileSize <= 0 ? 0.0 : written / file.fileSize,
-        transferredBytes: written,
-        totalBytes: file.fileSize,
-      );
-    }
-
-    try {
-      await readNearbyFrames(
-        request,
-        count: dataFrames + (digestTrailer ? 1 : 0),
-        lengthOf: (i) => i < dataFrames
-            ? NearbyStreamFraming.frameLength(NearbyStreamFraming.plainSize(
-                file.fileSize, startChunk + i, chunkSize))
-            : NearbyStreamFraming.digestTrailerLength,
-        onFrame: (i, frame) async {
-          if (failure != null) return;
-          try {
-            await handleFrame(i, frame);
-          } on Object catch (error) {
-            failure = error;
-            await _abortIncomingStream(request, requestId, transferId, accepted,
-                file, resolution, error);
-          }
-        },
-      );
-      if (failure != null) return;
-      final finished = _activeReceiveFiles.remove(transferId);
-      if (finished != null) {
-        await finished.flush();
-        await finished.close();
-      }
-      final savedPath = await _completeIncomingUpload(
-        requestId,
-        transferId,
-        accepted,
-        file,
-        resolution.withDigests(
-          expectedSha256: deferredDigest,
-          streamedSha256: await digest?.finish(),
-        ),
-      );
-      if (savedPath == null) {
-        await _writeStreamJson(
-            request, HttpStatus.conflict, {'ok': false, 'error': 'cancelled'});
-        return;
-      }
-      await _writeStreamJson(request, HttpStatus.ok,
-          {'ok': true, 'complete': true, 'savedPath': savedPath});
-    } on Object catch (error) {
-      if (failure != null) return; // already answered; sender hung up
-      await _abortIncomingStream(
-          request, requestId, transferId, accepted, file, resolution, error);
-    } finally {
-      digest?.dispose();
-    }
+    return _IncomingUpload(
+      this,
+      request: request,
+      requestId: requestId,
+      transferId: transferId,
+      session: session,
+      accepted: accepted,
+      file: file,
+      resolution: resolution,
+      startChunk: startChunk,
+      totalChunks: totalChunks,
+      raf: raf,
+      digest: digest,
+    );
   }
 
   Future<void> _respondStreamCancelled(
@@ -275,5 +203,148 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
     session.lastStreamErrors[transferId] = code;
     await _failIncomingUpload(transferId, accepted, file, error);
     await _writeStreamJson(request, status, {'ok': false, 'error': code});
+  }
+}
+
+/// One v3 upload PUT: reads the encrypted frames off the request, decrypts
+/// and writes each, then finishes or aborts the transfer.
+class _IncomingUpload {
+  _IncomingUpload(
+    this._owner, {
+    required this.request,
+    required this.requestId,
+    required this.transferId,
+    required this.session,
+    required this.accepted,
+    required this.file,
+    required this.resolution,
+    required this.startChunk,
+    required this.totalChunks,
+    required this.raf,
+    required this.digest,
+  })  : dataFrames = totalChunks - startChunk,
+        written = startChunk * OfflineNearbyService._chunkSize;
+
+  final OfflineNearbyService _owner;
+  final HttpRequest request;
+  final String requestId;
+  final String transferId;
+  final _OfflineNearbySecureSession session;
+  final _OfflineNearbyAcceptedRequest accepted;
+  final _OfflineNearbyRequestFile file;
+  final _OfflineNearbyReceiveResolution resolution;
+  final int startChunk;
+  final int totalChunks;
+  final int dataFrames;
+  final RandomAccessFile raf;
+  final OfflineNearbyReceiveDigest? digest;
+  int written;
+  String? deferredDigest;
+  // A failed frame is answered at once, then the rest of the body is read
+  // and discarded: abandoning it would drop the connection before the
+  // sender can read the answer.
+  Object? failure;
+
+  bool get _digestTrailer => file.deferredSha256;
+
+  Future<void> run() async {
+    const chunkSize = OfflineNearbyService._chunkSize;
+    try {
+      await readNearbyFrames(
+        request,
+        count: dataFrames + (_digestTrailer ? 1 : 0),
+        lengthOf: (i) => i < dataFrames
+            ? NearbyStreamFraming.frameLength(NearbyStreamFraming.plainSize(
+                file.fileSize, startChunk + i, chunkSize))
+            : NearbyStreamFraming.digestTrailerLength,
+        onFrame: (i, frame) async {
+          if (failure != null) return;
+          try {
+            await _handleFrame(i, frame);
+          } on Object catch (error) {
+            failure = error;
+            await _abort(error);
+          }
+        },
+      );
+      if (failure != null) return;
+      await _finish();
+    } on Object catch (error) {
+      if (failure != null) return; // already answered; sender hung up
+      await _abort(error);
+    } finally {
+      digest?.dispose();
+    }
+  }
+
+  Future<void> _finish() async {
+    final finished = _owner._activeReceiveFiles.remove(transferId);
+    if (finished != null) {
+      await finished.flush();
+      await finished.close();
+    }
+    final savedPath = await _owner._completeIncomingUpload(
+      requestId,
+      transferId,
+      accepted,
+      file,
+      resolution.withDigests(
+        expectedSha256: deferredDigest,
+        streamedSha256: await digest?.finish(),
+      ),
+    );
+    if (savedPath == null) {
+      await _owner._writeStreamJson(
+          request, HttpStatus.conflict, {'ok': false, 'error': 'cancelled'});
+      return;
+    }
+    await _owner._writeStreamJson(request, HttpStatus.ok,
+        {'ok': true, 'complete': true, 'savedPath': savedPath});
+  }
+
+  Future<void> _abort(Object error) => _owner._abortIncomingStream(
+      request, requestId, transferId, accepted, file, resolution, error);
+
+  void _throwIfCancelled() {
+    if (_owner._isReceiveCancelled(session, transferId)) {
+      throw _OfflineNearbyTransferCancelledException(
+          transferId: transferId, actor: 'receiver', reason: 'user_cancelled');
+    }
+  }
+
+  Future<void> _handleFrame(int i, Uint8List frame) async {
+    const chunkSize = OfflineNearbyService._chunkSize;
+    _throwIfCancelled();
+    if (i >= dataFrames) {
+      deferredDigest = _owner._parseDigestTrailer(session, transferId, frame);
+      return;
+    }
+    final chunkIndex = startChunk + i;
+    final plainSize =
+        NearbyStreamFraming.plainSize(file.fileSize, chunkIndex, chunkSize);
+    final parts = NearbyStreamFraming.decodeFrame(frame);
+    final plain = await _owner._decryptChunk(
+      session,
+      transferId,
+      chunkIndex,
+      file.fileSize,
+      plainSize,
+      _OfflineNearbyEncryptedPayload(
+        nonce: parts.nonce,
+        cipherText: parts.cipherText,
+        mac: parts.mac,
+      ),
+    );
+    _throwIfCancelled();
+    await raf.writeFrom(plain);
+    await digest?.add(plain);
+    written += plainSize;
+    _owner._updateTransfer(
+      transferId,
+      status: startChunk > 0 ? 'Resuming…' : 'Receiving…',
+      progress: file.fileSize <= 0 ? 0.0 : written / file.fileSize,
+      transferredBytes: written,
+      totalBytes: file.fileSize,
+    );
   }
 }
