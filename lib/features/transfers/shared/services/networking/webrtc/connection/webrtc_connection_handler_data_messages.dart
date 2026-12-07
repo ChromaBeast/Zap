@@ -10,118 +10,11 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
   }) {
     session.controlQueue = session.controlQueue.then((_) async {
       try {
-        final decoded = jsonDecode(message.text);
-        if (decoded is! Map) throw FormatException('Expected message object');
-        final data = Map<String, dynamic>.from(decoded);
-        final messageType = data['type']?.toString();
-        final messageTransferId =
-            data['id']?.toString() ?? data['transferId']?.toString();
-        // Senders no longer emit `p2p_progress` — the receiver derives progress
-        // from receivedBytes/expectedSize — but builds still rolling out send it
-        // ~10x/second. It falls through to a no-op below; this guard keeps it
-        // from also costing a payload build + sanitize, two Crashlytics log
-        // calls, two buffered log-file lines and a telemetry record per frame,
-        // and from evicting the 250-entry debug ring buildDebugReport needs.
-        final isHighFrequencyMessage = messageType == 'p2p_progress';
-        if (!isHighFrequencyMessage) {
-          _logTransferState('data_channel_message_text',
-              transferId: messageTransferId ?? transferSessionId,
-              data: {'messageType': messageType});
-        }
-        if (_sessionCancelMatches(session, transferId: messageTransferId) &&
-            messageType != 'cancel') {
-          if (!isHighFrequencyMessage) {
-            _logTransferState('data_channel_message_ignored_cancelled',
-                transferId: messageTransferId ?? transferSessionId,
-                data: {'messageType': messageType});
-          }
-          return;
-        }
-        if (messageType == 'crypto_init') {
-          await _handleIncomingCryptoInit(session, data,
-              transferSessionId: transferSessionId);
-        } else if (messageType == 'crypto_ready') {
-          await _handleIncomingCryptoReady(session, data);
-        } else if (messageType == 'metadata') {
-          if (_rejectUnencryptedIncomingMetadata(session,
-              transferId: messageTransferId)) {
-            return;
-          }
-          final metadata = IncomingTransferMetadata.fromMap(data);
-          await _handleIncomingMetadata(metadata,
-              transferSessionId: transferSessionId);
-        } else if (messageType == 'metadata_encrypted') {
-          final metadata = IncomingTransferMetadata.fromMap(
-            await _decryptIncomingMetadata(session, data),
-          );
-          await _handleIncomingMetadata(metadata,
-              transferSessionId: transferSessionId);
-        } else if (messageType == 'end') {
-          await _applyIncomingEndTrailer(session, data);
-          session.endSignalPending = true;
-          Zap.log('WebRTC: end received, checking if finalization is ready');
-          _logTransferState('receive_end_pending',
-              transferId: session.incomingTransferId ?? transferSessionId,
-              data: {
-                'receivedBytes': session.receivedBytes,
-                'expectedBytes': session.expectedSize,
-              });
-          await _finalizeIncomingTransferIfReady(
-              transferSessionId: transferSessionId);
-        } else if (messageType == 'receive_finalized') {
-          final finalization = WebRTCTransferFinalization.fromMap(data);
-          _pendingTransferFinalizationAcks
-              .remove(finalization.transferId)
-              ?.complete(finalization);
-          _logTransferState('receive_finalized_ack',
-              transferId: finalization.transferId,
-              data: {
-                'status': finalization.status,
-                if (finalization.detail != null) 'detail': finalization.detail,
-                if (finalization.actor != null) 'actor': finalization.actor,
-                if (finalization.reason != null) 'reason': finalization.reason,
-              });
-        } else if (messageType == 'accept') {
-          session.transferAcceptanceCompleter?.complete(
-            (data['offset'] as num?)?.toInt() ?? 0,
-          );
-        } else if (messageType == 'lan_upgrade_offer') {
-          await _handleLanUpgradeOffer(session, data);
-        } else if (messageType == 'lan_ack') {
-          final link = session.lanSend;
-          if (link != null && data['id'] == link.transferId) {
-            link.onAck((data['n'] as num?)?.toInt() ?? 0);
-          }
-        } else if (messageType == 'lan_fallback') {
-          final link = session.lanSend;
-          if (link != null && data['id'] == link.transferId) {
-            link.onFallback((data['next'] as num?)?.toInt() ?? 0);
-          }
-        } else if (messageType == 'lan_flush') {
-          _handleLanFlush(session, data);
-        } else if (messageType == 'reject') {
-          session.transferAcceptanceCompleter?.completeError('Rejected');
-        } else if (messageType == 'cancel') {
-          final actor = data['actor']?.toString() ?? 'remote';
-          final reason = data['reason']?.toString() ?? 'user_cancelled';
-          await cancelActiveTransfer(
-            transferId: messageTransferId,
-            transferSessionId: transferSessionId,
-            actor: actor,
-            reason: reason,
-            notifyRemote: false,
-          );
-        } else if (messageType == 'pause_transfer') {
-          session.isPausedByRemote = true;
-          session.flowControlCompleter ??= Completer<void>();
-          Zap.log('FlowControl: Received pause_transfer from remote.');
-        } else if (messageType == 'resume_transfer') {
-          session.isPausedByRemote = false;
-          final completer = session.flowControlCompleter;
-          session.flowControlCompleter = null;
-          if (completer != null && !completer.isCompleted) completer.complete();
-          Zap.log('FlowControl: Received resume_transfer from remote.');
-        }
+        await _processControlMessage(
+          message,
+          session: session,
+          transferSessionId: transferSessionId,
+        );
       } catch (e) {
         Zap.log('Ignoring malformed data channel message: $e');
         _logTransferState('data_channel_message_malformed',
@@ -130,6 +23,180 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
     }).catchError((e) {
       Zap.log('Error in controlQueue sequence: $e');
     });
+  }
+
+  Future<void> _processControlMessage(
+    RTCDataChannelMessage message, {
+    required WebRTCTransferSession session,
+    required String? transferSessionId,
+  }) async {
+    final decoded = jsonDecode(message.text);
+    if (decoded is! Map) throw FormatException('Expected message object');
+    final data = Map<String, dynamic>.from(decoded);
+    final messageType = data['type']?.toString();
+    final messageTransferId =
+        data['id']?.toString() ?? data['transferId']?.toString();
+    // Senders no longer emit `p2p_progress` — the receiver derives progress
+    // from receivedBytes/expectedSize — but builds still rolling out send it
+    // ~10x/second. It falls through to a no-op below; this guard keeps it
+    // from also costing a payload build + sanitize, two Crashlytics log
+    // calls, two buffered log-file lines and a telemetry record per frame,
+    // and from evicting the 250-entry debug ring buildDebugReport needs.
+    final isHighFrequencyMessage = messageType == 'p2p_progress';
+    if (!isHighFrequencyMessage) {
+      _logTransferState('data_channel_message_text',
+          transferId: messageTransferId ?? transferSessionId,
+          data: {'messageType': messageType});
+    }
+    if (_sessionCancelMatches(session, transferId: messageTransferId) &&
+        messageType != 'cancel') {
+      if (!isHighFrequencyMessage) {
+        _logTransferState('data_channel_message_ignored_cancelled',
+            transferId: messageTransferId ?? transferSessionId,
+            data: {'messageType': messageType});
+      }
+      return;
+    }
+    switch (messageType) {
+      case 'crypto_init':
+        await _handleIncomingCryptoInit(session, data,
+            transferSessionId: transferSessionId);
+      case 'crypto_ready':
+        await _handleIncomingCryptoReady(session, data);
+      case 'metadata':
+      case 'metadata_encrypted':
+        await _handleMetadataMessage(session, data,
+            messageType: messageType!,
+            messageTransferId: messageTransferId,
+            transferSessionId: transferSessionId);
+      case 'end':
+        await _handleEndMessage(session, data,
+            transferSessionId: transferSessionId);
+      case 'receive_finalized':
+        _handleReceiveFinalizedMessage(data);
+      case 'accept':
+        session.transferAcceptanceCompleter?.complete(
+          (data['offset'] as num?)?.toInt() ?? 0,
+        );
+      case 'reject':
+        session.transferAcceptanceCompleter?.completeError('Rejected');
+      case 'lan_upgrade_offer':
+      case 'lan_ack':
+      case 'lan_fallback':
+      case 'lan_flush':
+        await _handleLanControlMessage(session, data, messageType!);
+      case 'cancel':
+        final actor = data['actor']?.toString() ?? 'remote';
+        final reason = data['reason']?.toString() ?? 'user_cancelled';
+        await cancelActiveTransfer(
+          transferId: messageTransferId,
+          transferSessionId: transferSessionId,
+          actor: actor,
+          reason: reason,
+          notifyRemote: false,
+        );
+      case 'pause_transfer':
+      case 'resume_transfer':
+        _applyRemoteFlowControl(session,
+            paused: messageType == 'pause_transfer');
+    }
+  }
+
+  void _applyRemoteFlowControl(
+    WebRTCTransferSession session, {
+    required bool paused,
+  }) {
+    if (paused) {
+      session.isPausedByRemote = true;
+      session.flowControlCompleter ??= Completer<void>();
+      Zap.log('FlowControl: Received pause_transfer from remote.');
+    } else {
+      session.isPausedByRemote = false;
+      final completer = session.flowControlCompleter;
+      session.flowControlCompleter = null;
+      if (completer != null && !completer.isCompleted) completer.complete();
+      Zap.log('FlowControl: Received resume_transfer from remote.');
+    }
+  }
+
+  Future<void> _handleMetadataMessage(
+    WebRTCTransferSession session,
+    Map<String, dynamic> data, {
+    required String messageType,
+    required String? messageTransferId,
+    required String? transferSessionId,
+  }) async {
+    if (messageType == 'metadata') {
+      if (_rejectUnencryptedIncomingMetadata(session,
+          transferId: messageTransferId)) {
+        return;
+      }
+      final metadata = IncomingTransferMetadata.fromMap(data);
+      await _handleIncomingMetadata(metadata,
+          transferSessionId: transferSessionId);
+    } else {
+      final metadata = IncomingTransferMetadata.fromMap(
+        await _decryptIncomingMetadata(session, data),
+      );
+      await _handleIncomingMetadata(metadata,
+          transferSessionId: transferSessionId);
+    }
+  }
+
+  Future<void> _handleEndMessage(
+    WebRTCTransferSession session,
+    Map<String, dynamic> data, {
+    required String? transferSessionId,
+  }) async {
+    await _applyIncomingEndTrailer(session, data);
+    session.endSignalPending = true;
+    Zap.log('WebRTC: end received, checking if finalization is ready');
+    _logTransferState('receive_end_pending',
+        transferId: session.incomingTransferId ?? transferSessionId,
+        data: {
+          'receivedBytes': session.receivedBytes,
+          'expectedBytes': session.expectedSize,
+        });
+    await _finalizeIncomingTransferIfReady(
+        transferSessionId: transferSessionId);
+  }
+
+  void _handleReceiveFinalizedMessage(Map<String, dynamic> data) {
+    final finalization = WebRTCTransferFinalization.fromMap(data);
+    _pendingTransferFinalizationAcks
+        .remove(finalization.transferId)
+        ?.complete(finalization);
+    _logTransferState('receive_finalized_ack',
+        transferId: finalization.transferId,
+        data: {
+          'status': finalization.status,
+          if (finalization.detail != null) 'detail': finalization.detail,
+          if (finalization.actor != null) 'actor': finalization.actor,
+          if (finalization.reason != null) 'reason': finalization.reason,
+        });
+  }
+
+  Future<void> _handleLanControlMessage(
+    WebRTCTransferSession session,
+    Map<String, dynamic> data,
+    String messageType,
+  ) async {
+    switch (messageType) {
+      case 'lan_upgrade_offer':
+        await _handleLanUpgradeOffer(session, data);
+      case 'lan_ack':
+        final link = session.lanSend;
+        if (link != null && data['id'] == link.transferId) {
+          link.onAck((data['n'] as num?)?.toInt() ?? 0);
+        }
+      case 'lan_fallback':
+        final link = session.lanSend;
+        if (link != null && data['id'] == link.transferId) {
+          link.onFallback((data['next'] as num?)?.toInt() ?? 0);
+        }
+      case 'lan_flush':
+        _handleLanFlush(session, data);
+    }
   }
 
   /// Handles one arriving binary frame.
@@ -173,65 +240,19 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
     _maybePauseRemoteSender(session, channel: channel);
 
     // Chunk indexes are taken synchronously, so dispatch order fixes order.
-    final decrypted = _decodeIncomingBinaryChunk(session, message.binary, cipher: cipher);
+    final decrypted =
+        _decodeIncomingBinaryChunk(session, message.binary, cipher: cipher);
 
-    session.dataQueue = session.dataQueue.then((_) async {
-      try {
-        if (_sessionCancelMatches(session,
-            transferId: session.incomingTransferId)) {
-          decrypted.ignore();
-          _logTransferState('receive_chunk_ignored_cancelled',
-              transferId: session.incomingTransferId ?? transferSessionId,
-              data: {'chunkBytes': frameBytes});
-          return;
-        }
-        final chunk = await decrypted;
-        if (session.fileSink == null) {
-          if (session.bufferedIncomingChunks.length >= 256) {
-            Zap.log(
-                'WebRTC: Pre-sink buffer cap (256 chunks) exceeded. Closing channel.');
-            unawaited(cancelActiveTransfer(
-              transferId: session.incomingTransferId,
+    session.dataQueue = session.dataQueue
+        .then((_) => _writeQueuedChunk(
+              session,
+              channel: channel,
+              decrypted: decrypted,
+              frameBytes: frameBytes,
+              arrivedAt: arrivedAt,
               transferSessionId: transferSessionId,
-              actor: 'receiver',
-              reason: 'buffer_overflow',
-            ));
-            return;
-          }
-          // Decrypted, not raw: the nonce counter advances per frame, so frames
-          // are only decryptable in arrival order. Buffering them raw and
-          // replaying them through _handleIncomingChunk once the sink opened
-          // wrote ciphertext to the file.
-          session.bufferedIncomingChunks.add(chunk);
-          _logTransferState('receive_chunk_buffered_pre_metadata',
-              transferId: session.incomingTransferId ?? transferSessionId,
-              data: {
-                'chunkBytes': chunk.length,
-                'bufferedCount': session.bufferedIncomingChunks.length,
-              });
-          return;
-        }
-        if (session.incomingTransferId != null &&
-            session.expectedSize > 0 &&
-            session.incomingFirstByteAt == null) {
-          session.incomingFirstByteAt = arrivedAt ?? DateTime.now();
-          _logTransferState('data_channel_first_binary_chunk',
-              transferId: session.incomingTransferId,
-              data: {
-                'chunkBytes': frameBytes,
-                if (session.outgoingStartedAt != null)
-                  'elapsedMs': session.incomingFirstByteAt!
-                      .difference(session.outgoingStartedAt!)
-                      .inMilliseconds,
-              });
-        }
-        await _handleIncomingChunk(chunk, transferSessionId: transferSessionId);
-      } finally {
-        session.pendingWriteBytes -= frameBytes;
-        if (session.pendingWriteBytes < 0) session.pendingWriteBytes = 0;
-        _maybeResumeRemoteSender(session, channel: channel);
-      }
-    }).catchError((e) {
+            ))
+        .catchError((e) {
       Zap.log('Error in dataQueue sequence: $e');
       final transferId = session.incomingTransferId;
       if (transferId != null) {
@@ -243,6 +264,80 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
         ));
       }
     });
+  }
+
+  Future<void> _writeQueuedChunk(
+    WebRTCTransferSession session, {
+    required RTCDataChannel channel,
+    required Future<Uint8List> decrypted,
+    required int frameBytes,
+    required DateTime? arrivedAt,
+    required String? transferSessionId,
+  }) async {
+    try {
+      if (_sessionCancelMatches(session,
+          transferId: session.incomingTransferId)) {
+        decrypted.ignore();
+        _logTransferState('receive_chunk_ignored_cancelled',
+            transferId: session.incomingTransferId ?? transferSessionId,
+            data: {'chunkBytes': frameBytes});
+        return;
+      }
+      final chunk = await decrypted;
+      if (session.fileSink == null) {
+        _bufferChunkBeforeSink(session, chunk,
+            transferSessionId: transferSessionId);
+        return;
+      }
+      if (session.incomingTransferId != null &&
+          session.expectedSize > 0 &&
+          session.incomingFirstByteAt == null) {
+        session.incomingFirstByteAt = arrivedAt ?? DateTime.now();
+        _logTransferState('data_channel_first_binary_chunk',
+            transferId: session.incomingTransferId,
+            data: {
+              'chunkBytes': frameBytes,
+              if (session.outgoingStartedAt != null)
+                'elapsedMs': session.incomingFirstByteAt!
+                    .difference(session.outgoingStartedAt!)
+                    .inMilliseconds,
+            });
+      }
+      await _handleIncomingChunk(chunk, transferSessionId: transferSessionId);
+    } finally {
+      session.pendingWriteBytes -= frameBytes;
+      if (session.pendingWriteBytes < 0) session.pendingWriteBytes = 0;
+      _maybeResumeRemoteSender(session, channel: channel);
+    }
+  }
+
+  void _bufferChunkBeforeSink(
+    WebRTCTransferSession session,
+    Uint8List chunk, {
+    required String? transferSessionId,
+  }) {
+    if (session.bufferedIncomingChunks.length >= 256) {
+      Zap.log(
+          'WebRTC: Pre-sink buffer cap (256 chunks) exceeded. Closing channel.');
+      unawaited(cancelActiveTransfer(
+        transferId: session.incomingTransferId,
+        transferSessionId: transferSessionId,
+        actor: 'receiver',
+        reason: 'buffer_overflow',
+      ));
+      return;
+    }
+    // Decrypted, not raw: the nonce counter advances per frame, so frames
+    // are only decryptable in arrival order. Buffering them raw and
+    // replaying them through _handleIncomingChunk once the sink opened
+    // wrote ciphertext to the file.
+    session.bufferedIncomingChunks.add(chunk);
+    _logTransferState('receive_chunk_buffered_pre_metadata',
+        transferId: session.incomingTransferId ?? transferSessionId,
+        data: {
+          'chunkBytes': chunk.length,
+          'bufferedCount': session.bufferedIncomingChunks.length,
+        });
   }
 
   /// Derives the receive-side watermarks from the session's connection profile,

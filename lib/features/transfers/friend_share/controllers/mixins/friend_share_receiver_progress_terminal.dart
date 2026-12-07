@@ -9,24 +9,12 @@ void _handleFriendShareProgressStatus(
   required String stage,
 }) {
   if (stage == TransferRuntimeStage.completed) {
-    controller._update(
-      localTransferId,
-      status: 'Completed',
-      progress: 1.0,
-      etaRemaining: Duration.zero,
-      phase: TransferUiPhase.completed,
+    _friendShareProgressCompleted(
+      controller,
+      localTransferId: localTransferId,
+      remoteTransferId: remoteTransferId,
+      fileName: fileName,
     );
-    if (Zap.isRegistered<NotificationService>()) {
-      Zap.find<NotificationService>().completeTransferNotification(
-        transferId: remoteTransferId,
-        fileName: fileName,
-        isDownload: true,
-        detail: AppCopy.text('ui9b539395'),
-      );
-    }
-    controller._scheduleCleanup(localTransferId);
-    controller._telemetry.end(localTransferId, 'completed');
-    controller._releaseTransferSlotIfIdle(reason: 'friend_receive_completed');
     return;
   }
 
@@ -56,23 +44,12 @@ void _handleFriendShareProgressStatus(
   }
 
   if (status == TransferProgressStatus.cancelled) {
-    controller._update(
-      localTransferId,
-      status: 'Cancelled',
-      phase: TransferUiPhase.cancelled,
+    _friendShareProgressCancelled(
+      controller,
+      localTransferId: localTransferId,
+      remoteTransferId: remoteTransferId,
+      fileName: fileName,
     );
-    if (Zap.isRegistered<NotificationService>()) {
-      Zap.find<NotificationService>().cancelledTransferNotification(
-        transferId: remoteTransferId,
-        fileName: fileName,
-        isDownload: true,
-        status: 'Transfer cancelled',
-        detail: AppCopy.text('ui7c1c51d0'),
-      );
-    }
-    controller._scheduleCleanup(localTransferId);
-    controller._telemetry.end(localTransferId, 'cancelled');
-    controller._releaseTransferSlotIfIdle(reason: 'friend_receive_cancelled');
     return;
   }
 
@@ -81,6 +58,57 @@ void _handleFriendShareProgressStatus(
     status: 'Receiving…',
     phase: TransferUiPhase.transferring,
   );
+}
+
+void _friendShareProgressCompleted(
+  FriendShareWorkflow controller, {
+  required String localTransferId,
+  required String remoteTransferId,
+  required String fileName,
+}) {
+  controller._update(
+    localTransferId,
+    status: 'Completed',
+    progress: 1.0,
+    etaRemaining: Duration.zero,
+    phase: TransferUiPhase.completed,
+  );
+  if (Zap.isRegistered<NotificationService>()) {
+    Zap.find<NotificationService>().completeTransferNotification(
+      transferId: remoteTransferId,
+      fileName: fileName,
+      isDownload: true,
+      detail: AppCopy.text('ui9b539395'),
+    );
+  }
+  controller._scheduleCleanup(localTransferId);
+  controller._telemetry.end(localTransferId, 'completed');
+  controller._releaseTransferSlotIfIdle(reason: 'friend_receive_completed');
+}
+
+void _friendShareProgressCancelled(
+  FriendShareWorkflow controller, {
+  required String localTransferId,
+  required String remoteTransferId,
+  required String fileName,
+}) {
+  controller._update(
+    localTransferId,
+    status: 'Cancelled',
+    phase: TransferUiPhase.cancelled,
+  );
+  if (Zap.isRegistered<NotificationService>()) {
+    Zap.find<NotificationService>().cancelledTransferNotification(
+      transferId: remoteTransferId,
+      fileName: fileName,
+      isDownload: true,
+      status: 'Transfer cancelled',
+      detail: AppCopy.text('ui7c1c51d0'),
+    );
+  }
+  controller._scheduleCleanup(localTransferId);
+  controller._telemetry.end(localTransferId, 'cancelled');
+  controller._releaseTransferSlotIfIdle(reason: 'friend_receive_cancelled');
 }
 
 void _handleFriendShareProgressWatchError(

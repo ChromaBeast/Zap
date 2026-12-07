@@ -42,7 +42,6 @@ extension FriendShareWebRtcTerminal on FriendShareWorkflow {
     final cancelled = finalization.isCancelled;
     final completed = finalization.isCompleted;
     final skipped = finalization.isSkipped;
-    final savedPath = finalization.path;
     final status = cancelled
         ? 'Cancelled'
         : completed
@@ -51,21 +50,7 @@ extension FriendShareWebRtcTerminal on FriendShareWorkflow {
                 ? 'Skipped existing file'
                 : 'Failed to save file';
     if (cancelled || completed) recordProgress();
-    if (completed && savedPath != null) {
-      _setActions(
-        activeId,
-        primaryLabel: AppCopy.text('ui538b10e9'),
-        primaryAction: () {
-          unawaited(HistoryFileActionsService().openPath(savedPath));
-        },
-        secondaryLabel: AppCopy.text('ui63890d31'),
-        secondaryAction: () {
-          unawaited(HistoryFileActionsService().revealPath(savedPath));
-        },
-      );
-    } else if (cancelled || completed) {
-      _setActions(activeId);
-    }
+    _setFinalizedActions(activeId, finalization);
     _update(
       activeId,
       status: status,
@@ -93,18 +78,7 @@ extension FriendShareWebRtcTerminal on FriendShareWorkflow {
       );
     }
     _scheduleCleanup(activeId);
-    if (cancelled) {
-      _telemetry.end(activeId, 'cancelled', data: {
-        if (finalization.actor != null) 'actor': finalization.actor,
-        if (finalization.reason != null) 'reason': finalization.reason,
-      });
-    } else if (completed) {
-      _telemetry.end(activeId, 'completed');
-    } else {
-      _telemetry.end(activeId, skipped ? 'skipped' : 'failed', data: {
-        if (finalization.detail != null) 'detail': finalization.detail,
-      });
-    }
+    _endFinalizedTelemetry(activeId, finalization);
     _releaseTransferSlotIfIdle(
       reason: cancelled
           ? 'friend_transfer_cancelled'
@@ -112,6 +86,60 @@ extension FriendShareWebRtcTerminal on FriendShareWorkflow {
               ? 'friend_receive_file_saved'
               : 'friend_receive_file_terminal',
     );
+    _toastFinalized(finalization, status: status);
+  }
+
+  void _setFinalizedActions(
+    String activeId,
+    WebRTCTransferFinalization finalization,
+  ) {
+    final cancelled = finalization.isCancelled;
+    final completed = finalization.isCompleted;
+    final savedPath = finalization.path;
+    if (completed && savedPath != null) {
+      _setActions(
+        activeId,
+        primaryLabel: AppCopy.text('ui538b10e9'),
+        primaryAction: () {
+          unawaited(HistoryFileActionsService().openPath(savedPath));
+        },
+        secondaryLabel: AppCopy.text('ui63890d31'),
+        secondaryAction: () {
+          unawaited(HistoryFileActionsService().revealPath(savedPath));
+        },
+      );
+    } else if (cancelled || completed) {
+      _setActions(activeId);
+    }
+  }
+
+  void _endFinalizedTelemetry(
+    String activeId,
+    WebRTCTransferFinalization finalization,
+  ) {
+    if (finalization.isCancelled) {
+      _telemetry.end(activeId, 'cancelled', data: {
+        if (finalization.actor != null) 'actor': finalization.actor,
+        if (finalization.reason != null) 'reason': finalization.reason,
+      });
+    } else if (finalization.isCompleted) {
+      _telemetry.end(activeId, 'completed');
+    } else {
+      _telemetry
+          .end(activeId, finalization.isSkipped ? 'skipped' : 'failed', data: {
+        if (finalization.detail != null) 'detail': finalization.detail,
+      });
+    }
+  }
+
+  void _toastFinalized(
+    WebRTCTransferFinalization finalization, {
+    required String status,
+  }) {
+    final cancelled = finalization.isCancelled;
+    final completed = finalization.isCompleted;
+    final skipped = finalization.isSkipped;
+    final savedPath = finalization.path;
     if (cancelled) {
       AppToast.info(AppCopy.text('ui35eb80b5'), detail: finalization.detail);
     } else if (completed && savedPath != null) {

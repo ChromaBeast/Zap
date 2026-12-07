@@ -69,29 +69,7 @@ extension LanDirectTransportServiceReceiveBundle on LanDirectTransportService {
         for (final plan in plans)
           if (plan.action == 'receive') plan,
       ];
-      try {
-        for (final plan in receiving) {
-          await _receiveBody(reader, plan, readTrailer: false);
-        }
-        final totalBytes = receiving.fold<int>(0, (sum, p) => sum + p.size);
-        final trailer = await reader.readFrame(
-          timeout: LanDirectTransportService.resultTimeoutFor(totalBytes),
-        );
-        final digests = trailer['sha256'];
-        final valid = trailer.type == 'bundle_trailer' &&
-            digests is List &&
-            digests.length == receiving.length;
-        for (var i = 0; i < receiving.length; i++) {
-          _takeTrailerDigest(receiving[i], valid, valid ? digests[i] : null);
-        }
-      } catch (error) {
-        // Files received before the failure, and those never reached, end
-        // with it; resumable partials stay for the next attempt.
-        for (final plan in receiving) {
-          await _abandonIncoming(plan, error);
-        }
-        rethrow;
-      }
+      await _receiveBundleBodies(reader, receiving);
 
       final saved = <_IncomingPlan, String?>{};
       for (final plan in receiving) {
@@ -115,6 +93,36 @@ extension LanDirectTransportServiceReceiveBundle on LanDirectTransportService {
       for (final plan in plans) {
         _activeSockets.remove(plan.transferId);
       }
+    }
+  }
+
+  /// Reads every body and the shared trailer; a failure abandons all of them.
+  Future<void> _receiveBundleBodies(
+    _SocketReader reader,
+    List<_IncomingPlan> receiving,
+  ) async {
+    try {
+      for (final plan in receiving) {
+        await _receiveBody(reader, plan, readTrailer: false);
+      }
+      final totalBytes = receiving.fold<int>(0, (sum, p) => sum + p.size);
+      final trailer = await reader.readFrame(
+        timeout: LanDirectTransportService.resultTimeoutFor(totalBytes),
+      );
+      final digests = trailer['sha256'];
+      final valid = trailer.type == 'bundle_trailer' &&
+          digests is List &&
+          digests.length == receiving.length;
+      for (var i = 0; i < receiving.length; i++) {
+        _takeTrailerDigest(receiving[i], valid, valid ? digests[i] : null);
+      }
+    } catch (error) {
+      // Files received before the failure, and those never reached, end
+      // with it; resumable partials stay for the next attempt.
+      for (final plan in receiving) {
+        await _abandonIncoming(plan, error);
+      }
+      rethrow;
     }
   }
 

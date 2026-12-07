@@ -66,6 +66,124 @@ extension OfflineNearbyServer on OfflineNearbyService {
     }
   }
 
+  Future<_FriendLanAuthorization?> _authorizeFriendSession(
+    Map<String, dynamic> data,
+  ) async {
+    final friendSessionId = data['friendSessionId'] as String?;
+    final authorization = friendSessionId == null
+        ? null
+        : await _loadFriendLanAuthorization(
+            senderUid: data['senderUid'] as String? ?? '',
+            senderDeviceId: data['senderDeviceId'] as String? ?? '',
+            targetDeviceId: data['targetDeviceId'] as String? ?? '',
+            sessionId: friendSessionId,
+          );
+    if (friendSessionId != null && authorization == null) {
+      throw const _OfflineNearbyRequestRefused('friend-session-invalid');
+    }
+    return authorization;
+  }
+
+  Future<Map<String, dynamic>> _decryptIncomingRequest(
+    Map<String, dynamic> data,
+    _OfflineNearbySecureSession session, {
+    required String requestId,
+    required String claimedSenderUid,
+    required bool authorized,
+  }) async {
+    final payload = _OfflineNearbyEncryptedPayload.fromJson(
+      Map<String, dynamic>.from((data['payload'] as Map?) ?? const {}),
+    );
+    final decrypted = await _decryptJson(
+      session,
+      payload,
+      context: 'request:$requestId',
+    );
+    final senderUid = decrypted['senderUid'] as String?;
+    if (authorized && senderUid != claimedSenderUid) {
+      throw const _OfflineNearbyRequestRefused('sender-mismatch');
+    }
+    if (!session.friendAuthenticated) {
+      // Without a commitment the code could be ground; see the reveal.
+      final commitment = decrypted['codeCommitment'];
+      if (commitment is! String || commitment.isEmpty) {
+        throw const _OfflineNearbyRequestRefused('code-commitment-required');
+      }
+      session.senderCommitment = commitment;
+    }
+    return decrypted;
+  }
+
+  List<_OfflineNearbyRequestFile> _requestedFiles(
+    Map<String, dynamic> decrypted,
+    _OfflineNearbySecureSession session,
+  ) {
+    final files = ((decrypted['files'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((item) => _OfflineNearbyRequestFile.fromJson(
+              Map<String, dynamic>.from(item),
+            ))
+        .toList(growable: false);
+    if (session.friendPreaccepted &&
+        (session.friendAcceptedTransferIds == null ||
+            files.isEmpty ||
+            files.any((file) => !session.friendAcceptedTransferIds!
+                .contains(file.transferId)))) {
+      throw const _OfflineNearbyRequestRefused('file-not-accepted');
+    }
+    return files;
+  }
+
+  /// Asks the user, then answers the sender with the accepted file ids.
+  Future<void> _answerIncomingRequest(
+    HttpRequest request,
+    _OfflineNearbySecureSession session, {
+    required String requestId,
+    required String senderName,
+    required String? senderUid,
+    required List<_OfflineNearbyRequestFile> files,
+  }) async {
+    final accepted = await _promptIncomingRequest(
+      requestId,
+      senderName,
+      files,
+      senderUid: senderUid,
+      secureSession: session,
+    );
+    if (accepted == null ||
+        accepted.files.isEmpty ||
+        accepted.files.values.every(
+          (file) => session.isTransferCancelled(file.transferId),
+        )) {
+      await _writeJson(
+        request.response,
+        HttpStatus.conflict,
+        {'accepted': false, 'acceptedFileIds': const <String>[]},
+      );
+      return;
+    }
+    _acceptedRequests[requestId] = accepted;
+    _secureSessions[requestId] = session;
+    if (!session.friendAuthenticated) {
+      session.receiverNonce = OfflineNearbyPairing.newNonce();
+    }
+    await _writeJson(
+      request.response,
+      HttpStatus.ok,
+      {
+        'accepted': true,
+        'deferredSha256': true,
+        'deferredSha256Proof': _confirmProof(session),
+        'acceptedFileIds': accepted.files.keys.toList(growable: false),
+        if (session.receiverNonce != null)
+          'codeNonce': OfflineNearbyPairing.encodeNonce(session.receiverNonce!),
+      },
+    );
+    // A code-verified session shows its code once the sender reveals.
+    session.senderLabel = senderName;
+    if (session.friendAuthenticated) session.receiverReady = true;
+  }
+
   Future<void> _handleIncomingRequest(HttpRequest request) async {
     try {
       final data = await _readJsonRequest(
@@ -73,105 +191,38 @@ extension OfflineNearbyServer on OfflineNearbyService {
         maxContentLength: OfflineNearbyService._maxRequestPayloadBytes,
       );
       final requestId = data['requestId'] as String? ?? '';
-      final senderPublicKey = data['senderPublicKey'] as String? ?? '';
-      final friendSessionId = data['friendSessionId'] as String?;
       final claimedSenderUid = data['senderUid'] as String? ?? '';
-      final authorization = friendSessionId == null
-          ? null
-          : await _loadFriendLanAuthorization(
-              senderUid: claimedSenderUid,
-              senderDeviceId: data['senderDeviceId'] as String? ?? '',
-              targetDeviceId: data['targetDeviceId'] as String? ?? '',
-              sessionId: friendSessionId,
-            );
-      if (friendSessionId != null && authorization == null) {
-        throw const _OfflineNearbyRequestRefused('friend-session-invalid');
-      }
+      final authorization = await _authorizeFriendSession(data);
       final session = await _createSecureSession(
         requestId,
-        senderPublicKey,
+        data['senderPublicKey'] as String? ?? '',
         friendSecret: authorization?.secret,
         friendPreaccepted: authorization?.preaccepted ?? false,
         friendAcceptedTransferIds: authorization?.acceptedTransferIds,
       );
-      final payload = _OfflineNearbyEncryptedPayload.fromJson(
-        Map<String, dynamic>.from((data['payload'] as Map?) ?? const {}),
-      );
-      final decrypted = await _decryptJson(
+      final decrypted = await _decryptIncomingRequest(
+        data,
         session,
-        payload,
-        context: 'request:$requestId',
+        requestId: requestId,
+        claimedSenderUid: claimedSenderUid,
+        authorized: authorization != null,
       );
       final senderName = decrypted['senderName'] as String? ?? 'Nearby device';
       final senderUid = decrypted['senderUid'] as String?;
-      if (authorization != null && senderUid != claimedSenderUid) {
-        throw const _OfflineNearbyRequestRefused('sender-mismatch');
-      }
-      if (!session.friendAuthenticated) {
-        // Without a commitment the code could be ground; see the reveal.
-        final commitment = decrypted['codeCommitment'];
-        if (commitment is! String || commitment.isEmpty) {
-          throw const _OfflineNearbyRequestRefused('code-commitment-required');
-        }
-        session.senderCommitment = commitment;
-      }
-      final files = ((decrypted['files'] as List?) ?? const [])
-          .whereType<Map>()
-          .map((item) => _OfflineNearbyRequestFile.fromJson(
-                Map<String, dynamic>.from(item),
-              ))
-          .toList(growable: false);
-      if (session.friendPreaccepted &&
-          (session.friendAcceptedTransferIds == null ||
-              files.isEmpty ||
-              files.any((file) => !session.friendAcceptedTransferIds!
-                  .contains(file.transferId)))) {
-        throw const _OfflineNearbyRequestRefused('file-not-accepted');
-      }
+      final files = _requestedFiles(decrypted, session);
       if (files.any((file) => file.deferredSha256 && file.sha256 != null)) {
         await _writeJson(request.response, HttpStatus.badRequest,
             {'accepted': false, 'error': 'invalid-integrity-mode'});
         return;
       }
-      final accepted = await _promptIncomingRequest(
-        requestId,
-        senderName,
-        files,
+      await _answerIncomingRequest(
+        request,
+        session,
+        requestId: requestId,
+        senderName: senderName,
         senderUid: senderUid,
-        secureSession: session,
+        files: files,
       );
-      if (accepted == null ||
-          accepted.files.isEmpty ||
-          accepted.files.values.every(
-            (file) => session.isTransferCancelled(file.transferId),
-          )) {
-        await _writeJson(
-          request.response,
-          HttpStatus.conflict,
-          {'accepted': false, 'acceptedFileIds': const <String>[]},
-        );
-        return;
-      }
-      _acceptedRequests[requestId] = accepted;
-      _secureSessions[requestId] = session;
-      if (!session.friendAuthenticated) {
-        session.receiverNonce = OfflineNearbyPairing.newNonce();
-      }
-      await _writeJson(
-        request.response,
-        HttpStatus.ok,
-        {
-          'accepted': true,
-          'deferredSha256': true,
-          'deferredSha256Proof': _confirmProof(session),
-          'acceptedFileIds': accepted.files.keys.toList(growable: false),
-          if (session.receiverNonce != null)
-            'codeNonce': OfflineNearbyPairing.encodeNonce(session.receiverNonce!),
-        },
-      );
-      // A code-verified session shows its code once the sender reveals.
-      session.senderLabel = senderName;
-      if (session.friendAuthenticated) session.receiverReady = true;
     } on OfflineNearbyJsonRequestException catch (error) {
       await _writeJson(
         request.response,

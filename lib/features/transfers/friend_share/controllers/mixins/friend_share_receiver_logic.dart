@@ -18,9 +18,7 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
           detail: AppCopy.text('uiae9f3da4'),
         );
       }
-      _handledRequestIds.remove(request.id);
-      _transfers.remove(_requestTransferId(request.id));
-      _requestActionsInFlight.remove(request.id);
+      _forgetAcceptAttempt(request);
       return false;
     }
 
@@ -29,9 +27,7 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
       context: 'friend_receive:$requestId',
       kind: WebRTCTransferAdmissionKind.receive,
     )) {
-      _handledRequestIds.remove(request.id);
-      _transfers.remove(_requestTransferId(request.id));
-      _requestActionsInFlight.remove(request.id);
+      _forgetAcceptAttempt(request);
       return false;
     }
 
@@ -56,9 +52,7 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
         requestId,
         reason: 'friend_receive_not_ready',
       );
-      _handledRequestIds.remove(request.id);
-      _transfers.remove(_requestTransferId(request.id));
-      _requestActionsInFlight.remove(request.id);
+      _forgetAcceptAttempt(request);
       return false;
     }
 
@@ -73,6 +67,28 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
       return false;
     }
 
+    _watchAcceptedRequest(request, files);
+
+    if (allowUiFeedback) {
+      AppToast.info(
+        AppCopy.text('ui9021f278'),
+        detail: AppCopy.text('ui92243173'),
+      );
+    }
+    _requestActionsInFlight.remove(request.id);
+    return true;
+  }
+
+  void _forgetAcceptAttempt(TransferRequest request) {
+    _handledRequestIds.remove(request.id);
+    _transfers.remove(_requestTransferId(request.id));
+    _requestActionsInFlight.remove(request.id);
+  }
+
+  void _watchAcceptedRequest(
+    TransferRequest request,
+    List<TransferRequestFile> files,
+  ) {
     if (files.isNotEmpty) {
       _watchFriendShareAcceptedFiles(
         this,
@@ -89,15 +105,6 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
         senderLabel: request.senderName ?? request.senderId,
       );
     }
-
-    if (allowUiFeedback) {
-      AppToast.info(
-        AppCopy.text('ui9021f278'),
-        detail: AppCopy.text('ui92243173'),
-      );
-    }
-    _requestActionsInFlight.remove(request.id);
-    return true;
   }
 
   Future<bool> _submitAcceptedRequest({
@@ -156,9 +163,7 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
       Zap.log('FriendShare: acceptRequest failed: $e');
     }
 
-    _handledRequestIds.remove(request.id);
-    _transfers.remove(_requestTransferId(request.id));
-    _requestActionsInFlight.remove(request.id);
+    _forgetAcceptAttempt(request);
     return false;
   }
 }

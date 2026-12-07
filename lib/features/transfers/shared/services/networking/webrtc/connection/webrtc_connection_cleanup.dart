@@ -67,15 +67,11 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     final sessionId = targetTransferSessionId;
     final targetSession = _sessionStore.sessionFor(sessionId);
     if (targetSession == null) {
-      Zap.log(
-          'WebRTC: cleanup requested for missing transfer session $sessionId');
-      if (!preserveTransferSlot) {
-        _admissionRegistry.removeByTransferId(sessionId);
-      }
-      _logTransferState('connection_artifacts_reset_missing_session', data: {
-        'reason': reason,
-        'targetTransferSessionId': targetTransferSessionId,
-      });
+      _cleanupMissingSession(
+        sessionId,
+        reason: reason,
+        preserveTransferSlot: preserveTransferSlot,
+      );
       return;
     }
 
@@ -130,6 +126,22 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     });
 
     _goOfflineIfIdleInBackground();
+  }
+
+  void _cleanupMissingSession(
+    String sessionId, {
+    required String reason,
+    required bool preserveTransferSlot,
+  }) {
+    Zap.log(
+        'WebRTC: cleanup requested for missing transfer session $sessionId');
+    if (!preserveTransferSlot) {
+      _admissionRegistry.removeByTransferId(sessionId);
+    }
+    _logTransferState('connection_artifacts_reset_missing_session', data: {
+      'reason': reason,
+      'targetTransferSessionId': sessionId,
+    });
   }
 
   void _resetAllConnectionArtifacts({

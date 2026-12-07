@@ -3,62 +3,7 @@ part of '../remote_share_workflow.dart';
 mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
   void _initWebRTC() {
     _progressListener = (transferId, progress) {
-      final id = _activeRemoteTransfers.any((t) => t.id == transferId)
-          ? transferId
-          : _currentTransferId;
-      if (id == null) return;
-      final idx = _activeRemoteTransfers.indexWhere((t) => t.id == id);
-      if (idx == -1) return;
-      final transfer = _activeRemoteTransfers[idx];
-      // The sender can emit one more progress event after a cancel lands
-      // (between its last cancel check and channel.send returning); it must
-      // not revive the row or re-post an ongoing notification.
-      if (transfer.phase.isTerminal) return;
-      _updateTransfer(
-        id,
-        progress: progress,
-        transferredBytes: transfer.totalBytes == null
-            ? null
-            : (progress * transfer.totalBytes!).round(),
-        status: progress >= 1.0 ? 'Finalizing…' : 'Transferring…',
-        phase: progress >= 1.0
-            ? TransferUiPhase.verifying
-            : TransferUiPhase.transferring,
-      );
-      _setLiveCancelAction(id);
-      final runtimeOwner = _transferRuntimeOwners[id];
-      if (!transfer.isDownload) {
-        unawaited(_progressService.updateProgress(id, progress));
-      } else if (runtimeOwner != null) {
-        unawaited(_progressService.markReceiverReceiving(
-          senderUid: runtimeOwner,
-          transferId: id,
-          progress: progress,
-        ));
-        if (progress >= 1.0) {
-          unawaited(_progressService.markReceiverFinalizing(
-            senderUid: runtimeOwner,
-            transferId: id,
-          ));
-        }
-      }
-      final nowMs = DateTime.now().millisecondsSinceEpoch;
-      final shouldNotify = progress >= 1.0 ||
-          _progressService.throttleGate
-              .shouldUpdateUi(id, progress, nowMs: nowMs);
-      if (shouldNotify && Zap.isRegistered<NotificationService>()) {
-        _progressService.throttleGate.recordUiUpdate(id, nowMs: nowMs);
-        Zap.find<NotificationService>().updateTransferProgressNotification(
-          transferId: id,
-          fileName: transfer.fileName,
-          isDownload: transfer.isDownload,
-          progress: progress >= 1.0 ? 0.99 : progress,
-          status: progress >= 1.0 ? 'Finalizing…' : 'Transferring…',
-          stage: progress >= 1.0
-              ? TransferNotificationStage.finalizing
-              : TransferNotificationStage.transferring,
-        );
-      }
+      _handleTransferProgress(transferId, progress);
     };
     _webRTCManager.addProgressListener(_progressListener!);
 
@@ -107,6 +52,65 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
       return true;
     };
     _webRTCManager.addIncomingFileRequestHandler(_incomingRequestHandler!);
+  }
+
+  void _handleTransferProgress(String transferId, double progress) {
+    final id = _activeRemoteTransfers.any((t) => t.id == transferId)
+        ? transferId
+        : _currentTransferId;
+    if (id == null) return;
+    final idx = _activeRemoteTransfers.indexWhere((t) => t.id == id);
+    if (idx == -1) return;
+    final transfer = _activeRemoteTransfers[idx];
+    // The sender can emit one more progress event after a cancel lands
+    // (between its last cancel check and channel.send returning); it must
+    // not revive the row or re-post an ongoing notification.
+    if (transfer.phase.isTerminal) return;
+    _updateTransfer(
+      id,
+      progress: progress,
+      transferredBytes: transfer.totalBytes == null
+          ? null
+          : (progress * transfer.totalBytes!).round(),
+      status: progress >= 1.0 ? 'Finalizing…' : 'Transferring…',
+      phase: progress >= 1.0
+          ? TransferUiPhase.verifying
+          : TransferUiPhase.transferring,
+    );
+    _setLiveCancelAction(id);
+    final runtimeOwner = _transferRuntimeOwners[id];
+    if (!transfer.isDownload) {
+      unawaited(_progressService.updateProgress(id, progress));
+    } else if (runtimeOwner != null) {
+      unawaited(_progressService.markReceiverReceiving(
+        senderUid: runtimeOwner,
+        transferId: id,
+        progress: progress,
+      ));
+      if (progress >= 1.0) {
+        unawaited(_progressService.markReceiverFinalizing(
+          senderUid: runtimeOwner,
+          transferId: id,
+        ));
+      }
+    }
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    final shouldNotify = progress >= 1.0 ||
+        _progressService.throttleGate
+            .shouldUpdateUi(id, progress, nowMs: nowMs);
+    if (shouldNotify && Zap.isRegistered<NotificationService>()) {
+      _progressService.throttleGate.recordUiUpdate(id, nowMs: nowMs);
+      Zap.find<NotificationService>().updateTransferProgressNotification(
+        transferId: id,
+        fileName: transfer.fileName,
+        isDownload: transfer.isDownload,
+        progress: progress >= 1.0 ? 0.99 : progress,
+        status: progress >= 1.0 ? 'Finalizing…' : 'Transferring…',
+        stage: progress >= 1.0
+            ? TransferNotificationStage.finalizing
+            : TransferNotificationStage.transferring,
+      );
+    }
   }
 
   void _disposeWebRTC() {

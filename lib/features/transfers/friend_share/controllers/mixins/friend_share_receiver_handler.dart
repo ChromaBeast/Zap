@@ -41,69 +41,87 @@ extension FriendShareReceiverHandler on FriendShareWorkflow {
         continue;
       }
       pendingIds.add(_requestTransferId(req.id));
-      final transferId = _requestTransferId(req.id);
-      final senderLabel = req.senderName ?? req.senderId;
-      final batchCount = req.files.isNotEmpty ? req.files.length : 1;
-      _transfers[transferId] = (_transfers[transferId] ??
-              ActiveTransfer(
-                id: transferId,
-                fileName: _requestSummaryName(req),
-                status: 'Waiting for your decision',
-                progress: 0.0,
-                isDownload: true,
-                targetLabel: senderLabel,
-                batchIndex: 1,
-                batchCount: batchCount,
-                phase: TransferUiPhase.waiting,
-              ))
-          .copyWith(
-        fileName: _requestSummaryName(req),
-        status: 'Waiting for your decision',
+      _upsertPendingRequestCard(req);
+    }
+    _removeStalePendingRequestCards(pendingIds);
+  }
+
+  void _upsertPendingRequestCard(TransferRequest req) {
+    final transferId = _requestTransferId(req.id);
+    final senderLabel = req.senderName ?? req.senderId;
+    final batchCount = req.files.isNotEmpty ? req.files.length : 1;
+    _transfers[transferId] = (_transfers[transferId] ??
+            ActiveTransfer(
+              id: transferId,
+              fileName: _requestSummaryName(req),
+              status: 'Waiting for your decision',
+              progress: 0.0,
+              isDownload: true,
+              targetLabel: senderLabel,
+              batchIndex: 1,
+              batchCount: batchCount,
+              phase: TransferUiPhase.waiting,
+            ))
+        .copyWith(
+      fileName: _requestSummaryName(req),
+      status: 'Waiting for your decision',
+      detail: _requestDetail(req),
+      targetLabel: senderLabel,
+      batchIndex: 1,
+      batchCount: batchCount,
+      phase: TransferUiPhase.waiting,
+    );
+    _setActions(
+      transferId,
+      primaryLabel: AppCopy.text('ui50b26149'),
+      primaryAction: () {
+        _update(
+          transferId,
+          status: 'Connecting to sender…',
+          detail: _requestDetail(req),
+          targetLabel: senderLabel,
+          batchIndex: 1,
+          batchCount: batchCount,
+          phase: TransferUiPhase.preparing,
+        );
+        _setActions(transferId);
+        unawaited(_promptRequestAcceptance(req));
+      },
+      secondaryLabel: AppCopy.text('ui58eaef39'),
+      secondaryAction: () => _declineRequestCard(
+        req,
+        transferId: transferId,
+        senderLabel: senderLabel,
+        batchCount: batchCount,
+      ),
+    );
+  }
+
+  void _declineRequestCard(
+    TransferRequest req, {
+    required String transferId,
+    required String? senderLabel,
+    required int batchCount,
+  }) {
+    if (!_requestActionsInFlight.add(req.id)) return;
+    _handledRequestIds.add(req.id);
+    _update(transferId,
+        status: 'Declining…',
         detail: _requestDetail(req),
         targetLabel: senderLabel,
         batchIndex: 1,
         batchCount: batchCount,
-        phase: TransferUiPhase.waiting,
-      );
-      _setActions(
-        transferId,
-        primaryLabel: AppCopy.text('ui50b26149'),
-        primaryAction: () {
-          _update(
-            transferId,
-            status: 'Connecting to sender…',
-            detail: _requestDetail(req),
-            targetLabel: senderLabel,
-            batchIndex: 1,
-            batchCount: batchCount,
-            phase: TransferUiPhase.preparing,
-          );
-          _setActions(transferId);
-          unawaited(_promptRequestAcceptance(req));
-        },
-        secondaryLabel: AppCopy.text('ui58eaef39'),
-        secondaryAction: () {
-          if (!_requestActionsInFlight.add(req.id)) return;
-          _handledRequestIds.add(req.id);
-          _update(transferId,
-              status: 'Declining…',
-              detail: _requestDetail(req),
-              targetLabel: senderLabel,
-              batchIndex: 1,
-              batchCount: batchCount,
-              phase: TransferUiPhase.cancelled);
-          _setActions(transferId);
-          _requestService.rejectRequest(req.id).catchError((Object error) {
-            Zap.log(
-                'FriendShareReceiverHandler: Failed to reject request: $error');
-          }).whenComplete(() {
-            _requestActionsInFlight.remove(req.id);
-            _transfers.remove(transferId);
-          });
-        },
-      );
-    }
+        phase: TransferUiPhase.cancelled);
+    _setActions(transferId);
+    _requestService.rejectRequest(req.id).catchError((Object error) {
+      Zap.log('FriendShareReceiverHandler: Failed to reject request: $error');
+    }).whenComplete(() {
+      _requestActionsInFlight.remove(req.id);
+      _transfers.remove(transferId);
+    });
+  }
 
+  void _removeStalePendingRequestCards(Set<String> pendingIds) {
     final staleIds = _transfers.keys.where((id) {
       if (!id.startsWith('friend_request:')) return false;
       final reqId = id.substring('friend_request:'.length);

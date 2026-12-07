@@ -70,21 +70,14 @@ extension TransferProgressServiceLifecycle on TransferProgressService {
     final resolvedTransferred = bytesTransferred ??
         (resolvedTotalBytes <= 0 ? 0 : (resolvedTotalBytes * progress).round());
 
-    if (!_throttleGate.shouldWrite(
-      transferId,
-      progress,
-      nowMs: now,
-    )) {
-      // Still emit a UI snapshot on the lighter UI cadence (≥100 ms)
-      if (_throttleGate.shouldUpdateUi(transferId, progress, nowMs: now)) {
-        _throttleGate.recordUiUpdate(transferId, nowMs: now);
-        recordProgressSnapshot(
-          transferId: transferId,
-          transferredBytes: resolvedTransferred,
-          totalBytes: resolvedTotalBytes,
-          nowMs: now,
-        );
-      }
+    if (!_throttleGate.shouldWrite(transferId, progress, nowMs: now)) {
+      _recordThrottledUiSnapshot(
+        transferId,
+        progress,
+        nowMs: now,
+        transferredBytes: resolvedTransferred,
+        totalBytes: resolvedTotalBytes,
+      );
       return;
     }
 
@@ -95,14 +88,78 @@ extension TransferProgressServiceLifecycle on TransferProgressService {
       totalBytes: resolvedTotalBytes,
       nowMs: now,
     );
+    _throttleGate.recordWrite(transferId, progress, nowMs: now);
 
-    _throttleGate.recordWrite(
-      transferId,
-      progress,
-      nowMs: now,
+    await _writeRuntime(
+      'transfers/$uid/$transferId',
+      _progressPayload(
+        progress,
+        resolvedTransferred: resolvedTransferred,
+        resolvedTotalBytes: resolvedTotalBytes,
+        progressSnapshot: progressSnapshot,
+        routeKind: routeKind,
+        connectionSubtype: connectionSubtype,
+        fallbackUsed: fallbackUsed,
+        fallbackChain: fallbackChain,
+        setupLatencyMs: setupLatencyMs,
+        averageThroughputKbps: averageThroughputKbps,
+        authorizationMode: authorizationMode,
+        verificationState: verificationState,
+        verificationDetail: verificationDetail,
+        encryptionMode: encryptionMode,
+        tuningProfile: tuningProfile,
+      ),
     );
+    // Skip the keepalive on the final update: the session is finalized and
+    // released around now, so the server would answer not-found.
+    if (progress < 1.0) _scheduleSessionKeepAlive(transferId);
+    if (progress >= 1.0) {
+      // Delegate to markDone() so the RTDB node reaches progress=1.0 and
+      // the receiver watcher can observe the terminal state correctly.
+      // markDone() handles _markTransferInactive, throttle clear, and cleanup.
+      await markDone(transferId);
+    }
+  }
 
-    await _writeRuntime('transfers/$uid/$transferId', {
+  /// Still emits a UI snapshot on the lighter UI cadence (≥100 ms) when the
+  /// remote write is throttled.
+  void _recordThrottledUiSnapshot(
+    String transferId,
+    double progress, {
+    required int nowMs,
+    required int transferredBytes,
+    required int totalBytes,
+  }) {
+    if (!_throttleGate.shouldUpdateUi(transferId, progress, nowMs: nowMs)) {
+      return;
+    }
+    _throttleGate.recordUiUpdate(transferId, nowMs: nowMs);
+    recordProgressSnapshot(
+      transferId: transferId,
+      transferredBytes: transferredBytes,
+      totalBytes: totalBytes,
+      nowMs: nowMs,
+    );
+  }
+
+  Map<String, Object?> _progressPayload(
+    double progress, {
+    required int resolvedTransferred,
+    required int resolvedTotalBytes,
+    required TransferProgressSnapshot progressSnapshot,
+    String? routeKind,
+    String? connectionSubtype,
+    bool? fallbackUsed,
+    List<String>? fallbackChain,
+    int? setupLatencyMs,
+    double? averageThroughputKbps,
+    String? authorizationMode,
+    String? verificationState,
+    String? verificationDetail,
+    String? encryptionMode,
+    String? tuningProfile,
+  }) {
+    return {
       'progress': progress >= 1.0 ? 1.0 : progress,
       'status': progress >= 1.0
           ? TransferProgressStatus.done
@@ -133,16 +190,7 @@ extension TransferProgressServiceLifecycle on TransferProgressService {
           ? TransferRuntimeEndpointState.finalizing
           : TransferRuntimeEndpointState.transferring,
       'updatedAt': ServerValue.timestamp,
-    });
-    // Skip the keepalive on the final update: the session is finalized and
-    // released around now, so the server would answer not-found.
-    if (progress < 1.0) _scheduleSessionKeepAlive(transferId);
-    if (progress >= 1.0) {
-      // Delegate to markDone() so the RTDB node reaches progress=1.0 and
-      // the receiver watcher can observe the terminal state correctly.
-      // markDone() handles _markTransferInactive, throttle clear, and cleanup.
-      await markDone(transferId);
-    }
+    };
   }
 
   Future<void> markDone(String transferId) async {

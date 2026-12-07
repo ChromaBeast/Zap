@@ -30,27 +30,9 @@ extension LanDirectTransportServiceSendBundle on LanDirectTransportService {
             },
         ],
       }));
-      final decisionFrame =
-          await reader.readFrame(timeout: LanDirectTransportService._frameTimeout);
-      final decisions = decisionFrame['decisions'];
-      if (decisionFrame.type != 'bundle_decision' ||
-          decisions is! List ||
-          decisions.length != indexes.length) {
-        throw StateError('Recipient sent an invalid bundle decision.');
-      }
-
-      // Every decision is applied before anything is sent, so a rejection
-      // fails its card and stops the batch before bytes move.
-      final receiving = <int>[];
-      final offsets = <int, int>{};
-      for (var k = 0; k < indexes.length; k++) {
-        final offset = await _applyDecision(job, job.files[indexes[k]], ids[k],
-            Map<String, dynamic>.from(decisions[k] as Map));
-        if (offset != null) {
-          receiving.add(k);
-          offsets[k] = offset;
-        }
-      }
+      final decisions = await _readBundleDecisions(reader, indexes.length);
+      final offsets = await _applyBundleDecisions(job, indexes, ids, decisions);
+      final receiving = offsets.keys.toList();
 
       final digests = <String?>[];
       var totalBytes = 0;
@@ -68,32 +50,77 @@ extension LanDirectTransportServiceSendBundle on LanDirectTransportService {
           computeHash: true,
         ));
       }
-      await connection.guard(_writeFrame(
-          socket, {'type': 'bundle_trailer', 'sha256': digests}));
+      await connection.guard(
+          _writeFrame(socket, {'type': 'bundle_trailer', 'sha256': digests}));
 
       final resultFrame = await reader.readFrame(
           timeout: LanDirectTransportService.resultTimeoutFor(totalBytes));
-      final results = resultFrame['results'];
-      if (resultFrame.type != 'bundle_result' ||
-          results is! List ||
-          results.length != receiving.length) {
-        throw StateError('Recipient sent an invalid bundle result.');
-      }
-      Object? firstFailure;
-      for (var r = 0; r < receiving.length; r++) {
-        final k = receiving[r];
-        try {
-          await _applyResult(job, job.files[indexes[k]], ids[k],
-              Map<String, dynamic>.from(results[r] as Map));
-        } catch (error) {
-          firstFailure ??= error;
-        }
-      }
-      if (firstFailure != null) throw firstFailure;
+      await _applyBundleResults(job, indexes, ids, receiving, resultFrame);
     } finally {
       for (final id in ids) {
         _activeSockets.remove(id);
       }
     }
+  }
+
+  Future<List<dynamic>> _readBundleDecisions(
+    _SocketReader reader,
+    int expected,
+  ) async {
+    final decisionFrame = await reader.readFrame(
+        timeout: LanDirectTransportService._frameTimeout);
+    final decisions = decisionFrame['decisions'];
+    if (decisionFrame.type != 'bundle_decision' ||
+        decisions is! List ||
+        decisions.length != expected) {
+      throw StateError('Recipient sent an invalid bundle decision.');
+    }
+    return decisions;
+  }
+
+  /// Every decision is applied before anything is sent, so a rejection fails
+  /// its card and stops the batch before bytes move. Returns the start offset
+  /// of each accepted file, keyed by its position in the bundle.
+  Future<Map<int, int>> _applyBundleDecisions(
+    _LanSendJob job,
+    List<int> indexes,
+    List<String> ids,
+    List<dynamic> decisions,
+  ) async {
+    final offsets = <int, int>{};
+    for (var k = 0; k < indexes.length; k++) {
+      final offset = await _applyDecision(job, job.files[indexes[k]], ids[k],
+          Map<String, dynamic>.from(decisions[k] as Map));
+      if (offset != null) {
+        offsets[k] = offset;
+      }
+    }
+    return offsets;
+  }
+
+  Future<void> _applyBundleResults(
+    _LanSendJob job,
+    List<int> indexes,
+    List<String> ids,
+    List<int> receiving,
+    LanSocketFrame resultFrame,
+  ) async {
+    final results = resultFrame['results'];
+    if (resultFrame.type != 'bundle_result' ||
+        results is! List ||
+        results.length != receiving.length) {
+      throw StateError('Recipient sent an invalid bundle result.');
+    }
+    Object? firstFailure;
+    for (var r = 0; r < receiving.length; r++) {
+      final k = receiving[r];
+      try {
+        await _applyResult(job, job.files[indexes[k]], ids[k],
+            Map<String, dynamic>.from(results[r] as Map));
+      } catch (error) {
+        firstFailure ??= error;
+      }
+    }
+    if (firstFailure != null) throw firstFailure;
   }
 }

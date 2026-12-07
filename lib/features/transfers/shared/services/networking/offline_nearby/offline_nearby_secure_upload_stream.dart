@@ -90,8 +90,17 @@ extension OfflineNearbyStreamUpload on OfflineNearbyService {
     final totalBytes = desc.file.size;
     final transferId = desc.transferId;
     final client = HttpClient();
-    var started = false;
-    final generatorDone = Completer<void>();
+    final frameStream = _NearbyFrameStream(
+      service: this,
+      session: session,
+      desc: desc,
+      raf: raf,
+      startChunk: startChunk,
+      totalChunks: totalChunks,
+      deferredSha256: deferredSha256,
+      digestSink: digestSink,
+      hashInput: hashInput,
+    );
     try {
       final request = await client.putUrl(
         Uri.http('${peer.address}:${peer.port}', '/nearby/upload-stream', {
@@ -111,65 +120,12 @@ extension OfflineNearbyStreamUpload on OfflineNearbyService {
         digestTrailer: deferredSha256,
       );
       final responseFuture = request.done;
-      var answered = false; // the receiver replied before the body ended
-      unawaited(responseFuture.then<void>((_) => answered = true,
+      // The receiver may reply before the body ends.
+      unawaited(responseFuture.then<void>((_) => frameStream.answered = true,
           onError: (Object _) {}));
 
-      Stream<Uint8List> frames() async* {
-        started = true;
-        Future<_EncryptedChunk>? pending =
-            _readAndEncryptChunk(raf, session, desc, startChunk, totalBytes);
-        try {
-          for (var i = startChunk; i < totalChunks; i += 1) {
-            if (_isNearbyTransferCancelled(transferId)) {
-              throw _OfflineNearbyTransferCancelledException(
-                  transferId: transferId,
-                  actor: 'sender',
-                  reason: 'user_cancelled');
-            }
-            if (answered) throw StateError('Receiver closed the upload');
-            final current = await pending!;
-            pending = null;
-            if (deferredSha256) hashInput.add(current.plainBytes);
-            if (i + 1 < totalChunks) {
-              pending =
-                  _readAndEncryptChunk(raf, session, desc, i + 1, totalBytes);
-            }
-            final box = current.payload;
-            yield NearbyStreamFraming.encodeFrame(
-                box.nonce, box.cipherText, box.mac);
-            final sent =
-                (current.start + current.plainSize).clamp(0, totalBytes);
-            _updateTransfer(
-              transferId,
-              status: current.start > 0
-                  ? 'Resuming nearby transfer…'
-                  : 'Uploading…',
-              progress: totalBytes <= 0 ? 0.0 : sent / totalBytes,
-              transferredBytes: sent,
-              totalBytes: totalBytes,
-            );
-          }
-          if (deferredSha256) {
-            hashInput.close();
-            final digest = digestSink.value.toString();
-            desc.sha256 = digest;
-            yield Uint8List.fromList(utf8
-                .encode(digest + _sha256Proof(session, transferId, digest)));
-          }
-        } finally {
-          // The file handle is closed right after; let a prefetch finish.
-          try {
-            await pending;
-          } on Object {
-            // Surfaced through the stream error already.
-          }
-          generatorDone.complete();
-        }
-      }
-
       try {
-        await request.addStream(frames());
+        await request.addStream(frameStream.frames());
       } catch (error) {
         if (error is _OfflineNearbyTransferCancelledException) rethrow;
         await _throwReceiverVerdict(responseFuture, peer, session, transferId);
@@ -182,8 +138,8 @@ extension OfflineNearbyStreamUpload on OfflineNearbyService {
       client.close(force: true);
       // A failed socket cancels the stream asynchronously; the caller closes
       // the file next, so wait for any prefetch still reading it.
-      if (started) {
-        await generatorDone.future
+      if (frameStream.started) {
+        await frameStream.generatorDone.future
             .timeout(const Duration(seconds: 5), onTimeout: () {});
       }
     }
@@ -233,5 +189,90 @@ extension OfflineNearbyStreamUpload on OfflineNearbyService {
       return;
     }
     _throwForUploadResponse(status, body, transferId);
+  }
+}
+
+/// The framed upload body of one file: encrypts chunks one ahead of the
+/// socket and feeds the digest. [answered] flips when the receiver replies
+/// early, and [generatorDone] completes once no prefetch can still read the
+/// file.
+class _NearbyFrameStream {
+  _NearbyFrameStream({
+    required this.service,
+    required this.session,
+    required this.desc,
+    required this.raf,
+    required this.startChunk,
+    required this.totalChunks,
+    required this.deferredSha256,
+    required this.digestSink,
+    required this.hashInput,
+  });
+
+  final OfflineNearbyService service;
+  final _OfflineNearbySecureSession session;
+  final _OfflineNearbyOutgoingFile desc;
+  final RandomAccessFile raf;
+  final int startChunk;
+  final int totalChunks;
+  final bool deferredSha256;
+  final _NearbyDigestSink digestSink;
+  final Sink<List<int>> hashInput;
+
+  bool started = false;
+  bool answered = false;
+  final Completer<void> generatorDone = Completer<void>();
+
+  Stream<Uint8List> frames() async* {
+    started = true;
+    final totalBytes = desc.file.size;
+    final transferId = desc.transferId;
+    Future<_EncryptedChunk>? pending = service._readAndEncryptChunk(
+        raf, session, desc, startChunk, totalBytes);
+    try {
+      for (var i = startChunk; i < totalChunks; i += 1) {
+        if (service._isNearbyTransferCancelled(transferId)) {
+          throw _OfflineNearbyTransferCancelledException(
+              transferId: transferId,
+              actor: 'sender',
+              reason: 'user_cancelled');
+        }
+        if (answered) throw StateError('Receiver closed the upload');
+        final current = await pending!;
+        pending = null;
+        if (deferredSha256) hashInput.add(current.plainBytes);
+        if (i + 1 < totalChunks) {
+          pending = service._readAndEncryptChunk(
+              raf, session, desc, i + 1, totalBytes);
+        }
+        final box = current.payload;
+        yield NearbyStreamFraming.encodeFrame(
+            box.nonce, box.cipherText, box.mac);
+        final sent = (current.start + current.plainSize).clamp(0, totalBytes);
+        service._updateTransfer(
+          transferId,
+          status:
+              current.start > 0 ? 'Resuming nearby transfer…' : 'Uploading…',
+          progress: totalBytes <= 0 ? 0.0 : sent / totalBytes,
+          transferredBytes: sent,
+          totalBytes: totalBytes,
+        );
+      }
+      if (deferredSha256) {
+        hashInput.close();
+        final digest = digestSink.value.toString();
+        desc.sha256 = digest;
+        yield Uint8List.fromList(utf8.encode(
+            digest + service._sha256Proof(session, transferId, digest)));
+      }
+    } finally {
+      // The file handle is closed right after; let a prefetch finish.
+      try {
+        await pending;
+      } on Object {
+        // Surfaced through the stream error already.
+      }
+      generatorDone.complete();
+    }
   }
 }

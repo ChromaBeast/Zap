@@ -26,6 +26,52 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
     return true;
   }
 
+  /// Log fields describing [candidate], plus [extra] entries appended last.
+  Map<String, Object?> _candidateLogData(
+    WebRTCTransferSession session,
+    RTCIceCandidate candidate, [
+    Map<String, Object?> extra = const {},
+  ]) {
+    final candidateType = _candidateType(candidate);
+    final candidateAddress = _candidateAddress(candidate);
+    return {
+      'candidateType': candidateType,
+      'candidateProtocol': _candidateProtocol(candidate),
+      'candidateAddress': candidateAddress,
+      'candidateRelatedAddress': _candidateRelatedAddress(candidate),
+      'isPrivateCandidateAddress': _isPrivateCandidateAddress(candidateAddress),
+      'isHostCandidate': candidateType == 'host',
+      'allowPrivateHostCandidates': session.allowPrivateHostCandidates,
+      ...extra,
+    };
+  }
+
+  /// Queues [candidate] and, when the queue took it, logs [logEvent] with the
+  /// candidate fields, [extra] and the queued count.
+  void _queueCandidateWithLog(
+    WebRTCTransferSession session,
+    RTCIceCandidate candidate, {
+    required String reason,
+    required String logEvent,
+    required String? transferSessionId,
+    Map<String, Object?> extra = const {},
+  }) {
+    if (!_enqueueCandidate(
+      session,
+      candidate,
+      reason: reason,
+      transferSessionId: transferSessionId,
+    )) {
+      return;
+    }
+    _logTransferState(logEvent,
+        transferId: transferSessionId,
+        data: _candidateLogData(session, candidate, {
+          ...extra,
+          'queuedCount': session.queuedCandidates.length,
+        }));
+  }
+
   Future<void> _handleRemoteCandidate(
     RTCIceCandidate candidate, {
     String? transferSessionId,
@@ -40,51 +86,27 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
     }
     final candidateType = _candidateType(candidate);
     final candidateAddress = _candidateAddress(candidate);
-    final candidateProtocol = _candidateProtocol(candidate);
-    final candidateRelatedAddress = _candidateRelatedAddress(candidate);
     final isPrivateCandidateAddress =
         _isPrivateCandidateAddress(candidateAddress);
-    final isHostCandidate = candidateType == 'host';
     if (!session.allowPrivateHostCandidates &&
         candidateType == 'host' &&
         isPrivateCandidateAddress) {
       _logTransferState('candidate_dropped_private_host',
           transferId: transferSessionId,
-          data: {
-            'candidateType': candidateType,
-            'candidateProtocol': candidateProtocol,
-            'candidateAddress': candidateAddress,
-            'candidateRelatedAddress': candidateRelatedAddress,
-            'isPrivateCandidateAddress': isPrivateCandidateAddress,
-            'isHostCandidate': isHostCandidate,
-            'allowPrivateHostCandidates': session.allowPrivateHostCandidates,
-          });
+          data: _candidateLogData(session, candidate));
       return;
     }
 
     final peerConnection = session.peerConnection;
     if (peerConnection == null) {
       Zap.log('WebRTC: PC not ready, queueing candidate');
-      if (!_enqueueCandidate(
+      _queueCandidateWithLog(
         session,
         candidate,
         reason: 'peer_connection_null',
+        logEvent: 'candidate_queued_no_peer_connection',
         transferSessionId: transferSessionId,
-      )) {
-        return;
-      }
-      _logTransferState('candidate_queued_no_peer_connection',
-          transferId: transferSessionId,
-          data: {
-            'candidateType': candidateType,
-            'candidateProtocol': candidateProtocol,
-            'candidateAddress': candidateAddress,
-            'candidateRelatedAddress': candidateRelatedAddress,
-            'isPrivateCandidateAddress': isPrivateCandidateAddress,
-            'isHostCandidate': isHostCandidate,
-            'allowPrivateHostCandidates': session.allowPrivateHostCandidates,
-            'queuedCount': session.queuedCandidates.length,
-          });
+      );
       return;
     }
 
@@ -92,27 +114,14 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
       final remoteDesc = await peerConnection.getRemoteDescription();
       if (remoteDesc == null) {
         Zap.log('WebRTC: Remote description not set, queueing candidate');
-        if (!_enqueueCandidate(
+        _queueCandidateWithLog(
           session,
           candidate,
           reason: 'remote_description_missing',
+          logEvent: 'candidate_queued_no_remote_description',
           transferSessionId: transferSessionId,
-        )) {
-          return;
-        }
-        _logTransferState('candidate_queued_no_remote_description',
-            transferId: transferSessionId,
-            data: {
-              'candidateType': candidateType,
-              'candidateProtocol': candidateProtocol,
-              'candidateAddress': candidateAddress,
-              'candidateRelatedAddress': candidateRelatedAddress,
-              'isPrivateCandidateAddress': isPrivateCandidateAddress,
-              'isHostCandidate': isHostCandidate,
-              'allowPrivateHostCandidates': session.allowPrivateHostCandidates,
-              'remoteDescriptionType': null,
-              'queuedCount': session.queuedCandidates.length,
-            });
+          extra: {'remoteDescriptionType': null},
+        );
         return;
       }
 
@@ -120,39 +129,19 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
       Zap.log('WebRTC: Candidate added successfully');
       _logTransferState('candidate_added',
           transferId: transferSessionId,
-          data: {
-            'candidateType': candidateType,
-            'candidateProtocol': candidateProtocol,
-            'candidateAddress': candidateAddress,
-            'candidateRelatedAddress': candidateRelatedAddress,
-            'isPrivateCandidateAddress': isPrivateCandidateAddress,
-            'isHostCandidate': isHostCandidate,
-            'allowPrivateHostCandidates': session.allowPrivateHostCandidates,
+          data: _candidateLogData(session, candidate, {
             'remoteDescriptionType': remoteDesc.type,
-          });
+          }));
     } catch (e) {
       Zap.log('WebRTC: Error checking desc or adding candidate: $e');
-      if (!_enqueueCandidate(
+      _queueCandidateWithLog(
         session,
         candidate,
         reason: 'candidate_add_failed',
+        logEvent: 'candidate_add_failed',
         transferSessionId: transferSessionId,
-      )) {
-        return;
-      }
-      _logTransferState('candidate_add_failed',
-          transferId: transferSessionId,
-          data: {
-            'candidateType': candidateType,
-            'candidateProtocol': candidateProtocol,
-            'candidateAddress': candidateAddress,
-            'candidateRelatedAddress': candidateRelatedAddress,
-            'isPrivateCandidateAddress': isPrivateCandidateAddress,
-            'isHostCandidate': isHostCandidate,
-            'allowPrivateHostCandidates': session.allowPrivateHostCandidates,
-            'error': e.toString(),
-            'queuedCount': session.queuedCandidates.length,
-          });
+        extra: {'error': e.toString()},
+      );
     }
   }
 
@@ -177,27 +166,12 @@ extension WebRTCSignalingHandlerCandidates on WebRTCManager {
     for (final candidate
         in List<RTCIceCandidate>.of(session.queuedCandidates)) {
       try {
-        final candidateType = _candidateType(candidate);
-        final candidateAddress = _candidateAddress(candidate);
-        final candidateProtocol = _candidateProtocol(candidate);
-        final candidateRelatedAddress = _candidateRelatedAddress(candidate);
-        final isPrivateCandidateAddress =
-            _isPrivateCandidateAddress(candidateAddress);
-        final isHostCandidate = candidateType == 'host';
         await peerConnection.addCandidate(candidate).timeout(
               const Duration(seconds: 5),
             );
         _logTransferState('candidate_flushed',
             transferId: transferSessionId,
-            data: {
-              'candidateType': candidateType,
-              'candidateProtocol': candidateProtocol,
-              'candidateAddress': candidateAddress,
-              'candidateRelatedAddress': candidateRelatedAddress,
-              'isPrivateCandidateAddress': isPrivateCandidateAddress,
-              'isHostCandidate': isHostCandidate,
-              'allowPrivateHostCandidates': session.allowPrivateHostCandidates,
-            });
+            data: _candidateLogData(session, candidate));
       } catch (e) {
         Zap.log('WebRTC: Error flushing candidate: $e');
         _logTransferState('candidate_flush_failed',

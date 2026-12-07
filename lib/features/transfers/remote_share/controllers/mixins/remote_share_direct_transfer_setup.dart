@@ -39,39 +39,20 @@ List<_DirectTransferBatchEntry> _buildDirectTransferEntries(
       batchCount: files.length,
       phase: TransferUiPhase.preparing,
     ));
-    controller._telemetry
-        .start(effectiveTransferId, type: telemetryType, context: {
-      'batchId': batchId,
-      'targetUid': targetUid,
-      'targetDeviceId': targetDeviceId,
-      'targetDisplayName': displayName,
-      'fileName': files[i].name,
-      'fileSize': files[i].size,
-      'preference': preference.name,
-      'batchSize': files.length,
-      'batchIndex': i + 1,
-      if (sameLocalNetworkHint != null)
-        'sameLocalNetworkHint': sameLocalNetworkHint,
-    });
-    if (Zap.isRegistered<TransferHistoryMetadataService>()) {
-      Zap.find<TransferHistoryMetadataService>().stageTransfer(
-        TransferHistoryMetadata(
-          historyId: effectiveTransferId,
-          transferId: effectiveTransferId,
-          batchId: batchId,
-          routeType: TransferRouteType.unknown,
-          encrypted: true,
-          verificationState: TransferVerificationState.none,
-          receiverLabel: displayName,
-          sourcePath: files[i].path,
-          targetKind: TransferTargetKind.device,
-          targetUid: targetUid,
-          targetDeviceId: targetDeviceId,
-          startedAt: DateTime.now(),
-          status: 'preparing',
-        ),
-      );
-    }
+    _startDirectTransferTracking(
+      controller,
+      file: files[i],
+      transferId: effectiveTransferId,
+      batchId: batchId,
+      batchIndex: i + 1,
+      batchSize: files.length,
+      targetUid: targetUid,
+      targetDeviceId: targetDeviceId,
+      displayName: displayName,
+      telemetryType: telemetryType,
+      preference: preference,
+      sameLocalNetworkHint: sameLocalNetworkHint,
+    );
     entries.add(_DirectTransferBatchEntry(
         file: files[i], transferId: effectiveTransferId));
   }
@@ -87,6 +68,54 @@ List<_DirectTransferBatchEntry> _buildDirectTransferEntries(
     sameLocalNetworkHint: sameLocalNetworkHint,
   );
   return entries;
+}
+
+void _startDirectTransferTracking(
+  _RemoteShareStateMixin controller, {
+  required ShareableFile file,
+  required String transferId,
+  required String batchId,
+  required int batchIndex,
+  required int batchSize,
+  required String targetUid,
+  required String targetDeviceId,
+  required String displayName,
+  required String telemetryType,
+  required DirectTransferPreference preference,
+  required bool? sameLocalNetworkHint,
+}) {
+  controller._telemetry.start(transferId, type: telemetryType, context: {
+    'batchId': batchId,
+    'targetUid': targetUid,
+    'targetDeviceId': targetDeviceId,
+    'targetDisplayName': displayName,
+    'fileName': file.name,
+    'fileSize': file.size,
+    'preference': preference.name,
+    'batchSize': batchSize,
+    'batchIndex': batchIndex,
+    if (sameLocalNetworkHint != null)
+      'sameLocalNetworkHint': sameLocalNetworkHint,
+  });
+  if (Zap.isRegistered<TransferHistoryMetadataService>()) {
+    Zap.find<TransferHistoryMetadataService>().stageTransfer(
+      TransferHistoryMetadata(
+        historyId: transferId,
+        transferId: transferId,
+        batchId: batchId,
+        routeType: TransferRouteType.unknown,
+        encrypted: true,
+        verificationState: TransferVerificationState.none,
+        receiverLabel: displayName,
+        sourcePath: file.path,
+        targetKind: TransferTargetKind.device,
+        targetUid: targetUid,
+        targetDeviceId: targetDeviceId,
+        startedAt: DateTime.now(),
+        status: 'preparing',
+      ),
+    );
+  }
 }
 
 mixin _RemoteShareDirectTransferMixin

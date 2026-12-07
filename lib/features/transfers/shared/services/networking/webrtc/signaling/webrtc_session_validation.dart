@@ -24,94 +24,19 @@ extension WebRTCSessionValidation on WebRTCManager {
       }
 
       final session = TransferSessionRecord.fromMap(snap.value as Map);
-      final recipientUid = session.recipientUid;
-      if (recipientUid.isEmpty) {
-        _logTransferState('session_validation_failed_missing_recipient',
-            transferId: transferId);
+      if (!await _sessionAuthorizesRecipient(
+        session,
+        senderUid: senderUid,
+        transferId: transferId,
+      )) {
         return false;
       }
-
-      final currentUid = (_auth ?? Zap.find<AuthService>()).currentUser?.uid;
-      if (currentUid == null || recipientUid != currentUid) {
-        _logTransferState('session_validation_failed_wrong_recipient',
-            transferId: transferId,
-            data: {
-              'expectedRecipientUid': recipientUid,
-              'currentUid': currentUid,
-            });
-        return false;
-      }
-
-      if (senderUid != currentUid) {
-        switch (session.authorizationMode) {
-          case TransferAuthorizationMode.nearby:
-            if (session.recipientDeviceId.isEmpty) {
-              _logTransferState(
-                'session_validation_failed_missing_nearby_device',
-                transferId: transferId,
-                data: {'senderUid': senderUid, 'recipientUid': currentUid},
-              );
-              return false;
-            }
-            break;
-          case TransferAuthorizationMode.self:
-            _logTransferState('session_validation_failed_invalid_self_mode',
-                transferId: transferId,
-                data: {
-                  'senderUid': senderUid,
-                  'recipientUid': currentUid,
-                });
-            return false;
-          case TransferAuthorizationMode.friends:
-          case TransferAuthorizationMode.unknown:
-            final isMutualFriend = await _verifyMutualFriendship(
-              senderUid: senderUid,
-              currentUid: currentUid,
-            );
-            if (!isMutualFriend) {
-              _logTransferState('session_validation_failed_not_friends',
-                  transferId: transferId,
-                  data: {
-                    'senderUid': senderUid,
-                    'recipientUid': currentUid,
-                    'authorizationMode': session.authorizationMode,
-                  });
-              return false;
-            }
-            break;
-        }
-      }
-
-      final expiresAt = session.expiresAt;
-      if (expiresAt > 0 && DateTime.now().millisecondsSinceEpoch > expiresAt) {
-        _logTransferState('session_validation_failed_expired',
-            transferId: transferId, data: {'expiresAt': expiresAt});
-        return false;
-      }
-
-      final allowedRecipientDevice = session.recipientDeviceId;
-      if (allowedRecipientDevice.isNotEmpty &&
-          recipientDeviceId != null &&
-          allowedRecipientDevice != recipientDeviceId) {
-        _logTransferState('session_validation_failed_wrong_device',
-            transferId: transferId,
-            data: {
-              'expectedRecipientDevice': allowedRecipientDevice,
-              'actualRecipientDevice': recipientDeviceId,
-            });
-        return false;
-      }
-
-      final expectedSenderDevice = session.senderDeviceId;
-      if (expectedSenderDevice.isNotEmpty &&
-          senderDeviceIdFromSignal != null &&
-          expectedSenderDevice != senderDeviceIdFromSignal) {
-        _logTransferState('session_validation_failed_wrong_sender_device',
-            transferId: transferId,
-            data: {
-              'expectedSenderDevice': expectedSenderDevice,
-              'actualSenderDevice': senderDeviceIdFromSignal,
-            });
+      if (!_sessionBindingsMatch(
+        session,
+        transferId: transferId,
+        recipientDeviceId: recipientDeviceId,
+        senderDeviceIdFromSignal: senderDeviceIdFromSignal,
+      )) {
         return false;
       }
 
@@ -129,6 +54,115 @@ extension WebRTCSessionValidation on WebRTCManager {
           transferId: transferId, data: {'error': e.toString()});
       return false;
     }
+  }
+
+  /// The record names this account as recipient and, for a sender that is
+  /// not this account, its authorization mode holds.
+  Future<bool> _sessionAuthorizesRecipient(
+    TransferSessionRecord session, {
+    required String senderUid,
+    required String transferId,
+  }) async {
+    final recipientUid = session.recipientUid;
+    if (recipientUid.isEmpty) {
+      _logTransferState('session_validation_failed_missing_recipient',
+          transferId: transferId);
+      return false;
+    }
+
+    final currentUid = (_auth ?? Zap.find<AuthService>()).currentUser?.uid;
+    if (currentUid == null || recipientUid != currentUid) {
+      _logTransferState('session_validation_failed_wrong_recipient',
+          transferId: transferId,
+          data: {
+            'expectedRecipientUid': recipientUid,
+            'currentUid': currentUid,
+          });
+      return false;
+    }
+
+    if (senderUid != currentUid) {
+      switch (session.authorizationMode) {
+        case TransferAuthorizationMode.nearby:
+          if (session.recipientDeviceId.isEmpty) {
+            _logTransferState(
+              'session_validation_failed_missing_nearby_device',
+              transferId: transferId,
+              data: {'senderUid': senderUid, 'recipientUid': currentUid},
+            );
+            return false;
+          }
+          break;
+        case TransferAuthorizationMode.self:
+          _logTransferState('session_validation_failed_invalid_self_mode',
+              transferId: transferId,
+              data: {
+                'senderUid': senderUid,
+                'recipientUid': currentUid,
+              });
+          return false;
+        case TransferAuthorizationMode.friends:
+        case TransferAuthorizationMode.unknown:
+          final isMutualFriend = await _verifyMutualFriendship(
+            senderUid: senderUid,
+            currentUid: currentUid,
+          );
+          if (!isMutualFriend) {
+            _logTransferState('session_validation_failed_not_friends',
+                transferId: transferId,
+                data: {
+                  'senderUid': senderUid,
+                  'recipientUid': currentUid,
+                  'authorizationMode': session.authorizationMode,
+                });
+            return false;
+          }
+          break;
+      }
+    }
+    return true;
+  }
+
+  /// The record has not expired and names the devices that are connecting.
+  bool _sessionBindingsMatch(
+    TransferSessionRecord session, {
+    required String transferId,
+    required String? recipientDeviceId,
+    required String? senderDeviceIdFromSignal,
+  }) {
+    final expiresAt = session.expiresAt;
+    if (expiresAt > 0 && DateTime.now().millisecondsSinceEpoch > expiresAt) {
+      _logTransferState('session_validation_failed_expired',
+          transferId: transferId, data: {'expiresAt': expiresAt});
+      return false;
+    }
+
+    final allowedRecipientDevice = session.recipientDeviceId;
+    if (allowedRecipientDevice.isNotEmpty &&
+        recipientDeviceId != null &&
+        allowedRecipientDevice != recipientDeviceId) {
+      _logTransferState('session_validation_failed_wrong_device',
+          transferId: transferId,
+          data: {
+            'expectedRecipientDevice': allowedRecipientDevice,
+            'actualRecipientDevice': recipientDeviceId,
+          });
+      return false;
+    }
+
+    final expectedSenderDevice = session.senderDeviceId;
+    if (expectedSenderDevice.isNotEmpty &&
+        senderDeviceIdFromSignal != null &&
+        expectedSenderDevice != senderDeviceIdFromSignal) {
+      _logTransferState('session_validation_failed_wrong_sender_device',
+          transferId: transferId,
+          data: {
+            'expectedSenderDevice': expectedSenderDevice,
+            'actualSenderDevice': senderDeviceIdFromSignal,
+          });
+      return false;
+    }
+    return true;
   }
 
   static final Map<String, DateTime> _verifiedMutualFriendships = {};
