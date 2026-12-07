@@ -89,66 +89,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: AppTokens.space16),
               ],
-              AuthTextField(
-                label: AppCopy.text('ui43352167'),
-                hint: AppCopy.text('ui94e61966'),
-                controller: _emailController,
-                focusNode: _emailFocus,
-                prefixIcon: Icon(LucideIcons.mail, size: 20, color: iconColor),
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                autofillHints: const [
-                  AutofillHints.username,
-                  AutofillHints.email,
-                ],
-                onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return AppCopy.text('uid36dc6d0');
-                  }
-                  if (!value.contains('@')) return AppCopy.text('uib3bf70c');
-                  return null;
-                },
-              ),
+              _buildEmailField(iconColor),
               const SizedBox(height: AppTokens.space16),
-              AuthTextField(
-                label: AppCopy.text('ui2cc30838'),
-                hint: '••••••••',
-                controller: _passwordController,
-                focusNode: _passwordFocus,
-                prefixIcon: Icon(LucideIcons.lock, size: 20, color: iconColor),
-                obscure: true,
-                textInputAction: TextInputAction.done,
-                autofillHints: const [AutofillHints.password],
-                onFieldSubmitted: (_) => _handleLogin(),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return AppCopy.text('uif8b9b41');
-                  }
-                  if (value.length < 6) return AppCopy.text('uic936ae54');
-                  return null;
-                },
-              ),
+              _buildPasswordField(iconColor),
               const SizedBox(height: AppTokens.space12),
               // Wrap so large text moves "Forgot password?" onto its own line
               // instead of squeezing "Remember me" a few letters per line.
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  // The apps always stay signed in, so only the web asks.
-                  if (canChooseToStaySignedIn)
-                    AuthCheckbox(
-                      value: _rememberMe,
-                      onChanged: (v) => setState(() => _rememberMe = v),
-                      labelText: AppCopy.text('ui844e6efc'),
-                    ),
-                  AuthInlineLink(
-                    label: AppCopy.text('uie2619568'),
-                    onTap: () => Zap.toNamed(AppRoutes.forgotPassword),
-                  ),
-                ],
-              ),
+              _buildOptionsRow(),
               // The Remember me row is a 48dp target, so less gap is needed.
               const SizedBox(height: AppTokens.space16),
               AuthButton(
@@ -168,6 +115,71 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildEmailField(Color iconColor) {
+    return AuthTextField(
+      label: AppCopy.text('ui43352167'),
+      hint: AppCopy.text('ui94e61966'),
+      controller: _emailController,
+      focusNode: _emailFocus,
+      prefixIcon: Icon(LucideIcons.mail, size: 20, color: iconColor),
+      keyboardType: TextInputType.emailAddress,
+      textInputAction: TextInputAction.next,
+      autofillHints: const [
+        AutofillHints.username,
+        AutofillHints.email,
+      ],
+      onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
+      validator: (value) {
+        if (value == null || value.isEmpty) {
+          return AppCopy.text('uid36dc6d0');
+        }
+        if (!value.contains('@')) return AppCopy.text('uib3bf70c');
+        return null;
+      },
+    );
+  }
+
+  Widget _buildPasswordField(Color iconColor) {
+    return AuthTextField(
+      label: AppCopy.text('ui2cc30838'),
+      hint: '••••••••',
+      controller: _passwordController,
+      focusNode: _passwordFocus,
+      prefixIcon: Icon(LucideIcons.lock, size: 20, color: iconColor),
+      obscure: true,
+      textInputAction: TextInputAction.done,
+      autofillHints: const [AutofillHints.password],
+      onFieldSubmitted: (_) => _handleLogin(),
+      validator: (value) {
+        if (value == null || value.isEmpty) {
+          return AppCopy.text('uif8b9b41');
+        }
+        if (value.length < 6) return AppCopy.text('uic936ae54');
+        return null;
+      },
+    );
+  }
+
+  Widget _buildOptionsRow() {
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        // The apps always stay signed in, so only the web asks.
+        if (canChooseToStaySignedIn)
+          AuthCheckbox(
+            value: _rememberMe,
+            onChanged: (v) => setState(() => _rememberMe = v),
+            labelText: AppCopy.text('ui844e6efc'),
+          ),
+        AuthInlineLink(
+          label: AppCopy.text('uie2619568'),
+          onTap: () => Zap.toNamed(AppRoutes.forgotPassword),
+        ),
+      ],
     );
   }
 }

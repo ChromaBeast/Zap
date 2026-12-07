@@ -68,62 +68,66 @@ class OnboardingSecurityPreview extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final group in _sampleCodeGroups) ...[
-                      if (group != _sampleCodeGroups.first)
-                        const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: chipSurface,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: AppTokens.borderFor(context)
-                                .withValues(alpha: 0.6),
-                          ),
-                        ),
-                        child: Text(
-                          group,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 2,
-                            color: AppTokens.textFor(context),
-                            fontFeatures: AppTokens.tabularNums,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+                _buildCodeRow(context, chipSurface),
                 const SizedBox(height: 10),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                  decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.check_rounded, color: accentColor, size: 14),
-                      const SizedBox(width: 4),
-                      Text(
-                        AppCopy.text('uie526e4a9'),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppTokens.textFor(context),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                _buildStatus(context, chipSurface),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCodeRow(BuildContext context, Color chipSurface) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final group in _sampleCodeGroups) ...[
+          if (group != _sampleCodeGroups.first) const SizedBox(width: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: chipSurface,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: AppTokens.borderFor(context).withValues(alpha: 0.6),
+              ),
+            ),
+            child: Text(
+              group,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 2,
+                color: AppTokens.textFor(context),
+                fontFeatures: AppTokens.tabularNums,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildStatus(BuildContext context, Color chipSurface) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+      decoration: BoxDecoration(
+        color: accentColor.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.check_rounded, color: accentColor, size: 14),
+          const SizedBox(width: 4),
+          Text(
+            AppCopy.text('uie526e4a9'),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: AppTokens.textFor(context),
             ),
           ),
         ],

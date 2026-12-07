@@ -37,51 +37,7 @@ class _FriendsSplitViewState extends State<FriendsSplitView> {
       children: [
         SizedBox(
           width: 460,
-          child: Column(
-            children: [
-              FriendsHeader(
-                controller: _controller,
-                compactTitle: true,
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                action: AppButton(
-                  label: AppCopy.text('uif955511d'),
-                  icon: LucideIcons.user_plus,
-                  compact: true,
-                  onTap: _openFindPeople,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: TabBarView(
-                  children: [
-                    AppSignalBuilder(() {
-                      final selected = _resolveSelected();
-                      return FriendsTab(
-                        controller: _controller,
-                        bottomPadding: 24,
-                        horizontalPadding: 24,
-                        selectedFriendId: selected?.id,
-                        onSelect: (f) => setState(() => _selectedId = f.id),
-                        onAddFriend: _openFindPeople,
-                      );
-                    }),
-                    RequestsTab(
-                      controller: _controller,
-                      bottomPadding: 24,
-                      horizontalPadding: 24,
-                      showOutgoing: false,
-                    ),
-                    RequestsTab(
-                      controller: _controller,
-                      bottomPadding: 24,
-                      horizontalPadding: 24,
-                      showIncoming: false,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+          child: _buildListPane(),
         ),
         VerticalDivider(
           width: 1,
@@ -89,28 +45,80 @@ class _FriendsSplitViewState extends State<FriendsSplitView> {
           color: AppTokens.subtleBorderFor(context),
         ),
         Expanded(
-          child: AppSignalBuilder(() {
-            final friend = _resolveSelected();
-            if (friend == null) return const SizedBox.shrink();
-            return SingleChildScrollView(
-              padding: const EdgeInsets.all(AppTokens.space24),
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 760),
-                  child: FriendDetailSheet(
-                    key: ValueKey(friend.id),
-                    friend: friend,
-                    controller: _controller,
-                    pane: true,
-                  ),
-                ),
-              ),
-            );
-          }),
+          child: _buildDetailPane(),
         ),
       ],
     );
+  }
+
+  Widget _buildListPane() {
+    return Column(
+      children: [
+        FriendsHeader(
+          controller: _controller,
+          compactTitle: true,
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+          action: AppButton(
+            label: AppCopy.text('uif955511d'),
+            icon: LucideIcons.user_plus,
+            compact: true,
+            onTap: _openFindPeople,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Expanded(
+          child: TabBarView(
+            children: [
+              AppSignalBuilder(() {
+                final selected = _resolveSelected();
+                return FriendsTab(
+                  controller: _controller,
+                  bottomPadding: 24,
+                  horizontalPadding: 24,
+                  selectedFriendId: selected?.id,
+                  onSelect: (f) => setState(() => _selectedId = f.id),
+                  onAddFriend: _openFindPeople,
+                );
+              }),
+              RequestsTab(
+                controller: _controller,
+                bottomPadding: 24,
+                horizontalPadding: 24,
+                showOutgoing: false,
+              ),
+              RequestsTab(
+                controller: _controller,
+                bottomPadding: 24,
+                horizontalPadding: 24,
+                showIncoming: false,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDetailPane() {
+    return AppSignalBuilder(() {
+      final friend = _resolveSelected();
+      if (friend == null) return const SizedBox.shrink();
+      return SingleChildScrollView(
+        padding: const EdgeInsets.all(AppTokens.space24),
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: FriendDetailSheet(
+              key: ValueKey(friend.id),
+              friend: friend,
+              controller: _controller,
+              pane: true,
+            ),
+          ),
+        ),
+      );
+    });
   }
 
   /// The selected friend, or the first in list order when the selection is

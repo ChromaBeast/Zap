@@ -56,41 +56,7 @@ class MainScreenNavRail extends StatelessWidget {
         groupAlignment: -1,
         backgroundColor: Colors.transparent,
         useIndicator: true,
-        leading: Padding(
-          padding: const EdgeInsets.only(top: 8, bottom: 16),
-          child: SizedBox(
-            width: expanded ? 224 : 56,
-            child: Row(
-              mainAxisAlignment:
-                  expanded ? MainAxisAlignment.start : MainAxisAlignment.center,
-              children: [
-                if (expanded) ...[
-                  const SizedBox(width: 8),
-                  Image.asset(AssetDirectory.logoTransparent,
-                      width: 36, height: 36),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Zap',
-                      style: AppTokens.titleLg.copyWith(
-                        color: AppTokens.textFor(context),
-                      ),
-                    ),
-                  ),
-                ],
-                IconButton(
-                  tooltip: AppCopy.text(
-                      expanded ? 'uiSidebarCollapse' : 'uiSidebarExpand'),
-                  onPressed: onToggleExpanded,
-                  icon: expanded
-                      ? const Icon(LucideIcons.panel_left_close, size: 20)
-                      : Image.asset(AssetDirectory.logoTransparent,
-                          width: 36, height: 36),
-                ),
-              ],
-            ),
-          ),
-        ),
+        leading: _buildHeader(context),
         selectedIconTheme: IconThemeData(color: accent, size: 20),
         unselectedIconTheme: IconThemeData(
           color: AppTokens.mutedTextFor(context),
@@ -112,40 +78,79 @@ class MainScreenNavRail extends StatelessWidget {
               ),
             ),
         ],
-        trailing: onQuickActions == null
-            ? null
-            : Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: expanded
-                    ? SizedBox(
-                        width: 212,
-                        child: FilledButton.icon(
-                          style: FilledButton.styleFrom(
-                            alignment: Alignment.centerLeft,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 10,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius.circular(AppTokens.r12),
-                            ),
-                          ),
-                          onPressed: onQuickActions,
-                          icon: const Icon(LucideIcons.plus, size: 18),
-                          label: Text(
-                            mainScreenShareLabel,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      )
-                    : IconButton.filled(
-                        tooltip: mainScreenShareLabel,
-                        onPressed: onQuickActions,
-                        icon: const Icon(LucideIcons.plus, size: 18),
-                      ),
+        trailing: onQuickActions == null ? null : _buildShareAction(),
+      ),
+    );
+  }
+
+  Widget _buildShareAction() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: expanded
+          ? SizedBox(
+              width: 212,
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  alignment: Alignment.centerLeft,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppTokens.r12),
+                  ),
+                ),
+                onPressed: onQuickActions,
+                icon: const Icon(LucideIcons.plus, size: 18),
+                label: Text(
+                  mainScreenShareLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
+            )
+          : IconButton.filled(
+              tooltip: mainScreenShareLabel,
+              onPressed: onQuickActions,
+              icon: const Icon(LucideIcons.plus, size: 18),
+            ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 16),
+      child: SizedBox(
+        width: expanded ? 224 : 56,
+        child: Row(
+          mainAxisAlignment:
+              expanded ? MainAxisAlignment.start : MainAxisAlignment.center,
+          children: [
+            if (expanded) ...[
+              const SizedBox(width: 8),
+              Image.asset(AssetDirectory.logoTransparent,
+                  width: 36, height: 36),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Zap',
+                  style: AppTokens.titleLg.copyWith(
+                    color: AppTokens.textFor(context),
+                  ),
+                ),
+              ),
+            ],
+            IconButton(
+              tooltip: AppCopy.text(
+                  expanded ? 'uiSidebarCollapse' : 'uiSidebarExpand'),
+              onPressed: onToggleExpanded,
+              icon: expanded
+                  ? const Icon(LucideIcons.panel_left_close, size: 20)
+                  : Image.asset(AssetDirectory.logoTransparent,
+                      width: 36, height: 36),
+            ),
+          ],
+        ),
       ),
     );
   }

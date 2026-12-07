@@ -117,38 +117,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
       form: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            constraints: const BoxConstraints(minHeight: 52),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppTokens.space16,
-              vertical: AppTokens.space12,
-            ),
-            decoration: BoxDecoration(
-              color: AppTokens.cardFor(context),
-              border: Border.all(color: AppTokens.subtleBorderFor(context)),
-              borderRadius: BorderRadius.circular(AppTokens.r16),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  LucideIcons.mail,
-                  size: 18,
-                  color: AppTokens.mutedTextFor(context),
-                ),
-                const SizedBox(width: AppTokens.space12),
-                Expanded(
-                  child: Text(
-                    email,
-                    style: AppTokens.body.copyWith(
-                      color: AppTokens.textFor(context),
-                    ),
-                    // Wrap so the full address can be checked.
-                    softWrap: true,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          _buildEmailCard(context, email),
           if (_stillUnverified) ...[
             const SizedBox(height: AppTokens.space12),
             Semantics(
@@ -182,27 +151,66 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
           ),
         ],
       ),
-      footer: Column(
-        mainAxisSize: MainAxisSize.min,
+      footer: _buildFooter(context),
+    );
+  }
+
+  Widget _buildEmailCard(BuildContext context, String email) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 52),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTokens.space16,
+        vertical: AppTokens.space12,
+      ),
+      decoration: BoxDecoration(
+        color: AppTokens.cardFor(context),
+        border: Border.all(color: AppTokens.subtleBorderFor(context)),
+        borderRadius: BorderRadius.circular(AppTokens.r16),
+      ),
+      child: Row(
         children: [
-          AuthFooterLink(
-            prompt: AppCopy.text('uiVerifyEmailWrongAddress'),
-            actionLabel: AppCopy.text('uiVerifyEmailUseDifferent'),
-            onTap: () async {
-              await _authService.signOut();
-              await Zap.offAllNamed(AppRoutes.signup);
-            },
+          Icon(
+            LucideIcons.mail,
+            size: 18,
+            color: AppTokens.mutedTextFor(context),
           ),
-          AuthFooterLink(
-            actionLabel: AppCopy.text('uiSignOut'),
-            actionColor: AppTokens.dangerFor(context),
-            onTap: () async {
-              await _authService.signOut();
-              await Zap.offAllNamed(AppRoutes.login);
-            },
+          const SizedBox(width: AppTokens.space12),
+          Expanded(
+            child: Text(
+              email,
+              style: AppTokens.body.copyWith(
+                color: AppTokens.textFor(context),
+              ),
+              // Wrap so the full address can be checked.
+              softWrap: true,
+            ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildFooter(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AuthFooterLink(
+          prompt: AppCopy.text('uiVerifyEmailWrongAddress'),
+          actionLabel: AppCopy.text('uiVerifyEmailUseDifferent'),
+          onTap: () async {
+            await _authService.signOut();
+            await Zap.offAllNamed(AppRoutes.signup);
+          },
+        ),
+        AuthFooterLink(
+          actionLabel: AppCopy.text('uiSignOut'),
+          actionColor: AppTokens.dangerFor(context),
+          onTap: () async {
+            await _authService.signOut();
+            await Zap.offAllNamed(AppRoutes.login);
+          },
+        ),
+      ],
     );
   }
 }

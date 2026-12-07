@@ -19,7 +19,10 @@ class NotificationTile extends ConsumerWidget {
 
     final (icon, tone) = switch (notice.type) {
       'friend_request' => (LucideIcons.user_plus, HomeTone.purple),
-      'transfer_failed' => (LucideIcons.circle_exclamation_point, HomeTone.danger),
+      'transfer_failed' => (
+          LucideIcons.circle_exclamation_point,
+          HomeTone.danger
+        ),
       'transfer_completed' => (LucideIcons.download, HomeTone.green),
       _ => (LucideIcons.info, HomeTone.neutral),
     };
@@ -64,60 +67,63 @@ class NotificationTile extends ConsumerWidget {
               ),
               const SizedBox(width: AppTokens.space12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            notice.title,
-                            style: AppTokens.titleMd.copyWith(
-                              color: AppTokens.textFor(context),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: AppTokens.space8),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: Text(
-                            _formatTime(notice.timestamp),
-                            style: TextStyle(
-                              fontFamily: AppTokens.fontFamily,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: AppTokens.mutedTextFor(context),
-                            ),
-                          ),
-                        ),
-                        if (unread) ...[
-                          const SizedBox(width: AppTokens.space8),
-                          Container(
-                            width: 8,
-                            height: 8,
-                            margin: const EdgeInsets.only(top: 2),
-                            decoration: const BoxDecoration(
-                                color: AppTokens.signalBlue,
-                                shape: BoxShape.circle),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      notice.message,
-                      style: AppTokens.bodyMd.copyWith(
-                        color: AppTokens.mutedTextFor(context),
-                      ),
-                    ),
-                  ],
-                ),
+                child: _buildText(context, unread),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildText(BuildContext context, bool unread) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
+                notice.title,
+                style: AppTokens.titleMd.copyWith(
+                  color: AppTokens.textFor(context),
+                ),
+              ),
+            ),
+            const SizedBox(width: AppTokens.space8),
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                _formatTime(notice.timestamp),
+                style: TextStyle(
+                  fontFamily: AppTokens.fontFamily,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: AppTokens.mutedTextFor(context),
+                ),
+              ),
+            ),
+            if (unread) ...[
+              const SizedBox(width: AppTokens.space8),
+              Container(
+                width: 8,
+                height: 8,
+                margin: const EdgeInsets.only(top: 2),
+                decoration: const BoxDecoration(
+                    color: AppTokens.signalBlue, shape: BoxShape.circle),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 2),
+        Text(
+          notice.message,
+          style: AppTokens.bodyMd.copyWith(
+            color: AppTokens.mutedTextFor(context),
+          ),
+        ),
+      ],
     );
   }
 
