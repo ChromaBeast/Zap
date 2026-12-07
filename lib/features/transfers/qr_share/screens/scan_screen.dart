@@ -145,40 +145,10 @@ class _ScanScreenState extends State<ScanScreen> {
                   ),
                 ),
               ],
-              Positioned(
-                top: 0,
-                left: AppTokens.space12,
-                right: 0,
-                // The page is always dark (camera or its stand-in), so the bar
-                // takes the dark scheme; the light one drew its title in
-                // near-black on black.
-                child: Theme(
-                  data: Theme.of(context)
-                      .copyWith(colorScheme: AppColorSchemes.dark),
-                  child: AppAppBar(
-                    titleText: AppCopy.text('ui7a27ff7d'),
-                    leading: AppIconButton(
-                      icon: AppDirectionalIcons.arrowLeft,
-                      onTap: () => Zap.back(result: false),
-                    ),
-                    actions: [
-                      if (cameraReady && !AppPlatform.isWeb)
-                        AppIconButton(
-                          icon: Icons.flash_on_rounded,
-                          onTap: () => _scannerController?.toggleTorch(),
-                        ),
-                      if (cameraReady) ...[
-                        const SizedBox(width: AppTokens.space8),
-                        AppIconButton(
-                          icon: LucideIcons.keyboard,
-                          tooltip: AppCopy.text('ui14f08730'),
-                          onTap: _showManualEntrySheet,
-                        ),
-                      ],
-                      const SizedBox(width: AppTokens.space12),
-                    ],
-                  ),
-                ),
+              _ScanTopBar(
+                cameraReady: cameraReady,
+                scannerController: _scannerController,
+                showManualEntrySheet: _showManualEntrySheet,
               ),
               if (cameraReady) ...[
                 Center(
@@ -188,13 +158,70 @@ class _ScanScreenState extends State<ScanScreen> {
                   left: AppTokens.space20,
                   right: AppTokens.space20,
                   bottom: AppTokens.space32,
-                  child: _buildStatusPanel(),
+                  child: _ScanStatusPanel(
+                    success: _success,
+                    detectedName: _detectedName,
+                    errorMessage: _errorMessage,
+                    clearError: _clearError,
+                    showManualEntrySheet: _showManualEntrySheet,
+                  ),
                 ),
               ],
             ],
           ),
         );
       },
+    );
+  }
+}
+
+class _ScanTopBar extends StatelessWidget {
+  const _ScanTopBar({
+    required this.cameraReady,
+    required this.scannerController,
+    required this.showManualEntrySheet,
+  });
+
+  final bool cameraReady;
+  final MobileScannerController? scannerController;
+  final void Function() showManualEntrySheet;
+
+  @override
+  Widget build(BuildContext context) {
+    final scannerController = this.scannerController;
+    return Positioned(
+      top: 0,
+      left: AppTokens.space12,
+      right: 0,
+      // The page is always dark (camera or its stand-in), so the bar
+      // takes the dark scheme; the light one drew its title in
+      // near-black on black.
+      child: Theme(
+        data: Theme.of(context).copyWith(colorScheme: AppColorSchemes.dark),
+        child: AppAppBar(
+          titleText: AppCopy.text('ui7a27ff7d'),
+          leading: AppIconButton(
+            icon: AppDirectionalIcons.arrowLeft,
+            onTap: () => Zap.back(result: false),
+          ),
+          actions: [
+            if (cameraReady && !AppPlatform.isWeb)
+              AppIconButton(
+                icon: Icons.flash_on_rounded,
+                onTap: () => scannerController?.toggleTorch(),
+              ),
+            if (cameraReady) ...[
+              const SizedBox(width: AppTokens.space8),
+              AppIconButton(
+                icon: LucideIcons.keyboard,
+                tooltip: AppCopy.text('ui14f08730'),
+                onTap: showManualEntrySheet,
+              ),
+            ],
+            const SizedBox(width: AppTokens.space12),
+          ],
+        ),
+      ),
     );
   }
 }

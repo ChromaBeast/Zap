@@ -1,7 +1,24 @@
 part of 'scan_screen.dart';
 
-extension _ScanScreenStatusPanel on _ScanScreenState {
-  Widget _buildStatusPanel() {
+class _ScanStatusPanel extends StatelessWidget {
+  const _ScanStatusPanel({
+    required this.success,
+    required this.detectedName,
+    required this.errorMessage,
+    required this.clearError,
+    required this.showManualEntrySheet,
+  });
+
+  final bool success;
+  final String? detectedName;
+  final String? errorMessage;
+  final void Function() clearError;
+  final void Function() showManualEntrySheet;
+
+  @override
+  Widget build(BuildContext context) {
+    final detectedName = this.detectedName;
+    final errorMessage = this.errorMessage;
     return Container(
       padding: const EdgeInsets.all(AppTokens.space16),
       decoration: BoxDecoration(
@@ -12,11 +29,11 @@ extension _ScanScreenStatusPanel on _ScanScreenState {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (_success) ...[
+          if (success) ...[
             AppStatusBadge(
               status: AppStatus.success,
               label: AppCopy.text(
-                  'ui69e2109a', [(_detectedName ?? "Device").toString()]),
+                  'ui69e2109a', [(detectedName ?? "Device").toString()]),
             ),
             const SizedBox(height: AppTokens.space8),
             Text(
@@ -24,30 +41,15 @@ extension _ScanScreenStatusPanel on _ScanScreenState {
               style: AppTokens.bodyMd
                   .copyWith(color: AppTokens.mutedTextFor(context)),
             ),
-          ] else if (_errorMessage != null) ...[
+          ] else if (errorMessage != null) ...[
             AppStatusBadge(
               status: AppStatus.error,
-              label: _errorMessage!,
+              label: errorMessage,
             ),
             const SizedBox(height: AppTokens.space16),
-            Row(
-              children: [
-                Expanded(
-                  child: AppButton(
-                    label: AppCopy.text('ui213e90fa'),
-                    variant: AppButtonVariant.ghost,
-                    onTap: _clearError,
-                  ),
-                ),
-                const SizedBox(width: AppTokens.space12),
-                Expanded(
-                  child: AppButton(
-                    label: AppCopy.text('ui912a6556'),
-                    variant: AppButtonVariant.secondary,
-                    onTap: _showManualEntrySheet,
-                  ),
-                ),
-              ],
+            _ScanErrorActions(
+              clearError: clearError,
+              showManualEntrySheet: showManualEntrySheet,
             ),
           ] else ...[
             Row(
@@ -75,11 +77,44 @@ extension _ScanScreenStatusPanel on _ScanScreenState {
               icon: LucideIcons.keyboard,
               variant: AppButtonVariant.secondary,
               fullWidth: true,
-              onTap: _showManualEntrySheet,
+              onTap: showManualEntrySheet,
             ),
           ],
         ],
       ),
+    );
+  }
+}
+
+class _ScanErrorActions extends StatelessWidget {
+  const _ScanErrorActions({
+    required this.clearError,
+    required this.showManualEntrySheet,
+  });
+
+  final void Function() clearError;
+  final void Function() showManualEntrySheet;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: AppButton(
+            label: AppCopy.text('ui213e90fa'),
+            variant: AppButtonVariant.ghost,
+            onTap: clearError,
+          ),
+        ),
+        const SizedBox(width: AppTokens.space12),
+        Expanded(
+          child: AppButton(
+            label: AppCopy.text('ui912a6556'),
+            variant: AppButtonVariant.secondary,
+            onTap: showManualEntrySheet,
+          ),
+        ),
+      ],
     );
   }
 }
