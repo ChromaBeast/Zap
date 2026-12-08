@@ -87,53 +87,73 @@ extension FriendsServiceFirestoreSync on FriendsService {
     }
   }
 
-  /// The friend a document describes, or null when it is empty, has no user,
-  /// or points back at this account.
   Friend? _friendFromDoc(
     DocumentSnapshot<Map<String, dynamic>> doc, {
     required String userId,
     required String? currentEmail,
     required Map<String, Friend> previousByUserId,
-  }) {
-    final data = doc.data();
-    if (data == null) return null;
-    final friendUserId = data['userId'] as String?;
-    final friendEmail = data['email'] as String? ?? '';
-    if (friendUserId == null ||
-        friendUserId.isEmpty ||
-        friendUserId == userId ||
-        (currentEmail != null &&
-            friendEmail.toLowerCase() == currentEmail.toLowerCase())) {
-      return null;
-    }
-    final existing = previousByUserId[friendUserId];
-    return Friend(
-      id: doc.id,
-      userId: userId,
-      friendUserId: friendUserId,
-      friendEmail: friendEmail,
-      friendDisplayName: data['displayName'] as String? ?? '',
-      photoUrl: data['photoURL'] as String? ?? data['photoUrl'] as String?,
-      isFavorite: data['isFavorite'] as bool? ?? false,
-      addedAt: (data['addedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
-      isOnline: existing?.isOnline.value ?? false,
-    );
-  }
+  }) =>
+      friendFromDocumentData(
+        doc.id,
+        doc.data(),
+        userId: userId,
+        currentEmail: currentEmail,
+        previousByUserId: previousByUserId,
+      );
 
-  /// One friend per user. A document keyed by the friend's uid wins over a
-  /// legacy auto-id duplicate.
-  List<Friend> _friendsByUserId() {
-    final byUserId = <String, Friend>{};
-    for (final candidate in _friendsByDocumentId.values) {
-      final current = byUserId[candidate.friendUserId];
-      if (current == null ||
-          (candidate.id == candidate.friendUserId &&
-              current.id != current.friendUserId)) {
-        byUserId[candidate.friendUserId] = candidate;
-      }
-    }
-    return byUserId.values.toList();
+  List<Friend> _friendsByUserId() =>
+      oneFriendPerUser(_friendsByDocumentId.values);
+}
+
+/// The friend document [docId] describes, or null when it is empty, has no
+/// user, or points back at this account (by uid or email). Keeps the online
+/// state of the matching friend in [previousByUserId].
+@visibleForTesting
+Friend? friendFromDocumentData(
+  String docId,
+  Map<String, dynamic>? data, {
+  required String userId,
+  required String? currentEmail,
+  required Map<String, Friend> previousByUserId,
+}) {
+  if (data == null) return null;
+  final friendUserId = data['userId'] as String?;
+  final friendEmail = data['email'] as String? ?? '';
+  if (friendUserId == null ||
+      friendUserId.isEmpty ||
+      friendUserId == userId ||
+      (currentEmail != null &&
+          friendEmail.toLowerCase() == currentEmail.toLowerCase())) {
+    return null;
   }
+  final existing = previousByUserId[friendUserId];
+  return Friend(
+    id: docId,
+    userId: userId,
+    friendUserId: friendUserId,
+    friendEmail: friendEmail,
+    friendDisplayName: data['displayName'] as String? ?? '',
+    photoUrl: data['photoURL'] as String? ?? data['photoUrl'] as String?,
+    isFavorite: data['isFavorite'] as bool? ?? false,
+    addedAt: (data['addedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+    isOnline: existing?.isOnline.value ?? false,
+  );
+}
+
+/// One friend per user. A document keyed by the friend's uid wins over a
+/// legacy auto-id duplicate; otherwise the first one seen stays.
+@visibleForTesting
+List<Friend> oneFriendPerUser(Iterable<Friend> friends) {
+  final byUserId = <String, Friend>{};
+  for (final candidate in friends) {
+    final current = byUserId[candidate.friendUserId];
+    if (current == null ||
+        (candidate.id == candidate.friendUserId &&
+            current.id != current.friendUserId)) {
+      byUserId[candidate.friendUserId] = candidate;
+    }
+  }
+  return byUserId.values.toList();
 }
 
 extension FriendsServiceRealtimeSync on FriendsService {

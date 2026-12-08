@@ -44,7 +44,12 @@ GoRouter appRouter(Ref ref) {
           AnalyticsService.to.navigationObserver != null)
         AnalyticsService.to.navigationObserver!,
     ],
-    redirect: (context, state) => _redirectFor(authService, state.uri.path),
+    redirect: (context, state) => redirectForLocation(
+      state.uri.path,
+      isReady: authService.isReady,
+      hasVerifiedSession: () => authService.hasVerifiedSession,
+      hasHandle: authService.currentAccountHasHandle,
+    ),
     onException: (context, state, router) {
       Zap.log('GoRouter exception for ${state.uri}: ${state.error}');
       final auth = ref.read(authServiceProvider);
@@ -80,16 +85,20 @@ const _protectedRoutes = {
 };
 
 /// Sends signed-out users to login, signed-in users past the auth screens and
-/// through the handle gate, and unknown locations home.
-Future<String?> _redirectFor(
-  AuthService authService,
-  String matchedLocation,
-) async {
-  if (!authService.isReady) {
+/// through the handle gate, and unknown locations home. Null leaves the
+/// navigation alone, as it does until auth has restored the session.
+@visibleForTesting
+Future<String?> redirectForLocation(
+  String matchedLocation, {
+  required bool isReady,
+  required bool Function() hasVerifiedSession,
+  required Future<bool?> Function() hasHandle,
+}) async {
+  if (!isReady) {
     return null;
   }
 
-  final hasSession = authService.hasVerifiedSession;
+  final hasSession = hasVerifiedSession();
   final isAuthRoute = _authRoutes.contains(matchedLocation);
   final isProtectedRoute = _protectedRoutes.contains(matchedLocation);
 
@@ -100,7 +109,7 @@ Future<String?> _redirectFor(
   if (hasSession) {
     final gate = handleGateAction(
       hasVerifiedSession: hasSession,
-      hasHandle: await authService.currentAccountHasHandle(),
+      hasHandle: await hasHandle(),
       onHandleSetup: matchedLocation == AppRoutes.handleSetup,
     ).route;
     if (gate != null) return gate;

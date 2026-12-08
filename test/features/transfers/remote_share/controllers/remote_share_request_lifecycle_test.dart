@@ -9,6 +9,7 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
@@ -30,11 +31,18 @@ import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/services/system/cloud_functions/zap_callable_exception.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
+import 'package:zap/shared/services/system/storage/storage_health_service.dart';
+import 'package:zap/shared/models/device_model.dart';
+import 'package:zap/l10n/app_copy.dart';
 
+import '../../../../shared/get_storage_test_support.dart';
 import '../../shared/services/transfer/requests/transfer_request_lifecycle_fakes.dart';
 import '../../shared/services/networking/webrtc/peer_test_support.dart';
+import '../../shared/services/networking/webrtc/transfer_workflow_support.dart';
 part 'remote_share_request_lifecycle_test_fakes.dart';
 part 'remote_share_progress_test_cases.dart';
+part 'remote_share_accept_test_cases.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -56,6 +64,10 @@ void main() {
       ]);
     });
     await Firebase.initializeApp();
+    // Open the default GetStorage box in a real zone, as the test bundle
+    // does; a widget test opening it first would leave it stuck in fake time.
+    await initTestStorage('remote_share_lifecycle');
+    await GetStorage.init();
   });
 
   tearDownAll(() {
@@ -133,6 +145,7 @@ void main() {
   }
 
   _registerProgressCases(() => controller, () => db, finish);
+  _registerAcceptCases();
 
   for (final outcome in [
     'rejected',

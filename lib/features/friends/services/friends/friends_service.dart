@@ -1,6 +1,7 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'package:drift/drift.dart' as d;
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
