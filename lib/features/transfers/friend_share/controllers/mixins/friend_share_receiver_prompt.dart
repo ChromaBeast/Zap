@@ -31,31 +31,13 @@ Future<void> _promptFriendShareRequestAcceptance(
   if (receivePrefs.shouldAutoAcceptFriend(request.senderId) &&
       initialHealth.writable &&
       initialHealth.enoughSpace) {
-    receivePrefs.setPendingPlan(
-      PendingReceivePlan(
-        destinationDirectory: initialDirectory,
-        duplicatePolicy: receivePrefs.duplicatePolicy,
-        files: files
-            .map(
-              (file) => ReceiveFilePlan(
-                fileName: file.fileName,
-                size: file.fileSize,
-                transferId: file.senderTransferId,
-                relativePath: file.relativePath,
-                sha256: file.sha256,
-              ),
-            )
-            .toList(growable: false),
-      ),
+    _setFriendReceivePlan(
+      receivePrefs,
+      initialDirectory,
+      receivePrefs.duplicatePolicy,
+      files,
     );
-    controller._handledRequestIds.add(request.id);
-    controller._update(
-      requestTransferId,
-      status: 'Connecting to sender…',
-      detail: controller._requestDetail(request),
-      phase: TransferUiPhase.preparing,
-    );
-    controller._setActions(requestTransferId);
+    _markFriendRequestAccepting(controller, request, requestTransferId);
     AppToast.success(
       AppCopy.text('ui8abd0241',
           [(request.senderName ?? 'your trusted friend').toString()]),
@@ -64,50 +46,14 @@ Future<void> _promptFriendShareRequestAcceptance(
     await controller._acceptRequest(request, acceptedFiles: files);
     return;
   }
-  final quickAccept = receivePrefs.quickAccept;
-  final TransferAcceptDecision? decision;
-  var senderGone = false;
-  if (quickAccept) {
-    decision = TransferAcceptDecision(
-      acceptedFileIds: files
-          .map((file) => file.senderTransferId ?? file.fileName)
-          .toList(growable: false),
-      destinationDirectory: initialDirectory,
-      duplicatePolicy: receivePrefs.duplicatePolicy,
-      rememberSenderTrust: false,
-    );
-  } else {
-    final offer = _watchFriendShareOffer(controller, request);
-    decision = await TransferAcceptDialog.show(
-      titleText: files.length > 1
-          ? AppCopy.text('ui1aeb17a2')
-          : AppCopy.text('uiaf565765'),
-      senderLabel: 'From ${request.senderName ?? 'Someone'}',
-      summaryName: controller._requestSummaryName(request),
-      sizeLabel: FileSizeFormatter.format(totalSize),
-      fileOptions: files
-          .map(
-            (file) => TransferAcceptFileOption(
-              id: file.senderTransferId ?? file.fileName,
-              name: file.fileName,
-              size: file.fileSize,
-              relativePath: file.relativePath,
-              sha256: file.sha256,
-            ),
-          )
-          .toList(growable: false),
-      initialDirectory: initialDirectory,
-      initialDuplicatePolicy: receivePrefs.duplicatePolicy,
-      availableBytes: initialHealth.availableBytes,
-      rememberSenderLabel: request.senderId == null
-          ? null
-          : 'Always accept from ${request.senderName ?? 'this friend'}',
-      initialRememberSender: receivePrefs.isFriendTrusted(request.senderId),
-      dismissWhen: offer.gone,
-    );
-    senderGone = offer.isGone;
-    offer.dispose();
-  }
+  final (:decision, :senderGone) = await _decideFriendShareRequest(
+    controller,
+    request,
+    receivePrefs,
+    files,
+    initialDirectory,
+    initialHealth,
+  );
   if (decision == null && senderGone) {
     // Nothing to decline: the sender withdrew it or it expired.
     controller._handledRequestIds.add(request.id);
@@ -115,45 +61,47 @@ Future<void> _promptFriendShareRequestAcceptance(
     return;
   }
   if (decision == null) {
-    if (!controller._requestActionsInFlight.add(request.id)) {
-      return;
-    }
-    controller._handledRequestIds.add(request.id);
-    controller._update(
-      requestTransferId,
-      status: 'Declining…',
-      detail: controller._requestDetail(request),
-      phase: TransferUiPhase.cancelled,
-    );
-    controller._setActions(requestTransferId);
-    await controller._requestService.rejectRequest(request.id).whenComplete(() {
-      controller._requestActionsInFlight.remove(request.id);
-      controller._transfers.remove(requestTransferId);
-    });
+    await _declineFriendShareRequest(controller, request, requestTransferId);
     return;
   }
 
-  final actualDecision = decision;
+  await _acceptFriendShareDecision(
+    controller,
+    request,
+    decision,
+    files,
+    receivePrefs,
+    storageHealth,
+  );
+}
 
+Future<void> _acceptFriendShareDecision(
+  FriendShareWorkflow controller,
+  TransferRequest request,
+  TransferAcceptDecision decision,
+  List<TransferRequestFile> files,
+  ReceivePreferencesService receivePrefs,
+  StorageHealthService storageHealth,
+) async {
+  final requestTransferId = controller._requestTransferId(request.id);
   if (request.senderId != null) {
     receivePrefs.setFriendAutoAccept(
       request.senderId!,
-      actualDecision.rememberSenderTrust,
+      decision.rememberSenderTrust,
     );
-    if (actualDecision.rememberSenderTrust &&
-        !receivePrefs.silentReceiveTrusted) {
+    if (decision.rememberSenderTrust && !receivePrefs.silentReceiveTrusted) {
       receivePrefs.updateDefaults(silentReceiveTrusted: true);
     }
   }
 
   final selectedFiles = files.where((file) {
     final id = file.senderTransferId ?? file.fileName;
-    return actualDecision.acceptedFileIds.contains(id);
+    return decision.acceptedFileIds.contains(id);
   }).toList(growable: false);
   final selectedBytes =
       selectedFiles.fold<int>(0, (sum, file) => sum + file.fileSize);
   final storageResult = await storageHealth.checkIncomingCapacity(
-    directoryPath: actualDecision.destinationDirectory,
+    directoryPath: decision.destinationDirectory,
     bytesNeeded: selectedBytes,
   );
   if (!storageResult.writable || !storageResult.enoughSpace) {
@@ -165,11 +113,27 @@ Future<void> _promptFriendShareRequestAcceptance(
     return;
   }
 
+  _setFriendReceivePlan(
+    receivePrefs,
+    decision.destinationDirectory,
+    decision.duplicatePolicy,
+    selectedFiles,
+  );
+  _markFriendRequestAccepting(controller, request, requestTransferId);
+  await controller._acceptRequest(request, acceptedFiles: selectedFiles);
+}
+
+void _setFriendReceivePlan(
+  ReceivePreferencesService receivePrefs,
+  String destinationDirectory,
+  DuplicateNamePolicy duplicatePolicy,
+  List<TransferRequestFile> files,
+) {
   receivePrefs.setPendingPlan(
     PendingReceivePlan(
-      destinationDirectory: actualDecision.destinationDirectory,
-      duplicatePolicy: actualDecision.duplicatePolicy,
-      files: selectedFiles
+      destinationDirectory: destinationDirectory,
+      duplicatePolicy: duplicatePolicy,
+      files: files
           .map(
             (file) => ReceiveFilePlan(
               fileName: file.fileName,
@@ -182,6 +146,13 @@ Future<void> _promptFriendShareRequestAcceptance(
           .toList(growable: false),
     ),
   );
+}
+
+void _markFriendRequestAccepting(
+  FriendShareWorkflow controller,
+  TransferRequest request,
+  String requestTransferId,
+) {
   controller._handledRequestIds.add(request.id);
   controller._update(
     requestTransferId,
@@ -190,7 +161,87 @@ Future<void> _promptFriendShareRequestAcceptance(
     phase: TransferUiPhase.preparing,
   );
   controller._setActions(requestTransferId);
-  await controller._acceptRequest(request, acceptedFiles: selectedFiles);
+}
+
+/// The receiver's choice for the request: quick-accept builds it from the
+/// defaults, otherwise the dialog asks. A null decision with [senderGone]
+/// means the sender withdrew first.
+Future<({TransferAcceptDecision? decision, bool senderGone})>
+    _decideFriendShareRequest(
+  FriendShareWorkflow controller,
+  TransferRequest request,
+  ReceivePreferencesService receivePrefs,
+  List<TransferRequestFile> files,
+  String initialDirectory,
+  StorageHealthResult initialHealth,
+) async {
+  if (receivePrefs.quickAccept) {
+    return (
+      decision: TransferAcceptDecision(
+        acceptedFileIds: files
+            .map((file) => file.senderTransferId ?? file.fileName)
+            .toList(growable: false),
+        destinationDirectory: initialDirectory,
+        duplicatePolicy: receivePrefs.duplicatePolicy,
+        rememberSenderTrust: false,
+      ),
+      senderGone: false,
+    );
+  }
+  final totalSize = files.fold<int>(0, (sum, file) => sum + file.fileSize);
+  final offer = _watchFriendShareOffer(controller, request);
+  final decision = await TransferAcceptDialog.show(
+    titleText: files.length > 1
+        ? AppCopy.text('ui1aeb17a2')
+        : AppCopy.text('uiaf565765'),
+    senderLabel: 'From ${request.senderName ?? 'Someone'}',
+    summaryName: controller._requestSummaryName(request),
+    sizeLabel: FileSizeFormatter.format(totalSize),
+    fileOptions: files
+        .map(
+          (file) => TransferAcceptFileOption(
+            id: file.senderTransferId ?? file.fileName,
+            name: file.fileName,
+            size: file.fileSize,
+            relativePath: file.relativePath,
+            sha256: file.sha256,
+          ),
+        )
+        .toList(growable: false),
+    initialDirectory: initialDirectory,
+    initialDuplicatePolicy: receivePrefs.duplicatePolicy,
+    availableBytes: initialHealth.availableBytes,
+    rememberSenderLabel: request.senderId == null
+        ? null
+        : 'Always accept from ${request.senderName ?? 'this friend'}',
+    initialRememberSender: receivePrefs.isFriendTrusted(request.senderId),
+    dismissWhen: offer.gone,
+  );
+  final senderGone = offer.isGone;
+  offer.dispose();
+  return (decision: decision, senderGone: senderGone);
+}
+
+Future<void> _declineFriendShareRequest(
+  FriendShareWorkflow controller,
+  TransferRequest request,
+  String requestTransferId,
+) async {
+  if (!controller._requestActionsInFlight.add(request.id)) {
+    return;
+  }
+  controller._handledRequestIds.add(request.id);
+  controller._update(
+    requestTransferId,
+    status: 'Declining…',
+    detail: controller._requestDetail(request),
+    phase: TransferUiPhase.cancelled,
+  );
+  controller._setActions(requestTransferId);
+  await controller._requestService.rejectRequest(request.id).whenComplete(() {
+    controller._requestActionsInFlight.remove(request.id);
+    controller._transfers.remove(requestTransferId);
+  });
 }
 
 /// Closes the accept dialog when the request record leaves "pending"

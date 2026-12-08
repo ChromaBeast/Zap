@@ -157,6 +157,56 @@ extension WebRTCTransferReceiverCancel on WebRTCManager {
     }
   }
 
+  Future<void> _sendCancelToRemote(
+    WebRTCTransferSession session,
+    WebRTCTransferFinalization finalization, {
+    required String sessionId,
+    required String actor,
+    required String reason,
+  }) async {
+    final channel = session.dataChannel;
+    if (channel?.state != RTCDataChannelState.RTCDataChannelOpen) return;
+    await channel!.send(
+      RTCDataChannelMessage(
+        jsonEncode({
+          'type': 'cancel',
+          'id': finalization.transferId,
+          'actor': actor,
+          'reason': reason,
+        }),
+      ),
+    );
+    _logTransferState(
+      'transfer_cancel_sent',
+      transferId: finalization.transferId,
+      data: {
+        'actor': actor,
+        'reason': reason,
+        'sessionId': sessionId,
+      },
+    );
+  }
+
+  /// Fails the sender's pending acceptance wait and completes a pending
+  /// finalization ack with the cancellation.
+  void _settleCancelWaiters(
+    WebRTCTransferSession session,
+    WebRTCTransferFinalization finalization,
+  ) {
+    final acceptanceCompleter = session.transferAcceptanceCompleter;
+    session.transferAcceptanceCompleter = null;
+    if (acceptanceCompleter != null && !acceptanceCompleter.isCompleted) {
+      acceptanceCompleter.completeError(
+        WebRTCTransferCancelledException(finalization),
+      );
+    }
+    final pendingFinalization =
+        _pendingTransferFinalizationAcks.remove(finalization.transferId);
+    if (pendingFinalization != null && !pendingFinalization.isCompleted) {
+      pendingFinalization.complete(finalization);
+    }
+  }
+
   Future<WebRTCTransferFinalization?> cancelActiveTransfer({
     String? transferId,
     String? transferSessionId,
@@ -205,42 +255,16 @@ extension WebRTCTransferReceiverCancel on WebRTCManager {
       },
     );
 
-    final channel = session.dataChannel;
-    if (notifyRemote &&
-        channel?.state == RTCDataChannelState.RTCDataChannelOpen) {
-      await channel!.send(
-        RTCDataChannelMessage(
-          jsonEncode({
-            'type': 'cancel',
-            'id': finalization.transferId,
-            'actor': actor,
-            'reason': reason,
-          }),
-        ),
-      );
-      _logTransferState(
-        'transfer_cancel_sent',
-        transferId: finalization.transferId,
-        data: {
-          'actor': actor,
-          'reason': reason,
-          'sessionId': sessionId,
-        },
+    if (notifyRemote) {
+      await _sendCancelToRemote(
+        session,
+        finalization,
+        sessionId: sessionId,
+        actor: actor,
+        reason: reason,
       );
     }
-
-    final acceptanceCompleter = session.transferAcceptanceCompleter;
-    session.transferAcceptanceCompleter = null;
-    if (acceptanceCompleter != null && !acceptanceCompleter.isCompleted) {
-      acceptanceCompleter.completeError(
-        WebRTCTransferCancelledException(finalization),
-      );
-    }
-    final pendingFinalization =
-        _pendingTransferFinalizationAcks.remove(finalization.transferId);
-    if (pendingFinalization != null && !pendingFinalization.isCompleted) {
-      pendingFinalization.complete(finalization);
-    }
+    _settleCancelWaiters(session, finalization);
 
     await _cleanupCancelledIncomingTransfer(session);
     await _recordCancelledTransferHistory(session, finalization);
@@ -256,5 +280,22 @@ extension WebRTCTransferReceiverCancel on WebRTCManager {
       targetTransferSessionId: sessionId,
     );
     return finalization;
+  }
+}
+
+extension WebRTCTransferCancelRoute on WebRTCManager {
+  /// [TransferCancelRouter] entry: cancels [transferId] through
+  /// [cancelActiveTransfer] when one of this manager's sessions carries it.
+  Future<bool> _cancelRoutedTransfer(String transferId) async {
+    final session = _sessionForTransferOrSession(transferId: transferId);
+    if (session == null) return false;
+    final actor =
+        session.incomingTransferId == transferId ? 'receiver' : 'sender';
+    final finalization = await cancelActiveTransfer(
+      transferId: transferId,
+      actor: actor,
+      reason: 'notification_cancelled',
+    );
+    return finalization != null;
   }
 }

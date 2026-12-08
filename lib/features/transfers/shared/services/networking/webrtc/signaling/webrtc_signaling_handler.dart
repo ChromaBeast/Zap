@@ -43,15 +43,55 @@ extension WebRTCSignalingHandler on WebRTCManager {
             RTCPeerConnectionState.RTCPeerConnectionStateClosed &&
         existingPeer.connectionState !=
             RTCPeerConnectionState.RTCPeerConnectionStateFailed;
+    if (!await _prepareOfferRenegotiation(
+      session,
+      sessionId,
+      offer,
+      existingPeer: existingPeer,
+      reuseOpenChannel: reuseOpenChannel,
+      validationFuture: validationFuture,
+    )) {
+      return;
+    }
+    if (sessionId != null) _throwIfTransferCancelled(sessionId);
+    final peerConnection = await _peerConnectionForOffer(
+      session,
+      sessionId,
+      existingPeer: existingPeer,
+      reuseOpenChannel: reuseOpenChannel,
+      queuedCandidatesBeforeReset: queuedCandidatesBeforeReset,
+    );
+    if (!await _offerStillValid(
+      session,
+      sessionId,
+      offer,
+      peerConnection,
+      validationFuture: validationFuture,
+    )) {
+      return;
+    }
+    await _answerOffer(session, sessionId, offer, peerConnection);
+  }
+
+  /// Renegotiates over the open channel, or resets the artifacts and
+  /// refreshes TURN for a fresh peer. False when the offer must be dropped.
+  Future<bool> _prepareOfferRenegotiation(
+    WebRTCTransferSession session,
+    String? sessionId,
+    RTCSessionDescription offer, {
+    required RTCPeerConnection? existingPeer,
+    required bool reuseOpenChannel,
+    required Future<bool>? validationFuture,
+  }) async {
     if (reuseOpenChannel) {
       // An ICE-restart offer renegotiates the existing SCTP association. Closing
       // its peer here interrupts active file writes and discards their crypto
       // counters, even when the sender keeps its data channel connected.
       if (!_isValidRemoteSessionDescription(offer, context: 'restart_offer')) {
-        return;
+        return false;
       }
-      if (validationFuture != null && !await validationFuture) return;
-      if (!identical(session.peerConnection, existingPeer)) return;
+      if (validationFuture != null && !await validationFuture) return false;
+      if (!identical(session.peerConnection, existingPeer)) return false;
       _logTransferState('offer_reuses_open_data_channel',
           transferId: sessionId);
     } else {
@@ -66,11 +106,21 @@ extension WebRTCSignalingHandler on WebRTCManager {
       await _refreshTurnForConnection(
           forceRelay: false, routingMode: routingMode);
     }
-    if (sessionId != null) _throwIfTransferCancelled(sessionId);
+    return true;
+  }
+
+  /// The open peer for an ICE restart, or a new one wired to this session.
+  Future<RTCPeerConnection> _peerConnectionForOffer(
+    WebRTCTransferSession session,
+    String? sessionId, {
+    required RTCPeerConnection? existingPeer,
+    required bool reuseOpenChannel,
+    required List<RTCIceCandidate> queuedCandidatesBeforeReset,
+  }) async {
     final config =
         _buildRtcConfiguration(connectionProfile: session.connectionProfile);
     final peerConnection = reuseOpenChannel
-        ? existingPeer
+        ? existingPeer!
         : await _takeOrCreatePeerConnection(config);
     session.peerConnection = peerConnection;
     if (!reuseOpenChannel) {
@@ -102,13 +152,24 @@ extension WebRTCSignalingHandler on WebRTCManager {
             data: {'restoredCount': queuedCandidatesBeforeReset.length});
       }
     }
+    return peerConnection;
+  }
 
+  /// Checks that the peer is still current and that neither the SDP nor the
+  /// sender's session is invalid. False when the offer must be dropped.
+  Future<bool> _offerStillValid(
+    WebRTCTransferSession session,
+    String? sessionId,
+    RTCSessionDescription offer,
+    RTCPeerConnection peerConnection, {
+    required Future<bool>? validationFuture,
+  }) async {
     if (!identical(session.peerConnection, peerConnection)) {
       Zap.log('WebRTC: Offer handling aborted because peer connection changed');
       _logTransferState('offer_handling_aborted_stale_peer',
           transferId: sessionId);
       unawaited(peerConnection.close());
-      return;
+      return false;
     }
 
     if (!_isValidRemoteSessionDescription(offer, context: 'offer')) {
@@ -118,7 +179,7 @@ extension WebRTCSignalingHandler on WebRTCManager {
         preserveSignalingContext: true,
         targetTransferSessionId: sessionId,
       );
-      return;
+      return false;
     }
 
     // Validation runs while the peer is being built, but nothing from an
@@ -133,13 +194,21 @@ extension WebRTCSignalingHandler on WebRTCManager {
         targetTransferSessionId: sessionId,
       );
       unawaited(peerConnection.close());
-      return;
+      return false;
     }
     if (!identical(session.peerConnection, peerConnection)) {
       unawaited(peerConnection.close());
-      return;
+      return false;
     }
+    return true;
+  }
 
+  Future<void> _answerOffer(
+    WebRTCTransferSession session,
+    String? sessionId,
+    RTCSessionDescription offer,
+    RTCPeerConnection peerConnection,
+  ) async {
     await peerConnection.setRemoteDescription(offer);
     if (sessionId != null) {
       _throwIfTransferCancelled(sessionId);

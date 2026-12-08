@@ -31,68 +31,11 @@ class OnboardingTransferPreview extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Top: Speed badge & Protocol
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.bolt_rounded,
-                        size: 18, color: AppTokens.signalGreen),
-                    const SizedBox(width: 4),
-                    Text(
-                      AppCopy.text('ui694c5671'),
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: AppTokens.textFor(context),
-                      ),
-                    ),
-                  ],
-                ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: AppTokens.signalGreen.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(AppTokens.rFull),
-                  ),
-                  child: Text(
-                    AppCopy.text('ui9570ab7e'),
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppTokens.signalGreen,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            _PreviewHeader(),
             const SizedBox(height: 12),
             // Progress Bar
-            Stack(
-              children: [
-                Container(
-                  height: 8,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(AppTokens.rFull),
-                  ),
-                ),
-                FractionallySizedBox(
-                  widthFactor: 0.72,
-                  child: Container(
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: accentColor,
-                      borderRadius: BorderRadius.circular(AppTokens.rFull),
-                    ),
-                  ),
-                ),
-              ],
+            _PreviewProgressBar(
+              accentColor: accentColor,
             ),
             const SizedBox(height: 10),
             // Metrics line
@@ -121,6 +64,86 @@ class OnboardingTransferPreview extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _PreviewProgressBar extends StatelessWidget {
+  const _PreviewProgressBar({
+    required this.accentColor,
+  });
+
+  final Color accentColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Container(
+          height: 8,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: accentColor.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(AppTokens.rFull),
+          ),
+        ),
+        FractionallySizedBox(
+          widthFactor: 0.72,
+          child: Container(
+            height: 8,
+            decoration: BoxDecoration(
+              color: accentColor,
+              borderRadius: BorderRadius.circular(AppTokens.rFull),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PreviewHeader extends StatelessWidget {
+  const _PreviewHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.bolt_rounded,
+                size: 18, color: AppTokens.signalGreen),
+            const SizedBox(width: 4),
+            Text(
+              AppCopy.text('ui694c5671'),
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: AppTokens.textFor(context),
+              ),
+            ),
+          ],
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: AppTokens.signalGreen.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(AppTokens.rFull),
+          ),
+          child: Text(
+            AppCopy.text('ui9570ab7e'),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: AppTokens.signalGreen,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

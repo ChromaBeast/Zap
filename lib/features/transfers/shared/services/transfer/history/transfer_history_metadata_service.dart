@@ -10,7 +10,6 @@ import 'package:zap/shared/services/system/storage/encrypted_local_storage_servi
 export 'package:zap/features/transfers/shared/services/transfer/workflow/transfer_workflow_models.dart';
 
 part 'transfer_history_metadata_models.dart';
-part 'transfer_history_content.dart';
 
 class TransferHistoryMetadataService extends AppResource {
   TransferHistoryMetadataService({

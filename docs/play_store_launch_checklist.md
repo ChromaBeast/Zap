@@ -7,8 +7,8 @@ Snapshot taken 2026-12-02 on `origin/main` @ `de43c5ce` (latest), three commits
 after the `v1.0.82` tag; `pubspec.yaml` version `1.0.82+93`. Legend: **[repo]** = verified in this repo,
 **[console]** = must be checked in Play Console / Firebase / server.
 
-Already in good shape (no action): `flutter analyze lib` clean, all Dart files
-≤ 300 LOC, R8 + resource shrinking on, Dart obfuscation on, `allowBackup=false`,
+Already in good shape (no action): `flutter analyze lib` clean, Dart code-size
+guardrail passing, R8 + resource shrinking on, Dart obfuscation on, `allowBackup=false`,
 AD_ID permission stripped, BT/Wi-Fi scan flagged `neverForLocation`,
 release CI fails if native crypto is missing, signing secrets cleaned up after
 the CI run, force-update and per-route kill switch exist in Remote Config.

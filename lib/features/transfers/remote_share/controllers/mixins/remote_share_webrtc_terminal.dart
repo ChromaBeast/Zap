@@ -32,7 +32,6 @@ extension _RemoteShareWebRtcTerminal on _RemoteShareWebRTCMixin {
     final cancelled = finalization.isCancelled;
     final completed = finalization.isCompleted;
     final skipped = finalization.isSkipped;
-    final savedPath = finalization.path;
     final status = cancelled
         ? 'Cancelled'
         : completed
@@ -40,21 +39,7 @@ extension _RemoteShareWebRtcTerminal on _RemoteShareWebRTCMixin {
             : skipped
                 ? 'Skipped existing file'
                 : 'Failed to save file';
-    if (completed && isDownload && savedPath != null) {
-      _setTransferActions(
-        id,
-        primaryLabel: AppCopy.text('ui538b10e9'),
-        primaryAction: () {
-          unawaited(HistoryFileActionsService().openPath(savedPath));
-        },
-        secondaryLabel: AppCopy.text('ui63890d31'),
-        secondaryAction: () {
-          unawaited(HistoryFileActionsService().revealPath(savedPath));
-        },
-      );
-    } else if (cancelled || completed) {
-      _setTransferActions(id);
-    }
+    _setFinalizedActions(id, finalization, isDownload: isDownload);
     _updateTransfer(
       id,
       status: status,
@@ -80,19 +65,63 @@ extension _RemoteShareWebRtcTerminal on _RemoteShareWebRTCMixin {
     }
     if (completed && !isDownload) _clearRemoteRecovery([id]);
     _scheduleTransferCleanup(id);
-    if (cancelled) {
+    _endFinalizedTelemetry(id, finalization);
+    if (_currentTransferId == id) _currentTransferId = null;
+    _toastFinalized(finalization, status: status, isDownload: isDownload);
+  }
+
+  void _setFinalizedActions(
+    String id,
+    WebRTCTransferFinalization finalization, {
+    required bool isDownload,
+  }) {
+    final cancelled = finalization.isCancelled;
+    final completed = finalization.isCompleted;
+    final savedPath = finalization.path;
+    if (completed && isDownload && savedPath != null) {
+      _setTransferActions(
+        id,
+        primaryLabel: AppCopy.text('ui538b10e9'),
+        primaryAction: () {
+          unawaited(HistoryFileActionsService().openPath(savedPath));
+        },
+        secondaryLabel: AppCopy.text('ui63890d31'),
+        secondaryAction: () {
+          unawaited(HistoryFileActionsService().revealPath(savedPath));
+        },
+      );
+    } else if (cancelled || completed) {
+      _setTransferActions(id);
+    }
+  }
+
+  void _endFinalizedTelemetry(
+    String id,
+    WebRTCTransferFinalization finalization,
+  ) {
+    if (finalization.isCancelled) {
       _telemetry.end(id, 'cancelled', data: {
         if (finalization.actor != null) 'actor': finalization.actor,
         if (finalization.reason != null) 'reason': finalization.reason,
       });
-    } else if (completed) {
+    } else if (finalization.isCompleted) {
       _telemetry.end(id, 'completed');
     } else {
-      _telemetry.end(id, skipped ? 'skipped' : 'failed', data: {
+      _telemetry.end(id, finalization.isSkipped ? 'skipped' : 'failed', data: {
         if (finalization.detail != null) 'detail': finalization.detail,
       });
     }
-    if (_currentTransferId == id) _currentTransferId = null;
+  }
+
+  void _toastFinalized(
+    WebRTCTransferFinalization finalization, {
+    required String status,
+    required bool isDownload,
+  }) {
+    final cancelled = finalization.isCancelled;
+    final completed = finalization.isCompleted;
+    final skipped = finalization.isSkipped;
+    final savedPath = finalization.path;
     if (cancelled) {
       AppToast.info(AppCopy.text('ui35eb80b5'), detail: finalization.detail);
     } else if (completed && isDownload && savedPath != null) {

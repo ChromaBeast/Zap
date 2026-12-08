@@ -131,45 +131,14 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
           ),
         ),
         const SizedBox(height: AppTokens.space8),
-        SizedBox(
-          height: 60,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: _avatars.length,
-            separatorBuilder: (context, index) => const SizedBox(width: 12),
-            itemBuilder: (context, index) {
-              final avatar = _avatars[index];
-              final isSelected = _selectedAvatar == avatar;
-
-              return GestureDetector(
-                onTap: () => setState(() => _selectedAvatar = avatar),
-                child: Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: _colorValue(_selectedBg).withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isSelected
-                          ? AppTokens.accentFor(context)
-                          : AppTokens.subtleBorderFor(context),
-                      width: isSelected ? 2.5 : 1,
-                    ),
-                  ),
-                  padding: const EdgeInsets.all(6),
-                  child: Image.asset(
-                    AssetDirectory.bundledAvatar(avatar),
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, _, __) => Icon(
-                      Icons.face_rounded,
-                      color: isDark ? Colors.white70 : Colors.black54,
-                      size: 24,
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
+        _AvatarPicker(
+          isDark: isDark,
+          avatars: _avatars,
+          selectedAvatar: _selectedAvatar,
+          onSelectedAvatarChanged: (value) =>
+              setState(() => _selectedAvatar = value),
+          colorValue: _colorValue,
+          selectedBg: _selectedBg,
         ),
         const SizedBox(height: AppTokens.space20),
         Text(
@@ -180,43 +149,12 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
           ),
         ),
         const SizedBox(height: AppTokens.space8),
-        SizedBox(
-          height: 44,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: _bgColors.length,
-            separatorBuilder: (context, index) => const SizedBox(width: 12),
-            itemBuilder: (context, index) {
-              final bg = _bgColors[index];
-              final color = _colorValue(bg);
-              final isSelected = _selectedBg == bg;
-
-              return GestureDetector(
-                onTap: () => setState(() => _selectedBg = bg),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: color,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isSelected
-                          ? AppTokens.textFor(context)
-                          : Colors.transparent,
-                      width: 2.5,
-                    ),
-                  ),
-                  child: isSelected
-                      ? const Icon(
-                          Icons.check_rounded,
-                          color: Colors.white,
-                          size: 20,
-                        )
-                      : null,
-                ),
-              );
-            },
-          ),
+        _BackgroundPicker(
+          isDark: isDark,
+          bgColors: _bgColors,
+          colorValue: _colorValue,
+          selectedBg: _selectedBg,
+          onSelectedBgChanged: (value) => setState(() => _selectedBg = value),
         ),
         const SizedBox(height: AppTokens.space32),
         AppButton(
@@ -227,6 +165,126 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
         ),
         const SizedBox(height: AppTokens.space8),
       ],
+    );
+  }
+}
+
+class _AvatarPicker extends StatelessWidget {
+  const _AvatarPicker({
+    required this.isDark,
+    required this.avatars,
+    required this.selectedAvatar,
+    required this.onSelectedAvatarChanged,
+    required this.colorValue,
+    required this.selectedBg,
+  });
+
+  final bool isDark;
+  final List<String> avatars;
+  final String selectedAvatar;
+  final ValueChanged<String> onSelectedAvatarChanged;
+  final Color Function(String) colorValue;
+  final String selectedBg;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 60,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: avatars.length,
+        separatorBuilder: (context, index) => const SizedBox(width: 12),
+        itemBuilder: (context, index) {
+          final avatar = avatars[index];
+          final isSelected = selectedAvatar == avatar;
+
+          return GestureDetector(
+            onTap: () => onSelectedAvatarChanged(avatar),
+            child: Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: colorValue(selectedBg).withValues(alpha: 0.15),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: isSelected
+                      ? AppTokens.accentFor(context)
+                      : AppTokens.subtleBorderFor(context),
+                  width: isSelected ? 2.5 : 1,
+                ),
+              ),
+              padding: const EdgeInsets.all(6),
+              child: Image.asset(
+                AssetDirectory.bundledAvatar(avatar),
+                fit: BoxFit.contain,
+                errorBuilder: (context, _, __) => Icon(
+                  Icons.face_rounded,
+                  color: isDark ? Colors.white70 : Colors.black54,
+                  size: 24,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _BackgroundPicker extends StatelessWidget {
+  const _BackgroundPicker({
+    required this.isDark,
+    required this.bgColors,
+    required this.colorValue,
+    required this.selectedBg,
+    required this.onSelectedBgChanged,
+  });
+
+  final bool isDark;
+  final List<String> bgColors;
+  final Color Function(String) colorValue;
+  final String selectedBg;
+  final ValueChanged<String> onSelectedBgChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 44,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: bgColors.length,
+        separatorBuilder: (context, index) => const SizedBox(width: 12),
+        itemBuilder: (context, index) {
+          final bg = bgColors[index];
+          final color = colorValue(bg);
+          final isSelected = selectedBg == bg;
+
+          return GestureDetector(
+            onTap: () => onSelectedBgChanged(bg),
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: isSelected
+                      ? AppTokens.textFor(context)
+                      : Colors.transparent,
+                  width: 2.5,
+                ),
+              ),
+              child: isSelected
+                  ? const Icon(
+                      Icons.check_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    )
+                  : null,
+            ),
+          );
+        },
+      ),
     );
   }
 }

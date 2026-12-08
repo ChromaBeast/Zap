@@ -82,35 +82,8 @@ class _FilePreviewScreenState extends State<FilePreviewScreen> {
           ),
         ),
         titleSpacing: AppTokens.space12,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              currentItem.fileName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: AppTokens.fontFamily,
-                color: AppColorSchemes.dark.onSurface,
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            Text(
-              '${FileSizeFormatter.format(currentItem.fileSize)} · '
-              '${AppCopy.text(currentItem.isSender ? 'uiSentToPeer' : 'uiReceivedFromPeer', [
-                    currentItem.userOrDeviceName
-                  ])}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: AppTokens.fontFamily,
-                color: AppColorSchemes.dark.onSurfaceVariant,
-                fontSize: 13,
-              ),
-            ),
-          ],
+        title: _PreviewTitle(
+          currentItem: currentItem,
         ),
       ),
       body: Stack(
@@ -205,6 +178,48 @@ class _ErrorPreviewState extends StatelessWidget {
             color: AppColorSchemes.dark.onSurface,
             fontSize: 15,
             fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PreviewTitle extends StatelessWidget {
+  const _PreviewTitle({
+    required this.currentItem,
+  });
+
+  final TransferHistoryTableData currentItem;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          currentItem.fileName,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontFamily: AppTokens.fontFamily,
+            color: AppColorSchemes.dark.onSurface,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        Text(
+          '${FileSizeFormatter.format(currentItem.fileSize)} · '
+          '${AppCopy.text(currentItem.isSender ? 'uiSentToPeer' : 'uiReceivedFromPeer', [
+                currentItem.userOrDeviceName
+              ])}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontFamily: AppTokens.fontFamily,
+            color: AppColorSchemes.dark.onSurfaceVariant,
+            fontSize: 13,
           ),
         ),
       ],

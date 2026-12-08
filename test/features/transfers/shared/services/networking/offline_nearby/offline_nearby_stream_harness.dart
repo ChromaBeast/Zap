@@ -7,7 +7,6 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
@@ -68,11 +67,12 @@ class UploadProxy {
     var seen = 0;
     try {
       await for (final data in client) {
-        var bytes = Uint8List.fromList(data);
-        if (seen == 0)
+        final bytes = Uint8List.fromList(data);
+        if (seen == 0) {
           upload = utf8
               .decode(bytes.take(24).toList(), allowMalformed: true)
               .startsWith('PUT /nearby/upload');
+        }
         if (upload) {
           final at = corruptAtByte;
           if (at != null && at >= seen && at < seen + bytes.length) {

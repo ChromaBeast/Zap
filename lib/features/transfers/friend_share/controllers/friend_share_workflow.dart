@@ -45,7 +45,6 @@ part 'mixins/friend_share_workflow_impl.dart';
 part 'mixins/friend_share_sender_single.dart';
 part 'mixins/friend_share_sender_single_support.dart';
 part 'mixins/friend_share_sender_batch.dart';
-part 'mixins/friend_share_sender_batch_failure.dart';
 part 'mixins/friend_share_sender_batch_support.dart';
 part 'mixins/friend_share_sender_logic.dart';
 part 'mixins/friend_share_sender_connection.dart';
@@ -64,4 +63,41 @@ part 'mixins/friend_share_webrtc_terminal.dart';
 part 'mixins/friend_share_sender_batch_setup.dart';
 part 'mixins/friend_share_sender_single_failure_support.dart';
 part '../utils/friend_share_helpers.dart';
-part '../models/friend_share_models.dart';
+
+class _BatchFileDescriptor {
+  final ShareableFile file;
+  final String transferId;
+  final String? targetLabel;
+  final int? batchIndex;
+  final int? batchCount;
+  final TransferUiPhase? phase;
+  String? checksumSha256;
+  Future<String?>? checksumFuture;
+
+  _BatchFileDescriptor({
+    required this.file,
+    required this.transferId,
+    this.targetLabel,
+    this.batchIndex,
+    this.batchCount,
+    this.phase,
+  });
+}
+
+class _QueuedFriendTransfer {
+  final List<_BatchFileDescriptor> descriptors;
+  final String friendUid;
+  final String? friendName;
+  final Completer<void> completer;
+
+  /// True when the user already accepted the offline-recipient prompt before
+  /// the job was queued, so preflight must not ask a second time.
+  final bool offlineConfirmed;
+  _QueuedFriendTransfer({
+    required this.descriptors,
+    required this.friendUid,
+    this.friendName,
+    required this.completer,
+    this.offlineConfirmed = false,
+  });
+}

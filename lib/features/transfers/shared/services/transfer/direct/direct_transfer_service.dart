@@ -16,6 +16,7 @@ import 'package:zap/shared/services/device/device_service.dart';
 
 part 'direct_transfer_service_internal.dart';
 part 'direct_transfer_service_internal_connect.dart';
+part 'direct_transfer_service_connect_flow.dart';
 
 class DirectTransferService extends AppResource {
   static const Duration _defaultWarmIdleWindow = Duration(seconds: 60);
@@ -78,14 +79,7 @@ class DirectTransferService extends AppResource {
     }
 
     final sessionStopwatch = Stopwatch()..start();
-    onEvent?.call(
-      'session_create_started',
-      data: {
-        'targetUid': target.recipientUid,
-        'targetDeviceId': target.recipientDeviceId,
-      },
-    );
-    final sessionResultFuture = _createSessionResult(
+    final sessionResultFuture = _startSessionCreate(
       target: target,
       senderDeviceId: myDeviceId,
       stopwatch: sessionStopwatch,
@@ -98,49 +92,17 @@ class DirectTransferService extends AppResource {
     );
 
     final sessionResult = await sessionResultFuture;
-    final lanSecret = sessionResult.sessionRecord?.lanSecret;
-    if (allowLan &&
-        target.friendRequestId != null &&
-        _transportOverrideService.overrideMode != TransferTransportOverride.forceRelay &&
-        target.preference != DirectTransferPreference.preferRelay &&
-        _authService.currentUser?.uid != target.recipientUid &&
-        lanSecret != null &&
-        Zap.isRegistered<LocalNearbyService>()) {
-      final nearby = Zap.find<LocalNearbyService>();
-      final peer = nearby.findPeerForDevice(
-        uid: target.recipientUid,
-        deviceId: target.recipientDeviceId,
-      );
-      if (peer != null && !peer.isExpired) {
-        onStatus('Connecting on local network…');
-        onEvent?.call('friend_lan_selected', data: {
-          'sessionId': sessionResult.transferId,
-          'targetUid': target.recipientUid,
-          'targetDeviceId': target.recipientDeviceId,
-        });
-        return DirectTransferConnection(
-          sessionId: sessionResult.transferId,
-          sameLocalNetwork: true,
-          allowPrivateHostCandidates: false,
-          effectivePreference: WebRTCTransportPreference.preferDirect,
-          connectionProfile: WebRTCConnectionProfile.lanOptimized,
-          sessionResult: sessionResult,
-          routeKind: TransferRouteKind.lan,
-          connectionSubtype: TransferConnectionSubtype.nearbyCompat,
-          fallbackUsed: false,
-          fallbackChain: const [
-            TransferConnectionSubtype.nearbyCompat,
-            TransferConnectionSubtype.webrtcDirect,
-            TransferConnectionSubtype.webrtcRelay,
-          ],
-          setupLatencyMs: sessionStopwatch.elapsedMilliseconds,
-          lanPeer: peer,
-          lanSecret: lanSecret,
-        );
-      }
-    }
-    final networkHintHash = sessionResult.sessionRecord?.networkHintHash ??
-        speculativeHash;
+    final friendLan = _friendLanConnection(
+      target: target,
+      allowLan: allowLan,
+      sessionResult: sessionResult,
+      sessionStopwatch: sessionStopwatch,
+      onStatus: onStatus,
+      onEvent: onEvent,
+    );
+    if (friendLan != null) return friendLan;
+    final networkHintHash =
+        sessionResult.sessionRecord?.networkHintHash ?? speculativeHash;
     final cacheKey =
         _routeCacheKeyFor(target, networkHintHash: networkHintHash);
     final hadCachedEntry = _routeCache.containsKey(cacheKey);
@@ -151,106 +113,19 @@ class DirectTransferService extends AppResource {
             networkHintHash: networkHintHash,
           );
 
-    if (cachedEntry != null) {
-      onEvent?.call(
-        'route_cache_hit',
-        data: {
-          'targetUid': target.recipientUid,
-          'targetDeviceId': target.recipientDeviceId,
-          'cachedAt': cachedEntry.recordedAt.toIso8601String(),
-          'sameLocalNetwork': cachedEntry.sameLocalNetwork,
-          'connectionProfile': cachedEntry.connectionProfile.name,
-          'effectivePreference': cachedEntry.effectivePreference.name,
-          'forceRelay': cachedEntry.forceRelay,
-          'networkHintHash': cachedEntry.networkHintHash,
-        },
-      );
-      try {
-        return await _connectUsingPlan(
-          target: target,
-          sessionResult: sessionResult,
-          routePlan: cachedEntry.routePlan,
-          attempts: buildDirectTransferAttemptsForPlan(
-            routePlan: cachedEntry.routePlan,
-            overrideMode: _transportOverrideService.overrideMode,
-            cachedEntry: cachedEntry,
-          ),
-          networkHintHash: networkHintHash,
-          onStatus: onStatus,
-          onEvent: onEvent,
-        );
-      } catch (error) {
-        _routeCache.remove(cacheKey);
-        onEvent?.call(
-          'route_cache_stale',
-          data: {
-            'targetUid': target.recipientUid,
-            'targetDeviceId': target.recipientDeviceId,
-            'error': error.toString(),
-          },
-        );
-        onEvent?.call(
-          'route_cache_miss',
-          data: {
-            'targetUid': target.recipientUid,
-            'targetDeviceId': target.recipientDeviceId,
-            'reason': 'stale_after_hit',
-          },
-        );
-      }
-    } else if (target.preference == DirectTransferPreference.auto) {
-      onEvent?.call(
-        'route_cache_miss',
-        data: {
-          'targetUid': target.recipientUid,
-          'targetDeviceId': target.recipientDeviceId,
-          'reason': hadCachedEntry ? 'expired' : 'empty',
-        },
-      );
-    } else {
-      onEvent?.call(
-        'route_cache_miss',
-        data: {
-          'targetUid': target.recipientUid,
-          'targetDeviceId': target.recipientDeviceId,
-          'reason': 'preference_override',
-        },
-      );
-    }
-
-    final isSameAccount =
-        _authService.currentUser?.uid == target.recipientUid;
-    if (isSameAccount) {
-      await _deviceService.refreshNetworkContext(syncToDatabase: false);
-    }
-    final routePlanStopwatch = Stopwatch()..start();
-    onEvent?.call(
-      'route_plan_started',
-      data: {
-        'targetUid': target.recipientUid,
-        'targetDeviceId': target.recipientDeviceId,
-        'preference': target.preference.name,
-      },
-    );
-    final routePlan = await resolveDirectTransferRoutePlan(
+    final cachedConnection = await _tryCachedRoute(
       target: target,
-      authService: _authService,
-      deviceService: _deviceService,
-      overrideMode: _transportOverrideService.overrideMode,
+      sessionResult: sessionResult,
+      cachedEntry: cachedEntry,
+      hadCachedEntry: hadCachedEntry,
+      cacheKey: cacheKey,
+      networkHintHash: networkHintHash,
+      onStatus: onStatus,
+      onEvent: onEvent,
     );
-    routePlanStopwatch.stop();
-    onEvent?.call(
-      'route_plan_resolved',
-      data: {
-        'targetUid': target.recipientUid,
-        'targetDeviceId': target.recipientDeviceId,
-        'sameLocalNetwork': routePlan.sameLocalNetwork,
-        'allowPrivateHostCandidates': routePlan.allowPrivateHostCandidates,
-        'effectivePreference': routePlan.effectivePreference.name,
-        'connectionProfile': routePlan.connectionProfile.name,
-        'elapsedMs': routePlanStopwatch.elapsedMilliseconds,
-      },
-    );
+    if (cachedConnection != null) return cachedConnection;
+
+    final routePlan = await _resolveRoutePlan(target, onEvent);
     final attempts = buildDirectTransferAttemptsForPlan(
       routePlan: routePlan,
       overrideMode: _transportOverrideService.overrideMode,
@@ -263,6 +138,60 @@ class DirectTransferService extends AppResource {
       networkHintHash: networkHintHash,
       onStatus: onStatus,
       onEvent: onEvent,
+    );
+  }
+
+  /// A friend session on the same local network skips the internet route
+  /// entirely; null when the peer is not reachable that way.
+  DirectTransferConnection? _friendLanConnection({
+    required DirectTransferTarget target,
+    required bool allowLan,
+    required TransferSessionCreateResult sessionResult,
+    required Stopwatch sessionStopwatch,
+    required DirectTransferStatusCallback onStatus,
+    required DirectTransferEventCallback? onEvent,
+  }) {
+    final lanSecret = sessionResult.sessionRecord?.lanSecret;
+    if (!(allowLan &&
+        target.friendRequestId != null &&
+        _transportOverrideService.overrideMode !=
+            TransferTransportOverride.forceRelay &&
+        target.preference != DirectTransferPreference.preferRelay &&
+        _authService.currentUser?.uid != target.recipientUid &&
+        lanSecret != null &&
+        Zap.isRegistered<LocalNearbyService>())) {
+      return null;
+    }
+    final nearby = Zap.find<LocalNearbyService>();
+    final peer = nearby.findPeerForDevice(
+      uid: target.recipientUid,
+      deviceId: target.recipientDeviceId,
+    );
+    if (peer == null || peer.isExpired) return null;
+    onStatus('Connecting on local network…');
+    onEvent?.call('friend_lan_selected', data: {
+      'sessionId': sessionResult.transferId,
+      'targetUid': target.recipientUid,
+      'targetDeviceId': target.recipientDeviceId,
+    });
+    return DirectTransferConnection(
+      sessionId: sessionResult.transferId,
+      sameLocalNetwork: true,
+      allowPrivateHostCandidates: false,
+      effectivePreference: WebRTCTransportPreference.preferDirect,
+      connectionProfile: WebRTCConnectionProfile.lanOptimized,
+      sessionResult: sessionResult,
+      routeKind: TransferRouteKind.lan,
+      connectionSubtype: TransferConnectionSubtype.nearbyCompat,
+      fallbackUsed: false,
+      fallbackChain: const [
+        TransferConnectionSubtype.nearbyCompat,
+        TransferConnectionSubtype.webrtcDirect,
+        TransferConnectionSubtype.webrtcRelay,
+      ],
+      setupLatencyMs: sessionStopwatch.elapsedMilliseconds,
+      lanPeer: peer,
+      lanSecret: lanSecret,
     );
   }
 

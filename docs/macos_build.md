@@ -154,7 +154,7 @@ User data lives outside the bundle and is retained.
 ## Validation and remaining device QA
 
 Run Dart updater/platform tests, `python3 -m unittest discover -s test/scripts
--p '*_test.py'`, the full Flutter suite, analyzer and file-length/coverage gates.
+-p '*_test.py'`, the full Flutter suite, analyzer and code-size/coverage gates.
 SDK adapter tests reject changed/partial upstream patches. Native helper
 tests exercise successful replacement, corrupt-code rejection
 and rollback after launch failure using disposable signed fixture apps.

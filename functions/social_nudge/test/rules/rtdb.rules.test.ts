@@ -243,6 +243,31 @@ describe("transfers", () => {
       .update({ progress: 1 }));
   });
 
+  it("lets the recipient write only the state values the app uses", async () => {
+    await seed("transfers/alice/t1", record);
+    await assertSucceeds(db("bob").ref("transfers/alice/t1").update({
+      status: "done",
+      stage: "completed",
+      receiverState: "completed",
+      senderState: "completed",
+      retentionUntil: Date.now() + 2 * 60 * 1000,
+    }));
+    await assertFails(db("bob").ref("transfers/alice/t1")
+      .update({ status: "hacked" }));
+    await assertFails(db("bob").ref("transfers/alice/t1")
+      .update({ stage: "completed-ish" }));
+    await assertFails(db("bob").ref("transfers/alice/t1")
+      .update({ receiverState: "whatever" }));
+  });
+
+  it("caps how far the recipient can push retention", async () => {
+    await seed("transfers/alice/t1", record);
+    await assertFails(db("bob").ref("transfers/alice/t1")
+      .update({ retentionUntil: Date.now() + 30 * 24 * 60 * 60 * 1000 }));
+    await assertSucceeds(db("alice").ref("transfers/alice/t1")
+      .update({ retentionUntil: Date.now() + 30 * 24 * 60 * 60 * 1000 }));
+  });
+
   it("lets the sender write and remove its own record", async () => {
     await assertSucceeds(db("alice").ref("transfers/alice/t1").set(record));
     await assertSucceeds(db("alice").ref("transfers/alice/t1")

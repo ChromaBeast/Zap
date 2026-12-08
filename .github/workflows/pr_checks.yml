@@ -125,8 +125,8 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Check handwritten Dart file lengths
-        run: dart run scripts/check_dart_file_lengths.dart
+      - name: Check handwritten Dart code size
+        run: dart run scripts/check_dart_code_size.dart
 
       - name: Check Zap locator does not grow
         run: dart run scripts/check_zap_locator_usage.dart

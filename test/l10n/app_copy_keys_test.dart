@@ -30,8 +30,9 @@ void main() {
       if (file is! File || !file.path.endsWith('.dart')) continue;
       final source = file.readAsStringSync();
       for (final match in text.allMatches(source)) {
-        if (!catalog.containsKey(match[1]))
+        if (!catalog.containsKey(match[1])) {
           unknown.add('${file.path}: ${match[1]}');
+        }
       }
       for (final match in count.allMatches(source)) {
         for (final key in [match[1]!, match[2]!]) {

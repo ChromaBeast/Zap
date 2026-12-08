@@ -76,33 +76,10 @@ class FriendListTile extends StatelessWidget {
                     tooltip: AppCopy.text('ui13788018'),
                     onPressed: onSend,
                   ),
-                PopupMenuButton<String>(
-                  tooltip: AppCopy.text('ui3074e04b'),
-                  icon: Icon(
-                    LucideIcons.ellipsis,
-                    size: 20,
-                    color: AppTokens.textFor(context),
-                  ),
-                  onSelected: (value) {
-                    if (value == 'favorite') {
-                      onToggleFavorite?.call();
-                    }
-                    if (value == 'remove') {
-                      onRemove?.call();
-                    }
-                  },
-                  itemBuilder: (_) => [
-                    PopupMenuItem<String>(
-                      value: 'favorite',
-                      child: Text(friend.isFavorite
-                          ? AppCopy.text('uiccc53ed6')
-                          : AppCopy.text('ui7c6c19ed')),
-                    ),
-                    PopupMenuItem<String>(
-                      value: 'remove',
-                      child: Text(AppCopy.text('ui21a5901d')),
-                    ),
-                  ],
+                _FriendTileMenu(
+                  onToggleFavorite: onToggleFavorite,
+                  onRemove: onRemove,
+                  friend: friend,
                 ),
               ],
             ),
@@ -122,4 +99,48 @@ String friendLabel(Friend friend) {
     return email.split('@').first.toLowerCase();
   }
   return email.isNotEmpty ? email : 'Friend';
+}
+
+class _FriendTileMenu extends StatelessWidget {
+  const _FriendTileMenu({
+    required this.onToggleFavorite,
+    required this.onRemove,
+    required this.friend,
+  });
+
+  final void Function()? onToggleFavorite;
+  final void Function()? onRemove;
+  final Friend friend;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<String>(
+      tooltip: AppCopy.text('ui3074e04b'),
+      icon: Icon(
+        LucideIcons.ellipsis,
+        size: 20,
+        color: AppTokens.textFor(context),
+      ),
+      onSelected: (value) {
+        if (value == 'favorite') {
+          onToggleFavorite?.call();
+        }
+        if (value == 'remove') {
+          onRemove?.call();
+        }
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem<String>(
+          value: 'favorite',
+          child: Text(friend.isFavorite
+              ? AppCopy.text('uiccc53ed6')
+              : AppCopy.text('ui7c6c19ed')),
+        ),
+        PopupMenuItem<String>(
+          value: 'remove',
+          child: Text(AppCopy.text('ui21a5901d')),
+        ),
+      ],
+    );
+  }
 }

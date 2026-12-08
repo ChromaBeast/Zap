@@ -36,9 +36,116 @@ extension WebRTCTransferSender on WebRTCManager {
     final session = prep.session;
     final channel = prep.channel;
     final effectiveTransferId = prep.effectiveTransferId;
-    // The legacy `compressed` flag stays false: it declares the compressed
-    // size up front, which a stream cannot know. Streamed gzip is negotiated.
-    final streamCompress = !kIsWeb &&
+    final streamCompress =
+        _shouldStreamCompress(session, name: name, size: size);
+    Zap.maybeFind<TransferHistoryMetadataService>()
+        ?.stageContentKind(effectiveTransferId, contentKind);
+
+    final integrity = await _sendOutgoingMetadata(
+      session,
+      channel: channel,
+      contentKind: contentKind,
+      effectiveTransferId: effectiveTransferId,
+      name: name,
+      size: size,
+      relativePath: relativePath,
+      sha256: sha256,
+      computeSha256: computeSha256,
+      streamCompress: streamCompress,
+      transferId: transferId,
+      transferSessionId: transferSessionId,
+    );
+
+    final finalSha256 = await _transferOutgoingBody(
+      session,
+      channel: channel,
+      createStream: createStream,
+      size: size,
+      integrity: integrity,
+      streamCompress: streamCompress,
+      effectiveTransferId: effectiveTransferId,
+      transferId: transferId,
+      transferSessionId: transferSessionId,
+    );
+
+    return _finalizeOutgoingTransfer(
+      session,
+      transferId: transferId,
+      transferSessionId: transferSessionId,
+      name: name,
+      size: size,
+      sourcePath: sourcePath,
+      sha256: finalSha256,
+      effectiveTransferId: effectiveTransferId,
+      finalizationCompleter: prep.finalizationCompleter,
+    );
+  }
+
+  /// Waits for the receiver to accept, streams the file from the offset it
+  /// asked for and sends the end message. Returns the digest of the original
+  /// bytes.
+  Future<String?> _transferOutgoingBody(
+    WebRTCTransferSession session, {
+    required RTCDataChannel channel,
+    required Stream<List<int>> Function(int offset) createStream,
+    required int size,
+    required _OutgoingIntegrity integrity,
+    required bool streamCompress,
+    required String effectiveTransferId,
+    required String? transferId,
+    required String? transferSessionId,
+  }) async {
+    final offset = await _waitForAcceptance(
+      session,
+      transferId: transferId,
+      transferSessionId: transferSessionId,
+      size: size,
+    );
+    final progress = _OutgoingProgress(
+      this,
+      channel: channel,
+      size: size,
+      offset: offset,
+      transferId: transferId,
+      progressId: transferId ?? transferSessionId,
+      compressed: streamCompress,
+    );
+
+    final finalSha256 = await _streamOutgoingFile(
+      session,
+      channel: channel,
+      createStream: createStream,
+      offset: offset,
+      size: size,
+      integrity: integrity,
+      progress: progress,
+      streamCompress: streamCompress,
+      effectiveTransferId: effectiveTransferId,
+      transferId: transferId,
+      transferSessionId: transferSessionId,
+    );
+    await _sendOutgoingEnd(
+      session,
+      channel: channel,
+      effectiveTransferId: effectiveTransferId,
+      transferId: transferId,
+      size: size,
+      integrity: integrity,
+      progress: progress,
+      streamCompress: streamCompress,
+      finalSha256: finalSha256,
+    );
+    return finalSha256;
+  }
+
+  /// The legacy `compressed` flag stays false: it declares the compressed
+  /// size up front, which a stream cannot know. Streamed gzip is negotiated.
+  bool _shouldStreamCompress(
+    WebRTCTransferSession session, {
+    required String name,
+    required int size,
+  }) {
+    return !kIsWeb &&
         webRtcShouldCompress(
           fileName: name,
           size: size,
@@ -47,9 +154,23 @@ extension WebRTCTransferSender on WebRTCManager {
           peerSupportsGzipStream:
               session.remoteTransferFeatures.contains(webRtcFeatureGzipStream),
         );
-    Zap.maybeFind<TransferHistoryMetadataService>()
-        ?.stageContentKind(effectiveTransferId, contentKind);
+  }
 
+  /// Resolves how the file is verified and sends the metadata message.
+  Future<_OutgoingIntegrity> _sendOutgoingMetadata(
+    WebRTCTransferSession session, {
+    required RTCDataChannel channel,
+    required ShareContentKind contentKind,
+    required String effectiveTransferId,
+    required String name,
+    required int size,
+    required String? relativePath,
+    required String? sha256,
+    required Future<String?> Function()? computeSha256,
+    required bool streamCompress,
+    required String? transferId,
+    required String? transferSessionId,
+  }) async {
     final integrity = await _resolveOutgoingIntegrity(
       session,
       sha256: sha256,
@@ -77,23 +198,24 @@ extension WebRTCTransferSender on WebRTCManager {
       'compressed': streamCompress,
       'hashMode': integrity.mode.name,
     });
+    return integrity;
+  }
 
-    final offset = await _waitForAcceptance(
-      session,
-      transferId: transferId,
-      transferSessionId: transferSessionId,
-      size: size,
-    );
-    final progress = _OutgoingProgress(
-      this,
-      channel: channel,
-      size: size,
-      offset: offset,
-      transferId: transferId,
-      progressId: transferId ?? transferSessionId,
-      compressed: streamCompress,
-    );
-
+  /// Sends the file's bytes (gzipped when negotiated), drains the channel and
+  /// returns the digest of the original bytes.
+  Future<String?> _streamOutgoingFile(
+    WebRTCTransferSession session, {
+    required RTCDataChannel channel,
+    required Stream<List<int>> Function(int offset) createStream,
+    required int offset,
+    required int size,
+    required _OutgoingIntegrity integrity,
+    required _OutgoingProgress progress,
+    required bool streamCompress,
+    required String effectiveTransferId,
+    required String? transferId,
+    required String? transferSessionId,
+  }) async {
     final String? finalSha256;
     integrity.begin(offset);
     try {
@@ -135,7 +257,20 @@ extension WebRTCTransferSender on WebRTCManager {
       session.lanSend?.close();
       session.lanSend = null;
     }
+    return finalSha256;
+  }
 
+  Future<void> _sendOutgoingEnd(
+    WebRTCTransferSession session, {
+    required RTCDataChannel channel,
+    required String effectiveTransferId,
+    required String? transferId,
+    required int size,
+    required _OutgoingIntegrity integrity,
+    required _OutgoingProgress progress,
+    required bool streamCompress,
+    required String? finalSha256,
+  }) async {
     await channel.send(RTCDataChannelMessage(jsonEncode(
       await _buildOutgoingEndMessage(
         session,
@@ -151,17 +286,5 @@ extension WebRTCTransferSender on WebRTCManager {
       if (streamCompress) 'wireBytes': progress.wireSent,
       if (integrity.hashInEnd) 'trailerDigest': finalSha256 != null,
     });
-
-    return _finalizeOutgoingTransfer(
-      session,
-      transferId: transferId,
-      transferSessionId: transferSessionId,
-      name: name,
-      size: size,
-      sourcePath: sourcePath,
-      sha256: finalSha256,
-      effectiveTransferId: effectiveTransferId,
-      finalizationCompleter: prep.finalizationCompleter,
-    );
   }
 }

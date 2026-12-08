@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
-import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/models/friend_request_model.dart';

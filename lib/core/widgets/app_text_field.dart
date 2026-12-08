@@ -116,8 +116,6 @@ class _ZapTextFieldState extends State<AppTextField> {
     final hasError = widget.errorText != null || _validatorError;
     final danger = AppTokens.dangerFor(context);
     final muted = AppTokens.mutedTextFor(context);
-    final fill = AppTokens.elevatedFor(context);
-    final restingBorder = AppTokens.borderFor(context);
 
     final trailing = <Widget>[
       if (widget.obscure)
@@ -151,29 +149,11 @@ class _ZapTextFieldState extends State<AppTextField> {
       children: [
         if (widget.label != null) ...[
           // The field itself carries the label for screen readers below.
-          ExcludeSemantics(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: Text(
-                    widget.label!,
-                    style: AppTokens.bodyMd.copyWith(
-                      fontWeight: FontWeight.w500,
-                      color: muted,
-                    ),
-                  ),
-                ),
-                if (widget.isRequired)
-                  Text(
-                    ' *',
-                    style: AppTokens.bodyMd.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: danger,
-                    ),
-                  ),
-              ],
-            ),
+          _FieldLabel(
+            muted: muted,
+            danger: danger,
+            label: widget.label,
+            isRequired: widget.isRequired,
           ),
           const SizedBox(height: AppTokens.space8),
         ],
@@ -204,65 +184,74 @@ class _ZapTextFieldState extends State<AppTextField> {
             onTap: widget.onTap,
             cursorColor: AppTokens.accentFor(context),
             style: AppTokens.body.copyWith(color: AppTokens.textFor(context)),
-            decoration: InputDecoration(
-              hintText: widget.hint,
-              hintStyle: AppTokens.body.copyWith(color: muted),
-              errorText: widget.errorText,
-              errorMaxLines: 3,
-              errorStyle: AppTokens.bodyMd.copyWith(color: danger),
-              helperText: widget.helperText,
-              helperMaxLines: 3,
-              helperStyle: AppTokens.bodyMd.copyWith(
-                color: AppTokens.mutedTextFor(context),
-              ),
-              prefixIcon: widget.prefixIcon == null
-                  ? null
-                  : Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        start: AppTokens.space16,
-                        end: AppTokens.space12,
-                      ),
-                      child: Align(
-                        widthFactor: 1,
-                        heightFactor: 1,
-                        child: IconTheme.merge(
-                          data: IconThemeData(color: muted, size: 20),
-                          child: widget.prefixIcon!,
-                        ),
-                      ),
-                    ),
-              prefixIconConstraints: const BoxConstraints(minHeight: 48),
-              suffixIcon: trailing.isEmpty
-                  ? null
-                  : Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                          end: AppTokens.space12),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: trailing,
-                      ),
-                    ),
-              suffixIconConstraints: const BoxConstraints(minHeight: 48),
-              filled: true,
-              fillColor: widget.enabled ? fill : fill.withValues(alpha: 0.55),
-              isDense: true,
-              // 14 + a 24px line (15 * 1.6) + 14 = the 52px field height.
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: AppTokens.space16,
-                vertical: 14,
-              ),
-              border: _border(restingBorder, 1),
-              enabledBorder:
-                  _border(hasError ? danger : restingBorder, hasError ? 2 : 1),
-              disabledBorder: _border(restingBorder.withValues(alpha: 0.5), 1),
-              focusedBorder:
-                  _border(hasError ? danger : AppTokens.accentFor(context), 2),
-              errorBorder: _border(danger, 2),
-              focusedErrorBorder: _border(danger, 2),
-            ),
+            decoration:
+                _decoration(context, hasError: hasError, trailing: trailing),
           ),
         ),
       ],
+    );
+  }
+
+  InputDecoration _decoration(BuildContext context,
+      {required bool hasError, required List<Widget> trailing}) {
+    final danger = AppTokens.dangerFor(context);
+    final muted = AppTokens.mutedTextFor(context);
+    final fill = AppTokens.elevatedFor(context);
+    final restingBorder = AppTokens.borderFor(context);
+    return InputDecoration(
+      hintText: widget.hint,
+      hintStyle: AppTokens.body.copyWith(color: muted),
+      errorText: widget.errorText,
+      errorMaxLines: 3,
+      errorStyle: AppTokens.bodyMd.copyWith(color: danger),
+      helperText: widget.helperText,
+      helperMaxLines: 3,
+      helperStyle: AppTokens.bodyMd.copyWith(
+        color: AppTokens.mutedTextFor(context),
+      ),
+      prefixIcon: widget.prefixIcon == null
+          ? null
+          : Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: AppTokens.space16,
+                end: AppTokens.space12,
+              ),
+              child: Align(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: IconTheme.merge(
+                  data: IconThemeData(color: muted, size: 20),
+                  child: widget.prefixIcon!,
+                ),
+              ),
+            ),
+      prefixIconConstraints: const BoxConstraints(minHeight: 48),
+      suffixIcon: trailing.isEmpty
+          ? null
+          : Padding(
+              padding: const EdgeInsetsDirectional.only(end: AppTokens.space12),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: trailing,
+              ),
+            ),
+      suffixIconConstraints: const BoxConstraints(minHeight: 48),
+      filled: true,
+      fillColor: widget.enabled ? fill : fill.withValues(alpha: 0.55),
+      isDense: true,
+      // 14 + a 24px line (15 * 1.6) + 14 = the 52px field height.
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppTokens.space16,
+        vertical: 14,
+      ),
+      border: _border(restingBorder, 1),
+      enabledBorder:
+          _border(hasError ? danger : restingBorder, hasError ? 2 : 1),
+      disabledBorder: _border(restingBorder.withValues(alpha: 0.5), 1),
+      focusedBorder:
+          _border(hasError ? danger : AppTokens.accentFor(context), 2),
+      errorBorder: _border(danger, 2),
+      focusedErrorBorder: _border(danger, 2),
     );
   }
 
@@ -270,6 +259,48 @@ class _ZapTextFieldState extends State<AppTextField> {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppTokens.r16),
       borderSide: BorderSide(color: color, width: width),
+    );
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel({
+    required this.muted,
+    required this.danger,
+    required this.label,
+    required this.isRequired,
+  });
+
+  final Color muted;
+  final Color danger;
+  final String? label;
+  final bool isRequired;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              label!,
+              style: AppTokens.bodyMd.copyWith(
+                fontWeight: FontWeight.w500,
+                color: muted,
+              ),
+            ),
+          ),
+          if (isRequired)
+            Text(
+              ' *',
+              style: AppTokens.bodyMd.copyWith(
+                fontWeight: FontWeight.w600,
+                color: danger,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

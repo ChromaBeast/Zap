@@ -162,10 +162,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
         detail: AppCopy.text('ui48eddaf4'),
       );
       await _discardIncomingUri(uri);
-      _incomingMetas.remove(payloadId);
-      _incomingUris.remove(payloadId);
-      _incomingCompletedPayloads.remove(payloadId);
-      _digest.digests.remove(payloadId);
+      _forgetIncomingPayload(payloadId);
       return;
     }
 
@@ -187,6 +184,29 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       return;
     }
 
+    await _showSavingIncoming(meta);
+    // A file being replaced is written beside it, then swapped in once verified.
+    final writePath = resolved.replacesExisting
+        ? '${resolved.finalPath}.zap-part'
+        : resolved.finalPath;
+    try {
+      await _saveVerifiedPayload(
+        meta,
+        payloadId,
+        uri,
+        resolved,
+        writePath: writePath,
+        receivePrefs: receivePrefs,
+      );
+    } catch (error) {
+      await _failIncomingPayload(meta, payloadId, uri, error,
+          writePath: writePath);
+    } finally {
+      _forgetIncomingPayload(payloadId);
+    }
+  }
+
+  Future<void> _showSavingIncoming(_IncomingNearbyMeta meta) async {
     _putTransfer(ActiveTransfer(
       routeLabel: 'Nearby',
       id: meta.transferId,
@@ -203,55 +223,69 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       isDownload: true,
       detail: AppCopy.text('ui9dadb872'),
     );
-    // A file being replaced is written beside it, then swapped in once verified.
-    final writePath = resolved.replacesExisting
-        ? '${resolved.finalPath}.zap-part'
-        : resolved.finalPath;
-    try {
-      await Directory(p.dirname(resolved.finalPath)).create(recursive: true);
-      // Don't copy a payload whose transfer was cancelled meanwhile.
-      _throwIfCancelled(meta);
-      // One pass copies and hashes; the source URI is gone afterwards.
-      final actual = await _fileCopier.copyAndHash(uri, writePath);
-      final expected = await _expectedDigest(meta);
-      if (expected != null && expected.isNotEmpty && actual != expected) {
-        throw StateError('Checksum verification failed after saving.');
-      }
-      _throwIfCancelled(meta);
-      if (resolved.replacesExisting) {
-        await File(writePath).rename(resolved.finalPath);
-      }
-      await _sendResult(
-        meta.endpointId,
-        payloadId,
-        status: 'completed',
-        detail: AppCopy.text('ui5e6f1bf1'),
-      );
-      await _completeIncoming(meta, resolved.finalPath, status: 'completed');
-      if (receivePrefs.autoOpenOnReceive) {
-        await HistoryFileActionsService().openPath(resolved.finalPath);
-      }
-    } catch (error) {
-      if (await File(writePath).exists()) await File(writePath).delete();
-      // Any error after a cancel (not just the cancel check itself) belongs
-      // to a transfer the cancel already released; don't mark it failed.
-      final cancelled = error is _ReceiveCancelled ||
-          !identical(_incomingMetas[payloadId], meta);
-      final detail =
-          cancelled ? const _ReceiveCancelled().toString() : error.toString();
-      await _sendResult(
-        meta.endpointId,
-        payloadId,
-        status: 'failed',
-        detail: detail,
-      );
-      if (!cancelled) await _failIncoming(meta, detail);
-      await _discardIncomingUri(uri);
-    } finally {
-      _incomingMetas.remove(payloadId);
-      _incomingUris.remove(payloadId);
-      _incomingCompletedPayloads.remove(payloadId);
-      _digest.digests.remove(payloadId);
+  }
+
+  void _forgetIncomingPayload(int payloadId) {
+    _incomingMetas.remove(payloadId);
+    _incomingUris.remove(payloadId);
+    _incomingCompletedPayloads.remove(payloadId);
+    _digest.digests.remove(payloadId);
+  }
+
+  Future<void> _saveVerifiedPayload(
+    _IncomingNearbyMeta meta,
+    int payloadId,
+    String uri,
+    _ResolvedIncomingPath resolved, {
+    required String writePath,
+    required ReceivePreferencesService receivePrefs,
+  }) async {
+    await Directory(p.dirname(resolved.finalPath)).create(recursive: true);
+    // Don't copy a payload whose transfer was cancelled meanwhile.
+    _throwIfCancelled(meta);
+    // One pass copies and hashes; the source URI is gone afterwards.
+    final actual = await _fileCopier.copyAndHash(uri, writePath);
+    final expected = await _expectedDigest(meta);
+    if (expected != null && expected.isNotEmpty && actual != expected) {
+      throw StateError('Checksum verification failed after saving.');
     }
+    _throwIfCancelled(meta);
+    if (resolved.replacesExisting) {
+      await File(writePath).rename(resolved.finalPath);
+    }
+    await _sendResult(
+      meta.endpointId,
+      payloadId,
+      status: 'completed',
+      detail: AppCopy.text('ui5e6f1bf1'),
+    );
+    await _completeIncoming(meta, resolved.finalPath, status: 'completed');
+    if (receivePrefs.autoOpenOnReceive) {
+      await HistoryFileActionsService().openPath(resolved.finalPath);
+    }
+  }
+
+  Future<void> _failIncomingPayload(
+    _IncomingNearbyMeta meta,
+    int payloadId,
+    String uri,
+    Object error, {
+    required String writePath,
+  }) async {
+    if (await File(writePath).exists()) await File(writePath).delete();
+    // Any error after a cancel (not just the cancel check itself) belongs
+    // to a transfer the cancel already released; don't mark it failed.
+    final cancelled = error is _ReceiveCancelled ||
+        !identical(_incomingMetas[payloadId], meta);
+    final detail =
+        cancelled ? const _ReceiveCancelled().toString() : error.toString();
+    await _sendResult(
+      meta.endpointId,
+      payloadId,
+      status: 'failed',
+      detail: detail,
+    );
+    if (!cancelled) await _failIncoming(meta, detail);
+    await _discardIncomingUri(uri);
   }
 }

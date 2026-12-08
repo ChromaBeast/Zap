@@ -1,6 +1,7 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 import 'package:drift/drift.dart' as d;
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -26,7 +27,6 @@ part 'management/friends_service_management.dart';
 part 'lifecycle/friends_service_lifecycle.dart';
 part 'lifecycle/friends_service_firestore_sync.dart';
 part 'presence/friends_service_presence.dart';
-part 'presence/friends_service_rtdb_sync.dart';
 part 'presence/friends_service_visibility.dart';
 part 'profiles/friends_service_profiles.dart';
 part 'discovery/friends_service_discovery.dart';

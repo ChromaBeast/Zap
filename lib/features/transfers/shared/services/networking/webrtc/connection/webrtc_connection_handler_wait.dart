@@ -10,204 +10,215 @@ extension WebRTCConnectionHandlerWait on WebRTCManager {
   Future<void> waitUntilConnected({
     int timeoutSeconds = 30,
     String? transferSessionId,
-  }) async {
-    final waitStopwatch = Stopwatch()..start();
-    WebRTCTransferSession? sessionForWait() {
-      if (transferSessionId == null) return _session;
-      return _sessionStore.sessionFor(transferSessionId);
-    }
+  }) {
+    return _ConnectWait(
+      this,
+      transferSessionId: transferSessionId,
+      timeoutSeconds: timeoutSeconds,
+    ).run();
+  }
+}
 
-    String sessionConnectionState(WebRTCTransferSession? s) =>
-        s?.connectionState ?? connectionState.value;
-    String sessionIceConnectionState(WebRTCTransferSession? s) =>
-        s?.iceConnectionState ?? iceConnectionState.value;
-    String sessionDataChannelState(WebRTCTransferSession? s) =>
-        s?.dataChannelState ?? dataChannelState.value;
+/// One [WebRTCConnectionHandlerWait.waitUntilConnected] call: completes when
+/// the data channel opens, and fails on cancel, a closed session, a terminal
+/// peer or ICE state, or the timeout. A stalled ICE check triggers one
+/// relay-only restart.
+class _ConnectWait {
+  _ConnectWait(
+    this._manager, {
+    required this.transferSessionId,
+    required this.timeoutSeconds,
+  });
 
-    final initialSession = sessionForWait();
-    if (transferSessionId != null) {
-      _throwIfTransferCancelled(transferSessionId);
+  final WebRTCManager _manager;
+  final String? transferSessionId;
+  final int timeoutSeconds;
+  final _stopwatch = Stopwatch()..start();
+  final _completer = Completer<void>();
+  Timer? _pollTimer;
+  Timer? _timeoutTimer;
+  Timer? _stalledIceWatchdog;
+  bool _stalledIceRestartFired = false;
+  WebRTCTransferSession? _listenerSession;
+  void Function()? _openListener;
+
+  WebRTCTransferSession? _currentSession() {
+    final id = transferSessionId;
+    if (id == null) return _manager._session;
+    return _manager._sessionStore.sessionFor(id);
+  }
+
+  String _peerState(WebRTCTransferSession? s) =>
+      s?.connectionState ?? _manager.connectionState.value;
+  String _iceState(WebRTCTransferSession? s) =>
+      s?.iceConnectionState ?? _manager.iceConnectionState.value;
+  String _dataState(WebRTCTransferSession? s) =>
+      s?.dataChannelState ?? _manager.dataChannelState.value;
+
+  void _logPhase(
+    String phase,
+    WebRTCTransferSession? session, {
+    bool atStart = false,
+    String? peerState,
+    String? iceState,
+  }) {
+    _manager._logTransferState(phase, data: {
+      ...buildWebRTCPhaseTelemetry(
+        phase: phase,
+        elapsedMs: atStart ? 0 : _stopwatch.elapsedMilliseconds,
+        timeoutSeconds: timeoutSeconds,
+        peerState: peerState ?? _peerState(session),
+        iceState: iceState ?? _iceState(session),
+        dataChannelState: _dataState(session),
+      ),
+    });
+  }
+
+  Future<void> run() {
+    final initialSession = _currentSession();
+    final id = transferSessionId;
+    if (id != null) {
+      _manager._throwIfTransferCancelled(id);
     }
     if (initialSession?.dataChannel?.state ==
         RTCDataChannelState.RTCDataChannelOpen) {
-      _logTransferState('wait_open_skipped_already_open', data: {
-        ...buildWebRTCPhaseTelemetry(
-          phase: 'wait_open_skipped_already_open',
-          elapsedMs: 0,
-          timeoutSeconds: timeoutSeconds,
-          peerState: sessionConnectionState(initialSession),
-          iceState: sessionIceConnectionState(initialSession),
-          dataChannelState: sessionDataChannelState(initialSession),
-        ),
-      });
+      _logPhase('wait_open_skipped_already_open', initialSession,
+          atStart: true);
+      return Future<void>.value();
+    }
+
+    _listenerSession = initialSession;
+    _logPhase('wait_open_started', initialSession, atStart: true);
+    _stalledIceWatchdog = Timer(
+        WebRTCConnectionHandlerWait._stalledIceWatchdogDelay,
+        _onStalledIceCheck);
+
+    _tryCompleteOnOpen(initialSession);
+    if (_completer.isCompleted) return _completer.future;
+
+    final listener =
+        _openListener = () => _tryCompleteOnOpen(_currentSession());
+    _listenerSession?.dataChannelOpenListeners.add(listener);
+
+    _pollTimer =
+        Timer.periodic(WebRTCConnectionHandlerWait._statePollInterval, (_) {
+      _poll();
+    });
+    _timeoutTimer = Timer(Duration(seconds: timeoutSeconds), _onTimeout);
+    return _completer.future;
+  }
+
+  void _detach() {
+    _pollTimer?.cancel();
+    _timeoutTimer?.cancel();
+    _stalledIceWatchdog?.cancel();
+    final listener = _openListener;
+    _openListener = null;
+    if (listener != null) {
+      _listenerSession?.dataChannelOpenListeners.remove(listener);
+    }
+    _stopwatch.stop();
+  }
+
+  void _fail(Object error) {
+    if (!_completer.isCompleted) _completer.completeError(error);
+  }
+
+  void _tryCompleteOnOpen(WebRTCTransferSession? session) {
+    if (session?.dataChannel?.state != RTCDataChannelState.RTCDataChannelOpen) {
+      return;
+    }
+    _detach();
+    _logPhase('wait_open_completed', session);
+    if (!_completer.isCompleted) _completer.complete();
+    _manager._reportConnectTiming(
+        transferSessionId, ConnectionTimingOutcome.success);
+  }
+
+  void _onStalledIceCheck() {
+    if (_completer.isCompleted || _stalledIceRestartFired) return;
+    final session = _currentSession();
+    final iceState = session?.peerConnection?.iceConnectionState;
+    final isStillChecking =
+        iceState == RTCIceConnectionState.RTCIceConnectionStateChecking;
+    final hasTurn = !(_manager._turnCredentialsService
+            ?.cachedCredentialsExpireWithin(const Duration(hours: 1)) ??
+        true);
+    if (!isStillChecking || !hasTurn || _stalledIceRestartFired) return;
+    _stalledIceRestartFired = true;
+    const delay = WebRTCConnectionHandlerWait._stalledIceWatchdogDelay;
+    _manager._logTransferState('ice_stalled_watchdog_triggered', data: {
+      'iceState': iceState.toString(),
+      'hasTurnCredentials': hasTurn,
+      'watchdogMs': delay.inMilliseconds,
+    });
+    Zap.log('WebRTC: ICE stalled after ${delay.inMilliseconds}ms — '
+        'triggering relay-only restart');
+    unawaited(_manager._restartIce(forceRelay: true).catchError((e) {
+      Zap.log('WebRTC: Stalled-ICE relay restart failed: $e');
+    }));
+  }
+
+  void _poll() {
+    final session = _currentSession();
+    final id = transferSessionId;
+    if (id != null &&
+        session != null &&
+        _manager._sessionCancelMatches(session)) {
+      _detach();
+      _fail(WebRTCTransferCancelledException(
+          _manager._cancelFinalizationFor(session)));
+      return;
+    }
+    if (id != null && session == null) {
+      _detach();
+      _fail(StateError('Transfer session $id was closed.'));
       return;
     }
 
-    final completer = Completer<void>();
-    Timer? pollTimer;
-    Timer? timeoutTimer;
-    Timer? stalledIceWatchdog;
-    bool stalledIceRestartFired = false;
-    final listenerSession = initialSession;
-    void Function()? openListener;
-
-    void detachWait() {
-      pollTimer?.cancel();
-      timeoutTimer?.cancel();
-      stalledIceWatchdog?.cancel();
-      final listener = openListener;
-      openListener = null;
-      if (listener != null) {
-        listenerSession?.dataChannelOpenListeners.remove(listener);
-      }
-      waitStopwatch.stop();
+    if (session?.dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
+      _tryCompleteOnOpen(session);
+      return;
     }
 
-    void tryCompleteOnOpen(WebRTCTransferSession? session) {
-      if (session?.dataChannel?.state != RTCDataChannelState.RTCDataChannelOpen) {
-        return;
-      }
-      detachWait();
-      _logTransferState('wait_open_completed', data: {
-        ...buildWebRTCPhaseTelemetry(
-          phase: 'wait_open_completed',
-          elapsedMs: waitStopwatch.elapsedMilliseconds,
-          timeoutSeconds: timeoutSeconds,
-          peerState: sessionConnectionState(session),
-          iceState: sessionIceConnectionState(session),
-          dataChannelState: sessionDataChannelState(session),
-        ),
-      });
-      if (!completer.isCompleted) completer.complete();
-      _reportConnectTiming(
-          transferSessionId, ConnectionTimingOutcome.success);
+    final peerConnection = session?.peerConnection;
+    final peerState = peerConnection?.connectionState;
+    final iceState = peerConnection?.iceConnectionState;
+    final peerStateText = _peerState(session);
+    final iceStateText = _iceState(session);
+    final isTerminalFailure =
+        peerState == RTCPeerConnectionState.RTCPeerConnectionStateFailed ||
+            peerState == RTCPeerConnectionState.RTCPeerConnectionStateClosed ||
+            iceState == RTCIceConnectionState.RTCIceConnectionStateFailed ||
+            iceState == RTCIceConnectionState.RTCIceConnectionStateClosed ||
+            peerStateText.contains('Failed') ||
+            peerStateText.contains('Closed') ||
+            iceStateText.contains('Failed') ||
+            iceStateText.contains('Closed');
+    if (!isTerminalFailure) return;
+    _detach();
+    _logPhase('wait_open_failed_state', session,
+        peerState: peerState?.toString() ?? peerStateText,
+        iceState: iceState?.toString() ?? iceStateText);
+    if (!_completer.isCompleted) {
+      _manager.forceInvalidateTurnCredentials();
+      _manager._reportConnectTiming(
+          transferSessionId, ConnectionTimingOutcome.failed);
+      _completer.completeError(TimeoutException(
+          'WebRTC connection failed (direct and relay paths failed).'));
     }
+  }
 
-    _logTransferState('wait_open_started', data: {
-      ...buildWebRTCPhaseTelemetry(
-        phase: 'wait_open_started',
-        elapsedMs: 0,
-        timeoutSeconds: timeoutSeconds,
-        peerState: sessionConnectionState(initialSession),
-        iceState: sessionIceConnectionState(initialSession),
-        dataChannelState: sessionDataChannelState(initialSession),
-      ),
-    });
-
-    stalledIceWatchdog = Timer(_stalledIceWatchdogDelay, () {
-      if (completer.isCompleted || stalledIceRestartFired) return;
-      final session = sessionForWait();
-      final iceState = session?.peerConnection?.iceConnectionState;
-      final isStillChecking =
-          iceState == RTCIceConnectionState.RTCIceConnectionStateChecking;
-      final hasTurn = !(_turnCredentialsService
-              ?.cachedCredentialsExpireWithin(const Duration(hours: 1)) ??
-          true);
-      if (isStillChecking && hasTurn && !stalledIceRestartFired) {
-        stalledIceRestartFired = true;
-        _logTransferState('ice_stalled_watchdog_triggered', data: {
-          'iceState': iceState.toString(),
-          'hasTurnCredentials': hasTurn,
-          'watchdogMs': _stalledIceWatchdogDelay.inMilliseconds,
-        });
-        Zap.log(
-            'WebRTC: ICE stalled after ${_stalledIceWatchdogDelay.inMilliseconds}ms — triggering relay-only restart');
-        unawaited(_restartIce(forceRelay: true).catchError((e) {
-          Zap.log('WebRTC: Stalled-ICE relay restart failed: $e');
-        }));
-      }
-    });
-
-    tryCompleteOnOpen(initialSession);
-    if (completer.isCompleted) return completer.future;
-
-    openListener = () => tryCompleteOnOpen(sessionForWait());
-    listenerSession?.dataChannelOpenListeners.add(openListener!);
-
-    pollTimer = Timer.periodic(_statePollInterval, (_) {
-      final session = sessionForWait();
-      if (transferSessionId != null &&
-          session != null &&
-          _sessionCancelMatches(session)) {
-        detachWait();
-        if (!completer.isCompleted) {
-          completer.completeError(WebRTCTransferCancelledException(
-              _cancelFinalizationFor(session)));
-        }
-        return;
-      }
-      if (transferSessionId != null && session == null) {
-        detachWait();
-        if (!completer.isCompleted) {
-          completer.completeError(
-              StateError('Transfer session $transferSessionId was closed.'));
-        }
-        return;
-      }
-
-      if (session?.dataChannel?.state ==
-          RTCDataChannelState.RTCDataChannelOpen) {
-        tryCompleteOnOpen(session);
-        return;
-      }
-
-      final peerConnection = session?.peerConnection;
-      final peerState = peerConnection?.connectionState;
-      final iceState = peerConnection?.iceConnectionState;
-      final peerStateText = sessionConnectionState(session);
-      final iceStateText = sessionIceConnectionState(session);
-      final isTerminalFailure = peerState ==
-              RTCPeerConnectionState.RTCPeerConnectionStateFailed ||
-          peerState == RTCPeerConnectionState.RTCPeerConnectionStateClosed ||
-          iceState == RTCIceConnectionState.RTCIceConnectionStateFailed ||
-          iceState == RTCIceConnectionState.RTCIceConnectionStateClosed ||
-          peerStateText.contains('Failed') ||
-          peerStateText.contains('Closed') ||
-          iceStateText.contains('Failed') ||
-          iceStateText.contains('Closed');
-      if (isTerminalFailure) {
-        detachWait();
-        _logTransferState('wait_open_failed_state', data: {
-          ...buildWebRTCPhaseTelemetry(
-            phase: 'wait_open_failed_state',
-            elapsedMs: waitStopwatch.elapsedMilliseconds,
-            timeoutSeconds: timeoutSeconds,
-            peerState: peerState?.toString() ?? peerStateText,
-            iceState: iceState?.toString() ?? iceStateText,
-            dataChannelState: sessionDataChannelState(session),
-          ),
-        });
-        if (!completer.isCompleted) {
-          forceInvalidateTurnCredentials();
-          _reportConnectTiming(
-              transferSessionId, ConnectionTimingOutcome.failed);
-          completer.completeError(TimeoutException(
-              'WebRTC connection failed (direct and relay paths failed).'));
-        }
-      }
-    });
-
-    timeoutTimer = Timer(Duration(seconds: timeoutSeconds), () {
-      detachWait();
-      _logTransferState('wait_open_timed_out', data: {
-        ...buildWebRTCPhaseTelemetry(
-          phase: 'wait_open_timed_out',
-          elapsedMs: waitStopwatch.elapsedMilliseconds,
-          timeoutSeconds: timeoutSeconds,
-          peerState: sessionConnectionState(sessionForWait()),
-          iceState: sessionIceConnectionState(sessionForWait()),
-          dataChannelState: sessionDataChannelState(sessionForWait()),
-        ),
-      });
-      if (!completer.isCompleted) {
-        forceInvalidateTurnCredentials();
-        _reportConnectTiming(
-            transferSessionId, ConnectionTimingOutcome.timeout);
-        completer.completeError(TimeoutException(
-            'WebRTC connection timed out after ${timeoutSeconds}s (peer unreachable).'));
-      }
-    });
-
-    return completer.future;
+  void _onTimeout() {
+    _detach();
+    _logPhase('wait_open_timed_out', _currentSession());
+    if (!_completer.isCompleted) {
+      _manager.forceInvalidateTurnCredentials();
+      _manager._reportConnectTiming(
+          transferSessionId, ConnectionTimingOutcome.timeout);
+      _completer.completeError(TimeoutException(
+          'WebRTC connection timed out after ${timeoutSeconds}s '
+          '(peer unreachable).'));
+    }
   }
 }

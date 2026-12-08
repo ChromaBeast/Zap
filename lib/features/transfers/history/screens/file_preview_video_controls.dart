@@ -123,60 +123,88 @@ class _FilePreviewVideoControlsState extends State<FilePreviewVideoControls> {
                   onTap: _togglePlay,
                 ),
               ),
-              Positioned(
-                bottom: 110,
-                left: 16,
-                right: 16,
-                child: Row(
-                  children: [
-                    Text(
-                      _formatDuration(value.position),
-                      style: const TextStyle(color: Colors.white, fontSize: 12),
-                    ),
-                    Expanded(
-                      child: SliderTheme(
-                        data: SliderTheme.of(context).copyWith(
-                          trackHeight: 4,
-                          thumbShape: const RoundSliderThumbShape(
-                              enabledThumbRadius: 6),
-                          overlayShape:
-                              const RoundSliderOverlayShape(overlayRadius: 14),
-                        ),
-                        child: Slider(
-                          activeColor: AppTokens.signalBlue,
-                          inactiveColor: Colors.white30,
-                          value: progress,
-                          onChanged: (val) {
-                            final seekMs =
-                                (val * value.duration.inMilliseconds).toInt();
-                            widget.controller
-                                .seekTo(Duration(milliseconds: seekMs));
-                            _startHideTimer();
-                          },
-                        ),
-                      ),
-                    ),
-                    Text(
-                      _formatDuration(value.duration),
-                      style: const TextStyle(color: Colors.white, fontSize: 12),
-                    ),
-                    const SizedBox(width: 8),
-                    AppIconButton(
-                      icon: _volume > 0
-                          ? Icons.volume_up_rounded
-                          : Icons.volume_off_rounded,
-                      color: Colors.white,
-                      backgroundColor: Colors.transparent,
-                      iconSize: 20,
-                      size: 36,
-                      onTap: _toggleMute,
-                    ),
-                  ],
-                ),
+              _VideoControlsBar(
+                progress: progress,
+                value: value,
+                formatDuration: _formatDuration,
+                controller: widget.controller,
+                startHideTimer: _startHideTimer,
+                volume: _volume,
+                toggleMute: _toggleMute,
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _VideoControlsBar extends StatelessWidget {
+  const _VideoControlsBar({
+    required this.progress,
+    required this.value,
+    required this.formatDuration,
+    required this.controller,
+    required this.startHideTimer,
+    required this.volume,
+    required this.toggleMute,
+  });
+
+  final double progress;
+  final VideoPlayerValue value;
+  final String Function(Duration) formatDuration;
+  final VideoPlayerController controller;
+  final void Function() startHideTimer;
+  final double volume;
+  final void Function() toggleMute;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      bottom: 110,
+      left: 16,
+      right: 16,
+      child: Row(
+        children: [
+          Text(
+            formatDuration(value.position),
+            style: const TextStyle(color: Colors.white, fontSize: 12),
+          ),
+          Expanded(
+            child: SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                trackHeight: 4,
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+              ),
+              child: Slider(
+                activeColor: AppTokens.signalBlue,
+                inactiveColor: Colors.white30,
+                value: progress,
+                onChanged: (val) {
+                  final seekMs = (val * value.duration.inMilliseconds).toInt();
+                  controller.seekTo(Duration(milliseconds: seekMs));
+                  startHideTimer();
+                },
+              ),
+            ),
+          ),
+          Text(
+            formatDuration(value.duration),
+            style: const TextStyle(color: Colors.white, fontSize: 12),
+          ),
+          const SizedBox(width: 8),
+          AppIconButton(
+            icon:
+                volume > 0 ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+            color: Colors.white,
+            backgroundColor: Colors.transparent,
+            iconSize: 20,
+            size: 36,
+            onTap: toggleMute,
+          ),
+        ],
       ),
     );
   }

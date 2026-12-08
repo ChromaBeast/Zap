@@ -1,146 +1,155 @@
 part of 'transfer_progress_item.dart';
 
-Widget _buildTransferProgressContent({
-  required BuildContext context,
-  required ActiveTransfer transfer,
-}) {
-  final cs = Theme.of(context).colorScheme;
-  final progress = transfer.progress;
-  final status = transfer.status;
-  final phase = transfer.phase;
-  final hasAction = transfer.actionLabel != null && transfer.action != null;
-  // Figma shows Cancel as a plain X in the card's corner, not a footer button.
-  final cancelAsClose =
-      hasAction && transfer.actionKind == TransferActionKind.cancel;
-  final hasSecondaryAction =
-      transfer.secondaryActionLabel != null && transfer.secondaryAction != null;
-  final isTerminal =
-      phase.isTerminal || TransferStringUtils.isTerminalStatus(status);
-  final barColor =
-      transfer.isDownload ? AppTokens.signalGreen : AppTokens.signalBlue;
-  final recovery = _deriveFallbackRecoveryAction(transfer);
-  final footer = _buildTransferProgressFooter(
-    context: context,
-    theme: Theme.of(context),
-    detail: _transferDetailFor(transfer),
-    tertiaryText: AppTokens.mutedTextFor(context),
-    hasAction: hasAction && !cancelAsClose,
-    action: transfer.action,
-    actionLabel: transfer.actionLabel,
-    actionKind: transfer.actionKind,
-    hasSecondaryAction: hasSecondaryAction,
-    secondaryAction: transfer.secondaryAction,
-    secondaryActionLabel: transfer.secondaryActionLabel,
-    accent: barColor,
-    fallbackActionLabel: recovery.primaryLabel,
-    fallbackAction: recovery.primaryAction,
-    fallbackSecondaryActionLabel: recovery.secondaryLabel,
-    fallbackSecondaryAction: recovery.secondaryAction,
-  );
+/// Card body for one transfer: header row, live metrics, then the footer.
+class _TransferProgressContent extends StatelessWidget {
+  const _TransferProgressContent({required this.transfer});
 
-  final isQueuedStatus = status.toLowerCase().contains('queued');
-  final badge = _transferBadgeStyle(
-    context,
-    phase: phase,
-    isTerminal: isTerminal,
-    accent: barColor,
-    runningLabel: isQueuedStatus
-        ? AppCopy.text('ui9e437c74')
-        : progress >= 1.0 && phase == TransferUiPhase.transferring
-            ? AppCopy.text('ui86e0e3ee')
-            : phase.label,
-  );
-  final accentColor = badge.accent;
+  final ActiveTransfer transfer;
 
-  final isQueued =
-      phase == TransferUiPhase.waiting && progress == 0 && isQueuedStatus;
-  final showMetrics = !isTerminal && !isQueued;
-  // Running transfers show the bar and speed instead of a status chip.
-  final showPill = isTerminal ||
-      isQueued ||
-      progress >= 1.0 ||
-      phase != TransferUiPhase.transferring;
+  @override
+  Widget build(BuildContext context) {
+    final progress = transfer.progress;
+    final status = transfer.status;
+    final phase = transfer.phase;
+    final action = transfer.action;
+    final actionLabel = transfer.actionLabel;
+    final hasAction = actionLabel != null && action != null;
+    // Figma shows Cancel as a plain X in the card's corner, not a footer button.
+    final cancelAsClose =
+        hasAction && transfer.actionKind == TransferActionKind.cancel;
+    final isTerminal =
+        phase.isTerminal || TransferStringUtils.isTerminalStatus(status);
+    final barColor =
+        transfer.isDownload ? AppTokens.signalGreen : AppTokens.signalBlue;
+    final footer = _TransferProgressFooter.forTransfer(
+      transfer,
+      showPrimaryAction: hasAction && !cancelAsClose,
+    );
 
-  return Container(
-    padding: const EdgeInsets.all(AppTokens.space16),
-    decoration: BoxDecoration(
-      color: AppTokens.cardFor(context),
-      borderRadius: BorderRadius.circular(AppTokens.r20),
-      border: Border.all(color: AppTokens.subtleBorderFor(context)),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            _TransferProgressItemIcon(
-              fileName: transfer.fileName,
-              accentColor: accentColor,
-              size: 48.0,
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        transfer.fileName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTokens.titleMd.copyWith(
-                          color: AppTokens.textFor(context),
-                        ),
-                      ),
-                      if (showPill) ...[
-                        const SizedBox(height: AppTokens.space4),
-                        _TransferStatusPill(
-                          label: badge.label,
-                          foreground: badge.foreground,
-                          background: badge.background,
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    _buildTransferSubtitle(transfer),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTokens.bodyMd.copyWith(
-                      color: AppTokens.mutedTextFor(context),
-                      fontFeatures: AppTokens.tabularNums,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (cancelAsClose)
-              IconButton(
-                onPressed: transfer.action,
-                tooltip: transfer.actionLabel,
-                icon: Icon(LucideIcons.x,
-                    size: 20, color: AppTokens.textFor(context)),
-              ),
-          ],
-        ),
-        if (showMetrics)
-          _TransferProgressItemMetrics(
+    final isQueuedStatus = status.toLowerCase().contains('queued');
+    final badge = _transferBadgeStyle(
+      context,
+      phase: phase,
+      isTerminal: isTerminal,
+      accent: barColor,
+      runningLabel: isQueuedStatus
+          ? AppCopy.text('ui9e437c74')
+          : progress >= 1.0 && phase == TransferUiPhase.transferring
+              ? AppCopy.text('ui86e0e3ee')
+              : phase.label,
+    );
+
+    final isQueued =
+        phase == TransferUiPhase.waiting && progress == 0 && isQueuedStatus;
+    final showMetrics = !isTerminal && !isQueued;
+    // Running transfers show the bar and speed instead of a status chip.
+    final showPill = isTerminal ||
+        isQueued ||
+        progress >= 1.0 ||
+        phase != TransferUiPhase.transferring;
+
+    return Container(
+      padding: const EdgeInsets.all(AppTokens.space16),
+      decoration: BoxDecoration(
+        color: AppTokens.cardFor(context),
+        borderRadius: BorderRadius.circular(AppTokens.r20),
+        border: Border.all(color: AppTokens.subtleBorderFor(context)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _TransferProgressHeader(
             transfer: transfer,
-            accentColor: accentColor,
-            colorScheme: cs,
+            accentColor: badge.accent,
+            pill: showPill ? badge : null,
+            showClose: cancelAsClose,
           ),
-        if (footer != null) ...[
-          const SizedBox(height: AppTokens.space8),
-          footer,
+          if (showMetrics)
+            _TransferProgressItemMetrics(
+              transfer: transfer,
+              accentColor: badge.accent,
+            ),
+          if (footer.isVisible) ...[
+            const SizedBox(height: AppTokens.space8),
+            footer,
+          ],
         ],
+      ),
+    );
+  }
+}
+
+/// File icon, name, optional status pill and subtitle, and the close button
+/// that stands in for Cancel.
+class _TransferProgressHeader extends StatelessWidget {
+  const _TransferProgressHeader({
+    required this.transfer,
+    required this.accentColor,
+    required this.pill,
+    required this.showClose,
+  });
+
+  final ActiveTransfer transfer;
+  final Color accentColor;
+  final _TransferBadgeStyle? pill;
+  final bool showClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final pill = this.pill;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        _TransferProgressItemIcon(
+          fileName: transfer.fileName,
+          accentColor: accentColor,
+          size: 48.0,
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                transfer.fileName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTokens.titleMd.copyWith(
+                  color: AppTokens.textFor(context),
+                ),
+              ),
+              if (pill != null) ...[
+                const SizedBox(height: AppTokens.space4),
+                _TransferStatusPill(
+                  label: pill.label,
+                  foreground: pill.foreground,
+                  background: pill.background,
+                ),
+              ],
+              const SizedBox(height: 2),
+              Text(
+                _buildTransferSubtitle(transfer),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTokens.bodyMd.copyWith(
+                  color: AppTokens.mutedTextFor(context),
+                  fontFeatures: AppTokens.tabularNums,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (showClose)
+          IconButton(
+            onPressed: transfer.action,
+            tooltip: transfer.actionLabel,
+            icon: Icon(LucideIcons.x,
+                size: 20, color: AppTokens.textFor(context)),
+          ),
       ],
-    ),
-  );
+    );
+  }
 }
 
 typedef _TransferBadgeStyle = ({

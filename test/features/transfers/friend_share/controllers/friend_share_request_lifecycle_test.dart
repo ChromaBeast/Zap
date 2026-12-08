@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_core_platform_interface/src/pigeon/messages.pigeon.dart';
@@ -16,7 +15,6 @@ import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/storage/sensitive_data_cipher_service.dart';
 import 'package:zap/features/transfers/friend_share/controllers/friend_share_workflow.dart';
-import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/orchestration/transfer_orchestration_service.dart';
@@ -27,9 +25,7 @@ import 'package:zap/features/transfers/shared/services/transfer/requests/transfe
 import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_service.dart';
 import 'package:zap/shared/models/shareable_file.dart';
-import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/shared/services/device/device_service.dart';
-import 'package:zap/shared/services/system/cloud_functions/zap_callable_exception.dart';
 import 'package:zap/shared/state/zap.dart';
 
 import '../../shared/services/transfer/requests/transfer_request_lifecycle_fakes.dart';
@@ -200,9 +196,10 @@ void main() {
           'Failed (prepare)');
       expect(controller.transfers.firstWhere((t) => t.id == 'a').action,
           isNotNull);
-      if (batch)
+      if (batch) {
         expect(controller.transfers.firstWhere((t) => t.id == 'b').status,
             'Not selected');
+      }
       expect(orchestration.resolved, ['request']);
       await tester.pump(TransferProgressService.defaultTerminalRetention);
     });

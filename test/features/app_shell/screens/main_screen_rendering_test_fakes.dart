@@ -165,7 +165,6 @@ class FakeHistoryFeatureState extends Fake
   @override
   List<TransferHistoryTableData> get filteredHistory => [];
 
-
   @override
   HistoryAnalyticsSnapshot get analytics => const HistoryAnalyticsSnapshot(
         total: 0,
@@ -221,8 +220,6 @@ class FakeNotificationService extends Fake
     with ListenableFake
     implements NotificationService {
   Future<void> init() async {}
-  @override
-  void cleanup() {}
 }
 
 class FakeShareService extends Fake

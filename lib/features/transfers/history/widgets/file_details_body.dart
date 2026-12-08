@@ -67,29 +67,12 @@ class FileDetailsBody extends StatelessWidget {
             HistoryStatusDiagnosticCard(item: item, metadata: metadata),
           ],
           const SizedBox(height: AppTokens.space20),
-          FileDetailsSection(title: AppCopy.text('uic6ad2d39'), children: [
-            FileDetailRow(
-                label: AppCopy.text('uia6478e7c'),
-                value: FileSizeFormatter.format(item.fileSize)),
-            FileDetailRow(
-                label: AppCopy.text('uid155d06d'),
-                value: _typeLabel(item.fileName)),
-            FileDetailRow(
-              label: AppCopy.text('ui84aecf35'),
-              value: exists
-                  ? AppCopy.text('ui789c166c')
-                  : AppCopy.text('ui21b18e23'),
-              valueColor: exists
-                  ? AppTokens.successFor(context)
-                  : AppTokens.dangerFor(context),
-            ),
-            if (path.isNotEmpty)
-              FileDetailRow(
-                  label: AppCopy.text('uifd6a4df1'),
-                  value: path,
-                  isMonospace: true,
-                  onCopy: () => _copy(path)),
-          ]),
+          _FileInfoSection(
+            path: path,
+            exists: exists,
+            item: item,
+            copy: _copy,
+          ),
           const SizedBox(height: AppTokens.space24),
           if (exists &&
               metadata != null &&
@@ -97,30 +80,13 @@ class FileDetailsBody extends StatelessWidget {
             ShareContentPreview(path: path, kind: metadata.contentKind),
             const SizedBox(height: AppTokens.space24),
           ],
-          FileDetailsSection(title: AppCopy.text('ui8f1204'), children: [
-            FileDetailRow(
-                label: AppCopy.text('ui61fefc0a'),
-                value: item.isSender
-                    ? AppCopy.text('ui1e9b3a8b')
-                    : AppCopy.text('uifb1b510')),
-            FileDetailRow(
-                label: AppCopy.text('ui3d8e8284'),
-                value: item.userOrDeviceName),
-            FileDetailRow(
-                label: AppCopy.text('ui282db3b3'),
-                value: _whenLabel(item.timestamp)),
-            if (metadata != null) ...[
-              FileDetailRow(
-                  label: AppCopy.text('ui6ed44af3'),
-                  value: metadata.routeLabel),
-              FileDetailRow(
-                  label: AppCopy.text('uic2fe21db'),
-                  value: metadata.encrypted
-                      ? AppCopy.text('ui5a874e8')
-                      : AppCopy.text('uic01ba290')),
-            ],
-            if (isFailed) _buildAutoResumeRow(controller, item.id),
-          ]),
+          _TransferInfoSection(
+            isFailed: isFailed,
+            metadata: metadata,
+            controller: controller,
+            item: item,
+            buildAutoResumeRow: _buildAutoResumeRow,
+          ),
           const SizedBox(height: AppTokens.space32),
           _buildActions(controller, metadata),
         ],
@@ -178,29 +144,41 @@ class FileDetailsBody extends StatelessWidget {
 
   Widget _buildActions(
       HistoryFeatureState controller, TransferHistoryMetadata? metadata) {
-    return Row(
-      children: [
-        Expanded(
-          child: AppButton(
-            onTap: () => _shareProof(metadata),
-            icon: Icons.ios_share_rounded,
-            label: AppCopy.text('ui210d68ec'),
-            variant: AppButtonVariant.secondary,
-          ),
-        ),
-        const SizedBox(width: AppTokens.space12),
-        Expanded(
-          child: AppButton(
-            onTap: () async {
-              await controller.resendEntry(item);
-            },
-            icon: Icons.refresh_rounded,
-            label: AppCopy.text('ui2514b55c'),
-            variant: AppButtonVariant.primary,
-          ),
-        ),
-      ],
+    final share = AppButton(
+      onTap: () => _shareProof(metadata),
+      icon: Icons.ios_share_rounded,
+      label: AppCopy.text('ui210d68ec'),
+      variant: AppButtonVariant.secondary,
     );
+    final resend = AppButton(
+      onTap: () async {
+        await controller.resendEntry(item);
+      },
+      icon: Icons.refresh_rounded,
+      label: AppCopy.text('ui2514b55c'),
+      variant: AppButtonVariant.primary,
+    );
+    // Side by side, each label gets under half a phone's width and wraps
+    // ("Share / receipt"), so phones stack them with the primary on top.
+    return LayoutBuilder(builder: (context, constraints) {
+      if (constraints.maxWidth < 420) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            resend,
+            const SizedBox(height: AppTokens.space12),
+            share,
+          ],
+        );
+      }
+      return Row(
+        children: [
+          Expanded(child: share),
+          const SizedBox(width: AppTokens.space12),
+          Expanded(child: resend),
+        ],
+      );
+    });
   }
 
   Future<void> _shareProof(TransferHistoryMetadata? metadata) async {
@@ -221,5 +199,87 @@ class FileDetailsBody extends StatelessWidget {
       AppToast.error(AppCopy.text('ui2094b3ad'),
           detail: ErrorFeedbackMapper.toastDetail(e));
     }
+  }
+}
+
+class _FileInfoSection extends StatelessWidget {
+  const _FileInfoSection({
+    required this.path,
+    required this.exists,
+    required this.item,
+    required this.copy,
+  });
+
+  final String path;
+  final bool exists;
+  final TransferHistoryTableData item;
+  final void Function(String) copy;
+
+  @override
+  Widget build(BuildContext context) {
+    return FileDetailsSection(title: AppCopy.text('uic6ad2d39'), children: [
+      FileDetailRow(
+          label: AppCopy.text('uia6478e7c'),
+          value: FileSizeFormatter.format(item.fileSize)),
+      FileDetailRow(
+          label: AppCopy.text('uid155d06d'),
+          value: FileDetailsBody._typeLabel(item.fileName)),
+      FileDetailRow(
+        label: AppCopy.text('ui84aecf35'),
+        value: exists ? AppCopy.text('ui789c166c') : AppCopy.text('ui21b18e23'),
+        valueColor: exists
+            ? AppTokens.successFor(context)
+            : AppTokens.dangerFor(context),
+      ),
+      if (path.isNotEmpty)
+        FileDetailRow(
+            label: AppCopy.text('uifd6a4df1'),
+            value: path,
+            isMonospace: true,
+            onCopy: () => copy(path)),
+    ]);
+  }
+}
+
+class _TransferInfoSection extends StatelessWidget {
+  const _TransferInfoSection({
+    required this.isFailed,
+    required this.metadata,
+    required this.controller,
+    required this.item,
+    required this.buildAutoResumeRow,
+  });
+
+  final bool isFailed;
+  final TransferHistoryMetadata? metadata;
+  final HistoryFeatureState controller;
+  final TransferHistoryTableData item;
+  final Widget Function(HistoryFeatureState, String) buildAutoResumeRow;
+
+  @override
+  Widget build(BuildContext context) {
+    final metadata = this.metadata;
+    return FileDetailsSection(title: AppCopy.text('ui8f1204'), children: [
+      FileDetailRow(
+          label: AppCopy.text('ui61fefc0a'),
+          value: item.isSender
+              ? AppCopy.text('ui1e9b3a8b')
+              : AppCopy.text('uifb1b510')),
+      FileDetailRow(
+          label: AppCopy.text('ui3d8e8284'), value: item.userOrDeviceName),
+      FileDetailRow(
+          label: AppCopy.text('ui282db3b3'),
+          value: FileDetailsBody._whenLabel(item.timestamp)),
+      if (metadata != null) ...[
+        FileDetailRow(
+            label: AppCopy.text('ui6ed44af3'), value: metadata.routeLabel),
+        FileDetailRow(
+            label: AppCopy.text('uic2fe21db'),
+            value: metadata.encrypted
+                ? AppCopy.text('ui5a874e8')
+                : AppCopy.text('uic01ba290')),
+      ],
+      if (isFailed) buildAutoResumeRow(controller, item.id),
+    ]);
   }
 }

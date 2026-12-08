@@ -1,7 +1,6 @@
 // ignore_for_file: depend_on_referenced_packages
 
 import 'dart:io';
-import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -87,8 +86,8 @@ void main() {
       PlatformDispatcher.instance.onError = sentinelPlatform;
 
       await errlog.ensureInitialized(directoryOverride: tempDir);
-      FlutterError.onError!(
-          const FlutterErrorDetails(exception: 'flutter-boom'));
+      FlutterError
+          .onError!(const FlutterErrorDetails(exception: 'flutter-boom'));
       final handled = PlatformDispatcher.instance.onError!
           .call('platform-boom', StackTrace.empty);
       await errlog.flush();

@@ -36,7 +36,6 @@ Scanned: 827 files under `lib/`
 - `lib/app/theme/app_theme.dart` — Theme / styling definitions
 - `lib/app/theme/app_theme_button_styles.dart` — Theme / styling definitions
 - `lib/app/theme/app_theme_components.dart` — Theme / styling definitions
-- `lib/app/theme/app_theme_foundations.dart` — Theme / styling definitions
 - `lib/app/theme/theme_settings_state.dart` — Theme / styling definitions
 
 ## **core/**
@@ -175,7 +174,6 @@ Scanned: 827 files under `lib/`
 - `lib/features/friends/controllers/friends_feature_state.dart` — Controller: manages feature state and actions
 - `lib/features/friends/controllers/friends_feature_state_actions.dart` — Controller: manages feature state and actions
 - `lib/features/friends/controllers/friends_feature_state_requests.dart` — Controller: manages feature state and actions
-- `lib/features/friends/controllers/friends_feature_state_sharing.dart` — Controller: manages feature state and actions
 - `lib/features/friends/controllers/friends_search_helper.dart` — Controller: manages feature state and actions
 - `lib/features/friends/models/blocked_user.dart` — Data model (plain data structures)
 - `lib/features/friends/models/friend_discovery_models.dart` — Data model (plain data structures)
@@ -194,7 +192,6 @@ Scanned: 827 files under `lib/`
 - `lib/features/friends/services/friends/lifecycle/friends_service_lifecycle.dart` — Service: business logic or system integration
 - `lib/features/friends/services/friends/management/friends_service_management.dart` — Service: business logic or system integration
 - `lib/features/friends/services/friends/presence/friends_service_presence.dart` — Service: business logic or system integration
-- `lib/features/friends/services/friends/presence/friends_service_rtdb_sync.dart` — Service: business logic or system integration
 - `lib/features/friends/services/friends/presence/friends_service_visibility.dart` — Service: business logic or system integration
 - `lib/features/friends/services/friends/profiles/friends_service_profiles.dart` — Service: business logic or system integration
 - `lib/features/friends/services/friends/requests/friends_service_requests.dart` — Service: business logic or system integration
@@ -302,7 +299,6 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/friend_share/controllers/mixins/friend_share_receiver_prompt.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/friend_share/controllers/mixins/friend_share_recovery.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_batch.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_batch_failure.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_batch_setup.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_batch_support.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_connection.dart` — Controller: manages feature state and actions
@@ -314,7 +310,6 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/friend_share/controllers/mixins/friend_share_webrtc.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/friend_share/controllers/mixins/friend_share_webrtc_terminal.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/friend_share/controllers/mixins/friend_share_workflow_impl.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/models/friend_share_models.dart` — Data model (plain data structures)
 - `lib/features/transfers/friend_share/screens/.gitkeep` — Screen / Page UI
 - `lib/features/transfers/friend_share/services/friend_share_runtime_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/friend_share/utils/friend_share_helpers.dart` — Implementation file (Dart)
@@ -372,31 +367,21 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/qr_share/screens/show_qr_not_ready_view.dart` — Screen / Page UI
 - `lib/features/transfers/qr_share/screens/show_qr_screen.dart` — Screen / Page UI
 - `lib/features/transfers/qr_share/services/qr_module_manager.dart` — Service: business logic or system integration
-- `lib/features/transfers/qr_share/services/qr_module_manager_models.dart` — Service: business logic or system integration
 - `lib/features/transfers/qr_share/services/scanner/qr_scanner_manager.dart` — Service: business logic or system integration
 - `lib/features/transfers/qr_share/services/ui/qr_confirm_send_parts.dart` — Service: business logic or system integration
 - `lib/features/transfers/qr_share/services/ui/qr_module_manager_ui.dart` — Service: business logic or system integration
 - `lib/features/transfers/remote_share/bindings/remote_share_binding.dart` — Binding / DI registration
 - `lib/features/transfers/remote_share/controllers/remote_share_workflow.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_device_send_mixin.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/remote_share/controllers/mixins/remote_share_dialog_helpers.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_dialogs_mixin.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_batch.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_batch_entries.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_batch_runtime.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_failure.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_helpers.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_mixin.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_prepared.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_retry.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_setup.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_external_share_mixin.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/remote_share/controllers/mixins/remote_share_friend_dialog_helper.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_friend_send_actions.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_friend_send_failure.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_friend_send_lookup_mixin.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/remote_share/controllers/mixins/remote_share_friend_send_mixin.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_friend_send_transfer_mixin.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/remote_share/controllers/mixins/remote_share_nudge_mixin.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/remote_share/controllers/mixins/remote_share_picker_file_selection.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/remote_share/controllers/mixins/remote_share_picker_folder_scan.dart` — Controller: manages feature state and actions
@@ -470,11 +455,9 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_discovery_socket.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_file_descriptor.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_friend_lan_auth.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_http_request.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_internal_models.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_matching.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_native_cipher.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_peer.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_presence_payload.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_readiness.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive.dart` — Service: business logic or system integration
@@ -505,7 +488,6 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/shared/services/networking/webrtc/connection/webrtc_connection_cleanup.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/connection/webrtc_connection_diagnostics.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/connection/webrtc_connection_diagnostics_helpers.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/connection/webrtc_connection_handler.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/connection/webrtc_connection_handler_connect.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/connection/webrtc_connection_handler_connect_helpers.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/connection/webrtc_connection_handler_data.dart` — Service: business logic or system integration
@@ -559,7 +541,6 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_incremental_digest_factory.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_incremental_digest_isolate.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_native_chunk_cipher.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_cancel_route.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_crypto.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_crypto_helpers.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_crypto_init.dart` — Service: business logic or system integration
@@ -586,7 +567,6 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/shared/services/networking/webrtc/turn/turn_credentials_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/notification/notification_payload.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/notification/notification_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/models/live_transfer_notification_payload.dart` — Data model (plain data structures)
 - `lib/features/transfers/shared/services/notification/models/notification_preferences.dart` — Data model (plain data structures)
 - `lib/features/transfers/shared/services/notification/models/transfer_notification_stage.dart` — Data model (plain data structures)
 - `lib/features/transfers/shared/services/notification/service/notification_service_background_handler.dart` — Service: business logic or system integration
@@ -600,9 +580,7 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/shared/services/notification/service/notification_service_init_darwin.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/notification/service/notification_service_live_updates.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/notification/service/notification_service_message_data.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/service/notification_service_permissions.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/notification/service/notification_service_preferences.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/service/notification_service_stage_inferrer.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/notification/service/notification_service_token.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/notification/service/notification_service_android_details.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/notification/service/notification_service_channels.dart` — Service: business logic or system integration
@@ -620,7 +598,6 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/automation/transfer_automation_models.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/automation/transfer_automation_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/automation/transfer_automation_service_plan.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/automation/transfer_automation_service_queue.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/automation/transfer_automation_service_rules.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/automation/transfer_automation_service_storage.dart` — Service: business logic or system integration
@@ -635,7 +612,6 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/feedback/transfer_feedback_coordinator.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/feedback/transfer_feedback_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/history/transfer_history_content.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/history/transfer_history_metadata_models.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart` — Data model (plain data structures)
@@ -652,7 +628,6 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/shared/services/transfer/progress/transfer_progress_service_runtime_persistence.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/progress/transfer_progress_service_runtime_watch.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/progress/transfer_progress_service_watch.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/progress/transfer_progress_write_state.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/receive/receive_preferences_models.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/receive/streaming_file_digest.dart` — Service: business logic or system integration
@@ -675,7 +650,6 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_models.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/terminal/web_rtc_terminal_effects.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/transport/auto_transfer_mode_policy.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transport/auto_transfer_orchestrator.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transport/auto_transfer_orchestrator_diagnostics.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transport/auto_transfer_probe.dart` — Service: business logic or system integration
@@ -716,7 +690,6 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/shared/widgets/transfer/transfer_progress_item_content.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/transfer/transfer_progress_item_content_labels.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/transfer/transfer_progress_item_footer.dart` — UI Widget(s)
-- `lib/features/transfers/shared/widgets/transfer/transfer_progress_item_icon.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/transfer/transfer_progress_item_metrics.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/transfer/transfer_progress_item_recovery.dart` — UI Widget(s)
 

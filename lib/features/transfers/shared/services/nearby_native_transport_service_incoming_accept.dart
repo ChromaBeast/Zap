@@ -48,31 +48,13 @@ extension NearbyNativeTransportServiceIncomingAccept
       }
     }
 
-    final offer = TransferOfferWatch();
-    _pendingAcceptOffers[meta.payloadId] = offer;
-    final option = TransferAcceptFileOption(
-      id: meta.transferId,
-      name: meta.fileName,
-      size: meta.size,
-      relativePath: meta.relativePath,
-      sha256: meta.sha256,
+    final decision = await _promptNearbyAcceptance(
+      meta,
+      receivePrefs: receivePrefs,
+      senderLabel: senderLabel,
+      initialDirectory: initialDirectory,
+      availableBytes: initialHealth.availableBytes,
     );
-    final decision = await (debugAcceptPrompt?.call(option) ??
-        TransferAcceptDialog.show(
-          titleText: AppCopy.text('ui2a951d42'),
-          senderLabel: senderLabel,
-          summaryName: meta.fileName,
-          sizeLabel: '${(meta.size / (1024 * 1024)).toStringAsFixed(2)} MB',
-          fileOptions: [option],
-          initialDirectory: initialDirectory,
-          initialDuplicatePolicy: receivePrefs.duplicatePolicy,
-          availableBytes: initialHealth.availableBytes,
-          dismissWhen: offer.gone,
-        ));
-    if (identical(_pendingAcceptOffers[meta.payloadId], offer)) {
-      _pendingAcceptOffers.remove(meta.payloadId);
-    }
-    offer.dispose();
     if (decision == null ||
         !decision.acceptedFileIds.contains(meta.transferId)) {
       return null;
@@ -97,6 +79,41 @@ extension NearbyNativeTransportServiceIncomingAccept
     _approvedEndpoints[meta.endpointId] = accepted;
     receivePrefs.setPendingPlan(_planFor(meta, accepted));
     return accepted;
+  }
+
+  Future<TransferAcceptDecision?> _promptNearbyAcceptance(
+    _IncomingNearbyMeta meta, {
+    required ReceivePreferencesService receivePrefs,
+    required String senderLabel,
+    required String initialDirectory,
+    required int? availableBytes,
+  }) async {
+    final offer = TransferOfferWatch();
+    _pendingAcceptOffers[meta.payloadId] = offer;
+    final option = TransferAcceptFileOption(
+      id: meta.transferId,
+      name: meta.fileName,
+      size: meta.size,
+      relativePath: meta.relativePath,
+      sha256: meta.sha256,
+    );
+    final decision = await (debugAcceptPrompt?.call(option) ??
+        TransferAcceptDialog.show(
+          titleText: AppCopy.text('ui2a951d42'),
+          senderLabel: senderLabel,
+          summaryName: meta.fileName,
+          sizeLabel: '${(meta.size / (1024 * 1024)).toStringAsFixed(2)} MB',
+          fileOptions: [option],
+          initialDirectory: initialDirectory,
+          initialDuplicatePolicy: receivePrefs.duplicatePolicy,
+          availableBytes: availableBytes,
+          dismissWhen: offer.gone,
+        ));
+    if (identical(_pendingAcceptOffers[meta.payloadId], offer)) {
+      _pendingAcceptOffers.remove(meta.payloadId);
+    }
+    offer.dispose();
+    return decision;
   }
 
   PendingReceivePlan _planFor(

@@ -99,34 +99,10 @@ class _FilePreviewAudioWidgetState extends State<FilePreviewAudioWidget>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            RotationTransition(
-              turns: _rotationController,
-              child: Container(
-                width: 180,
-                height: 180,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: diskColor,
-                  border: Border.all(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.1),
-                    width: 6,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.15),
-                      blurRadius: 20,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
-                ),
-                child: const Center(
-                  child: Icon(
-                    Icons.music_note_rounded,
-                    color: AppTokens.signalBlue,
-                    size: 72,
-                  ),
-                ),
-              ),
+            _AudioDisc(
+              diskColor: diskColor,
+              theme: theme,
+              rotationController: _rotationController,
             ),
             const SizedBox(height: 48),
             Row(
@@ -167,6 +143,51 @@ class _FilePreviewAudioWidgetState extends State<FilePreviewAudioWidget>
                   : Icons.play_circle_filled_rounded,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AudioDisc extends StatelessWidget {
+  const _AudioDisc({
+    required this.diskColor,
+    required this.theme,
+    required this.rotationController,
+  });
+
+  final Color diskColor;
+  final ThemeData theme;
+  final AnimationController rotationController;
+
+  @override
+  Widget build(BuildContext context) {
+    return RotationTransition(
+      turns: rotationController,
+      child: Container(
+        width: 180,
+        height: 180,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: diskColor,
+          border: Border.all(
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.1),
+            width: 6,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.15),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        child: const Center(
+          child: Icon(
+            Icons.music_note_rounded,
+            color: AppTokens.signalBlue,
+            size: 72,
+          ),
         ),
       ),
     );

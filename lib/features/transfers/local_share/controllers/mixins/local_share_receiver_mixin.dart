@@ -33,30 +33,19 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       directoryPath: effectiveInitialDirectory,
       bytesNeeded: size,
     );
-    if (autoPlan?.autoAccept == true &&
-        initialHealth.writable &&
-        initialHealth.enoughSpace) {
-      receivePrefs.setPendingPlan(
-        PendingReceivePlan(
-          destinationDirectory: effectiveInitialDirectory,
-          duplicatePolicy: receivePrefs.duplicatePolicy,
-          files: [
-            ReceiveFilePlan(
-              fileName: fileName,
-              size: size,
-              transferId: transferId,
-            ),
-          ],
-        ),
-      );
-      _webRTCManager.acceptIncomingTransfer(
-          transferSessionId: transferSessionId, transferId: transferId);
-      _update(
-        transferId,
-        status: 'Downloading…',
-        phase: TransferUiPhase.transferring,
-      );
-      _setLiveCancelAction(transferId);
+    final incoming = _LocalIncomingFile(
+      fileName,
+      deviceId,
+      senderLabel,
+      size,
+      transferId,
+      transferSessionId,
+    );
+    final roomForAutoAccept =
+        initialHealth.writable && initialHealth.enoughSpace;
+    if (autoPlan?.autoAccept == true && roomForAutoAccept) {
+      _startAcceptedDownload(receivePrefs, effectiveInitialDirectory,
+          receivePrefs.duplicatePolicy, incoming);
       AppToast.success(
         AppCopy.text('ui5d8d5261'),
         detail: AppCopy.text(
@@ -64,90 +53,52 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       );
       return;
     }
-    if (receivePrefs.autoAcceptSameAccount &&
-        initialHealth.writable &&
-        initialHealth.enoughSpace) {
-      receivePrefs.setPendingPlan(
-        PendingReceivePlan(
-          destinationDirectory: initialDirectory,
-          duplicatePolicy: receivePrefs.duplicatePolicy,
-          files: [
-            ReceiveFilePlan(
-              fileName: fileName,
-              size: size,
-              transferId: transferId,
-            ),
-          ],
-        ),
-      );
-      _webRTCManager.acceptIncomingTransfer(
-          transferSessionId: transferSessionId, transferId: transferId);
-      _update(
-        transferId,
-        status: 'Downloading…',
-        phase: TransferUiPhase.transferring,
-      );
-      _setLiveCancelAction(transferId);
+    if (receivePrefs.autoAcceptSameAccount && roomForAutoAccept) {
+      _startAcceptedDownload(receivePrefs, initialDirectory,
+          receivePrefs.duplicatePolicy, incoming);
       AppToast.success(
-        AppCopy.text(
-            'ui8abd0241', [(senderDevice?.name ?? deviceId).toString()]),
+        AppCopy.text('ui8abd0241', [senderLabel.toString()]),
         detail: AppCopy.text('ui38a50b10'),
       );
       return;
     }
-    final quickAccept = receivePrefs.quickAccept;
-    final TransferAcceptDecision? decision;
-    var senderGone = false;
-    if (quickAccept) {
-      decision = TransferAcceptDecision(
-        acceptedFileIds: [transferId],
-        destinationDirectory: effectiveInitialDirectory,
-        duplicatePolicy: receivePrefs.duplicatePolicy,
-        rememberSenderTrust: false,
-      );
-    } else {
-      final sizeLabel = _humanFileSize(size);
-      // The sender cancelling finalizes this transfer id before it starts.
-      final offer = TransferOfferWatch()
-        ..watchListener<WebRTCTransferFinalization>(
-          add: _webRTCManager.addTransferFinalizedListener,
-          remove: _webRTCManager.removeTransferFinalizedListener,
-          isGoneEvent: (finalization) => finalization.transferId == transferId,
-        );
-      decision = await TransferAcceptDialog.show(
-        titleText: AppCopy.text('uiaf565765'),
-        senderLabel: 'Device: ${senderDevice?.name ?? deviceId}',
-        summaryName: fileName,
-        sizeLabel: sizeLabel,
-        fileOptions: [
-          TransferAcceptFileOption(
-            id: transferId,
-            name: fileName,
-            size: size,
-          ),
-        ],
-        initialDirectory: effectiveInitialDirectory,
-        initialDuplicatePolicy: receivePrefs.duplicatePolicy,
-        availableBytes: initialHealth.availableBytes,
-        dismissWhen: offer.gone,
-      );
-      senderGone = offer.isGone;
-      offer.dispose();
-    }
+    await _confirmLocalIncoming(
+      receivePrefs,
+      storageHealth,
+      effectiveInitialDirectory,
+      initialHealth,
+      incoming,
+    );
+  }
+
+  /// Asks the receiver (or applies the quick-accept defaults) and then starts
+  /// the download, rejecting or re-asking as needed.
+  Future<void> _confirmLocalIncoming(
+    ReceivePreferencesService receivePrefs,
+    StorageHealthService storageHealth,
+    String effectiveInitialDirectory,
+    StorageHealthResult initialHealth,
+    _LocalIncomingFile incoming,
+  ) async {
+    final fileName = incoming.fileName;
+    final size = incoming.size;
+    final transferId = incoming.transferId;
+    final (:decision, :senderGone) = await _decideLocalIncoming(
+      receivePrefs,
+      incoming.senderLabel,
+      effectiveInitialDirectory,
+      initialHealth,
+      fileName,
+      size,
+      transferId,
+    );
     if (decision == null && senderGone) {
       // The sender's cancel already finalized this row; nothing to reject.
       _scheduleCleanup(transferId);
       return;
     }
     if (decision == null) {
-      _webRTCManager.rejectIncomingTransfer(
-          transferSessionId: transferSessionId, transferId: transferId);
-      _update(
-        transferId,
-        status: 'Rejected',
-        phase: TransferUiPhase.cancelled,
-      );
-      _scheduleCleanup(transferId);
+      _rejectLocalIncoming(transferId, incoming.transferSessionId);
       return;
     }
 
@@ -160,33 +111,110 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
         AppCopy.text('ui708f6d67'),
         detail: storageResult.errorMessage ?? AppCopy.text('ui9a8f1dc1'),
       );
-      unawaited(_showAcceptDialog(fileName, deviceId, size, transferId,
-          transferSessionId: transferSessionId));
+      unawaited(_showAcceptDialog(fileName, incoming.deviceId, size, transferId,
+          transferSessionId: incoming.transferSessionId));
       return;
     }
 
+    _startAcceptedDownload(receivePrefs, decision.destinationDirectory,
+        decision.duplicatePolicy, incoming);
+    AppToast.loading(AppCopy.text('uiddec938b', [(fileName).toString()]));
+  }
+
+  void _rejectLocalIncoming(String transferId, String? transferSessionId) {
+    _webRTCManager.rejectIncomingTransfer(
+        transferSessionId: transferSessionId, transferId: transferId);
+    _update(
+      transferId,
+      status: 'Rejected',
+      phase: TransferUiPhase.cancelled,
+    );
+    _scheduleCleanup(transferId);
+  }
+
+  /// Records where the file is saved, tells the sender to start and shows the
+  /// transfer as downloading.
+  void _startAcceptedDownload(
+    ReceivePreferencesService receivePrefs,
+    String destinationDirectory,
+    DuplicateNamePolicy duplicatePolicy,
+    _LocalIncomingFile incoming,
+  ) {
     receivePrefs.setPendingPlan(
       PendingReceivePlan(
-        destinationDirectory: decision.destinationDirectory,
-        duplicatePolicy: decision.duplicatePolicy,
+        destinationDirectory: destinationDirectory,
+        duplicatePolicy: duplicatePolicy,
         files: [
           ReceiveFilePlan(
-            fileName: fileName,
-            size: size,
-            transferId: transferId,
+            fileName: incoming.fileName,
+            size: incoming.size,
+            transferId: incoming.transferId,
           ),
         ],
       ),
     );
     _webRTCManager.acceptIncomingTransfer(
-        transferSessionId: transferSessionId, transferId: transferId);
+        transferSessionId: incoming.transferSessionId,
+        transferId: incoming.transferId);
     _update(
-      transferId,
+      incoming.transferId,
       status: 'Downloading…',
       phase: TransferUiPhase.transferring,
     );
-    _setLiveCancelAction(transferId);
-    AppToast.loading(AppCopy.text('uiddec938b', [(fileName).toString()]));
+    _setLiveCancelAction(incoming.transferId);
+  }
+
+  /// Quick-accept builds the decision from the defaults; otherwise the dialog
+  /// asks. A null decision with `senderGone` means the sender cancelled first.
+  Future<({TransferAcceptDecision? decision, bool senderGone})>
+      _decideLocalIncoming(
+    ReceivePreferencesService receivePrefs,
+    String senderName,
+    String initialDirectory,
+    StorageHealthResult initialHealth,
+    String fileName,
+    int size,
+    String transferId,
+  ) async {
+    if (receivePrefs.quickAccept) {
+      return (
+        decision: TransferAcceptDecision(
+          acceptedFileIds: [transferId],
+          destinationDirectory: initialDirectory,
+          duplicatePolicy: receivePrefs.duplicatePolicy,
+          rememberSenderTrust: false,
+        ),
+        senderGone: false,
+      );
+    }
+    final sizeLabel = _humanFileSize(size);
+    // The sender cancelling finalizes this transfer id before it starts.
+    final offer = TransferOfferWatch()
+      ..watchListener<WebRTCTransferFinalization>(
+        add: _webRTCManager.addTransferFinalizedListener,
+        remove: _webRTCManager.removeTransferFinalizedListener,
+        isGoneEvent: (finalization) => finalization.transferId == transferId,
+      );
+    final decision = await TransferAcceptDialog.show(
+      titleText: AppCopy.text('uiaf565765'),
+      senderLabel: 'Device: $senderName',
+      summaryName: fileName,
+      sizeLabel: sizeLabel,
+      fileOptions: [
+        TransferAcceptFileOption(
+          id: transferId,
+          name: fileName,
+          size: size,
+        ),
+      ],
+      initialDirectory: initialDirectory,
+      initialDuplicatePolicy: receivePrefs.duplicatePolicy,
+      availableBytes: initialHealth.availableBytes,
+      dismissWhen: offer.gone,
+    );
+    final senderGone = offer.isGone;
+    offer.dispose();
+    return (decision: decision, senderGone: senderGone);
   }
 }
 
@@ -203,4 +231,23 @@ String _humanFileSize(int bytes) {
       ? size.toInt().toString()
       : size.toStringAsFixed(1);
   return '$formatted ${units[i]}';
+}
+
+/// The file offered by a device of the same account.
+class _LocalIncomingFile {
+  const _LocalIncomingFile(
+    this.fileName,
+    this.deviceId,
+    this.senderLabel,
+    this.size,
+    this.transferId,
+    this.transferSessionId,
+  );
+
+  final String fileName;
+  final String deviceId;
+  final String senderLabel;
+  final int size;
+  final String transferId;
+  final String? transferSessionId;
 }

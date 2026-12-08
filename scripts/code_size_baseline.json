@@ -1,0 +1,5 @@
+{
+  "_comment": "Pre-existing exceptions to scripts/check_dart_code_size.dart. Entries may shrink or disappear; never add new ones by hand.",
+  "longMembers": {},
+  "smallParts": []
+}

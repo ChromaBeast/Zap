@@ -42,8 +42,8 @@ class _Headers extends Fake implements HttpHeaders {
 }
 
 class _Response extends Stream<List<int>> implements HttpClientResponse {
-  _Response(this.bytes,
-      {this.statusCode = 200, this.location, this.contentLength = -1});
+  _Response(this.bytes, {this.statusCode = 200, this.location})
+      : contentLength = -1;
   final List<int> bytes;
   final String? location;
   @override

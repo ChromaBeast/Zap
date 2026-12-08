@@ -38,4 +38,4 @@ python -X utf8 C:\Users\sheer\.gemini\config\skills\skills\ui-ux-pro-max\scripts
 2. **Touch Targets**: Minimum 44x44px clickable areas with 8px+ target gaps.
 3. **Typography & Icons**: Consistent icon library (Lucide/SVG), zero layout thrashes on hover.
 4. **Theme Contrast**: Dual-mode support (Light & Dark OLED/Midnight) with tokenized colors.
-5. **Code Maintainability**: Modularized UI components with file length `< 200 LoC`.
+5. **Code Maintainability**: One public widget per large file, `build` methods ≤ 80 lines (extract sub-widgets), files ≤ 600 lines; see `scripts/check_dart_code_size.dart`.

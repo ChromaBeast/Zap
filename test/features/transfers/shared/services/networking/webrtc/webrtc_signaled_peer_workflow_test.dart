@@ -31,8 +31,9 @@ void main() {
 
   Future<void> waitFor(String stage) async {
     for (var i = 0; i < 200; i++) {
-      if (harness.manager.debugEvents.any((event) => event.stage == stage))
+      if (harness.manager.debugEvents.any((event) => event.stage == stage)) {
         return;
+      }
       await Future<void>.delayed(const Duration(milliseconds: 10));
     }
     fail('Missing $stage: ${harness.logs.lines.join('\n')}');

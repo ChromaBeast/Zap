@@ -56,37 +56,22 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     String? targetTransferSessionId,
   }) {
     if (targetTransferSessionId == null) {
-      final sessionIds = _sessionStore.sessionKeys.toList(growable: false);
-      for (final sessionId in sessionIds) {
-        _resetConnectionArtifacts(
-          reason: reason,
-          preserveTransferSlot: preserveTransferSlot,
-          preserveSignalingContext: preserveSignalingContext,
-          targetTransferSessionId: sessionId,
-        );
-      }
-      if (!preserveTransferSlot) {
-        _admissionRegistry.clear();
-      }
-      if (!preserveSignalingContext) {
-        _sessionStore.clear();
-      }
-      _activeTransferSessionId = null;
+      _resetAllConnectionArtifacts(
+        reason: reason,
+        preserveTransferSlot: preserveTransferSlot,
+        preserveSignalingContext: preserveSignalingContext,
+      );
       return;
     }
 
     final sessionId = targetTransferSessionId;
     final targetSession = _sessionStore.sessionFor(sessionId);
     if (targetSession == null) {
-      Zap.log(
-          'WebRTC: cleanup requested for missing transfer session $sessionId');
-      if (!preserveTransferSlot) {
-        _admissionRegistry.removeByTransferId(sessionId);
-      }
-      _logTransferState('connection_artifacts_reset_missing_session', data: {
-        'reason': reason,
-        'targetTransferSessionId': targetTransferSessionId,
-      });
+      _cleanupMissingSession(
+        sessionId,
+        reason: reason,
+        preserveTransferSlot: preserveTransferSlot,
+      );
       return;
     }
 
@@ -104,117 +89,16 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     final previousDataChannel = targetSession.dataChannel;
     final previousPeerConnection = targetSession.peerConnection;
 
-    if (previousDataChannel != null) {
-      previousDataChannel.onMessage = null;
-      previousDataChannel.onDataChannelState = null;
-      if (previousDataChannel.state !=
-          RTCDataChannelState.RTCDataChannelClosed) {
-        unawaited(previousDataChannel.close());
-      }
-    }
-    if (previousPeerConnection != null) {
-      previousPeerConnection.onConnectionState = null;
-      previousPeerConnection.onIceConnectionState = null;
-      previousPeerConnection.onIceGatheringState = null;
-      previousPeerConnection.onDataChannel = null;
-      previousPeerConnection.onIceCandidate = null;
-      previousPeerConnection.close();
-    }
+    _closeTransportHandles(previousDataChannel, previousPeerConnection);
 
     targetSession.peerConnection = null;
     targetSession.dataChannel = null;
     if (!preserveSignalingContext) {
-      _abandonInterruptedReceive(targetSession, reason: reason);
-      targetSession.activeTransferSessionId = null;
-      targetSession.remoteDeviceId = null;
-      targetSession.remoteUserId = null;
-      targetSession.remoteDisplayName = null;
-      targetSession.lastReceivedOfferSdp = null;
-      targetSession.remoteSupportsCandidateBatching = false;
-      targetSession.remoteTransferFeatures = const <String>{};
-
-      targetSession.incomingTransferId = null;
-      targetSession.incomingFileName = null;
-      targetSession.incomingRelativePath = null;
-      targetSession.incomingSha256 = null;
-      targetSession.incomingTempPath = null;
-      targetSession.expectedSize = 0;
-      targetSession.receivedBytes = 0;
-      targetSession.fileSink = null;
-      targetSession.isCompressed = false;
-      _resetIncomingStreamFeatures(targetSession);
-      targetSession.webReceivedChunks.clear();
-
-      targetSession.outgoingTransferId = null;
-      targetSession.outgoingFileName = null;
-      targetSession.outgoingFileSize = 0;
-      targetSession.outgoingRelativePath = null;
-      targetSession.outgoingSourcePath = null;
-      targetSession.outgoingSha256 = null;
-
-      targetSession.cancelRequested = false;
-      targetSession.cancelActor = null;
-      targetSession.cancelReason = null;
-      targetSession.cancelTransferId = null;
+      _clearTransferContext(targetSession, reason: reason);
     }
-    targetSession.bufferedIncomingRequest = null;
-    // Fail anyone still waiting, rather than leaving a sender on its 5-minute
-    // acceptance timeout after the connection is gone.
-    final acceptance = targetSession.transferAcceptanceCompleter;
-    targetSession.transferAcceptanceCompleter = null;
-    if (acceptance != null && !acceptance.isCompleted) {
-      acceptance.completeError(StateError('Connection closed: $reason'));
-      acceptance.future.ignore();
-    }
-    final handshake = targetSession.cryptoHandshakeCompleter;
-    targetSession.cryptoHandshakeCompleter = null;
-    if (handshake != null && !handshake.isCompleted) {
-      handshake.completeError(StateError('Connection closed: $reason'));
-      handshake.future.ignore();
-    }
-    targetSession.pendingCryptoKeyPair = null;
-    targetSession.cryptoState?.cipherPool?.dispose();
-    targetSession.cryptoState = null;
-    targetSession.cryptoTransferId = null;
-    targetSession.outgoingChunkIndex = 0;
-    targetSession.incomingChunkIndex = 0;
+    _resetSessionRuntimeState(targetSession, reason: reason);
 
-    // Clean up flow control fields
-    final flowCompleter = targetSession.flowControlCompleter;
-    targetSession.flowControlCompleter = null;
-    if (flowCompleter != null && !flowCompleter.isCompleted) {
-      flowCompleter.complete();
-    }
-    targetSession.isPausedByRemote = false;
-    targetSession.isSenderPaused = false;
-    targetSession.pendingWriteBytes = 0;
-
-    targetSession.endSignalPending = false;
-    targetSession.bufferedIncomingChunks.clear();
-    targetSession.decryptedWriteBuffer.clear();
-    targetSession.incomingDigest?.dispose();
-    targetSession.incomingDigest = null;
-    targetSession.dataChannelOpenListeners.clear();
-    targetSession.preGeneratedCryptoKeyPair = null;
-    targetSession.queuedCandidates.clear();
-    targetSession.preSessionCandidates.clear();
-    targetSession.pendingOfferTransferIds.clear();
-    targetSession.lastSelectedIcePairLogKey = null;
-    targetSession.allowPrivateHostCandidates = true;
-    _clearSessionConnectionSnapshot(targetSession);
-
-    if (!preserveTransferSlot) {
-      final hadAdmission =
-          _admissionRegistry.admissionForTransferId(sessionId) != null;
-      _admissionRegistry.removeByTransferId(sessionId);
-      if (!hadAdmission) {
-        Zap.log('WebRTC: cleanup could not find transfer slot for $sessionId');
-        _logTransferState('connection_cleanup_missing_transfer_slot', data: {
-          'targetTransferSessionId': sessionId,
-          'reason': reason,
-        });
-      }
-    }
+    if (!preserveTransferSlot) _releaseTransferSlot(sessionId, reason: reason);
 
     if (wasCurrentSession) {
       if (preserveSignalingContext) {
@@ -241,15 +125,187 @@ extension WebRTCConnectionCleanup on WebRTCManager {
       'previousDataState': previousDataState,
     });
 
-    if (!hasActiveTransfers) {
-      final state = WidgetsBinding.instance.lifecycleState;
-      if (state != null && state != AppLifecycleState.resumed) {
-        if (Zap.isRegistered<DeviceService>()) {
-          unawaited(Zap.find<DeviceService>().goOffline());
-        }
-        if (Zap.isRegistered<FriendsService>()) {
-          Zap.find<FriendsService>().stopListening();
-        }
+    _goOfflineIfIdleInBackground();
+  }
+
+  void _cleanupMissingSession(
+    String sessionId, {
+    required String reason,
+    required bool preserveTransferSlot,
+  }) {
+    Zap.log(
+        'WebRTC: cleanup requested for missing transfer session $sessionId');
+    if (!preserveTransferSlot) {
+      _admissionRegistry.removeByTransferId(sessionId);
+    }
+    _logTransferState('connection_artifacts_reset_missing_session', data: {
+      'reason': reason,
+      'targetTransferSessionId': sessionId,
+    });
+  }
+
+  void _resetAllConnectionArtifacts({
+    required String reason,
+    required bool preserveTransferSlot,
+    required bool preserveSignalingContext,
+  }) {
+    final sessionIds = _sessionStore.sessionKeys.toList(growable: false);
+    for (final sessionId in sessionIds) {
+      _resetConnectionArtifacts(
+        reason: reason,
+        preserveTransferSlot: preserveTransferSlot,
+        preserveSignalingContext: preserveSignalingContext,
+        targetTransferSessionId: sessionId,
+      );
+    }
+    if (!preserveTransferSlot) {
+      _admissionRegistry.clear();
+    }
+    if (!preserveSignalingContext) {
+      _sessionStore.clear();
+    }
+    _activeTransferSessionId = null;
+  }
+
+  /// Detaches callbacks so a closing channel or connection cannot reach the
+  /// session again, then closes them.
+  void _closeTransportHandles(
+    RTCDataChannel? dataChannel,
+    RTCPeerConnection? peerConnection,
+  ) {
+    if (dataChannel != null) {
+      dataChannel.onMessage = null;
+      dataChannel.onDataChannelState = null;
+      if (dataChannel.state != RTCDataChannelState.RTCDataChannelClosed) {
+        unawaited(dataChannel.close());
+      }
+    }
+    if (peerConnection != null) {
+      peerConnection.onConnectionState = null;
+      peerConnection.onIceConnectionState = null;
+      peerConnection.onIceGatheringState = null;
+      peerConnection.onDataChannel = null;
+      peerConnection.onIceCandidate = null;
+      peerConnection.close();
+    }
+  }
+
+  /// Forgets the peer and the incoming, outgoing and cancel state of the
+  /// transfer the session was carrying.
+  void _clearTransferContext(
+    WebRTCTransferSession session, {
+    required String reason,
+  }) {
+    _abandonInterruptedReceive(session, reason: reason);
+    session.activeTransferSessionId = null;
+    session.remoteDeviceId = null;
+    session.remoteUserId = null;
+    session.remoteDisplayName = null;
+    session.lastReceivedOfferSdp = null;
+    session.remoteSupportsCandidateBatching = false;
+    session.remoteTransferFeatures = const <String>{};
+
+    session.incomingTransferId = null;
+    session.incomingFileName = null;
+    session.incomingRelativePath = null;
+    session.incomingSha256 = null;
+    session.incomingTempPath = null;
+    session.expectedSize = 0;
+    session.receivedBytes = 0;
+    session.fileSink = null;
+    session.isCompressed = false;
+    _resetIncomingStreamFeatures(session);
+    session.webReceivedChunks.clear();
+
+    session.outgoingTransferId = null;
+    session.outgoingFileName = null;
+    session.outgoingFileSize = 0;
+    session.outgoingRelativePath = null;
+    session.outgoingSourcePath = null;
+    session.outgoingSha256 = null;
+
+    session.cancelRequested = false;
+    session.cancelActor = null;
+    session.cancelReason = null;
+    session.cancelTransferId = null;
+  }
+
+  /// Fails waiters, disposes crypto and digest state, releases flow control
+  /// and clears buffers and queued candidates.
+  void _resetSessionRuntimeState(
+    WebRTCTransferSession session, {
+    required String reason,
+  }) {
+    session.bufferedIncomingRequest = null;
+    // Fail anyone still waiting, rather than leaving a sender on its 5-minute
+    // acceptance timeout after the connection is gone.
+    final acceptance = session.transferAcceptanceCompleter;
+    session.transferAcceptanceCompleter = null;
+    if (acceptance != null && !acceptance.isCompleted) {
+      acceptance.completeError(StateError('Connection closed: $reason'));
+      acceptance.future.ignore();
+    }
+    final handshake = session.cryptoHandshakeCompleter;
+    session.cryptoHandshakeCompleter = null;
+    if (handshake != null && !handshake.isCompleted) {
+      handshake.completeError(StateError('Connection closed: $reason'));
+      handshake.future.ignore();
+    }
+    session.pendingCryptoKeyPair = null;
+    session.cryptoState?.cipherPool?.dispose();
+    session.cryptoState = null;
+    session.cryptoTransferId = null;
+    session.outgoingChunkIndex = 0;
+    session.incomingChunkIndex = 0;
+
+    // Clean up flow control fields
+    final flowCompleter = session.flowControlCompleter;
+    session.flowControlCompleter = null;
+    if (flowCompleter != null && !flowCompleter.isCompleted) {
+      flowCompleter.complete();
+    }
+    session.isPausedByRemote = false;
+    session.isSenderPaused = false;
+    session.pendingWriteBytes = 0;
+
+    session.endSignalPending = false;
+    session.bufferedIncomingChunks.clear();
+    session.decryptedWriteBuffer.clear();
+    session.incomingDigest?.dispose();
+    session.incomingDigest = null;
+    session.dataChannelOpenListeners.clear();
+    session.preGeneratedCryptoKeyPair = null;
+    session.queuedCandidates.clear();
+    session.preSessionCandidates.clear();
+    session.pendingOfferTransferIds.clear();
+    session.lastSelectedIcePairLogKey = null;
+    session.allowPrivateHostCandidates = true;
+    _clearSessionConnectionSnapshot(session);
+  }
+
+  void _releaseTransferSlot(String sessionId, {required String reason}) {
+    final hadAdmission =
+        _admissionRegistry.admissionForTransferId(sessionId) != null;
+    _admissionRegistry.removeByTransferId(sessionId);
+    if (!hadAdmission) {
+      Zap.log('WebRTC: cleanup could not find transfer slot for $sessionId');
+      _logTransferState('connection_cleanup_missing_transfer_slot', data: {
+        'targetTransferSessionId': sessionId,
+        'reason': reason,
+      });
+    }
+  }
+
+  /// Takes the device offline when the last transfer ends in the background.
+  void _goOfflineIfIdleInBackground() {
+    if (hasActiveTransfers) return;
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (state != null && state != AppLifecycleState.resumed) {
+      if (Zap.isRegistered<DeviceService>()) {
+        unawaited(Zap.find<DeviceService>().goOffline());
+      }
+      if (Zap.isRegistered<FriendsService>()) {
+        Zap.find<FriendsService>().stopListening();
       }
     }
   }

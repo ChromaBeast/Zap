@@ -3,7 +3,6 @@
     '--run-skipped: see the doc comment below')
 library;
 
-import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -88,8 +87,8 @@ void main() {
     final total = watch.elapsed;
 
     final hashWatch = Stopwatch()..start();
-    await TransferChecksum.sha256ForFilePath(file.path!, fileSize: size,
-        useIsolate: false);
+    await TransferChecksum.sha256ForFilePath(file.path!,
+        fileSize: size, useIsolate: false);
     final hashElapsed = hashWatch.elapsed;
 
     expect(sent, isTrue);

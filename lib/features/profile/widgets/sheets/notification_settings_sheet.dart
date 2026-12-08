@@ -88,176 +88,26 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                   ),
                 ),
                 const SizedBox(height: 16),
-                _NotificationPreferenceCard(
-                  title: AppCopy.text('ui66fb0320'),
-                  subtitle: AppCopy.text('uic663e65c'),
-                  children: [
-                    _NotificationPreferenceTile(
-                      title: AppCopy.text('uie1ff4a96'),
-                      subtitle: AppCopy.text('ui87ace084'),
-                      value: preferences.requestAlertsEnabled,
-                      thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
-                        WidgetState.selected: Icon(Icons.download_rounded),
-                        WidgetState.any: Icon(Icons.close_rounded),
-                      }),
-                      onChanged: _isBusy
-                          ? null
-                          : (value) => _updatePreferences(
-                                requestAlertsEnabled: value,
-                              ),
-                    ),
-                    Container(
-                        height: 1, color: AppTokens.subtleBorderFor(context)),
-                    _NotificationPreferenceTile(
-                      title: AppCopy.text('ui84605b6d'),
-                      subtitle: AppCopy.text('ui5d8a3798'),
-                      value: preferences.progressAlertsEnabled,
-                      thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
-                        WidgetState.selected: Icon(Icons.sync_rounded),
-                        WidgetState.any: Icon(Icons.close_rounded),
-                      }),
-                      onChanged: _isBusy
-                          ? null
-                          : (value) => _updatePreferences(
-                                progressAlertsEnabled: value,
-                              ),
-                    ),
-                    Container(
-                        height: 1, color: AppTokens.subtleBorderFor(context)),
-                    _NotificationPreferenceTile(
-                      title: AppCopy.text('ui970e09a8'),
-                      subtitle: AppCopy.text('uibd5cf30d'),
-                      value: preferences.completionAlertsEnabled,
-                      thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
-                        WidgetState.selected: Icon(Icons.check_circle_rounded),
-                        WidgetState.any: Icon(Icons.close_rounded),
-                      }),
-                      onChanged: _isBusy
-                          ? null
-                          : (value) => _updatePreferences(
-                                completionAlertsEnabled: value,
-                              ),
-                    ),
-                  ],
+                _InAppAlertsCard(
+                  preferences: preferences,
+                  isBusy: _isBusy,
+                  updatePreferences: _updatePreferences,
                 ),
                 const SizedBox(height: 16),
-                _NotificationPreferenceCard(
-                  title: AppCopy.text('ui721abce4'),
-                  subtitle: AppCopy.text('ui9eedccd0'),
-                  children: [
-                    TextField(
-                      controller: _quietStartController,
-                      decoration: InputDecoration(
-                        labelText: AppCopy.text('uia5605bc0'),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _quietEndController,
-                      decoration: InputDecoration(
-                        labelText: AppCopy.text('uid596144d'),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: AppButton(
-                            onTap: _isBusy
-                                ? null
-                                : () =>
-                                    _updatePreferences(clearQuietHours: true),
-                            label: AppCopy.text('uic08934ed'),
-                            variant: AppButtonVariant.secondary,
-                            size: AppButtonSize.sm,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: AppButton(
-                            onTap: _isBusy
-                                ? null
-                                : () => _updatePreferences(
-                                      quietHoursStart:
-                                          _quietStartController.text.trim(),
-                                      quietHoursEnd:
-                                          _quietEndController.text.trim(),
-                                    ),
-                            label: AppCopy.text('uia61b1804'),
-                            variant: AppButtonVariant.primary,
-                            size: AppButtonSize.sm,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                _QuietHoursCard(
+                  preferences: preferences,
+                  quietStartController: _quietStartController,
+                  quietEndController: _quietEndController,
+                  isBusy: _isBusy,
+                  updatePreferences: _updatePreferences,
                 ),
                 const SizedBox(height: 16),
-                _NotificationPreferenceCard(
-                  title: AppCopy.text('ui79d57a06'),
-                  subtitle: AppCopy.text('uiea0dd92d'),
-                  children: [
-                    _NotificationPreferenceTile(
-                      title: AppCopy.text('ui2eed3132'),
-                      subtitle: AppCopy.text('ui99605347'),
-                      value: preferences.friendOverridesEnabled,
-                      thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
-                        WidgetState.selected:
-                            Icon(Icons.person_outline_rounded),
-                        WidgetState.any: Icon(Icons.close_rounded),
-                      }),
-                      onChanged: _isBusy
-                          ? null
-                          : (value) => _updatePreferences(
-                                friendOverridesEnabled: value,
-                              ),
-                    ),
-                    if (preferences.friendOverridesEnabled) ...[
-                      Container(
-                          height: 1, color: AppTokens.subtleBorderFor(context)),
-                      AppListTile(
-                        leading: const Icon(Icons.people_outline_rounded),
-                        title: AppCopy.text('ui25d3a27d'),
-                        subtitle: AppCopy.text('ui8d39bbdf',
-                            [(preferences.friendOverrides.length).toString()]),
-                        trailing: const AppSettingsChevron(),
-                        onTap: _isBusy
-                            ? null
-                            : () => _showFriendOverridesSheet(context),
-                      ),
-                    ],
-                    Container(
-                        height: 1, color: AppTokens.subtleBorderFor(context)),
-                    _NotificationPreferenceTile(
-                      title: AppCopy.text('ui5c7cd9d8'),
-                      subtitle: AppCopy.text('ui3e9afb6a'),
-                      value: preferences.deviceOverridesEnabled,
-                      thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
-                        WidgetState.selected: Icon(Icons.devices_rounded),
-                        WidgetState.any: Icon(Icons.close_rounded),
-                      }),
-                      onChanged: _isBusy
-                          ? null
-                          : (value) => _updatePreferences(
-                                deviceOverridesEnabled: value,
-                              ),
-                    ),
-                    if (preferences.deviceOverridesEnabled) ...[
-                      Container(
-                          height: 1, color: AppTokens.subtleBorderFor(context)),
-                      AppListTile(
-                        leading: const AppSettingsIconTile(
-                            icon: Icons.devices_outlined),
-                        title: AppCopy.text('ui97aa1d3'),
-                        subtitle: AppCopy.text('ui8d39bbdf',
-                            [(preferences.deviceOverrides.length).toString()]),
-                        trailing: const AppSettingsChevron(),
-                        onTap: _isBusy
-                            ? null
-                            : () => _showDeviceOverridesSheet(context),
-                      ),
-                    ],
-                  ],
+                _AdvancedOverridesCard(
+                  preferences: preferences,
+                  isBusy: _isBusy,
+                  updatePreferences: _updatePreferences,
+                  showFriendOverridesSheet: _showFriendOverridesSheet,
+                  showDeviceOverridesSheet: _showDeviceOverridesSheet,
                 ),
                 if (permissionState == NotificationPermissionState.denied ||
                     permissionState ==
@@ -280,6 +130,241 @@ class _NotificationSettingsSheetState extends State<NotificationSettingsSheet>
                 ],
               ],
             ),
+    );
+  }
+}
+
+class _InAppAlertsCard extends StatelessWidget {
+  const _InAppAlertsCard({
+    required this.preferences,
+    required this.isBusy,
+    required this.updatePreferences,
+  });
+
+  final NotificationPreferencesSnapshot preferences;
+  final bool isBusy;
+  final Future<void> Function(
+      {bool clearQuietHours,
+      bool? completionAlertsEnabled,
+      bool? deviceOverridesEnabled,
+      bool? friendOverridesEnabled,
+      bool? progressAlertsEnabled,
+      String? quietHoursEnd,
+      String? quietHoursStart,
+      bool? requestAlertsEnabled}) updatePreferences;
+
+  @override
+  Widget build(BuildContext context) {
+    return _NotificationPreferenceCard(
+      title: AppCopy.text('ui66fb0320'),
+      subtitle: AppCopy.text('uic663e65c'),
+      children: [
+        _NotificationPreferenceTile(
+          title: AppCopy.text('uie1ff4a96'),
+          subtitle: AppCopy.text('ui87ace084'),
+          value: preferences.requestAlertsEnabled,
+          thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+            WidgetState.selected: Icon(Icons.download_rounded),
+            WidgetState.any: Icon(Icons.close_rounded),
+          }),
+          onChanged: isBusy
+              ? null
+              : (value) => updatePreferences(
+                    requestAlertsEnabled: value,
+                  ),
+        ),
+        Container(height: 1, color: AppTokens.subtleBorderFor(context)),
+        _NotificationPreferenceTile(
+          title: AppCopy.text('ui84605b6d'),
+          subtitle: AppCopy.text('ui5d8a3798'),
+          value: preferences.progressAlertsEnabled,
+          thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+            WidgetState.selected: Icon(Icons.sync_rounded),
+            WidgetState.any: Icon(Icons.close_rounded),
+          }),
+          onChanged: isBusy
+              ? null
+              : (value) => updatePreferences(
+                    progressAlertsEnabled: value,
+                  ),
+        ),
+        Container(height: 1, color: AppTokens.subtleBorderFor(context)),
+        _NotificationPreferenceTile(
+          title: AppCopy.text('ui970e09a8'),
+          subtitle: AppCopy.text('uibd5cf30d'),
+          value: preferences.completionAlertsEnabled,
+          thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+            WidgetState.selected: Icon(Icons.check_circle_rounded),
+            WidgetState.any: Icon(Icons.close_rounded),
+          }),
+          onChanged: isBusy
+              ? null
+              : (value) => updatePreferences(
+                    completionAlertsEnabled: value,
+                  ),
+        ),
+      ],
+    );
+  }
+}
+
+class _QuietHoursCard extends StatelessWidget {
+  const _QuietHoursCard({
+    required this.preferences,
+    required this.quietStartController,
+    required this.quietEndController,
+    required this.isBusy,
+    required this.updatePreferences,
+  });
+
+  final NotificationPreferencesSnapshot preferences;
+  final TextEditingController quietStartController;
+  final TextEditingController quietEndController;
+  final bool isBusy;
+  final Future<void> Function(
+      {bool clearQuietHours,
+      bool? completionAlertsEnabled,
+      bool? deviceOverridesEnabled,
+      bool? friendOverridesEnabled,
+      bool? progressAlertsEnabled,
+      String? quietHoursEnd,
+      String? quietHoursStart,
+      bool? requestAlertsEnabled}) updatePreferences;
+
+  @override
+  Widget build(BuildContext context) {
+    return _NotificationPreferenceCard(
+      title: AppCopy.text('ui721abce4'),
+      subtitle: AppCopy.text('ui9eedccd0'),
+      children: [
+        TextField(
+          controller: quietStartController,
+          decoration: InputDecoration(
+            labelText: AppCopy.text('uia5605bc0'),
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: quietEndController,
+          decoration: InputDecoration(
+            labelText: AppCopy.text('uid596144d'),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: AppButton(
+                onTap: isBusy
+                    ? null
+                    : () => updatePreferences(clearQuietHours: true),
+                label: AppCopy.text('uic08934ed'),
+                variant: AppButtonVariant.secondary,
+                size: AppButtonSize.sm,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: AppButton(
+                onTap: isBusy
+                    ? null
+                    : () => updatePreferences(
+                          quietHoursStart: quietStartController.text.trim(),
+                          quietHoursEnd: quietEndController.text.trim(),
+                        ),
+                label: AppCopy.text('uia61b1804'),
+                variant: AppButtonVariant.primary,
+                size: AppButtonSize.sm,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _AdvancedOverridesCard extends StatelessWidget {
+  const _AdvancedOverridesCard({
+    required this.preferences,
+    required this.isBusy,
+    required this.updatePreferences,
+    required this.showFriendOverridesSheet,
+    required this.showDeviceOverridesSheet,
+  });
+
+  final NotificationPreferencesSnapshot preferences;
+  final bool isBusy;
+  final Future<void> Function(
+      {bool clearQuietHours,
+      bool? completionAlertsEnabled,
+      bool? deviceOverridesEnabled,
+      bool? friendOverridesEnabled,
+      bool? progressAlertsEnabled,
+      String? quietHoursEnd,
+      String? quietHoursStart,
+      bool? requestAlertsEnabled}) updatePreferences;
+  final void Function(BuildContext) showFriendOverridesSheet;
+  final void Function(BuildContext) showDeviceOverridesSheet;
+
+  @override
+  Widget build(BuildContext context) {
+    return _NotificationPreferenceCard(
+      title: AppCopy.text('ui79d57a06'),
+      subtitle: AppCopy.text('uiea0dd92d'),
+      children: [
+        _NotificationPreferenceTile(
+          title: AppCopy.text('ui2eed3132'),
+          subtitle: AppCopy.text('ui99605347'),
+          value: preferences.friendOverridesEnabled,
+          thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+            WidgetState.selected: Icon(Icons.person_outline_rounded),
+            WidgetState.any: Icon(Icons.close_rounded),
+          }),
+          onChanged: isBusy
+              ? null
+              : (value) => updatePreferences(
+                    friendOverridesEnabled: value,
+                  ),
+        ),
+        if (preferences.friendOverridesEnabled) ...[
+          Container(height: 1, color: AppTokens.subtleBorderFor(context)),
+          AppListTile(
+            leading: const Icon(Icons.people_outline_rounded),
+            title: AppCopy.text('ui25d3a27d'),
+            subtitle: AppCopy.text('ui8d39bbdf',
+                [(preferences.friendOverrides.length).toString()]),
+            trailing: const AppSettingsChevron(),
+            onTap: isBusy ? null : () => showFriendOverridesSheet(context),
+          ),
+        ],
+        Container(height: 1, color: AppTokens.subtleBorderFor(context)),
+        _NotificationPreferenceTile(
+          title: AppCopy.text('ui5c7cd9d8'),
+          subtitle: AppCopy.text('ui3e9afb6a'),
+          value: preferences.deviceOverridesEnabled,
+          thumbIcon: const WidgetStateProperty<Icon?>.fromMap({
+            WidgetState.selected: Icon(Icons.devices_rounded),
+            WidgetState.any: Icon(Icons.close_rounded),
+          }),
+          onChanged: isBusy
+              ? null
+              : (value) => updatePreferences(
+                    deviceOverridesEnabled: value,
+                  ),
+        ),
+        if (preferences.deviceOverridesEnabled) ...[
+          Container(height: 1, color: AppTokens.subtleBorderFor(context)),
+          AppListTile(
+            leading: const AppSettingsIconTile(icon: Icons.devices_outlined),
+            title: AppCopy.text('ui97aa1d3'),
+            subtitle: AppCopy.text('ui8d39bbdf',
+                [(preferences.deviceOverrides.length).toString()]),
+            trailing: const AppSettingsChevron(),
+            onTap: isBusy ? null : () => showDeviceOverridesSheet(context),
+          ),
+        ],
+      ],
     );
   }
 }

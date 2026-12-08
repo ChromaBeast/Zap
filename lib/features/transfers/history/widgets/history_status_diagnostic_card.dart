@@ -47,56 +47,20 @@ class HistoryStatusDiagnosticCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppTokens.elevatedSurfaceFor(context),
-              borderRadius: BorderRadius.circular(AppTokens.r12),
-            ),
-            child: Icon(
-              outcome == TransferOutcome.completed
-                  ? Icons.check_circle_outline_rounded
-                  : (outcome == TransferOutcome.skipped
-                      ? Icons.skip_next_outlined
-                      : (isCancelled
-                          ? Icons.cancel_outlined
-                          : Icons.error_outline_rounded)),
-              color: fg,
-              size: 22,
-            ),
+          _DiagnosticIcon(
+            outcome: outcome,
+            fg: fg,
+            isCancelled: isCancelled,
           ),
           const SizedBox(width: AppTokens.space12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        statusText,
-                        style: AppTokens.titleMd.copyWith(color: fg),
-                      ),
-                    ),
-                    if (route.isNotEmpty)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: AppTokens.elevatedSurfaceFor(context),
-                          borderRadius: BorderRadius.circular(AppTokens.rFull),
-                        ),
-                        child: Text(
-                          route,
-                          style: AppTokens.label.copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: AppTokens.mutedTextFor(context),
-                          ),
-                        ),
-                      ),
-                  ],
+                _DiagnosticHeader(
+                  route: route,
+                  statusText: statusText,
+                  fg: fg,
                 ),
                 if (detail != null && detail.isNotEmpty) ...[
                   const SizedBox(height: AppTokens.space4),
@@ -113,6 +77,83 @@ class HistoryStatusDiagnosticCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _DiagnosticIcon extends StatelessWidget {
+  const _DiagnosticIcon({
+    required this.outcome,
+    required this.fg,
+    required this.isCancelled,
+  });
+
+  final TransferOutcome? outcome;
+  final Color fg;
+  final bool isCancelled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: AppTokens.elevatedSurfaceFor(context),
+        borderRadius: BorderRadius.circular(AppTokens.r12),
+      ),
+      child: Icon(
+        outcome == TransferOutcome.completed
+            ? Icons.check_circle_outline_rounded
+            : (outcome == TransferOutcome.skipped
+                ? Icons.skip_next_outlined
+                : (isCancelled
+                    ? Icons.cancel_outlined
+                    : Icons.error_outline_rounded)),
+        color: fg,
+        size: 22,
+      ),
+    );
+  }
+}
+
+class _DiagnosticHeader extends StatelessWidget {
+  const _DiagnosticHeader({
+    required this.route,
+    required this.statusText,
+    required this.fg,
+  });
+
+  final String route;
+  final String statusText;
+  final Color fg;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            statusText,
+            style: AppTokens.titleMd.copyWith(color: fg),
+          ),
+        ),
+        if (route.isNotEmpty)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppTokens.elevatedSurfaceFor(context),
+              borderRadius: BorderRadius.circular(AppTokens.rFull),
+            ),
+            child: Text(
+              route,
+              style: AppTokens.label.copyWith(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: AppTokens.mutedTextFor(context),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

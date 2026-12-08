@@ -70,13 +70,21 @@ class ChecklistProgressBanner extends StatelessWidget {
               strokeWidth: 5,
               color: ringColor,
               backgroundColor: AppTokens.elevatedFor(context),
-              child: Text(
-                '$percent%',
-                style: AppTokens.label.copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                  color: textColor,
-                  fontFeatures: AppTokens.tabularNums,
+              // Keeps the label inside the stroke at large text sizes.
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '$percent%',
+                    maxLines: 1,
+                    style: AppTokens.label.copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                      color: textColor,
+                      fontFeatures: AppTokens.tabularNums,
+                    ),
+                  ),
                 ),
               ),
             ),

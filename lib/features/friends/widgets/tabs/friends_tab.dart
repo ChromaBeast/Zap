@@ -44,71 +44,17 @@ class FriendsTab extends StatelessWidget {
       }
 
       if (list.isEmpty) {
-        final empty = ResponsiveContent(
-          child: AppEmptyState(
-            icon: const FriendEmptyIcon(icon: LucideIcons.users),
-            headline: AppCopy.text('uiAddFirstFriend'),
-            subtext: AppCopy.text('uiAddFirstFriendBody'),
-            actionLabel: AppCopy.text('ui6a7bbb34'),
-            onAction: onAddFriend ?? () => context.push(AppRoutes.addFriend),
-          ),
-        );
-        // Phones also offer the QR routes, which pair without searching.
-        if (onSelect != null) return empty;
-        return Column(
-          children: [
-            Expanded(child: empty),
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                  horizontalPadding, 0, horizontalPadding, bottomPadding),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: AppButton(
-                      label: AppCopy.text('ui334aaf1b'),
-                      icon: LucideIcons.scan_line,
-                      variant: AppButtonVariant.secondary,
-                      compact: true,
-                      onTap: () => context.push(AppRoutes.scanQr),
-                    ),
-                  ),
-                  const SizedBox(width: AppTokens.space12),
-                  Expanded(
-                    child: AppButton(
-                      label: AppCopy.text('uic4e23f84'),
-                      icon: LucideIcons.qr_code,
-                      variant: AppButtonVariant.secondary,
-                      compact: true,
-                      onTap: () => context.push(AppRoutes.showQr),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+        return _FriendsEmptyState(
+          onAddFriend: onAddFriend,
+          onSelect: onSelect,
+          horizontalPadding: horizontalPadding,
+          bottomPadding: bottomPadding,
         );
       }
 
       final friends = sortFriends(list, query: controller.listQuery.value);
       final online = friends.where((f) => f.isOnline.value).toList();
       final offline = friends.where((f) => !f.isOnline.value).toList();
-
-      Widget tile(Friend friend) => FriendListTile(
-            friend: friend,
-            selected: friend.id == selectedFriendId,
-            onTap: onSelect != null
-                ? () => onSelect!(friend)
-                : () => FriendDetailSheet.show(context, friend, controller),
-            onSend: () => controller.sendFileToFriend(friend),
-            onRemove: () => controller.removeFriend(friend),
-            onToggleFavorite: () => controller.toggleFavorite(friend),
-          );
-
-      // The desktop list pane shows rows directly on the pane; mobile groups
-      // them into cards.
-      Widget group(List<Friend> items) => onSelect != null
-          ? Column(children: items.map(tile).toList())
-          : FriendGroupCard(children: items.map(tile).toList());
 
       return LayoutBuilder(
         builder: (context, constraints) {
@@ -138,14 +84,24 @@ class FriendsTab extends StatelessWidget {
                             text: '${AppCopy.text('uibc3b88aa')} · '
                                 '${online.length}',
                           ),
-                          group(online),
+                          _FriendGroup(
+                            items: online,
+                            selectedFriendId: selectedFriendId,
+                            onSelect: onSelect,
+                            controller: controller,
+                          ),
                         ],
                         if (offline.isNotEmpty) ...[
                           FriendSectionLabel(
                             text: '${AppCopy.text('uic47c37c8')} · '
                                 '${offline.length}',
                           ),
-                          group(offline),
+                          _FriendGroup(
+                            items: offline,
+                            selectedFriendId: selectedFriendId,
+                            onSelect: onSelect,
+                            controller: controller,
+                          ),
                         ],
                       ],
                     ),
@@ -158,6 +114,9 @@ class FriendsTab extends StatelessWidget {
       );
     });
   }
+
+  // The desktop list pane shows rows directly on the pane; mobile groups
+  // them into cards.
 }
 
 /// Favorites first, then online, then by name / email. Filters by [query].
@@ -190,4 +149,123 @@ List<Friend> sortFriends(Iterable<Friend> friends, {required String query}) {
     return a.friendEmail.toLowerCase().compareTo(b.friendEmail.toLowerCase());
   });
   return sorted;
+}
+
+class _FriendTile extends StatelessWidget {
+  const _FriendTile({
+    required this.friend,
+    required this.selectedFriendId,
+    required this.onSelect,
+    required this.controller,
+  });
+
+  final Friend friend;
+  final String? selectedFriendId;
+  final void Function(Friend)? onSelect;
+  final FriendsFeatureState controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return FriendListTile(
+      friend: friend,
+      selected: friend.id == selectedFriendId,
+      onTap: onSelect != null
+          ? () => onSelect!(friend)
+          : () => FriendDetailSheet.show(context, friend, controller),
+      onSend: () => controller.sendFileToFriend(friend),
+      onRemove: () => controller.removeFriend(friend),
+      onToggleFavorite: () => controller.toggleFavorite(friend),
+    );
+  }
+}
+
+class _FriendGroup extends StatelessWidget {
+  const _FriendGroup({
+    required this.items,
+    required this.selectedFriendId,
+    required this.onSelect,
+    required this.controller,
+  });
+
+  final List<Friend> items;
+  final String? selectedFriendId;
+  final void Function(Friend)? onSelect;
+  final FriendsFeatureState controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final tiles = [
+      for (final friend in items)
+        _FriendTile(
+          friend: friend,
+          selectedFriendId: selectedFriendId,
+          onSelect: onSelect,
+          controller: controller,
+        )
+    ];
+    return onSelect != null
+        ? Column(children: tiles)
+        : FriendGroupCard(children: tiles);
+  }
+}
+
+class _FriendsEmptyState extends StatelessWidget {
+  const _FriendsEmptyState({
+    required this.onAddFriend,
+    required this.onSelect,
+    required this.horizontalPadding,
+    required this.bottomPadding,
+  });
+
+  final void Function()? onAddFriend;
+  final void Function(Friend)? onSelect;
+  final double horizontalPadding;
+  final double bottomPadding;
+
+  @override
+  Widget build(BuildContext context) {
+    final empty = ResponsiveContent(
+      child: AppEmptyState(
+        icon: const FriendEmptyIcon(icon: LucideIcons.users),
+        headline: AppCopy.text('uiAddFirstFriend'),
+        subtext: AppCopy.text('uiAddFirstFriendBody'),
+        actionLabel: AppCopy.text('ui6a7bbb34'),
+        onAction: onAddFriend ?? () => context.push(AppRoutes.addFriend),
+      ),
+    );
+    // Phones also offer the QR routes, which pair without searching.
+    if (onSelect != null) return empty;
+    return Column(
+      children: [
+        Expanded(child: empty),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+              horizontalPadding, 0, horizontalPadding, bottomPadding),
+          child: Row(
+            children: [
+              Expanded(
+                child: AppButton(
+                  label: AppCopy.text('ui334aaf1b'),
+                  icon: LucideIcons.scan_line,
+                  variant: AppButtonVariant.secondary,
+                  compact: true,
+                  onTap: () => context.push(AppRoutes.scanQr),
+                ),
+              ),
+              const SizedBox(width: AppTokens.space12),
+              Expanded(
+                child: AppButton(
+                  label: AppCopy.text('uic4e23f84'),
+                  icon: LucideIcons.qr_code,
+                  variant: AppButtonVariant.secondary,
+                  compact: true,
+                  onTap: () => context.push(AppRoutes.showQr),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }

@@ -198,6 +198,73 @@ class NearbyNativeTransportService extends AppResource {
     return _waitForPeer(() => _findPeerForUser(uid), timeout);
   }
 
+  Future<void> _sendNativeFile(
+    LocalNearbyPeer peer,
+    ShareableFile file, {
+    required String filePath,
+    required int index,
+    required int total,
+    required bool deferHash,
+    required String myUid,
+    required NearbySendAttempt attempt,
+  }) async {
+    // Peers that take a deferred checksum get it after the payload has
+    // started; older peers still need it in file_meta, so hash first.
+    final checksum =
+        deferHash ? null : await TransferChecksum.sha256ForShareableFile(file);
+    // Submission may send bytes even if the platform call later throws.
+    attempt.payloadAttempted();
+    final payloadId = await _nearby.sendFilePayload(peer.address, filePath);
+    final transferId =
+        'nearby_native_${DateTime.now().microsecondsSinceEpoch}_$index';
+    _outgoingTransfers[payloadId] = _OutgoingNearbyTransfer(
+      transferId: transferId,
+      payloadId: payloadId,
+      file: file,
+      targetLabel: peer.displayName,
+      endpointId: peer.address,
+    );
+    TransportTransferSupport.stageContent(transferId, file.contentKind);
+    _putTransfer(ActiveTransfer(
+      routeLabel: 'Nearby',
+      id: transferId,
+      fileName: file.name,
+      status: 'Sending nearby transfer…',
+      progress: 0,
+      isDownload: false,
+      phase: TransferUiPhase.transferring,
+      targetLabel: peer.displayName,
+      batchIndex: index + 1,
+      batchCount: total,
+      detail: AppCopy.text('ui9dadb872'),
+    ));
+    await _notifyStart(
+      transferId: transferId,
+      fileName: file.name,
+      isDownload: false,
+      detail: AppCopy.text('ui9dadb872'),
+    );
+    final payloadMeta = jsonEncode({
+      'type': 'file_meta',
+      'payloadId': payloadId,
+      'transferId': transferId,
+      'fileName': file.name,
+      'relativePath': file.normalizedRelativePath,
+      if (file.contentKind != ShareContentKind.file)
+        'contentKind': file.contentKind.name,
+      'size': file.size,
+      if (deferHash) 'hash': NearbyNativeProtocol.deferredHash,
+      if (!deferHash) 'sha256': checksum,
+      'senderUid': myUid,
+      'senderDeviceId': _deviceService.currentDeviceId,
+    });
+    await _nearby.sendBytesPayload(
+      peer.address,
+      utf8.encode(payloadMeta),
+    );
+    if (deferHash) _queueDigest(peer.address, payloadId, file);
+  }
+
   Future<bool> sendFilesToPeer(
     LocalNearbyPeer peer,
     List<ShareableFile> files, {
@@ -223,63 +290,17 @@ class NearbyNativeTransportService extends AppResource {
           unreadable += 1;
           continue;
         }
-        // Peers that take a deferred checksum get it after the payload has
-        // started; older peers still need it in file_meta, so hash first.
-        final checksum = deferHash
-            ? null
-            : await TransferChecksum.sha256ForShareableFile(file);
-        // Submission may send bytes even if the platform call later throws.
-        attempt.payloadAttempted();
-        final payloadId = await _nearby.sendFilePayload(peer.address, filePath);
-        final transferId =
-            'nearby_native_${DateTime.now().microsecondsSinceEpoch}_$index';
-        _outgoingTransfers[payloadId] = _OutgoingNearbyTransfer(
-          transferId: transferId,
-          payloadId: payloadId,
-          file: file,
-          targetLabel: peer.displayName,
-          endpointId: peer.address,
+        await _sendNativeFile(
+          peer,
+          file,
+          filePath: filePath,
+          index: index,
+          total: files.length,
+          deferHash: deferHash,
+          myUid: myUid,
+          attempt: attempt,
         );
-        TransportTransferSupport.stageContent(transferId, file.contentKind);
-        _putTransfer(ActiveTransfer(
-          routeLabel: 'Nearby',
-          id: transferId,
-          fileName: file.name,
-          status: 'Sending nearby transfer…',
-          progress: 0,
-          isDownload: false,
-          phase: TransferUiPhase.transferring,
-          targetLabel: peer.displayName,
-          batchIndex: index + 1,
-          batchCount: files.length,
-          detail: AppCopy.text('ui9dadb872'),
-        ));
         started = true;
-        await _notifyStart(
-          transferId: transferId,
-          fileName: file.name,
-          isDownload: false,
-          detail: AppCopy.text('ui9dadb872'),
-        );
-        final payloadMeta = jsonEncode({
-          'type': 'file_meta',
-          'payloadId': payloadId,
-          'transferId': transferId,
-          'fileName': file.name,
-          'relativePath': file.normalizedRelativePath,
-          if (file.contentKind != ShareContentKind.file)
-            'contentKind': file.contentKind.name,
-          'size': file.size,
-          if (deferHash) 'hash': NearbyNativeProtocol.deferredHash,
-          if (!deferHash) 'sha256': checksum,
-          'senderUid': myUid,
-          'senderDeviceId': _deviceService.currentDeviceId,
-        });
-        await _nearby.sendBytesPayload(
-          peer.address,
-          utf8.encode(payloadMeta),
-        );
-        if (deferHash) _queueDigest(peer.address, payloadId, file);
       }
       if (started && unreadable > 0) {
         AppToast.error(

@@ -15,7 +15,6 @@ import 'package:zap/features/transfers/remote_share/controllers/remote_share_wor
 
 import 'transfer_automation_models.dart';
 
-part 'transfer_automation_service_plan.dart';
 part 'transfer_automation_service_queue.dart';
 part 'transfer_automation_service_rules.dart';
 part 'transfer_automation_service_storage.dart';
@@ -159,4 +158,16 @@ class TransferAutomationService extends AppResource {
       _readAutomationTrustedDevices(_storage);
   Set<String> _readSentSignatures() =>
       _readAutomationSentSignatures(_storage);
+}
+
+class AutoReceivePlan {
+  const AutoReceivePlan({
+    required this.destinationDirectory,
+    required this.autoAccept,
+    this.rule,
+  });
+
+  final String destinationDirectory;
+  final bool autoAccept;
+  final AutomationRule? rule;
 }

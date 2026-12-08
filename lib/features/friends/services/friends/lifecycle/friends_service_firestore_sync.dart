@@ -46,49 +46,22 @@ extension FriendsServiceFirestoreSync on FriendsService {
       for (final friend in _friends) friend.friendUserId: friend,
     };
     for (final change in snapshot.docChanges) {
-      if (change.type == DocumentChangeType.removed) {
+      final friend = change.type == DocumentChangeType.removed
+          ? null
+          : _friendFromDoc(
+              change.doc,
+              userId: userId,
+              currentEmail: currentEmail,
+              previousByUserId: previousByUserId,
+            );
+      if (friend == null) {
         _friendsByDocumentId.remove(change.doc.id);
-        continue;
+      } else {
+        _friendsByDocumentId[change.doc.id] = friend;
       }
-      final data = change.doc.data();
-      if (data == null) {
-        _friendsByDocumentId.remove(change.doc.id);
-        continue;
-      }
-      final friendUserId = data['userId'] as String?;
-      final friendEmail = data['email'] as String? ?? '';
-      if (friendUserId == null ||
-          friendUserId.isEmpty ||
-          friendUserId == userId ||
-          (currentEmail != null &&
-              friendEmail.toLowerCase() == currentEmail.toLowerCase())) {
-        _friendsByDocumentId.remove(change.doc.id);
-        continue;
-      }
-      final existing = previousByUserId[friendUserId];
-      _friendsByDocumentId[change.doc.id] = Friend(
-        id: change.doc.id,
-        userId: userId,
-        friendUserId: friendUserId,
-        friendEmail: friendEmail,
-        friendDisplayName: data['displayName'] as String? ?? '',
-        photoUrl: data['photoURL'] as String? ?? data['photoUrl'] as String?,
-        isFavorite: data['isFavorite'] as bool? ?? false,
-        addedAt: (data['addedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
-        isOnline: existing?.isOnline.value ?? false,
-      );
     }
 
-    final byUserId = <String, Friend>{};
-    for (final candidate in _friendsByDocumentId.values) {
-      final current = byUserId[candidate.friendUserId];
-      if (current == null ||
-          (candidate.id == candidate.friendUserId &&
-              current.id != current.friendUserId)) {
-        byUserId[candidate.friendUserId] = candidate;
-      }
-    }
-    final newFriends = byUserId.values.toList();
+    final newFriends = _friendsByUserId();
     _friends.value = newFriends;
     // Presence rules depend on the mirror, so publish membership first.
     await _syncRealtimeFriendMirror(userId, newFriends);
@@ -111,6 +84,110 @@ extension FriendsServiceFirestoreSync on FriendsService {
           previous.addedAt != friend.addedAt) {
         await _upsertLocalFriend(friend);
       }
+    }
+  }
+
+  Friend? _friendFromDoc(
+    DocumentSnapshot<Map<String, dynamic>> doc, {
+    required String userId,
+    required String? currentEmail,
+    required Map<String, Friend> previousByUserId,
+  }) =>
+      friendFromDocumentData(
+        doc.id,
+        doc.data(),
+        userId: userId,
+        currentEmail: currentEmail,
+        previousByUserId: previousByUserId,
+      );
+
+  List<Friend> _friendsByUserId() =>
+      oneFriendPerUser(_friendsByDocumentId.values);
+}
+
+/// The friend document [docId] describes, or null when it is empty, has no
+/// user, or points back at this account (by uid or email). Keeps the online
+/// state of the matching friend in [previousByUserId].
+@visibleForTesting
+Friend? friendFromDocumentData(
+  String docId,
+  Map<String, dynamic>? data, {
+  required String userId,
+  required String? currentEmail,
+  required Map<String, Friend> previousByUserId,
+}) {
+  if (data == null) return null;
+  final friendUserId = data['userId'] as String?;
+  final friendEmail = data['email'] as String? ?? '';
+  if (friendUserId == null ||
+      friendUserId.isEmpty ||
+      friendUserId == userId ||
+      (currentEmail != null &&
+          friendEmail.toLowerCase() == currentEmail.toLowerCase())) {
+    return null;
+  }
+  final existing = previousByUserId[friendUserId];
+  return Friend(
+    id: docId,
+    userId: userId,
+    friendUserId: friendUserId,
+    friendEmail: friendEmail,
+    friendDisplayName: data['displayName'] as String? ?? '',
+    photoUrl: data['photoURL'] as String? ?? data['photoUrl'] as String?,
+    isFavorite: data['isFavorite'] as bool? ?? false,
+    addedAt: (data['addedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+    isOnline: existing?.isOnline.value ?? false,
+  );
+}
+
+/// One friend per user. A document keyed by the friend's uid wins over a
+/// legacy auto-id duplicate; otherwise the first one seen stays.
+@visibleForTesting
+List<Friend> oneFriendPerUser(Iterable<Friend> friends) {
+  final byUserId = <String, Friend>{};
+  for (final candidate in friends) {
+    final current = byUserId[candidate.friendUserId];
+    if (current == null ||
+        (candidate.id == candidate.friendUserId &&
+            current.id != current.friendUserId)) {
+      byUserId[candidate.friendUserId] = candidate;
+    }
+  }
+  return byUserId.values.toList();
+}
+
+extension FriendsServiceRealtimeSync on FriendsService {
+  Future<void> _syncRealtimeFriendMirror(
+    String userId,
+    List<Friend> friends,
+  ) async {
+    final ref = _rtdb.ref('users/$userId/friends');
+    final nextIds = friends.map((friend) => friend.friendUserId).toSet();
+    final previousIds = _realtimeFriendMirrorIds[userId];
+    if (previousIds != null &&
+        previousIds.length == nextIds.length &&
+        previousIds.containsAll(nextIds)) {
+      return;
+    }
+    try {
+      if (previousIds == null) {
+        if (nextIds.isEmpty) {
+          await ref.remove();
+        } else {
+          await ref.set({for (final id in nextIds) id: true});
+        }
+      } else if (nextIds.isEmpty) {
+        await ref.remove();
+      } else {
+        final changes = <String, Object?>{
+          for (final id in nextIds.difference(previousIds)) id: true,
+          for (final id in previousIds.difference(nextIds)) id: null,
+        };
+        await ref.update(changes);
+      }
+      _realtimeFriendMirrorIds[userId] = nextIds;
+    } catch (e) {
+      Zap.log('FriendsService: RTDB friend mirror sync failed: $e');
     }
   }
 }

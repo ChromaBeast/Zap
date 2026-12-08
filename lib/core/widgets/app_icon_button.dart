@@ -49,34 +49,16 @@ class _ZapIconButtonState extends State<AppIconButton> {
 
   @override
   Widget build(BuildContext context) {
-    final button = GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: (_) => _setPressed(true),
-      onTapUp: (_) => _setPressed(false),
-      onTapCancel: () => _setPressed(false),
+    final button = _IconButtonFace(
+      setPressed: _setPressed,
       onTap: widget.onTap,
-      child: AnimatedScale(
-        scale: _pressed ? 0.92 : 1,
-        duration: M3EMotion.short3,
-        curve: AppMotion.spring,
-        child: Container(
-          width: widget.size,
-          height: widget.size,
-          decoration: BoxDecoration(
-            color: widget.backgroundColor ??
-                AppTokens.elevatedFor(context).withValues(alpha: 0.92),
-            shape: BoxShape.circle,
-            boxShadow: widget.glow
-                ? AppTokens.glow(Theme.of(context).colorScheme.primary, 18)
-                : AppTokens.shadowSm,
-          ),
-          child: Icon(
-            widget.icon,
-            size: widget.iconSize ?? 20,
-            color: widget.color ?? AppTokens.textFor(context),
-          ),
-        ),
-      ),
+      pressed: _pressed,
+      size: widget.size,
+      backgroundColor: widget.backgroundColor,
+      glow: widget.glow,
+      icon: widget.icon,
+      iconSize: widget.iconSize,
+      color: widget.color,
     );
 
     final showBadge = widget.showBadgeDot || widget.badgeCount > 0;
@@ -88,31 +70,8 @@ class _ZapIconButtonState extends State<AppIconButton> {
               PositionedDirectional(
                 end: 0,
                 top: 0,
-                child: Container(
-                  constraints:
-                      const BoxConstraints(minWidth: 10, minHeight: 10),
-                  padding: widget.badgeCount > 0
-                      ? const EdgeInsets.symmetric(horizontal: 4)
-                      : EdgeInsets.zero,
-                  decoration: BoxDecoration(
-                    color: AppTokens.dangerFor(context),
-                    shape: BoxShape.circle,
-                  ),
-                  child: widget.badgeCount > 0
-                      ? Center(
-                          child: Text(
-                            widget.badgeCount > 99
-                                ? '99+'
-                                : '${widget.badgeCount}',
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.onError,
-                              fontSize: 12,
-                              height: 1,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        )
-                      : null,
+                child: _IconButtonBadge(
+                  badgeCount: widget.badgeCount,
                 ),
               ),
             ],
@@ -132,5 +91,97 @@ class _ZapIconButtonState extends State<AppIconButton> {
     }
 
     return result;
+  }
+}
+
+class _IconButtonBadge extends StatelessWidget {
+  const _IconButtonBadge({
+    required this.badgeCount,
+  });
+
+  final int badgeCount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minWidth: 10, minHeight: 10),
+      padding: badgeCount > 0
+          ? const EdgeInsets.symmetric(horizontal: 4)
+          : EdgeInsets.zero,
+      decoration: BoxDecoration(
+        color: AppTokens.dangerFor(context),
+        shape: BoxShape.circle,
+      ),
+      child: badgeCount > 0
+          ? Center(
+              child: Text(
+                badgeCount > 99 ? '99+' : '$badgeCount',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onError,
+                  fontSize: 12,
+                  height: 1,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            )
+          : null,
+    );
+  }
+}
+
+class _IconButtonFace extends StatelessWidget {
+  const _IconButtonFace({
+    required this.setPressed,
+    required this.onTap,
+    required this.pressed,
+    required this.size,
+    required this.backgroundColor,
+    required this.glow,
+    required this.icon,
+    required this.iconSize,
+    required this.color,
+  });
+
+  final void Function(bool) setPressed;
+  final void Function()? onTap;
+  final bool pressed;
+  final double size;
+  final Color? backgroundColor;
+  final bool glow;
+  final IconData icon;
+  final double? iconSize;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => setPressed(true),
+      onTapUp: (_) => setPressed(false),
+      onTapCancel: () => setPressed(false),
+      onTap: onTap,
+      child: AnimatedScale(
+        scale: pressed ? 0.92 : 1,
+        duration: M3EMotion.short3,
+        curve: AppMotion.spring,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: backgroundColor ??
+                AppTokens.elevatedFor(context).withValues(alpha: 0.92),
+            shape: BoxShape.circle,
+            boxShadow: glow
+                ? AppTokens.glow(Theme.of(context).colorScheme.primary, 18)
+                : AppTokens.shadowSm,
+          ),
+          child: Icon(
+            icon,
+            size: iconSize ?? 20,
+            color: color ?? AppTokens.textFor(context),
+          ),
+        ),
+      ),
+    );
   }
 }

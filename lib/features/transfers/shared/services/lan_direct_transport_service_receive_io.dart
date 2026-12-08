@@ -50,8 +50,10 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
     return tempFile.open(mode: append ? FileMode.append : FileMode.write);
   }
 
-  /// Sender transfer IDs are fresh per attempt, so a partial file can never be
-  /// resumed; keeping it would only leak storage in `.zap-temp`.
+  /// Removes a partial that will not be resumed: one keyed by a per-attempt
+  /// transfer id (no resume key), a cancelled receive, or a file that failed
+  /// verification. Keeping it would only leak storage in `.zap-temp`;
+  /// resumable partials are kept by [_abandonIncoming] instead.
   Future<void> _discardPartial(File tempFile) async {
     try {
       if (await tempFile.exists()) await tempFile.delete();

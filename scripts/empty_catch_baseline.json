@@ -6,7 +6,6 @@
   "lib/features/transfers/shared/services/nearby_native_transport_service.dart": 3,
   "lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_matching.dart": 2,
   "lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive_upload.dart": 2,
-  "lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_receiver_cancel.dart": 4,
   "lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_sender_flow_control.dart": 1,
   "lib/features/transfers/shared/services/networking/webrtc/turn/turn_credentials_service.dart": 3,
   "lib/features/transfers/shared/services/notification/service/notification_service_cleanup.dart": 1,

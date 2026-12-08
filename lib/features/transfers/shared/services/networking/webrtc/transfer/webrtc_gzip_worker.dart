@@ -14,93 +14,110 @@ const int _maxChunksInFlight = 4;
 /// produces in place. Backpressure is end to end: when the listener pauses, or
 /// [_maxChunksInFlight] chunks are waiting on the worker, the source is paused.
 /// Cancelling the result cancels the source and kills the worker.
-Stream<List<int>> gzipOnWorker(Stream<List<int>> source, {int level = 1}) {
-  late final StreamController<List<int>> out;
-  StreamSubscription<List<int>>? sub;
-  ReceivePort? port;
-  Isolate? worker;
-  SendPort? toWorker;
-  var inFlight = 0;
-  var sourcePaused = false;
-  var finished = false;
+Stream<List<int>> gzipOnWorker(Stream<List<int>> source, {int level = 1}) =>
+    _GzipWorkerStream(source, level).stream;
 
-  void syncSourcePause() {
-    final s = sub;
-    if (s == null || finished) return;
-    final shouldPause = out.isPaused || inFlight >= _maxChunksInFlight;
-    if (shouldPause && !sourcePaused) {
+/// State for one [gzipOnWorker] stream: the worker, its ports, and the
+/// source subscription it throttles.
+class _GzipWorkerStream {
+  _GzipWorkerStream(this._source, this._level) {
+    _out = StreamController<List<int>>(
+      onListen: _spawnWorker,
+      onPause: _syncSourcePause,
+      onResume: _syncSourcePause,
+      onCancel: () => _finish(),
+    );
+  }
+
+  final Stream<List<int>> _source;
+  final int _level;
+  late final StreamController<List<int>> _out;
+  StreamSubscription<List<int>>? _sub;
+  ReceivePort? _port;
+  Isolate? _worker;
+  SendPort? _toWorker;
+  var _inFlight = 0;
+  var _sourcePaused = false;
+  var _finished = false;
+
+  Stream<List<int>> get stream => _out.stream;
+
+  void _syncSourcePause() {
+    final s = _sub;
+    if (s == null || _finished) return;
+    final shouldPause = _out.isPaused || _inFlight >= _maxChunksInFlight;
+    if (shouldPause && !_sourcePaused) {
       s.pause();
-      sourcePaused = true;
-    } else if (!shouldPause && sourcePaused) {
+      _sourcePaused = true;
+    } else if (!shouldPause && _sourcePaused) {
       s.resume();
-      sourcePaused = false;
+      _sourcePaused = false;
     }
   }
 
-  void finish([Object? error, StackTrace? stack]) {
-    if (finished) return;
-    finished = true;
-    unawaited(sub?.cancel());
-    worker?.kill(priority: Isolate.immediate);
-    port?.close();
-    if (error != null) out.addError(error, stack);
-    unawaited(out.close());
+  void _finish([Object? error, StackTrace? stack]) {
+    if (_finished) return;
+    _finished = true;
+    unawaited(_sub?.cancel());
+    _worker?.kill(priority: Isolate.immediate);
+    _port?.close();
+    if (error != null) _out.addError(error, stack);
+    unawaited(_out.close());
   }
 
-  void onWorkerMessage(Object? message) {
-    if (finished) return;
+  /// Forwards source chunks once the worker has sent its inbox port.
+  void _startForwarding(SendPort toWorker) {
+    _toWorker = toWorker;
+    _sub = _source.listen(
+      (chunk) {
+        _inFlight++;
+        final bytes = chunk is Uint8List ? chunk : Uint8List.fromList(chunk);
+        _toWorker!.send(TransferableTypedData.fromList([bytes]));
+        _syncSourcePause();
+      },
+      onError: (Object error, StackTrace stack) => _finish(error, stack),
+      onDone: () => _toWorker!.send(null),
+      cancelOnError: true,
+    );
+    _syncSourcePause();
+  }
+
+  void _onWorkerMessage(Object? message) {
+    if (_finished) return;
     if (message is SendPort) {
-      toWorker = message;
-      sub = source.listen(
-        (chunk) {
-          inFlight++;
-          final bytes = chunk is Uint8List ? chunk : Uint8List.fromList(chunk);
-          toWorker!.send(TransferableTypedData.fromList([bytes]));
-          syncSourcePause();
-        },
-        onError: (Object error, StackTrace stack) => finish(error, stack),
-        onDone: () => toWorker!.send(null),
-        cancelOnError: true,
-      );
-      syncSourcePause();
+      _startForwarding(message);
     } else if (message is TransferableTypedData) {
-      out.add(message.materialize().asUint8List());
+      _out.add(message.materialize().asUint8List());
     } else if (message == _ack) {
-      inFlight--;
-      syncSourcePause();
+      _inFlight--;
+      _syncSourcePause();
     } else if (message == _done) {
-      finish();
+      _finish();
     } else if (message is List) {
       // Isolate.spawn's onError: [error, stack] as strings.
-      finish(StateError('gzip worker failed: ${message.first}'),
+      _finish(StateError('gzip worker failed: ${message.first}'),
           StackTrace.fromString('${message.last}'));
     } else if (message == null) {
       // onExit without a done message.
-      finish(StateError('gzip worker exited before finishing.'));
+      _finish(StateError('gzip worker exited before finishing.'));
     }
   }
 
-  out = StreamController<List<int>>(
-    onListen: () async {
-      final receive = port = ReceivePort()..listen(onWorkerMessage);
-      try {
-        worker = await Isolate.spawn(
-          _gzipWorkerMain,
-          _GzipWorkerArgs(receive.sendPort, level),
-          onError: receive.sendPort,
-          onExit: receive.sendPort,
-          debugName: 'zap-gzip',
-        );
-        if (finished) worker?.kill(priority: Isolate.immediate);
-      } catch (error, stack) {
-        finish(error, stack);
-      }
-    },
-    onPause: syncSourcePause,
-    onResume: syncSourcePause,
-    onCancel: () => finish(),
-  );
-  return out.stream;
+  Future<void> _spawnWorker() async {
+    final receive = _port = ReceivePort()..listen(_onWorkerMessage);
+    try {
+      _worker = await Isolate.spawn(
+        _gzipWorkerMain,
+        _GzipWorkerArgs(receive.sendPort, _level),
+        onError: receive.sendPort,
+        onExit: receive.sendPort,
+        debugName: 'zap-gzip',
+      );
+      if (_finished) _worker?.kill(priority: Isolate.immediate);
+    } catch (error, stack) {
+      _finish(error, stack);
+    }
+  }
 }
 
 const String _ack = 'ack';

@@ -31,67 +31,28 @@ class AppMarkdownView extends StatelessWidget {
 
     switch (block.type) {
       case MarkdownBlockType.h1:
-        return Padding(
+        return _MarkdownHeading(
+          text: block.text,
           padding: const EdgeInsets.only(
             top: AppTokens.space12,
             bottom: AppTokens.space4,
           ),
-          child: Text(
-            block.text,
-            style: AppTokens.titleLg.copyWith(
-              color: AppTokens.textFor(context),
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          style: AppTokens.titleLg.copyWith(fontWeight: FontWeight.bold),
         );
 
       case MarkdownBlockType.h2:
-        return Padding(
-          padding: const EdgeInsets.only(
-            top: AppTokens.space16,
-            bottom: AppTokens.space4,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 3,
-                height: 22,
-                margin: const EdgeInsets.only(
-                  top: 3,
-                  right: AppTokens.space12,
-                ),
-                decoration: BoxDecoration(
-                  color: AppTokens.signalBlue.withValues(alpha: 0.7),
-                  borderRadius: BorderRadius.circular(AppTokens.rFull),
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  block.text,
-                  style: AppTokens.titleMd.copyWith(
-                    color: AppTokens.textFor(context),
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
+        return _MarkdownH2(
+          block: block,
         );
 
       case MarkdownBlockType.h3:
-        return Padding(
+        return _MarkdownHeading(
+          text: block.text,
           padding: const EdgeInsets.only(
             top: AppTokens.space8,
             bottom: AppTokens.space2,
           ),
-          child: Text(
-            block.text,
-            style: AppTokens.bodyLg.copyWith(
-              color: AppTokens.textFor(context),
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          style: AppTokens.bodyLg.copyWith(fontWeight: FontWeight.w600),
         );
 
       case MarkdownBlockType.divider:
@@ -101,36 +62,9 @@ class AppMarkdownView extends StatelessWidget {
         );
 
       case MarkdownBlockType.bullet:
-        return Padding(
-          padding: const EdgeInsetsDirectional.only(start: AppTokens.space8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 5,
-                height: 5,
-                margin: const EdgeInsets.only(
-                  top: 8,
-                  right: AppTokens.space12,
-                ),
-                decoration: BoxDecoration(
-                  color: AppTokens.signalBlue.withValues(alpha: 0.8),
-                  shape: BoxShape.circle,
-                ),
-              ),
-              Expanded(
-                child: RichText(
-                  text: TextSpan(
-                    style: textStyle,
-                    children: AppMarkdownParser.parseInlineSpans(
-                      block.text,
-                      context,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+        return _MarkdownBullet(
+          block: block,
+          textStyle: textStyle,
         );
 
       case MarkdownBlockType.quote:
@@ -204,6 +138,119 @@ class AppMarkdownView extends StatelessWidget {
               ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _MarkdownH2 extends StatelessWidget {
+  const _MarkdownH2({
+    required this.block,
+  });
+
+  final MarkdownBlock block;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(
+        top: AppTokens.space16,
+        bottom: AppTokens.space4,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 3,
+            height: 22,
+            margin: const EdgeInsets.only(
+              top: 3,
+              right: AppTokens.space12,
+            ),
+            decoration: BoxDecoration(
+              color: AppTokens.signalBlue.withValues(alpha: 0.7),
+              borderRadius: BorderRadius.circular(AppTokens.rFull),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              block.text,
+              style: AppTokens.titleMd.copyWith(
+                color: AppTokens.textFor(context),
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MarkdownBullet extends StatelessWidget {
+  const _MarkdownBullet({
+    required this.block,
+    required this.textStyle,
+  });
+
+  final MarkdownBlock block;
+  final TextStyle textStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: AppTokens.space8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 5,
+            height: 5,
+            margin: const EdgeInsets.only(
+              top: 8,
+              right: AppTokens.space12,
+            ),
+            decoration: BoxDecoration(
+              color: AppTokens.signalBlue.withValues(alpha: 0.8),
+              shape: BoxShape.circle,
+            ),
+          ),
+          Expanded(
+            child: RichText(
+              text: TextSpan(
+                style: textStyle,
+                children: AppMarkdownParser.parseInlineSpans(
+                  block.text,
+                  context,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A heading line in the app's text colour.
+class _MarkdownHeading extends StatelessWidget {
+  const _MarkdownHeading({
+    required this.text,
+    required this.padding,
+    required this.style,
+  });
+
+  final String text;
+  final EdgeInsetsGeometry padding;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: padding,
+      child: Text(
+        text,
+        style: style.copyWith(color: AppTokens.textFor(context)),
       ),
     );
   }

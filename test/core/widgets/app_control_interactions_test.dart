@@ -7,7 +7,6 @@ import 'package:zap/core/widgets/app_dropdown.dart';
 import 'package:zap/core/widgets/app_page_header.dart';
 import 'package:zap/core/widgets/app_text_field.dart';
 import 'package:zap/core/widgets/app_toast.dart';
-import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/shared/state/zap.dart';
 
 void main() {

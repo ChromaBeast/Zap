@@ -55,16 +55,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     session.remoteSupportsCandidateBatching = data.supportsCandidateBatching;
     session.remoteSupportsNegotiatedDataChannel = data.supportsNegotiatedDc;
     session.remoteTransferFeatures = data.transferFeatures;
-    if (GetStorage().read<String>('connection_routing_mode') !=
-            'privacy_relay' &&
-        Zap.isRegistered<LanDiscoveryService>() &&
-        Zap.find<LanDiscoveryService>().resolvedEndpointForDevice(
-              data.senderId,
-              data.senderDeviceId,
-            ) !=
-            null) {
-      session.connectionProfile = WebRTCConnectionProfile.lanOptimized;
-    }
+    _preferLanProfileForDiscoveredSender(session, data);
 
     if (session.lastReceivedOfferSdp == data.sdp) {
       Zap.log('WebRTC: Duplicate offer for session, ignoring');
@@ -85,30 +76,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     // Run TURN pre-warm immediately — it has no dependency on validation.
     unawaited(_refreshTurnConfiguration().catchError((_) {}));
 
-    final validationFuture = () async {
-      const maxAttempts = 3;
-      const retryDelay = Duration(milliseconds: 300);
-      for (var attempt = 0; attempt < maxAttempts; attempt++) {
-        final isValid = await _validateSession(
-          senderUid: session.remoteUserId!,
-          transferId: transferId,
-          recipientDeviceId: _myDeviceId,
-          senderDeviceIdFromSignal: session.remoteDeviceId,
-        );
-        if (isValid) return true;
-        if (attempt < maxAttempts - 1) {
-          _logTransferState('session_validation_retrying',
-              transferId: transferId, data: {'attempt': attempt + 1});
-          await Future<void>.delayed(retryDelay);
-        }
-      }
-      Zap.log('WebRTC: Invalid session for offer after retries, ignoring');
-      _clearPendingOfferTransfer(transferId,
-          reason: 'invalid_session_rejected');
-      _logTransferState('offer_rejected_invalid_session',
-          transferId: transferId);
-      return false;
-    }();
+    final validationFuture = _validateOfferWithRetries(session, transferId);
 
     // Activating a session drops every other inactive one, so a sender that
     // has not been validated must never get this far.
@@ -121,6 +89,48 @@ extension WebRTCTransferCoordinator on WebRTCManager {
       transferSessionId: transferId,
       validationFuture: validationFuture,
     );
+  }
+
+  void _preferLanProfileForDiscoveredSender(
+    WebRTCTransferSession session,
+    WebRTCOfferSignal data,
+  ) {
+    if (GetStorage().read<String>('connection_routing_mode') !=
+            'privacy_relay' &&
+        Zap.isRegistered<LanDiscoveryService>() &&
+        Zap.find<LanDiscoveryService>().resolvedEndpointForDevice(
+              data.senderId,
+              data.senderDeviceId,
+            ) !=
+            null) {
+      session.connectionProfile = WebRTCConnectionProfile.lanOptimized;
+    }
+  }
+
+  Future<bool> _validateOfferWithRetries(
+    WebRTCTransferSession session,
+    String transferId,
+  ) async {
+    const maxAttempts = 3;
+    const retryDelay = Duration(milliseconds: 300);
+    for (var attempt = 0; attempt < maxAttempts; attempt++) {
+      final isValid = await _validateSession(
+        senderUid: session.remoteUserId!,
+        transferId: transferId,
+        recipientDeviceId: _myDeviceId,
+        senderDeviceIdFromSignal: session.remoteDeviceId,
+      );
+      if (isValid) return true;
+      if (attempt < maxAttempts - 1) {
+        _logTransferState('session_validation_retrying',
+            transferId: transferId, data: {'attempt': attempt + 1});
+        await Future<void>.delayed(retryDelay);
+      }
+    }
+    Zap.log('WebRTC: Invalid session for offer after retries, ignoring');
+    _clearPendingOfferTransfer(transferId, reason: 'invalid_session_rejected');
+    _logTransferState('offer_rejected_invalid_session', transferId: transferId);
+    return false;
   }
 
   Future<void> _handleIncomingAnswerSignal(WebRTCAnswerSignal data) async {

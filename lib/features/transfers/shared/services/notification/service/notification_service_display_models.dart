@@ -74,25 +74,12 @@ _ResolvedTransferNotificationAppearance _resolveTransferNotificationAppearance({
   final progressText = showsPercent
       ? '$headline · ${_formatNotificationPercent(progress)}'
       : headline;
-  final usesIndeterminate = switch (resolvedStage) {
-    TransferNotificationStage.preparing => ongoing || indeterminate,
-    TransferNotificationStage.connecting ||
-    TransferNotificationStage.waiting ||
-    TransferNotificationStage.finalizing =>
-      true,
-    TransferNotificationStage.neutral => indeterminate,
-    _ => false,
-  };
-  final visualState = switch (resolvedStage) {
-    TransferNotificationStage.completed =>
-      _TransferNotificationVisualState.complete,
-    TransferNotificationStage.failed => _TransferNotificationVisualState.error,
-    TransferNotificationStage.request ||
-    TransferNotificationStage.skipped ||
-    TransferNotificationStage.cancelled =>
-      _TransferNotificationVisualState.warning,
-    _ => _TransferNotificationVisualState.inProgress,
-  };
+  final usesIndeterminate = _usesIndeterminateProgress(
+    resolvedStage,
+    ongoing: ongoing,
+    indeterminate: indeterminate,
+  );
+  final visualState = _visualStateFor(resolvedStage);
   final direction = resolvedStage == TransferNotificationStage.request
       ? AppCopy.text('ui67dde974')
       : isDownload
@@ -114,3 +101,49 @@ _ResolvedTransferNotificationAppearance _resolveTransferNotificationAppearance({
     usesIndeterminateProgress: usesIndeterminate,
   );
 }
+
+bool _usesIndeterminateProgress(
+  TransferNotificationStage stage, {
+  required bool ongoing,
+  required bool indeterminate,
+}) {
+  return switch (stage) {
+    TransferNotificationStage.preparing => ongoing || indeterminate,
+    TransferNotificationStage.connecting ||
+    TransferNotificationStage.waiting ||
+    TransferNotificationStage.finalizing =>
+      true,
+    TransferNotificationStage.neutral => indeterminate,
+    _ => false,
+  };
+}
+
+_TransferNotificationVisualState _visualStateFor(
+  TransferNotificationStage stage,
+) {
+  return switch (stage) {
+    TransferNotificationStage.completed =>
+      _TransferNotificationVisualState.complete,
+    TransferNotificationStage.failed => _TransferNotificationVisualState.error,
+    TransferNotificationStage.request ||
+    TransferNotificationStage.skipped ||
+    TransferNotificationStage.cancelled =>
+      _TransferNotificationVisualState.warning,
+    _ => _TransferNotificationVisualState.inProgress,
+  };
+}
+
+TransferNotificationStage _inferTransferNotificationStage({
+  required String body,
+  required bool ongoing,
+  required bool indeterminate,
+  required bool showCompleteIcon,
+  required double? progress,
+}) =>
+    inferTransferNotificationStage(
+      body: body,
+      ongoing: ongoing,
+      indeterminate: indeterminate,
+      showCompleteIcon: showCompleteIcon,
+      progress: progress,
+    );

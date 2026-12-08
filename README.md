@@ -17,7 +17,7 @@ This repository is in active development.
 - **Web** supports sign-in, friends, and account-based file sharing with Zap apps. Browsers provide access on desktop and mobile operating systems; native Bluetooth/hotspot discovery and background transfers are unavailable in the browser.
 - The iOS runner is under development; see [iOS build setup](docs/ios_build.md).
 - Pull request CI (Flutter 3.50.1) runs guardrail scripts, `flutter analyze lib`, the Rust crypto tests, the bundled Flutter test suite with a coverage threshold, an Android debug build, a macOS build, browser checks, and Cloud Functions tests. Jobs only run when their area changes; see [Continuous Integration](#continuous-integration).
-- `dart run scripts/check_dart_file_lengths.dart` enforces the handwritten Dart 300-line guardrail.
+- `dart run scripts/check_dart_code_size.dart` enforces the handwritten Dart size guardrail (80-line functions, 600-line files, one public component per file over 400 lines, no tiny `part` files).
 - Firebase Cloud Function unit tests are located under [functions/social_nudge/src/](functions/social_nudge/src/) (e.g. `*.test.ts` files).
 - The Flutter app has a checked-in `test/` suite, but broader `integration_test/` coverage is still needed.
 - Real-device QA is required before calling the app production-ready.
@@ -196,12 +196,12 @@ The repository includes structured workflow guides under `.agent/workflows/` for
 
 - The app uses **Riverpod** for reactive state/providers and **GoRouter** for routing, integrated with a custom `Zap` locator/navigation facade.
 - Transfer and history data are persisted with Drift.
-- Non-generated production source files are expected to stay at or under **300 LOC** (enforced by CI).
+- Handwritten Dart is sized for readability (enforced by CI): functions and methods at most 80 lines, files at most 600 lines, files over 400 lines hold a single public component, and `part` files are at least 40 lines. Functions that predate the rule are tracked in `scripts/code_size_baseline.json` and may only shrink.
 - To verify all constraints locally before creating a PR, run the following:
 
 ```bash
-# Guardrails: file lengths, locator usage, empty catch blocks
-dart run scripts/check_dart_file_lengths.dart
+# Guardrails: code size, locator usage, empty catch blocks
+dart run scripts/check_dart_code_size.dart
 dart run scripts/check_zap_locator_usage.dart
 dart run scripts/check_empty_catches.dart
 
@@ -220,7 +220,7 @@ cd functions/social_nudge && npm test && cd ../..
 GitHub Actions workflows live in [.github/workflows/](.github/workflows/):
 
 - **[Pull Request Checks](.github/workflows/pr_checks.yml)** runs on pull requests and pushes to `main` (docs-only and Markdown-only changes are skipped). A path filter runs only the jobs a change can affect:
-  - *Analyze, Test, and Guardrails*: file-length, locator and empty-catch checks, `flutter analyze lib`, Rust `zap_crypto` tests, the bundled Flutter test suite with coverage, and `scripts/check_coverage.dart`.
+  - *Analyze, Test, and Guardrails*: code-size, locator and empty-catch checks, `flutter analyze lib`, Rust `zap_crypto` tests, the bundled Flutter test suite with coverage, and `scripts/check_coverage.dart`.
   - *Android debug build*: a dev-flavor arm64 APK, checking the Rust crypto library is packaged.
   - *macOS app bundles Rust crypto*: builds the macOS app and verifies the embedded native library.
   - *Browser transfers and compilation*: `flutter test --platform chrome` and `flutter build web`.
@@ -233,7 +233,7 @@ GitHub Actions workflows live in [.github/workflows/](.github/workflows/):
 Contributions are welcome, but keep changes coherent and reviewable.
 
 - Open an issue before large feature work.
-- Keep non-generated production source files under the 300 LOC rule used in this repo.
+- Keep functions short and files cohesive; `dart run scripts/check_dart_code_size.dart` explains any limit you hit.
 - Run the full verification suite (guardrail scripts, analyze, test) before opening a PR.
 - Run `npm test` inside `functions/social_nudge` when changing Cloud Functions.
 - Do not commit secrets, keystores, or personal Firebase credentials.

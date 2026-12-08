@@ -147,57 +147,20 @@ class _PickerTargetsState extends State<_PickerTargets> {
       if (filteredDevices.isEmpty &&
           filteredFriends.isEmpty &&
           filteredPeers.isEmpty) {
-        final hasAnyone =
-            devices.isNotEmpty || friends.isNotEmpty || peers.isNotEmpty;
-        // A search that matches no one is not "still looking for devices".
-        if (hasAnyone && query.trim().isNotEmpty) {
-          return SliverToBoxAdapter(
-            child: _NoSearchMatches(
-              query: query.trim(),
-              onClear: () {
-                _pickerQueryController.clear();
-                _pickerQuery.value = '';
-              },
-            ),
-          );
-        }
-        return SliverToBoxAdapter(
-          child: DevicePickerEmptyCard(
-            mode: mode,
-            onUseRemote: () =>
-                controller.sendMode.value = TransferSendMode.remote,
-          ),
+        return _PickerNoTargets(
+          query: query.trim(),
+          hasAnyone:
+              devices.isNotEmpty || friends.isNotEmpty || peers.isNotEmpty,
+          mode: mode,
+          controller: controller,
         );
       }
 
-      return SliverMainAxisGroup(
-        slivers: [
-          if (filteredPeers.isNotEmpty)
-            _TargetGridSection(
-              title: AppCopy.text('ui301a1bca'),
-              childCount: filteredPeers.length,
-              itemBuilder: (context, index) => _NearbyTargetGridItem(
-                peer: filteredPeers[index],
-                controller: controller,
-              ),
-            ),
-          // Same order as Home: own devices before friends, so they are not
-          // hidden below a long friends grid.
-          if (filteredDevices.isNotEmpty)
-            _RemoteDeviceListSection(
-              devices: filteredDevices,
-              controller: controller,
-            ),
-          if (filteredFriends.isNotEmpty)
-            _TargetGridSection(
-              title: AppCopy.text('ui63cc7b7a'),
-              childCount: filteredFriends.length,
-              itemBuilder: (context, index) => _FriendTargetGridItem(
-                friend: filteredFriends[index],
-                controller: controller,
-              ),
-            ),
-        ],
+      return _PickerTargetSections(
+        peers: filteredPeers,
+        devices: filteredDevices,
+        friends: filteredFriends,
+        controller: controller,
       );
     });
   }
@@ -275,6 +238,89 @@ class _NoSearchMatches extends StatelessWidget {
           child: Text(AppCopy.text('ui5a13e946')),
         ),
       ]),
+    );
+  }
+}
+
+/// Shown when the picker has no target to list: either a search that matches
+/// no one, or nobody found yet.
+class _PickerNoTargets extends StatelessWidget {
+  const _PickerNoTargets({
+    required this.query,
+    required this.hasAnyone,
+    required this.mode,
+    required this.controller,
+  });
+
+  final String query;
+  final bool hasAnyone;
+  final TransferSendMode mode;
+  final RemoteShareWorkflow controller;
+
+  @override
+  Widget build(BuildContext context) {
+    // A search that matches no one is not "still looking for devices".
+    if (hasAnyone && query.isNotEmpty) {
+      return SliverToBoxAdapter(
+        child: _NoSearchMatches(
+          query: query,
+          onClear: () {
+            _pickerQueryController.clear();
+            _pickerQuery.value = '';
+          },
+        ),
+      );
+    }
+    return SliverToBoxAdapter(
+      child: DevicePickerEmptyCard(
+        mode: mode,
+        onUseRemote: () => controller.sendMode.value = TransferSendMode.remote,
+      ),
+    );
+  }
+}
+
+/// Nearby peers, own devices, then friends, as on Home.
+class _PickerTargetSections extends StatelessWidget {
+  const _PickerTargetSections({
+    required this.peers,
+    required this.devices,
+    required this.friends,
+    required this.controller,
+  });
+
+  final List<LocalNearbyPeer> peers;
+  final List<DeviceModel> devices;
+  final List<Friend> friends;
+  final RemoteShareWorkflow controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverMainAxisGroup(
+      slivers: [
+        if (peers.isNotEmpty)
+          _TargetGridSection(
+            title: AppCopy.text('ui301a1bca'),
+            childCount: peers.length,
+            itemBuilder: (context, index) => _NearbyTargetGridItem(
+              peer: peers[index],
+              controller: controller,
+            ),
+          ),
+        // Same order as Home: own devices before friends, so they are not
+        // hidden below a long friends grid.
+        if (devices.isNotEmpty)
+          _RemoteDeviceListSection(devices: devices, controller: controller),
+        if (friends.isNotEmpty)
+          _TargetGridSection(
+            title: AppCopy.text('ui63cc7b7a'),
+            childCount: friends.length,
+            itemBuilder: (context, index) => _FriendTargetGridItem(
+              friend: friends[index],
+              controller: controller,
+            ),
+          ),
+      ],
     );
   }
 }

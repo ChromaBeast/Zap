@@ -27,6 +27,7 @@ class _RecordingRef implements DatabaseReference {
   _RecordingRef(this._db, this.path);
 
   final _RecordingDatabase _db;
+  @override
   final String path;
   final _events = StreamController<DatabaseEvent>.broadcast(sync: true);
 

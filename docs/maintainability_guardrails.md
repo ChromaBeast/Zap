@@ -25,7 +25,9 @@ This repo should optimize for change safety, not just static analyzer green.
 
 - `flutter analyze lib`
 - `flutter test`
-- `dart run scripts/check_dart_file_lengths.dart`
+- `dart run scripts/check_dart_code_size.dart` (80-line members with a
+  shrink-only baseline, 600-line files, one public component per file over
+  400 lines, `part` files of at least 40 lines)
 - `dart run scripts/check_zap_locator_usage.dart` (locator ratchet)
 - `dart run scripts/check_empty_catches.dart` (empty-catch ratchet; explain
   intentional swallows in a comment inside the block)

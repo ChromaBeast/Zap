@@ -25,65 +25,7 @@ Future<void> bootstrapZapApp() async {
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Set framework error handler
-  FlutterError.onError = (FlutterErrorDetails details) {
-    FlutterError.presentError(details);
-    if (CapabilityDetector.hasFirebaseCrashlyticsSupport() &&
-        Firebase.apps.isNotEmpty) {
-      FirebaseCrashlytics.instance.recordFlutterError(details);
-    }
-  };
-
-  // Set platform error handler
-  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
-    if (CapabilityDetector.hasFirebaseCrashlyticsSupport() &&
-        Firebase.apps.isNotEmpty) {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-    }
-    return true;
-  };
-
-  // Desktop-only rotating local error log. Installed AFTER the handlers above
-  // so they are captured as the chained "prior" handlers; appends to
-  // zap-error.log first, then delegates to them. No-op on web/mobile.
-  await DesktopErrorLog.ensureInitialized();
-
-  // Override ErrorWidget.builder with a graceful UI
-  ErrorWidget.builder = (FlutterErrorDetails details) {
-    if (CapabilityDetector.hasFirebaseCrashlyticsSupport() &&
-        Firebase.apps.isNotEmpty) {
-      FirebaseCrashlytics.instance.recordFlutterError(details);
-    }
-    return Scaffold(
-      body: Center(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.error_outline_rounded,
-                    color: Colors.redAccent, size: 64),
-                const SizedBox(height: 16),
-                Text(
-                  AppCopy.text('ui76fc465e'),
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  kDebugMode
-                      ? details.exceptionAsString()
-                      : AppCopy.text('ui5dd76094'),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.grey),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  };
+  await _installErrorHandlers();
 
   // Firebase does not read GetStorage, so it starts before the storage read
   // instead of waiting behind it; it is the slowest step before runApp.
@@ -124,4 +66,79 @@ Future<void> bootstrapZapApp() async {
     unawaited(desktopUpdates?.start());
     unawaited(initBackgroundTransferService());
   });
+}
+
+bool get _crashlyticsReady =>
+    CapabilityDetector.hasFirebaseCrashlyticsSupport() &&
+    Firebase.apps.isNotEmpty;
+
+/// Reports framework and platform errors to Crashlytics (when available) and
+/// the desktop error log, and shows [_ErrorScreen] in place of a widget that
+/// failed to build.
+Future<void> _installErrorHandlers() async {
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.presentError(details);
+    if (_crashlyticsReady) {
+      FirebaseCrashlytics.instance.recordFlutterError(details);
+    }
+  };
+
+  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+    if (_crashlyticsReady) {
+      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    }
+    return true;
+  };
+
+  // Desktop-only rotating local error log. Installed AFTER the handlers above
+  // so they are captured as the chained "prior" handlers; appends to
+  // zap-error.log first, then delegates to them. No-op on web/mobile.
+  await DesktopErrorLog.ensureInitialized();
+
+  ErrorWidget.builder = (FlutterErrorDetails details) {
+    if (_crashlyticsReady) {
+      FirebaseCrashlytics.instance.recordFlutterError(details);
+    }
+    return _ErrorScreen(details: details);
+  };
+}
+
+/// Graceful stand-in for a widget that threw while building.
+class _ErrorScreen extends StatelessWidget {
+  const _ErrorScreen({required this.details});
+
+  final FlutterErrorDetails details;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.error_outline_rounded,
+                    color: Colors.redAccent, size: 64),
+                const SizedBox(height: 16),
+                Text(
+                  AppCopy.text('ui76fc465e'),
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  kDebugMode
+                      ? details.exceptionAsString()
+                      : AppCopy.text('ui5dd76094'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.grey),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

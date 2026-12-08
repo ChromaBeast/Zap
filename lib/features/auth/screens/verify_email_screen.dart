@@ -117,37 +117,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
       form: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            constraints: const BoxConstraints(minHeight: 52),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppTokens.space16,
-              vertical: AppTokens.space12,
-            ),
-            decoration: BoxDecoration(
-              color: AppTokens.cardFor(context),
-              border: Border.all(color: AppTokens.subtleBorderFor(context)),
-              borderRadius: BorderRadius.circular(AppTokens.r16),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  LucideIcons.mail,
-                  size: 18,
-                  color: AppTokens.mutedTextFor(context),
-                ),
-                const SizedBox(width: AppTokens.space12),
-                Expanded(
-                  child: Text(
-                    email,
-                    style: AppTokens.body.copyWith(
-                      color: AppTokens.textFor(context),
-                    ),
-                    // Wrap so the full address can be checked.
-                    softWrap: true,
-                  ),
-                ),
-              ],
-            ),
+          _EmailCard(
+            email: email,
           ),
           if (_stillUnverified) ...[
             const SizedBox(height: AppTokens.space12),
@@ -182,27 +153,86 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
           ),
         ],
       ),
-      footer: Column(
-        mainAxisSize: MainAxisSize.min,
+      footer: _VerifyEmailFooter(
+        authService: _authService,
+      ),
+    );
+  }
+}
+
+class _EmailCard extends StatelessWidget {
+  const _EmailCard({
+    required this.email,
+  });
+
+  final String email;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 52),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTokens.space16,
+        vertical: AppTokens.space12,
+      ),
+      decoration: BoxDecoration(
+        color: AppTokens.cardFor(context),
+        border: Border.all(color: AppTokens.subtleBorderFor(context)),
+        borderRadius: BorderRadius.circular(AppTokens.r16),
+      ),
+      child: Row(
         children: [
-          AuthFooterLink(
-            prompt: AppCopy.text('uiVerifyEmailWrongAddress'),
-            actionLabel: AppCopy.text('uiVerifyEmailUseDifferent'),
-            onTap: () async {
-              await _authService.signOut();
-              await Zap.offAllNamed(AppRoutes.signup);
-            },
+          Icon(
+            LucideIcons.mail,
+            size: 18,
+            color: AppTokens.mutedTextFor(context),
           ),
-          AuthFooterLink(
-            actionLabel: AppCopy.text('uiSignOut'),
-            actionColor: AppTokens.dangerFor(context),
-            onTap: () async {
-              await _authService.signOut();
-              await Zap.offAllNamed(AppRoutes.login);
-            },
+          const SizedBox(width: AppTokens.space12),
+          Expanded(
+            child: Text(
+              email,
+              style: AppTokens.body.copyWith(
+                color: AppTokens.textFor(context),
+              ),
+              // Wrap so the full address can be checked.
+              softWrap: true,
+            ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _VerifyEmailFooter extends StatelessWidget {
+  const _VerifyEmailFooter({
+    required this.authService,
+  });
+
+  final AuthService authService;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AuthFooterLink(
+          prompt: AppCopy.text('uiVerifyEmailWrongAddress'),
+          actionLabel: AppCopy.text('uiVerifyEmailUseDifferent'),
+          onTap: () async {
+            await authService.signOut();
+            await Zap.offAllNamed(AppRoutes.signup);
+          },
+        ),
+        AuthFooterLink(
+          actionLabel: AppCopy.text('uiSignOut'),
+          actionColor: AppTokens.dangerFor(context),
+          onTap: () async {
+            await authService.signOut();
+            await Zap.offAllNamed(AppRoutes.login);
+          },
+        ),
+      ],
     );
   }
 }

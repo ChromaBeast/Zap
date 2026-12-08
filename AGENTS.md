@@ -45,8 +45,13 @@ source exploration or Flutter tests.
 
 ## Constraints
 
-- Handwritten Dart files must stay at or below 300 LOC. Split by responsibility;
-  existing `webrtc_transfer_*` files are the pattern.
+- Size for readability, not a number (`scripts/check_dart_code_size.dart`):
+  functions, methods and `build` stay at or below 80 lines; files stay at or
+  below 600, and a file over 400 holds one public component plus private
+  helpers; `part` files are at least 40 lines. Split by responsibility, never
+  just to fit a limit, and keep a small helper next to its only caller rather
+  than in its own file. Over-limit members in `scripts/code_size_baseline.json`
+  predate the rule: shrink them when you touch them, never add entries.
 - Never hand-edit generated Dart (`*.g.dart`, `*.freezed.dart`, `*.mocks.dart`).
 - Never commit secrets, keystores or Firebase credentials.
 - Before changing nearby pairing, identity, authentication or encryption, read
@@ -61,9 +66,9 @@ source exploration or Flutter tests.
 Use the narrowest relevant test while iterating:
 `flutter test test/path/to/one_test.dart`.
 For Dart changes, run `flutter analyze lib` (never bare `flutter analyze`) and
-`dart run scripts/check_dart_file_lengths.dart`.
+`dart run scripts/check_dart_code_size.dart`.
 Before committing app changes, run the full suite once. CI order:
-file lengths → locator and empty-catch ratchets (`scripts/check_*.dart`) →
+code size → locator and empty-catch ratchets (`scripts/check_*.dart`) →
 `flutter analyze lib` → bundled tests (`dart run scripts/generate_test_bundle.dart`,
 then `flutter test --coverage test/_bundle/*_bundle.dart`) →
 `dart run scripts/check_coverage.dart`. CI uses Flutter 3.50.1.

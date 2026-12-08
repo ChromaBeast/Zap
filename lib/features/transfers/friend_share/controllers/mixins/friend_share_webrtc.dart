@@ -83,54 +83,58 @@ extension FriendShareWebRtc on FriendShareWorkflow {
     }
   }
 
-  void _bindWebRTCCallbacks() {
-    _progressListener = (transferId, progress) {
-      final t = _transfers[transferId];
-      // The sender can emit one more progress event after a cancel lands
-      // (between its last cancel check and channel.send returning); it must
-      // not revive the row or re-post an ongoing notification.
-      if (t == null || t.phase.isTerminal) return;
-      _update(
-        transferId,
-        progress: progress,
-        transferredBytes:
-            t.totalBytes == null ? null : (progress * t.totalBytes!).round(),
-        status: progress >= 1.0 ? 'Finalizing…' : 'Transferring…',
-        etaRemaining: progress >= 1.0
-            ? Duration.zero
-            : _etaRemainingForProgress(transferId, progress),
-        phase: progress >= 1.0
-            ? TransferUiPhase.verifying
-            : TransferUiPhase.transferring,
-      );
-      _setLiveCancelAction(transferId);
-      final runtimeOwner = _transferRuntimeOwners[transferId];
-      if (runtimeOwner != null && t.isDownload) {
-        unawaited(_progressService.markReceiverReceiving(
+  void _handleTransferProgress(String transferId, double progress) {
+    final t = _transfers[transferId];
+    // The sender can emit one more progress event after a cancel lands
+    // (between its last cancel check and channel.send returning); it must
+    // not revive the row or re-post an ongoing notification.
+    if (t == null || t.phase.isTerminal) return;
+    _update(
+      transferId,
+      progress: progress,
+      transferredBytes:
+          t.totalBytes == null ? null : (progress * t.totalBytes!).round(),
+      status: progress >= 1.0 ? 'Finalizing…' : 'Transferring…',
+      etaRemaining: progress >= 1.0
+          ? Duration.zero
+          : _etaRemainingForProgress(transferId, progress),
+      phase: progress >= 1.0
+          ? TransferUiPhase.verifying
+          : TransferUiPhase.transferring,
+    );
+    _setLiveCancelAction(transferId);
+    final runtimeOwner = _transferRuntimeOwners[transferId];
+    if (runtimeOwner != null && t.isDownload) {
+      unawaited(_progressService.markReceiverReceiving(
+        senderUid: runtimeOwner,
+        transferId: transferId,
+      ));
+      if (progress >= 1.0) {
+        unawaited(_progressService.markReceiverFinalizing(
           senderUid: runtimeOwner,
           transferId: transferId,
         ));
-        if (progress >= 1.0) {
-          unawaited(_progressService.markReceiverFinalizing(
-            senderUid: runtimeOwner,
-            transferId: transferId,
-          ));
-        }
-      } else if (!t.isDownload) {
-        unawaited(_progressService.updateProgress(transferId, progress));
       }
-      if (Zap.isRegistered<NotificationService>()) {
-        Zap.find<NotificationService>().updateTransferProgressNotification(
-          transferId: transferId,
-          fileName: t.fileName,
-          isDownload: t.isDownload,
-          progress: progress >= 1.0 ? 0.99 : progress,
-          status: progress >= 1.0 ? 'Finalizing…' : 'Transferring…',
-          stage: progress >= 1.0
-              ? TransferNotificationStage.finalizing
-              : TransferNotificationStage.transferring,
-        );
-      }
+    } else if (!t.isDownload) {
+      unawaited(_progressService.updateProgress(transferId, progress));
+    }
+    if (Zap.isRegistered<NotificationService>()) {
+      Zap.find<NotificationService>().updateTransferProgressNotification(
+        transferId: transferId,
+        fileName: t.fileName,
+        isDownload: t.isDownload,
+        progress: progress >= 1.0 ? 0.99 : progress,
+        status: progress >= 1.0 ? 'Finalizing…' : 'Transferring…',
+        stage: progress >= 1.0
+            ? TransferNotificationStage.finalizing
+            : TransferNotificationStage.transferring,
+      );
+    }
+  }
+
+  void _bindWebRTCCallbacks() {
+    _progressListener = (transferId, progress) {
+      _handleTransferProgress(transferId, progress);
     };
     _webRTCManager.addProgressListener(_progressListener!);
 

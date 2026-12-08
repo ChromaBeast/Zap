@@ -42,7 +42,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: flutter pub get
-      - run: dart run scripts/check_dart_file_lengths.dart
+      - run: dart run scripts/check_dart_code_size.dart
       - run: flutter analyze lib
       - run: dart run scripts/check_zap_locator_usage.dart
       - run: dart run scripts/check_empty_catches.dart

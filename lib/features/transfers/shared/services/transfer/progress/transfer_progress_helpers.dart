@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
 
-part 'transfer_progress_write_state.dart';
 
 class TransferProgressSnapshot {
   const TransferProgressSnapshot({
@@ -297,4 +296,10 @@ class TransferProgressWatchSession {
       onTimeout();
     });
   }
+}
+
+class _TransferProgressWriteState {
+  int lastWriteTimeMs = 0;
+  int lastUiUpdateTimeMs = 0;
+  double lastWrittenProgress = -1.0;
 }

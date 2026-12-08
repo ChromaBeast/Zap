@@ -40,46 +40,13 @@ class _ZapListTileState extends State<AppListTile> {
         vertical: AppTokens.space12,
         horizontal: AppTokens.space16,
       ),
-      child: Row(
-        children: [
-          if (widget.leading != null) ...[
-            widget.leading!,
-            const SizedBox(width: AppTokens.space12),
-          ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                widget.titleWidget ??
-                    Text(
-                      widget.title ?? '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTokens.titleMd.copyWith(
-                        color: widget.titleColor ?? AppTokens.textFor(context),
-                      ),
-                    ),
-                if (widget.subtitle != null) ...[
-                  const SizedBox(height: AppTokens.space2),
-                  Text(
-                    widget.subtitle!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTokens.bodyMd.copyWith(
-                      color: AppTokens.mutedTextFor(context),
-                      height: 1.4,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          if (widget.trailing != null) ...[
-            const SizedBox(width: AppTokens.space12),
-            widget.trailing!,
-          ],
-        ],
+      child: _ListTileRow(
+        leading: widget.leading,
+        titleWidget: widget.titleWidget,
+        title: widget.title,
+        titleColor: widget.titleColor,
+        subtitle: widget.subtitle,
+        trailing: widget.trailing,
       ),
     );
 
@@ -122,6 +89,69 @@ class _ZapListTileState extends State<AppListTile> {
             color: AppTokens.subtleBorderFor(context),
           ),
         ),
+      ],
+    );
+  }
+}
+
+class _ListTileRow extends StatelessWidget {
+  const _ListTileRow({
+    required this.leading,
+    required this.titleWidget,
+    required this.title,
+    required this.titleColor,
+    required this.subtitle,
+    required this.trailing,
+  });
+
+  final Widget? leading;
+  final Widget? titleWidget;
+  final String? title;
+  final Color? titleColor;
+  final String? subtitle;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        if (leading != null) ...[
+          leading!,
+          const SizedBox(width: AppTokens.space12),
+        ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              titleWidget ??
+                  Text(
+                    title ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTokens.titleMd.copyWith(
+                      color: titleColor ?? AppTokens.textFor(context),
+                    ),
+                  ),
+              if (subtitle != null) ...[
+                const SizedBox(height: AppTokens.space2),
+                Text(
+                  subtitle!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTokens.bodyMd.copyWith(
+                    color: AppTokens.mutedTextFor(context),
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (trailing != null) ...[
+          const SizedBox(width: AppTokens.space12),
+          trailing!,
+        ],
       ],
     );
   }

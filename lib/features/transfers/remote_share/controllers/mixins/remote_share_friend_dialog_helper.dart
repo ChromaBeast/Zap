@@ -13,92 +13,75 @@ Future<void> _showRemoteShareFriendSelectionDialog(
   await Zap.dialog(
     AppConfirmDialog(
       titleText: AppCopy.text('uif5dcb0bb'),
-      content: LayoutBuilder(
-        builder: (context, constraints) {
-          final available = constraints.maxHeight.isFinite
-              ? constraints.maxHeight
-              : Zap.height;
-          return SizedBox(
-            height: (available * 0.55).clamp(140.0, 340.0),
-            width: double.maxFinite,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Expanded(
-                  child: AppSignalBuilder(() {
-                    final friends = friendsService.friends;
-                    if (friends.isEmpty) {
-                      return Center(child: Text(AppCopy.text('ui5c29b1fb')));
-                    }
-                    return ListView.builder(
-                      itemCount: friends.length,
-                      itemBuilder: (context, index) {
-                        final friend = friends[index];
-                        final name = friend.friendDisplayName.isNotEmpty
-                            ? friend.friendDisplayName
-                            : friend.friendEmail;
-                        final rateWait = controller._requestService
-                            .rateLimitRemaining(friend.friendUserId);
-                        final isRateLimited = rateWait != null;
-                        final statusLabel = isRateLimited
-                            ? 'Rate limited (retry in '
-                                '${controller._formatRateLimitWait(rateWait)})'
-                            : null;
-                        final isOnline = friend.isOnline.value;
-                        return AppListTile(
-                          leading: CircleAvatar(
-                            backgroundColor:
-                                (isRateLimited ? Colors.redAccent : Colors.blue)
-                                    .withValues(alpha: 0.1),
-                            child: Stack(
-                              children: [
-                                const Center(
-                                  child: Icon(Icons.person, color: Colors.blue),
-                                ),
-                                Positioned(
-                                  right: 2,
-                                  bottom: 2,
-                                  child: Container(
-                                    width: 10,
-                                    height: 10,
-                                    decoration: BoxDecoration(
-                                      color: isOnline
-                                          ? Colors.green
-                                          : Theme.of(context).dividerColor,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: Theme.of(context).cardColor,
-                                        width: 2,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          title: name,
-                          subtitle: statusLabel,
-                          onTap: isRateLimited
-                              ? null
-                              : () {
-                                  Zap.back();
-                                  controller.sendSelectedFilesToFriend(
-                                    friend.friendUserId,
-                                    name,
-                                  );
-                                },
-                        );
-                      },
-                    );
-                  }),
-                ),
-              ],
+      content: _SelectionDialogBody(
+        heightFactor: 0.55,
+        maxHeight: 340,
+        child: AppSignalBuilder(() {
+          final friends = friendsService.friends;
+          if (friends.isEmpty) {
+            return Center(child: Text(AppCopy.text('ui5c29b1fb')));
+          }
+          return ListView.builder(
+            itemCount: friends.length,
+            itemBuilder: (context, index) => _FriendSelectionTile(
+              friend: friends[index],
+              controller: controller,
             ),
           );
-        },
+        }),
       ),
       secondaryLabel: AppCopy.text('ui35afca3b'),
       onSecondary: () => Zap.back(),
     ),
   );
+}
+
+/// One friend; disabled with a retry hint while requests are rate limited.
+class _FriendSelectionTile extends StatelessWidget {
+  const _FriendSelectionTile({required this.friend, required this.controller});
+
+  final Friend friend;
+  final _RemoteShareDialogsMixin controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = friend.friendDisplayName.isNotEmpty
+        ? friend.friendDisplayName
+        : friend.friendEmail;
+    final rateWait =
+        controller._requestService.rateLimitRemaining(friend.friendUserId);
+    final isRateLimited = rateWait != null;
+    final statusLabel = isRateLimited
+        ? 'Rate limited (retry in '
+            '${controller._formatRateLimitWait(rateWait)})'
+        : null;
+    final isOnline = friend.isOnline.value;
+    return AppListTile(
+      leading: CircleAvatar(
+        backgroundColor: (isRateLimited ? Colors.redAccent : Colors.blue)
+            .withValues(alpha: 0.1),
+        child: Stack(
+          children: [
+            const Center(child: Icon(Icons.person, color: Colors.blue)),
+            Positioned(
+              right: 2,
+              bottom: 2,
+              child: _OnlineDot(
+                color: isOnline ? Colors.green : Theme.of(context).dividerColor,
+                borderColor: Theme.of(context).cardColor,
+              ),
+            ),
+          ],
+        ),
+      ),
+      title: name,
+      subtitle: statusLabel,
+      onTap: isRateLimited
+          ? null
+          : () {
+              Zap.back();
+              controller.sendSelectedFilesToFriend(friend.friendUserId, name);
+            },
+    );
+  }
 }

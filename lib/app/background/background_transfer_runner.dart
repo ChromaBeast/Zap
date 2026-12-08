@@ -95,56 +95,13 @@ class BackgroundTransferRunner {
         senderUid: request.senderId);
 
     // Listen before accepting: the sender may complete a small transfer quickly.
-    final completer = Completer<bool>();
-    Timer? inactivityTimer;
-    var latestProgressPercent = -1;
-    var postedProgressPercent = -1;
-    var lastNotificationUpdate = DateTime.fromMillisecondsSinceEpoch(0);
-
-    void resetInactivityTimer() {
-      inactivityTimer?.cancel();
-      inactivityTimer = Timer(const Duration(minutes: 2), () {
-        if (!completer.isCompleted) completer.complete(false);
-      });
-    }
-
-    // We register progress listener to push updates to Android status bar/Live Activity
-    void onProgress(String transferId, double progress) {
-      if (transferId == request.senderTransferId) {
-        final progressPercent = (progress.clamp(0.0, 1.0) * 100).round();
-        resetInactivityTimer();
-        latestProgressPercent = progressPercent;
-      }
-    }
-
-    void onFinalized(WebRTCTransferFinalization finalization) {
-      if (finalization.transferId == request.senderTransferId &&
-          !completer.isCompleted) {
-        completer.complete(finalization.isCompleted);
-      }
-    }
-
-    webrtc.addProgressListener(onProgress);
-    webrtc.addTransferFinalizedListener(onFinalized);
-    resetInactivityTimer();
-    final notificationTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (latestProgressPercent == postedProgressPercent) return;
-      final now = DateTime.now();
-      if (now.difference(lastNotificationUpdate) < const Duration(seconds: 1)) {
-        return;
-      }
-      postedProgressPercent = latestProgressPercent;
-      lastNotificationUpdate = now;
-      unawaited(_postLiveUpdate(
-        liveTransferId: liveTransferId,
-        filename: job.filename,
-        body: '${AppCopy.text('uia4392345')} · '
-            '${_percent(latestProgressPercent)}',
-        progressPercent: latestProgressPercent,
-        indeterminate: false,
-        shortCriticalText: _percent(latestProgressPercent),
-      ));
-    });
+    final watch = _BackgroundReceiveWatch(
+      this,
+      webrtc,
+      job,
+      request,
+      liveTransferId,
+    )..start();
 
     try {
       await requestService.acceptRequest(
@@ -152,29 +109,33 @@ class BackgroundTransferRunner {
         myDeviceId,
         acceptedSenderTransferIds: [request.senderTransferId ?? ''],
       );
-      final success = await completer.future;
+      final success = await watch.completer.future;
 
       if (success) {
         await _postLiveCompleted(job, liveTransferId);
       } else {
-        Zap.log('BackgroundTransferRunner: Transfer stalled; cancelling it.');
-        try {
-          await webrtc.cancelActiveTransfer(
-            transferId: request.senderTransferId,
-            actor: 'system',
-            reason: 'background_receive_stalled',
-          );
-        } catch (error) {
-          Zap.log(
-              'BackgroundTransferRunner: Could not cancel stalled transfer: $error');
-        }
+        await _cancelStalledReceive(webrtc, request);
         await _postLiveFailed(job);
       }
     } finally {
-      inactivityTimer?.cancel();
-      notificationTimer.cancel();
-      webrtc.removeProgressListener(onProgress);
-      webrtc.removeTransferFinalizedListener(onFinalized);
+      watch.dispose();
+    }
+  }
+
+  Future<void> _cancelStalledReceive(
+    WebRTCManager webrtc,
+    TransferRequest request,
+  ) async {
+    Zap.log('BackgroundTransferRunner: Transfer stalled; cancelling it.');
+    try {
+      await webrtc.cancelActiveTransfer(
+        transferId: request.senderTransferId,
+        actor: 'system',
+        reason: 'background_receive_stalled',
+      );
+    } catch (error) {
+      Zap.log(
+          'BackgroundTransferRunner: Could not cancel stalled transfer: $error');
     }
   }
 
@@ -260,5 +221,92 @@ class BackgroundTransferRunner {
     } catch (_) {
       return '$value%';
     }
+  }
+}
+
+/// Follows one background receive: resolves [completer] with the outcome,
+/// gives up after two quiet minutes, and posts throttled progress updates to
+/// the live notification.
+class _BackgroundReceiveWatch {
+  _BackgroundReceiveWatch(
+    this._runner,
+    this._webrtc,
+    this._job,
+    this._request,
+    this._liveTransferId,
+  );
+
+  final BackgroundTransferRunner _runner;
+  final WebRTCManager _webrtc;
+  final BackgroundAcceptJob _job;
+  final TransferRequest _request;
+  final String _liveTransferId;
+  final Completer<bool> completer = Completer<bool>();
+  Timer? _inactivityTimer;
+  Timer? _notificationTimer;
+  int _latestProgressPercent = -1;
+  int _postedProgressPercent = -1;
+  DateTime _lastNotificationUpdate = DateTime.fromMillisecondsSinceEpoch(0);
+  late final void Function(String, double) _progressListener = _onProgress;
+  late final void Function(WebRTCTransferFinalization) _finalizedListener =
+      _onFinalized;
+
+  void start() {
+    _webrtc.addProgressListener(_progressListener);
+    _webrtc.addTransferFinalizedListener(_finalizedListener);
+    _resetInactivityTimer();
+    _notificationTimer = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => _postProgress(),
+    );
+  }
+
+  void dispose() {
+    _inactivityTimer?.cancel();
+    _notificationTimer?.cancel();
+    _webrtc.removeProgressListener(_progressListener);
+    _webrtc.removeTransferFinalizedListener(_finalizedListener);
+  }
+
+  void _resetInactivityTimer() {
+    _inactivityTimer?.cancel();
+    _inactivityTimer = Timer(const Duration(minutes: 2), () {
+      if (!completer.isCompleted) completer.complete(false);
+    });
+  }
+
+  // We register progress listener to push updates to Android status bar/Live Activity
+  void _onProgress(String transferId, double progress) {
+    if (transferId == _request.senderTransferId) {
+      final progressPercent = (progress.clamp(0.0, 1.0) * 100).round();
+      _resetInactivityTimer();
+      _latestProgressPercent = progressPercent;
+    }
+  }
+
+  void _onFinalized(WebRTCTransferFinalization finalization) {
+    if (finalization.transferId == _request.senderTransferId &&
+        !completer.isCompleted) {
+      completer.complete(finalization.isCompleted);
+    }
+  }
+
+  void _postProgress() {
+    if (_latestProgressPercent == _postedProgressPercent) return;
+    final now = DateTime.now();
+    if (now.difference(_lastNotificationUpdate) < const Duration(seconds: 1)) {
+      return;
+    }
+    _postedProgressPercent = _latestProgressPercent;
+    _lastNotificationUpdate = now;
+    unawaited(_runner._postLiveUpdate(
+      liveTransferId: _liveTransferId,
+      filename: _job.filename,
+      body: '${AppCopy.text('uia4392345')} · '
+          '${_runner._percent(_latestProgressPercent)}',
+      progressPercent: _latestProgressPercent,
+      indeterminate: false,
+      shortCriticalText: _runner._percent(_latestProgressPercent),
+    ));
   }
 }

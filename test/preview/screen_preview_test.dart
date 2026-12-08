@@ -19,6 +19,7 @@ import 'package:zap/features/auth/screens/auth_update_gate_screen.dart';
 import 'package:zap/features/auth/screens/forgot_password_screen.dart';
 import 'package:zap/features/auth/screens/signup_screen.dart';
 import 'package:zap/features/auth/screens/verify_email_screen.dart';
+import 'package:zap/features/auth/services/account_handle_service.dart';
 import 'package:zap/features/friends/screens/add_friend_screen.dart';
 import 'package:zap/features/profile/screens/account_data_screen.dart';
 import 'package:zap/features/profile/screens/privacy_policy_screen.dart';
@@ -80,7 +81,8 @@ void main() {
   final screens = <String, Widget Function()>{
     'auth_sign_in': () => const LoginScreen(),
     'auth_sign_in_error': () => const LoginScreen(),
-    'auth_create_account': () => const SignupScreen(),
+    'auth_create_account': () =>
+        SignupScreen(handleService: _PreviewHandleService()),
     'auth_reset_password': () => const ForgotPasswordScreen(),
     'auth_verify_email': () => const VerifyEmailScreen(),
     'auth_update_gate': () => const AuthUpdateGateScreen(
@@ -249,4 +251,21 @@ class _OfflinePolicy extends Fake implements PrivacyPolicyRepository {
           {Duration timeout = const Duration(seconds: 5),
           bool force = false}) async =>
       getLocalMarkdown();
+}
+
+/// The preview has no Firebase app; the default service reaches for one.
+class _PreviewHandleService implements AccountHandleOperations {
+  @override
+  Future<bool> isAvailable(String handle) async => true;
+
+  @override
+  Future<String> claim({
+    required String handle,
+    String? displayName,
+    bool? handleSearchEnabled,
+  }) async =>
+      handle;
+
+  @override
+  Future<String?> currentHandle() async => null;
 }

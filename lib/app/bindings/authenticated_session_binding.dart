@@ -64,19 +64,12 @@ class AuthenticatedSessionBinding extends AppModule {
     _lazyPutIfMissing(() => TransferTelemetryService());
     _lazyPutIfMissing(() => TransferOrchestrationService());
 
-    if (!Zap.isRegistered<DirectTransferService>()) {
-      Zap.lazyPut<DirectTransferService>(
-        () => DirectTransferService(),
-        fenix: true,
-      );
-    }
+    _lazyPutIfMissing<DirectTransferService>(() => DirectTransferService(),
+        fenix: true);
     if (CapabilityDetector.hasLanTransportSupport()) {
-      if (!Zap.isRegistered<LanDirectTransportService>()) {
-        Zap.lazyPut<LanDirectTransportService>(
+      _lazyPutIfMissing<LanDirectTransportService>(
           () => LanDirectTransportService(cancelRouter: transferCancelRouter),
-          fenix: true,
-        );
-      }
+          fenix: true);
       _putIfMissing(LanDiscoveryService.new, permanent: true);
     }
     if (CapabilityDetector.hasNearbyDiscoverySupport()) {
@@ -85,48 +78,27 @@ class AuthenticatedSessionBinding extends AppModule {
               NearbyNativeTransportService(cancelRouter: transferCancelRouter),
           permanent: true);
     }
-    if (!Zap.isRegistered<SmartTransferRoutePlanner>()) {
-      Zap.lazyPut<SmartTransferRoutePlanner>(
+    _lazyPutIfMissing<SmartTransferRoutePlanner>(
         () => SmartTransferRoutePlanner(),
-        fenix: true,
-      );
-    }
-    if (!Zap.isRegistered<TransferRequestService>()) {
-      Zap.lazyPut<TransferRequestService>(
-        () => TransferRequestService(),
-        fenix: true,
-      );
-    }
-    if (!Zap.isRegistered<TransferProgressService>()) {
-      Zap.lazyPut<TransferProgressService>(
-        () => TransferProgressService(),
-        fenix: true,
-      );
-    }
-    if (!Zap.isRegistered<IncomingTransferWorkflowService>()) {
-      Zap.lazyPut<IncomingTransferWorkflowService>(
+        fenix: true);
+    _lazyPutIfMissing<TransferRequestService>(() => TransferRequestService(),
+        fenix: true);
+    _lazyPutIfMissing<TransferProgressService>(() => TransferProgressService(),
+        fenix: true);
+    _lazyPutIfMissing<IncomingTransferWorkflowService>(
         () => buildAuthenticatedIncomingTransferWorkflowService(
-          requestService: Zap.find<TransferRequestService>(),
-        ),
-        fenix: true,
-      );
-    }
-    if (!Zap.isRegistered<RemoteSendWorkflowService>()) {
-      Zap.lazyPut<RemoteSendWorkflowService>(
+              requestService: Zap.find<TransferRequestService>(),
+            ),
+        fenix: true);
+    _lazyPutIfMissing<RemoteSendWorkflowService>(
         buildAuthenticatedRemoteSendWorkflowService,
-        fenix: true,
-      );
-    }
+        fenix: true);
 
     _lazyPutIfMissing(() => QRModuleManager());
-    if (!Zap.isRegistered<NotificationService>()) {
-      Zap.lazyPut<NotificationService>(
-          () => NotificationService(cancelRouter: transferCancelRouter),
-          fenix: true);
-    }
-    if (!Zap.isRegistered<ShareService>()) {
-      Zap.lazyPut<ShareService>(() => ShareService(), fenix: true);
-    }
+    _lazyPutIfMissing<NotificationService>(
+        () => NotificationService(cancelRouter: transferCancelRouter),
+        fenix: true);
+    _lazyPutIfMissing<ShareService>(() => ShareService(), fenix: true);
 
     if (CapabilityDetector.hasNearbyDiscoverySupport()) {
       _putIfMissing(

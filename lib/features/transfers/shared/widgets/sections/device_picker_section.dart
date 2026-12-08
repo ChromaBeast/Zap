@@ -69,6 +69,55 @@ class DevicePickerSection extends StatelessWidget {
     return [...recentDevices, ...remaining];
   }
 
+  /// Nearby peers, then saved devices, then friends, as picker cards.
+  List<PickerTarget> _pickerTargets(
+    BuildContext context, {
+    required List<LocalNearbyPeer> peers,
+    required List<DeviceModel> devices,
+    required List<Friend> friends,
+    required TransferSendMode mode,
+    required RemoteShareWorkflow remoteWorkflow,
+    required DeviceService deviceService,
+  }) {
+    final allTargets = <PickerTarget>[];
+
+    for (final peer in peers) {
+      allTargets.add(DevicePickerTargets.nearby(peer,
+          onTap: () => remoteWorkflow.sendSelectedFilesToNearbyPeer(peer)));
+    }
+    for (final device in devices) {
+      allTargets.add(DevicePickerTargets.device(
+        device,
+        mode: mode,
+        sameLocalNetwork: device.isRecentlyActive &&
+            mode != TransferSendMode.remote &&
+            deviceService.isLikelySameLocalNetwork(device),
+        onTap: () => remoteWorkflow.pickAndSendToDevice(device),
+        onRemoveTap: () => confirmSavedDeviceRemoval(
+          context,
+          device: device,
+          remove: () => deviceService.removeDeviceById(device.id),
+        ),
+      ));
+    }
+    for (final friend in friends) {
+      allTargets.add(DevicePickerTargets.friend(
+        friend,
+        mode: mode,
+        onTap: () async {
+          final picked = await remoteWorkflow.pickFilesForSend(
+            replaceSelection: true,
+            allowRecentSuggestions: false,
+          );
+          if (picked && remoteWorkflow.selectedFiles.isNotEmpty) {
+            await remoteWorkflow.sendFilesToFriendAndRemember(friend);
+          }
+        },
+      ));
+    }
+    return allTargets;
+  }
+
   @override
   Widget build(BuildContext context) {
     final authService = Zap.maybeFind<AuthService>();
@@ -116,42 +165,15 @@ class DevicePickerSection extends StatelessWidget {
               !nearbyFriendIds.contains(f.friendUserId))
           .toList();
 
-      final allTargets = <PickerTarget>[];
-
-      for (final peer in peers) {
-        allTargets.add(DevicePickerTargets.nearby(peer,
-            onTap: () => remoteWorkflow.sendSelectedFilesToNearbyPeer(peer)));
-      }
-      for (final device in devices) {
-        allTargets.add(DevicePickerTargets.device(
-          device,
-          mode: mode,
-          sameLocalNetwork: device.isRecentlyActive &&
-              mode != TransferSendMode.remote &&
-              deviceService.isLikelySameLocalNetwork(device),
-          onTap: () => remoteWorkflow.pickAndSendToDevice(device),
-          onRemoveTap: () => confirmSavedDeviceRemoval(
-            context,
-            device: device,
-            remove: () => deviceService.removeDeviceById(device.id),
-          ),
-        ));
-      }
-      for (final friend in friends) {
-        allTargets.add(DevicePickerTargets.friend(
-          friend,
-          mode: mode,
-          onTap: () async {
-            final picked = await remoteWorkflow.pickFilesForSend(
-              replaceSelection: true,
-              allowRecentSuggestions: false,
-            );
-            if (picked && remoteWorkflow.selectedFiles.isNotEmpty) {
-              await remoteWorkflow.sendFilesToFriendAndRemember(friend);
-            }
-          },
-        ));
-      }
+      final allTargets = _pickerTargets(
+        context,
+        peers: peers,
+        devices: devices,
+        friends: friends,
+        mode: mode,
+        remoteWorkflow: remoteWorkflow,
+        deviceService: deviceService,
+      );
 
       final selector = TransferModeSelector(
           mode: mode,
@@ -165,25 +187,40 @@ class DevicePickerSection extends StatelessWidget {
                 mode: mode,
                 onUseRemote: () =>
                     remoteWorkflow.sendMode.value = TransferSendMode.remote)
-          else ...[
-            HomeSectionHeader(title: AppCopy.text('ui7a1a59cc')),
-            const SizedBox(height: 10),
-            LayoutBuilder(builder: (context, constraints) {
-              final columns = constraints.maxWidth >= 440 ? 2 : 1;
-              final rowWidth =
-                  (constraints.maxWidth - (columns - 1) * 12) / columns;
-              return Wrap(spacing: 12, runSpacing: 10, children: [
-                for (final target in allTargets)
-                  SizedBox(
-                      width: rowWidth,
-                      child: CircularTargetCard(target: target)),
-              ]);
-            }),
-          ],
+          else
+            _TargetCardGrid(targets: allTargets),
           const SizedBox(height: AppTokens.space20),
           selector,
         ],
       );
     });
+  }
+}
+
+/// "Nearby" header over a one- or two-column grid of target cards.
+class _TargetCardGrid extends StatelessWidget {
+  const _TargetCardGrid({required this.targets});
+
+  final List<PickerTarget> targets;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        HomeSectionHeader(title: AppCopy.text('ui7a1a59cc')),
+        const SizedBox(height: 10),
+        LayoutBuilder(builder: (context, constraints) {
+          final columns = constraints.maxWidth >= 440 ? 2 : 1;
+          final rowWidth =
+              (constraints.maxWidth - (columns - 1) * 12) / columns;
+          return Wrap(spacing: 12, runSpacing: 10, children: [
+            for (final target in targets)
+              SizedBox(
+                  width: rowWidth, child: CircularTargetCard(target: target)),
+          ]);
+        }),
+      ],
+    );
   }
 }

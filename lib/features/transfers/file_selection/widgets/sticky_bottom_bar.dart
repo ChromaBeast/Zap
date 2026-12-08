@@ -49,57 +49,10 @@ class StickyBottomBar extends StatelessWidget {
     final hasFiles = summary.hasFiles;
     final row = Row(
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                hasFiles
-                    ? '${summary.countLabel} · ${summary.sizeLabel}'
-                    : AppCopy.text('ui13d0aec'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTokens.titleMd.copyWith(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: AppTokens.textFor(context),
-                ),
-              ),
-              const SizedBox(height: AppTokens.space2),
-              Text(
-                fileSelectionMessage(summary),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTokens.bodyMd.copyWith(
-                  fontSize: 13,
-                  color: AppTokens.mutedTextFor(context),
-                ),
-              ),
-              if (hasFiles)
-                Padding(
-                  padding: const EdgeInsets.only(top: AppTokens.space2),
-                  child: TextButton(
-                    onPressed: controller.discardSelectionWithUndo,
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppTokens.dangerFor(context),
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(48, 36),
-                      visualDensity: VisualDensity.compact,
-                      alignment: AlignmentDirectional.centerStart,
-                    ),
-                    child: Text(
-                      AppCopy.text('ui1e706c21'),
-                      style: AppTokens.bodyMd.copyWith(
-                        fontSize: 13,
-                        color: AppTokens.dangerFor(context),
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+        _SelectionSummary(
+          hasFiles: hasFiles,
+          summary: summary,
+          controller: controller,
         ),
         const SizedBox(width: AppTokens.space12),
         // Bounded height: the button would otherwise fill the footer's
@@ -131,6 +84,74 @@ class StickyBottomBar extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 720),
         child: row,
+      ),
+    );
+  }
+}
+
+class _SelectionSummary extends StatelessWidget {
+  const _SelectionSummary({
+    required this.hasFiles,
+    required this.summary,
+    required this.controller,
+  });
+
+  final bool hasFiles;
+  final FileSelectionSummary summary;
+  final RemoteShareWorkflow controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            hasFiles
+                ? '${summary.countLabel} · ${summary.sizeLabel}'
+                : AppCopy.text('ui13d0aec'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTokens.titleMd.copyWith(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: AppTokens.textFor(context),
+            ),
+          ),
+          const SizedBox(height: AppTokens.space2),
+          Text(
+            fileSelectionMessage(summary),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTokens.bodyMd.copyWith(
+              fontSize: 13,
+              color: AppTokens.mutedTextFor(context),
+            ),
+          ),
+          if (hasFiles)
+            Padding(
+              padding: const EdgeInsets.only(top: AppTokens.space2),
+              child: TextButton(
+                onPressed: controller.discardSelectionWithUndo,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppTokens.dangerFor(context),
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(48, 36),
+                  visualDensity: VisualDensity.compact,
+                  alignment: AlignmentDirectional.centerStart,
+                ),
+                child: Text(
+                  AppCopy.text('ui1e706c21'),
+                  style: AppTokens.bodyMd.copyWith(
+                    fontSize: 13,
+                    color: AppTokens.dangerFor(context),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

@@ -24,121 +24,153 @@ class OnboardingFilesPreview extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           // File Item 1: Raw Photos Folder
+          _PhotosFolderItem(
+            cardSurface: cardSurface,
+          ),
+          const SizedBox(height: 8),
+          // File Item 2: 4K Video
+          _VideoFileItem(
+            cardSurface: cardSurface,
+            accentColor: accentColor,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PhotosFolderItem extends StatelessWidget {
+  const _PhotosFolderItem({
+    required this.cardSurface,
+  });
+
+  final Color cardSurface;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: cardSurface,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
-              color: cardSurface,
-              borderRadius: BorderRadius.circular(16),
+              color: AppTokens.signalBlue.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
             ),
-            child: Row(
+            child: const Icon(Icons.folder_rounded,
+                color: AppTokens.signalBlue, size: 20),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: AppTokens.signalBlue.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(Icons.folder_rounded,
-                      color: AppTokens.signalBlue, size: 20),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        AppCopy.text('uib8b931bf'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: AppTokens.textFor(context),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        AppCopy.text('uiaed3c5d8'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: AppTokens.mutedTextFor(context),
-                        ),
-                      ),
-                    ],
+                Text(
+                  AppCopy.text('uib8b931bf'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppTokens.textFor(context),
                   ),
                 ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: AppTokens.signalBlue.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(AppTokens.rFull),
-                  ),
-                  child: Text(
-                    AppCopy.text('ui49e4f6f5'),
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppTokens.signalBlue,
-                    ),
+                const SizedBox(height: 2),
+                Text(
+                  AppCopy.text('uiaed3c5d8'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: AppTokens.mutedTextFor(context),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 8),
-          // File Item 2: 4K Video
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-              color: cardSurface.withValues(alpha: 0.85),
-              borderRadius: BorderRadius.circular(16),
+              color: AppTokens.signalBlue.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(AppTokens.rFull),
             ),
-            child: Row(
+            child: Text(
+              AppCopy.text('ui49e4f6f5'),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: AppTokens.signalBlue,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VideoFileItem extends StatelessWidget {
+  const _VideoFileItem({
+    required this.cardSurface,
+    required this.accentColor,
+  });
+
+  final Color cardSurface;
+  final Color accentColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: cardSurface.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: accentColor.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child:
+                Icon(Icons.video_library_rounded, color: accentColor, size: 20),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
+                Text(
+                  AppCopy.text('uia36eb1db'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppTokens.textFor(context),
                   ),
-                  child: Icon(Icons.video_library_rounded,
-                      color: accentColor, size: 20),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        AppCopy.text('uia36eb1db'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: AppTokens.textFor(context),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        AppCopy.text('uifb771552'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: AppTokens.mutedTextFor(context),
-                        ),
-                      ),
-                    ],
+                const SizedBox(height: 2),
+                Text(
+                  AppCopy.text('uifb771552'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: AppTokens.mutedTextFor(context),
                   ),
                 ),
               ],

@@ -5,12 +5,10 @@ class _TransferProgressItemMetrics extends StatelessWidget {
   const _TransferProgressItemMetrics({
     required this.transfer,
     required this.accentColor,
-    required this.colorScheme,
   });
 
   final ActiveTransfer transfer;
   final Color accentColor;
-  final ColorScheme colorScheme;
 
   @override
   Widget build(BuildContext context) {
@@ -37,81 +35,107 @@ class _TransferProgressItemMetrics extends StatelessWidget {
           Row(
             children: [
               if (showBatch)
-                Text(
+                _MetricText(
                   AppCopy.text('ui7e289577',
                       [(batchIndex).toString(), (batchCount).toString()]),
-                  style: TextStyle(
-                    fontFamily: AppTokens.fontFamily,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: muted,
-                  ),
+                  color: muted,
+                  tabular: false,
                 ),
               const Spacer(),
               if (!indeterminate)
-                Text(
+                _MetricText(
                   '${(progress * 100).clamp(0, 100).toInt()}%',
-                  style: TextStyle(
-                    fontFamily: AppTokens.fontFamily,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: strongText,
-                    fontFeatures: AppTokens.tabularNums,
-                  ),
+                  color: strongText,
+                  fontWeight: FontWeight.w600,
                 ),
             ],
           ),
           const SizedBox(height: AppTokens.space4),
         ],
-        if (indeterminate)
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppTokens.r20),
-            child: LinearProgressIndicator(
-              minHeight: 6,
-              color: accentColor,
-              backgroundColor: AppTokens.elevatedFor(context),
-            ),
-          )
-        else
-          AppProgressBar(
-            value: progress,
-            height: 6.0,
-            color: accentColor,
-            backgroundColor: AppTokens.elevatedFor(context),
-            animate: true,
-          ),
+        _TransferBar(
+          value: indeterminate ? null : progress,
+          color: accentColor,
+        ),
         const SizedBox(height: AppTokens.space8),
         Wrap(
           spacing: AppTokens.space12,
           runSpacing: AppTokens.space4,
           children: [
             if (metrics.bytesLabel.isNotEmpty)
-              _metricText(metrics.bytesLabel, muted),
+              _MetricText(metrics.bytesLabel, color: muted),
             if (metrics.speedLabel.isNotEmpty)
-              _metricText(metrics.speedLabel, strongText, strong: true),
+              _MetricText(metrics.speedLabel, color: strongText),
             if (metrics.etaLabel.isNotEmpty)
-              _metricText(metrics.etaLabel, strongText, strong: true),
+              _MetricText(metrics.etaLabel, color: strongText),
             if (transfer.phase == TransferUiPhase.waiting &&
                 transfer.queuePosition != null &&
                 transfer.queuePosition! > 0)
-              _metricText(
-                  AppCopy.text(
-                      'uiQueuePosition', ['${transfer.queuePosition}']),
-                  muted),
+              _MetricText(
+                AppCopy.text('uiQueuePosition', ['${transfer.queuePosition}']),
+                color: muted,
+              ),
           ],
         ),
       ],
     );
   }
+}
 
-  Widget _metricText(String label, Color color, {bool strong = false}) => Text(
-        label,
-        style: TextStyle(
-          fontFamily: AppTokens.fontFamily,
-          fontSize: 12,
-          fontWeight: FontWeight.w500,
+/// Progress bar; [value] null shows the indeterminate bar.
+class _TransferBar extends StatelessWidget {
+  const _TransferBar({required this.value, required this.color});
+
+  final double? value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final value = this.value;
+    if (value == null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(AppTokens.r20),
+        child: LinearProgressIndicator(
+          minHeight: 6,
           color: color,
-          fontFeatures: AppTokens.tabularNums,
+          backgroundColor: AppTokens.elevatedFor(context),
         ),
       );
+    }
+    return AppProgressBar(
+      value: value,
+      height: 6.0,
+      color: color,
+      backgroundColor: AppTokens.elevatedFor(context),
+      animate: true,
+    );
+  }
+}
+
+/// 12pt metric label.
+class _MetricText extends StatelessWidget {
+  const _MetricText(
+    this.label, {
+    required this.color,
+    this.fontWeight = FontWeight.w500,
+    this.tabular = true,
+  });
+
+  final String label;
+  final Color color;
+  final FontWeight fontWeight;
+  final bool tabular;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      label,
+      style: TextStyle(
+        fontFamily: AppTokens.fontFamily,
+        fontSize: 12,
+        fontWeight: fontWeight,
+        color: color,
+        fontFeatures: tabular ? AppTokens.tabularNums : null,
+      ),
+    );
+  }
 }

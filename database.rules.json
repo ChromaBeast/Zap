@@ -158,20 +158,23 @@
           // Only the sender writes the record. The recipient may update the
           // progress and state fields below, never the file details, and may
           // not delete it.
+          // The recipient's state fields take only the values the app writes,
+          // and its retentionUntil (now + a few minutes) is capped at a day so
+          // it cannot keep the sender's record alive.
           ".write": "auth != null && auth.uid == $senderUid",
           ".validate": "!newData.exists() || (newData.hasChildren(['recipientUid']) && newData.child('recipientUid').isString() && newData.child('recipientUid').val() != '' && (!data.exists() || newData.child('recipientUid').val() == data.child('recipientUid').val()) && (!newData.child('fileSize').exists() || (newData.child('fileSize').isNumber() && newData.child('fileSize').val() >= 0 && newData.child('fileSize').val() <= 2147483648)) && (!newData.child('progress').exists() || (newData.child('progress').isNumber() && newData.child('progress').val() >= 0 && newData.child('progress').val() <= 1)) && (!newData.child('bytesTransferred').exists() || (newData.child('bytesTransferred').isNumber() && newData.child('bytesTransferred').val() >= 0)))",
           "progress": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 1)"},
-          "status": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 64)"},
-          "stage": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 64)"},
-          "receiverState": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 64)"},
-          "senderState": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 64)"},
+          "status": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().matches(/^(pending|transferring|done|cancelled|failed)$/))"},
+          "stage": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().matches(/^(pending|accepted|connecting|transferring|finalizing|completed|cancelled|failed)$/))"},
+          "receiverState": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().matches(/^(pending|accepted|connecting|transferring|finalizing|completed|cancelled|failed)$/))"},
+          "senderState": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().matches(/^(pending|accepted|connecting|transferring|finalizing|completed|cancelled|failed)$/))"},
           "completionReason": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 64)"},
           "cancelledBy": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 64)"},
           "failureReason": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 512)"},
           "terminalDetail": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isString() && newData.val().length <= 512)"},
           "completedAt": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isNumber())"},
           "updatedAt": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isNumber())"},
-          "retentionUntil": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isNumber())"}
+          "retentionUntil": {".write": "auth != null && data.parent().child('recipientUid').val() == auth.uid && newData.exists()", ".validate": "auth.uid == $senderUid || (newData.isNumber() && newData.val() <= now + 86400000)"}
         }
       }
     },

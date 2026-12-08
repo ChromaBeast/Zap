@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
@@ -12,8 +11,8 @@ import 'lan_loopback_harness.dart';
 /// Forwards to the receiver and cuts the first [dropCount] connections once
 /// they have carried [dropAfter] bytes towards it.
 class _DroppingProxy {
-  _DroppingProxy._(this._server, this._targetPort, this.dropAfter,
-      this.dropCount);
+  _DroppingProxy._(
+      this._server, this._targetPort, this.dropAfter, this.dropCount);
 
   final ServerSocket _server;
   final int _targetPort;
@@ -80,8 +79,8 @@ void main() {
     final proxy = await _DroppingProxy.start(lan.port,
         dropAfter: 3 * 1024 * 1024, dropCount: 1);
 
-    final sent = await lan.sender
-        .sendFilesToDevice(lan.targetOn(proxy.port), [file]);
+    final sent =
+        await lan.sender.sendFilesToDevice(lan.targetOn(proxy.port), [file]);
 
     expect(sent, isTrue);
     expect(proxy.connections, 2);
