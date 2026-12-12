@@ -37,6 +37,10 @@ class AppTokens {
 
   // Soft light-mode tints of the signals; dark mode tints the signal itself.
   static const Color successTint = Color(0xFF59FEB5);
+
+  /// Pale green for pills and tiles on light surfaces ([successTint] is a
+  /// vivid highlight meant for icons on dark surfaces such as toasts).
+  static const Color successSoft = Color(0xFFDDF3E7);
   static const Color tintBlue = Color(0xFFE8F1FF);
   static const Color tintTeal = Color(0xFFDDF7F4);
   static const Color tintPurple = Color(0xFFF5E8FD);

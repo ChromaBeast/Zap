@@ -1,6 +1,7 @@
 import 'package:zap/core/theme/app_directional_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_icon_button.dart';
 
 /// Large in-page header block with title, optional subtitle, and trailing
 /// actions. Distinct from [AppAppBar]: this is body content on scrollable
@@ -129,14 +130,15 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
+/// Header action: the shared circular [AppIconButton] at header size.
 class AppPageHeaderButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onPressed;
   final Color? foregroundColor;
   final Color? backgroundColor;
-  final Color? borderColor;
   final double size;
   final double iconSize;
+  final String? tooltip;
 
   const AppPageHeaderButton({
     super.key,
@@ -144,35 +146,19 @@ class AppPageHeaderButton extends StatelessWidget {
     this.onPressed,
     this.foregroundColor,
     this.backgroundColor,
-    this.borderColor,
     this.size = 44,
     this.iconSize = 20,
+    this.tooltip,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
+  Widget build(BuildContext context) => AppIconButton(
+        icon: icon,
         onTap: onPressed,
-        borderRadius: BorderRadius.circular(AppTokens.r14),
-        child: Ink(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: backgroundColor ?? AppTokens.elevatedSurfaceFor(context),
-            borderRadius: BorderRadius.circular(AppTokens.r14),
-            border: Border.all(
-              color: borderColor ?? AppTokens.subtleBorderFor(context),
-            ),
-          ),
-          child: Icon(
-            icon,
-            size: iconSize,
-            color: foregroundColor ?? AppTokens.textFor(context),
-          ),
-        ),
-      ),
-    );
-  }
+        tooltip: tooltip,
+        size: size,
+        iconSize: iconSize,
+        color: foregroundColor,
+        backgroundColor: backgroundColor,
+      );
 }

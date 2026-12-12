@@ -65,8 +65,11 @@ class FileSelectionScreen extends ConsumerWidget {
         child: AppScaffold(
           ambient: AmbientMode.none,
           padding: EdgeInsets.zero,
-          bottomNavigationBar:
-              wide ? null : StickyBottomBar(controller: controller),
+          // Empty, the drop zone already offers Add files; the footer waits
+          // until there is a selection to send.
+          bottomNavigationBar: wide || controller.selectedFiles.isEmpty
+              ? null
+              : StickyBottomBar(controller: controller),
           appBar: AppAppBar(
             title: _HeaderTitle(controller: controller),
             leading: AppIconButton(

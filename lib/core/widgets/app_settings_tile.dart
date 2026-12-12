@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_list_tile.dart';
+import 'package:zap/core/widgets/app_toggle.dart';
 
 /// Settings row for grouped lists: 40px icon tile, 15/600 title, 13 muted
 /// subtitle and a trailing control (a chevron when tappable by default).
@@ -21,6 +22,27 @@ class AppSettingsTile extends StatelessWidget {
     this.onTap,
     this.destructive = false,
   });
+
+  /// A row whose trailing control is an [AppToggle]; the whole row toggles.
+  AppSettingsTile.toggle({
+    Key? key,
+    required IconData icon,
+    required String title,
+    String? subtitle,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) : this(
+          key: key,
+          icon: icon,
+          title: title,
+          subtitle: subtitle,
+          trailing: AppToggle(
+            value: value,
+            onChanged: onChanged,
+            semanticLabel: title,
+          ),
+          onTap: () => onChanged(!value),
+        );
 
   @override
   Widget build(BuildContext context) {

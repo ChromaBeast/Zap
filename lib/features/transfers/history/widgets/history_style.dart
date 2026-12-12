@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_tone_pill.dart';
 
 /// Semantic tone for History status pills, icon tiles and banners.
 enum HistoryTone { success, warning, danger, info, neutral }
@@ -24,7 +25,7 @@ extension HistoryToneColors on HistoryTone {
     return switch (this) {
       HistoryTone.success => AppTokens.isDark(context)
           ? AppTokens.signalGreen.withValues(alpha: alpha)
-          : AppTokens.successTint,
+          : AppTokens.successSoft,
       HistoryTone.warning => AppTokens.signalAmber.withValues(alpha: alpha),
       HistoryTone.danger => AppTokens.signalRose.withValues(alpha: alpha),
       HistoryTone.info => AppTokens.signalBlue.withValues(alpha: alpha),
@@ -58,7 +59,7 @@ BoxDecoration historyCardDecoration(
   );
 }
 
-/// Status pill: dot + 12/500 label on a tone tint.
+/// History status: an [AppTonePill] in the status's tone.
 class HistoryStatusPill extends StatelessWidget {
   const HistoryStatusPill({super.key, required this.label, required this.tone});
 
@@ -66,37 +67,11 @@ class HistoryStatusPill extends StatelessWidget {
   final HistoryTone tone;
 
   @override
-  Widget build(BuildContext context) {
-    final fg = tone.fg(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: tone.tint(context),
-        borderRadius: BorderRadius.circular(AppTokens.rFull),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: TextStyle(
-              fontFamily: AppTokens.fontFamily,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              height: 1.2,
-              color: fg,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AppTonePill(
+        label: label,
+        foreground: tone.fg(context),
+        background: tone.tint(context),
+      );
 }
 
 /// Icon tile: tone tint background, tone icon, radius 12.
