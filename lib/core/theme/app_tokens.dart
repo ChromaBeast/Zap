@@ -18,10 +18,10 @@ enum AmbientMode { none, breathe, pulse, particles }
 class AppTokens {
   const AppTokens._();
 
-  // Signal colours: tone 60 of each seed-harmonized palette, which keeps 3:1
-  // UI contrast on both light and dark surfaces. Use [signalToneFor] or the
-  // *Strong shades for text. The blue signal is the golden palette's Main
-  // (3.1:1 on the light surface, 5.8:1 on the dark one).
+  // Signal colours keep 3:1 UI contrast on both light and dark surfaces. Use
+  // [signalToneFor] or the *Strong shades for text. The blue signal is the
+  // golden palette's Main (3.1:1 on the light surface, 5.8:1 on the dark
+  // one); the others are tone 60 of each seed-harmonized palette.
   static const Color signalBlue = AppGoldenPalette.main;
   static const Color signalAmber = Color(0xFFDA7638);
   static const Color signalGreen = Color(0xFF00A56E);

@@ -54,7 +54,7 @@ OutlinedButtonThemeData _buildOutlinedButtonTheme(ColorScheme scheme) {
   );
 }
 
-/// Text: secondary label (golden Light on dark, Dark on light), which stays
+/// Text: secondary label (Light on dark, Dark on light), which stays
 /// AA on every surface, dialogs included; no fill until hovered/pressed.
 TextButtonThemeData _buildTextButtonTheme(ColorScheme scheme) {
   return TextButtonThemeData(

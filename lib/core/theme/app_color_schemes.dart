@@ -82,7 +82,8 @@ class AppColorSchemes {
     onTertiary: Colors.white,
     tertiaryContainer: AppGoldenPalette.accent,
     onTertiaryContainer: AppGoldenPalette.dark,
-    inversePrimary: AppGoldenPalette.main,
+    // On the dark inverse surface (snack bars): Light is 5.6:1, Main only 4:1.
+    inversePrimary: AppGoldenPalette.light,
     surfaceTint: AppGoldenPalette.mainDeep,
   );
 

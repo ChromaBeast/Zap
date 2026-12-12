@@ -6,6 +6,12 @@ import 'package:zap/core/theme/app_color_schemes.dart';
 
 typedef _P = AppGoldenPalette;
 
+final _schemes = {
+  'light': AppColorSchemes.light,
+  'dark': AppColorSchemes.dark,
+  'superDark': AppColorSchemes.superDark,
+};
+
 /// Channels may differ by one step from HSB rounding.
 Matcher _closeTo(Color expected) => predicate<Color>((actual) {
       int channel(Color c, int shift) => (c.toARGB32() >> shift) & 0xFF;
@@ -73,12 +79,7 @@ void main() {
     }
 
     test('each brand role pairs with its on-colour', () {
-      for (final scheme in [
-        AppColorSchemes.light,
-        AppColorSchemes.dark,
-        AppColorSchemes.superDark,
-      ]) {
-        final name = scheme.brightness.name;
+      for (final MapEntry(key: name, value: scheme) in _schemes.entries) {
         expectAA(scheme.onPrimary, scheme.primary, '$name onPrimary');
         expectAA(scheme.onPrimaryContainer, scheme.primaryContainer,
             '$name onPrimaryContainer');
@@ -92,12 +93,7 @@ void main() {
     });
 
     test('primary on the base surfaces, secondary on every surface', () {
-      for (final scheme in [
-        AppColorSchemes.light,
-        AppColorSchemes.dark,
-        AppColorSchemes.superDark,
-      ]) {
-        final name = scheme.brightness.name;
+      for (final MapEntry(key: name, value: scheme) in _schemes.entries) {
         for (final surface in [
           scheme.surface,
           scheme.surfaceContainerLow,
