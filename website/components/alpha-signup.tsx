@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { links } from "@/app/content";
-import { Reveal } from "@/components/reveal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -41,18 +40,19 @@ export function AlphaSignup() {
   }
 
   return (
-    <section className="section" id="alpha">
-      <div className="container">
-        <Reveal>
-          <h2>Join the Android alpha</h2>
+    <section className="section" id="alpha" aria-labelledby="alpha-title">
+      <div className="container row">
+        <div className="side">
+          <h2 id="alpha-title">Join the Android alpha</h2>
           <p className="section-lede">
             Zap for Android is in closed testing on Google Play. Enter the email
             of the Google account you use on your Android device.
           </p>
-        </Reveal>
+        </div>
+        <div>
 
         {status === "done" ? (
-          <div className="mt-8 max-w-[560px] duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 rounded-xl border border-primary/30 bg-card/60 p-5">
+          <div className="max-w-[560px]">
             <h3 className="text-base font-semibold text-foreground">
               Request received for <span className="font-mono text-primary">{email}</span>
             </h3>
@@ -61,7 +61,7 @@ export function AlphaSignup() {
             </p>
           </div>
         ) : (
-          <form className="mt-8 max-w-[520px]" onSubmit={onSubmit} noValidate>
+          <form className="max-w-[520px]" onSubmit={onSubmit} noValidate>
             <label htmlFor="alpha-email" className="mb-2 block text-sm text-[var(--text-secondary)]">
               Google account email
             </label>
@@ -80,13 +80,13 @@ export function AlphaSignup() {
               <Button
                 type="submit"
                 disabled={status === "sending"}
-                className="h-11 rounded-[10px] px-6 text-[0.95rem] font-semibold motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-[0.98]"
+                className="h-11 rounded-[10px] px-6 text-[0.95rem] font-semibold"
               >
                 {status === "sending" ? "Sending..." : "Request access"}
               </Button>
             </div>
             <p
-              className="mt-2.5 min-h-[1.6em] text-[0.95rem] text-[var(--text-secondary)] motion-safe:animate-in motion-safe:fade-in"
+              className="mt-2.5 min-h-[1.6em] text-[0.95rem] text-[var(--text-secondary)]"
               role="status"
               aria-live="polite"
             >
@@ -94,6 +94,7 @@ export function AlphaSignup() {
             </p>
           </form>
         )}
+        </div>
       </div>
     </section>
   );

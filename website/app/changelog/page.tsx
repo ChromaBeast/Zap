@@ -4,7 +4,7 @@ import { links } from "@/app/content";
 import { changelog } from "./entries";
 
 export const metadata: Metadata = {
-  title: "Changelog · Zap",
+  title: "Changelog | Zap",
   description: "What changed in each Zap release for Android, Windows and macOS.",
   alternates: { canonical: "/changelog" },
 };
@@ -26,7 +26,6 @@ export default function ChangelogPage() {
     <main className="changelog-page">
       <section className="changelog-hero">
         <div className="changelog-hero-inner">
-          <p className="label">Changelog</p>
           <h1 className="changelog-title">What&apos;s new in Zap</h1>
           <p className="changelog-lead">
             Every release, newest first. Android updates arrive through Google

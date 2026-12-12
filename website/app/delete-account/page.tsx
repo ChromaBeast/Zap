@@ -32,7 +32,7 @@ export default function DeleteAccountPage() {
             Request Account & Data Deletion
           </h1>
           <p className="privacy-meta-text">
-            App: Zap &middot; Package: com.sheersh.zap &middot; Google Play Compliant
+            App: Zap, package com.sheersh.zap
           </p>
           <p className="privacy-lead-text">
             Your data belongs to you. Zap provides in-app and web-based methods to permanently delete your account, authentication credentials, and server-side profile data.

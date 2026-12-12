@@ -134,6 +134,13 @@ export const faq = [
   },
 ];
 
+export const specs = [
+  { label: "Direct transport", value: "WebRTC data channels, with an optional relay for networks that block direct connections" },
+  { label: "Nearby encryption", value: "X25519 key exchange, AES-GCM, verification-code pairing" },
+  { label: "Integrity", value: "SHA-256 checksum on every file when it arrives" },
+  { label: "Offline", value: "Same Wi-Fi network or a phone hotspot, no internet needed" },
+];
+
 export const platforms = [
   {
     name: "Windows",
