@@ -1,5 +1,7 @@
 # Tester release pre-flight (owner-only steps)
 
+> Status 2026-12-12: 1.0.91+102 is released (backend deployed, Android on internal + alpha, desktop published). Remaining open items: section 1 (key revocation), Play Console forms in section 3, and promoting Android to production. Details in `docs/audit_2027_progress.md` log.
+
 Do these in order. Agents cannot do them. Background and status:
 [`docs/audit_2027_progress.md`](audit_2027_progress.md) ("Owner actions required").
 Target: version `1.0.91+102`.
