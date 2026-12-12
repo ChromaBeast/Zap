@@ -163,6 +163,13 @@ void _registerAcceptCases() {
       await tester.pumpAndSettle();
       await tester.runAsync(flushPeerCallbacks);
       await tester.pumpAndSettle();
+      // The re-prompt is started without being awaited; on a slow runner it
+      // can land after one flush, so wait for it (bounded) before asserting.
+      for (var i = 0; i < 100 && storage.checks < 3; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pumpAndSettle();
+      }
 
       // Rechecked the chosen folder, then the default for the new prompt.
       expect(storage.checks, 3);
