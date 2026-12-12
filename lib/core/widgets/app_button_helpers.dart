@@ -71,7 +71,8 @@ class _ZapButtonColors {
         ),
       AppButtonVariant.ghost => _ZapButtonColors(
           background: Colors.transparent,
-          foreground: AppTokens.accentFor(context),
+          // Same role as text buttons: AA on every surface, dialogs included.
+          foreground: scheme.secondary,
           border: null,
         ),
       AppButtonVariant.destructive => _ZapButtonColors(

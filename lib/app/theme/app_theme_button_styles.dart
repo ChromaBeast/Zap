@@ -54,11 +54,12 @@ OutlinedButtonThemeData _buildOutlinedButtonTheme(ColorScheme scheme) {
   );
 }
 
-/// Text: primary label, no fill until hovered/pressed.
+/// Text: secondary label (golden Light on dark, Dark on light), which stays
+/// AA on every surface, dialogs included; no fill until hovered/pressed.
 TextButtonThemeData _buildTextButtonTheme(ColorScheme scheme) {
   return TextButtonThemeData(
     style: TextButton.styleFrom(
-      foregroundColor: scheme.primary,
+      foregroundColor: scheme.secondary,
       backgroundColor: Colors.transparent,
       minimumSize: const Size(0, 40),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),

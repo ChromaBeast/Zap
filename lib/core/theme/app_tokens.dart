@@ -6,7 +6,8 @@ export 'package:zap/core/theme/app_color_schemes.dart';
 
 enum AmbientMode { none, breathe, pulse, particles }
 
-/// Material 3 Expressive design tokens for Zap, Neutral colour scheme.
+/// Material 3 Expressive design tokens for Zap: Neutral surfaces with the
+/// golden-ratio brand palette ([AppGoldenPalette]).
 ///
 /// Colour roles (surfaces, ink, outline, primary) are not stored here: they
 /// come from [AppColorSchemes], read through `Theme.of(context).colorScheme`
@@ -19,8 +20,9 @@ class AppTokens {
 
   // Signal colours: tone 60 of each seed-harmonized palette, which keeps 3:1
   // UI contrast on both light and dark surfaces. Use [signalToneFor] or the
-  // *Strong shades for text.
-  static const Color signalBlue = Color(0xFF8B919F);
+  // *Strong shades for text. The blue signal is the golden palette's Main
+  // (3.1:1 on the light surface, 5.8:1 on the dark one).
+  static const Color signalBlue = AppGoldenPalette.main;
   static const Color signalAmber = Color(0xFFDA7638);
   static const Color signalGreen = Color(0xFF00A56E);
   static const Color signalRose = Color(0xFFFF5449);
@@ -254,7 +256,7 @@ class AppTokens {
   static Color borderFor(BuildContext context) => _scheme(context).outline;
 
   /// Brand fill that carries white text in every theme: the light scheme's
-  /// primary (6.4:1 with white).
+  /// primary, the golden palette's Main deep (7.1:1 with white).
   static Color get brandFill => AppColorSchemes.light.primary;
 
   /// Brand colour for selected controls (switches, checkboxes): the signal
