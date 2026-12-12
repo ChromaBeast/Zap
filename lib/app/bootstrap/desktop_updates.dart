@@ -28,7 +28,7 @@ Future<DesktopUpdateService?> configureDesktopUpdates() async {
   final saved = storage.read<String>('desktop.updateMode');
   final mode =
       DesktopUpdateMode.values.where((v) => v.name == saved).firstOrNull ??
-          DesktopUpdateMode.notify;
+          DesktopUpdateMode.automatic;
   final backend = DesktopUpdateClient(
     platform: Platform.isMacOS ? 'macos-universal' : 'windows-x64',
     feed: Uri.parse(Platform.isMacOS
