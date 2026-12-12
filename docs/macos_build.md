@@ -141,7 +141,7 @@ tag is never overwritten. A tag must match the stable `pubspec.yaml` version; is
 version for each release. See [the shared release setup](windows_release_checklist.md).
 Manual workflow dispatch defaults to `publish=false` for artifact validation.
 
-Settings offers manual checks, notify at startup (default), or automatic
+Settings offers manual checks, notify at startup, or automatic (default)
 installation at startup. Non-manual modes also check every six hours while
 running. Mac feeds use `macos-universal`; Windows feeds cannot install on Mac.
 The app validates the Ed25519 feed signature, version, URL, size and SHA-256,
