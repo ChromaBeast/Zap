@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { links } from "@/app/content";
 import { changelog } from "./entries";
 
-export const metadata: Metadata = {
-  title: "Changelog | Zap",
-  description: "What changed in each Zap release for Android, Windows and macOS.",
-  alternates: { canonical: "/changelog" },
-};
+export const metadata: Metadata = pageMetadata(
+  "/changelog",
+  "Changelog",
+  "What changed in each Zap release for Android, Windows and macOS.",
+);
 
 const releaseTag = (version: string) =>
   `https://github.com/ChromaBeast/Zap/releases/tag/v${version}`;

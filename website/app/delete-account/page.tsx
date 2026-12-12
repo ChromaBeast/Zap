@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Account & Data Deletion — Zap",
-  description:
-    "Request deletion of your Zap account (com.sheersh.zap) and associated data in compliance with Google Play Store policies.",
-};
+export const metadata: Metadata = pageMetadata(
+  "/delete-account",
+  "Delete your account and data",
+  "Request deletion of your Zap account (com.sheersh.zap) and the data linked to it, as Google Play requires.",
+);
 
 const mailtoUrl =
   "mailto:hello@sheershjaiswal.in?subject=" +

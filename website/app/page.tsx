@@ -27,9 +27,37 @@ export const revalidate = 3600;
 export default async function HomePage() {
   const release = await getLatestRelease();
   const hrefs = { windows: links.windows, macos: links.macos, alpha: "#alpha" };
+  const structuredData = [
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: "Zap",
+      url: "https://zap.sheershjaiswal.in/",
+      description:
+        "A direct file transfer app for Windows, macOS and Android. Send to your devices, friends or people nearby with no upload step.",
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "Windows, macOS, Android",
+      downloadUrl: "https://github.com/ChromaBeast/Zap/releases/latest",
+      ...(release ? { softwareVersion: release.tag.replace(/^v/, "") } : {}),
+      image: "https://zap.sheershjaiswal.in/opengraph-image",
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faq.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: { "@type": "Answer", text: item.a },
+      })),
+    },
+  ];
 
   return (
     <main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+      />
       <section className="hero container" id="top">
         <h1>Send files straight to the other device.</h1>
         <div className="hero-grid">

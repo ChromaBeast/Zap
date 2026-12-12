@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
+
+export const metadata: Metadata = pageMetadata(
+  "/privacy",
+  "Privacy policy",
+  "What Zap stores, which Google cloud services it uses, and how files move directly between devices.",
+);
 
 const intro =
   "Zap processes the information needed to provide accounts, discovery, notifications, and peer-to-peer transfers. This policy does not identify a separate legal entity because none is specified here.";
