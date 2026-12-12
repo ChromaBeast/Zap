@@ -27,13 +27,20 @@ const description =
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://zap.sheershjaiswal.in"),
-  title: "Zap: send files straight to the other device",
+  title: {
+    default: "Zap: send files straight to the other device",
+    template: "%s | Zap",
+  },
   description,
+  applicationName: "Zap",
+  alternates: { canonical: "/" },
   openGraph: {
     title: "Zap: send files straight to the other device",
     description,
     type: "website",
     siteName: "Zap",
+    url: "/",
+    locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Account & Data Deletion — Zap",
-  description:
-    "Request deletion of your Zap account (com.sheersh.zap) and associated data in compliance with Google Play Store policies.",
-};
+export const metadata: Metadata = pageMetadata(
+  "/delete-account",
+  "Delete your account and data",
+  "Request deletion of your Zap account (com.sheersh.zap) and the data linked to it, as Google Play requires.",
+);
 
 const mailtoUrl =
   "mailto:hello@sheershjaiswal.in?subject=" +
@@ -32,7 +33,7 @@ export default function DeleteAccountPage() {
             Request Account & Data Deletion
           </h1>
           <p className="privacy-meta-text">
-            App: Zap &middot; Package: com.sheersh.zap &middot; Google Play Compliant
+            App: Zap, package com.sheersh.zap
           </p>
           <p className="privacy-lead-text">
             Your data belongs to you. Zap provides in-app and web-based methods to permanently delete your account, authentication credentials, and server-side profile data.

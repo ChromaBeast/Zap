@@ -12,9 +12,6 @@ type LinkButtonProps = {
   className?: string;
 };
 
-const motion =
-  "motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] motion-safe:duration-200";
-
 export function LinkButton({
   href,
   children,
@@ -28,7 +25,6 @@ export function LinkButton({
       nativeButton={false}
       variant={variant}
       className={cn(
-        motion,
         small ? "h-9 px-4 text-sm" : "h-11 rounded-[10px] px-6 text-[0.95rem] font-semibold",
         className,
       )}

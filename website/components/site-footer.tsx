@@ -6,7 +6,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="container footer-inner">
         <p>
-          <strong>Zap</strong> &middot; Direct file transfer for Windows, macOS
+          <strong>Zap</strong>, direct file transfer for Windows, macOS
           and Android.
         </p>
         <nav aria-label="Footer">

@@ -56,6 +56,13 @@ export const security = [
   },
 ];
 
+export const heroShot = {
+  src: "/screenshots/home.webp",
+  alt: "Zap home screen with Send files, Receive and Scan QR actions, the Auto, Local and Remote connection choice, and two of your devices to send to.",
+  width: 904,
+  height: 1355,
+};
+
 export const screenshots = [
   {
     src: "/screenshots/01-share-anywhere.webp",
@@ -132,6 +139,13 @@ export const faq = [
     q: "How do I get the Android app?",
     a: "Request access in the Android alpha section below. Add your Google account email, join the tester group, then opt in on Google Play.",
   },
+];
+
+export const specs = [
+  { label: "Direct transport", value: "WebRTC data channels, with an optional relay for networks that block direct connections" },
+  { label: "Nearby encryption", value: "X25519 key exchange, AES-GCM, verification-code pairing" },
+  { label: "Integrity", value: "SHA-256 checksum on every file when it arrives" },
+  { label: "Offline", value: "Same Wi-Fi network or a phone hotspot, no internet needed" },
 ];
 
 export const platforms = [
