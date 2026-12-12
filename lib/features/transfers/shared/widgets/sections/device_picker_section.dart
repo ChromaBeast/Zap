@@ -230,7 +230,8 @@ class _TargetCardGrid extends StatelessWidget {
   }
 }
 
-/// Tinted pill on the brand container: "2 Nearby".
+/// Tinted pill on the brand container: the "Nearby" label with a count
+/// badge, so no sentence is built from translated words.
 class _NearbyCountChip extends StatelessWidget {
   const _NearbyCountChip(this.count);
 
@@ -246,13 +247,32 @@ class _NearbyCountChip extends StatelessWidget {
         color: scheme.secondaryContainer,
         borderRadius: BorderRadius.circular(AppTokens.rFull),
       ),
-      child: Text(
-        '$count ${AppCopy.text('ui301a1bca')}', // Nearby
-        style: AppTokens.bodyMd.copyWith(
-          color: scheme.onSecondaryContainer,
-          fontWeight: FontWeight.w500,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Text(
+          AppCopy.text('ui301a1bca'), // Nearby
+          style: AppTokens.bodyMd.copyWith(
+            color: scheme.onSecondaryContainer,
+            fontWeight: FontWeight.w500,
+          ),
         ),
-      ),
+        const SizedBox(width: AppTokens.space8),
+        Container(
+          constraints: const BoxConstraints(minWidth: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: BoxDecoration(
+            color: scheme.onSecondaryContainer,
+            borderRadius: BorderRadius.circular(AppTokens.rFull),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            '$count',
+            style: AppTokens.bodyMd.copyWith(
+              color: scheme.secondaryContainer,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ]),
     );
   }
 }

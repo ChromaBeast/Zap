@@ -167,13 +167,16 @@ class _TargetTrailing extends StatelessWidget {
       );
     }
     if (target.isOnline) {
-      // Same action as tapping the row; the pill just makes it visible.
+      // Same action as tapping the row; the pill just makes it visible, so
+      // it adds no extra screen reader node or tab stop.
       return ExcludeSemantics(
-        child: AppButton(
-          label: AppCopy.text('uif28e14cf'), // Send
-          size: AppButtonSize.small,
-          variant: AppButtonVariant.secondary,
-          onTap: target.onSendTap ?? target.onTap,
+        child: ExcludeFocus(
+          child: AppButton(
+            label: AppCopy.text('uif28e14cf'), // Send
+            size: AppButtonSize.small,
+            variant: AppButtonVariant.secondary,
+            onTap: target.onSendTap ?? target.onTap,
+          ),
         ),
       );
     }

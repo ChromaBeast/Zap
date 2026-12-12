@@ -42,8 +42,8 @@ class _ZapCardState extends State<AppCard> {
     // Design system card: 20 radius, soft neutral fill, no resting outline.
     // Elevated cards (sheets/popovers) sit on the elevated surface with a
     // soft shadow. A `glow` is rendered as an accent-tinted border, not a halo.
-    // The resting border stays 1px but transparent, so focus doesn't shift
-    // layout.
+    // The resting border stays 1px but transparent, so the card keeps the
+    // same size it had with the old hairline.
     final radius = BorderRadius.circular(widget.borderRadius ?? AppTokens.r20);
     final fill = widget.color ??
         (widget.elevated
