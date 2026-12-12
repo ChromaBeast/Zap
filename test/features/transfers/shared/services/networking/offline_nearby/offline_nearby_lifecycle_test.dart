@@ -5,6 +5,7 @@ import 'package:mockito/mockito.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
+import 'package:zap/shared/services/device/foreground_service_manager.dart';
 import 'package:zap/shared/services/system/storage/secure_storage_service.dart';
 import 'package:zap/shared/state/zap.dart';
 
@@ -25,6 +26,8 @@ void main() {
     await GetStorage.init();
   });
   setUp(() {
+    // A lease left by an earlier bundled file would skip the pause path.
+    ForegroundServiceManager.resetForTesting();
     Zap.reset();
     Zap.put<SecureStorageService>(_SecureStorage());
     service = LocalNearbyService(auth: _Auth(), deviceService: _Device());
