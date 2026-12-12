@@ -68,7 +68,7 @@ void main() {
     expect(find.text('Nearby phone'), findsOneWidget);
     expect(find.text('Ava'), findsNothing);
     expect(find.text('Bob'), findsOneWidget);
-    expect(find.text('2 Nearby'), findsOneWidget);
+    expect(find.text('3 Nearby'), findsOneWidget); // neighbor, Ava's, native
     await tester.tap(find.text('Neighbor PC'));
     await tester.tap(find.text('Saved laptop'));
     expect(workflow.sentNearby, ['neighbor']);
