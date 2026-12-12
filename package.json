@@ -11,6 +11,6 @@
     "invite": "bun scripts/invite_testers.mjs"
   },
   "dependencies": {
-    "next": "^16.2.0"
+    "next": "^16.5.1"
   }
 }
