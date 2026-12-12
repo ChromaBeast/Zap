@@ -3,15 +3,14 @@
 This is the source of truth for every coding harness. Read it once per task;
 if already in context, do not read it again. Harness entry files reference
 this guide rather than copy it.
-The iOS runner is being enabled (iOS 15+, Swift Package Manager with CocoaPods
-fallback); see `docs/ios_build.md` for build and device-setup requirements.
-
 Flutter P2P file sharing: Firebase-signaled WebRTC, friend request/session
-sharing, and offline LAN/hotspot sharing. Primary targets: Android + Windows.
-Web supports sign-in, friends and file sharing; native nearby discovery and
-background transfers remain platform-specific. See `docs/web_build.md`.
-Stack: Riverpod, custom Zap locator, GoRouter,
-Drift/GetStorage, flutter_webrtc, nsd, Firebase, Shorebird.
+sharing, and offline LAN/hotspot sharing. Primary targets: Android (Play
+tracks) and Windows; macOS ships via GitHub releases. Web supports sign-in,
+friends and file sharing; native nearby discovery and background transfers
+remain platform-specific (`docs/web_build.md`). The iOS runner compiles but has
+no device QA or release (`docs/ios_build.md`).
+Stack: Riverpod, custom Zap locator, GoRouter, Drift/GetStorage,
+flutter_webrtc, nsd, Firebase, Rust `native/zap_crypto`, Shorebird.
 
 ## Start with the task
 
@@ -68,8 +67,9 @@ Use the narrowest relevant test while iterating:
 For Dart changes, run `flutter analyze lib` (never bare `flutter analyze`) and
 `dart run scripts/check_dart_code_size.dart`.
 Before committing app changes, run the full suite once. CI order:
-code size → locator and empty-catch ratchets (`scripts/check_*.dart`) →
-`flutter analyze lib` → bundled tests (`dart run scripts/generate_test_bundle.dart`,
+`check_dart_code_size.dart` → `check_zap_locator_usage.dart` →
+`check_empty_catches.dart` → `flutter analyze lib` → Rust tests
+(`cargo test --release --locked` in `native/zap_crypto`) → bundled tests (`dart run scripts/generate_test_bundle.dart`,
 then `flutter test --coverage test/_bundle/*_bundle.dart`) →
 `dart run scripts/check_coverage.dart`. CI uses Flutter 3.50.1.
 The bundle runs every VM test file in a few shared isolates; a failure is
@@ -77,7 +77,8 @@ reported under the file's path as a group name, so re-run that file alone.
 A test file that leaks global state: reset it in
 `test/support/test_bundle_isolation.dart` or list the file in the script's
 `_ownIsolate`. Never edit or commit the generated `test/_bundle/`.
-Cloud function changes: run `npm test` in `functions/social_nudge`.
+Cloud function changes: run `npm test` in `functions/social_nudge` (rules tests:
+`npm run test:rules`, needs Firebase emulators).
 Use `flutter pub get` only when dependency/setup work requires it; regenerate
 code with `dart run build_runner build --delete-conflicting-outputs` as needed.
 
@@ -98,6 +99,6 @@ code with `dart run build_runner build --delete-conflicting-outputs` as needed.
 - Load skills only for relevant work. Do not preload unrelated design/media
   guides. Choose model/effort according to complexity when the harness allows.
 - For interrupted work, use a task-specific handoff based on
-  `docs/agent-handoff-template.md`; read one only when resuming that task.
+  `docs/agent-harness-setup.md` (Handoff template); read one only when resuming that task.
 - If your harness does not discover this file, explicitly load `AGENTS.md`
   before code work. Setup: `docs/agent-harness-setup.md` (on demand).

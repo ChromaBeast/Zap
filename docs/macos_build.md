@@ -2,7 +2,7 @@
 
 Zap has a native macOS runner, targeting macOS 12 or later. Release packaging
 requires both Apple Silicon and Intel slices and produces a universal DMG and
-ZIP. Build on a Mac with Xcode, Flutter 3.47.5 and CocoaPods; most plugins use
+ZIP. Build on a Mac with Xcode, Flutter 3.50.1 (the CI version) and CocoaPods; most plugins use
 Swift Package Manager, with CocoaPods fallback for `local_notifier`.
 
 ## Free distribution
@@ -27,8 +27,9 @@ experimental Mac build exposed this limitation. Window/startup checks alone
 cannot validate authentication.
 
 `python3 scripts/build_macos.py` applies a small **macOS-only compatibility
-patch** to the resolved Firebase Auth 12.19.0 and GoogleUtilities 8.1.x SDK
-sources. It selects the encrypted login Keychain, preserving macOS Keychain
+patch** to the resolved Firebase Auth and GoogleUtilities SDK
+sources (reviewed Firebase Auth versions are listed in
+`scripts/macos_keychain_compat.py`). It selects the encrypted login Keychain, preserving macOS Keychain
 access controls and system permission prompts. App-owned secrets use the same
 backend through the documented `MacOsOptions(usesDataProtectionKeychain: false)`.
 Credentials are never moved into preferences or plain files. iOS/Catalyst keep
@@ -122,13 +123,12 @@ For live debugging with the same Keychain compatibility, build with
 `build/macos/Build/Products/Debug/Zap.app`, then run `flutter attach -d macos`.
 Do not use a stock `flutter run` rebuild for free-build authentication testing.
 
-`.github/workflows/deploy_windows.yml` now builds **both desktop platforms**.
-Its existing name/path and repository secret names are retained for continuity.
-It uses the existing `WINDOWS_UPDATE_SIGNING_KEY` to sign the separate Mac feed;
-The steps that create, upload to and publish the release each mint a one-hour
-token from the Zap release GitHub App (`RELEASE_APP_CLIENT_ID` and
-`RELEASE_APP_PRIVATE_KEY`; see `docs/windows_release_checklist.md`). No GitHub
-token or private signing key is included in either application.
+`.github/workflows/deploy_windows.yml` (name "Deploy Desktop Artifacts") builds
+**both desktop platforms**; the `build_macos` job runs on `macos-latest`. It
+uses the existing `WINDOWS_UPDATE_SIGNING_KEY` to sign the separate Mac feed.
+Release steps use the workflow's own `GITHUB_TOKEN` (no GitHub App; see
+`docs/windows_release_checklist.md`). No GitHub token or private signing key is
+included in either application.
 
 When publishing, `prepare_release` first creates (or, on a re-run, reuses) a
 draft release in the public release repository. Each build then uploads its

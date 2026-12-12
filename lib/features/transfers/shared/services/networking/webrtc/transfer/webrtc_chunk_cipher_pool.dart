@@ -23,7 +23,7 @@ import '../models/webrtc_chunk_cipher.dart';
 /// Note: this is mutually exclusive with `cryptography_flutter`'s native AES.
 /// That plugin dispatches over platform channels, which are only available on
 /// the root isolate, so adopting it means deleting this pool rather than
-/// layering the two. See `docs/webrtc-transfer-crypto-followups.md`.
+/// layering the two. See `docs/security_audit_nearby_transport.md` (section 7).
 class WebRTCChunkCipherPool implements WebRTCChunkCipher {
   WebRTCChunkCipherPool({
     required Uint8List keyBytes,

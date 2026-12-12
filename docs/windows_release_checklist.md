@@ -1,10 +1,16 @@
 # Windows releases and updates
 
-Windows x64 and universal macOS builds use `.github/workflows/deploy_windows.yml`. The workflow
+Windows x64 and universal macOS builds use `.github/workflows/deploy_windows.yml`
+(workflow name "Deploy Desktop Artifacts"). The workflow
 produces `Zap-windows-x64-Setup.exe`, `windows-update.json`, and the macOS
 DMG/ZIP/feed described in [macOS builds](macos_build.md). They are
 published as releases of this repository:
 https://github.com/ChromaBeast/Zap/releases.
+
+Status (2026-12-12): v1.0.91 (1.0.91+102) is published as the latest release
+with signed update feeds. The Windows installer is **unsigned** (no Authenticode
+certificate), so SmartScreen shows an unknown-publisher warning. Owner open
+item: obtain a code-signing certificate and add the two secrets below.
 
 ## User behavior
 
@@ -39,15 +45,18 @@ Inno Setup installs per user under `%LOCALAPPDATA%\Programs\Zap`, normally
 without administrator access. The entire Flutter Release directory and Visual
 C++ runtime DLLs are bundled. During updates the installer waits for the
 original Zap PID to exit, rechecks the single-instance mutex before replacing
-files, and reopens Zap. An installer failure is recorded in `install.log`
+files, and reopens Zap. Setup adds a private-profile inbound firewall rule
+(`netsh`) only when it runs elevated; the default `PrivilegesRequired=lowest`
+install skips it (see `windows/packaging/zap.iss`). An installer failure is recorded in `install.log`
 inside the temporary `zap-update-*` directory; reopening the existing app lets
 the user retry. User data is outside the installation folder and is retained.
 
 Ed25519 signatures authenticate updates independently of Windows Authenticode.
 Without an Authenticode certificate, Windows can show an unknown-publisher or
-SmartScreen warning. This is still an unsigned Windows installer; do not claim
-otherwise. Configure `WINDOWS_PFX_BASE64` / `WINDOWS_PFX_PASSWORD` to enable
-installer Authenticode signing. Signing does not guarantee SmartScreen reputation.
+SmartScreen warning. The `WINDOWS_PFX_BASE64` and `WINDOWS_PFX_PASSWORD` Actions
+secrets are not set, so the installer is unsigned; do not claim otherwise.
+Add both secrets to enable signing in the workflow (signtool step). Signing does
+not guarantee SmartScreen reputation.
 
 ## One-time repository setup
 
@@ -73,17 +82,20 @@ python3 scripts/windows_release.py keygen \
 
 ## Building and publishing
 
-CI uses Flutter 3.47.5. Local Windows builds need Visual Studio 2022 with
+CI uses Flutter 3.50.1 (`FLUTTER_VERSION` in the workflow, same as `pr_checks.yml`). Local Windows builds need Visual Studio 2022 with
 Desktop development with C++, the Windows SDK, Inno Setup 6, and OpenSSL 3.
 Run the workflow manually with **publish=false** to validate an installer
-without publishing. It runs lengths → analyze → tests/coverage and signing
-script tests, builds, packages, signs the feed, then smoke-tests install,
+without publishing. It runs code size → analyze → locator and empty-catch checks →
+bundled tests/coverage → script tests, then builds, packages, signs the feed, then smoke-tests install,
 update wait/relaunch, and uninstall on Windows. Such unpublished runs keep
 their installers as workflow artifacts for one day; publishing runs store none.
+The Windows job has an "Ensure unzip is available" step because the
+`windows-latest` image no longer ships `unzip`, which the Flutter setup action
+needs (added after the v1.0.91 tag run failed with exit 127).
 
 For a release, increase `version:` in `pubspec.yaml`, including its numeric
-build number (for example `1.0.52+63`), commit the release changes, and push the
-matching tag (`v1.0.52`). The tag publishes the desktop builds and also triggers
+build number (for example `1.0.91+102`), commit the release changes, and push the
+matching tag (`v1.0.91`). The tag publishes the desktop builds and also triggers
 the Android workflow; the manual workflow with **publish=true** does the same
 for an existing version. Publishing creates a draft first, each build uploads
 its installer and feed straight onto it, and only once both platforms' assets

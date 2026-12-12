@@ -1,4 +1,6 @@
-# Zap tester guide (build 1.0.91+102)
+# Zap tester guide
+
+Released build: 1.0.91+102 (2026-12-12), Android closed testing and GitHub desktop release. Release status and owner steps: [`audit_2027_progress.md`](audit_2027_progress.md).
 
 Zap sends files directly between devices: over the internet with friends
 (WebRTC, encrypted), or offline over Wi-Fi/hotspot to nearby devices.
@@ -9,7 +11,7 @@ Main targets are Android and Windows. This build is a pre-release; expect rough 
 | Platform | How |
 |---|---|
 | Android 9+ (alpha) | Request access at the Android alpha section of the Zap website, join the Google group `zap-alpha`, then opt in at <https://play.google.com/apps/testing/com.sheersh.zap> and install from Google Play. |
-| Windows / macOS | Download the installer from the project's GitHub Releases page. Windows may show a SmartScreen and a firewall prompt: allow private networks so nearby transfers work. |
+| Windows / macOS | Download the installer from the project's GitHub Releases page. The Windows installer is unsigned, so SmartScreen shows an unknown-publisher warning (choose More info, Run anyway). A firewall prompt may also appear: allow private networks so nearby transfers work. |
 | Web | Browser build, see `docs/web_build.md`. Sign-in, friends and sharing work; nearby discovery and background transfers do not. |
 | iOS | Not ready for testing (see limitations). |
 

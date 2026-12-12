@@ -1,6 +1,7 @@
 # Browser build and persistence setup
 
-Use the Flutter SDK compatible with this checkout and run `flutter pub get`
+Use the Flutter SDK compatible with this checkout (CI uses 3.50.1, see
+`FLUTTER_VERSION` in `.github/workflows/pr_checks.yml`) and run `flutter pub get`
 after dependency changes. Python 3 is useful for local serving; Dart performs
 asset setup. No Firebase CLI login or hosting publication is needed to build.
 
@@ -60,7 +61,12 @@ Generated assets, compiler sidecars and configuration are ignored by Git.
 SQLite digest for the build. Network access to GitHub's public release API
 and asset host is required (cached SQLite is reused when its digest matches).
 
-CI can run the same wrapper after dependency resolution and its normal checks.
+`pr_checks.yml` currently runs only a bare `flutter build web --no-pub` compile
+check, not this wrapper. `.agent/workflows/distribute-dev-web.md` also uses a
+bare `flutter build web` before `firebase deploy --only hosting:app`
+(Firebase Hosting target `app` serves `build/web`, see `firebase.json`); a
+deployable build needs the wrapper above, otherwise the SQLite/Drift assets and
+`firebase-web-config.js` are missing.
 Archive the complete `build/web/` directory, including `sqlite3.wasm`,
 `drift_worker.dart.js`, `drift_assets.json`, and `firebase-web-config.js`.
 A bare `flutter build web` does **not** generate these assets or validate
