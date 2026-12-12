@@ -1,9 +1,12 @@
 import 'package:zap/core/theme/app_directional_icons.dart';
 import 'package:zap/l10n/app_copy.dart';
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/theme/desktop_platform.dart';
+import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Widget? title;
@@ -15,6 +18,10 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool centerTitle;
   final bool blur;
 
+  /// Desktop only: widest the bar's content may be (match the body's
+  /// `ResponsiveContent.maxWidth`); defaults to the shared content width.
+  final double? contentMaxWidth;
+
   const AppAppBar({
     super.key,
     this.title,
@@ -25,6 +32,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.transparent = true,
     this.centerTitle = false,
     this.blur = true,
+    this.contentMaxWidth,
   });
 
   @override
@@ -48,19 +56,24 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
       );
     }
 
+    final desktop = isDesktopTarget && leading == null;
     final appBar = AppBar(
-      title: title ??
-          (titleText != null
-              ? Text(
-                  titleText!,
-                  style: AppTokens.titleLg.copyWith(
-                    color: AppTokens.textFor(context),
-                  ),
-                )
-              : null),
-      leading: leadingWidget,
+      title: desktop
+          ? _desktopTitle(context, leadingWidget)
+          : title ??
+              (titleText != null
+                  ? Text(
+                      titleText!,
+                      style: AppTokens.titleLg.copyWith(
+                        color: AppTokens.textFor(context),
+                      ),
+                    )
+                  : null),
+      leading: desktop ? null : leadingWidget,
+      automaticallyImplyLeading: !desktop,
+      titleSpacing: desktop ? 0 : null,
       leadingWidth: leading != null ? 64 : null,
-      actions: actions,
+      actions: desktop ? null : actions,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: centerTitle,
@@ -90,6 +103,56 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
     );
+  }
+
+  /// Desktop: back button, page-size title and actions share the body's
+  /// content width and padding instead of hugging the window edges.
+  Widget _desktopTitle(BuildContext context, Widget? back) {
+    final headline = title != null
+        ? FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: title,
+          )
+        : Text(
+            titleText ?? '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTokens.displayMd.copyWith(
+              color: AppTokens.textFor(context),
+              letterSpacing: AppTokens.trackingTight,
+            ),
+          );
+    return LayoutBuilder(builder: (context, constraints) {
+      final width = constraints.maxWidth;
+      final boxWidth = math.min(
+        width,
+        contentMaxWidth ?? appContentMaxWidthFor(width),
+      );
+      final inset = appHorizontalPaddingFor(boxWidth);
+      return Align(
+        alignment: Alignment.center,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: boxWidth,
+          ),
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: math.max(0, inset - 12),
+              end: math.max(0, inset - 8),
+            ),
+            child: Row(children: [
+              if (back != null) ...[
+                back,
+                const SizedBox(width: AppTokens.space8),
+              ],
+              Expanded(child: headline),
+              if (actions != null) ...actions!,
+            ]),
+          ),
+        ),
+      );
+    });
   }
 
   @override

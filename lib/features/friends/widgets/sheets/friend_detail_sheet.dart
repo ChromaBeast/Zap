@@ -200,6 +200,8 @@ class _FriendDetailSheetState extends State<FriendDetailSheet> {
           }),
         ),
         const SizedBox(height: AppTokens.space16),
+        FriendDetailStats(friend: _friend),
+        const SizedBox(height: AppTokens.space20),
         FriendDetailActionChips(actions: _actions()),
       ],
     );

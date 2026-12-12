@@ -28,17 +28,18 @@ Future<T?> _showZapBottomSheet<T>(
   final ctx = Zap.context;
   if (ctx == null) return Future<T?>.value();
   _activeOverlaysCount++;
-  return showModalBottomSheet<T>(
+  return showAdaptiveSheet<T>(
     context: ctx,
     isScrollControlled: isScrollControlled,
     useSafeArea: !ignoreSafeArea,
     backgroundColor: backgroundColor,
-    builder: (_) => Align(
+    builder: (_) => widget,
+    mobileWrapper: (_, child) => Align(
       alignment: Alignment.bottomCenter,
       heightFactor: 1,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: appSheetMaxWidth(ctx)),
-        child: widget,
+        child: child,
       ),
     ),
   ).then((value) {

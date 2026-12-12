@@ -47,6 +47,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
       padding: EdgeInsets.zero,
       safeArea: false,
       appBar: AppAppBar(
+        contentMaxWidth: 760,
         titleText: AppCopy.text('ui37cb16ff'),
         actions: [
           if (_isRefreshing)

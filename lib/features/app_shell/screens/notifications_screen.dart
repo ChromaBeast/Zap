@@ -35,6 +35,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       ambient: AmbientMode.none,
       padding: EdgeInsets.zero,
       appBar: AppAppBar(
+        contentMaxWidth: 840,
         titleText: AppCopy.text('uid3c61db7'),
         blur: true,
       ),

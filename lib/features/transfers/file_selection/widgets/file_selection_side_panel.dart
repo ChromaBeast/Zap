@@ -2,6 +2,7 @@ import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/theme/desktop_platform.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
@@ -66,22 +67,24 @@ class FileSelectionSidePanel extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: AppTokens.space8),
-            AppButton(
-              fullWidth: true,
-              icon: hasFiles ? LucideIcons.send : LucideIcons.plus,
-              label: hasFiles
-                  ? AppCopy.text('uif2d8afbf')
-                  : AppCopy.text('uidd45c7bb'),
-              onTap: hasFiles
-                  ? () => controller.showSendTargetPicker(
-                        pickIfEmpty: false,
-                        allowChangeFiles: false,
-                      )
-                  : () => controller.pickFilesForSend(
-                        replaceSelection: true,
-                        allowRecentSuggestions: false,
-                      ),
-            ),
+            // Desktop: the drop zone already offers Add files while empty.
+            if (hasFiles || !isDesktopTarget)
+              AppButton(
+                fullWidth: true,
+                icon: hasFiles ? LucideIcons.send : LucideIcons.plus,
+                label: hasFiles
+                    ? AppCopy.text('uif2d8afbf')
+                    : AppCopy.text('uidd45c7bb'),
+                onTap: hasFiles
+                    ? () => controller.showSendTargetPicker(
+                          pickIfEmpty: false,
+                          allowChangeFiles: false,
+                        )
+                    : () => controller.pickFilesForSend(
+                          replaceSelection: true,
+                          allowRecentSuggestions: false,
+                        ),
+              ),
           ],
         );
       }),

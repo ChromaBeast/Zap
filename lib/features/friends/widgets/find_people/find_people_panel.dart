@@ -140,8 +140,14 @@ class FindPeopleResultTile extends StatelessWidget {
           AppCopy.text('uiFriendRequestReceived'),
           FriendPillTone.accent
         ),
-      FriendRelationshipState.self => (AppCopy.text('uiYou'), FriendPillTone.neutral),
-      FriendRelationshipState.eligible => (AppCopy.text('uiAdd'), FriendPillTone.accent),
+      FriendRelationshipState.self => (
+          AppCopy.text('uiYou'),
+          FriendPillTone.neutral
+        ),
+      FriendRelationshipState.eligible => (
+          AppCopy.text('uiAdd'),
+          FriendPillTone.accent
+        ),
     };
 
     return Container(

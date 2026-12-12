@@ -4,6 +4,7 @@ import 'package:zap/features/transfers/history/models/history_category_match.dar
 import 'package:zap/features/transfers/history/models/history_filter_models.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/theme/desktop_platform.dart';
 
 class HistoryCategoryChips extends StatelessWidget {
   final HistoryFeatureState controller;
@@ -47,6 +48,8 @@ class HistoryCategoryChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Desktop's narrow list pane wraps chips instead of clipping them.
+    if (isDesktopTarget) return _wrapped(context);
     return Container(
       // Min-height so chips can grow at larger text scales instead of
       // clipping labels like 'Music & Audio'.
@@ -77,6 +80,24 @@ class HistoryCategoryChips extends StatelessWidget {
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _wrapped(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      // Start-aligned like the header above it (the Column would centre it).
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final category in HistoryCategory.values)
+              _categoryChip(context, category),
+          ],
         ),
       ),
     );

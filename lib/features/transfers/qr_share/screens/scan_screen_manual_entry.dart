@@ -3,7 +3,7 @@ part of 'scan_screen.dart';
 extension _ScanScreenManualEntry on _ScanScreenState {
   void _showManualEntrySheet() {
     final textController = TextEditingController();
-    showModalBottomSheet<void>(
+    showAdaptiveSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

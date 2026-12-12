@@ -58,7 +58,8 @@ class _AddFriendScreenState extends ConsumerState<AddFriendScreen> {
     final controller = ref.watch(friendsStateProvider);
     return AppScaffold(
       ambient: AmbientMode.none,
-      appBar: AppAppBar(titleText: AppCopy.text('uif955511d')),
+      appBar: AppAppBar(
+          contentMaxWidth: 840, titleText: AppCopy.text('uif955511d')),
       body: ResponsiveContent(
         maxWidth: 840,
         padding: EdgeInsets.zero,

@@ -94,6 +94,5 @@ String? askToResendHint(ActiveTransfer transfer) {
 
 Future<void> copyResendRequest(ActiveTransfer transfer) async {
   await Clipboard.setData(ClipboardData(text: resendRequestMessage(transfer)));
-  AppToast.success(
-      AppCopy.text('uiResendMessageCopied'));
+  AppToast.success(AppCopy.text('uiResendMessageCopied'));
 }

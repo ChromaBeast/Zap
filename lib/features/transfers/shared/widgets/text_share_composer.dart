@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/core/theme/desktop_platform.dart';
+import 'package:zap/core/widgets/adaptive_sheet.dart';
+import 'package:zap/core/widgets/app_sheet_header.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/share/share_content_service.dart';
 import 'package:zap/shared/models/share_content_kind.dart';
@@ -13,7 +16,7 @@ class TextShareComposer extends StatefulWidget {
   const TextShareComposer({super.key, this.initialText = ''});
   final String initialText;
   static Future<void> show(BuildContext context, {String initialText = ''}) =>
-      showModalBottomSheet<void>(
+      showAdaptiveSheet<void>(
           context: context,
           isScrollControlled: true,
           builder: (_) => TextShareComposer(initialText: initialText));
@@ -107,8 +110,13 @@ class _TextShareComposerState extends State<TextShareComposer> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(AppCopy.text('ui8f185e21'),
-                  style: Theme.of(context).textTheme.titleLarge),
+              Row(children: [
+                Expanded(
+                    child: Text(AppCopy.text('ui8f185e21'),
+                        style: Theme.of(context).textTheme.titleLarge)),
+                if (isDesktopTarget)
+                  AppSheetCloseButton(onPressed: () => Navigator.pop(context)),
+              ]),
               const SizedBox(height: 16),
               SegmentedButton<ShareContentKind>(
                   segments: [

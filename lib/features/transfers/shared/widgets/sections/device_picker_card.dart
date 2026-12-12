@@ -93,9 +93,8 @@ class _TargetLeading extends StatelessWidget {
       iconSize: 24,
       tone: HomeTone.neutral,
       background: online ? scheme.primaryContainer : null,
-      foreground: online
-          ? scheme.onPrimaryContainer
-          : AppTokens.mutedTextFor(context),
+      foreground:
+          online ? scheme.onPrimaryContainer : AppTokens.mutedTextFor(context),
     );
   }
 }
