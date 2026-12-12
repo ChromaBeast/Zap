@@ -33,6 +33,8 @@ class FriendListTile extends StatelessWidget {
       final email = friend.friendEmail.trim();
       final subtitle =
           online ? (email == label ? null : email) : AppCopy.text('uif42ffecf');
+      final statusText =
+          online ? AppCopy.text('uibc3b88aa') : AppCopy.text('uif42ffecf');
       final radius = BorderRadius.circular(AppTokens.r16);
 
       return Material(
@@ -47,29 +49,43 @@ class FriendListTile extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
             child: Row(
               children: [
-                Semantics(
-                  label: online
-                      ? AppCopy.text('uibc3b88aa')
-                      : AppCopy.text('uif42ffecf'),
-                  child: FriendAvatar(
-                    label: label,
-                    photoUrl: friend.photoUrl,
-                    online: online,
-                  ),
-                ),
-                const SizedBox(width: 12),
                 Expanded(
-                  child: FriendTileText(title: label, subtitle: subtitle),
-                ),
-                if (friend.isFavorite) ...[
-                  Icon(
-                    Icons.star_rounded,
-                    size: 16,
-                    color: AppTokens.warningStrong,
-                    semanticLabel: AppCopy.text('ui7c6c19ed'),
+                  // One announcement: name, presence and favorite. The action
+                  // buttons stay separate focus targets.
+                  child: Semantics(
+                    container: true,
+                    button: onTap != null,
+                    onTap: onTap,
+                    label: [
+                      label,
+                      statusText,
+                      if (friend.isFavorite) AppCopy.text('ui7c6c19ed'),
+                    ].join(', '),
+                    excludeSemantics: true,
+                    child: Row(
+                      children: [
+                        FriendAvatar(
+                          label: label,
+                          photoUrl: friend.photoUrl,
+                          online: online,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: FriendTileText(
+                              title: label, subtitle: subtitle ?? statusText),
+                        ),
+                        if (friend.isFavorite) ...[
+                          Icon(
+                            Icons.star_rounded,
+                            size: 16,
+                            color: AppTokens.warningStrong,
+                          ),
+                          const SizedBox(width: 4),
+                        ],
+                      ],
+                    ),
                   ),
-                  const SizedBox(width: 4),
-                ],
+                ),
                 if (onSend != null)
                   FriendIconButton(
                     icon: LucideIcons.send,
@@ -98,7 +114,7 @@ String friendLabel(Friend friend) {
   if (email.contains('@')) {
     return email.split('@').first.toLowerCase();
   }
-  return email.isNotEmpty ? email : 'Friend';
+  return email.isNotEmpty ? email : AppCopy.text('uiTargetFriendFallback');
 }
 
 class _FriendTileMenu extends StatelessWidget {

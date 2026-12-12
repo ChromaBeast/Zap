@@ -71,8 +71,7 @@ extension FriendsServiceProfiles on FriendsService {
           data['photoURL'] as String? ?? data['photoUrl'] as String?;
       final nextName =
           liveName.isNotEmpty ? liveName : current.friendDisplayName;
-      final nextEmail =
-          liveEmail.isNotEmpty ? liveEmail : current.friendEmail;
+      final nextEmail = liveEmail.isNotEmpty ? liveEmail : current.friendEmail;
 
       if (nextName == current.friendDisplayName &&
           nextEmail == current.friendEmail &&

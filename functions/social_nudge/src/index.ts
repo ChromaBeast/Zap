@@ -1,4 +1,6 @@
 import * as admin from "firebase-admin";
+// Must stay first among local imports: it sets defaults the functions read.
+import "./global_options";
 import { SocialNudge } from "./social_nudge_callable";
 import {
   CancelTransferSession,

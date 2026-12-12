@@ -93,14 +93,15 @@ mixin _RemoteSharePickerFileSelectionMixin
 
     if (previous.isNotEmpty) {
       AppToast.info(
-        AppCopy.count(previous.length, 'uiSelectionClearedOne',
-            'uiSelectionClearedMany'),
+        AppCopy.count(
+            previous.length, 'uiSelectionClearedOne', 'uiSelectionClearedMany'),
         actionLabel: AppCopy.text('uiUndo'),
         onAction: restore,
       );
     }
     return restore;
   }
+
   void reorderSelectedFiles(List<ShareableFile> files) {
     selectionSortMode.value = SelectionSortMode.manual;
     selectedFiles
@@ -139,8 +140,8 @@ mixin _RemoteSharePickerFileSelectionMixin
       }
       AppToast.success(
         AppCopy.text('ui835808fb'),
-        detail: AppCopy.count(files.length, 'uiFilesQueuedOne', 'ui856d5122',
-            [device.name]),
+        detail: AppCopy.count(
+            files.length, 'uiFilesQueuedOne', 'ui856d5122', [device.name]),
       );
     } catch (e) {
       ErrorFeedbackMapper.showToast(
@@ -173,8 +174,11 @@ mixin _RemoteSharePickerFileSelectionMixin
             .sendToFriend(friend, files, mode: sendMode.value);
       } else {
         if (sendMode.value == TransferSendMode.local) {
-          throw StateError(
-              'Local connection unavailable. Choose a nearby device on the same Wi-Fi or use Internet.');
+          AppToast.error(
+            AppCopy.text('ui8f6e8163'),
+            detail: AppCopy.text('uiLocalConnectionUnavailableDetail'),
+          );
+          return;
         }
         await Zap.find<FriendShareRuntimeService>().queueSendBatch(
           files,
@@ -190,8 +194,8 @@ mixin _RemoteSharePickerFileSelectionMixin
 
       AppToast.success(
         AppCopy.text('ui835808fb'),
-        detail: AppCopy.count(files.length, 'uiFilesQueuedOne', 'ui856d5122',
-            [friendName]),
+        detail: AppCopy.count(
+            files.length, 'uiFilesQueuedOne', 'ui856d5122', [friendName]),
       );
     } catch (e) {
       ErrorFeedbackMapper.showToast(
@@ -229,8 +233,8 @@ mixin _RemoteSharePickerFileSelectionMixin
       }
       AppToast.success(
         AppCopy.text('ui835808fb'),
-        detail: AppCopy.count(files.length, 'uiFilesQueuedOne', 'ui856d5122',
-            [peer.displayName]),
+        detail: AppCopy.count(
+            files.length, 'uiFilesQueuedOne', 'ui856d5122', [peer.displayName]),
       );
       return true;
     } catch (e) {

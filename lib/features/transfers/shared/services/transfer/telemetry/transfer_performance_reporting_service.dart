@@ -3,28 +3,25 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_performance/firebase_performance.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
 import 'package:zap/shared/services/system/analytics/analytics_service.dart';
+import 'package:zap/shared/services/system/analytics/telemetry_consent.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
 
 /// Collects connection phase timings and reports them to Firebase Performance
 /// and Crashlytics when the user has opted in to product improvement telemetry.
 class TransferPerformanceReportingService {
-  static const String storageKey = 'help_improve_product';
+  static const String storageKey = TelemetryConsent.storageKey;
 
   /// Whether the user has opted in to sharing performance metrics.
-  /// Defaults to true (opt-out).
-  static bool isEnabled() {
-    return GetStorage().read<bool>(storageKey) ?? true;
-  }
+  /// Defaults to false (opt-in); unset means no collection.
+  static bool isEnabled() => TelemetryConsent.isEnabled();
 
-  /// Sets the user's preference for sharing performance metrics.
-  static void setEnabled(bool enabled) {
-    GetStorage().write(storageKey, enabled);
-  }
+  /// Sets the user's preference and applies it to Firebase SDKs.
+  static Future<void> setEnabled(bool enabled) =>
+      TelemetryConsent.setEnabled(enabled);
 
   /// Extracts connection phase timings from WebRTC debug events and emits a trace.
   static Future<void> reportTransfer({

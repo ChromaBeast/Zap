@@ -1,0 +1,6 @@
+• Files from friends now ask before saving, and risky file types show a warning.
+• Usage analytics are off unless you opt in.
+• QR scanning fixes.
+• Clearer transfer progress and time remaining, plus better screen reader support.
+• Stronger protection for nearby transfers.
+• Translated into 14 languages.

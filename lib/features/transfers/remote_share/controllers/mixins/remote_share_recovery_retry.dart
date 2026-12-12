@@ -36,7 +36,8 @@ extension _RemoteShareRecoveryRetry on _RemoteShareRecoveryMixin {
     );
     await _sendDirectFilesToTargetBatch(
       this,
-      files: files.map((file) => file.toShareableFile()).toList(growable: false),
+      files:
+          files.map((file) => file.toShareableFile()).toList(growable: false),
       targetUid: job.stringMeta('targetUid') ?? '',
       targetDeviceId: job.stringMeta('targetDeviceId') ?? '',
       displayName: job.stringMeta('displayName') ?? 'Device',

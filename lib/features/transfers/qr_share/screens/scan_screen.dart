@@ -5,10 +5,13 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
+import 'package:zap/features/friends/models/person_link.dart';
 import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
+import 'package:zap/features/transfers/qr_share/services/scan_code_gate.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
@@ -56,41 +59,60 @@ class _ScanScreenState extends State<ScanScreen> {
     super.dispose();
   }
 
+  /// One message per rejected code, not one per camera frame.
+  final ScanCodeGate _gate = ScanCodeGate();
+
   void _handleBarcode(BarcodeCapture capture) {
     if (_isProcessing || _success) return;
-    final barcode = capture.barcodes.firstOrNull;
-    if (barcode?.rawValue != null) {
-      final code = barcode!.rawValue!;
-      if (code.startsWith('Zap://connect') || code.startsWith('Zap://person')) {
-        final target = _qrManager.parseConnectionTarget(code);
-        if (target != null) {
-          setState(() {
-            _success = true;
-            _detectedName = target.displayName;
-          });
-          _handleConnectionCode(code);
-        }
-      }
+    final code = capture.barcodes.firstOrNull?.rawValue?.trim();
+    if (code == null || code.isEmpty || !_gate.allows(code)) return;
+
+    switch (classifyScannedCode(code)) {
+      case ScannedCodeKind.connect:
+        _handleConnectionCode(code);
+      case ScannedCodeKind.person:
+        _gate.reject(code);
+        AppToast.info(
+          AppCopy.text('uiFriendCodeScanHint'),
+          actionLabel: AppCopy.text('uif955511d'),
+          onAction: () => Zap.toNamed(
+            AppRoutes.addFriend,
+            arguments: PersonLink.tryParse(code),
+          ),
+        );
+      case ScannedCodeKind.foreign:
+        _gate.reject(code);
+        AppToast.error(AppCopy.text('uiInvalidQrCode'));
     }
   }
 
   Future<void> _handleConnectionCode(String rawCode) async {
     setState(() => _isProcessing = true);
-    final target = _qrManager.parseConnectionTarget(rawCode);
+    String? reason;
+    final target = _qrManager.parseConnectionTarget(
+      rawCode,
+      onError: (message) => reason = message,
+    );
     if (target == null) {
+      _gate.reject(rawCode);
       setState(() {
         _isProcessing = false;
         _success = false;
-        _errorMessage = AppCopy.text('uiInvalidQrCode');
+        _errorMessage = reason ?? AppCopy.text('uiInvalidQrCode');
       });
       return;
     }
+    setState(() {
+      _success = true;
+      _detectedName = target.displayName;
+    });
 
     // Never auto-send: the QR could be a swapped sticker. Let the user
     // confirm the device name before any files move.
     final confirmed = await _qrManager.confirmQrSend(target);
     if (!confirmed) {
       if (!mounted) return;
+      _gate.reject(rawCode);
       setState(() {
         _isProcessing = false;
         _success = false;
@@ -101,6 +123,7 @@ class _ScanScreenState extends State<ScanScreen> {
     final sent = await _remoteShare.sendSelectedFilesToQrTarget(target);
     if (sent && mounted) {
       await Future.delayed(const Duration(milliseconds: 1500));
+      if (!mounted) return;
       Zap.back(result: true);
       return;
     }
@@ -175,6 +198,32 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 }
 
+class _TorchButton extends StatelessWidget {
+  const _TorchButton({required this.controller});
+
+  final MobileScannerController? controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = this.controller;
+    if (controller == null) return const SizedBox.shrink();
+    return ValueListenableBuilder<MobileScannerState>(
+      valueListenable: controller,
+      builder: (context, state, _) {
+        final on = state.torchState == TorchState.on;
+        final label = AppCopy.text(on ? 'uiTorchOff' : 'uiTorchOn');
+        return AppIconButton(
+          icon: on ? Icons.flash_on_rounded : Icons.flash_off_rounded,
+          tooltip: label,
+          semanticLabel: label,
+          color: on ? AppTokens.signalBlue : null,
+          onTap: () => controller.toggleTorch(),
+        );
+      },
+    );
+  }
+}
+
 class _ScanTopBar extends StatelessWidget {
   const _ScanTopBar({
     required this.cameraReady,
@@ -206,10 +255,7 @@ class _ScanTopBar extends StatelessWidget {
           ),
           actions: [
             if (cameraReady && !AppPlatform.isWeb)
-              AppIconButton(
-                icon: Icons.flash_on_rounded,
-                onTap: () => scannerController?.toggleTorch(),
-              ),
+              _TorchButton(controller: scannerController),
             if (cameraReady) ...[
               const SizedBox(width: AppTokens.space8),
               AppIconButton(

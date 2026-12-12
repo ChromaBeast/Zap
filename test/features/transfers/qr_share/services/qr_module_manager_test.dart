@@ -16,7 +16,8 @@ void main() {
   group('QRModuleManager.parseConnectionTarget', () {
     test('successfully parses valid connection URI', () {
       final manager = QRModuleManager.to;
-      const uri = 'Zap://connect?id=dev-abc-12345&name=Work%20Laptop&uid=user-xyz-987';
+      const uri =
+          'Zap://connect?id=dev-abc-12345&name=Work%20Laptop&uid=user-xyz-987';
 
       final target = manager.parseConnectionTarget(uri);
 
@@ -56,6 +57,19 @@ void main() {
       final target = manager.parseConnectionTarget(uri);
 
       expect(target, isNull);
+    });
+
+    test('onError receives the single failure message instead of a toast',
+        () {
+      final messages = <String>[];
+      final target = QRModuleManager.to.parseConnectionTarget(
+        'zap://connect?name=Phone&uid=uid-002',
+        onError: messages.add,
+      );
+
+      expect(target, isNull);
+      expect(messages, hasLength(1));
+      expect(messages.single, isNotEmpty);
     });
   });
 }

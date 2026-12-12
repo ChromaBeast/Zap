@@ -13,9 +13,13 @@ import 'package:zap/shared/services/system/permission/service/permission_service
 import 'package:zap/shared/state/zap.dart';
 
 class FakePermissionService extends AppResource implements PermissionService {
+  bool throwOnProbe = false;
+
   @override
-  Future<NotificationPermissionState> getNotificationPermissionState() async =>
-      NotificationPermissionState.granted;
+  Future<NotificationPermissionState> getNotificationPermissionState() async {
+    if (throwOnProbe) throw StateError('probe failed');
+    return NotificationPermissionState.granted;
+  }
 
   @override
   Future<bool> isStoragePermissionGranted() async => true;
@@ -251,6 +255,19 @@ void main() {
       expect(find.text('First setup'), findsOneWidget);
       expect(find.text('More things to try'), findsOneWidget);
       expect(find.text("I'll finish later"), findsOneWidget);
+    });
+
+    testWidgets('leaves the skeleton when a permission probe throws',
+        (tester) async {
+      await Zap.delete<PermissionService>(force: true);
+      Zap.put<PermissionService>(FakePermissionService()..throwOnProbe = true);
+      await tester.pumpWidget(
+        const MaterialApp(home: SetupChecklistScreen()),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+
+      expect(find.text('First setup'), findsOneWidget);
     });
   });
 }

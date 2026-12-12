@@ -50,7 +50,9 @@ TransferNotificationStage inferTransferNotificationStage({
       normalized.contains('accept')) {
     return TransferNotificationStage.waiting;
   }
-  if (normalized.contains('connect')) return TransferNotificationStage.connecting;
+  if (normalized.contains('connect')) {
+    return TransferNotificationStage.connecting;
+  }
   if (normalized.contains('prepar') ||
       normalized.contains('integrity') ||
       normalized.contains('request')) {

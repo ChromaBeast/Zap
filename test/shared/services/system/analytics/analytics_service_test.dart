@@ -66,6 +66,12 @@ void main() {
     );
   });
 
+  test('AnalyticsService stays disabled when consent is unset', () {
+    final service = AnalyticsService(storage: _FakeStorage());
+    service.onInit();
+    expect(service.isCollectionEnabled, isFalse);
+  });
+
   test('AnalyticsService updates collection state via setCollectionEnabled', () async {
     final storage = _FakeStorage();
     final service = AnalyticsService(storage: storage);

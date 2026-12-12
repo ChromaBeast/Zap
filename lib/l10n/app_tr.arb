@@ -1259,5 +1259,166 @@
   "uiChecklistGetStarted": "Hadi kurulumu yapalım!",
   "uiThemeMatchDevice": "Cihazla aynı",
   "uiThemeMatchDeviceHint": "Cihazınıza göre açık veya koyu",
-  "uiLanguageMatchDevice": "Cihaz dili"
+  "uiLanguageMatchDevice": "Cihaz dili",
+  "uiRiskyFilesWarning": "Bazı dosyalar cihazınızda kod çalıştırabilir (örneğin .apk veya .exe). Yalnızca göndericiye güveniyorsanız kabul edin.",
+  "uiTransferFromSender": "Gönderen: {p0}",
+  "@uiTransferFromSender": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAlwaysAcceptFrom": "Her zaman {p0} kişisinden kabul et",
+  "@uiAlwaysAcceptFrom": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSomeone": "Biri",
+  "uiThisFriend": "bu arkadaş",
+  "uiDeclineFailed": "İstek reddedilemedi",
+  "uiShareUsageDataTitle": "Kullanım verileri paylaşılsın mı?",
+  "uiShareUsageDataBody": "Anonim çökme raporları ve kullanım istatistikleri hataları düzeltmemize yardımcı olur. Dosyalarınız asla dahil edilmez. Bunu istediğiniz zaman Ayarlar’dan değiştirebilirsiniz.",
+  "uiNotNow": "Şimdi değil",
+  "uiAllow": "İzin ver",
+  "uiOpenWithDefaultApp": "Varsayılan uygulamayla aç",
+  "uiSendWithAnotherApp": "Başka bir uygulamayla gönder",
+  "uiSendRequest": "İstek gönder",
+  "uiResendMessageCopied": "Mesaj kopyalandı. Göndericiye yapıştırın.",
+  "uiCopyResendRequest": "Yeniden gönderme isteğini kopyala",
+  "uiResendRequestNamed": "{p0}, \"{p1}\" bana tam ulaşmadı. Tekrar gönderebilir misin? Zap kaldığı yerden devam eder.",
+  "@uiResendRequestNamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uiResendRequestUnnamed": "\"{p0}\" bana tam ulaşmadı. Tekrar gönderebilir misin? Zap kaldığı yerden devam eder.",
+  "@uiResendRequestUnnamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAskNameToSendAgain": "{p0} kişisinden tekrar göndermesini isteyin.",
+  "@uiAskNameToSendAgain": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiConnectionDroppedBeforeFinish": "Bu dosya tamamlanmadan bağlantı koptu.",
+  "uiStalled": "Takıldı",
+  "uiCalculating": "Hesaplanıyor…",
+  "uiBulkRemovedOne": "Geçmişten 1 öğe kaldırıldı",
+  "uiBulkRemovedOther": "Geçmişten {p0} öğe kaldırıldı",
+  "@uiBulkRemovedOther": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiBulkRemovedFailed": "{p0} kaldırıldı, {p1} başarısız oldu",
+  "@uiBulkRemovedFailed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uiBulkSkippedOne": "1 atlandı: dosya artık bu cihazda yok",
+  "uiBulkSkippedOther": "{p0} atlandı: dosyalar artık bu cihazda yok",
+  "@uiBulkSkippedOther": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSearchHistory": "Geçmişte ara",
+  "uiSharedStat": "Paylaşılan",
+  "uiFileKindImage": "Görsel",
+  "uiFileKindVideo": "Video",
+  "uiFileKindDocument": "Belge",
+  "uiFileKindArchive": "Arşiv",
+  "uiFileKindFile": "Dosya",
+  "uiSelect": "Seç",
+  "uiReview": "İncele",
+  "uiWaitingForYourDecision": "Kararınız bekleniyor",
+  "uiLocalConnectionUnavailableDetail": "Yerel bağlantı kullanılamıyor. Aynı Wi-Fi ağındaki yakın bir cihazı seçin veya İnternet’i kullanın.",
+  "uiCouldNotSignOut": "Oturum kapatılamadı. Tekrar deneyin.",
+  "uiAddFriendCodeOnlyId": "Bu kodda yalnızca bir kimlik var. Kişiden @kullanıcı adını paylaşmasını isteyin, ardından burada arayın.",
+  "uiAddFriendScanMismatch": "Bu kişi taranan kodla eşleşmiyor. Hiçbir istek gönderilmedi.",
+  "uiAddPersonTitle": "{p0} eklensin mi?",
+  "@uiAddPersonTitle": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAddPersonBody": "Zap ona bir arkadaşlık isteği gönderecek. Doğru kişi olduğundan emin olun.",
+  "uiFriendCodeScanHint": "Bu bir arkadaş kodu. Arkadaş eklemek için Kişi bul’u kullanın.",
+  "uiTorchOff": "Feneri kapat",
+  "uiTorchOn": "Feneri aç",
+  "uiShareConnectionLink": "Bağlantı linkini paylaş",
+  "uiQrConnectLabel": "Bu cihaza bağlanmak için QR kodu",
+  "uiInternetLimitBanner": "{p0} üzerinde: Wi-Fi veya yakındaki cihazla gönderin, aksi halde internet üzerinden başarısız olur.",
+  "@uiInternetLimitBanner": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiStorageNoSpace": "{p0} içinde yeterli alan yok: başka bir klasör seçin.",
+  "@uiStorageNoSpace": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiStorageCannotSave": "{p0} içine kaydedilemiyor: başka bir klasör seçin.",
+  "@uiStorageCannotSave": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiYou": "Siz",
+  "uiAdd": "Ekle",
+  "uiYourEmail": "e-posta adresiniz",
+  "uiAboutLegalese": "© 2026 Zap Yazarları",
+  "uiDeleteConfirmPhrase": "KALDIR",
+  "uiTypePhrase": "{p0} yazın",
+  "@uiTypePhrase": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDeleteAccountConfirmBody": "Bu işlem hesabınızı, profilinizi ve aktarım meta verilerinizi kalıcı olarak siler. Son işlemin kilidini açmak için {p0} yazın.",
+  "@uiDeleteAccountConfirmBody": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  }
 }

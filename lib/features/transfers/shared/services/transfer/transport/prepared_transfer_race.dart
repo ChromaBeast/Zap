@@ -31,8 +31,9 @@ Future<PreparedTransferRoute?> racePreparedDeviceRoutes({
   void startRemote() {
     if (remoteStarted || winner.isCompleted) return;
     remoteStarted = true;
-    remote.prepare(job, probeResult: remoteProbe).then(settled,
-        onError: (Object _) => settled(null));
+    remote
+        .prepare(job, probeResult: remoteProbe)
+        .then(settled, onError: (Object _) => settled(null));
   }
 
   lan.prepare(job, probeResult: lanProbe).then((route) {

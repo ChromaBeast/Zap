@@ -3,8 +3,8 @@ part of 'transfer_request_service.dart';
 extension TransferRequestServiceUtils on TransferRequestService {
   static final Map<String, ({Map<String, String>? result, DateTime expiresAt})>
       _userEmailCache = {};
-  static final Map<String, Future<Map<String, String>?>>
-      _userEmailInFlight = {};
+  static final Map<String, Future<Map<String, String>?>> _userEmailInFlight =
+      {};
   static const Duration _userEmailTtl = Duration(minutes: 5);
 
   Future<Map<String, String>?> searchUserByEmail(String email) async {

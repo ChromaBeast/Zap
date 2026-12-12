@@ -4203,4 +4203,213 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get uiLanguageMatchDevice => 'Bahasa perangkat';
+
+  @override
+  String get uiRiskyFilesWarning =>
+      'Beberapa file dapat menjalankan kode di perangkat Anda (misalnya .apk atau .exe). Terima hanya jika Anda memercayai pengirimnya.';
+
+  @override
+  String uiTransferFromSender(String p0) {
+    return 'Dari $p0';
+  }
+
+  @override
+  String uiAlwaysAcceptFrom(String p0) {
+    return 'Selalu terima dari $p0';
+  }
+
+  @override
+  String get uiSomeone => 'Seseorang';
+
+  @override
+  String get uiThisFriend => 'teman ini';
+
+  @override
+  String get uiDeclineFailed => 'Tidak dapat menolak permintaan';
+
+  @override
+  String get uiShareUsageDataTitle => 'Bagikan data penggunaan?';
+
+  @override
+  String get uiShareUsageDataBody =>
+      'Laporan kerusakan anonim dan statistik penggunaan membantu kami memperbaiki bug. File Anda tidak pernah disertakan. Anda dapat mengubahnya kapan saja di Pengaturan.';
+
+  @override
+  String get uiNotNow => 'Nanti saja';
+
+  @override
+  String get uiAllow => 'Izinkan';
+
+  @override
+  String get uiOpenWithDefaultApp => 'Buka dengan aplikasi default';
+
+  @override
+  String get uiSendWithAnotherApp => 'Kirim dengan aplikasi lain';
+
+  @override
+  String get uiSendRequest => 'Kirim permintaan';
+
+  @override
+  String get uiResendMessageCopied =>
+      'Pesan disalin. Tempel dan kirim ke pengirim.';
+
+  @override
+  String get uiCopyResendRequest => 'Salin permintaan kirim ulang';
+
+  @override
+  String uiResendRequestNamed(String p0, String p1) {
+    return '$p0, \"$p1\" tidak selesai diterima di perangkat saya. Bisakah kamu mengirimnya lagi? Zap melanjutkan dari titik terakhir.';
+  }
+
+  @override
+  String uiResendRequestUnnamed(String p0) {
+    return '\"$p0\" tidak selesai diterima di perangkat saya. Bisakah kamu mengirimnya lagi? Zap melanjutkan dari titik terakhir.';
+  }
+
+  @override
+  String uiAskNameToSendAgain(String p0) {
+    return 'Minta $p0 mengirimnya lagi.';
+  }
+
+  @override
+  String get uiConnectionDroppedBeforeFinish =>
+      'Koneksi terputus sebelum file ini selesai.';
+
+  @override
+  String get uiStalled => 'Macet';
+
+  @override
+  String get uiCalculating => 'Menghitung…';
+
+  @override
+  String get uiBulkRemovedOne => '1 dihapus dari riwayat';
+
+  @override
+  String uiBulkRemovedOther(String p0) {
+    return '$p0 dihapus dari riwayat';
+  }
+
+  @override
+  String uiBulkRemovedFailed(String p0, String p1) {
+    return '$p0 dihapus, $p1 gagal';
+  }
+
+  @override
+  String get uiBulkSkippedOne =>
+      '1 dilewati: file tidak lagi ada di perangkat ini';
+
+  @override
+  String uiBulkSkippedOther(String p0) {
+    return '$p0 dilewati: file tidak lagi ada di perangkat ini';
+  }
+
+  @override
+  String get uiSearchHistory => 'Cari riwayat';
+
+  @override
+  String get uiSharedStat => 'Dibagikan';
+
+  @override
+  String get uiFileKindImage => 'Gambar';
+
+  @override
+  String get uiFileKindVideo => 'Video';
+
+  @override
+  String get uiFileKindDocument => 'Dokumen';
+
+  @override
+  String get uiFileKindArchive => 'Arsip';
+
+  @override
+  String get uiFileKindFile => 'File';
+
+  @override
+  String get uiSelect => 'Pilih';
+
+  @override
+  String get uiReview => 'Tinjau';
+
+  @override
+  String get uiWaitingForYourDecision => 'Menunggu keputusan Anda';
+
+  @override
+  String get uiLocalConnectionUnavailableDetail =>
+      'Koneksi lokal tidak tersedia. Pilih perangkat terdekat di Wi-Fi yang sama atau gunakan Internet.';
+
+  @override
+  String get uiCouldNotSignOut => 'Tidak dapat keluar. Coba lagi.';
+
+  @override
+  String get uiAddFriendCodeOnlyId =>
+      'Kode ini hanya berisi ID. Minta mereka membagikan @handle-nya, lalu cari di sini.';
+
+  @override
+  String get uiAddFriendScanMismatch =>
+      'Orang ini tidak cocok dengan kode yang dipindai. Tidak ada permintaan yang dikirim.';
+
+  @override
+  String uiAddPersonTitle(String p0) {
+    return 'Tambahkan $p0?';
+  }
+
+  @override
+  String get uiAddPersonBody =>
+      'Zap akan mengirim permintaan pertemanan kepadanya. Pastikan ini orang yang benar.';
+
+  @override
+  String get uiFriendCodeScanHint =>
+      'Ini kode teman. Gunakan Cari orang untuk menambahkan teman.';
+
+  @override
+  String get uiTorchOff => 'Matikan senter';
+
+  @override
+  String get uiTorchOn => 'Nyalakan senter';
+
+  @override
+  String get uiShareConnectionLink => 'Bagikan tautan koneksi';
+
+  @override
+  String get uiQrConnectLabel => 'Kode QR untuk terhubung dengan perangkat ini';
+
+  @override
+  String uiInternetLimitBanner(String p0) {
+    return 'Lebih dari $p0: kirim lewat Wi-Fi atau perangkat terdekat, atau pengiriman lewat internet akan gagal.';
+  }
+
+  @override
+  String uiStorageNoSpace(String p0) {
+    return 'Ruang tidak cukup di $p0: pilih folder lain.';
+  }
+
+  @override
+  String uiStorageCannotSave(String p0) {
+    return 'Tidak dapat menyimpan ke $p0: pilih folder lain.';
+  }
+
+  @override
+  String get uiYou => 'Anda';
+
+  @override
+  String get uiAdd => 'Tambah';
+
+  @override
+  String get uiYourEmail => 'email Anda';
+
+  @override
+  String get uiAboutLegalese => '© 2026 Penulis Zap';
+
+  @override
+  String get uiDeleteConfirmPhrase => 'HAPUS';
+
+  @override
+  String uiTypePhrase(String p0) {
+    return 'Ketik $p0';
+  }
+
+  @override
+  String uiDeleteAccountConfirmBody(String p0) {
+    return 'Ini akan menghapus permanen akun, profil, dan metadata transfer Anda. Ketik $p0 untuk membuka tindakan terakhir.';
+  }
 }

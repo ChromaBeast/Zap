@@ -22,13 +22,43 @@ extension HistoryFeatureStateBulk on HistoryFeatureState {
     final selectedIds = bulkState.value.ids.toList(growable: false);
     if (selectedIds.isEmpty) return;
 
+    var removed = 0;
+    var failed = 0;
     for (final id in selectedIds) {
-      final entry = history.firstWhereOrNull((item) => item.id == id);
-      if (entry != null) {
-        await removeEntry(entry, deleteFile: deleteFile);
-      }
+      // Selected ids can sit outside the loaded window; resolve them by id.
+      // Ids that no longer exist count as failed so the summary never
+      // over-reports.
+      final entry = history.firstWhereOrNull((item) => item.id == id) ??
+          await _lookupEntry(id);
+      final ok = entry != null &&
+          await removeEntry(entry, deleteFile: deleteFile, showToast: false);
+      ok ? removed++ : failed++;
     }
     toggleBulkSelectionMode(false);
+    bulkSummaryToast(removed: removed, failed: failed);
+  }
+
+  Future<TransferHistoryTableData?> _lookupEntry(String id) async {
+    try {
+      return await _historyService.getEntry(id);
+    } catch (e) {
+      Zap.log('HistoryFeatureState: entry lookup failed: $e');
+      return null;
+    }
+  }
+
+  /// One toast for a whole bulk removal ("N removed, M failed").
+  void bulkSummaryToast({required int removed, required int failed}) {
+    final message = failed == 0
+        ? AppCopy.count(removed, 'uiBulkRemovedOne', 'uiBulkRemovedOther')
+        : AppCopy.text('uiBulkRemovedFailed', ['$removed', '$failed']);
+    if (removed == 0) {
+      AppToast.error(message);
+    } else if (failed == 0) {
+      AppToast.success(message);
+    } else {
+      AppToast.info(message);
+    }
   }
 
   Future<void> resendSelectedEntries() async {
@@ -41,10 +71,13 @@ extension HistoryFeatureStateBulk on HistoryFeatureState {
     if (selectedEntries.isEmpty) return;
 
     final shareableFiles = <ShareableFile>[];
+    var skipped = selectedIds.length - selectedEntries.length;
     for (final entry in selectedEntries) {
       final path = entry.filePath;
-      if (path == null || path.isEmpty) continue;
-      if (!await _fileActions.exists(path)) continue;
+      if (path == null || path.isEmpty || !await _fileActions.exists(path)) {
+        skipped++;
+        continue;
+      }
       final file = File(path);
       shareableFiles.add(
         ShareableFile(
@@ -68,14 +101,20 @@ extension HistoryFeatureStateBulk on HistoryFeatureState {
     }
     AppToast.success(
         AppCopy.text('uic2540667', [(shareableFiles.length).toString()]));
+    if (skipped > 0) _skippedToast(skipped);
   }
+
+  void _skippedToast(int skipped) => AppToast.info(
+      AppCopy.count(skipped, 'uiBulkSkippedOne', 'uiBulkSkippedOther'));
 
   Future<void> shareSelectedEntries() async {
     final files = <XFile>[];
+    var skipped = 0;
     for (final entry in history) {
       if (!bulkState.value.ids.contains(entry.id)) continue;
       final path = entry.filePath;
       if (path == null || path.isEmpty || !await _fileActions.exists(path)) {
+        skipped++;
         continue;
       }
       files.add(XFile(path));
@@ -84,6 +123,7 @@ extension HistoryFeatureStateBulk on HistoryFeatureState {
       AppToast.info(AppCopy.text('ui9ed8952'));
       return;
     }
+    if (skipped > 0) _skippedToast(skipped);
     await SharePlus.instance.share(ShareParams(files: files));
   }
 }

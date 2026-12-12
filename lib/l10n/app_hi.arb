@@ -276,7 +276,7 @@
   "ui3c2dfe59": "छिपा हुआ",
   "ui9dada1a2": "लोग आपके ईमेल पते की शुरुआत का उपयोग करके आपको ढूंढ सकते हैं।",
   "ui8acc49b4": "आपकी प्रोफ़ाइल लोगों को ढूंढें ईमेल खोज में दिखाई नहीं देगी.",
-  "uif955511d": "लोगों को लगता है",
+  "uif955511d": "लोगों को खोजें",
   "ui6e1e19e9": "हैंडल या ईमेल द्वारा खोजें",
   "ui63cc7b7a": "दोस्त",
   "ui65720d51": "अपने कनेक्शन और अनुरोध प्रबंधित करें",
@@ -2008,5 +2008,166 @@
   "uiChecklistGetStarted": "चलिए सेटअप शुरू करते हैं!",
   "uiThemeMatchDevice": "डिवाइस जैसा",
   "uiThemeMatchDeviceHint": "आपके डिवाइस के अनुसार लाइट या डार्क",
-  "uiLanguageMatchDevice": "डिवाइस की भाषा"
+  "uiLanguageMatchDevice": "डिवाइस की भाषा",
+  "uiRiskyFilesWarning": "कुछ फ़ाइलें आपके डिवाइस पर कोड चला सकती हैं (जैसे .apk या .exe)। इन्हें तभी स्वीकार करें जब आप भेजने वाले पर भरोसा करते हों।",
+  "uiTransferFromSender": "{p0} की ओर से",
+  "@uiTransferFromSender": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAlwaysAcceptFrom": "{p0} से हमेशा स्वीकार करें",
+  "@uiAlwaysAcceptFrom": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSomeone": "कोई",
+  "uiThisFriend": "यह दोस्त",
+  "uiDeclineFailed": "अनुरोध अस्वीकार नहीं किया जा सका",
+  "uiShareUsageDataTitle": "उपयोग डेटा साझा करें?",
+  "uiShareUsageDataBody": "बिना पहचान वाली क्रैश रिपोर्ट और उपयोग के आँकड़े हमें बग ठीक करने में मदद करते हैं। आपकी फ़ाइलें कभी शामिल नहीं होतीं। आप इसे कभी भी सेटिंग में बदल सकते हैं।",
+  "uiNotNow": "अभी नहीं",
+  "uiAllow": "अनुमति दें",
+  "uiOpenWithDefaultApp": "डिफ़ॉल्ट ऐप से खोलें",
+  "uiSendWithAnotherApp": "दूसरे ऐप से भेजें",
+  "uiSendRequest": "अनुरोध भेजें",
+  "uiResendMessageCopied": "संदेश कॉपी हो गया। इसे भेजने वाले को पेस्ट करके भेजें।",
+  "uiCopyResendRequest": "दोबारा भेजने का अनुरोध कॉपी करें",
+  "uiResendRequestNamed": "{p0}, \"{p1}\" मेरी ओर पूरी तरह नहीं पहुँची। क्या आप इसे दोबारा भेज सकते हैं? Zap वहीं से जारी रखता है जहाँ रुका था।",
+  "@uiResendRequestNamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uiResendRequestUnnamed": "\"{p0}\" मेरी ओर पूरी तरह नहीं पहुँची। क्या आप इसे दोबारा भेज सकते हैं? Zap वहीं से जारी रखता है जहाँ रुका था।",
+  "@uiResendRequestUnnamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAskNameToSendAgain": "{p0} से इसे दोबारा भेजने को कहें।",
+  "@uiAskNameToSendAgain": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiConnectionDroppedBeforeFinish": "इस फ़ाइल के पूरा होने से पहले कनेक्शन टूट गया।",
+  "uiStalled": "रुका हुआ",
+  "uiCalculating": "गणना हो रही है…",
+  "uiBulkRemovedOne": "इतिहास से 1 हटाया गया",
+  "uiBulkRemovedOther": "इतिहास से {p0} हटाए गए",
+  "@uiBulkRemovedOther": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiBulkRemovedFailed": "{p0} हटाए गए, {p1} विफल रहे",
+  "@uiBulkRemovedFailed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uiBulkSkippedOne": "1 छोड़ा गया: फ़ाइल अब इस डिवाइस पर नहीं है",
+  "uiBulkSkippedOther": "{p0} छोड़े गए: फ़ाइलें अब इस डिवाइस पर नहीं हैं",
+  "@uiBulkSkippedOther": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSearchHistory": "इतिहास खोजें",
+  "uiSharedStat": "साझा किया गया",
+  "uiFileKindImage": "छवि",
+  "uiFileKindVideo": "वीडियो",
+  "uiFileKindDocument": "दस्तावेज़",
+  "uiFileKindArchive": "संग्रह",
+  "uiFileKindFile": "फ़ाइल",
+  "uiSelect": "चुनें",
+  "uiReview": "समीक्षा करें",
+  "uiWaitingForYourDecision": "आपके निर्णय की प्रतीक्षा",
+  "uiLocalConnectionUnavailableDetail": "लोकल कनेक्शन उपलब्ध नहीं है। उसी Wi-Fi पर कोई आस-पास का डिवाइस चुनें या इंटरनेट इस्तेमाल करें।",
+  "uiCouldNotSignOut": "साइन आउट नहीं हो सका। फिर से कोशिश करें।",
+  "uiAddFriendCodeOnlyId": "इस कोड में केवल एक ID है। उनसे उनका @हैंडल साझा करने को कहें, फिर यहाँ खोजें।",
+  "uiAddFriendScanMismatch": "यह व्यक्ति स्कैन किए गए कोड से मेल नहीं खाता। कोई अनुरोध नहीं भेजा गया।",
+  "uiAddPersonTitle": "{p0} को जोड़ें?",
+  "@uiAddPersonTitle": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAddPersonBody": "Zap उन्हें दोस्ती का अनुरोध भेजेगा। जाँच लें कि यही सही व्यक्ति है।",
+  "uiFriendCodeScanHint": "यह दोस्त का कोड है। दोस्त जोड़ने के लिए \"लोगों को खोजें\" का उपयोग करें।",
+  "uiTorchOff": "फ़्लैशलाइट बंद करें",
+  "uiTorchOn": "फ़्लैशलाइट चालू करें",
+  "uiShareConnectionLink": "कनेक्शन लिंक साझा करें",
+  "uiQrConnectLabel": "इस डिवाइस से कनेक्ट करने का QR कोड",
+  "uiInternetLimitBanner": "{p0} से अधिक: Wi-Fi या नज़दीकी डिवाइस से भेजें, वरना इंटरनेट रूट पर यह विफल हो जाएगा।",
+  "@uiInternetLimitBanner": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiStorageNoSpace": "{p0} में पर्याप्त जगह नहीं है: कोई दूसरा फ़ोल्डर चुनें।",
+  "@uiStorageNoSpace": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiStorageCannotSave": "{p0} में सेव नहीं हो सकता: कोई दूसरा फ़ोल्डर चुनें।",
+  "@uiStorageCannotSave": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiYou": "आप",
+  "uiAdd": "जोड़ें",
+  "uiYourEmail": "आपका ईमेल",
+  "uiAboutLegalese": "© 2026 Zap के लेखक",
+  "uiDeleteConfirmPhrase": "हटाएं",
+  "uiTypePhrase": "{p0} टाइप करें",
+  "@uiTypePhrase": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDeleteAccountConfirmBody": "यह आपके खाते, प्रोफ़ाइल और स्थानांतरण मेटाडेटा को स्थायी रूप से हटा देता है। अंतिम क्रिया को अनलॉक करने के लिए {p0} टाइप करें।",
+  "@uiDeleteAccountConfirmBody": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  }
 }

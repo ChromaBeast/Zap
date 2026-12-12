@@ -61,7 +61,9 @@ void main() {
 
   test('Mac initialization does not register APNs/FCM listeners', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-    addTearDown(() { debugDefaultTargetPlatformOverride = null; });
+    addTearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+    });
     final service = createService();
     addTearDown(service.cleanup);
     await service.init();

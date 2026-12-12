@@ -1,6 +1,7 @@
 import 'package:zap/shared/models/transfer_limits.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
+import 'package:zap/features/transfers/shared/utils/storage_rejection_detail.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/services/system/cloud_functions/zap_function_calls.dart';
@@ -30,6 +31,8 @@ import 'package:zap/features/transfers/shared/services/transfer/recovery/transfe
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart';
 import 'package:zap/shared/services/system/storage/storage_health_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/auto_accept_guard.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/sender_label.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_service.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/dialogs/app_dialog.dart';

@@ -44,7 +44,8 @@ abstract final class OfflineNearbyPairing {
 
   static bool commitmentMatches(String? commitment, List<int> senderNonce) {
     if (commitment == null || commitment.isEmpty) return false;
-    return constantTimeEquals(commitment, OfflineNearbyPairing.commitment(senderNonce));
+    return constantTimeEquals(
+        commitment, OfflineNearbyPairing.commitment(senderNonce));
   }
 
   /// The code shown on both screens once both nonces are known.

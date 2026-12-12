@@ -1,7 +1,10 @@
+import { createHash } from "crypto";
 import * as admin from "firebase-admin";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 
+import { alphaSignupDocId, normalizeAlphaEmail } from "./alpha_signup_logic";
 import { requireAppCheckWhenEnforced } from "./auth_guard";
+import { peopleLookupRateBucket } from "./people_lookup_rate_limit";
 
 /**
  * Edges kept under another user's doc that point back at this account:
@@ -24,7 +27,20 @@ const RTDB_ROOTS = [
   "transfer_request_rate",
   "nearby_audit",
   "turn_credentials_rate",
+  "callable_rate",
 ];
+
+/**
+ * Rate buckets keyed by a transform of the uid rather than the uid itself,
+ * so they cannot live in [RTDB_ROOTS].
+ */
+function hashedRateBuckets(uid: string): string[] {
+  return [
+    // people_lookup_rate is keyed by the uid's base64url form.
+    `people_lookup_rate/${peopleLookupRateBucket(uid)}`,
+    `handle_availability_rate/${createHash("sha256").update(uid).digest("hex")}`,
+  ];
+}
 
 const BATCH_LIMIT = 400;
 
@@ -39,14 +55,25 @@ export const account_delete_v1 = onCall(async (request) => {
   const userRef = firestore.collection("users").doc(uid);
 
   try {
+    // Read before anything is deleted: the email is gone with the Auth user
+    // and the friend ids are gone with the Firestore and RTDB records. Every
+    // step below is idempotent, and the Auth user goes last, so a failed run
+    // can simply be retried while those inputs still exist.
+    const email = await readAuthEmail(uid);
+    const database = admin.database();
+    const friendIds = await collectFriendIds(userRef, database, uid);
+
     await releaseHandle(firestore, userRef, uid);
+    await deleteOtherUsersRealtimeData(database, uid, friendIds);
     await deleteMirroredEdges(firestore, userRef, uid);
+    await deleteBlocksHeldByOthers(firestore, uid);
     // Removes the user doc and everything under it, however many docs.
     await firestore.recursiveDelete(userRef);
-    const database = admin.database();
-    await Promise.all(
-      RTDB_ROOTS.map((root) => database.ref(`${root}/${uid}`).remove())
-    );
+    await Promise.all([
+      ...RTDB_ROOTS.map((root) => database.ref(`${root}/${uid}`).remove()),
+      ...hashedRateBuckets(uid).map((path) => database.ref(path).remove()),
+    ]);
+    await deleteAlphaTester(firestore, email);
     await deleteAuthUser(uid);
   } catch (error) {
     console.error("account_delete_failed", { uid, error: String(error) });
@@ -58,6 +85,115 @@ export const account_delete_v1 = onCall(async (request) => {
 
   return { ok: true };
 });
+
+async function readAuthEmail(uid: string): Promise<string | null> {
+  try {
+    const record = await admin.auth().getUser(uid);
+    return normalizeAlphaEmail(record?.email);
+  } catch (error) {
+    // Already deleted on an earlier attempt; nothing to look up.
+    if ((error as { code?: string }).code === "auth/user-not-found") return null;
+    throw error;
+  }
+}
+
+/** Friends from Firestore plus the client-written RTDB mirror. */
+async function collectFriendIds(
+  userRef: admin.firestore.DocumentReference,
+  database: admin.database.Database,
+  uid: string
+): Promise<string[]> {
+  const ids = new Set<string>();
+  const friends = await userRef.collection("friends").get();
+  friends.docs.forEach((doc) => ids.add(doc.id));
+  const mirror = await database.ref(`users/${uid}/friends`).get();
+  const value = mirror.val();
+  if (value && typeof value === "object") {
+    Object.keys(value).forEach((id) => ids.add(id));
+  }
+  ids.delete(uid);
+  return [...ids];
+}
+
+/**
+ * Removes this uid from RTDB records that live under other users: their
+ * friend mirror, and transfer records they sent to this account.
+ * Transfers are only searched under friends (a recipient query needs a sender
+ * path); records from non-friends age out through the transfer sweeper.
+ */
+async function deleteOtherUsersRealtimeData(
+  database: admin.database.Database,
+  uid: string,
+  friendIds: readonly string[]
+): Promise<void> {
+  await Promise.all(
+    friendIds.map(async (friendId) => {
+      await database.ref(`users/${friendId}/friends/${uid}`).remove();
+      const sent = await database
+        .ref(`transfers/${friendId}`)
+        .orderByChild("recipientUid")
+        .equalTo(uid)
+        .get();
+      const records = sent.val();
+      if (!records || typeof records !== "object") return;
+      await Promise.all(
+        Object.keys(records).map((transferId) =>
+          database.ref(`transfers/${friendId}/${transferId}`).remove()
+        )
+      );
+    })
+  );
+}
+
+/**
+ * Block records other users hold about this account carry its email and
+ * name. They are found through the `blockedUid` field that BlockUser writes
+ * (collection-group index declared in firestore.indexes.json). Records
+ * written before that field existed cannot be found and are not removed.
+ */
+async function deleteBlocksHeldByOthers(
+  firestore: admin.firestore.Firestore,
+  uid: string
+): Promise<void> {
+  let refs: admin.firestore.DocumentReference[];
+  try {
+    const held = await firestore
+      .collectionGroup("blockedUsers")
+      .where("blockedUid", "==", uid)
+      .get();
+    refs = held.docs.map((doc) => doc.ref);
+  } catch (error) {
+    // Most likely the collection-group index is not deployed yet. Deleting
+    // the account matters more than this cleanup, so log and continue.
+    console.error("account_delete_blocks_scan_failed", {
+      uid,
+      error: String(error),
+    });
+    return;
+  }
+  await commitDeletes(firestore, refs);
+}
+
+async function deleteAlphaTester(
+  firestore: admin.firestore.Firestore,
+  email: string | null
+): Promise<void> {
+  if (!email) return;
+  await firestore.collection("alpha_testers").doc(alphaSignupDocId(email)).delete();
+}
+
+async function commitDeletes(
+  firestore: admin.firestore.Firestore,
+  refs: admin.firestore.DocumentReference[]
+): Promise<void> {
+  for (let start = 0; start < refs.length; start += BATCH_LIMIT) {
+    const batch = firestore.batch();
+    for (const ref of refs.slice(start, start + BATCH_LIMIT)) {
+      batch.delete(ref);
+    }
+    await batch.commit();
+  }
+}
 
 async function releaseHandle(
   firestore: admin.firestore.Firestore,
@@ -91,13 +227,7 @@ async function deleteMirroredEdges(
       );
     }
   }
-  for (let start = 0; start < refs.length; start += BATCH_LIMIT) {
-    const batch = firestore.batch();
-    for (const ref of refs.slice(start, start + BATCH_LIMIT)) {
-      batch.delete(ref);
-    }
-    await batch.commit();
-  }
+  await commitDeletes(firestore, refs);
 }
 
 async function deleteAuthUser(uid: string): Promise<void> {

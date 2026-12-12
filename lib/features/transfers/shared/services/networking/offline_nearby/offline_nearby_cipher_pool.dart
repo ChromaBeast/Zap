@@ -24,7 +24,8 @@ class OfflineNearbyCipherPool implements OfflineNearbyCipher {
     required Uint8List bytes,
     required Uint8List nonce,
     required Uint8List aad,
-  }) => _submit(0, key, bytes, nonce, aad, null);
+  }) =>
+      _submit(0, key, bytes, nonce, aad, null);
 
   @override
   Future<List<Uint8List>> decrypt({
@@ -33,10 +34,11 @@ class OfflineNearbyCipherPool implements OfflineNearbyCipher {
     required Uint8List nonce,
     required Uint8List aad,
     required Uint8List mac,
-  }) => _submit(1, key, bytes, nonce, aad, mac);
+  }) =>
+      _submit(1, key, bytes, nonce, aad, mac);
 
-  Future<List<Uint8List>> _submit(int operation, Uint8List key,
-      Uint8List bytes, Uint8List nonce, Uint8List aad, Uint8List? mac) {
+  Future<List<Uint8List>> _submit(int operation, Uint8List key, Uint8List bytes,
+      Uint8List nonce, Uint8List aad, Uint8List? mac) {
     final worker = _workers[_next++ % _workers.length];
     return worker.submit([operation, key, bytes, nonce, aad, mac]);
   }
@@ -134,16 +136,25 @@ void _cipherEntry(SendPort reply) {
       if (data[1] == 0) {
         final box = cipher.encryptSync(bytes,
             secretKeyData: key, nonce: nonce, aad: aad);
-        reply.send([id, true, [
-          Uint8List.fromList(box.nonce),
-          Uint8List.fromList(box.cipherText),
-          Uint8List.fromList(box.mac.bytes),
-        ]]);
+        reply.send([
+          id,
+          true,
+          [
+            Uint8List.fromList(box.nonce),
+            Uint8List.fromList(box.cipherText),
+            Uint8List.fromList(box.mac.bytes),
+          ]
+        ]);
       } else {
         final plain = cipher.decryptSync(
-          SecretBox(bytes, nonce: nonce, mac: Mac(data[6] as Uint8List)),
-          secretKeyData: key, aad: aad);
-        reply.send([id, true, [Uint8List.fromList(plain)]]);
+            SecretBox(bytes, nonce: nonce, mac: Mac(data[6] as Uint8List)),
+            secretKeyData: key,
+            aad: aad);
+        reply.send([
+          id,
+          true,
+          [Uint8List.fromList(plain)]
+        ]);
       }
     } on SecretBoxAuthenticationError {
       reply.send([id, false, 'auth']);

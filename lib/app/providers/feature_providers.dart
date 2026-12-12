@@ -27,7 +27,8 @@ part 'feature_providers.g.dart';
 @Riverpod(keepAlive: true)
 FriendsService friendsService(Ref ref) {
   ref.watch(authenticatedSessionServicesProvider);
-  final service = registeredAppResource<FriendsService>(ref, FriendsService.new);
+  final service =
+      registeredAppResource<FriendsService>(ref, FriendsService.new);
   return service;
 }
 
@@ -42,7 +43,8 @@ FriendsFeatureState friendsState(Ref ref) {
 @Riverpod(keepAlive: true)
 HistoryService historyService(Ref ref) {
   ref.watch(authenticatedSessionServicesProvider);
-  final service = registeredAppResource<HistoryService>(ref, HistoryService.new);
+  final service =
+      registeredAppResource<HistoryService>(ref, HistoryService.new);
   return service;
 }
 
@@ -109,7 +111,6 @@ MainShellState mainShellState(Ref ref) {
   return state;
 }
 
-
 @Riverpod(keepAlive: true)
 SmartTransferCoordinator smartTransferCoordinator(Ref ref) {
   final service = registeredAppResource<SmartTransferCoordinator>(
@@ -145,16 +146,16 @@ ProfileFeatureState profileState(Ref ref) {
 @Riverpod(keepAlive: true)
 AccountDeletionService accountDeletionService(Ref ref) {
   ref.watch(authenticatedSessionServicesProvider);
-  final service =
-      registeredAppResource<AccountDeletionService>(ref, AccountDeletionService.new);
+  final service = registeredAppResource<AccountDeletionService>(
+      ref, AccountDeletionService.new);
   return service;
 }
 
 @Riverpod(keepAlive: true)
 UserDataExportService userDataExportService(Ref ref) {
   ref.watch(authenticatedSessionServicesProvider);
-  final service =
-      registeredAppResource<UserDataExportService>(ref, UserDataExportService.new);
+  final service = registeredAppResource<UserDataExportService>(
+      ref, UserDataExportService.new);
   return service;
 }
 
@@ -196,4 +197,3 @@ Stream<int> unreadNotificationsCount(Ref ref) {
   final service = ref.watch(systemNoticeServiceProvider);
   return service.watchUnreadCount();
 }
-

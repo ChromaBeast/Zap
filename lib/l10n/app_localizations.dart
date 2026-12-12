@@ -7680,6 +7680,348 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Device language'**
   String get uiLanguageMatchDevice;
+
+  /// No description provided for @uiRiskyFilesWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Some files can run code on your device (for example .apk or .exe). Only accept them if you trust the sender.'**
+  String get uiRiskyFilesWarning;
+
+  /// No description provided for @uiTransferFromSender.
+  ///
+  /// In en, this message translates to:
+  /// **'From {p0}'**
+  String uiTransferFromSender(String p0);
+
+  /// No description provided for @uiAlwaysAcceptFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Always accept from {p0}'**
+  String uiAlwaysAcceptFrom(String p0);
+
+  /// No description provided for @uiSomeone.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone'**
+  String get uiSomeone;
+
+  /// No description provided for @uiThisFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'this friend'**
+  String get uiThisFriend;
+
+  /// No description provided for @uiDeclineFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t decline the request'**
+  String get uiDeclineFailed;
+
+  /// No description provided for @uiShareUsageDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share usage data?'**
+  String get uiShareUsageDataTitle;
+
+  /// No description provided for @uiShareUsageDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous crash reports and usage stats help us fix bugs. Your files are never included. You can change this anytime in Settings.'**
+  String get uiShareUsageDataBody;
+
+  /// No description provided for @uiNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get uiNotNow;
+
+  /// No description provided for @uiAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get uiAllow;
+
+  /// No description provided for @uiOpenWithDefaultApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open with the default app'**
+  String get uiOpenWithDefaultApp;
+
+  /// No description provided for @uiSendWithAnotherApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Send with another app'**
+  String get uiSendWithAnotherApp;
+
+  /// No description provided for @uiSendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get uiSendRequest;
+
+  /// No description provided for @uiResendMessageCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Message copied. Paste it to the sender.'**
+  String get uiResendMessageCopied;
+
+  /// No description provided for @uiCopyResendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy resend request'**
+  String get uiCopyResendRequest;
+
+  /// No description provided for @uiResendRequestNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{p0}, \"{p1}\" did not finish arriving on my side. Could you send it again? Zap continues from where it stopped.'**
+  String uiResendRequestNamed(String p0, String p1);
+
+  /// No description provided for @uiResendRequestUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{p0}\" did not finish arriving on my side. Could you send it again? Zap continues from where it stopped.'**
+  String uiResendRequestUnnamed(String p0);
+
+  /// No description provided for @uiAskNameToSendAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask {p0} to send it again.'**
+  String uiAskNameToSendAgain(String p0);
+
+  /// No description provided for @uiConnectionDroppedBeforeFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection dropped before this file finished.'**
+  String get uiConnectionDroppedBeforeFinish;
+
+  /// No description provided for @uiStalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Stalled'**
+  String get uiStalled;
+
+  /// No description provided for @uiCalculating.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculating…'**
+  String get uiCalculating;
+
+  /// No description provided for @uiBulkRemovedOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 removed from history'**
+  String get uiBulkRemovedOne;
+
+  /// No description provided for @uiBulkRemovedOther.
+  ///
+  /// In en, this message translates to:
+  /// **'{p0} removed from history'**
+  String uiBulkRemovedOther(String p0);
+
+  /// No description provided for @uiBulkRemovedFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{p0} removed, {p1} failed'**
+  String uiBulkRemovedFailed(String p0, String p1);
+
+  /// No description provided for @uiBulkSkippedOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 skipped: file no longer on this device'**
+  String get uiBulkSkippedOne;
+
+  /// No description provided for @uiBulkSkippedOther.
+  ///
+  /// In en, this message translates to:
+  /// **'{p0} skipped: files no longer on this device'**
+  String uiBulkSkippedOther(String p0);
+
+  /// No description provided for @uiSearchHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Search history'**
+  String get uiSearchHistory;
+
+  /// No description provided for @uiSharedStat.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get uiSharedStat;
+
+  /// No description provided for @uiFileKindImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get uiFileKindImage;
+
+  /// No description provided for @uiFileKindVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get uiFileKindVideo;
+
+  /// No description provided for @uiFileKindDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get uiFileKindDocument;
+
+  /// No description provided for @uiFileKindArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get uiFileKindArchive;
+
+  /// No description provided for @uiFileKindFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get uiFileKindFile;
+
+  /// No description provided for @uiSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get uiSelect;
+
+  /// No description provided for @uiReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get uiReview;
+
+  /// No description provided for @uiWaitingForYourDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your decision'**
+  String get uiWaitingForYourDecision;
+
+  /// No description provided for @uiLocalConnectionUnavailableDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Local connection unavailable. Choose a nearby device on the same Wi-Fi or use Internet.'**
+  String get uiLocalConnectionUnavailableDetail;
+
+  /// No description provided for @uiCouldNotSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign out. Try again.'**
+  String get uiCouldNotSignOut;
+
+  /// No description provided for @uiAddFriendCodeOnlyId.
+  ///
+  /// In en, this message translates to:
+  /// **'This code only has an ID. Ask them to share their @handle, then search for it here.'**
+  String get uiAddFriendCodeOnlyId;
+
+  /// No description provided for @uiAddFriendScanMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This person does not match the scanned code. No request was sent.'**
+  String get uiAddFriendScanMismatch;
+
+  /// No description provided for @uiAddPersonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {p0}?'**
+  String uiAddPersonTitle(String p0);
+
+  /// No description provided for @uiAddPersonBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Zap will send them a friend request. Check that this is the right person.'**
+  String get uiAddPersonBody;
+
+  /// No description provided for @uiFriendCodeScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a friend code. Use Find people to add friends.'**
+  String get uiFriendCodeScanHint;
+
+  /// No description provided for @uiTorchOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn flashlight off'**
+  String get uiTorchOff;
+
+  /// No description provided for @uiTorchOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn flashlight on'**
+  String get uiTorchOn;
+
+  /// No description provided for @uiShareConnectionLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Share connection link'**
+  String get uiShareConnectionLink;
+
+  /// No description provided for @uiQrConnectLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code to connect with this device'**
+  String get uiQrConnectLabel;
+
+  /// No description provided for @uiInternetLimitBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Over {p0}: send over Wi-Fi or nearby, or it will fail on the internet route.'**
+  String uiInternetLimitBanner(String p0);
+
+  /// No description provided for @uiStorageNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough space in {p0}: choose another folder.'**
+  String uiStorageNoSpace(String p0);
+
+  /// No description provided for @uiStorageCannotSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot save to {p0}: choose another folder.'**
+  String uiStorageCannotSave(String p0);
+
+  /// No description provided for @uiYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get uiYou;
+
+  /// No description provided for @uiAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get uiAdd;
+
+  /// No description provided for @uiYourEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'your email'**
+  String get uiYourEmail;
+
+  /// No description provided for @uiAboutLegalese.
+  ///
+  /// In en, this message translates to:
+  /// **'© 2026 Zap Authors'**
+  String get uiAboutLegalese;
+
+  /// No description provided for @uiDeleteConfirmPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'DELETE'**
+  String get uiDeleteConfirmPhrase;
+
+  /// No description provided for @uiTypePhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Type {p0}'**
+  String uiTypePhrase(String p0);
+
+  /// No description provided for @uiDeleteAccountConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your account, profile, and transfer metadata. Type {p0} to unlock the final action.'**
+  String uiDeleteAccountConfirmBody(String p0);
 }
 
 class _AppLocalizationsDelegate

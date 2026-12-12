@@ -21,7 +21,7 @@ portability. Every claim carries a `file:line` anchor. Companion context:
 | C5 | **Receiver-side failures offer no Retry** — recovery maps timeouts to "Setup Checklist", checksums to "View Receipt"; resume-from-byte already exists on sender paths | `transfer_progress_item_recovery.dart:25-58`; cf. `remote_share_recovery_mixin.dart:138`, resume support `remote_share_webrtc_mixin.dart:157-174` | Make Retry the primary receiver recovery action |
 | C6 | "Share Link" only copies to clipboard; payload is a bare `zap://person?uid=…` custom scheme that dies outside installed apps | `add_friend_screen.dart:196,224-232` | Use OS share sheet (`share_plus`); move to https app-links that redirect into the app |
 | C7 | Notification settings sheet **unreachable**: Profile ▸ Notifications routes to generic Settings; `NotificationSettingsSheet.show` has zero call sites despite quiet-hours/per-friend/per-device overrides being fully built | `profile_screen.dart:133-137`; `notification_settings_sheet.dart:23` | Wire the tile to the sheet (also revives the finished `notification_prefs_upsert_v1` callable pipeline) |
-| C8 | Radar & Global Search screens advertised in docs exist as files but are unrouted/unimported | `docs/SCREENS.md:54-66` vs `app_router.dart` | Delete screens or mark "planned" in docs |
+| C8 | Radar & Global Search screens advertised in docs exist as files but are unrouted/unimported | former `docs/SCREENS.md` (removed) vs `app_router.dart` | Delete screens or mark "planned" in docs |
 
 ### 1.2 High-value improvements
 
@@ -191,7 +191,7 @@ trees plus 29 more empty dirs; never-read 10-flag `TransferFeatureFlagsService`
 (incl. misleading security flags); orphaned profile widgets
 (`profile_screen_actions.dart`, `edit_name_dialog.dart`,
 `account_deletion_confirm_dialog.dart`, devices/help/pairing sheets + helpers);
-stale docs (`SCREENS.md` fiction, `unishare-mobile-design.md` claims GetX/iOS).
+stale docs (`SCREENS.md`, `unishare-mobile-design.md`; both since removed).
 Full inventory in the PR-review conversation; recommend a deletion sweep before
 any of the above workstreams so refinements don't land on dead files.
 

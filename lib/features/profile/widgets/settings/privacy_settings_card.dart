@@ -3,10 +3,8 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/widgets/settings/settings_hairline_divider.dart';
 import 'package:zap/features/profile/widgets/sheets/privacy_discovery_sheet.dart';
-import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_performance_reporting_service.dart';
 import 'package:zap/l10n/app_copy.dart';
-import 'package:zap/shared/services/system/analytics/analytics_service.dart';
-import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/services/system/analytics/telemetry_consent.dart';
 
 class PrivacySettingsCard extends StatefulWidget {
   const PrivacySettingsCard({super.key});
@@ -16,7 +14,7 @@ class PrivacySettingsCard extends StatefulWidget {
 }
 
 class _PrivacySettingsCardState extends State<PrivacySettingsCard> {
-  late bool _helpImprove = TransferPerformanceReportingService.isEnabled();
+  late bool _helpImprove = TelemetryConsent.isEnabled();
 
   @override
   Widget build(BuildContext context) {
@@ -40,10 +38,7 @@ class _PrivacySettingsCardState extends State<PrivacySettingsCard> {
               value: _helpImprove,
               onChanged: (val) {
                 setState(() => _helpImprove = val);
-                TransferPerformanceReportingService.setEnabled(val);
-                if (Zap.isRegistered<AnalyticsService>()) {
-                  AnalyticsService.to.setCollectionEnabled(val);
-                }
+                TelemetryConsent.setEnabled(val);
               },
             ),
           ),

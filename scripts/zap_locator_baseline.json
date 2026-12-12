@@ -33,7 +33,6 @@
   "lib/features/onboarding/screens/onboarding_screen.dart": 2,
   "lib/features/profile/controllers/profile_feature_state.dart": 6,
   "lib/features/profile/screens/account_data_screen.dart": 3,
-  "lib/features/profile/screens/profile_screen.dart": 2,
   "lib/features/profile/screens/setup_checklist_screen.dart": 1,
   "lib/features/profile/services/account_deletion_service.dart": 1,
   "lib/features/profile/widgets/settings/account_settings_card.dart": 2,

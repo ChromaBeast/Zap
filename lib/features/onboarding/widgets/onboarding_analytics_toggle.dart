@@ -2,7 +2,7 @@ import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
-import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_performance_reporting_service.dart';
+import 'package:zap/shared/services/system/analytics/telemetry_consent.dart';
 
 /// "Help us improve the product" opt-in card on the last onboarding page.
 class OnboardingAnalyticsToggle extends StatefulWidget {
@@ -14,6 +14,8 @@ class OnboardingAnalyticsToggle extends StatefulWidget {
 }
 
 class _OnboardingAnalyticsToggleState extends State<OnboardingAnalyticsToggle> {
+  bool _enabled = TelemetryConsent.isEnabled();
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -27,10 +29,10 @@ class _OnboardingAnalyticsToggleState extends State<OnboardingAnalyticsToggle> {
         border: Border.all(color: AppTokens.subtleBorderFor(context)),
       ),
       child: AppToggle(
-        value: TransferPerformanceReportingService.isEnabled(),
+        value: _enabled,
         onChanged: (val) {
-          setState(() {});
-          TransferPerformanceReportingService.setEnabled(val);
+          setState(() => _enabled = val);
+          TelemetryConsent.setEnabled(val);
         },
         label: AppCopy.text('uiAnalyticsTitle'),
         subtitle: AppCopy.text('uiAnalyticsSubtitle'),

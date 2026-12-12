@@ -102,10 +102,10 @@ class _NavBarItemButton extends StatelessWidget {
       label: count > 0
           ? AppCopy.text('uiNavItemWithCount', [label, '$count'])
           : label,
+      onTap: onTap,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: _NavSlot(
         onTap: onTap,
-        behavior: HitTestBehavior.opaque,
         child: SizedBox(
           height: _navItemHeight(context),
           child: Column(
@@ -161,10 +161,10 @@ class _NavBarShareButton extends StatelessWidget {
       child: Semantics(
         button: true,
         label: mainScreenShareLabel,
+        onTap: onTap,
         excludeSemantics: true,
-        child: GestureDetector(
+        child: _NavSlot(
           onTap: onTap,
-          behavior: HitTestBehavior.opaque,
           child: SizedBox(
             height: _navItemHeight(context),
             child: Column(
@@ -221,6 +221,41 @@ class _NavBarBadge extends StatelessWidget {
       label: Text(label),
       alignment: AlignmentDirectional.topEnd,
       child: child,
+    );
+  }
+}
+
+/// Keyboard-focusable, hoverable nav slot. Focus draws a ring over the slot
+/// (foreground decoration, so layout is unchanged).
+class _NavSlot extends StatefulWidget {
+  const _NavSlot({required this.onTap, required this.child});
+
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  State<_NavSlot> createState() => _NavSlotState();
+}
+
+class _NavSlotState extends State<_NavSlot> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppTokens.r16);
+    return Container(
+      foregroundDecoration: BoxDecoration(
+        borderRadius: radius,
+        border: _focused
+            ? Border.all(color: AppTokens.accentFor(context), width: 2)
+            : null,
+      ),
+      child: InkWell(
+        onTap: widget.onTap,
+        borderRadius: radius,
+        onFocusChange: (value) => setState(() => _focused = value),
+        child: widget.child,
+      ),
     );
   }
 }

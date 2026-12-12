@@ -278,4 +278,46 @@ void main() {
     expect(historyService.clearCalls, 1);
     expect(state.history, hasLength(1));
   });
+
+  test('removeEntry reports success and failure without toasting in bulk',
+      () async {
+    final state = buildState();
+    historyService.failDeleteIds.add('bad');
+
+    expect(await state.removeEntry(entry('ok'), showToast: false), isTrue);
+    expect(await state.removeEntry(entry('bad'), showToast: false), isFalse);
+    expect(historyService.deletedIds, ['ok']);
+  });
+
+  test('removeSelectedEntries removes loaded rows and ends selection',
+      () async {
+    final state = buildState();
+    seed(state, [entry('a'), entry('b'), entry('c')]);
+    historyService.failDeleteIds.add('b');
+    state.toggleBulkSelectionMode(true);
+    for (final id in ['a', 'b', 'c', 'gone']) {
+      state.toggleBulkEntry(id);
+    }
+
+    await state.removeSelectedEntries();
+
+    expect(historyService.deletedIds, ['a', 'c']);
+    expect(state.bulkState.value.enabled, isFalse);
+    expect(state.bulkState.value.ids, isEmpty);
+  });
+
+  test('removeSelectedEntries resolves ids outside the loaded window',
+      () async {
+    final state = buildState();
+    seed(state, [entry('a')]);
+    historyService.storedOnly['old'] = entry('old');
+    state.toggleBulkSelectionMode(true);
+    for (final id in ['a', 'old', 'gone']) {
+      state.toggleBulkEntry(id);
+    }
+
+    await state.removeSelectedEntries();
+
+    expect(historyService.deletedIds, ['a', 'old']);
+  });
 }

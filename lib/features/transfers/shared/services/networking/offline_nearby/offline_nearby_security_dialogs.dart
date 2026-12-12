@@ -29,7 +29,9 @@ extension OfflineNearbySecurityDialogs on OfflineNearbyService {
     _OfflineNearbySecureSession session,
   ) async {
     await Future<void>.delayed(const Duration(milliseconds: 16));
-    if (Zap.isDialogOpen ?? false) return;
+    // Another dialog may be open; wait briefly, then stack on top. Returning
+    // silently left the sender's confirm to time out with no code shown.
+    await waitForDialogSlot(isDialogOpen: () => Zap.isDialogOpen ?? false);
     await Zap.dialog<void>(
       AppConfirmDialog(
         title: VerificationDialogTitle(

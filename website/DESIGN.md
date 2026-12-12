@@ -10,59 +10,42 @@ Reference:
 
 ## 1. Visual Theme & Atmosphere
 
-Zap should feel fast, direct, and trustworthy — like the transfer itself. The overall experience prioritises:
-
-- large, high-contrast sections with clear hierarchy
-- flat colour blocks only — no gradients anywhere
-- a single, obvious primary action per section
-- product-focused content grounded in real features
-
-The design borrows structural discipline from systems like Vercel: near-black backgrounds, off-white light surfaces, and a single vivid accent. Zap's identity comes from Electric Cyan as a flat primary and Bolt Amber as a rare kinetic accent.
+Zap should feel fast, direct, and trustworthy. The shipped site is a dark, warm-neutral design: hairline rules instead of boxes, one blue accent, one motion moment (the hero screenshot settling in, transform only), and content grounded in real features.
 
 ## 2. Color Palette & Roles
 
-- `#050507` Night: hero and dark section backgrounds
-- `#0d0d10` Night Surface: elevated dark surfaces
-- `#14141a` Night Card: dark card backgrounds
-- `#f4f4f6` Frost: light sections and page background
-- `#ffffff` White: cards, text on dark
-- `#09090b` Ink: primary text on light surfaces
-- `#00d4ff` Zap Cyan: primary CTA, accent, interactive element — used flat, never in gradient
-- `#f59e0b` Bolt Amber: rare highlight for labels and captions
-- `rgba(9,9,11,0.52)` Soft Ink: secondary text on light surfaces
-- `rgba(255,255,255,0.62)` Soft White: secondary text on dark surfaces
+Defined as CSS variables in `app/globals.css`.
 
-**Rule: No gradients. Flat colour blocks only.**
+- `#111110` `--bg-page`: page background
+- `#1a1917` `--bg-surface`: bands and page heroes
+- `#221f1c` `--bg-card` / `#2a2723` `--bg-card-hover`: cards and hover surfaces
+- `#34322d` `--border-subtle`: hairline rules; `#4a4841` `--border-focus`: stronger borders
+- `#f5f3ef` `--text-primary`; `#a6a39c` `--text-secondary`; `#928f88` `--text-muted` (at least 4.5:1 on every surface above)
+- `#77746c` `--input`: form-field border (4.05:1 on the page, meets the 3:1 UI boundary)
+- `#4a95ff` `--signal-blue`: primary accent, CTAs, focus rings; `#ff9500` amber and `#30d158` green are rare signals
+
+No gradients; shadows are the single upper-left light source on the hero and video.
 
 ## 3. Typography Rules
 
-- Display: Bricolage Grotesque (headings, sentence case, tight tracking)
-- Body and UI: Geist
-- Labels and code: Geist Mono, used sparingly
-
-No all-caps display type, no emoji as icons.
+- Display: Bricolage Grotesque (headings, tight tracking)
+- Body and UI: Geist, 17px base; Geist Mono for labels and code, sparingly
+- No all-caps display type, no emoji as icons
 
 ## 4. Layout & Narrative
 
-The site explains Zap in this sequence:
+12-column "Swiss" rows: narrow heading column left, content right. Order: hero, why direct (comparison table), routes, the app (video, screenshots), how a transfer goes, security, questions, download, Android alpha signup.
 
-1. **What it is**: ultra-fast direct file transfer (hero)
-2. **Proof points**: transfer modes, encryption, integrity (numbers section)
-3. **Why it matters**: direct transfer vs. cloud-upload theater (narrative block)
-4. **How it works**: three transfer modes (modes section)
-5. **The app**: cross-platform Flutter app preview (showcase)
-6. **All features**: full feature grid (features section)
-7. **Step-by-step**: three-step how-it-works flow (how it works section)
-8. **Security**: encryption, verification, no server storage (security section)
-9. **Call to action**: contact and privacy (CTA band)
+## 5. Accessibility rules
 
-## 5. Do's and Don'ts
+- Skip link to `#main`; every page `<main id="main" tabIndex={-1}>`.
+- Below 720px the primary nav collapses into a disclosure menu button.
+- Comparison is a real `<table>`; on mobile cells show their column label.
+- Respect `prefers-reduced-motion` for all animation, including the accordion.
 
-- ✅ Use flat `#00d4ff` for primary CTAs
-- ✅ Use `#050507` or `#0d0d10` for dark sections
-- ✅ Use `#f4f4f6` for light sections
-- ✅ Use `#f59e0b` sparingly for labels and captions
-- ❌ Never use `linear-gradient` or `radial-gradient` anywhere
-- ❌ Never use a blue secondary accent — `--zap-blue` (#2684ff) has been removed from the design system entirely as it was only used in gradients
-- ❌ Never fake product copy: no invented speeds, file sizes, user counts or "100%" claims. Every statement must match what the app does.
-- ❌ No marquees, tilted cards, glows or decorative shadows
+## 6. Do's and Don'ts
+
+- Do keep one primary action per section and use real product facts only.
+- Do not claim files never touch a server: a relay can carry the connection when a network blocks direct links; relay servers cannot read contents.
+- Don't invent speeds, file sizes, user counts or "100%" claims.
+- Don't add marquees, tilted cards, glows, or fade-in-from-opacity on the hero (it delays LCP).

@@ -17,7 +17,7 @@ Reviewed: 2026-08-24 (hand-verified against code; see notes column for mechanism
 | Firebase Firestore | Supported | Supported | Supported | Android: Firestore is fully supported.; iOS: Firestore is fully supported.; Windows: Firestore is fully supported. |
 | Firebase Functions | Supported | Supported | Supported | Android/iOS: cloud_functions plugin.; Windows: No native plugin — calls route over the gen-1 callable HTTP protocol via lib/shared/services/system/cloud_functions/ (Bearer ID token when signed in; region/project hardcoded to us-central1/zap-by-sheersh). |
 | Firebase Messaging | Supported | Supported | Unsupported | Android: FCM works with background notifications.; iOS: FCM works through APNs integration.; Windows: getToken() skipped; device advertises null token; in-app status updates are the fallback. |
-| Firebase App Check | Unsupported | Unsupported | Unsupported | Not implemented anywhere: no firebase_app_check dependency; capability predicate hardcoded false. Enforcement prerequisites documented in docs/ux_and_cross_platform_findings.md. |
+| Firebase App Check | Platform-Specific | Platform-Specific | Unsupported | firebase_app_check is a dependency in pubspec.yaml; the per-platform capability predicate and enforcement prerequisites are documented in docs/app_check_rollout.md and docs/ux_and_cross_platform_findings.md. Not verified here which providers are active per platform. |
 | WebRTC P2P Connections | Supported | Supported | Supported | Android: Peer-to-peer connections work normally.; iOS: Peer-to-peer connections work normally.; Windows: May require a firewall approval on first use. |
 | WebRTC File Transfer | Supported | Supported | Supported | Android: File transfer works across supported platforms.; iOS: File transfer works across supported platforms.; Windows: File transfer works across supported platforms. Max size 100 GB native (4 GiB web branch is dormant residue). |
 | QR Code Scanning | Supported | Supported | Platform-Specific | Android/iOS: camera scanning via mobile_scanner.; Windows: /scan-qr renders manual code entry as the primary surface (no dead camera view). |
@@ -54,6 +54,11 @@ Total features analyzed: 32
 - Android: 26/32 fully supported
 - iOS: 27/32 fully supported
 - Windows: 18/32 fully supported
+
+### Other platforms (not columns above)
+
+- macOS: a runner exists in `macos/` (see docs/macos_build.md); not audited per feature here.
+- Web: sign-in, friends and file sharing only; native nearby discovery and background transfers are unavailable (see docs/web_build.md).
 
 ### Audit footnotes
 

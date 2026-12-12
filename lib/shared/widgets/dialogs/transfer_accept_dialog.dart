@@ -32,6 +32,7 @@ class TransferAcceptDialog extends StatefulWidget {
     this.initialRememberSender = false,
     this.dismissWhen,
     this.dismissedMessage,
+    this.onDeclined,
   });
 
   final String titleText;
@@ -52,6 +53,10 @@ class TransferAcceptDialog extends StatefulWidget {
   /// Toast shown on [dismissWhen]; defaults to "Sender cancelled".
   final String? dismissedMessage;
 
+  /// Called only when the receiver taps Decline, so callers can tell an
+  /// explicit decline from a dismissal (both resolve to a null decision).
+  final VoidCallback? onDeclined;
+
   /// Shows the [dismissWhen] toast; replaceable so tests can observe it.
   @visibleForTesting
   static void Function(String message) showDismissedToast = AppToast.info;
@@ -69,6 +74,7 @@ class TransferAcceptDialog extends StatefulWidget {
     bool initialRememberSender = false,
     Future<void>? dismissWhen,
     String? dismissedMessage,
+    VoidCallback? onDeclined,
   }) {
     return Zap.dialog<TransferAcceptDecision>(
       TransferAcceptDialog(
@@ -84,6 +90,7 @@ class TransferAcceptDialog extends StatefulWidget {
         initialRememberSender: initialRememberSender,
         dismissWhen: dismissWhen,
         dismissedMessage: dismissedMessage,
+        onDeclined: onDeclined,
       ),
       barrierDismissible: false,
     );
@@ -228,7 +235,10 @@ class _TransferAcceptDialogState extends State<TransferAcceptDialog> {
             setState(() => _rememberSender = value),
       ),
       secondaryLabel: AppCopy.text('uicb4844e6'),
-      onSecondary: _close,
+      onSecondary: () {
+        if (!_closed) widget.onDeclined?.call();
+        _close();
+      },
       // Disabled, not relabelled, while nothing is selected.
       primaryAction: AppButton(
         key: const ValueKey('transfer_accept_primary'),

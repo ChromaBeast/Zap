@@ -46,7 +46,8 @@ mixin _LocalShareStateMixin on AppFeatureState {
       batchIndex: batchIndex,
       batchCount: batchCount,
       etaRemaining: etaRemaining,
-      phase: phase ?? (isDownload ? TransferUiPhase.waiting : TransferUiPhase.preparing),
+      phase: phase ??
+          (isDownload ? TransferUiPhase.waiting : TransferUiPhase.preparing),
     );
     unawaited(ForegroundServiceManager.start());
   }
@@ -103,9 +104,7 @@ mixin _LocalShareStateMixin on AppFeatureState {
       _transfers[id] = transfer.copyWith(clearActions: true);
       return;
     }
-    _transfers[id] = transfer
-        .copyWith(clearActions: true)
-        .copyWith(
+    _transfers[id] = transfer.copyWith(clearActions: true).copyWith(
           actionLabel: primaryLabel,
           action: primaryAction,
           secondaryActionLabel: secondaryLabel,

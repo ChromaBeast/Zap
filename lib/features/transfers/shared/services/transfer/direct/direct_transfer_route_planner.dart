@@ -41,9 +41,9 @@ Future<bool> _resolveSameLocalNetwork({
   if (Zap.isRegistered<OfflineNearbyService>()) {
     final nearby = Zap.find<OfflineNearbyService>();
     final peer = nearby.findPeerForDevice(
-          uid: target.recipientUid,
-          deviceId: target.recipientDeviceId,
-        );
+      uid: target.recipientUid,
+      deviceId: target.recipientDeviceId,
+    );
     if (peer != null && !peer.isExpired) return true;
   }
   if (authService.currentUser?.uid != target.recipientUid) return false;

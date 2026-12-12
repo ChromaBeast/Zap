@@ -24,8 +24,8 @@ void main() {
   });
 
   test('recognizes request and failure wording', () {
-    expect(infer('Action needed: review file'),
-        TransferNotificationStage.request);
+    expect(
+        infer('Action needed: review file'), TransferNotificationStage.request);
     expect(infer('Incoming file request'), TransferNotificationStage.request);
     expect(infer('Could not save the file'), TransferNotificationStage.failed);
     expect(infer('An error occurred'), TransferNotificationStage.failed);
@@ -51,8 +51,8 @@ void main() {
   test('falls back to progress, ongoing, or neutral state', () {
     expect(infer('Moving bytes', progress: 0.2),
         TransferNotificationStage.transferring);
-    expect(infer('No detail', ongoing: true),
-        TransferNotificationStage.preparing);
+    expect(
+        infer('No detail', ongoing: true), TransferNotificationStage.preparing);
     expect(infer('No detail', indeterminate: true),
         TransferNotificationStage.preparing);
     expect(infer(''), TransferNotificationStage.neutral);

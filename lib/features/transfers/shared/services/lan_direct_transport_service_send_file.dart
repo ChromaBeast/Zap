@@ -23,8 +23,8 @@ extension LanDirectTransportServiceSendFile on LanDirectTransportService {
         ...await _offerFields(file, transferId),
         if (trailerHash) 'hash': 'trailer' else 'sha256': checksum,
       }));
-      final decision =
-          await reader.readFrame(timeout: LanDirectTransportService._frameTimeout);
+      final decision = await reader.readFrame(
+          timeout: LanDirectTransportService._frameTimeout);
       final offset = await _applyDecision(job, file, transferId, decision.raw);
       if (offset == null) return;
       final sha256 = await _sendFileBytesPipelined(

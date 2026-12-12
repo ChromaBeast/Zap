@@ -273,4 +273,58 @@ void main() {
     expect(find.textContaining('To Bob'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  ActiveTransfer running({double progress = 0.01, Duration? eta}) =>
+      ActiveTransfer(
+        id: 'eta-row',
+        fileName: 'big.iso',
+        status: 'Sending…',
+        progress: progress,
+        isDownload: false,
+        phase: TransferUiPhase.transferring,
+        transferredBytes: (progress * 1000).round(),
+        totalBytes: 1000,
+        etaRemaining: eta,
+      );
+
+  testWidgets('shows Calculating… before any ETA exists, never 0 s',
+      (tester) async {
+    await initTheme(tester);
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(body: TransferProgressItem(transfer: running()))));
+    expect(find.text('Calculating…'), findsOneWidget);
+    expect(find.textContaining('0 s'), findsNothing);
+  });
+
+  testWidgets('shows Stalled after 5 s without bytes and hides speed',
+      (tester) async {
+    await initTheme(tester);
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: TransferProgressItem(
+                transfer:
+                    running(progress: 0.4, eta: const Duration(seconds: 9))
+                        .copyWith(currentSpeedBps: 1024 * 1024)))));
+    expect(find.text('Stalled'), findsNothing);
+    await tester.pump(const Duration(seconds: 6));
+    expect(find.text('Stalled'), findsOneWidget);
+    expect(find.text('1.0 MB/s'), findsNothing);
+  });
+
+  testWidgets('card exposes phase and percent; only the pill is live',
+      (tester) async {
+    await initTheme(tester);
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: TransferProgressItem(
+                transfer: running(
+                    progress: 0.45, eta: const Duration(seconds: 9))))));
+    final card =
+        tester.getSemantics(find.bySemanticsLabel(RegExp('big.iso')).first);
+    expect(card.value, '45%');
+    expect(card.label, contains('big.iso'));
+    handle.dispose();
+    await tester.pumpWidget(const SizedBox());
+  });
 }

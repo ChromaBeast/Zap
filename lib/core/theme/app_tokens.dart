@@ -264,6 +264,10 @@ class AppTokens {
   static Color brandFor(BuildContext context) =>
       isDark(context) ? signalBlue : brandFill;
 
+  /// Progress bars and indicators: >=3:1 non-text contrast on light and dark
+  /// surfaces ([signalBlue] grey is only ~2.9:1 on light surfaces).
+  static Color progressFor(BuildContext context) => brandFor(context);
+
   /// AA-safe foreground for a signal [color] on the current brightness: the
   /// bright signal on dark surfaces, its tone-40 shade on light ones.
   static Color signalToneFor(BuildContext context, Color color) {

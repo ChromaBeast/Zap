@@ -5,10 +5,12 @@ class _TransferProgressItemMetrics extends StatelessWidget {
   const _TransferProgressItemMetrics({
     required this.transfer,
     required this.accentColor,
+    this.etaState,
   });
 
   final ActiveTransfer transfer;
   final Color accentColor;
+  final TransferEtaState? etaState;
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +19,7 @@ class _TransferProgressItemMetrics extends StatelessWidget {
     final strongText = transfer.phase == TransferUiPhase.failed
         ? AppTokens.dangerFor(context)
         : AppTokens.accentFor(context);
-    final metrics = _buildTransferProgressMetrics(transfer);
+    final metrics = _buildTransferProgressMetrics(transfer, etaState);
     final batchCount = transfer.batchCount ?? 0;
     final batchIndex = transfer.batchIndex ?? 0;
     final showBatch = batchCount > 1 && batchIndex > 0;

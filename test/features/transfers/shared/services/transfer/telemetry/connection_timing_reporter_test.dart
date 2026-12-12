@@ -108,6 +108,7 @@ void main() {
     setUp(() async {
       storage = await initTestStorage('connection_timing_reporter');
       await storage.erase();
+      await TransferPerformanceReportingService.setEnabled(true);
       ConnectionTimingReporter.resetForTest();
       ConnectionTimingReporter.reportInDebug = true;
       ConnectionTimingReporter.networkProbeOverride = () async => 'wifi';
@@ -139,7 +140,7 @@ void main() {
     });
 
     test('sends nothing when the user opted out', () async {
-      TransferPerformanceReportingService.setEnabled(false);
+      await TransferPerformanceReportingService.setEnabled(false);
       final sent = <Map<String, Object>>[];
       ConnectionTimingReporter.invokerOverride = (r) async => sent.add(r);
 

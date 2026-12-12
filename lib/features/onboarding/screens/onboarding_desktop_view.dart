@@ -1,3 +1,4 @@
+import 'package:zap/features/onboarding/widgets/onboarding_tone.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -21,22 +22,25 @@ class OnboardingDesktopView extends StatelessWidget {
     required this.pageView,
     required this.onNext,
     required this.onFinish,
-    required this.onSetupChecklist,
+    this.onSetupChecklist,
   });
 
   final List<OnboardingPageData> pages;
   final int pageIndex;
   final ValueNotifier<double> scrollOffset;
-  final Widget Function(Widget Function(OnboardingPageData, double)) pageView;
+  final Widget Function(Widget Function(OnboardingPageData, Animation<double>))
+      pageView;
   final VoidCallback onNext;
   final VoidCallback onFinish;
-  final VoidCallback onSetupChecklist;
+
+  /// Null hides the action (signed-out users cannot open the checklist).
+  final VoidCallback? onSetupChecklist;
 
   @override
   Widget build(BuildContext context) {
     final isLastPage = pageIndex == pages.length - 1;
-    final accent =
-        pages.isNotEmpty ? pages[pageIndex].accent : AppTokens.signalBlue;
+    final accent = onboardingTone(context,
+        pages.isNotEmpty ? pages[pageIndex].accent : AppTokens.signalBlue);
 
     return Scaffold(
       backgroundColor: AppTokens.cardFor(context),
@@ -108,7 +112,7 @@ class OnboardingDesktopView extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          if (isLastPage) ...[
+          if (isLastPage && onSetupChecklist != null) ...[
             AppButton(
               label: AppLocalizations.of(context)?.onboardingSetupChecklist ??
                   AppCopy.text('ui65f50b6b'),

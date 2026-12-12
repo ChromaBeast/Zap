@@ -61,10 +61,14 @@ void main() {
     Zap.put<TransferRecoveryService>(recoveryService);
   });
   FriendShareWorkflow buildController() => _buildController(
-        webRTCManager: webRTCManager, requestService: requestService,
-        progressService: progressService, deviceService: deviceService,
-        authService: authService, friendsService: friendsService,
-        telemetryService: telemetryService, directTransferService: directTransferService,
+        webRTCManager: webRTCManager,
+        requestService: requestService,
+        progressService: progressService,
+        deviceService: deviceService,
+        authService: authService,
+        friendsService: friendsService,
+        telemetryService: telemetryService,
+        directTransferService: directTransferService,
       );
 
   tearDown(() {
@@ -87,9 +91,14 @@ void main() {
       await controller.handleIncomingRequestAction(request, accept: true);
       Zap.closeAllSnackbars();
       expect(requestFunctions.respondCalls, hasLength(1));
-      expect(requestFunctions.respondCalls.single.payload['requestId'], request.id);
-      expect(requestFunctions.respondCalls.single.payload['acceptedDeviceId'], 'device-1');
-      expect(requestFunctions.respondCalls.single.payload['acceptedSenderTransferIds'], isEmpty);
+      expect(requestFunctions.respondCalls.single.payload['requestId'],
+          request.id);
+      expect(requestFunctions.respondCalls.single.payload['acceptedDeviceId'],
+          'device-1');
+      expect(
+          requestFunctions
+              .respondCalls.single.payload['acceptedSenderTransferIds'],
+          isEmpty);
       final acquired = _eventsFor(webRTCManager, 'transfer_admission_acquired');
       expect(acquired, hasLength(1));
       expect(acquired.single.data['context'], 'friend_receive:${request.id}');
@@ -108,7 +117,8 @@ void main() {
       expect(controller.transfers.single.status, 'Transfer unavailable');
       final releases = _eventsFor(webRTCManager, 'transfer_admission_released');
       expect(releases, hasLength(1));
-      expect(releases.single.data['previousContext'], 'friend_receive:${request.id}');
+      expect(releases.single.data['previousContext'],
+          'friend_receive:${request.id}');
       await tester.pump(TransferProgressService.defaultTerminalRetention);
     },
   );
@@ -148,7 +158,9 @@ void main() {
             .status,
         'Waiting for sender…',
       );
-      expect(controller.transfers.firstWhere((t) => t.id == 'remote-a').progress, 0);
+      expect(
+          controller.transfers.firstWhere((t) => t.id == 'remote-a').progress,
+          0);
       expect(_eventsFor(webRTCManager, 'transfer_admission_released'), isEmpty);
       firebaseDatabase.emitProgressNode(
         senderUid: request.senderId!,
@@ -186,8 +198,10 @@ void main() {
         '/storage/emulated/0/a.txt',
       );
       await tester.pump();
-      expect(controller.transfers.firstWhere((t) => t.id == 'remote-a').status, 'Completed');
-      expect(controller.transfers.firstWhere((t) => t.id == 'remote-b').status, 'Waiting for sender…');
+      expect(controller.transfers.firstWhere((t) => t.id == 'remote-a').status,
+          'Completed');
+      expect(controller.transfers.firstWhere((t) => t.id == 'remote-b').status,
+          'Waiting for sender…');
       expect(_eventsFor(webRTCManager, 'transfer_admission_released'), isEmpty);
       if (Zap.isDialogOpen ?? false) {
         Zap.back();
@@ -200,7 +214,8 @@ void main() {
       await tester.pump();
       final releases = _eventsFor(webRTCManager, 'transfer_admission_released');
       expect(releases, hasLength(1));
-      expect(releases.single.data['previousContext'], 'friend_receive:${request.id}');
+      expect(releases.single.data['previousContext'],
+          'friend_receive:${request.id}');
       if (Zap.isDialogOpen ?? false) {
         Zap.back();
         await tester.pump();
@@ -222,7 +237,8 @@ void main() {
       expect(requestFunctions.respondCalls, isEmpty);
       final releases = _eventsFor(webRTCManager, 'transfer_admission_released');
       expect(releases, hasLength(1));
-      expect(releases.single.data['previousContext'], 'friend_receive:${request.id}');
+      expect(releases.single.data['previousContext'],
+          'friend_receive:${request.id}');
     },
   );
   testWidgets(
@@ -235,10 +251,14 @@ void main() {
       );
       addTearDown(unreadyWebRTCManager.dispose);
       final controller = _buildController(
-        webRTCManager: unreadyWebRTCManager, requestService: requestService,
-        progressService: progressService, deviceService: deviceService,
-        authService: authService, friendsService: friendsService,
-        telemetryService: telemetryService, directTransferService: directTransferService,
+        webRTCManager: unreadyWebRTCManager,
+        requestService: requestService,
+        progressService: progressService,
+        deviceService: deviceService,
+        authService: authService,
+        friendsService: friendsService,
+        telemetryService: telemetryService,
+        directTransferService: directTransferService,
       );
       controller.onInit();
       addTearDown(controller.onClose);
@@ -252,9 +272,11 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(await accepted, isFalse);
       expect(requestFunctions.respondCalls, isEmpty);
-      final releases = _eventsFor(unreadyWebRTCManager, 'transfer_admission_released');
+      final releases =
+          _eventsFor(unreadyWebRTCManager, 'transfer_admission_released');
       expect(releases, hasLength(1));
-      expect(releases.single.data['previousContext'], 'friend_receive:${request.id}');
+      expect(releases.single.data['previousContext'],
+          'friend_receive:${request.id}');
     },
   );
   testWidgets(

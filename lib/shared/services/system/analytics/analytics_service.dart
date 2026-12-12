@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_performance_reporting_service.dart';
+import 'package:zap/shared/services/system/analytics/telemetry_consent.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
 
@@ -45,11 +45,8 @@ class AnalyticsService extends AppResource {
     }
 
     final box = _storage ?? GetStorage();
-    // Default to true unless the user disabled telemetry in Settings -> Privacy.
-    final consent = box.read<bool>(
-          TransferPerformanceReportingService.storageKey,
-        ) ??
-        true;
+    // Opt-in: unset means no collection until the user enables it.
+    final consent = box.read<bool>(TelemetryConsent.storageKey) ?? false;
 
     _updateCollectionState(consent);
   }

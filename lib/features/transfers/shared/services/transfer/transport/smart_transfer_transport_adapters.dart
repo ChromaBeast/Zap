@@ -213,8 +213,7 @@ class NearbyNativeTransferTransport extends TransferTransport {
     AutoTransferJob job, {
     TransportProbeResult? probeResult,
   }) async {
-    final peer =
-        probeResult?.metadata as LocalNearbyPeer? ??
+    final peer = probeResult?.metadata as LocalNearbyPeer? ??
         await _resolvePeer(job.target);
     if (peer == null || peer.isExpired) return _result(started: false);
     try {

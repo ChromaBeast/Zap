@@ -87,10 +87,10 @@ AutoReceivePlan? _resolveAutoReceivePlan(
   }
 
   return AutoReceivePlan(
-    destinationDirectory: matchingRule.destinationFolder?.trim().isNotEmpty ==
-            true
-        ? matchingRule.destinationFolder!
-        : defaultDirectory,
+    destinationDirectory:
+        matchingRule.destinationFolder?.trim().isNotEmpty == true
+            ? matchingRule.destinationFolder!
+            : defaultDirectory,
     autoAccept: matchingRule.autoAccept,
     rule: matchingRule,
   );

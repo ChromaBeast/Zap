@@ -107,7 +107,8 @@ class _FakePathProviderPlatform extends PathProviderPlatform {
   Future<List<String>?> getExternalCachePaths() async => <String>[basePath];
 
   @override
-  Future<List<String>?> getExternalStoragePaths({StorageDirectory? type}) async =>
+  Future<List<String>?> getExternalStoragePaths(
+          {StorageDirectory? type}) async =>
       <String>[basePath];
 
   @override

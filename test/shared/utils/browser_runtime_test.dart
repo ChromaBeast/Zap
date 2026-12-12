@@ -195,4 +195,6 @@ class _ReceivePreferences extends Fake implements ReceivePreferencesService {
   DuplicateNamePolicy get duplicatePolicy => DuplicateNamePolicy.rename;
   @override
   bool get silentReceiveTrusted => false;
+  @override
+  int get trustedFriendCount => 0;
 }

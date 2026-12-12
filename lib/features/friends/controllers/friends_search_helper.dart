@@ -67,4 +67,3 @@ class FriendsSearchHelper {
     return raw;
   }
 }
-

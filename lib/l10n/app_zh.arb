@@ -1259,5 +1259,166 @@
   "uiChecklistGetStarted": "我们来完成设置吧！",
   "uiThemeMatchDevice": "跟随设备",
   "uiThemeMatchDeviceHint": "根据设备显示浅色或深色",
-  "uiLanguageMatchDevice": "设备语言"
+  "uiLanguageMatchDevice": "设备语言",
+  "uiRiskyFilesWarning": "某些文件可能会在你的设备上运行代码（例如 .apk 或 .exe）。仅在信任发件人时才接受。",
+  "uiTransferFromSender": "来自 {p0}",
+  "@uiTransferFromSender": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAlwaysAcceptFrom": "始终接受来自 {p0} 的内容",
+  "@uiAlwaysAcceptFrom": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSomeone": "某人",
+  "uiThisFriend": "该好友",
+  "uiDeclineFailed": "无法拒绝该请求",
+  "uiShareUsageDataTitle": "分享使用数据？",
+  "uiShareUsageDataBody": "匿名崩溃报告和使用统计可帮助我们修复问题，绝不包含你的文件。你可以随时在设置中更改。",
+  "uiNotNow": "以后再说",
+  "uiAllow": "允许",
+  "uiOpenWithDefaultApp": "用默认应用打开",
+  "uiSendWithAnotherApp": "用其他应用发送",
+  "uiSendRequest": "发送请求",
+  "uiResendMessageCopied": "消息已复制，请粘贴发送给对方。",
+  "uiCopyResendRequest": "复制重发请求",
+  "uiResendRequestNamed": "{p0}，“{p1}”没有完整传到我这边。你能再发一次吗？Zap 会从中断的地方继续。",
+  "@uiResendRequestNamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uiResendRequestUnnamed": "“{p0}”没有完整传到我这边。你能再发一次吗？Zap 会从中断的地方继续。",
+  "@uiResendRequestUnnamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAskNameToSendAgain": "请让 {p0} 再发送一次。",
+  "@uiAskNameToSendAgain": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiConnectionDroppedBeforeFinish": "此文件传输完成前连接已断开。",
+  "uiStalled": "已停滞",
+  "uiCalculating": "正在计算…",
+  "uiBulkRemovedOne": "已从历史记录中移除 1 项",
+  "uiBulkRemovedOther": "已从历史记录中移除 {p0} 项",
+  "@uiBulkRemovedOther": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiBulkRemovedFailed": "已移除 {p0} 项，{p1} 项失败",
+  "@uiBulkRemovedFailed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uiBulkSkippedOne": "已跳过 1 项：文件已不在此设备上",
+  "uiBulkSkippedOther": "已跳过 {p0} 项：文件已不在此设备上",
+  "@uiBulkSkippedOther": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSearchHistory": "搜索历史记录",
+  "uiSharedStat": "已分享",
+  "uiFileKindImage": "图片",
+  "uiFileKindVideo": "视频",
+  "uiFileKindDocument": "文档",
+  "uiFileKindArchive": "压缩包",
+  "uiFileKindFile": "文件",
+  "uiSelect": "选择",
+  "uiReview": "查看",
+  "uiWaitingForYourDecision": "等待你的决定",
+  "uiLocalConnectionUnavailableDetail": "本地连接不可用。请选择同一 Wi-Fi 下的附近设备，或改用互联网。",
+  "uiCouldNotSignOut": "无法退出登录，请重试。",
+  "uiAddFriendCodeOnlyId": "此二维码只包含 ID。请让对方分享其 @用户名，然后在这里搜索。",
+  "uiAddFriendScanMismatch": "此用户与扫描的二维码不匹配，未发送任何请求。",
+  "uiAddPersonTitle": "添加 {p0}？",
+  "@uiAddPersonTitle": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAddPersonBody": "Zap 将向对方发送好友请求。请确认这是你要添加的人。",
+  "uiFriendCodeScanHint": "这是好友码。请使用“查找用户”来添加好友。",
+  "uiTorchOff": "关闭手电筒",
+  "uiTorchOn": "打开手电筒",
+  "uiShareConnectionLink": "分享连接链接",
+  "uiQrConnectLabel": "用于连接此设备的二维码",
+  "uiInternetLimitBanner": "超过 {p0}：请通过 Wi-Fi 或附近设备发送，否则经互联网发送会失败。",
+  "@uiInternetLimitBanner": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiStorageNoSpace": "{p0} 空间不足：请选择其他文件夹。",
+  "@uiStorageNoSpace": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiStorageCannotSave": "无法保存到 {p0}：请选择其他文件夹。",
+  "@uiStorageCannotSave": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiYou": "你",
+  "uiAdd": "添加",
+  "uiYourEmail": "你的邮箱",
+  "uiAboutLegalese": "© 2026 Zap 作者",
+  "uiDeleteConfirmPhrase": "删除",
+  "uiTypePhrase": "输入 {p0}",
+  "@uiTypePhrase": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDeleteAccountConfirmBody": "这将永久删除你的账号、资料和传输元数据。输入 {p0} 以解锁最后一步。",
+  "@uiDeleteAccountConfirmBody": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  }
 }

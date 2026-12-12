@@ -77,8 +77,8 @@ abstract final class LanDirectAuth {
       ..add(utf8.encode(senderDeviceId))
       ..addByte(0)
       ..add(utf8.encode(targetDeviceId));
-    final mac =
-        legacy_crypto.Hmac(legacy_crypto.sha256, key).convert(message.takeBytes());
+    final mac = legacy_crypto.Hmac(legacy_crypto.sha256, key)
+        .convert(message.takeBytes());
     return Uint8List.fromList(mac.bytes);
   }
 

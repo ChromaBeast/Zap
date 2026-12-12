@@ -19,6 +19,7 @@ import 'package:zap/app/background/background_service_initializer.dart';
 import 'package:zap/shared/services/device/foreground_service_manager.dart';
 import 'package:zap/shared/services/system/desktop/desktop_integration_service.dart';
 import 'package:zap/shared/services/system/analytics/analytics_service.dart';
+import 'package:zap/shared/services/system/analytics/telemetry_consent.dart';
 
 Future<void> bootstrapZapApp() async {
   final startupStopwatch = Stopwatch()..start();
@@ -48,6 +49,8 @@ Future<void> bootstrapZapApp() async {
     debugPrint('WARNING: Firebase initialization failed');
   }
   Zap.put(AnalyticsService(), permanent: true);
+  // Opt-in: unset consent disables Analytics, Crashlytics and Performance.
+  unawaited(TelemetryConsent.apply());
 
   final preRunMs = startupStopwatch.elapsedMilliseconds;
   Zap.log('Startup: pre-run initialization completed in ${preRunMs}ms');

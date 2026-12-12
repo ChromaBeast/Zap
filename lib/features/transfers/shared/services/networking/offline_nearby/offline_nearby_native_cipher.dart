@@ -1,7 +1,8 @@
 import 'dart:ffi';
 import 'dart:typed_data';
 
-import 'package:cryptography/cryptography.dart' show SecretBoxAuthenticationError;
+import 'package:cryptography/cryptography.dart'
+    show SecretBoxAuthenticationError;
 import 'package:zap/shared/native/zap_crypto_library.dart';
 
 import 'offline_nearby_cipher.dart';
@@ -58,8 +59,9 @@ class OfflineNearbyNativeCipher implements OfflineNearbyCipher, Finalizable {
 
   /// Seals when [mac] is null (returns `[cipherText, tag]`), otherwise opens
   /// (returns `[plainText]`).
-  List<Uint8List> _run(Uint8List key, Uint8List bytes, Uint8List nonce,
-      Uint8List aad, {required Uint8List? mac}) {
+  List<Uint8List> _run(
+      Uint8List key, Uint8List bytes, Uint8List nonce, Uint8List aad,
+      {required Uint8List? mac}) {
     if (_disposed) throw StateError('Cipher worker disposed');
     if (nonce.length != nativeNonceBytes) {
       throw ArgumentError.value(nonce.length, 'nonce', 'must be 12 bytes');

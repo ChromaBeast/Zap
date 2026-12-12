@@ -185,6 +185,12 @@ extension OfflineNearbyServer on OfflineNearbyService {
   }
 
   Future<void> _handleIncomingRequest(HttpRequest request) async {
+    final source = request.connectionInfo?.remoteAddress.address ?? '';
+    if (!_requestLimiter.tryAcquire(source)) {
+      await _writeJson(request.response, HttpStatus.tooManyRequests,
+          {'accepted': false, 'error': 'busy'});
+      return;
+    }
     try {
       final data = await _readJsonRequest(
         request,
@@ -207,8 +213,12 @@ extension OfflineNearbyServer on OfflineNearbyService {
         claimedSenderUid: claimedSenderUid,
         authorized: authorization != null,
       );
-      final senderName = decrypted['senderName'] as String? ?? 'Nearby device';
       final senderUid = decrypted['senderUid'] as String?;
+      final senderName = sanitizeSenderLabel(
+        decrypted['senderName'] as String?,
+        senderId: senderUid ?? requestId,
+        fallback: 'Nearby device',
+      );
       final files = _requestedFiles(decrypted, session);
       if (files.any((file) => file.deferredSha256 && file.sha256 != null)) {
         await _writeJson(request.response, HttpStatus.badRequest,
@@ -246,6 +256,8 @@ extension OfflineNearbyServer on OfflineNearbyService {
       Zap.log('OfflineNearby: incoming request failed (${error.runtimeType})');
       await _writeJson(request.response, HttpStatus.badRequest,
           {'accepted': false, 'error': 'invalid-request'});
+    } finally {
+      _requestLimiter.release();
     }
   }
 
@@ -260,19 +272,15 @@ extension OfflineNearbyServer on OfflineNearbyService {
       final actor = data['actor'] as String? ?? 'unknown';
       final reason = data['reason'] as String? ?? 'user_cancelled';
       final session = _secureSessions[requestId];
-      if (session == null || transferId.isEmpty) {
+      // Unknown id, empty transfer and bad token all look the same, so this
+      // endpoint cannot be used to probe which request ids exist.
+      if (session == null ||
+          transferId.isEmpty ||
+          !_isAuthorizedRequest(request, session)) {
         await _writeJson(
           request.response,
           HttpStatus.ok,
           {'ok': true, 'cancelled': false},
-        );
-        return;
-      }
-      if (!_isAuthorizedRequest(request, session)) {
-        await _writeJson(
-          request.response,
-          HttpStatus.forbidden,
-          {'ok': false, 'error': 'verification-required'},
         );
         return;
       }

@@ -2,6 +2,7 @@ import { createHash } from "crypto";
 import * as admin from "firebase-admin";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 
+import { enforceCallableRateLimit, HANDLE_CLAIM_WINDOWS } from "./callable_rate_limit";
 import {
   requireAppCheckWhenEnforced,
   requireAuthenticatedUser,
@@ -66,6 +67,12 @@ export const ClaimHandle = onCall(
         "handleSearchEnabled must be a boolean."
       );
     }
+
+    await enforceCallableRateLimit({
+      uid,
+      bucket: "claim_handle",
+      windows: HANDLE_CLAIM_WINDOWS,
+    });
 
     const verified = isVerifiedToken(request);
     const firestore = admin.firestore();

@@ -60,6 +60,7 @@ export default function RootLayout({
       className={`${display.variable} ${geistSans.variable} ${geistMono.variable}`}
     >
       <body>
+        <a href="#main" className="skip-link">Skip to main content</a>
         <SiteHeader />
         {children}
         <SiteFooter />

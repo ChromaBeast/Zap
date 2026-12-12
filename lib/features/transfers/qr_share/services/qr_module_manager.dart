@@ -1,4 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
+import 'package:zap/features/transfers/qr_share/services/scan_code_gate.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -78,17 +79,25 @@ class QRModuleManager extends AppResource {
   ///
   /// Expected format: Zap://connect?id=DEVICE_ID&name=DeviceName&uid=USER_ID
   ///
-  /// [uriString] The connection URI to process
+  /// [uriString] The connection URI to process.
+  /// When [onError] is given, failures are reported there instead of a toast
+  /// so the caller can show a single inline message.
   ///
-  QRConnectionTarget? parseConnectionTarget(String uriString) {
+  QRConnectionTarget? parseConnectionTarget(
+    String uriString, {
+    void Function(String message)? onError,
+  }) {
+    void fail(String message) =>
+        onError != null ? onError(message) : AppToast.error(message);
+
     if (!uriString.toLowerCase().startsWith('zap://connect')) {
-      AppToast.error(AppCopy.text('ui26237259'));
+      fail(AppCopy.text('ui26237259'));
       return null;
     }
 
     final uri = Uri.tryParse(uriString);
     if (uri == null) {
-      AppToast.error(AppCopy.text('uia726bd10'));
+      fail(AppCopy.text('uia726bd10'));
       return null;
     }
 
@@ -97,7 +106,7 @@ class QRModuleManager extends AppResource {
     var uid = uri.queryParameters['uid'];
 
     if (id == null || id.isEmpty) {
-      AppToast.error(AppCopy.text('uid1dcc966'));
+      fail(AppCopy.text('uid1dcc966'));
       return null;
     }
 
@@ -127,7 +136,7 @@ class QRModuleManager extends AppResource {
     }
 
     if (uid == null || uid.isEmpty) {
-      AppToast.error(AppCopy.text('ui1db070cf'));
+      fail(AppCopy.text('ui1db070cf'));
       return null;
     }
 

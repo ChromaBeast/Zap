@@ -73,6 +73,18 @@ class HistoryService extends AppResource {
     return _decryptRows(rows);
   }
 
+  /// One entry by id (decrypted), or null when it no longer exists. Lets
+  /// callers act on rows outside any loaded window.
+  Future<TransferHistoryTableData?> getEntry(String id) async {
+    final db = await _ensureDatabase();
+    final row = await (db.select(db.transferHistoryTable)
+          ..where((t) => t.id.equals(id))
+          ..limit(1))
+        .getSingleOrNull();
+    if (row == null) return null;
+    return _decryptCachedRow(row);
+  }
+
   Stream<List<TransferHistoryTableData>> watchHistory({int limit = 50}) async* {
     final db = await _ensureDatabase();
     yield* (db.select(db.transferHistoryTable)

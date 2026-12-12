@@ -26,6 +26,9 @@
             "$other": {".validate": false}
           }
         },
+        // users/$uid/friends is the reciprocal mirror that presence reads
+        // depend on. The client writes it today (friends_service_firestore_sync),
+        // so it cannot be made server-only until a callable maintains it.
         "friends": {
           ".write": "auth != null && auth.uid == $uid",
           "$friendUid": {
@@ -40,24 +43,40 @@
             ".read": "auth != null && (auth.uid == $uid || data.child('senderId').val() == auth.uid)",
             ".write": "auth != null && ((!newData.exists() && (auth.uid == $uid || auth.uid == data.child('senderId').val())) || (data.exists() && auth.uid == $uid && data.child('status').val() == 'pending' && (newData.child('status').val() == 'accepted' || newData.child('status').val() == 'rejected')) || (data.exists() && auth.uid == data.child('senderId').val() && data.child('status').val() == 'pending' && newData.child('status').val() == 'cancelled'))",
             ".validate": "!newData.exists() || (newData.hasChildren(['senderId','senderName','fileName','fileSize','timestamp','status']) && newData.child('senderId').isString() && newData.child('senderName').isString() && newData.child('fileName').isString() && newData.child('fileSize').isNumber() && newData.child('fileSize').val() >= 0 && newData.child('fileSize').val() <= 2147483648 && newData.child('timestamp').isNumber() && (!newData.child('senderTransferId').exists() || newData.child('senderTransferId').isString()) && (!newData.child('acceptedTimestamp').exists() || newData.child('acceptedTimestamp').isNumber()) && (!newData.child('rejectedTimestamp').exists() || newData.child('rejectedTimestamp').isNumber()) && (!newData.child('cancelledTimestamp').exists() || newData.child('cancelledTimestamp').isNumber()) && (!data.exists() || (newData.child('senderId').val() == data.child('senderId').val() && newData.child('senderName').val() == data.child('senderName').val() && newData.child('fileName').val() == data.child('fileName').val() && newData.child('fileSize').val() == data.child('fileSize').val() && newData.child('timestamp').val() == data.child('timestamp').val())) && (newData.child('status').val() == 'pending' || (newData.child('status').val() == 'accepted' && newData.child('acceptedDeviceId').isString()) || (newData.child('status').val() == 'rejected') || (newData.child('status').val() == 'cancelled')))",
-            "senderId": {".validate": true},
-            "senderDeviceId": {".validate": true},
-            "senderName": {".validate": true},
-            "recipientUid": {".validate": true},
-            "recipientDeviceId": {".validate": true},
-            "fileName": {".validate": true},
+            // Requests are created by the CreateTransferRequest callable; these
+            // caps are a backstop and must stay in step with it.
+            "senderId": {".validate": "newData.isString() && newData.val().length <= 128"},
+            "senderDeviceId": {".validate": "newData.isString() && newData.val().length <= 256"},
+            "senderName": {".validate": "newData.isString() && newData.val().length <= 255"},
+            "recipientUid": {".validate": "newData.isString() && newData.val().length <= 128"},
+            "recipientDeviceId": {".validate": "newData.isString() && newData.val().length <= 256"},
+            "fileName": {".validate": "newData.isString() && newData.val().length <= 255"},
             "fileSize": {".validate": true},
-            "files": {".validate": true},
-            "fileCount": {".validate": true},
-            "totalSize": {".validate": true},
+            "files": {
+              ".validate": "newData.hasChildren()",
+              "$index": {
+                ".validate": "$index.matches(/^([0-9]|[1-4][0-9])$/) && newData.hasChildren(['fileName','fileSize']) && newData.child('fileName').isString() && newData.child('fileName').val().length > 0 && newData.child('fileName').val().length <= 255 && newData.child('fileSize').isNumber() && newData.child('fileSize').val() >= 0 && newData.child('fileSize').val() <= 2147483648",
+                "fileName": {".validate": true},
+                "fileSize": {".validate": true},
+                "senderTransferId": {".validate": "newData.isString() && newData.val().length <= 256"},
+                "relativePath": {".validate": "newData.isString() && newData.val().length <= 2048"},
+                "sha256": {".validate": "newData.isString() && newData.val().length <= 128"},
+                "$other": {".validate": false}
+              }
+            },
+            "fileCount": {".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 50"},
+            "totalSize": {".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2147483648"},
             "timestamp": {".validate": true},
             "status": {".validate": true},
-            "senderTransferId": {".validate": true},
-            "acceptedDeviceId": {".validate": true},
-            "claimedByDeviceId": {".validate": true},
-            "acceptedSenderTransferIds": {".validate": true},
+            "senderTransferId": {".validate": "newData.isString() && newData.val().length <= 256"},
+            "acceptedDeviceId": {".validate": "newData.isString() && newData.val().length <= 256"},
+            "claimedByDeviceId": {".validate": "newData.isString() && newData.val().length <= 256"},
+            "acceptedSenderTransferIds": {
+              ".validate": "newData.hasChildren()",
+              "$index": {".validate": "$index.matches(/^([0-9]|[1-4][0-9])$/) && newData.isString() && newData.val().length <= 256"}
+            },
             "claimedAt": {".validate": true},
-            "notificationGroupId": {".validate": true},
+            "notificationGroupId": {".validate": "newData.isString() && newData.val().length <= 256"},
             "acceptedTimestamp": {".validate": true},
             "rejectedTimestamp": {".validate": true},
             "cancelledTimestamp": {".validate": true},
@@ -139,6 +158,18 @@
       ".read": false,
       ".write": false
     },
+    "callable_rate": {
+      ".read": false,
+      ".write": false
+    },
+    "people_lookup_rate": {
+      ".read": false,
+      ".write": false
+    },
+    "handle_availability_rate": {
+      ".read": false,
+      ".write": false
+    },
     "signaling_rate": {
       ".read": false,
       ".write": false
@@ -153,6 +184,8 @@
     },
     "transfers": {
       "$senderUid": {
+        // Account deletion queries a sender's records by recipient.
+        ".indexOn": ["recipientUid"],
         "$transferId": {
           ".read": "auth != null && (auth.uid == $senderUid || data.child('recipientUid').val() == auth.uid)",
           // Only the sender writes the record. The recipient may update the

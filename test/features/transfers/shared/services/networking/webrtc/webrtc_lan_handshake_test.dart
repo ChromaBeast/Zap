@@ -48,10 +48,7 @@ void main() {
     final port = listener.port;
     final accepted = listener.acceptOne();
     final first = await connectWebRtcLan(
-        host: '127.0.0.1',
-        port: port,
-        token: listener.token,
-        transferId: 't');
+        host: '127.0.0.1', port: port, token: listener.token, transferId: 't');
     expect(first, isNotNull);
     await accepted;
     final second = await connectWebRtcLan(

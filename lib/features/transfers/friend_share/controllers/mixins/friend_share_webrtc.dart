@@ -71,7 +71,7 @@ extension FriendShareWebRtc on FriendShareWorkflow {
       _update(
         transferId,
         status: 'Cancel failed',
-        detail: e.toString(),
+        detail: ErrorFeedbackMapper.toastDetail(e),
         phase: transfer.phase,
       );
       _setLiveCancelAction(transferId);

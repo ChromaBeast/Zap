@@ -8,9 +8,7 @@ String transferRuntimeStatusLabel(TransferRuntimeSnapshot snapshot) {
     case TransferRuntimeStage.accepted:
       return 'Accepted';
     case TransferRuntimeStage.connecting:
-      return routeLabel == null
-          ? 'Connecting…'
-          : 'Connecting via $routeLabel…';
+      return routeLabel == null ? 'Connecting…' : 'Connecting via $routeLabel…';
     case TransferRuntimeStage.transferring:
       return routeLabel == null
           ? 'Transferring…'
@@ -69,4 +67,3 @@ TransferUiPhase transferRuntimeUiPhase(TransferRuntimeSnapshot snapshot) {
   }
   return TransferUiPhase.preparing;
 }
-

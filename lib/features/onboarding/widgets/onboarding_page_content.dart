@@ -14,7 +14,7 @@ class OnboardingPageContent extends StatelessWidget {
   });
 
   final OnboardingPageData data;
-  final double animationProgress;
+  final Animation<double> animationProgress;
 
   @override
   Widget build(BuildContext context) {

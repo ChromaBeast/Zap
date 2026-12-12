@@ -63,8 +63,8 @@ class _PhotosFolderItem extends StatelessWidget {
               color: AppTokens.signalBlue.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(Icons.folder_rounded,
-                color: AppTokens.signalBlue, size: 20),
+            child: Icon(Icons.folder_rounded,
+                color: onboardingTone(context, AppTokens.signalBlue), size: 20),
           ),
           const SizedBox(width: 10),
           Expanded(

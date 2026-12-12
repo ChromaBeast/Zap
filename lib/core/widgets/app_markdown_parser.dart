@@ -35,22 +35,27 @@ class AppMarkdownParser {
       }
 
       if (line.startsWith('# ')) {
-        blocks.add(MarkdownBlock(type: MarkdownBlockType.h1, text: line.substring(2)));
+        blocks.add(
+            MarkdownBlock(type: MarkdownBlockType.h1, text: line.substring(2)));
         i++;
       } else if (line.startsWith('## ')) {
-        blocks.add(MarkdownBlock(type: MarkdownBlockType.h2, text: line.substring(3)));
+        blocks.add(
+            MarkdownBlock(type: MarkdownBlockType.h2, text: line.substring(3)));
         i++;
       } else if (line.startsWith('### ')) {
-        blocks.add(MarkdownBlock(type: MarkdownBlockType.h3, text: line.substring(4)));
+        blocks.add(
+            MarkdownBlock(type: MarkdownBlockType.h3, text: line.substring(4)));
         i++;
       } else if (line == '---' || line == '***' || line == '___') {
         blocks.add(const MarkdownBlock(type: MarkdownBlockType.divider));
         i++;
       } else if (line.startsWith('* ') || line.startsWith('- ')) {
-        blocks.add(MarkdownBlock(type: MarkdownBlockType.bullet, text: line.substring(2)));
+        blocks.add(MarkdownBlock(
+            type: MarkdownBlockType.bullet, text: line.substring(2)));
         i++;
       } else if (line.startsWith('> ')) {
-        blocks.add(MarkdownBlock(type: MarkdownBlockType.quote, text: line.substring(2)));
+        blocks.add(MarkdownBlock(
+            type: MarkdownBlockType.quote, text: line.substring(2)));
         i++;
       } else if (line.startsWith('|') && line.endsWith('|')) {
         final tableLines = <List<String>>[];
@@ -66,9 +71,11 @@ class AppMarkdownParser {
           }
           i++;
         }
-        blocks.add(MarkdownBlock(type: MarkdownBlockType.table, tableRows: tableLines));
+        blocks.add(MarkdownBlock(
+            type: MarkdownBlockType.table, tableRows: tableLines));
       } else {
-        blocks.add(MarkdownBlock(type: MarkdownBlockType.paragraph, text: line));
+        blocks
+            .add(MarkdownBlock(type: MarkdownBlockType.paragraph, text: line));
         i++;
       }
     }
@@ -110,7 +117,9 @@ class AppMarkdownParser {
           recognizer: TapGestureRecognizer()
             ..onTap = () async {
               final uri = Uri.tryParse(url);
-              if (uri != null) await launchUrl(uri, mode: LaunchMode.externalApplication);
+              if (uri != null) {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              }
             },
         ));
       }

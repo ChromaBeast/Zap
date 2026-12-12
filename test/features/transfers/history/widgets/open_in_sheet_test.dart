@@ -62,8 +62,7 @@ void main() {
     expect(find.text('report.pdf'), findsNothing);
   });
 
-  testWidgets('share action closes the sheet without crashing',
-      (tester) async {
+  testWidgets('share action closes the sheet without crashing', (tester) async {
     await pumpHost(tester);
     OpenInSheet.show(_item());
     await tester.pumpAndSettle();

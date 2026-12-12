@@ -66,7 +66,8 @@ class TransferOrchestrationService extends AppResource {
 
   void _hydratePendingRequests() {
     try {
-      final data = _storage.read<Map<String, dynamic>>('transfer.pendingRequests.v1');
+      final data =
+          _storage.read<Map<String, dynamic>>('transfer.pendingRequests.v1');
       if (data != null) {
         data.forEach((key, value) {
           if (value is Map<String, dynamic>) {

@@ -1,0 +1,21 @@
+# Zap
+
+> Zap is a direct file transfer app for Windows, macOS and Android. Files travel directly between devices, with no upload step and no public link. If a network blocks direct connections, an encrypted relay can carry the connection; relay servers cannot read file contents.
+
+## Routes
+- Remote: connect over the internet with WebRTC (DTLS-encrypted data channels).
+- Friends: add a friend by exact email, then send without scanning a code each time.
+- Nearby: same Wi-Fi or a phone hotspot, no internet needed. Encrypted with X25519 key exchange and AES-GCM.
+
+## Platforms
+- Windows 10 or 11 (64-bit) and macOS 12 or later: download from GitHub Releases.
+- Android 9 or later: closed alpha on Google Play; request access on the website.
+
+## Links
+- [Home](https://zap.sheershjaiswal.in/)
+- [Changelog](https://zap.sheershjaiswal.in/changelog)
+- [Privacy policy](https://zap.sheershjaiswal.in/privacy)
+- [Delete your account](https://zap.sheershjaiswal.in/delete-account)
+- [Releases](https://github.com/ChromaBeast/Zap/releases/latest)
+- [Report an issue](https://github.com/ChromaBeast/Zap/issues)
+- Contact: hello@sheershjaiswal.in

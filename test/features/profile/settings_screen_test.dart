@@ -66,6 +66,9 @@ class _FakeReceivePreferencesService extends AppResource
   bool get silentReceiveTrusted => false;
 
   @override
+  int get trustedFriendCount => 0;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

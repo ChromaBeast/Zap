@@ -71,6 +71,7 @@ class FileSelectionScreen extends ConsumerWidget {
             title: _HeaderTitle(controller: controller),
             leading: AppIconButton(
               icon: Icons.arrow_back,
+              tooltip: AppCopy.text('uic2954bc2'),
               onTap: () => _closeSelectionScreen(context, controller),
             ),
             actions: [

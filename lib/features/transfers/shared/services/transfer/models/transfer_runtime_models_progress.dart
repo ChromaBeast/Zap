@@ -119,4 +119,3 @@ class TransferProgressNode {
   TransferWorkflowStatus? get statusValue =>
       TransferWorkflowStatusCodec.fromWireName(status);
 }
-

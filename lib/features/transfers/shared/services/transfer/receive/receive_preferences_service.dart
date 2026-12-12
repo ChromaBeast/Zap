@@ -12,6 +12,7 @@ class ReceivePreferencesService extends AppResource {
   ReceivePreferencesService({GetStorage? storage})
       : _storage = storage ?? GetStorage() {
     _migrateNoApprovalDefaults();
+    _migratePerFriendTrust();
   }
 
   static const _lastDirectoryKey = 'receive.lastDirectory';
@@ -24,6 +25,7 @@ class ReceivePreferencesService extends AppResource {
   static const _pendingPlanKey = 'receive.pendingPlan';
   static const _noApprovalDefaultsMigrationKey =
       'receive.noApprovalDefaults.v1';
+  static const _perFriendTrustMigrationKey = 'receive.perFriendTrust.v1';
   static const _backgroundReceiveEnabledKey = 'receive.backgroundReceive.v1';
   static const _quickAcceptKey = 'receive.quickAccept';
   static const defaultDesktopFallbackDirectory = 'Zap';
@@ -53,7 +55,7 @@ class ReceivePreferencesService extends AppResource {
   bool get silentReceiveTrusted =>
       _storage.read<bool>(_silentReceiveTrustedKey) ?? false;
 
-  bool get quickAccept => _storage.read<bool>(_quickAcceptKey) ?? true;
+  bool get quickAccept => _storage.read<bool>(_quickAcceptKey) ?? false;
 
   bool get backgroundReceiveEnabled =>
       _storage.read<bool>(_backgroundReceiveEnabledKey) ?? true;
@@ -80,8 +82,10 @@ class ReceivePreferencesService extends AppResource {
     return trustedFriendIds.contains(friendUserId.trim());
   }
 
+  /// Per-friend trust alone enables auto-accept. [silentReceiveTrusted] is no
+  /// longer a gate; see [_migratePerFriendTrust] for legacy users.
   bool shouldAutoAcceptFriend(String? friendUserId) {
-    return silentReceiveTrusted && isFriendTrusted(friendUserId);
+    return isFriendTrusted(friendUserId);
   }
 
   Future<String> initialDirectory() async {
@@ -210,5 +214,18 @@ class ReceivePreferencesService extends AppResource {
     _storage.write(_silentReceiveTrustedKey, false);
     _storage.remove(_pendingPlanKey);
     _storage.write(_noApprovalDefaultsMigrationKey, true);
+  }
+
+  /// Auto-accept used to need the global [silentReceiveTrusted] flag AND a
+  /// per-friend flag, and ticking "Always accept" silently set the global one.
+  /// Now only the per-friend flag counts. Users who had the global switch off
+  /// never auto-accepted, so their trusted list is cleared once rather than
+  /// suddenly starting to auto-accept.
+  void _migratePerFriendTrust() {
+    if (_storage.read<bool>(_perFriendTrustMigrationKey) == true) return;
+    if (!silentReceiveTrusted) {
+      _storage.remove(_trustedFriendIdsKey);
+    }
+    _storage.write(_perFriendTrustMigrationKey, true);
   }
 }

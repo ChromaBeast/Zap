@@ -42,9 +42,8 @@ class PlatformAppUpdateActionExecutor implements AppUpdateActionExecutor {
       final canRunImmediate =
           info.updateAvailability == UpdateAvailability.updateAvailable &&
               info.immediateUpdateAllowed;
-      final isDeveloperTriggered =
-          info.updateAvailability ==
-              UpdateAvailability.developerTriggeredUpdateInProgress;
+      final isDeveloperTriggered = info.updateAvailability ==
+          UpdateAvailability.developerTriggeredUpdateInProgress;
 
       if (canRunImmediate || isDeveloperTriggered) {
         final result = await InAppUpdate.performImmediateUpdate();

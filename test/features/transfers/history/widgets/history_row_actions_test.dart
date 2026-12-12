@@ -97,6 +97,17 @@ void main() {
     expect(history.bulkState.value.ids, {'pending.txt'});
   });
 
+  testWidgets('overflow menu Select enters bulk mode with the row selected',
+      (tester) async {
+    await _pump(tester, HistoryItemWidget(item: _item('pick.txt')));
+    await tester.tap(find.byTooltip('More actions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select'));
+    await tester.pumpAndSettle();
+    expect(history.bulkState.value.enabled, isTrue);
+    expect(history.bulkState.value.ids, {'pick.txt'});
+  });
+
   testWidgets('long pressing opens a preview outside bulk mode',
       (tester) async {
     await _pump(tester, HistoryItemWidget(item: _item('document.txt')));
@@ -218,9 +229,10 @@ class _History extends HistoryFeatureState {
   @override
   void onClose() {}
   @override
-  Future<void> removeEntry(TransferHistoryTableData item,
-      {bool deleteFile = false}) async {
+  Future<bool> removeEntry(TransferHistoryTableData item,
+      {bool deleteFile = false, bool showToast = true}) async {
     actions.add('remove:${item.id}:$deleteFile');
+    return true;
   }
 }
 

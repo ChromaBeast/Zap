@@ -14,7 +14,7 @@ class OnboardingDesktopPage extends StatelessWidget {
   });
 
   final OnboardingPageData data;
-  final double animationProgress;
+  final Animation<double> animationProgress;
 
   /// Extra content under the chips (the analytics toggle on the last page).
   final Widget? trailing;

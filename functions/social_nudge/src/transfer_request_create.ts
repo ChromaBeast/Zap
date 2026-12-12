@@ -29,6 +29,11 @@ const MAX_REQUESTS_PER_MINUTE = 3;
 const RATE_WINDOW_MS = 60 * 1000;
 const MAX_FILES_PER_REQUEST = 50;
 const MAX_TOTAL_BYTES = 2 * 1024 * 1024 * 1024;
+// Keep in step with the length caps in database.rules.json.
+export const MAX_NAME_LENGTH = 255;
+export const MAX_RELATIVE_PATH_LENGTH = 2048;
+export const MAX_SHA256_LENGTH = 128;
+export const MAX_TRANSFER_ID_LENGTH = 256;
 
 export const CreateTransferRequest = onCall(
   async (request: CallableRequest<TransferRequestCreate>) => {
@@ -55,7 +60,18 @@ export const CreateTransferRequest = onCall(
       fileList,
       hasFiles,
     );
+    for (const [label, value, max] of [
+      ["fileName", fileName, MAX_NAME_LENGTH],
+      ["senderTransferId", senderTransferId, MAX_TRANSFER_ID_LENGTH],
+      ["senderDeviceId", senderDeviceId, MAX_TRANSFER_ID_LENGTH],
+      ["recipientDeviceId", recipientDeviceId, MAX_TRANSFER_ID_LENGTH],
+    ] as const) {
+      if (value !== undefined && value !== null && !isBoundedString(value, max)) {
+        throw new HttpsError("invalid-argument", `Invalid ${label}`);
+      }
+    }
     const summary = summarizeFiles(fileName, fileSize, fileList, hasFiles);
+    const storedFiles = fileList.map(pickStoredFileFields);
     if (senderId === recipientUid) {
       if (!recipientDeviceId?.trim()) {
         throw new HttpsError(
@@ -70,10 +86,11 @@ export const CreateTransferRequest = onCall(
     const db = admin.database();
     await enforceRateLimit(db, senderId, recipientUid);
 
-    const senderName =
+    const senderName = (
       (typeof request.auth?.token.name === "string" &&
         request.auth.token.name) ||
-      "Unknown User";
+      "Unknown User"
+    ).slice(0, MAX_NAME_LENGTH);
     const requestRef = db.ref(`users/${recipientUid}/transfer_requests`).push();
     const requestId = requestRef.key;
     if (!requestId) {
@@ -89,7 +106,7 @@ export const CreateTransferRequest = onCall(
       fileSize: summary.size,
       ...(hasFiles
         ? {
-            files: fileList,
+            files: storedFiles,
             fileCount: fileList.length,
             totalSize: summary.total,
           }
@@ -186,17 +203,30 @@ function summarizeFiles(
 
   const total = fileList.reduce((sum, file) => {
     // Empty files are valid (e.g. .gitkeep inside a shared folder).
-    if (!file.fileName || !isValidFileSize(file.fileSize)) {
+    if (
+      !isBoundedString(file.fileName, MAX_NAME_LENGTH) ||
+      !file.fileName ||
+      !isValidFileSize(file.fileSize)
+    ) {
       throw new HttpsError("invalid-argument", "Invalid files payload");
     }
     if (
       file.relativePath !== undefined &&
-      typeof file.relativePath !== "string"
+      !isBoundedString(file.relativePath, MAX_RELATIVE_PATH_LENGTH)
     ) {
       throw new HttpsError("invalid-argument", "Invalid relativePath");
     }
-    if (file.sha256 !== undefined && typeof file.sha256 !== "string") {
+    if (
+      file.sha256 !== undefined &&
+      !isBoundedString(file.sha256, MAX_SHA256_LENGTH)
+    ) {
       throw new HttpsError("invalid-argument", "Invalid sha256");
+    }
+    if (
+      file.senderTransferId !== undefined &&
+      !isBoundedString(file.senderTransferId, MAX_TRANSFER_ID_LENGTH)
+    ) {
+      throw new HttpsError("invalid-argument", "Invalid senderTransferId");
     }
     return sum + file.fileSize;
   }, 0);
@@ -209,6 +239,31 @@ function summarizeFiles(
     name: fileName ?? `${fileList.length} files`,
     size: total,
     total,
+  };
+}
+
+function isBoundedString(value: unknown, max: number): value is string {
+  return typeof value === "string" && value.length <= max;
+}
+
+/** Only the fields the app reads are stored; clients cannot add others. */
+function pickStoredFileFields(file: {
+  fileName: string;
+  fileSize: number;
+  senderTransferId?: string;
+  relativePath?: string;
+  sha256?: string;
+}): Record<string, string | number> {
+  return {
+    fileName: file.fileName,
+    fileSize: file.fileSize,
+    ...(file.senderTransferId !== undefined
+      ? { senderTransferId: file.senderTransferId }
+      : {}),
+    ...(file.relativePath !== undefined
+      ? { relativePath: file.relativePath }
+      : {}),
+    ...(file.sha256 !== undefined ? { sha256: file.sha256 } : {}),
   };
 }
 

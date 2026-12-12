@@ -51,7 +51,8 @@ void main() {
         async.flushMicrotasks();
 
         expect(db.writes, hasLength(2));
-        expect(db.writes[0].path, contains('signaling/remote-user/remote-device'));
+        expect(
+            db.writes[0].path, contains('signaling/remote-user/remote-device'));
         expect(db.writes[0].value['type'], 'candidate');
         expect(db.writes[1].value['type'], 'candidate');
       });

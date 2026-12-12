@@ -190,33 +190,61 @@ GoRoute _zapRoute(
 }) {
   return GoRoute(
     path: path,
-    pageBuilder: (_, state) {
+    pageBuilder: (routeContext, state) {
       bind?.call();
-      return CustomTransitionPage<void>(
-        key: state.pageKey,
-        transitionDuration: _transitionDuration(transition),
-        reverseTransitionDuration: _transitionDuration(transition),
-        child: child,
-        transitionsBuilder: (
-          context,
-          animation,
-          secondaryAnimation,
-          child,
-        ) {
-          return _buildTransition(context, transition, animation, child);
-        },
-      );
+      if (transition == _ZapRouteTransition.push) {
+        return zapPushPage(routeContext, state.pageKey, child);
+      }
+      return _customPage(routeContext, state.pageKey, child, transition);
+    },
+  );
+}
+
+/// A push-style page. On Android it is a [MaterialPage], so the theme's
+/// [PredictiveBackPageTransitionsBuilder] drives the transition and the
+/// predictive-back gesture; a [CustomTransitionPage] would bypass both.
+/// Elsewhere, and whenever motion is reduced, it keeps Zap's own slide/fade.
+@visibleForTesting
+Page<void> zapPushPage(BuildContext context, LocalKey key, Widget child) {
+  final android = Theme.of(context).platform == TargetPlatform.android;
+  if (android && !AppMotion.isReduced(context)) {
+    return MaterialPage<void>(key: key, child: child);
+  }
+  return _customPage(context, key, child, _ZapRouteTransition.push);
+}
+
+Page<void> _customPage(
+  BuildContext routeContext,
+  LocalKey key,
+  Widget child,
+  _ZapRouteTransition transition,
+) {
+  return CustomTransitionPage<void>(
+    key: key,
+    transitionDuration: _transitionDuration(routeContext, transition),
+    reverseTransitionDuration: _transitionDuration(routeContext, transition),
+    child: child,
+    transitionsBuilder: (
+      context,
+      animation,
+      secondaryAnimation,
+      child,
+    ) {
+      return _buildTransition(context, transition, animation, child);
     },
   );
 }
 
 enum _ZapRouteTransition { push, modal, fade }
 
-Duration _transitionDuration(_ZapRouteTransition transition) {
-  return switch (transition) {
+Duration _transitionDuration(
+    BuildContext context, _ZapRouteTransition transition) {
+  final base = switch (transition) {
     _ZapRouteTransition.fade => AppMotion.slow,
     _ZapRouteTransition.push || _ZapRouteTransition.modal => AppMotion.normal,
   };
+  // Reduced motion: every transition becomes a short fade.
+  return AppMotion.fadeFor(context, base);
 }
 
 Widget _buildTransition(
@@ -225,6 +253,9 @@ Widget _buildTransition(
   Animation<double> animation,
   Widget child,
 ) {
+  if (AppMotion.isReduced(context)) {
+    return FadeTransition(opacity: animation, child: child);
+  }
   final curved = CurvedAnimation(
     parent: animation,
     curve: transition == _ZapRouteTransition.modal

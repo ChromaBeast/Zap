@@ -1,6 +1,7 @@
 import * as admin from "firebase-admin";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 
+import { enforceCallableRateLimit, friendActionWindows } from "./callable_rate_limit";
 import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
 import { assertNotBlockedEitherWay } from "./friend_access";
 
@@ -31,6 +32,12 @@ export const AcceptFriendRequest = onCall(
         "You cannot accept your own friend request."
       );
     }
+
+    await enforceCallableRateLimit({
+      uid: recipientUid,
+      bucket: "friend_request_accept",
+      windows: friendActionWindows("friend request"),
+    });
 
     await assertNotBlockedEitherWay(
       recipientUid,

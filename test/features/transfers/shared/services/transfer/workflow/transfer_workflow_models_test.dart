@@ -7,7 +7,8 @@ void main() {
       for (final status in TransferWorkflowStatus.values) {
         final wireName = status.wireName;
         final restored = TransferWorkflowStatusCodec.fromWireName(wireName);
-        expect(restored, status, reason: '$status should round-trip via wireName');
+        expect(restored, status,
+            reason: '$status should round-trip via wireName');
       }
     });
 

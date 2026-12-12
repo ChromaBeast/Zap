@@ -14,7 +14,8 @@ abstract class TransferTransport {
   Future<PreparedTransferRoute?> prepare(
     AutoTransferJob job, {
     TransportProbeResult? probeResult,
-  }) async => null;
+  }) async =>
+      null;
 
   Future<TransferExecutionResult> send(
     AutoTransferJob job, {

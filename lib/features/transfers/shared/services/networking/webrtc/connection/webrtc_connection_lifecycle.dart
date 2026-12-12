@@ -75,8 +75,7 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
     if (session.usingRelayCandidates || session.relayEscalationAttempted) {
       return false;
     }
-    return session.dataChannel?.state ==
-        RTCDataChannelState.RTCDataChannelOpen;
+    return session.dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen;
   }
 
   Future<void> _escalateSessionToRelay(String sessionId) async {

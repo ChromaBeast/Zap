@@ -71,7 +71,8 @@ void main() {
       expect(json.keys, ['requestAlertsEnabled']);
       expect(NotificationPreferenceOverride.fromJson(json).requestAlertsEnabled,
           isFalse);
-      expect(NotificationPreferenceOverride.fromJson(json).progressAlertsEnabled,
+      expect(
+          NotificationPreferenceOverride.fromJson(json).progressAlertsEnabled,
           isNull);
       expect(NotificationPreferenceOverride.fromJson(json), isNot(isEmpty));
     });
@@ -192,7 +193,8 @@ void main() {
           ),
         },
         deviceOverrides: {
-          'device-b': NotificationPreferenceOverride(progressAlertsEnabled: false)
+          'device-b':
+              NotificationPreferenceOverride(progressAlertsEnabled: false)
         },
       ));
 
@@ -206,7 +208,8 @@ void main() {
       expect(read.friendOverridesEnabled, isTrue);
       expect(read.deviceOverridesEnabled, isTrue);
       expect(read.friendOverrides['friend-a']?.requestAlertsEnabled, isTrue);
-      expect(read.friendOverrides['friend-a']?.completionAlertsEnabled, isFalse);
+      expect(
+          read.friendOverrides['friend-a']?.completionAlertsEnabled, isFalse);
       expect(read.deviceOverrides['device-b']?.progressAlertsEnabled, isFalse);
     });
 

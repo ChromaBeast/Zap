@@ -204,8 +204,9 @@ class _History extends Fake implements HistoryFeatureState {
   @override
   void removeListener(VoidCallback listener) {}
   @override
-  Future<void> removeEntry(TransferHistoryTableData entry,
-      {bool deleteFile = false}) async {
+  Future<bool> removeEntry(TransferHistoryTableData entry,
+      {bool deleteFile = false, bool showToast = true}) async {
     removed.add(entry.id);
+    return true;
   }
 }

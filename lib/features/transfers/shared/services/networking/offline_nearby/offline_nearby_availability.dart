@@ -52,7 +52,8 @@ class LocalNearbyAvailability {
   bool get isReady => kind == LocalNearbyAvailabilityKind.ready;
 
   @override
-  String toString() => 'LocalNearbyAvailability(kind: $kind, message: $message)';
+  String toString() =>
+      'LocalNearbyAvailability(kind: $kind, message: $message)';
 }
 
 String nearbyAvailabilityTitle(

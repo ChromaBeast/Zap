@@ -62,7 +62,8 @@ void main() {
     expect(find.text('Cancelled by receiver.'), findsOneWidget);
   });
 
-  testWidgets('renders failed badge and network failure explanation', (tester) async {
+  testWidgets('renders failed badge and network failure explanation',
+      (tester) async {
     final entry = makeEntry(status: 'failed');
     const metadata = TransferHistoryMetadata(
       historyId: 'h-1',

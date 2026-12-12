@@ -1,3 +1,5 @@
+import 'package:zap/shared/services/system/analytics/telemetry_consent.dart';
+import 'package:zap/features/onboarding/widgets/onboarding_tone.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/app_motion.dart';
@@ -5,6 +7,7 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/l10n/app_localizations.dart';
 import 'package:zap/shared/services/system/onboarding/onboarding_service.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/onboarding/models/onboarding_page_data.dart';
 import 'package:zap/features/onboarding/screens/onboarding_desktop_view.dart';
 import 'package:zap/features/onboarding/widgets/onboarding_brand_pill.dart';
@@ -37,13 +40,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       vsync: this,
       duration: const Duration(seconds: 4),
     );
-    _animController.repeat();
     _pageController.addListener(_onScroll);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    AppMotion.loopUnlessReduced(context, _animController);
     _pages = buildOnboardingData(AppLocalizations.of(context));
   }
 
@@ -62,10 +65,17 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     }
   }
 
-  Future<void> _finish() async {
+  /// Onboarding has its own analytics toggle, so the one-time consent
+  /// prompt for earlier users never follows it.
+  Future<void> _markCompleted() async {
+    await TelemetryConsent.markPrompted();
     if (Zap.isRegistered<OnboardingService>()) {
       await Zap.find<OnboardingService>().markCompleted();
     }
+  }
+
+  Future<void> _finish() async {
+    await _markCompleted();
     if (!mounted) return;
     await Zap.offAllNamed(AppRoutes.root);
   }
@@ -83,29 +93,33 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 
   Future<void> _runSetupChecklist() async {
-    if (Zap.isRegistered<OnboardingService>()) {
-      await Zap.find<OnboardingService>().markCompleted();
-    }
+    await _markCompleted();
     if (!mounted) return;
     await Zap.toNamed(AppRoutes.setupChecklist);
     if (!mounted) return;
     await Zap.offAllNamed(AppRoutes.root);
   }
 
-  Color get _accent =>
-      _pages.isNotEmpty ? _pages[_pageIndex].accent : AppTokens.signalBlue;
+  /// The checklist is behind sign-in; offering it to signed-out users only
+  /// bounced them to the login screen.
+  bool get _signedIn =>
+      Zap.isRegistered<AuthService>() &&
+      Zap.find<AuthService>().currentUser != null;
 
-  Widget _pageView(Widget Function(OnboardingPageData data, double t) page) {
-    return AnimatedBuilder(
-      animation: _animController,
-      builder: (context, _) => PageView.builder(
-        controller: _pageController,
-        physics: const BouncingScrollPhysics(),
-        itemCount: _pages.length,
-        onPageChanged: (index) => setState(() => _pageIndex = index),
-        itemBuilder: (context, index) =>
-            page(_pages[index], _animController.value),
-      ),
+  VoidCallback? get _setupChecklistAction =>
+      _signedIn ? _runSetupChecklist : null;
+
+  Color get _accent => onboardingTone(context,
+      _pages.isNotEmpty ? _pages[_pageIndex].accent : AppTokens.signalBlue);
+
+  Widget _pageView(
+      Widget Function(OnboardingPageData data, Animation<double> t) page) {
+    return PageView.builder(
+      controller: _pageController,
+      physics: const BouncingScrollPhysics(),
+      itemCount: _pages.length,
+      onPageChanged: (index) => setState(() => _pageIndex = index),
+      itemBuilder: (context, index) => page(_pages[index], _animController),
     );
   }
 
@@ -123,7 +137,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         pageView: _pageView,
         onNext: _nextPage,
         onFinish: _finish,
-        onSetupChecklist: _runSetupChecklist,
+        onSetupChecklist: _setupChecklistAction,
       );
     }
 
@@ -148,7 +162,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 accentColor: _accent,
                 onNext: _nextPage,
                 onFinish: _finish,
-                onSetupChecklist: _runSetupChecklist,
+                onSetupChecklist: _setupChecklistAction,
               ),
             ),
           ],

@@ -177,7 +177,8 @@ void main() {
       );
     });
 
-    test('retries on unauthenticated exception after calling authGuard', () async {
+    test('retries on unauthenticated exception after calling authGuard',
+        () async {
       final functions = _FakeFirebaseFunctions();
       final clock = _MutableClock(DateTime(2026, 3, 30, 12));
       var authGuardCalls = 0;

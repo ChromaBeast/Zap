@@ -140,36 +140,41 @@ class _ToastMessage extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(icon, color: iconColor ?? fg, size: 20),
+        ExcludeSemantics(child: Icon(icon, color: iconColor ?? fg, size: 20)),
         const SizedBox(width: AppTokens.space12),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontFamily: AppTokens.fontFamily,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: fg,
-                  height: 1.5,
-                ),
-              ),
-              if (hasDetail) ...[
-                const SizedBox(height: AppTokens.space4),
+          // Live region: screen readers announce the toast when it appears.
+          child: Semantics(
+            container: true,
+            liveRegion: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
                 Text(
-                  detail,
+                  title,
                   style: TextStyle(
                     fontFamily: AppTokens.fontFamily,
-                    fontSize: 12,
-                    color: fg.withValues(alpha: 0.78),
-                    height: 1.4,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: fg,
+                    height: 1.5,
                   ),
                 ),
+                if (hasDetail) ...[
+                  const SizedBox(height: AppTokens.space4),
+                  Text(
+                    detail,
+                    style: TextStyle(
+                      fontFamily: AppTokens.fontFamily,
+                      fontSize: 12,
+                      color: fg.withValues(alpha: 0.78),
+                      height: 1.4,
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
         if (hasAction)

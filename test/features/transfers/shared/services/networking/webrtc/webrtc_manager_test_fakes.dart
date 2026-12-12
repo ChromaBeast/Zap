@@ -25,7 +25,8 @@ class _FakeAuthUser implements fb_auth.User {
 }
 
 class FakeWebRTCAuthService extends Fake implements AuthService {
-  FakeWebRTCAuthService({required String uid}) : _currentUser = _FakeAuthUser(uid);
+  FakeWebRTCAuthService({required String uid})
+      : _currentUser = _FakeAuthUser(uid);
   final fb_auth.User _currentUser;
   @override
   fb_auth.User? get currentUser => _currentUser;

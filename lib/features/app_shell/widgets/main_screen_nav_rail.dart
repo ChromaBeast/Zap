@@ -75,12 +75,21 @@ class MainScreenNavRail extends StatelessWidget {
         destinations: [
           for (final destination in destinations)
             NavigationRailDestination(
-              icon: _destinationIcon(destination),
-              selectedIcon: _destinationIcon(destination),
-              label: Text(
-                destination.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              icon: _destinationIcon(destination, tooltip: !expanded),
+              selectedIcon: _destinationIcon(destination, tooltip: !expanded),
+              label: Semantics(
+                // The badge is hidden from screen readers, so the count goes
+                // in the label (same wording as the bottom nav bar).
+                label: destination.count > 0
+                    ? AppCopy.text('uiNavItemWithCount',
+                        [destination.label, '${destination.count}'])
+                    : destination.label,
+                excludeSemantics: true,
+                child: Text(
+                  destination.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
         ],
@@ -95,12 +104,24 @@ class MainScreenNavRail extends StatelessWidget {
   }
 }
 
-Widget _destinationIcon(MainScreenDestination destination) {
+Widget _destinationIcon(MainScreenDestination destination,
+    {required bool tooltip}) {
   final icon = Icon(destination.icon, size: 20);
-  if (destination.count <= 0) return icon;
-  return Badge(
-    label: Text(destination.count > 99 ? '99+' : '${destination.count}'),
-    child: icon,
+  final Widget visual = destination.count <= 0
+      ? icon
+      : ExcludeSemantics(
+          child: Badge(
+            label:
+                Text(destination.count > 99 ? '99+' : '${destination.count}'),
+            child: icon,
+          ),
+        );
+  // Collapsed rail shows icons only: give sighted mouse/keyboard users the name.
+  if (!tooltip) return visual;
+  return Tooltip(
+    message: destination.label,
+    excludeFromSemantics: true,
+    child: visual,
   );
 }
 
@@ -171,7 +192,7 @@ class _NavRailHeader extends StatelessWidget {
             if (expanded) ...[
               const SizedBox(width: 8),
               Image.asset(AssetDirectory.logoTransparent,
-                  width: 36, height: 36),
+                  width: 36, height: 36, excludeFromSemantics: true),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -189,7 +210,7 @@ class _NavRailHeader extends StatelessWidget {
               icon: expanded
                   ? const Icon(LucideIcons.panel_left_close, size: 20)
                   : Image.asset(AssetDirectory.logoTransparent,
-                      width: 36, height: 36),
+                      width: 36, height: 36, excludeFromSemantics: true),
             ),
           ],
         ),

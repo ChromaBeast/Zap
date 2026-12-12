@@ -54,5 +54,3 @@ class AppStatCard extends StatelessWidget {
     );
   }
 }
-
-

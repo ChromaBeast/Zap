@@ -165,9 +165,12 @@ class HistoryFeatureState extends AppFeatureState {
     unawaited(loadHistory());
   }
 
-  Future<void> removeEntry(
+  /// Removes [item]; returns whether it succeeded. Bulk callers pass
+  /// `showToast: false` and report one summary instead.
+  Future<bool> removeEntry(
     TransferHistoryTableData item, {
     bool deleteFile = false,
+    bool showToast = true,
   }) async {
     try {
       if (deleteFile && item.filePath?.isNotEmpty == true) {
@@ -188,15 +191,23 @@ class HistoryFeatureState extends AppFeatureState {
             metadata?.sourcePath ?? item.filePath);
       }
       _metadataService.removeHistory(item.id);
-      AppToast.success(
-        deleteFile ? AppCopy.text('ui3f5decad') : AppCopy.text('uifd4a0565'),
-      );
+      if (showToast) {
+        AppToast.success(
+          deleteFile ? AppCopy.text('ui3f5decad') : AppCopy.text('uifd4a0565'),
+        );
+      }
+      return true;
     } catch (e) {
-      ErrorFeedbackMapper.showToast(
-        e,
-        fallbackTitle: AppCopy.text('uid85891e0'),
-        fallbackDetail: AppCopy.text('ui743c7de0'),
-      );
+      if (showToast) {
+        ErrorFeedbackMapper.showToast(
+          e,
+          fallbackTitle: AppCopy.text('uid85891e0'),
+          fallbackDetail: AppCopy.text('ui743c7de0'),
+        );
+      } else {
+        Zap.log('HistoryFeatureState: removeEntry failed: $e');
+      }
+      return false;
     }
   }
 

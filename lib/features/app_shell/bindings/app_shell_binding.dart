@@ -39,7 +39,6 @@ class AppShellBinding extends AppModule {
       Zap.put(MainShellState(), permanent: true);
     }
 
-
     if (CapabilityDetector.hasNearbyDiscoverySupport()) {
       if (!Zap.isRegistered<SmartTransferCoordinator>()) {
         Zap.lazyPut<SmartTransferCoordinator>(

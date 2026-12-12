@@ -1,6 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
+import 'package:zap/core/widgets/app_haptics.dart';
 import 'package:zap/core/widgets/app_confirm_sheet.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/database/database.dart';
@@ -21,6 +21,7 @@ enum _HistoryItemAction {
   resend,
   remove,
   deleteFile,
+  select,
 }
 
 class HistoryItemWidget extends StatelessWidget {
@@ -61,7 +62,7 @@ class HistoryItemWidget extends StatelessWidget {
       child: InkWell(
         onTap: () => _handleTap(context, controller, bulk),
         onLongPress: () {
-          HapticFeedback.mediumImpact();
+          AppHaptics.fire(AppHapticTier.medium);
           if (bulk.enabled) {
             controller.toggleBulkEntry(item.id);
           } else {
@@ -148,6 +149,10 @@ class HistoryItemWidget extends StatelessWidget {
             child: Text(AppCopy.text('ui121c8c1e'))),
       ],
       PopupMenuItem(
+        value: _HistoryItemAction.select,
+        child: Text(AppCopy.text('uiSelect')),
+      ),
+      PopupMenuItem(
         value: _HistoryItemAction.remove,
         child: Text(AppCopy.text('ui5f9ef9c3')),
       ),
@@ -176,6 +181,10 @@ class HistoryItemWidget extends StatelessWidget {
         return;
       case _HistoryItemAction.resend:
         await controller.resendEntry(item);
+        return;
+      case _HistoryItemAction.select:
+        controller.toggleBulkSelectionMode(true);
+        controller.toggleBulkEntry(item.id);
         return;
       case _HistoryItemAction.remove:
         await controller.removeEntry(item);

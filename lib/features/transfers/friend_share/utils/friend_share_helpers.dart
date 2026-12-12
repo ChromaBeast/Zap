@@ -85,9 +85,9 @@ extension FriendShareHelpers on FriendShareWorkflow {
     _cleanupTimers[id]?.cancel();
     _transferRuntimeOwners.remove(id);
     unawaited(_runtimeWatchHandles.remove(id)?.cancel() ?? Future.value());
-    _cleanupTimers[id] =
-        Timer(TransferProgressService.terminalRetentionFor(_transfers[id]?.phase),
-            () async {
+    _cleanupTimers[id] = Timer(
+        TransferProgressService.terminalRetentionFor(_transfers[id]?.phase),
+        () async {
       _cleanupTimers.remove(id);
       _transferSessionIds.remove(id);
       _transferStartedAt.remove(id);

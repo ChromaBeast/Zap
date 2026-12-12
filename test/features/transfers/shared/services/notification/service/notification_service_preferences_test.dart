@@ -119,8 +119,7 @@ void main() {
       final service = createService();
 
       await service.updateNotificationPreferences(requestAlertsEnabled: false);
-      await service.updateNotificationPreferences(
-          progressAlertsEnabled: false);
+      await service.updateNotificationPreferences(progressAlertsEnabled: false);
 
       expect(service.requestNotificationAlertsEnabled, isFalse);
       expect(service.transferProgressNotificationAlertsEnabled, isFalse);
@@ -187,8 +186,8 @@ void main() {
         const NotificationPreferenceOverride(requestAlertsEnabled: false),
       );
 
-      expect(service.notificationPreferences.friendOverrides.keys,
-          ['friend-1']);
+      expect(
+          service.notificationPreferences.friendOverrides.keys, ['friend-1']);
       expect(service.friendOverride('friend-1'), isNotNull);
       expect(service.friendOverride('   '), isNull);
       expect(service.friendOverride('missing'), isNull);

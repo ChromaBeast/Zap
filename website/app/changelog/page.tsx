@@ -24,7 +24,7 @@ function formatDate(date: string) {
 
 export default function ChangelogPage() {
   return (
-    <main className="changelog-page">
+    <main id="main" tabIndex={-1} className="changelog-page">
       <section className="changelog-hero">
         <div className="changelog-hero-inner">
           <h1 className="changelog-title">What&apos;s new in Zap</h1>

@@ -63,7 +63,8 @@ void main() {
     );
   });
 
-  test('closing an unknown session logs the missing-session branch and is safe to repeat',
+  test(
+      'closing an unknown session logs the missing-session branch and is safe to repeat',
       () async {
     await manager.closeTransferSession(
       transferSessionId: 'ghost',
@@ -85,7 +86,8 @@ void main() {
       reason: 'second-close',
     );
     final missingCount = manager.debugEvents
-        .where((event) => event.stage == 'connection_artifacts_reset_missing_session')
+        .where((event) =>
+            event.stage == 'connection_artifacts_reset_missing_session')
         .length;
     expect(missingCount, 2);
     expect(admissions(), isEmpty);
@@ -122,7 +124,8 @@ void main() {
     );
   });
 
-  test('releasing an admission with lingering session state tears down the session',
+  test(
+      'releasing an admission with lingering session state tears down the session',
       () async {
     manager.bindOutgoingTransferToSession(
       transferSessionId: 't1',
@@ -165,7 +168,8 @@ void main() {
         reason: 're-release finds no admission and returns silently');
   });
 
-  test('canReuseTransferSession rejects unknown sessions and sessions without a peer connection',
+  test(
+      'canReuseTransferSession rejects unknown sessions and sessions without a peer connection',
       () async {
     expect(
       manager.canReuseTransferSession(

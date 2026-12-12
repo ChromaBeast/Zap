@@ -49,6 +49,11 @@ export async function enforcePeopleLookupRateLimit(options: {
   }
 }
 
+/** Key of the lookup counter for a uid; account deletion removes it. */
+export function peopleLookupRateBucket(uid: string): string {
+  return normalizeBucket(uid);
+}
+
 function normalizeBucket(value: string): string {
   const trimmed = value.trim().toLowerCase();
   if (trimmed.length === 0) return "unknown";

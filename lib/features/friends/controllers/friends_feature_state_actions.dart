@@ -23,7 +23,7 @@ extension FriendsFeatureStateActions on FriendsFeatureState {
         isProcessing.value = true;
         await _friendsService.removeFriend(friend);
       } catch (e) {
-        AppToast.error(e.toString());
+        AppToast.error(ErrorFeedbackMapper.toastDetail(e));
       } finally {
         isProcessing.value = false;
       }
@@ -76,7 +76,7 @@ extension FriendsFeatureStateActions on FriendsFeatureState {
     try {
       await _friendsService.toggleFavorite(friend);
     } catch (e) {
-      AppToast.error(e.toString());
+      AppToast.error(ErrorFeedbackMapper.toastDetail(e));
     }
   }
 

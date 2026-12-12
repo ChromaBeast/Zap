@@ -26,8 +26,10 @@ void main() {
     });
 
     test('produces distinct ids for distinct transfer keys', () {
-      final id1 = NotificationService.deterministicNotificationId('transfer:tx-1');
-      final id2 = NotificationService.deterministicNotificationId('transfer:tx-2');
+      final id1 =
+          NotificationService.deterministicNotificationId('transfer:tx-1');
+      final id2 =
+          NotificationService.deterministicNotificationId('transfer:tx-2');
       final id3 = NotificationService.deterministicNotificationId('fcm:msg-99');
 
       expect(id1, isNot(equals(id2)));
@@ -37,8 +39,10 @@ void main() {
 
     test('handles empty and unicode strings predictably', () {
       final emptyId = NotificationService.deterministicNotificationId('');
-      final unicodeId1 = NotificationService.deterministicNotificationId('transfer:фото.zip');
-      final unicodeId2 = NotificationService.deterministicNotificationId('transfer:фото.zip');
+      final unicodeId1 =
+          NotificationService.deterministicNotificationId('transfer:фото.zip');
+      final unicodeId2 =
+          NotificationService.deterministicNotificationId('transfer:фото.zip');
 
       expect(emptyId, isNonNegative);
       expect(unicodeId1, equals(unicodeId2));

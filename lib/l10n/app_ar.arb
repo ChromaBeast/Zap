@@ -1380,5 +1380,166 @@
   "uiChecklistGetStarted": "لنبدأ الإعداد!",
   "uiThemeMatchDevice": "مثل الجهاز",
   "uiThemeMatchDeviceHint": "فاتح أو داكن حسب جهازك",
-  "uiLanguageMatchDevice": "لغة الجهاز"
+  "uiLanguageMatchDevice": "لغة الجهاز",
+  "uiRiskyFilesWarning": "يمكن لبعض الملفات تشغيل تعليمات برمجية على جهازك (مثل .apk أو .exe). اقبلها فقط إذا كنت تثق بالمرسِل.",
+  "uiTransferFromSender": "من {p0}",
+  "@uiTransferFromSender": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAlwaysAcceptFrom": "القبول دائمًا من {p0}",
+  "@uiAlwaysAcceptFrom": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSomeone": "شخص ما",
+  "uiThisFriend": "هذا الصديق",
+  "uiDeclineFailed": "تعذّر رفض الطلب",
+  "uiShareUsageDataTitle": "مشاركة بيانات الاستخدام؟",
+  "uiShareUsageDataBody": "تساعدنا تقارير الأعطال المجهولة وإحصاءات الاستخدام على إصلاح الأخطاء. لا يتم تضمين ملفاتك أبدًا. يمكنك تغيير هذا في أي وقت من الإعدادات.",
+  "uiNotNow": "ليس الآن",
+  "uiAllow": "السماح",
+  "uiOpenWithDefaultApp": "فتح بالتطبيق الافتراضي",
+  "uiSendWithAnotherApp": "إرسال عبر تطبيق آخر",
+  "uiSendRequest": "إرسال الطلب",
+  "uiResendMessageCopied": "تم نسخ الرسالة. الصقها وأرسلها إلى المرسِل.",
+  "uiCopyResendRequest": "نسخ طلب إعادة الإرسال",
+  "uiResendRequestNamed": "{p0}، \"{p1}\" لم يصل كاملًا إلى جهازي. هل يمكنك إرساله مرة أخرى؟ يواصل Zap من حيث توقف.",
+  "@uiResendRequestNamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uiResendRequestUnnamed": "\"{p0}\" لم يصل كاملًا إلى جهازي. هل يمكنك إرساله مرة أخرى؟ يواصل Zap من حيث توقف.",
+  "@uiResendRequestUnnamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAskNameToSendAgain": "اطلب من {p0} إرساله مرة أخرى.",
+  "@uiAskNameToSendAgain": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiConnectionDroppedBeforeFinish": "انقطع الاتصال قبل اكتمال هذا الملف.",
+  "uiStalled": "متوقف",
+  "uiCalculating": "جارٍ الحساب…",
+  "uiBulkRemovedOne": "تمت إزالة 1 من السجل",
+  "uiBulkRemovedOther": "تمت إزالة {p0} من السجل",
+  "@uiBulkRemovedOther": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiBulkRemovedFailed": "تمت إزالة {p0}، وفشلت {p1}",
+  "@uiBulkRemovedFailed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uiBulkSkippedOne": "تم تخطي 1: الملف لم يعد على هذا الجهاز",
+  "uiBulkSkippedOther": "تم تخطي {p0}: الملفات لم تعد على هذا الجهاز",
+  "@uiBulkSkippedOther": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSearchHistory": "البحث في السجل",
+  "uiSharedStat": "تمت مشاركتها",
+  "uiFileKindImage": "صورة",
+  "uiFileKindVideo": "فيديو",
+  "uiFileKindDocument": "مستند",
+  "uiFileKindArchive": "أرشيف",
+  "uiFileKindFile": "ملف",
+  "uiSelect": "تحديد",
+  "uiReview": "مراجعة",
+  "uiWaitingForYourDecision": "بانتظار قرارك",
+  "uiLocalConnectionUnavailableDetail": "الاتصال المحلي غير متاح. اختر جهازًا قريبًا على الشبكة نفسها أو استخدم الإنترنت.",
+  "uiCouldNotSignOut": "تعذّر تسجيل الخروج. حاول مرة أخرى.",
+  "uiAddFriendCodeOnlyId": "يحتوي هذا الرمز على معرّف فقط. اطلب منهم مشاركة @المعرّف الخاص بهم ثم ابحث عنه هنا.",
+  "uiAddFriendScanMismatch": "هذا الشخص لا يطابق الرمز الممسوح. لم يتم إرسال أي طلب.",
+  "uiAddPersonTitle": "إضافة {p0}؟",
+  "@uiAddPersonTitle": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAddPersonBody": "سيرسل Zap إليهم طلب صداقة. تأكد من أنه الشخص المقصود.",
+  "uiFriendCodeScanHint": "هذا رمز صديق. استخدم «ابحث عن الناس» لإضافة الأصدقاء.",
+  "uiTorchOff": "إيقاف المصباح",
+  "uiTorchOn": "تشغيل المصباح",
+  "uiShareConnectionLink": "مشاركة رابط الاتصال",
+  "uiQrConnectLabel": "رمز QR للاتصال بهذا الجهاز",
+  "uiInternetLimitBanner": "أكبر من {p0}: أرسل عبر Wi-Fi أو إلى جهاز قريب، وإلا سيفشل الإرسال عبر الإنترنت.",
+  "@uiInternetLimitBanner": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiStorageNoSpace": "لا توجد مساحة كافية في {p0}: اختر مجلدًا آخر.",
+  "@uiStorageNoSpace": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiStorageCannotSave": "تعذّر الحفظ في {p0}: اختر مجلدًا آخر.",
+  "@uiStorageCannotSave": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiYou": "أنت",
+  "uiAdd": "إضافة",
+  "uiYourEmail": "بريدك الإلكتروني",
+  "uiAboutLegalese": "© 2026 مؤلفو Zap",
+  "uiDeleteConfirmPhrase": "حذف",
+  "uiTypePhrase": "اكتب {p0}",
+  "@uiTypePhrase": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDeleteAccountConfirmBody": "يؤدي هذا إلى حذف حسابك وملفك الشخصي ونقل البيانات الوصفية بشكل دائم. اكتب {p0} لفتح الإجراء النهائي.",
+  "@uiDeleteAccountConfirmBody": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  }
 }

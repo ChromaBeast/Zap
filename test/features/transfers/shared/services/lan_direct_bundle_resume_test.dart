@@ -51,8 +51,8 @@ void main() {
 
       expect(sent, isTrue);
       for (final entry in contents.entries) {
-        expect(await File('${lan.inbox}/${entry.key}').readAsBytes(),
-            entry.value,
+        expect(
+            await File('${lan.inbox}/${entry.key}').readAsBytes(), entry.value,
             reason: entry.key);
       }
       expect(
@@ -87,10 +87,18 @@ void main() {
       peer.send({
         'type': 'bundle_offer',
         'files': [
-          {'transferId': 'g', 'fileName': 'g.txt', 'size': good.length,
-            'hash': 'trailer'},
-          {'transferId': 'b', 'fileName': 'b.txt', 'size': bad.length,
-            'hash': 'trailer'},
+          {
+            'transferId': 'g',
+            'fileName': 'g.txt',
+            'size': good.length,
+            'hash': 'trailer'
+          },
+          {
+            'transferId': 'b',
+            'fileName': 'b.txt',
+            'size': bad.length,
+            'hash': 'trailer'
+          },
         ],
       });
       final decision = await peer.read();
@@ -127,8 +135,7 @@ void main() {
           'resumeKey': key,
         };
 
-    test('a dropped resumable file continues from the kept partial',
-        () async {
+    test('a dropped resumable file continues from the kept partial', () async {
       final bytes = bytesOf(3 * 1024 * 1024, 7);
       final half = bytes.length ~/ 2;
 

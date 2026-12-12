@@ -137,7 +137,7 @@ extension FriendShareSenderBatchSupport on FriendShareWorkflow {
       await _failBatchDescriptors(
         acceptedDescriptors,
         status: 'Failed (connection)',
-        detail: e.toString(),
+        detail: ErrorFeedbackMapper.toastDetail(e),
         telemetryEnd: 'connection_failed',
         telemetryData: {'error': e.toString()},
       );

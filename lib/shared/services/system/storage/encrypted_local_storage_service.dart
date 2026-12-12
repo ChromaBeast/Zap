@@ -17,7 +17,8 @@ class EncryptedLocalStorageService extends AppResource {
                 Zap.put(SecureStorageService(), permanent: true));
 
   static const _masterKeyStorageKey = 'Zap.storage.master_key.v1';
-  static const _legacyMasterKeyStorageKey = 'AppResources.storage.master_key.v1';
+  static const _legacyMasterKeyStorageKey =
+      'AppResources.storage.master_key.v1';
   static const _payloadVersion = 1;
   static const _ciphertextPrefix = 'enc:v1:';
 

@@ -19,7 +19,8 @@ class AppTextScaleLimiter extends StatelessWidget {
     final mediaQueryData = MediaQuery.of(context);
     return MediaQuery(
       data: mediaQueryData.copyWith(
-        textScaler: mediaQueryData.textScaler.clamp(maxScaleFactor: maxScaleFactor),
+        textScaler:
+            mediaQueryData.textScaler.clamp(maxScaleFactor: maxScaleFactor),
       ),
       child: child,
     );
