@@ -37,6 +37,20 @@ website `tsc` + `npm run build` pass. Nothing committed.
 | WP-F | Platform config | DONE | Android: `ACCESS_LOCAL_NETWORK` added, `SCHEDULE_EXACT_ALARM` removed. iOS: `PrivacyInfo.xcprivacy` created + hand-registered in pbxproj, Info.plist cleanup (bg modes removed, local-network copy, photo-add string, export-compliance key). Web: manifest id/scope/shortcuts/orientation any, viewport+OG meta, SW no payload logging. Windows installer: firewall rule (needs elevation). |
 | WP-G | Website | DONE | Contrast fixed, skip link, mobile nav, real comparison table, keyboard gallery, form a11y + consent note, relay-accurate copy, delete-account fixes, hardened `/api/alpha-signup` (origin, content-type, validation, timeout, generic errors), security headers + report-only CSP, hero LCP animation fixed, not-found, security.txt, llms.txt, AI crawler robots, JSON-LD offers/author/publisher, DESIGN.md rewritten. Video captions skipped (audio not reviewable). |
 
+## Wave 2 — Follow-ups + tester readiness (done, merged to main via PR #131, v1.0.91+102)
+| ID | Package | Status | Result / notes |
+|----|---------|--------|----------------|
+| WP-I | Nearby/local receive hardening | DONE | AutoAcceptGuard + sanitized sender labels on local/nearby receive; remote dismiss no longer rejects (Review/Decline card); presence caps (expiresAt<=now+2min, 64 peers, field limits); `/nearby/request` limits (3 pending, 10/min/IP, 30/min global -> 429); verification dialog waits up to 4s for open dialog; `/nearby/cancel` no longer an oracle. Server still binds anyIPv4 (hotspot safety). Local-share dismiss still rejects. Needs 2-device test. |
+| WP-J | Recovery / ETA / errors | PARTIAL | No safe protocol for receiver-side retry: failed receive now says "Ask {name} to send it again" with "Copy resend request". Raw exceptions replaced by ErrorFeedbackMapper; ETA smoothing + "Calculating…"/"Stalled"; progress semantics; >2 GiB banner in file selection. Not done: highlight destination row in accept dialog on low storage. |
+| WP-K | App follow-ups | DONE | QR scanner case fix + single error message; person-QR -> add-friend (search by handle/email, confirm "Add {name}?", never auto-send; uid-only codes ask for @handle); `HistoryService.getEntry`; remaining signalBlue uses fixed; predictive back for go_router push routes (Android); one-time telemetry consent card for existing users. |
+| WP-H | Translations | DONE | 57 new keys x 13 locales with real translations; ~45 call sites keyed; leftover hardcoded strings fixed (About version, 'DELETE' phrase localized, etc.). Left English: runtime transfer status strings (`transferRuntimeStatusLabel`, 'Connecting…'), 'Nearby device' fallbacks, nearby_permissions strings. |
+| WP-M | Build + tester prep | DONE | All checks green (analyze, size, locator/empty-catch ratchets, 1576 tests, coverage 70%, dev APK, web, functions 166 tests, website build). Version 1.0.91+102 + changelog 102. Docs: `docs/TESTER_GUIDE.md`, `docs/tester_release_preflight.md`. Fixed: Android `CHANGE_WIFI_STATE` maxSdk cap broke Nearby on Android 12L+ (error 8033). 46 dependencies upgraded within constraints. 6 stale docs removed (docs/ 37 -> 31 files). |
+
+Repo hygiene (2026-12-12): all extra worktrees removed; old branches backed up to `~/zap-archive/zap-old-branches-2026-12-12.bundle` (+ uncommitted patches, design_review html) then deleted; merged branches deleted. Nothing unique was lost: the permission-denied fix, TransferOutcome history work and checksum progress already exist in main.
+
+## BLOCKER before sending to testers (owner only)
+Revoke the leaked GCP service-account key (private_key_id starts `74713cca999d`, `github-actio…@unishare-she…`). It is in commits `9d05e6aa`/`d0e3a8ba`, reachable from local branches `OSS`, `claude/mac-data-channel-closed-3e108b`, `claude/release-1.0.84`, `fix/transfer-reliability-ui-cleanup`, `wip/snapshot-all` (not in main). Then follow `docs/tester_release_preflight.md`.
+
 ## Owner actions required (cannot be done by agents)
 1. **Deploy order (backend):** `firebase deploy --only firestore:indexes` -> wait for `blockedUsers.blockedUid` index -> scan `users/*` for `visibility` values outside {discoverable_by_exact_email, hidden, friends_only} and migrate -> `firebase deploy --only database,firestore:rules,functions` -> set `APP_CHECK_MODE=monitor`.
 2. Backfill `blockedUid` on existing `blockedUsers` docs (one-off script).
@@ -69,3 +83,4 @@ website `tsc` + `npm run build` pass. Nothing committed.
 ## Log
 - 2026-12-12: Progress file created; W0-1 done; wave 1 dispatched.
 - 2026-12-12: Wave 1 finished (WP-A..G). Repo-wide analyze, size check, full test bundle, functions tests and website build all pass. Uncommitted (~220 files changed).
+- 2026-12-12: Wave 2 finished and merged (PR #131, v1.0.91+102). Worktrees cleaned, deps upgraded, emulator smoke test on Android API 34 passed (found/fixed Nearby 8033). Remaining: owner steps in docs/tester_release_preflight.md.
