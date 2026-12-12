@@ -4,6 +4,7 @@ export 'app_avatar.dart';
 export 'app_transfer_card.dart';
 export 'app_badge.dart';
 export 'app_entrance_stagger.dart';
+export 'adaptive_sheet.dart';
 export 'app_bottom_sheet.dart';
 export 'app_button.dart';
 export 'app_card.dart';

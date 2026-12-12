@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/theme/desktop_platform.dart';
 import 'package:zap/features/transfers/history/widgets/file_details_body.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/database/database.dart';
@@ -55,6 +56,11 @@ class HistorySplitView extends StatelessWidget {
                 ],
               ));
 
+    // On desktop an empty (or fully filtered) history has nothing to select,
+    // so its empty state takes the whole page instead of a blank pane.
+    if (isDesktopTarget && item == null && detailOverride == null) {
+      return Column(children: [header, chips, Expanded(child: list)]);
+    }
     return LayoutBuilder(builder: (context, constraints) {
       final listWidth = (constraints.maxWidth * 0.42).clamp(360.0, 520.0);
       return Row(

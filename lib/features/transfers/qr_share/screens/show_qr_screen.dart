@@ -36,6 +36,7 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
       padding: EdgeInsets.zero,
       safeArea: false,
       appBar: AppAppBar(
+        contentMaxWidth: 512,
         title: _TitleBlock(
           title: AppCopy.text('uicc19f4c0'),
           subtitle: AppCopy.text('qrScanToConnect'),

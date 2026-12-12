@@ -71,8 +71,8 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
       isScrollControlled: true,
       child: StatefulBuilder(
         builder: (context, setSheetState) {
-          final phraseMatches = _deletePhraseMatches(
-              _deletePhraseController.text, deletePhrase);
+          final phraseMatches =
+              _deletePhraseMatches(_deletePhraseController.text, deletePhrase);
           final hasPassword = _passwordController.text.isNotEmpty;
           final canDelete = phraseMatches && hasPassword && !_isBusy;
 
@@ -137,7 +137,8 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
       ambientColor: AppTokens.signalBlue,
       padding: EdgeInsets.zero,
       safeArea: false,
-      appBar: AppAppBar(titleText: AppCopy.text('ui40192f12')),
+      appBar: AppAppBar(
+          contentMaxWidth: 840, titleText: AppCopy.text('ui40192f12')),
       body: SafeArea(
         top: false,
         child: AppSignalBuilder(() {

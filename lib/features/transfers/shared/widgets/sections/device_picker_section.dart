@@ -1,6 +1,7 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/theme/desktop_platform.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
@@ -197,6 +198,8 @@ class DevicePickerSection extends StatelessWidget {
   }
 }
 
+const double _desktopCardMinWidth = 320;
+
 /// "Send to" header, with a tinted count of devices found nearby, over a one-
 /// or two-column grid of target cards.
 class _TargetCardGrid extends StatelessWidget {
@@ -216,7 +219,15 @@ class _TargetCardGrid extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         LayoutBuilder(builder: (context, constraints) {
-          final columns = constraints.maxWidth >= 440 ? 2 : 1;
+          var columns = constraints.maxWidth >= 440 ? 2 : 1;
+          if (isDesktopTarget) {
+            // Desktop sizes columns by card width (>= 320px, room for the Send button) so subtitles
+            // stay readable instead of truncating in two cramped columns.
+            columns =
+                ((constraints.maxWidth + 12) / (_desktopCardMinWidth + 12))
+                    .floor()
+                    .clamp(1, 4);
+          }
           final rowWidth =
               (constraints.maxWidth - (columns - 1) * 12) / columns;
           return Wrap(spacing: 12, runSpacing: 10, children: [

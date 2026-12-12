@@ -108,7 +108,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
 
   @override
   Widget build(BuildContext context) {
-    final email = _authService.currentUser?.email ?? AppCopy.text('uiYourEmail');
+    final email =
+        _authService.currentUser?.email ?? AppCopy.text('uiYourEmail');
     return AuthShell(
       title: AppCopy.text('ui50ec3767'),
       subtitle: AppCopy.text('ui8904008f'),

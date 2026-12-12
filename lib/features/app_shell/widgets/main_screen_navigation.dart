@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/app_shell/models/nav_badge_state.dart';
+import 'package:zap/core/theme/desktop_platform.dart';
 import 'package:zap/features/app_shell/widgets/desktop_tab_shortcuts.dart';
 import 'package:zap/features/app_shell/widgets/main_screen_nav_bar.dart';
 import 'package:zap/features/app_shell/widgets/main_screen_nav_rail.dart';
@@ -44,6 +45,20 @@ class _MainScreenNavigationState extends State<MainScreenNavigation> {
     unawaited(_storage.write('desktop_sidebar_expanded', _expanded));
   }
 
+  Widget _viewport() {
+    return LayoutBuilder(builder: (context, content) {
+      // Grids and split panes must measure the space beside the rail,
+      // rather than treating the whole window as available content.
+      final media = MediaQuery.of(context);
+      return MediaQuery(
+        data: media.copyWith(
+          size: Size(content.maxWidth, media.size.height),
+        ),
+        child: widget.child,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final platform = Theme.of(context).platform;
@@ -53,6 +68,9 @@ class _MainScreenNavigationState extends State<MainScreenNavigation> {
     return LayoutBuilder(builder: (context, constraints) {
       final sideNavigation =
           constraints.maxWidth >= (desktop ? 600 : appExpandedWidth);
+      // On desktop the strip lives beside the sidebar, not under it.
+      final dockInContent =
+          sideNavigation && isDesktopTarget && widget.bottomAccessory != null;
       return DesktopTabShortcuts(
         onTabSelected: widget.onTabSelected,
         child: Scaffold(
@@ -69,21 +87,16 @@ class _MainScreenNavigationState extends State<MainScreenNavigation> {
               ),
             Expanded(
               key: const ValueKey('main-page-viewport'),
-              child: LayoutBuilder(builder: (context, content) {
-                // Grids and split panes must measure the space beside the rail,
-                // rather than treating the whole window as available content.
-                final media = MediaQuery.of(context);
-                return MediaQuery(
-                  data: media.copyWith(
-                    size: Size(content.maxWidth, media.size.height),
-                  ),
-                  child: widget.child,
-                );
-              }),
+              child: dockInContent
+                  ? Column(children: [
+                      Expanded(child: _viewport()),
+                      widget.bottomAccessory!,
+                    ])
+                  : _viewport(),
             ),
           ]),
           bottomNavigationBar: sideNavigation
-              ? widget.bottomAccessory
+              ? (dockInContent ? null : widget.bottomAccessory)
               : Column(mainAxisSize: MainAxisSize.min, children: [
                   if (widget.bottomAccessory != null) widget.bottomAccessory!,
                   MainScreenNavBar(

@@ -11,7 +11,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/features/app_shell/screens/home_screen.dart';
+import 'package:zap/features/app_shell/screens/main_screen.dart';
 import 'package:zap/features/app_shell/screens/notifications_screen.dart';
 import 'package:zap/features/auth/screens/login_screen.dart';
 import 'package:zap/features/auth/controllers/auth_update_gate_state.dart';
@@ -67,11 +69,51 @@ Widget wrapWithTheme(Widget? child,
             ),
     );
 
-Widget _iosInset(BuildContext context, Widget? child) => MediaQuery(
-      data: MediaQuery.of(context)
-          .copyWith(padding: const EdgeInsets.only(top: 47, bottom: 34)),
-      child: child!,
-    );
+Widget _iosInset(BuildContext context, Widget? child) => _desktop != null
+    ? child!
+    : MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(padding: const EdgeInsets.only(top: 47, bottom: 34)),
+        child: child!,
+      );
+
+/// `SCREEN_PREVIEW_PLATFORM=macos|windows` renders the desktop app instead,
+/// at `SCREEN_PREVIEW_SIZE` (default 1280x800), with Home, Friends and
+/// History shown inside the real main shell and sidebar. Without it the
+/// phone output is unchanged.
+final TargetPlatform? _desktop =
+    switch (Platform.environment['SCREEN_PREVIEW_PLATFORM']) {
+  'macos' => TargetPlatform.macOS,
+  'windows' => TargetPlatform.windows,
+  _ => null,
+};
+
+Size get _previewSize {
+  if (_desktop == null) return const Size(390, 844);
+  final raw = Platform.environment['SCREEN_PREVIEW_SIZE'] ?? '1280x800';
+  final parts = raw.split('x').map(double.parse).toList();
+  return Size(parts[0], parts[1]);
+}
+
+/// On desktop these pages live in the main shell; the value is the tab.
+const _shellTab = {
+  'home': 0,
+  'home_loading': 0,
+  'home_quick_actions': 0,
+  'send_text_or_link': 0,
+  'home_first_run': 0,
+  'friends': 1,
+  'friends_requests': 1,
+  'friends_empty': 1,
+  'friends_details': 1,
+  'friends_block_confirm': 1,
+  'history': 2,
+  'history_empty': 2,
+  'history_select': 2,
+  'history_delete_confirm': 2,
+  'history_open_with': 2,
+  'history_receipt': 2,
+};
 
 /// Renders screens at the Figma frame size (390x844) and writes PNGs to
 /// `$SCREEN_PREVIEW_DIR`, so they can be compared with the design. Skipped
@@ -146,8 +188,8 @@ void main() {
 
   for (final entry in screens.entries) {
     testWidgets('preview ${entry.key}', (tester) async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-      tester.view.physicalSize = const Size(390, 844);
+      debugDefaultTargetPlatformOverride = _desktop ?? TargetPlatform.iOS;
+      tester.view.physicalSize = _previewSize;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.runAsync(() async {
@@ -180,7 +222,10 @@ void main() {
       final router = routed ? previewRouter(entry.key) : null;
       await tester.pumpWidget(RepaintBoundary(
         key: key,
-        child: wrapWithTheme(entry.value(),
+        child: wrapWithTheme(
+            _desktop != null && _shellTab.containsKey(entry.key)
+                ? const MainScreen()
+                : entry.value(),
             router: router,
             // Zap.dialog and Zap.bottomSheet navigate through the root key.
             navigatorKey: const {
@@ -193,6 +238,10 @@ void main() {
             }.contains(entry.key)),
       ));
       drain();
+      final tab = _desktop == null ? null : _shellTab[entry.key];
+      if (tab != null && Zap.isRegistered<MainShellState>()) {
+        Zap.find<MainShellState>().changeIndex(tab);
+      }
       if (routed) {
         await Zap.toNamed('/file', arguments: previewHistory().first);
       }
@@ -211,13 +260,14 @@ void main() {
         drain();
       }
       if (entry.key == 'friends_requests') {
-        await tester.tap(find.textContaining('Received'));
+        await tester.tap(find.textContaining('Received').first);
         await tester.pump(const Duration(milliseconds: 600));
         await tester.pump(const Duration(milliseconds: 600));
         drain();
       }
       for (var i = 0; i < (onboardingStep[entry.key] ?? 0); i++) {
-        await tester.drag(find.byType(PageView), const Offset(-390, 0));
+        await tester.drag(
+            find.byType(PageView), Offset(-_previewSize.width, 0));
         await tester.pump(const Duration(milliseconds: 600));
         await tester.pump(const Duration(milliseconds: 600));
         drain();

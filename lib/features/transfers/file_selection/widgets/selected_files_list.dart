@@ -8,6 +8,7 @@ import 'package:zap/features/transfers/remote_share/controllers/remote_share_wor
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/theme/desktop_platform.dart';
 import 'package:zap/shared/widgets/surfaces/bottom_sheet_drag_handle.dart';
 
 class SelectedFilesList extends StatelessWidget {
@@ -22,9 +23,18 @@ class SelectedFilesList extends StatelessWidget {
     final content = AppSignalBuilder(() {
       final files = controller.selectedFiles;
       if (files.isEmpty) {
-        return AppEmptyState(
+        final empty = AppEmptyState(
           title: AppCopy.text('ui7c773c02'),
           subtitle: AppCopy.text('uib1bca6e'),
+        );
+        // Desktop: sit just under the drop zone instead of mid-page.
+        if (!isDesktopTarget) return empty;
+        return Align(
+          alignment: Alignment.topCenter,
+          child: Padding(
+            padding: const EdgeInsets.only(top: AppTokens.space24),
+            child: SingleChildScrollView(child: empty),
+          ),
         );
       }
 

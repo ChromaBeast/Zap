@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/theme/desktop_platform.dart';
 import 'package:zap/features/transfers/history/widgets/history_style.dart';
 
 /// Grouped detail card: section label above a neutral r20 card whose rows
@@ -83,7 +84,10 @@ class FileDetailRow extends StatelessWidget {
                     style: AppTokens.bodyMd.copyWith(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      fontFamily: isMonospace ? 'monospace' : null,
+                      // 'monospace' is not a bundled family, so desktop
+                      // renders missing glyphs; keep the bundled font there.
+                      fontFamily:
+                          isMonospace && !isDesktopTarget ? 'monospace' : null,
                       color: valueColor ?? AppTokens.textFor(context),
                     ),
                   ),

@@ -8,6 +8,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/theme/desktop_platform.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/friends/models/person_link.dart';
 import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
@@ -148,8 +149,12 @@ class _ScanScreenState extends State<ScanScreen> {
       builder: (context, _) {
         final cameraReady =
             _cameraSupported && _scannerController?.value.error == null;
+        // Desktop without a camera shows an ordinary page, not a dark stand-in.
+        final plainSurface = isDesktopTarget && !cameraReady;
         return Scaffold(
-          backgroundColor: AppColorSchemes.dark.surface,
+          backgroundColor: plainSurface
+              ? AppTokens.backgroundFor(context)
+              : AppColorSchemes.dark.surface,
           body: Stack(
             children: [
               if (!cameraReady)
@@ -170,6 +175,7 @@ class _ScanScreenState extends State<ScanScreen> {
               ],
               _ScanTopBar(
                 cameraReady: cameraReady,
+                darkBar: !plainSurface,
                 scannerController: _scannerController,
                 showManualEntrySheet: _showManualEntrySheet,
               ),
@@ -227,11 +233,13 @@ class _TorchButton extends StatelessWidget {
 class _ScanTopBar extends StatelessWidget {
   const _ScanTopBar({
     required this.cameraReady,
+    required this.darkBar,
     required this.scannerController,
     required this.showManualEntrySheet,
   });
 
   final bool cameraReady;
+  final bool darkBar;
   final MobileScannerController? scannerController;
   final void Function() showManualEntrySheet;
 
@@ -246,7 +254,9 @@ class _ScanTopBar extends StatelessWidget {
       // takes the dark scheme; the light one drew its title in
       // near-black on black.
       child: Theme(
-        data: Theme.of(context).copyWith(colorScheme: AppColorSchemes.dark),
+        data: darkBar
+            ? Theme.of(context).copyWith(colorScheme: AppColorSchemes.dark)
+            : Theme.of(context),
         child: AppAppBar(
           titleText: AppCopy.text('ui7a27ff7d'),
           leading: AppIconButton(

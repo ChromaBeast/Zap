@@ -72,7 +72,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ambient: AmbientMode.none,
       ambientColor: AppTokens.signalBlue,
       padding: EdgeInsets.zero,
-      appBar: AppAppBar(titleText: AppCopy.text('ui4b058728')),
+      appBar: AppAppBar(
+        // The two-pane layout fills the window; the bar follows it.
+        contentMaxWidth: appUsesTwoPaneLayout(MediaQuery.sizeOf(context).width)
+            ? double.infinity
+            : null,
+        titleText: AppCopy.text('ui4b058728'),
+      ),
       body: LayoutBuilder(builder: (context, constraints) {
         if (!appUsesTwoPaneLayout(constraints.maxWidth)) {
           return ResponsiveContent(

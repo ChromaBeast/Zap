@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/theme/desktop_platform.dart';
 import 'package:zap/core/widgets/app_dialog_surface.dart';
 import 'package:zap/core/widgets/app_sheet_header.dart';
 import 'package:zap/shared/widgets/surfaces/bottom_sheet_drag_handle.dart';
@@ -89,11 +90,45 @@ class AppBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isDesktopTarget) return _buildDesktop(context);
     return Align(
       alignment: Alignment.bottomCenter,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: appSheetMaxWidth(context)),
         child: _buildSurface(context),
+      ),
+    );
+  }
+
+  /// Inside a desktop dialog frame: no handle, no own surface or top-only
+  /// rounding.
+  Widget _buildDesktop(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppTokens.space24,
+        AppTokens.space24,
+        AppTokens.space24,
+        MediaQuery.viewInsetsOf(context).bottom + AppTokens.space24,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (title != null) ...[
+            AppSheetHeader(title: title!),
+            const SizedBox(height: AppTokens.space16),
+          ],
+          Flexible(child: SingleChildScrollView(child: child)),
+          if (actions != null && actions!.isNotEmpty) ...[
+            const SizedBox(height: AppTokens.space24),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: AppTokens.space12,
+              runSpacing: AppTokens.space8,
+              children: actions!,
+            ),
+          ],
+        ],
       ),
     );
   }
