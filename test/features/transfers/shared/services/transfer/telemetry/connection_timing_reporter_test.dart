@@ -116,7 +116,10 @@ void main() {
 
     tearDown(ConnectionTimingReporter.resetForTest);
 
-    Future<void> flush() => Future<void>.delayed(Duration.zero);
+    // The reporter does async work (network probe, storage reads) before it
+    // calls the invoker; a zero-length delay is too short on a loaded CI box.
+    Future<void> flush() =>
+        Future<void>.delayed(const Duration(milliseconds: 50));
 
     test('sends one report per session and dedupes repeats', () async {
       final sent = <Map<String, Object>>[];
