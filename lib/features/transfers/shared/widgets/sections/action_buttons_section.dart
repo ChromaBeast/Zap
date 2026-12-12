@@ -195,10 +195,7 @@ class _SecondaryActionCard extends StatelessWidget {
     final radius = BorderRadius.circular(AppTokens.r20);
     return Material(
       color: AppTokens.cardFor(context),
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: BorderSide(color: AppTokens.subtleBorderFor(context)),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: radius),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,

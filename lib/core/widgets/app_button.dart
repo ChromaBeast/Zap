@@ -130,7 +130,12 @@ class _ZapButtonState extends State<AppButton> {
             : hovered
                 ? 0.05
                 : 0.0;
-    if (overlay == 0 || background.a == 0) return background;
+    if (overlay == 0) return background;
+    // Unfilled buttons (outlined, ghost) get a state layer in their label
+    // colour, as in M3.
+    if (background.a == 0) {
+      return colors.foreground.withValues(alpha: overlay);
+    }
     return Color.alphaBlend(
       (AppTokens.isDark(context) ? Colors.white : Colors.black)
           .withValues(alpha: overlay),

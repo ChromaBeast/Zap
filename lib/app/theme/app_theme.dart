@@ -87,7 +87,7 @@ class AppTheme {
       filledButtonTheme: _buildFilledButtonTheme(scheme),
       outlinedButtonTheme: _buildOutlinedButtonTheme(scheme),
       textButtonTheme: _buildTextButtonTheme(scheme),
-      cardTheme: _buildCardTheme(card: card, subtle: subtle),
+      cardTheme: _buildCardTheme(card: card),
       navigationBarTheme: _buildNavigationBarTheme(scheme),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: scheme.primaryContainer,
