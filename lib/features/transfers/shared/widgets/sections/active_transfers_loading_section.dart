@@ -42,7 +42,6 @@ class ActiveTransfersLoadingSection extends StatelessWidget {
               decoration: BoxDecoration(
                 color: cardBg,
                 borderRadius: BorderRadius.circular(AppTokens.r20),
-                border: Border.all(color: AppTokens.subtleBorderFor(context)),
               ),
               child: Row(
                 children: [

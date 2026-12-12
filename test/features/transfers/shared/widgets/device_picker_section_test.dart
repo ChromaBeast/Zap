@@ -68,6 +68,8 @@ void main() {
     expect(find.text('Nearby phone'), findsOneWidget);
     expect(find.text('Ava'), findsNothing);
     expect(find.text('Bob'), findsOneWidget);
+    // Nearby chip counts the neighbor, Ava's device and the native peer.
+    expect(find.text('3'), findsOneWidget);
     await tester.tap(find.text('Neighbor PC'));
     await tester.tap(find.text('Saved laptop'));
     expect(workflow.sentNearby, ['neighbor']);
@@ -85,6 +87,7 @@ void main() {
     await pump(tester);
     expect(find.text('Ava nearby'), findsNothing);
     expect(find.text('Ava'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^\d+$')), findsNothing);
     expect(find.textContaining('Friend · Over the internet'), findsWidgets);
     await tester.tap(find.text('Ava'));
     await tester.pump();

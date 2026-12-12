@@ -58,7 +58,6 @@ class _TransferProgressContent extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppTokens.cardFor(context),
           borderRadius: BorderRadius.circular(AppTokens.r20),
-          border: Border.all(color: AppTokens.subtleBorderFor(context)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

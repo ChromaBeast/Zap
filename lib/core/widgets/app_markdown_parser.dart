@@ -109,7 +109,9 @@ class AppMarkdownParser {
         spans.add(TextSpan(
           text: label,
           style: TextStyle(
-            color: AppTokens.signalBlue,
+            // Main is only 3:1 on light surfaces; the tone helper gives the
+            // text-safe shade there.
+            color: AppTokens.signalToneFor(context, AppTokens.signalBlue),
             decoration: TextDecoration.underline,
           ),
           recognizer: TapGestureRecognizer()

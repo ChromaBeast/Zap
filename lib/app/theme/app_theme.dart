@@ -7,7 +7,7 @@ import 'package:zap/core/theme/app_tokens.dart';
 part 'app_theme_components.dart';
 part 'app_theme_button_styles.dart';
 
-/// Material 3 Expressive themes with the Neutral colour scheme.
+/// Material 3 Expressive themes: Neutral surfaces, golden-ratio brand roles.
 class AppTheme {
   static TextTheme bodyTextTheme(TextTheme baseTheme) =>
       baseTheme.apply(fontFamily: AppTokens.fontFamily);
@@ -97,7 +97,7 @@ class AppTheme {
       filledButtonTheme: _buildFilledButtonTheme(scheme),
       outlinedButtonTheme: _buildOutlinedButtonTheme(scheme),
       textButtonTheme: _buildTextButtonTheme(scheme),
-      cardTheme: _buildCardTheme(card: card, subtle: subtle),
+      cardTheme: _buildCardTheme(card: card),
       navigationBarTheme: _buildNavigationBarTheme(scheme),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: scheme.primaryContainer,
@@ -113,6 +113,7 @@ class AppTheme {
       ),
       inputDecorationTheme: _buildInputDecorationTheme(
         accent: scheme.primary,
+        label: scheme.secondary,
         border: scheme.outline,
         fill: scheme.surfaceContainerHighest,
         hint: hint,

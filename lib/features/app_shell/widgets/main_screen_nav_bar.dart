@@ -86,8 +86,10 @@ class _NavBarItemButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    // Golden Accent pill on the current tab, Dark ink on it (9:1).
     final iconColor = isSelected
-        ? AppTokens.accentFor(context)
+        ? scheme.onTertiaryContainer
         : AppTokens.mutedTextFor(context);
     final labelColor = isSelected
         ? AppTokens.textFor(context)
@@ -117,8 +119,7 @@ class _NavBarItemButton extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppTokens.rFull),
                   color: isSelected
-                      ? AppTokens.progressFor(context).withValues(
-                          alpha: AppTokens.isDark(context) ? 0.2 : 0.12)
+                      ? scheme.tertiaryContainer
                       : Colors.transparent,
                 ),
                 alignment: Alignment.center,
@@ -154,6 +155,7 @@ class _NavBarShareButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Tooltip(
       message: mainScreenShareLabel,
       child: Semantics(
@@ -172,12 +174,13 @@ class _NavBarShareButton extends StatelessWidget {
                   width: 64,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: AppTokens.brandFill,
+                    // The main action: golden Main fill with its AA label.
+                    color: scheme.primary,
                     borderRadius: BorderRadius.circular(AppTokens.rFull),
                   ),
                   alignment: Alignment.center,
-                  child: const Icon(LucideIcons.plus,
-                      color: Colors.white, size: 22),
+                  child:
+                      Icon(LucideIcons.plus, color: scheme.onPrimary, size: 22),
                 ),
                 const SizedBox(height: AppTokens.space4),
                 Text(
