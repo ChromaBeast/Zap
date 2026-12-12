@@ -30,7 +30,7 @@ class HomeToneColors {
       HomeTone.blue => AppTokens.tintBlue,
       HomeTone.teal => AppTokens.tintTeal,
       HomeTone.purple => AppTokens.tintPurple,
-      HomeTone.green => AppTokens.successTint,
+      HomeTone.green => AppTokens.successSoft,
       HomeTone.danger => AppTokens.tintDanger,
       HomeTone.amber || HomeTone.neutral => AppTokens.tintAmber,
     };

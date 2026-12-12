@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_avatar.dart';
+import 'package:zap/core/widgets/app_tone_pill.dart';
 
 export 'friend_empty_icon.dart';
 
@@ -46,7 +47,7 @@ class FriendAvatar extends StatelessWidget {
 
 enum FriendPillTone { neutral, accent, success, friend }
 
-/// Figma "Status Pill": 6px dot + 12/500 label on a tint.
+/// Friend status: an [AppTonePill] in the pill's tone.
 class FriendStatusPill extends StatelessWidget {
   const FriendStatusPill({super.key, required this.label, required this.tone});
 
@@ -68,7 +69,7 @@ class FriendStatusPill extends StatelessWidget {
       FriendPillTone.success => (
           dark
               ? AppTokens.signalGreen.withValues(alpha: 0.16)
-              : AppTokens.successTint,
+              : AppTokens.successSoft,
           AppTokens.successFor(context),
         ),
       FriendPillTone.friend => (
@@ -76,34 +77,7 @@ class FriendStatusPill extends StatelessWidget {
           dark ? AppTokens.signalPurple : AppTokens.friendStrong,
         ),
     };
-    return Container(
-      padding: const EdgeInsets.fromLTRB(8, 4, 10, 4),
-      decoration: BoxDecoration(
-        color: fill,
-        borderRadius: BorderRadius.circular(AppTokens.rFull),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(color: ink, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: AppTokens.label.copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              letterSpacing: 0,
-              height: 1.33,
-              color: ink,
-            ),
-          ),
-        ],
-      ),
-    );
+    return AppTonePill(label: label, foreground: ink, background: fill);
   }
 }
 

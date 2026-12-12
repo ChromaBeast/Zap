@@ -27,20 +27,11 @@ class ActiveTransfersNotice extends StatelessWidget {
           Icon(LucideIcons.arrow_left_right, size: 20, color: accent),
           const SizedBox(width: AppTokens.space12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppCopy.text('uif61870e7', ['$count']),
-                  style: AppTokens.titleMd
-                      .copyWith(color: AppTokens.textFor(context)),
-                ),
-                Text(
-                  AppCopy.text('ui502b7d7a'),
-                  style: AppTokens.bodyMd
-                      .copyWith(color: AppTokens.mutedTextFor(context)),
-                ),
-              ],
+            // The summary card below already carries the count.
+            child: Text(
+              AppCopy.text('ui502b7d7a'),
+              style:
+                  AppTokens.titleMd.copyWith(color: AppTokens.textFor(context)),
             ),
           ),
         ],

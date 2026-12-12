@@ -74,7 +74,8 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
           const PromotedNotificationsBanner(),
           if (AppPlatform.isIOS && running > 0)
             ActiveTransfersNotice(count: running),
-          HomeSectionHeader(title: AppCopy.text('ui9a76fea7')),
+          // With two or more running, the summary card is the heading.
+          if (running < 2) HomeSectionHeader(title: AppCopy.text('ui9a76fea7')),
           ActiveTransfersSummary(transfers: sorted),
           const SizedBox(height: AppTokens.space12),
           _TransferGroupList(

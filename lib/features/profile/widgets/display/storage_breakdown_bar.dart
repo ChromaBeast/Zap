@@ -43,7 +43,7 @@ class StorageBreakdownBar extends StatelessWidget {
           spacing: AppTokens.space16,
           runSpacing: AppTokens.space4,
           children: [
-            for (final s in segments)
+            for (final s in segments.where((s) => s.bytes > 0))
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

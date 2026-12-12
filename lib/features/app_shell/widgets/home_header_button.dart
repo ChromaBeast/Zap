@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_icon_button.dart';
 import 'package:zap/l10n/app_copy.dart';
 
 /// Flat 44px circular header action (bell, settings) with an optional unread
@@ -20,18 +21,11 @@ class HomeHeaderButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final button = Material(
-      color: AppTokens.cardFor(context),
-      shape: const CircleBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox(
-          width: 48,
-          height: 48,
-          child: Icon(icon, size: 20, color: AppTokens.textFor(context)),
-        ),
-      ),
+    // The shared circular icon button; this wrapper only adds the badge.
+    final button = AppIconButton(
+      icon: icon,
+      onTap: onTap,
+      backgroundColor: AppTokens.cardFor(context),
     );
     return Tooltip(
       message: tooltip,

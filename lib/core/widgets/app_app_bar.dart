@@ -32,7 +32,14 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
     final parentRoute = ModalRoute.of(context);
     final canPop = parentRoute?.canPop ?? false;
 
-    Widget? leadingWidget = leading;
+    // A custom leading (a 48px circle) would otherwise sit flush with the
+    // screen edge; give it the same 8px inset as the default back button.
+    Widget? leadingWidget = leading == null
+        ? null
+        : Padding(
+            padding: const EdgeInsetsDirectional.only(start: AppTokens.space8),
+            child: leading,
+          );
     if (leadingWidget == null && canPop) {
       leadingWidget = IconButton(
         tooltip: AppCopy.text('uic2954bc2'),
@@ -52,6 +59,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
                 )
               : null),
       leading: leadingWidget,
+      leadingWidth: leading != null ? 64 : null,
       actions: actions,
       elevation: 0,
       scrolledUnderElevation: 0,

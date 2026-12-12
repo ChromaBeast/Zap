@@ -28,17 +28,6 @@ class ProfileScreen extends ConsumerWidget {
       ambient: AmbientMode.none,
       ambientColor: AppTokens.signalBlue,
       padding: EdgeInsets.zero,
-      appBar: AppAppBar(
-        titleText: AppCopy.text('uicd17328e'),
-        actions: [
-          AppIconButton(
-            icon: Icons.settings_outlined,
-            tooltip: AppCopy.text('ui4b058728'),
-            onTap: () => Zap.toNamed(AppRoutes.settings),
-          ),
-          const SizedBox(width: AppTokens.space8),
-        ],
-      ),
       body: _ProfileBody(
         profileCtrl: profileCtrl,
         authService: ref.watch(authServiceProvider),
@@ -175,10 +164,23 @@ class _ProfileBodyState extends State<_ProfileBody> {
         padding: EdgeInsets.zero,
         child: CustomScrollView(
           slivers: [
+            // Same large header as History and Friends.
+            SliverToBoxAdapter(
+              child: AppPageHeader(
+                title: AppCopy.text('uicd17328e'),
+                actions: [
+                  AppPageHeaderButton(
+                    icon: Icons.settings_outlined,
+                    tooltip: AppCopy.text('ui4b058728'),
+                    onPressed: () => Zap.toNamed(AppRoutes.settings),
+                  ),
+                ],
+              ),
+            ),
             SliverPadding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppTokens.space16,
-                vertical: AppTokens.space16,
+                vertical: AppTokens.space8,
               ),
               sliver: SliverList(
                 delegate: SliverChildListDelegate([

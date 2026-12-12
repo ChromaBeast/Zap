@@ -173,7 +173,7 @@ class _IconButtonFace extends StatelessWidget {
             shape: BoxShape.circle,
             boxShadow: glow
                 ? AppTokens.glow(Theme.of(context).colorScheme.primary, 18)
-                : AppTokens.shadowSm,
+                : const <BoxShadow>[],
           ),
           child: Icon(
             icon,

@@ -16,8 +16,8 @@ void main() {
     ));
     expect(find.text('Videos'), findsOneWidget);
     expect(find.text('Images'), findsOneWidget);
-    expect(find.text('Docs'), findsOneWidget);
-    // Empty kinds keep their legend entry but get no bar segment.
+    // Empty kinds get neither a bar segment nor a legend entry.
+    expect(find.text('Docs'), findsNothing);
     final bar = find.descendant(
         of: find.byType(ClipRRect), matching: find.byType(ColoredBox));
     expect(bar, findsNWidgets(2));

@@ -109,21 +109,16 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
             ),
           ],
           const SettingsHairlineDivider(inset: false),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppTokens.space16,
-              vertical: AppTokens.space12,
-            ),
-            child: AppToggle(
-              value: autoAccept,
-              onChanged: (val) {
-                _receivePreferences.updateDefaults(silentReceiveTrusted: val);
-                if (!val) _receivePreferences.clearTrustedFriends();
-                setState(() {});
-              },
-              label: AppCopy.text('ui509b7286'),
-              subtitle: AppCopy.text('uieeb2e737'),
-            ),
+          AppSettingsTile.toggle(
+            icon: Icons.verified_user_outlined,
+            title: AppCopy.text('ui509b7286'),
+            subtitle: AppCopy.text('uieeb2e737'),
+            value: autoAccept,
+            onChanged: (val) {
+              _receivePreferences.updateDefaults(silentReceiveTrusted: val);
+              if (!val) _receivePreferences.clearTrustedFriends();
+              setState(() {});
+            },
           ),
         ],
       ),
@@ -144,32 +139,25 @@ class _DuplicateHandlingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppListTile(
-      leading: const AppSettingsIconTile(icon: Icons.file_copy_rounded),
-      // The dropdown takes most of the row on phones; wrap rather
-      // than cut the title to "Duplicate handl…".
-      titleWidget: Text(
-        AppCopy.text('uie1eb1c2f'),
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: AppTokens.titleMd.copyWith(color: AppTokens.textFor(context)),
-      ),
-      subtitle: AppCopy.text('uib10902e'),
-      trailing: DropdownButtonHideUnderline(
-        child: DropdownButton<DuplicateNamePolicy>(
-          value: policy,
-          dropdownColor: AppTokens.cardFor(context),
-          style: AppTokens.bodyMd.copyWith(color: AppTokens.textFor(context)),
-          items: DuplicateNamePolicy.values.map((p) {
-            return DropdownMenuItem(value: p, child: Text(p.label));
-          }).toList(),
-          onChanged: (newPolicy) {
-            if (newPolicy != null) {
-              receivePreferences.updateDefaults(duplicatePolicy: newPolicy);
-              onChanged();
-            }
-          },
-        ),
+    // The current choice is the subtitle and a menu opens from the row, like
+    // Theme and Language, so a phone-width row never squeezes the title.
+    return PopupMenuButton<DuplicateNamePolicy>(
+      initialValue: policy,
+      color: AppTokens.cardFor(context),
+      tooltip: AppCopy.text('uie1eb1c2f'),
+      onSelected: (newPolicy) {
+        receivePreferences.updateDefaults(duplicatePolicy: newPolicy);
+        onChanged();
+      },
+      itemBuilder: (context) => [
+        for (final p in DuplicateNamePolicy.values)
+          PopupMenuItem(value: p, child: Text(p.label)),
+      ],
+      child: AppSettingsTile(
+        icon: Icons.file_copy_rounded,
+        title: AppCopy.text('uie1eb1c2f'),
+        subtitle: policy.label,
+        trailing: const AppSettingsChevron(),
       ),
     );
   }
