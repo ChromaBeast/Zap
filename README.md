@@ -10,29 +10,37 @@ The app includes batch transfer flows, folder preservation, duplicate-name handl
 
 ## Project Status
 
-This repository is in active development.
+Current version: **1.0.91+102** (released 2026-12-12). Zap is a pre-release
+product in alpha testing; real-device QA is still required before a production
+rollout.
 
-- Core transfer flows are implemented.
-- Primary native targets are **Android** and **Windows**, with a native **macOS** runner and universal DMG (Mac device QA remains).
-- **Web** supports sign-in, friends, and account-based file sharing with Zap apps. Browsers provide access on desktop and mobile operating systems; native Bluetooth/hotspot discovery and background transfers are unavailable in the browser.
-- The iOS runner is under development; see [iOS build setup](docs/ios_build.md).
-- Pull request CI (Flutter 3.50.1) runs guardrail scripts, `flutter analyze lib`, the Rust crypto tests, the bundled Flutter test suite with a coverage threshold, an Android debug build, a macOS build, browser checks, and Cloud Functions tests. Jobs only run when their area changes; see [Continuous Integration](#continuous-integration).
-- `dart run scripts/check_dart_code_size.dart` enforces the handwritten Dart size guardrail (80-line functions, 600-line files, one public component per file over 400 lines, no tiny `part` files).
-- Firebase Cloud Function unit tests are located under [functions/social_nudge/src/](functions/social_nudge/src/) (e.g. `*.test.ts` files).
-- The Flutter app has a checked-in `test/` suite, but broader `integration_test/` coverage is still needed.
-- Real-device QA is required before calling the app production-ready.
+| Platform | Status |
+| --- | --- |
+| Android | Primary target. Distributed through Google Play (closed-testing alpha); no production track yet. |
+| Windows | Primary target. Installer and signed update feed on [GitHub Releases](https://github.com/ChromaBeast/Zap/releases). The installer is currently unsigned (SmartScreen warning). |
+| macOS | Universal ad-hoc signed DMG with a signed update feed on GitHub Releases. Mac device QA remains. See [macOS build](docs/macos_build.md). |
+| Web | Limited: sign-in, friends and account-based sharing with Zap apps. No native nearby discovery or background transfers. See [web build](docs/web_build.md). |
+| iOS | Not ready. The runner compiles, but there is no device QA, push setup or release. See [iOS runner](docs/ios_build.md). |
+
+Per-feature platform support is in the [feature compatibility matrix](docs/feature_compatibility_matrix.md).
+Open work and owner-only release steps are tracked in [audit_2027_progress.md](docs/audit_2027_progress.md).
+
+Pull request CI uses Flutter 3.50.1 and only runs the jobs a change affects;
+see [Continuous Integration](#continuous-integration). Test coverage is a
+checked-in `test/` suite plus a few `integration_test/` files; broader
+integration coverage is still needed.
 
 ## Features
 
-- Remote device-to-device file transfer using Firebase + WebRTC
-- Friend-based sending and request acceptance flows
-- Secure offline nearby mode with local discovery, verification code pairing, X25519 identity keys, and AES-GCM encrypted payloads
+- Remote device-to-device file transfer using Firebase signaling + WebRTC
+- Friend-based sending with request, accept and session controls
+- Offline nearby mode over the same Wi-Fi or hotspot: local discovery, verification-code pairing, X25519 identity keys, AES-GCM encrypted payloads
 - File and folder transfer with relative-path preservation
-- Receiver-side destination selection and duplicate handling (`keep both`, `replace`, `skip`)
-- Receiver-side storage preflight and checksum verification
-- Persistent transfer history with open, reveal, resend, remove, and delete actions
-- Durable retry and recovery for interrupted transfers
-- QR-based share flows
+- Receiver-side destination selection and duplicate handling (`keep both`, `replace`, `skip`), storage preflight and checksum verification
+- Safe receive defaults: auto-accept is off by default and guarded against risky extensions, very large transfers and many files
+- Persistent transfer history with open, reveal, resend, remove and delete actions; durable retry and recovery for interrupted transfers
+- QR-based share and add-friend flows
+- Telemetry (Analytics, Crashlytics, Performance) is opt-in and off by default
 
 ## Architecture
 
@@ -45,8 +53,8 @@ This repository is in active development.
 | Remote transport | `flutter_webrtc` |
 | Offline nearby | UDP peer discovery (via NSD/Network Service Discovery) + local HTTP transport wrapped in app-layer encrypted sessions |
 | Files | `file_picker`, `path_provider`, `share_plus`, `share_handler` |
-| Security | `crypto`, `cryptography` (X25519, AES-GCM) |
-| Updates | Shorebird |
+| Security | `crypto`, `cryptography` (X25519, AES-GCM); Rust `native/zap_crypto` for native AES-GCM chunk encryption |
+| Updates | Shorebird patches; Play in-app updates (Android); signed update feeds (Windows, macOS) |
 
 ## Repository Layout
 
@@ -56,8 +64,12 @@ lib/
   core/                  core design system (theme, motion) and reusable atomic widgets
   shared/                reusable models, repositories, database definitions (Drift), and utility services
   features/              feature-owned screens, widgets, controllers, and services (auth, transfers, friends, etc.)
-scripts/                 repo maintenance and reporting scripts
-functions/social_nudge/  Firebase Cloud Functions codebase
+test/ integration_test/  Flutter tests
+native/zap_crypto/       Rust crypto library bundled into native builds
+scripts/                 guardrail checks, build/release and maintenance scripts
+functions/social_nudge/  Firebase Cloud Functions (TypeScript) and rules tests
+website/                 Next.js marketing site, privacy and account-deletion pages
+docs/                    guides and references (see Documentation)
 assets/                  app assets (fonts, icons, avatars, etc.)
 public_privacy/          static privacy page for Firebase Hosting
 android/ ios/ macos/     Native platform runners
@@ -68,13 +80,12 @@ windows/ web/            Windows runner and browser build
 
 ### Prerequisites
 
-- Flutter stable
-- Dart SDK 3.x
-- Node.js 22
-- Firebase CLI
-- FlutterFire CLI
+- Flutter 3.50.1 (the version CI uses; Dart SDK `>=3.0.0 <4.0.0`)
+- Rust toolchain (`rustup`); native builds compile `native/zap_crypto`
+- Node.js 22 (Cloud Functions); Bun for the website workspace
+- Firebase CLI and FlutterFire CLI
 - JDK 17 for Android builds
-- Android Studio and/or Visual Studio depending on your target platform (Android / Windows)
+- Android Studio, Visual Studio (C++ desktop workload) or Xcode, depending on target
 
 ### 1. Install app dependencies
 
@@ -90,7 +101,7 @@ dart run build_runner build --delete-conflicting-outputs
 
 ### 2. Create and wire your Firebase project
 
-This repo already contains Firebase configuration from the original project. For your own deployment, replace it with your project configuration.
+The checked-in Firebase configuration belongs to the maintainers' project (`zap-by-sheersh`). For your own deployment, replace it with your project configuration.
 
 1. Create a Firebase project.
 2. Enable the products you need:
@@ -108,8 +119,8 @@ flutterfire configure
 
 4. Review and replace:
    - `lib/firebase_options.dart`
-   - `android/app/google-services.json`
-   - iOS Firebase plist if you target iOS
+   - `android/app/src/dev/google-services.json` and `android/app/src/prod/google-services.json` (one per Android flavor)
+   - `ios/Runner/GoogleService-Info.plist` if you target iOS (not checked in)
 
 5. Deploy database and Firestore rules from the repo root:
 
@@ -119,28 +130,27 @@ firebase deploy --only firestore:rules,database
 
 ### 3. Install and deploy Cloud Functions
 
-The `functions/social_nudge` codebase contains transfer-request/session callables plus social-nudge and access-control helpers.
+The `functions/social_nudge` codebase contains transfer-request/session, friend, handle and account callables with per-user rate limits, plus social-nudge and access-control helpers.
 
 ```bash
 cd functions/social_nudge
 npm install
 npm run build
 npm test
+npm run test:rules   # Firestore/RTDB rules tests; needs the Firebase emulators
 npm run deploy
 ```
 
 ### 4. Run the app
 
-```bash
-flutter run
-```
-
-Examples:
+Android has `dev` and `prod` flavors, so pass one:
 
 ```bash
-flutter run -d android
+flutter run --flavor dev -d android
 flutter run -d windows
 ```
+
+The marketing website is a separate Next.js workspace: `bun run dev:website` from the repo root.
 
 ### 5. Build on Windows
 
@@ -165,7 +175,7 @@ Follow [browser build and Firebase setup](docs/web_build.md), then build with:
 dart run scripts/build_web.dart --dart-define-from-file=/absolute/path/firebase-web.json
 ```
 
-Serve the complete `build/web/` output over HTTPS in production. Keep the tab open during transfers; received files use browser downloads. Native iOS and Linux support still require their own build and device validation.
+Serve the complete `build/web/` output over HTTPS in production. Keep the tab open during transfers; received files use browser downloads. iOS is not release-ready and Linux is not a supported target.
 
 ## Transfer Modes
 
@@ -186,11 +196,8 @@ This mode is offline in the sense that it does not require Firebase signaling fo
 
 ## Deployment & Distribution Workflows
 
-The repository includes structured workflow guides under `.agent/workflows/` for configuring and deploying builds:
-
-- **Configure Firebase App Distribution**: Run the one-time setup guide at [config-distribute-apk.md](.agent/workflows/config-distribute-apk.md) to initialize tester groups.
-- **Distribute Development Build**: Build and distribute a dev-flavored APK by following [distribute-dev-apk.md](.agent/workflows/distribute-dev-apk.md).
-- **Distribute Production Build**: Build and distribute a prod-flavored APK by following [distribute-prod-apk.md](.agent/workflows/distribute-prod-apk.md).
+- Tag a `v*` release to trigger the Android (Play internal track) and desktop (GitHub release) workflows; see [Continuous Integration](#continuous-integration) and [release_and_ops.md](docs/release_and_ops.md).
+- Step-by-step guides for Firebase App Distribution and AAB builds live in [`.agent/workflows/`](.agent/workflows/): [config-distribute-apk.md](.agent/workflows/config-distribute-apk.md), [distribute-dev-apk.md](.agent/workflows/distribute-dev-apk.md), [distribute-prod-apk.md](.agent/workflows/distribute-prod-apk.md), [build-prod-aab.md](.agent/workflows/build-prod-aab.md).
 
 ## Development & Verification
 
@@ -208,7 +215,7 @@ dart run scripts/check_empty_catches.dart
 # Analyze Flutter code
 flutter analyze lib
 
-# Run Flutter tests
+# Run Flutter tests (CI uses the bundled form described in AGENTS.md)
 flutter test
 
 # Run Cloud Function unit tests
@@ -228,6 +235,13 @@ GitHub Actions workflows live in [.github/workflows/](.github/workflows/):
 - **[Deploy Android to Internal Track](.github/workflows/deploy_android.yml)** runs on `v*` tags or manually, and ships a signed build to the Google Play internal track with Fastlane.
 - **[Deploy Desktop Artifacts](.github/workflows/deploy_windows.yml)** runs on `v*` tags or manually. It validates the codebase, then publishes a Windows installer and a universal macOS DMG, each with a signed update feed, to a draft GitHub release.
 
+## Documentation
+
+- **Product and QA:** [Tester guide](docs/TESTER_GUIDE.md), [feature compatibility matrix](docs/feature_compatibility_matrix.md)
+- **Release and ops:** [Release and operations](docs/release_and_ops.md) (pipeline, backend deploy, App Check, TURN, owner checklist, rollback), [Windows releases](docs/windows_release_checklist.md), [macOS build](docs/macos_build.md), [web build](docs/web_build.md), [iOS runner](docs/ios_build.md)
+- **Architecture and security:** [Transfer architecture](docs/transfer_architecture_analysis.md) (routes, reliability, route UX, LAN verification runbook), [security model](docs/security_audit_nearby_transport.md) (nearby transport, local data at rest, WebRTC crypto), [maintainability guardrails](docs/maintainability_guardrails.md) (checks, Riverpod migration, desktop layout rules)
+- **Agent guides:** [AGENTS.md](AGENTS.md), [task map](docs/agent-task-map.md), [harness setup and handoff template](docs/agent-harness-setup.md), [audit status and open items](docs/audit_2027_progress.md)
+
 ## Contributing
 
 Contributions are welcome, but keep changes coherent and reviewable.
@@ -241,7 +255,8 @@ Contributions are welcome, but keep changes coherent and reviewable.
 ## Known Gaps
 
 - The Flutter app still needs broader widget and integration coverage across the main transfer flows.
-- The app still needs broader release-build device QA across Android, Windows and macOS.
+- The app still needs broader release-build device QA across Android, Windows and macOS; iOS has none.
+- The Windows installer is unsigned until code-signing secrets are configured.
 - Nearby transport is secured at the application layer, but the overall threat model should still be reviewed before sensitive or large-scale deployment.
 
 ## License

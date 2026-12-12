@@ -6,7 +6,7 @@ and later; building it does not establish real-device transfer or push support.
 ## Local builds
 
 Use macOS with Xcode, its iOS SDK, CocoaPods, and the repository's Flutter
-version (CI uses 3.47.5). From the repository root:
+version (CI uses 3.50.1). From the repository root:
 
 ```bash
 flutter pub get
@@ -54,8 +54,10 @@ enables the corresponding permissions for its CocoaPods fallback.
   and remote transfers. Do not commit credentials.
 - Select a signing team and provisioning profile for device builds. An unsigned
   build verifies compilation and linking only.
-- Configure Push Notifications, APNs credentials in Firebase, and the appropriate
-  background notification capability before testing FCM. A simulator build does
+- Configure Push Notifications, APNs credentials in Firebase, and the
+  `remote-notification` background mode before testing FCM (see "Manual Apple
+  setup"); `UIBackgroundModes` was removed from `Info.plist` on 2026-12-12 and
+  there is no `.entitlements` file in the repository yet. A simulator build does
   not verify APNs token registration.
 - Incoming shares from other apps need a separately configured share extension
   and app group; the runner alone does not provide that extension.
@@ -74,17 +76,20 @@ These need the Apple Developer account and are intentionally not committed:
   `com.sheersh.zap`. Xcode then adds `aps-environment` (`development` or
   `production`) to a Runner `.entitlements` file. Also add `remote-notification`
   to `UIBackgroundModes` in `Info.plist` for silent pushes, and upload an APNs
-  auth key to Firebase.
+  auth key to Firebase. Open (owner).
 - **Multicast networking:** request the `com.apple.developer.networking.multicast`
   entitlement from Apple (the request form is on the developer site) before
   relying on raw UDP multicast discovery on iOS. Bonjour via `_zap._tcp` does
-  not need it.
-- **Privacy manifest:** `ios/Runner/PrivacyInfo.xcprivacy` declares the app's
-  collected data and required-reason APIs. Confirm it matches the App Store
-  Connect privacy answers. Plugin manifests are merged by Xcode.
+  not need it. Open (owner).
+- **Privacy manifest:** `ios/Runner/PrivacyInfo.xcprivacy` (added 2026-12-12)
+  declares the app's collected data and required-reason APIs. It was registered
+  in `project.pbxproj` by hand, so open Xcode once to confirm it sits under
+  Runner, and confirm it matches the App Store Connect privacy answers. Plugin
+  manifests are merged by Xcode.
 - **Export compliance:** `ITSAppUsesNonExemptEncryption` is `false` because Zap
   uses only standard encryption (AES-GCM, X25519, TLS). The owner must confirm
-  this declaration is correct for the release.
+  this declaration is correct for the release. The key is already set in
+  `Info.plist`.
 - `NSMicrophoneUsageDescription` is kept although Dart code never captures
   audio: flutter_webrtc links microphone APIs and App Store validation can
   require the string. Remove only after a successful upload without it.

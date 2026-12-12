@@ -1,3 +1,6 @@
+// WARNING: do not run this generator. docs/feature_compatibility_matrix.md is
+// now hand-maintained, and this script would overwrite it and recreate the
+// deleted docs/feature_compatibility_matrix.json. Nothing in CI or test/ runs it.
 import 'dart:io';
 
 import 'src/feature_matrix/data.dart';

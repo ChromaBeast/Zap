@@ -25,6 +25,7 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 - Entry: `lib/features/transfers/qr_share/services/qr_module_manager.dart`.
 - UI: `lib/features/transfers/qr_share/screens/scan_screen.dart` and
   `lib/features/transfers/qr_share/screens/show_qr_screen.dart`.
+- Scan debouncing: `lib/features/transfers/qr_share/services/scan_code_gate.dart`.
 - Test: `test/features/transfers/qr_share/services/qr_module_manager_test.dart`.
 
 ## Remote sharing / recipient picker / WebRTC
@@ -35,10 +36,10 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 - Encrypted LAN socket fast path for friends: `webrtc/lan/` (`webrtc_lan_handshake.dart`
   one-shot listener and dial, `webrtc_lan_frame_socket.dart` framing,
   `webrtc_lan_links.dart` ack window and fallback state, `webrtc_lan_sender.dart`,
-  `webrtc_lan_receiver.dart`, `webrtc_lan_crypto.dart` manager parts); see §2.9
+  `webrtc_lan_receiver.dart`, `webrtc_lan_crypto.dart` manager parts); see §2.3
   of `docs/transfer_architecture_analysis.md`. Tests: `webrtc_lan_*_test.dart`.
 - Runtime progress: `lib/features/transfers/remote_share/controllers/mixins/remote_share_runtime_mixin.dart`;
-  failure/recovery regressions: `docs/transfer_reliability.md`.
+  failure/recovery regressions: `docs/transfer_architecture_analysis.md` section 7.
 - Tests: `test/features/transfers/remote_share/` or
   `test/features/transfers/shared/services/networking/webrtc/`.
 - Read same-prefix sender/receiver siblings when changing lifecycle logic.
@@ -66,11 +67,11 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
   `offline_nearby_secure_upload_stream.dart`, receiver
   `offline_nearby_receive_stream.dart`, test hooks `offline_nearby_stream_debug.dart`.
 - Tests: `test/features/transfers/shared/services/networking/offline_nearby/`
-  (`offline_nearby_stream_test.dart` + `_harness.dart` run both ends over loopback);
+  (`offline_nearby_stream_test.dart` + `offline_nearby_stream_harness.dart` run both ends over loopback);
   `test/features/transfers/shared/services/lan_direct_hosting_test.dart`.
 - Security changes: first read `docs/security_audit_nearby_transport.md`.
-  Discovery diagnosis: `docs/lan_nsd_verification.md`.
-  Cloud Nearby bucket/authorization: `docs/nearby_network_hint.md`.
+  Discovery diagnosis: `docs/transfer_architecture_analysis.md` section 8.
+  Retired cloud Nearby (server cleanup): `docs/transfer_architecture_analysis.md` section 9.
 
 ## Transport choice / shared transfer orchestration
 
@@ -98,6 +99,14 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
   Typed metadata: `lib/shared/models/share_content_kind.dart`, recovery/history
   models and each existing transport's metadata header (unknown kinds are files).
 
+## Receive policy / auto-accept / nearby request limits
+
+- Receive defaults and destination: `lib/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart`.
+- Auto-accept guard (risky extensions, >1 GiB, >50 files): `.../transfer/receive/auto_accept_guard.dart`;
+  sender label sanitizing: `.../transfer/receive/sender_label.dart`.
+- Nearby `/nearby/request` rate limits: `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_request_limiter.dart`.
+- Tests: `test/features/transfers/shared/services/transfer/` and `.../networking/offline_nearby/`.
+
 ## History / resend / transfer proof
 
 - Entry: `lib/features/transfers/history/controllers/history_feature_state.dart`.
@@ -111,6 +120,14 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 - Service: `lib/features/friends/services/friends/friends_service.dart`.
 - Tests: `test/features/friends/`.
 - Follow the relevant discovery/presence/requests/safety service sibling only.
+- Person QR/link parsing: `lib/features/friends/models/person_link.dart`
+  (scanned `zap://person` codes open add-friend; never auto-send).
+
+## Telemetry consent
+
+- Policy (default off; Analytics, Crashlytics, Performance): `lib/shared/services/system/analytics/telemetry_consent.dart`;
+  applied in `lib/app/bootstrap/bootstrap.dart`.
+- One-time card for existing users: `lib/features/app_shell/widgets/telemetry_consent_card.dart`.
 
 ## Authentication / sign-in / account gates
 
@@ -130,7 +147,7 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 
 - UI: `lib/features/app_shell/screens/main_screen.dart`.
 - Desktop sidebar/resizing: `lib/features/app_shell/widgets/main_screen_navigation.dart`,
-  `test/features/app_shell/screens/main_screen_rendering_test.dart`; see `docs/desktop_layouts.md`.
+  `test/features/app_shell/screens/main_screen_rendering_test.dart`; see `docs/maintainability_guardrails.md` (layout rules).
 - Router: `lib/app/providers/app_router.dart`; routes: `lib/app/routes/app_routes.dart`.
 - Tests: `test/features/app_shell/`, `test/app/routes/`, `test/app/background/`.
 - Open bootstrap/providers only for startup or dependency-registration issues.
@@ -144,8 +161,8 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 
 - Theme: `lib/app/theme/`; components: `lib/core/`, `lib/shared/widgets/`.
 - Shared UI state: `lib/shared/state/zap_ui.dart`.
-- Database: `lib/shared/database/database.dart`; owning services/repositories:
-  `lib/shared/services/`, `lib/shared/repositories/`.
+- Database: `lib/shared/database/database.dart`; owning services:
+  `lib/shared/services/` and `lib/shared/database/tables/`.
 - Tests: `test/app/theme/`, `test/core/widgets/`, `test/shared/`.
 - Search the specific component/service symbol first. Never read generated Drift
   files. Check consumers when changing a shared contract.
@@ -155,7 +172,11 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 
 ## Cloud functions / platform configuration / releases
 
-- Cloud functions: `functions/social_nudge/`; run its `npm test`.
+- Cloud functions: `functions/social_nudge/` (entry `src/index.ts`); run its `npm test`;
+  `npm run test:rules` runs the security-rules tests (needs Firebase emulators).
+  Per-uid callable rate limits: `src/callable_rate_limit.ts` (+ `callable_rate_limits.test.ts`);
+  nearby network-hint limits: `src/nearby_limits.ts`.
+- Rules/config at repo root: `firestore.rules`, `database.rules.json`, `firebase.json`.
 - Platform work: start in `android/` or `windows/` with the named file/error.
 - Desktop releases: `docs/windows_release_checklist.md`, `docs/macos_build.md`.
 - Desktop updater: `lib/shared/services/system/app_update/desktop_update_*.dart`;

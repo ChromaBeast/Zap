@@ -49,3 +49,12 @@ No gradients; shadows are the single upper-left light source on the hero and vid
 - Do not claim files never touch a server: a relay can carry the connection when a network blocks direct links; relay servers cannot read contents.
 - Don't invent speeds, file sizes, user counts or "100%" claims.
 - Don't add marquees, tilted cards, glows, or fade-in-from-opacity on the hero (it delays LCP).
+
+## 7. Brand mark
+
+The identity is a rounded Z built from opposing transfer arrows in Zap blue
+(`AppTokens.signalBlue` `#3D8EFF`); launcher background is warm ivory `#FAF9F7`.
+Masters live in `assets/icons/` (`zap_logo_v2_mark.png` transparent,
+`zap_logo_v2.png` launcher); regenerate platform icons with
+`scripts/export_zap_brand_assets.ps1` and the bundled WebP with
+`scripts/build_bundled_assets.py`. The mark is raster, not vector.

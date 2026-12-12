@@ -2,22 +2,22 @@
 
 Auto-generated per-file mind map for the `lib/` folder. Descriptions are inferred from filenames and directory context; verify by opening the file for details.
 
-Regenerated: 2026-11-30 20:30:07Z
-Scanned: 827 files under `lib/`
+Regenerated: 2026-12-12 16:19:56Z
+Scanned: 868 files under `lib/`
 
 
 ## **(root)/**
 
+- `lib/.DS_Store` — 
 - `lib/firebase_options.dart` — Implementation file (Dart)
 - `lib/main.dart` — Implementation file (Dart)
 
 ## **app/**
 
+- `lib/app/.DS_Store` — 
 - `lib/app/background/background_service_initializer.dart` — Implementation file (Dart)
 - `lib/app/background/background_transfer_main.dart` — Implementation file (Dart)
 - `lib/app/background/background_transfer_runner.dart` — Implementation file (Dart)
-- `lib/app/bindings/authenticated_session_binding.dart` — Binding / DI registration
-- `lib/app/bindings/authenticated_transfer_workflow_adapters.dart` — Binding / DI registration
 - `lib/app/bootstrap/bootstrap.dart` — Implementation file (Dart)
 - `lib/app/bootstrap/desktop_update_installers.dart` — Implementation file (Dart)
 - `lib/app/bootstrap/desktop_updates.dart` — Implementation file (Dart)
@@ -31,19 +31,24 @@ Scanned: 827 files under `lib/`
 - `lib/app/providers/session_providers.dart` — Provider / dependency provider
 - `lib/app/providers/session_providers.g.dart` — Generated file (build artifacts)
 - `lib/app/providers/session_providers_session_bootstrap.dart` — Provider / dependency provider
-- `lib/app/routes/app_routes.dart` — Routing / navigation setup
-- `lib/app/routes/app_shell_navigation.dart` — Routing / navigation setup
 - `lib/app/theme/app_theme.dart` — Theme / styling definitions
 - `lib/app/theme/app_theme_button_styles.dart` — Theme / styling definitions
 - `lib/app/theme/app_theme_components.dart` — Theme / styling definitions
 - `lib/app/theme/theme_settings_state.dart` — Theme / styling definitions
+- `lib/app/bindings/authenticated_session_binding.dart` — Binding / DI registration
+- `lib/app/bindings/authenticated_transfer_workflow_adapters.dart` — Binding / DI registration
+- `lib/app/routes/app_routes.dart` — Routing / navigation setup
+- `lib/app/routes/app_shell_navigation.dart` — Routing / navigation setup
 
 ## **core/**
 
+- `lib/core/.DS_Store` — 
+- `lib/core/theme/app_color_schemes.dart` — Theme / styling definitions
 - `lib/core/theme/app_directional_icons.dart` — Theme / styling definitions
 - `lib/core/theme/app_motion.dart` — Theme / styling definitions
 - `lib/core/theme/app_tokens.dart` — Theme / styling definitions
 - `lib/core/theme/desktop_platform.dart` — Theme / styling definitions
+- `lib/core/widgets/ambient_loop.dart` — UI Widget(s)
 - `lib/core/widgets/app_action_card.dart` — UI Widget(s)
 - `lib/core/widgets/app_ambient_painter.dart` — UI Widget(s)
 - `lib/core/widgets/app_app_bar.dart` — UI Widget(s)
@@ -99,6 +104,7 @@ Scanned: 827 files under `lib/`
 - `lib/core/widgets/app_text_scale_limiter.dart` — UI Widget(s)
 - `lib/core/widgets/app_toast.dart` — UI Widget(s)
 - `lib/core/widgets/app_toggle.dart` — UI Widget(s)
+- `lib/core/widgets/app_tone_pill.dart` — UI Widget(s)
 - `lib/core/widgets/app_transfer_card.dart` — UI Widget(s)
 - `lib/core/widgets/app_transfer_tile.dart` — UI Widget(s)
 - `lib/core/widgets/app_version_label.dart` — UI Widget(s)
@@ -107,46 +113,23 @@ Scanned: 827 files under `lib/`
 
 ## **features/**
 
-- `lib/features/app_shell/bindings/app_shell_binding.dart` — Binding / DI registration
-- `lib/features/app_shell/controllers/desktop_drop_handler.dart` — Controller: manages feature state and actions
-- `lib/features/app_shell/controllers/desktop_shell_controller.dart` — Controller: manages feature state and actions
-- `lib/features/app_shell/controllers/main_shell_state.dart` — Controller: manages feature state and actions
-- `lib/features/app_shell/models/nav_badge_state.dart` — Data model (plain data structures)
-- `lib/features/app_shell/screens/home_screen.dart` — Screen / Page UI
-- `lib/features/app_shell/screens/home_screen_warmup_placeholders.dart` — Screen / Page UI
-- `lib/features/app_shell/screens/main_screen.dart` — Screen / Page UI
-- `lib/features/app_shell/screens/notifications_screen.dart` — Screen / Page UI
-- `lib/features/app_shell/widgets/active_transfer_strip.dart` — UI Widget(s)
-- `lib/features/app_shell/widgets/desktop_drop_target.dart` — UI Widget(s)
-- `lib/features/app_shell/widgets/desktop_tab_shortcuts.dart` — UI Widget(s)
-- `lib/features/app_shell/widgets/first_transfer_card.dart` — UI Widget(s)
-- `lib/features/app_shell/widgets/home_body_content.dart` — UI Widget(s)
-- `lib/features/app_shell/widgets/home_header.dart` — UI Widget(s)
-- `lib/features/app_shell/widgets/home_header_button.dart` — UI Widget(s)
-- `lib/features/app_shell/widgets/home_header_letter_reveal.dart` — UI Widget(s)
-- `lib/features/app_shell/widgets/home_header_visibility.dart` — UI Widget(s)
-- `lib/features/app_shell/widgets/lazy_tab_stack.dart` — UI Widget(s)
-- `lib/features/app_shell/widgets/main_screen_destinations.dart` — UI Widget(s)
-- `lib/features/app_shell/widgets/main_screen_nav_bar.dart` — UI Widget(s)
-- `lib/features/app_shell/widgets/main_screen_nav_rail.dart` — UI Widget(s)
-- `lib/features/app_shell/widgets/main_screen_navigation.dart` — UI Widget(s)
-- `lib/features/app_shell/widgets/notification_actions_row.dart` — UI Widget(s)
-- `lib/features/app_shell/widgets/notification_tile.dart` — UI Widget(s)
-- `lib/features/app_shell/widgets/quick_actions_sheet.dart` — UI Widget(s)
-- `lib/features/auth/controllers/auth_update_gate_state.dart` — Controller: manages feature state and actions
+- `lib/features/.DS_Store` — 
+- `lib/features/auth/utils/auth_feedback_messages.dart` — Implementation file (Dart)
+- `lib/features/auth/utils/handle_claim_gate.dart` — Implementation file (Dart)
+- `lib/features/auth/utils/password_strength.dart` — Implementation file (Dart)
 - `lib/features/auth/screens/auth_update_gate_screen.dart` — Screen / Page UI
 - `lib/features/auth/screens/forgot_password_screen.dart` — Screen / Page UI
 - `lib/features/auth/screens/handle_setup_screen.dart` — Screen / Page UI
 - `lib/features/auth/screens/login_screen.dart` — Screen / Page UI
 - `lib/features/auth/screens/signup_screen.dart` — Screen / Page UI
 - `lib/features/auth/screens/verify_email_screen.dart` — Screen / Page UI
+- `lib/features/auth/controllers/auth_update_gate_state.dart` — Controller: manages feature state and actions
 - `lib/features/auth/services/account_handle_service.dart` — Service: business logic or system integration
 - `lib/features/auth/services/auth/auth_service.dart` — Service: business logic or system integration
 - `lib/features/auth/services/auth/auth_service_handle.dart` — Service: business logic or system integration
 - `lib/features/auth/services/auth/auth_service_session_invalidation.dart` — Service: business logic or system integration
-- `lib/features/auth/utils/auth_feedback_messages.dart` — Implementation file (Dart)
-- `lib/features/auth/utils/handle_claim_gate.dart` — Implementation file (Dart)
-- `lib/features/auth/utils/password_strength.dart` — Implementation file (Dart)
+- `lib/features/auth/services/auth/auth_session_persistence.dart` — Service: business logic or system integration
+- `lib/features/auth/services/auth/auth_user_directory.dart` — Service: business logic or system integration
 - `lib/features/auth/widgets/auth_back_link.dart` — UI Widget(s)
 - `lib/features/auth/widgets/auth_brand_mark.dart` — UI Widget(s)
 - `lib/features/auth/widgets/auth_brand_panel.dart` — UI Widget(s)
@@ -169,114 +152,6 @@ Scanned: 827 files under `lib/`
 - `lib/features/auth/widgets/signup_form.dart` — UI Widget(s)
 - `lib/features/auth/widgets/signup_identity_fields.dart` — UI Widget(s)
 - `lib/features/auth/widgets/signup_password_fields.dart` — UI Widget(s)
-- `lib/features/friends/bindings/friends_binding.dart` — Binding / DI registration
-- `lib/features/friends/controllers/debounced_search_runner.dart` — Controller: manages feature state and actions
-- `lib/features/friends/controllers/friends_feature_state.dart` — Controller: manages feature state and actions
-- `lib/features/friends/controllers/friends_feature_state_actions.dart` — Controller: manages feature state and actions
-- `lib/features/friends/controllers/friends_feature_state_requests.dart` — Controller: manages feature state and actions
-- `lib/features/friends/controllers/friends_search_helper.dart` — Controller: manages feature state and actions
-- `lib/features/friends/models/blocked_user.dart` — Data model (plain data structures)
-- `lib/features/friends/models/friend_discovery_models.dart` — Data model (plain data structures)
-- `lib/features/friends/models/friend_discovery_preferences.dart` — Data model (plain data structures)
-- `lib/features/friends/models/friend_discovery_visibility.dart` — Data model (plain data structures)
-- `lib/features/friends/models/friend_model.dart` — Data model (plain data structures)
-- `lib/features/friends/models/friend_request_model.dart` — Data model (plain data structures)
-- `lib/features/friends/models/friend_search_result.dart` — Data model (plain data structures)
-- `lib/features/friends/screens/add_friend_screen.dart` — Screen / Page UI
-- `lib/features/friends/screens/friends_screen.dart` — Screen / Page UI
-- `lib/features/friends/screens/friends_split_view.dart` — Screen / Page UI
-- `lib/features/friends/services/friends/friends_service.dart` — Service: business logic or system integration
-- `lib/features/friends/services/friends/discovery/friends_service_discovery.dart` — Service: business logic or system integration
-- `lib/features/friends/services/friends/discovery/friends_service_discovery_preferences.dart` — Service: business logic or system integration
-- `lib/features/friends/services/friends/lifecycle/friends_service_firestore_sync.dart` — Service: business logic or system integration
-- `lib/features/friends/services/friends/lifecycle/friends_service_lifecycle.dart` — Service: business logic or system integration
-- `lib/features/friends/services/friends/management/friends_service_management.dart` — Service: business logic or system integration
-- `lib/features/friends/services/friends/presence/friends_service_presence.dart` — Service: business logic or system integration
-- `lib/features/friends/services/friends/presence/friends_service_visibility.dart` — Service: business logic or system integration
-- `lib/features/friends/services/friends/profiles/friends_service_profiles.dart` — Service: business logic or system integration
-- `lib/features/friends/services/friends/requests/friends_service_requests.dart` — Service: business logic or system integration
-- `lib/features/friends/services/friends/safety/friends_service_safety.dart` — Service: business logic or system integration
-- `lib/features/friends/services/friends/storage/friends_service_storage.dart` — Service: business logic or system integration
-- `lib/features/friends/widgets/friends_header.dart` — UI Widget(s)
-- `lib/features/friends/widgets/find_people/find_people_panel.dart` — UI Widget(s)
-- `lib/features/friends/widgets/sheets/friend_detail_actions.dart` — UI Widget(s)
-- `lib/features/friends/widgets/sheets/friend_detail_sheet.dart` — UI Widget(s)
-- `lib/features/friends/widgets/sheets/friend_detail_stats.dart` — UI Widget(s)
-- `lib/features/friends/widgets/tabs/friends_tab.dart` — UI Widget(s)
-- `lib/features/friends/widgets/tabs/requests_tab.dart` — UI Widget(s)
-- `lib/features/friends/widgets/tabs/requests_tab_helpers.dart` — UI Widget(s)
-- `lib/features/friends/widgets/tiles/friend_empty_icon.dart` — UI Widget(s)
-- `lib/features/friends/widgets/tiles/friend_list_tile.dart` — UI Widget(s)
-- `lib/features/friends/widgets/tiles/friend_request_tile.dart` — UI Widget(s)
-- `lib/features/friends/widgets/tiles/friend_tile_components.dart` — UI Widget(s)
-- `lib/features/friends/widgets/tiles/outgoing_request_tile.dart` — UI Widget(s)
-- `lib/features/onboarding/models/onboarding_page_data.dart` — Data model (plain data structures)
-- `lib/features/onboarding/screens/onboarding_desktop_view.dart` — Screen / Page UI
-- `lib/features/onboarding/screens/onboarding_screen.dart` — Screen / Page UI
-- `lib/features/onboarding/widgets/onboarding_analytics_toggle.dart` — UI Widget(s)
-- `lib/features/onboarding/widgets/onboarding_badge_pill.dart` — UI Widget(s)
-- `lib/features/onboarding/widgets/onboarding_bottom_bar.dart` — UI Widget(s)
-- `lib/features/onboarding/widgets/onboarding_brand_pill.dart` — UI Widget(s)
-- `lib/features/onboarding/widgets/onboarding_desktop_card.dart` — UI Widget(s)
-- `lib/features/onboarding/widgets/onboarding_hero_card.dart` — UI Widget(s)
-- `lib/features/onboarding/widgets/onboarding_page_content.dart` — UI Widget(s)
-- `lib/features/onboarding/widgets/onboarding_page_indicators.dart` — UI Widget(s)
-- `lib/features/onboarding/widgets/onboarding_tone.dart` — UI Widget(s)
-- `lib/features/onboarding/widgets/previews/onboarding_discovery_preview.dart` — UI Widget(s)
-- `lib/features/onboarding/widgets/previews/onboarding_files_preview.dart` — UI Widget(s)
-- `lib/features/onboarding/widgets/previews/onboarding_security_preview.dart` — UI Widget(s)
-- `lib/features/onboarding/widgets/previews/onboarding_transfer_preview.dart` — UI Widget(s)
-- `lib/features/profile/controllers/profile_feature_state.dart` — Controller: manages feature state and actions
-- `lib/features/profile/models/setup_item.dart` — Data model (plain data structures)
-- `lib/features/profile/models/user_data_export_result.dart` — Data model (plain data structures)
-- `lib/features/profile/screens/account_data_screen.dart` — Screen / Page UI
-- `lib/features/profile/screens/account_data_widgets.dart` — Screen / Page UI
-- `lib/features/profile/screens/privacy_policy_screen.dart` — Screen / Page UI
-- `lib/features/profile/screens/profile_screen.dart` — Screen / Page UI
-- `lib/features/profile/screens/settings_screen.dart` — Screen / Page UI
-- `lib/features/profile/screens/setup_checklist_screen.dart` — Screen / Page UI
-- `lib/features/profile/services/account_deletion_service.dart` — Service: business logic or system integration
-- `lib/features/profile/services/privacy_policy_fallback.dart` — Service: business logic or system integration
-- `lib/features/profile/services/privacy_policy_repository.dart` — Service: business logic or system integration
-- `lib/features/profile/services/user_data_export_service.dart` — Service: business logic or system integration
-- `lib/features/profile/utils/support_actions.dart` — Implementation file (Dart)
-- `lib/features/profile/widgets/user_profile_card.dart` — UI Widget(s)
-- `lib/features/profile/widgets/checklist/checklist_completed_tile.dart` — UI Widget(s)
-- `lib/features/profile/widgets/checklist/checklist_discovery_item.dart` — UI Widget(s)
-- `lib/features/profile/widgets/checklist/checklist_first_setup_card.dart` — UI Widget(s)
-- `lib/features/profile/widgets/checklist/checklist_more_things_card.dart` — UI Widget(s)
-- `lib/features/profile/widgets/checklist/checklist_pending_tile.dart` — UI Widget(s)
-- `lib/features/profile/widgets/checklist/checklist_progress_banner.dart` — UI Widget(s)
-- `lib/features/profile/widgets/checklist/checklist_skeleton.dart` — UI Widget(s)
-- `lib/features/profile/widgets/display/profile_stats_row.dart` — UI Widget(s)
-- `lib/features/profile/widgets/display/storage_breakdown_bar.dart` — UI Widget(s)
-- `lib/features/profile/widgets/display/storage_card.dart` — UI Widget(s)
-- `lib/features/profile/widgets/settings/account_settings_card.dart` — UI Widget(s)
-- `lib/features/profile/widgets/settings/appearance_pickers.dart` — UI Widget(s)
-- `lib/features/profile/widgets/settings/appearance_settings_card.dart` — UI Widget(s)
-- `lib/features/profile/widgets/settings/connection_routing_sheet.dart` — UI Widget(s)
-- `lib/features/profile/widgets/settings/connection_settings_card.dart` — UI Widget(s)
-- `lib/features/profile/widgets/settings/desktop_settings_card.dart` — UI Widget(s)
-- `lib/features/profile/widgets/settings/desktop_update_settings_card.dart` — UI Widget(s)
-- `lib/features/profile/widgets/settings/notifications_settings_card.dart` — UI Widget(s)
-- `lib/features/profile/widgets/settings/privacy_settings_card.dart` — UI Widget(s)
-- `lib/features/profile/widgets/settings/settings_desktop_nav.dart` — UI Widget(s)
-- `lib/features/profile/widgets/settings/settings_hairline_divider.dart` — UI Widget(s)
-- `lib/features/profile/widgets/settings/settings_section_label.dart` — UI Widget(s)
-- `lib/features/profile/widgets/settings/settings_sections.dart` — UI Widget(s)
-- `lib/features/profile/widgets/settings/setup_settings_card.dart` — UI Widget(s)
-- `lib/features/profile/widgets/settings/support_settings_card.dart` — UI Widget(s)
-- `lib/features/profile/widgets/settings/transfers_settings_card.dart` — UI Widget(s)
-- `lib/features/profile/widgets/sheets/data_storage_sheet.dart` — UI Widget(s)
-- `lib/features/profile/widgets/sheets/edit_profile_sheet.dart` — UI Widget(s)
-- `lib/features/profile/widgets/sheets/handle_change_dialog.dart` — UI Widget(s)
-- `lib/features/profile/widgets/sheets/notification_settings_sheet.dart` — UI Widget(s)
-- `lib/features/profile/widgets/sheets/notification_settings_sheet_actions.dart` — UI Widget(s)
-- `lib/features/profile/widgets/sheets/notification_settings_sheet_status.dart` — UI Widget(s)
-- `lib/features/profile/widgets/sheets/notification_settings_sheet_widgets.dart` — UI Widget(s)
-- `lib/features/profile/widgets/sheets/privacy_discovery_sheet.dart` — UI Widget(s)
-- `lib/features/profile/widgets/sheets/privacy_discovery_sheet_tiles.dart` — UI Widget(s)
-- `lib/features/profile/widgets/sheets/profile_sheet_scaffold.dart` — UI Widget(s)
 - `lib/features/transfers/file_selection/models/selection_models.dart` — Data model (plain data structures)
 - `lib/features/transfers/file_selection/screens/file_selection_screen.dart` — Screen / Page UI
 - `lib/features/transfers/file_selection/widgets/add_files_zone.dart` — UI Widget(s)
@@ -285,80 +160,9 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/file_selection/widgets/file_selection_composer_summary.dart` — UI Widget(s)
 - `lib/features/transfers/file_selection/widgets/file_selection_side_panel.dart` — UI Widget(s)
 - `lib/features/transfers/file_selection/widgets/folder_scan_indicator.dart` — UI Widget(s)
+- `lib/features/transfers/file_selection/widgets/internet_limit_banner.dart` — UI Widget(s)
 - `lib/features/transfers/file_selection/widgets/selected_files_list.dart` — UI Widget(s)
 - `lib/features/transfers/file_selection/widgets/sticky_bottom_bar.dart` — UI Widget(s)
-- `lib/features/transfers/friend_share/bindings/friend_share_binding.dart` — Binding / DI registration
-- `lib/features/transfers/friend_share/controllers/friend_share_workflow.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_preflight.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_queue.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_receiver_handler.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_receiver_logic.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_receiver_plan.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_receiver_progress.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_receiver_progress_terminal.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_receiver_prompt.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_recovery.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_batch.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_batch_setup.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_batch_support.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_connection.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_connection_setup.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_logic.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_single.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_single_failure_support.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_single_support.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_webrtc.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_webrtc_terminal.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/controllers/mixins/friend_share_workflow_impl.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/friend_share/screens/.gitkeep` — Screen / Page UI
-- `lib/features/transfers/friend_share/services/friend_share_runtime_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/friend_share/utils/friend_share_helpers.dart` — Implementation file (Dart)
-- `lib/features/transfers/friend_share/widgets/.gitkeep` — UI Widget(s)
-- `lib/features/transfers/history/bindings/history_binding.dart` — Binding / DI registration
-- `lib/features/transfers/history/controllers/history_feature_state.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/history/controllers/history_feature_state_activity.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/history/controllers/history_feature_state_autoresume.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/history/controllers/history_feature_state_bulk.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/history/controllers/history_feature_state_filter.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/history/controllers/history_feature_state_paging.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/history/controllers/history_feature_state_resend.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/history/models/history_activity_preview_entry.dart` — Data model (plain data structures)
-- `lib/features/transfers/history/models/history_category_match.dart` — Data model (plain data structures)
-- `lib/features/transfers/history/models/history_filter_models.dart` — Data model (plain data structures)
-- `lib/features/transfers/history/models/history_peer_label.dart` — Data model (plain data structures)
-- `lib/features/transfers/history/models/transfer_proof_export.dart` — Data model (plain data structures)
-- `lib/features/transfers/history/screens/file_details_screen.dart` — Screen / Page UI
-- `lib/features/transfers/history/screens/file_preview_action_bar.dart` — Screen / Page UI
-- `lib/features/transfers/history/screens/file_preview_audio_widget.dart` — Screen / Page UI
-- `lib/features/transfers/history/screens/file_preview_image_widget.dart` — Screen / Page UI
-- `lib/features/transfers/history/screens/file_preview_screen.dart` — Screen / Page UI
-- `lib/features/transfers/history/screens/file_preview_video_controls.dart` — Screen / Page UI
-- `lib/features/transfers/history/screens/file_preview_video_widget.dart` — Screen / Page UI
-- `lib/features/transfers/history/screens/history_screen.dart` — Screen / Page UI
-- `lib/features/transfers/history/widgets/bulk_action_bar.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/file_details_body.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/file_details_hero.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/file_details_parts.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/file_preview_context_menu.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/history_batch_item_widget.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/history_bulk_summary.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/history_category_chips.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/history_detail_pane.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/history_file_icon.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/history_header.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/history_item_widget.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/history_item_widget_parts.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/history_status_diagnostic_card.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/history_style.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/history_timeline_list.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/history_timeline_list_rows.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/history_timeline_sections.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/open_in_sheet.dart` — UI Widget(s)
-- `lib/features/transfers/history/widgets/transfer_proof_sheet.dart` — UI Widget(s)
-- `lib/features/transfers/local_share/controllers/local_share_workflow.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/local_share/controllers/mixins/local_share_receiver_mixin.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/local_share/controllers/mixins/local_share_state_mixin.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/local_share/controllers/mixins/local_share_webrtc_mixin.dart` — Controller: manages feature state and actions
 - `lib/features/transfers/qr_share/screens/scan_screen.dart` — Screen / Page UI
 - `lib/features/transfers/qr_share/screens/scan_screen_frame.dart` — Screen / Page UI
 - `lib/features/transfers/qr_share/screens/scan_screen_manual_entry.dart` — Screen / Page UI
@@ -367,42 +171,18 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/qr_share/screens/show_qr_not_ready_view.dart` — Screen / Page UI
 - `lib/features/transfers/qr_share/screens/show_qr_screen.dart` — Screen / Page UI
 - `lib/features/transfers/qr_share/services/qr_module_manager.dart` — Service: business logic or system integration
-- `lib/features/transfers/qr_share/services/scanner/qr_scanner_manager.dart` — Service: business logic or system integration
+- `lib/features/transfers/qr_share/services/scan_code_gate.dart` — Service: business logic or system integration
 - `lib/features/transfers/qr_share/services/ui/qr_confirm_send_parts.dart` — Service: business logic or system integration
 - `lib/features/transfers/qr_share/services/ui/qr_module_manager_ui.dart` — Service: business logic or system integration
-- `lib/features/transfers/remote_share/bindings/remote_share_binding.dart` — Binding / DI registration
-- `lib/features/transfers/remote_share/controllers/remote_share_workflow.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_dialog_helpers.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_batch.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_batch_entries.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_batch_runtime.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_helpers.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_prepared.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_retry.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_setup.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_friend_dialog_helper.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_friend_send_mixin.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_nudge_mixin.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_picker_file_selection.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_picker_folder_scan.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_picker_mixin.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_picker_target_flow.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_preflight_mixin.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_recovery_mixin.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_recovery_retry.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_request_accept.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_request_mixin.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_runtime_mixin.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_state_mixin.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_transfer_mixin.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_webrtc_accept.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_webrtc_cancel.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_webrtc_mixin.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/controllers/mixins/remote_share_webrtc_terminal.dart` — Controller: manages feature state and actions
-- `lib/features/transfers/remote_share/widgets/send_target_picker_sheet.dart` — UI Widget(s)
-- `lib/features/transfers/remote_share/widgets/send_target_picker_sheet_sections.dart` — UI Widget(s)
-- `lib/features/transfers/remote_share/widgets/send_target_picker_sheet_target_tiles.dart` — UI Widget(s)
-- `lib/features/transfers/remote_share/widgets/send_target_picker_sheet_tiles.dart` — UI Widget(s)
+- `lib/features/transfers/qr_share/services/scanner/qr_scanner_manager.dart` — Service: business logic or system integration
+- `lib/features/transfers/local_share/controllers/local_share_accept_policy.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/local_share/controllers/local_share_workflow.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/local_share/controllers/mixins/local_share_receiver_mixin.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/local_share/controllers/mixins/local_share_state_mixin.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/local_share/controllers/mixins/local_share_webrtc_mixin.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/shared/utils/storage_rejection_detail.dart` — Implementation file (Dart)
+- `lib/features/transfers/shared/services/lan_direct_records.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/lan_direct_secure_channel.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/lan_direct_transport_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/lan_direct_transport_service_prepare.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/lan_direct_transport_service_receive.dart` — Service: business logic or system integration
@@ -422,12 +202,14 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/shared/services/lan_discovery_endpoint.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/lan_discovery_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/lan_socket_frame.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/nearby_native_file_copier.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/nearby_native_payload_message.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/nearby_native_strategy.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/nearby_native_transport_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/nearby_native_transport_service_cancel.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/nearby_native_transport_service_completion.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/nearby_native_transport_service_connection.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/nearby_native_transport_service_digest.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/nearby_native_transport_service_exclusive.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/nearby_native_transport_service_incoming_accept.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/nearby_native_transport_service_models.dart` — Service: business logic or system integration
@@ -444,12 +226,39 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/shared/services/smart_transfer_route_planner_fallback.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/smart_transfer_route_planner_friend.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer_workflow_warmup_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/targets/send_target_preferences_models.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/targets/send_target_preferences_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/targets/send_target_preferences_sorting.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/notification_payload.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/notification_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/models/notification_preferences.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/notification/models/transfer_notification_stage.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/notification/service/notification_service_android_details.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/service/notification_service_background_handler.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/service/notification_service_channels.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/service/notification_service_cleanup.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/service/notification_service_desktop.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/service/notification_service_display.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/service/notification_service_display_models.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/service/notification_service_display_models_base.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/service/notification_service_icon_factory.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/service/notification_service_init.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/service/notification_service_init_darwin.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/service/notification_service_live_updates.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/service/notification_service_message_data.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/service/notification_service_preferences.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/service/notification_service_token.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/service/notification_service_transfer_notifications.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/service/notification_service_transfer_request_actions.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/service/notification_service_transfer_wrappers.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/notification/service/notification_transfer_actions.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_availability.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_cipher.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_cipher_factory.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_cipher_factory_io.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_cipher_factory_web.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_cipher_pool.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_dialog_gate.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_discovery.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_discovery_presence.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_discovery_socket.dart` — Service: business logic or system integration
@@ -458,15 +267,19 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_internal_models.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_matching.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_native_cipher.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_pairing.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_presence_limits.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_presence_payload.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_readiness.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive_digest.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive_finalize.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive_paths.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive_secure.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive_stream.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_receive_upload.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_recovery.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_request_limiter.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_request_payload.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_secure_upload.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/offline_nearby/offline_nearby_secure_upload_stream.dart` — Service: business logic or system integration
@@ -497,47 +310,13 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/shared/services/networking/webrtc/connection/webrtc_connection_handler_utils.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/connection/webrtc_connection_handler_wait.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/connection/webrtc_connection_lifecycle.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/lan/webrtc_lan_crypto.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/lan/webrtc_lan_frame_socket.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/lan/webrtc_lan_handshake.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/lan/webrtc_lan_links.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/lan/webrtc_lan_receiver.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/lan/webrtc_lan_sender.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_browser_receive_buffer.dart` — Data model (plain data structures)
-- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_chunk_cipher.dart` — Data model (plain data structures)
-- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_incoming_metadata.dart` — Data model (plain data structures)
-- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_incremental_digest.dart` — Data model (plain data structures)
-- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_stream_inflater.dart` — Data model (plain data structures)
-- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_admission.dart` — Data model (plain data structures)
-- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_admission_policy.dart` — Data model (plain data structures)
-- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_admission_registry.dart` — Data model (plain data structures)
-- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart` — Data model (plain data structures)
-- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_session.dart` — Data model (plain data structures)
-- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_session_store.dart` — Data model (plain data structures)
-- `lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_incoming_candidate_router.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_session_validation.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_signaling_candidate_models.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_signaling_handler.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_signaling_handler_candidates.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_signaling_models.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_signaling_queue.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_signaling_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_manager_connection_state.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_manager_listeners.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_manager_rtc_configuration.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_manager_transfer_state.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_manager_turn_configuration_refresh.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_transfer_coordinator.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_transfer_logging.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_transfer_logging_pretty.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_transfer_session_state.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_transfer_slot.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_adaptive_send_window.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_chunk_cipher_factory.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_chunk_cipher_factory_io.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_chunk_cipher_factory_web.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_chunk_cipher_pool.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_compression_policy.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_gzip_worker.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_incremental_digest_factory.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_incremental_digest_isolate.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_native_chunk_cipher.dart` — Service: business logic or system integration
@@ -552,6 +331,7 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_receiver_disk.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_receiver_history.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_receiver_inflate.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_receiver_interrupt.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_receiver_paths.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_receiver_web.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_sender.dart` — Service: business logic or system integration
@@ -563,97 +343,54 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_sender_progress.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_sender_tuning.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/transfer/webrtc_transfer_trailer.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_browser_receive_buffer.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_chunk_cipher.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_custom_ice_servers.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_incoming_approvals.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_incoming_metadata.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_incremental_digest.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_stream_inflater.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_admission.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_admission_policy.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_admission_registry.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_session.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_session_store.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_manager_connection_state.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_manager_listeners.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_manager_rtc_configuration.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_manager_transfer_state.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_manager_turn_configuration_refresh.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_transfer_coordinator.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_transfer_logging.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_transfer_logging_pretty.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_transfer_session_state.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/state/webrtc_transfer_slot.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/turn/turn_credentials_model.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/networking/webrtc/turn/turn_credentials_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/notification_payload.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/notification_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/models/notification_preferences.dart` — Data model (plain data structures)
-- `lib/features/transfers/shared/services/notification/models/transfer_notification_stage.dart` — Data model (plain data structures)
-- `lib/features/transfers/shared/services/notification/service/notification_service_background_handler.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/service/notification_service_cleanup.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/service/notification_service_desktop.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/service/notification_service_display.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/service/notification_service_display_models.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/service/notification_service_display_models_base.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/service/notification_service_icon_factory.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/service/notification_service_init.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/service/notification_service_init_darwin.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/service/notification_service_live_updates.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/service/notification_service_message_data.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/service/notification_service_preferences.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/service/notification_service_token.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/service/notification_service_android_details.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/service/notification_service_channels.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/service/notification_service_transfer_notifications.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/service/notification_service_transfer_request_actions.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/service/notification_service_transfer_wrappers.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/notification/service/notification_transfer_actions.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/share/share_content_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/share/share_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/targets/send_target_preferences_models.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/targets/send_target_preferences_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/targets/send_target_preferences_sorting.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/lan/webrtc_lan_crypto.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/lan/webrtc_lan_frame_socket.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/lan/webrtc_lan_handshake.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/lan/webrtc_lan_links.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/lan/webrtc_lan_receiver.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/lan/webrtc_lan_sender.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_incoming_candidate_router.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_session_validation.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_signaling_candidate_models.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_signaling_handler.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_signaling_handler_candidates.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_signaling_models.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_signaling_queue.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/networking/webrtc/signaling/webrtc_signaling_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transfer_feature_flags_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transfer_feature_flags_snapshot.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/automation/transfer_automation_models.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/automation/transfer_automation_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/automation/transfer_automation_service_queue.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/automation/transfer_automation_service_rules.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/automation/transfer_automation_service_storage.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/background/background_transfer_job_store.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/cancel/transfer_cancel_router.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/direct/direct_transfer_connection_support.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/direct/direct_transfer_route_planner.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/direct/direct_transfer_service_internal.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/direct/direct_transfer_service_internal_connect.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/feedback/transfer_feedback_coordinator.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/feedback/transfer_feedback_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/history/transfer_history_metadata_models.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart` — Data model (plain data structures)
-- `lib/features/transfers/shared/services/transfer/models/transfer_runtime_models_constants.dart` — Data model (plain data structures)
-- `lib/features/transfers/shared/services/transfer/models/transfer_runtime_models_labels.dart` — Data model (plain data structures)
-- `lib/features/transfers/shared/services/transfer/models/transfer_runtime_models_progress.dart` — Data model (plain data structures)
-- `lib/features/transfers/shared/services/transfer/models/transfer_runtime_models_session.dart` — Data model (plain data structures)
-- `lib/features/transfers/shared/services/transfer/models/transfer_runtime_models_snapshot.dart` — Data model (plain data structures)
-- `lib/features/transfers/shared/services/transfer/orchestration/transfer_orchestration_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/progress/transfer_progress_helpers.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/progress/transfer_progress_service_lifecycle.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/progress/transfer_progress_service_lifecycle_receiver.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/progress/transfer_progress_service_runtime_persistence.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/progress/transfer_progress_service_runtime_watch.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/progress/transfer_progress_service_watch.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/receive/receive_preferences_models.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/receive/streaming_file_digest.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/receive/verified_file_replace.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/recovery/transfer_recovery_models.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/requests/transfer_request_models.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/requests/transfer_request_payloads.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/requests/transfer_request_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/requests/transfer_request_service_rate_limit.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/requests/transfer_request_service_requests.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/requests/transfer_request_service_utils.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/session/transfer_session_reservation_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/session/transfer_session_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/telemetry/connection_timing_report.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/telemetry/connection_timing_reporter.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/telemetry/transfer_diagnostics_policy.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/telemetry/transfer_performance_reporting_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_models.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_service.dart` — Service: business logic or system integration
-- `lib/features/transfers/shared/services/transfer/terminal/web_rtc_terminal_effects.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transport/auto_transfer_orchestrator.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transport/auto_transfer_orchestrator_diagnostics.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transport/auto_transfer_probe.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transport/auto_transfer_probe_run.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/transport/auto_transfer_send_run.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transport/friend_lan_transfer_transport.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transport/prepared_transfer_race.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transport/smart_transfer_transport_adapters.dart` — Service: business logic or system integration
@@ -664,84 +401,427 @@ Scanned: 827 files under `lib/`
 - `lib/features/transfers/shared/services/transfer/transport/transfer_transport.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transport/transfer_transport_models.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/transport/transport_transfer_support.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/direct/direct_transfer_connection_support.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/direct/direct_transfer_models.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/direct/direct_transfer_route_planner.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/direct/direct_transfer_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/direct/direct_transfer_service_connect_flow.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/direct/direct_transfer_service_internal.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/direct/direct_transfer_service_internal_connect.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/direct/transfer_transport_override_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/progress/transfer_progress_helpers.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/progress/transfer_progress_service_lifecycle.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/progress/transfer_progress_service_lifecycle_receiver.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/progress/transfer_progress_service_runtime_persistence.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/progress/transfer_progress_service_runtime_watch.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/progress/transfer_progress_service_watch.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/recovery/transfer_recovery_models.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/terminal/web_rtc_terminal_effects.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/transfer/models/transfer_runtime_models_constants.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/transfer/models/transfer_runtime_models_labels.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/transfer/models/transfer_runtime_models_progress.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/transfer/models/transfer_runtime_models_session.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/transfer/models/transfer_runtime_models_snapshot.dart` — Data model (plain data structures)
+- `lib/features/transfers/shared/services/transfer/feedback/transfer_feedback_coordinator.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/feedback/transfer_feedback_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/requests/transfer_request_approvals.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/requests/transfer_request_models.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/requests/transfer_request_payloads.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/requests/transfer_request_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/requests/transfer_request_service_rate_limit.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/requests/transfer_request_service_requests.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/requests/transfer_request_service_utils.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/receive/auto_accept_guard.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/receive/receive_preferences_models.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/receive/sender_label.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/receive/streaming_file_digest.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/receive/verified_file_replace.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/workflow/incoming_transfer_workflow_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/workflow/remote_send_workflow_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/workflow/transfer_workflow_models.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/services/transfer/workflow/transfer_workflow_models_types.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/history/transfer_history_metadata_models.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/orchestration/transfer_orchestration_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/automation/transfer_automation_models.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/automation/transfer_automation_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/automation/transfer_automation_service_queue.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/automation/transfer_automation_service_rules.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/automation/transfer_automation_service_storage.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/telemetry/connection_timing_report.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/telemetry/connection_timing_reporter.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/telemetry/transfer_diagnostics_policy.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/telemetry/transfer_log_file_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/telemetry/transfer_performance_reporting_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_models.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/session/transfer_session_reservation_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/transfer/session/transfer_session_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/share/share_content_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/shared/services/share/share_service.dart` — Service: business logic or system integration
 - `lib/features/transfers/shared/widgets/promoted_notifications_banner.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/share_content_preview.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/text_share_composer.dart` — UI Widget(s)
-- `lib/features/transfers/shared/widgets/common/home_icon_tile.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/action_buttons_section.dart` — UI Widget(s)
+- `lib/features/transfers/shared/widgets/sections/active_transfers_aggregate.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/active_transfers_desktop_split.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/active_transfers_loading_section.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/active_transfers_notice.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/active_transfers_section.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/active_transfers_source.dart` — UI Widget(s)
+- `lib/features/transfers/shared/widgets/sections/active_transfers_summary.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/device_picker_card.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/device_picker_empty_card.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/device_picker_section.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/device_picker_targets.dart` — UI Widget(s)
+- `lib/features/transfers/shared/widgets/sections/hotspot_help_sheet.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/past_activity_section.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/saved_device_removal.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/transfer_mode_selector.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/transfer_mode_switch.dart` — UI Widget(s)
+- `lib/features/transfers/shared/widgets/transfer/dismissed_transfers.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/transfer/transfer_progress_item.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/transfer/transfer_progress_item_content.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/transfer/transfer_progress_item_content_labels.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/transfer/transfer_progress_item_footer.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/transfer/transfer_progress_item_metrics.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/transfer/transfer_progress_item_recovery.dart` — UI Widget(s)
+- `lib/features/transfers/shared/widgets/common/home_icon_tile.dart` — UI Widget(s)
+- `lib/features/transfers/history/models/history_activity_preview_entry.dart` — Data model (plain data structures)
+- `lib/features/transfers/history/models/history_category_match.dart` — Data model (plain data structures)
+- `lib/features/transfers/history/models/history_filter_models.dart` — Data model (plain data structures)
+- `lib/features/transfers/history/models/history_peer_label.dart` — Data model (plain data structures)
+- `lib/features/transfers/history/models/transfer_proof_export.dart` — Data model (plain data structures)
+- `lib/features/transfers/history/screens/file_details_screen.dart` — Screen / Page UI
+- `lib/features/transfers/history/screens/file_preview_action_bar.dart` — Screen / Page UI
+- `lib/features/transfers/history/screens/file_preview_audio_widget.dart` — Screen / Page UI
+- `lib/features/transfers/history/screens/file_preview_image_widget.dart` — Screen / Page UI
+- `lib/features/transfers/history/screens/file_preview_screen.dart` — Screen / Page UI
+- `lib/features/transfers/history/screens/file_preview_video_controls.dart` — Screen / Page UI
+- `lib/features/transfers/history/screens/file_preview_video_widget.dart` — Screen / Page UI
+- `lib/features/transfers/history/screens/history_screen.dart` — Screen / Page UI
+- `lib/features/transfers/history/bindings/history_binding.dart` — Binding / DI registration
+- `lib/features/transfers/history/controllers/history_feature_state.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/history/controllers/history_feature_state_activity.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/history/controllers/history_feature_state_autoresume.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/history/controllers/history_feature_state_bulk.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/history/controllers/history_feature_state_filter.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/history/controllers/history_feature_state_paging.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/history/controllers/history_feature_state_resend.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/history/widgets/bulk_action_bar.dart` — UI Widget(s)
+- `lib/features/transfers/history/widgets/file_details_body.dart` — UI Widget(s)
+- `lib/features/transfers/history/widgets/file_details_hero.dart` — UI Widget(s)
+- `lib/features/transfers/history/widgets/file_details_parts.dart` — UI Widget(s)
+- `lib/features/transfers/history/widgets/file_exists_builder.dart` — UI Widget(s)
+- `lib/features/transfers/history/widgets/file_preview_context_menu.dart` — UI Widget(s)
+- `lib/features/transfers/history/widgets/history_batch_item_widget.dart` — UI Widget(s)
+- `lib/features/transfers/history/widgets/history_bulk_summary.dart` — UI Widget(s)
+- `lib/features/transfers/history/widgets/history_category_chips.dart` — UI Widget(s)
+- `lib/features/transfers/history/widgets/history_detail_pane.dart` — UI Widget(s)
+- `lib/features/transfers/history/widgets/history_file_icon.dart` — UI Widget(s)
+- `lib/features/transfers/history/widgets/history_header.dart` — UI Widget(s)
+- `lib/features/transfers/history/widgets/history_item_widget.dart` — UI Widget(s)
+- `lib/features/transfers/history/widgets/history_item_widget_parts.dart` — UI Widget(s)
+- `lib/features/transfers/history/widgets/history_status_diagnostic_card.dart` — UI Widget(s)
+- `lib/features/transfers/history/widgets/history_style.dart` — UI Widget(s)
+- `lib/features/transfers/history/widgets/history_timeline_list.dart` — UI Widget(s)
+- `lib/features/transfers/history/widgets/history_timeline_list_rows.dart` — UI Widget(s)
+- `lib/features/transfers/history/widgets/history_timeline_sections.dart` — UI Widget(s)
+- `lib/features/transfers/history/widgets/open_in_sheet.dart` — UI Widget(s)
+- `lib/features/transfers/history/widgets/transfer_proof_sheet.dart` — UI Widget(s)
+- `lib/features/transfers/friend_share/utils/friend_share_helpers.dart` — Implementation file (Dart)
+- `lib/features/transfers/friend_share/screens/.gitkeep` — Screen / Page UI
+- `lib/features/transfers/friend_share/bindings/friend_share_binding.dart` — Binding / DI registration
+- `lib/features/transfers/friend_share/controllers/friend_share_workflow.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_preflight.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_queue.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_receiver_handler.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_receiver_logic.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_receiver_plan.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_receiver_progress.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_receiver_progress_terminal.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_receiver_prompt.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_recovery.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_batch.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_batch_setup.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_batch_support.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_connection.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_connection_setup.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_logic.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_single.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_single_failure_support.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_sender_single_support.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_webrtc.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_webrtc_terminal.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/controllers/mixins/friend_share_workflow_impl.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/friend_share/services/friend_share_runtime_service.dart` — Service: business logic or system integration
+- `lib/features/transfers/friend_share/widgets/.gitkeep` — UI Widget(s)
+- `lib/features/transfers/remote_share/bindings/remote_share_binding.dart` — Binding / DI registration
+- `lib/features/transfers/remote_share/controllers/remote_share_workflow.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_dialog_helpers.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_batch.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_batch_entries.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_batch_runtime.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_batch_steps.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_helpers.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_prepared.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_retry.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_direct_transfer_setup.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_friend_dialog_helper.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_friend_request_wait.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_friend_send_mixin.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_nudge_mixin.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_picker_file_selection.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_picker_folder_scan.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_picker_mixin.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_picker_target_flow.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_preflight_mixin.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_recovery_mixin.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_recovery_retry.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_request_accept.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_request_mixin.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_runtime_mixin.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_state_mixin.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_transfer_mixin.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_webrtc_accept.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_webrtc_cancel.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_webrtc_mixin.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/controllers/mixins/remote_share_webrtc_terminal.dart` — Controller: manages feature state and actions
+- `lib/features/transfers/remote_share/widgets/send_target_picker_sheet.dart` — UI Widget(s)
+- `lib/features/transfers/remote_share/widgets/send_target_picker_sheet_sections.dart` — UI Widget(s)
+- `lib/features/transfers/remote_share/widgets/send_target_picker_sheet_target_tiles.dart` — UI Widget(s)
+- `lib/features/transfers/remote_share/widgets/send_target_picker_sheet_tiles.dart` — UI Widget(s)
+- `lib/features/app_shell/models/nav_badge_state.dart` — Data model (plain data structures)
+- `lib/features/app_shell/screens/home_screen.dart` — Screen / Page UI
+- `lib/features/app_shell/screens/home_screen_warmup_placeholders.dart` — Screen / Page UI
+- `lib/features/app_shell/screens/main_screen.dart` — Screen / Page UI
+- `lib/features/app_shell/screens/notifications_screen.dart` — Screen / Page UI
+- `lib/features/app_shell/bindings/app_shell_binding.dart` — Binding / DI registration
+- `lib/features/app_shell/controllers/desktop_drop_handler.dart` — Controller: manages feature state and actions
+- `lib/features/app_shell/controllers/desktop_shell_controller.dart` — Controller: manages feature state and actions
+- `lib/features/app_shell/controllers/main_shell_state.dart` — Controller: manages feature state and actions
+- `lib/features/app_shell/widgets/active_transfer_strip.dart` — UI Widget(s)
+- `lib/features/app_shell/widgets/desktop_drop_target.dart` — UI Widget(s)
+- `lib/features/app_shell/widgets/desktop_tab_shortcuts.dart` — UI Widget(s)
+- `lib/features/app_shell/widgets/first_transfer_card.dart` — UI Widget(s)
+- `lib/features/app_shell/widgets/home_avatar_menu.dart` — UI Widget(s)
+- `lib/features/app_shell/widgets/home_body_content.dart` — UI Widget(s)
+- `lib/features/app_shell/widgets/home_greeting.dart` — UI Widget(s)
+- `lib/features/app_shell/widgets/home_header.dart` — UI Widget(s)
+- `lib/features/app_shell/widgets/home_header_button.dart` — UI Widget(s)
+- `lib/features/app_shell/widgets/home_header_visibility.dart` — UI Widget(s)
+- `lib/features/app_shell/widgets/lazy_tab_stack.dart` — UI Widget(s)
+- `lib/features/app_shell/widgets/main_screen_destinations.dart` — UI Widget(s)
+- `lib/features/app_shell/widgets/main_screen_nav_bar.dart` — UI Widget(s)
+- `lib/features/app_shell/widgets/main_screen_nav_rail.dart` — UI Widget(s)
+- `lib/features/app_shell/widgets/main_screen_navigation.dart` — UI Widget(s)
+- `lib/features/app_shell/widgets/notification_actions_row.dart` — UI Widget(s)
+- `lib/features/app_shell/widgets/notification_tile.dart` — UI Widget(s)
+- `lib/features/app_shell/widgets/quick_actions_sheet.dart` — UI Widget(s)
+- `lib/features/app_shell/widgets/telemetry_consent_card.dart` — UI Widget(s)
+- `lib/features/profile/utils/support_actions.dart` — Implementation file (Dart)
+- `lib/features/profile/models/setup_item.dart` — Data model (plain data structures)
+- `lib/features/profile/models/user_data_export_result.dart` — Data model (plain data structures)
+- `lib/features/profile/screens/account_data_screen.dart` — Screen / Page UI
+- `lib/features/profile/screens/account_data_widgets.dart` — Screen / Page UI
+- `lib/features/profile/screens/privacy_policy_screen.dart` — Screen / Page UI
+- `lib/features/profile/screens/profile_screen.dart` — Screen / Page UI
+- `lib/features/profile/screens/settings_screen.dart` — Screen / Page UI
+- `lib/features/profile/screens/setup_checklist_screen.dart` — Screen / Page UI
+- `lib/features/profile/controllers/profile_feature_state.dart` — Controller: manages feature state and actions
+- `lib/features/profile/services/account_deletion_service.dart` — Service: business logic or system integration
+- `lib/features/profile/services/privacy_policy_fallback.dart` — Service: business logic or system integration
+- `lib/features/profile/services/privacy_policy_repository.dart` — Service: business logic or system integration
+- `lib/features/profile/services/user_data_export_service.dart` — Service: business logic or system integration
+- `lib/features/profile/widgets/user_profile_card.dart` — UI Widget(s)
+- `lib/features/profile/widgets/settings/account_settings_card.dart` — UI Widget(s)
+- `lib/features/profile/widgets/settings/appearance_pickers.dart` — UI Widget(s)
+- `lib/features/profile/widgets/settings/appearance_settings_card.dart` — UI Widget(s)
+- `lib/features/profile/widgets/settings/connection_routing_sheet.dart` — UI Widget(s)
+- `lib/features/profile/widgets/settings/connection_settings_card.dart` — UI Widget(s)
+- `lib/features/profile/widgets/settings/desktop_settings_card.dart` — UI Widget(s)
+- `lib/features/profile/widgets/settings/desktop_update_settings_card.dart` — UI Widget(s)
+- `lib/features/profile/widgets/settings/notifications_settings_card.dart` — UI Widget(s)
+- `lib/features/profile/widgets/settings/privacy_settings_card.dart` — UI Widget(s)
+- `lib/features/profile/widgets/settings/settings_desktop_nav.dart` — UI Widget(s)
+- `lib/features/profile/widgets/settings/settings_hairline_divider.dart` — UI Widget(s)
+- `lib/features/profile/widgets/settings/settings_section_label.dart` — UI Widget(s)
+- `lib/features/profile/widgets/settings/settings_sections.dart` — UI Widget(s)
+- `lib/features/profile/widgets/settings/setup_settings_card.dart` — UI Widget(s)
+- `lib/features/profile/widgets/settings/support_settings_card.dart` — UI Widget(s)
+- `lib/features/profile/widgets/settings/transfers_settings_card.dart` — UI Widget(s)
+- `lib/features/profile/widgets/sheets/data_storage_sheet.dart` — UI Widget(s)
+- `lib/features/profile/widgets/sheets/edit_profile_sheet.dart` — UI Widget(s)
+- `lib/features/profile/widgets/sheets/handle_change_dialog.dart` — UI Widget(s)
+- `lib/features/profile/widgets/sheets/notification_settings_sheet.dart` — UI Widget(s)
+- `lib/features/profile/widgets/sheets/notification_settings_sheet_actions.dart` — UI Widget(s)
+- `lib/features/profile/widgets/sheets/notification_settings_sheet_status.dart` — UI Widget(s)
+- `lib/features/profile/widgets/sheets/notification_settings_sheet_widgets.dart` — UI Widget(s)
+- `lib/features/profile/widgets/sheets/privacy_discovery_sheet.dart` — UI Widget(s)
+- `lib/features/profile/widgets/sheets/privacy_discovery_sheet_tiles.dart` — UI Widget(s)
+- `lib/features/profile/widgets/sheets/profile_sheet_scaffold.dart` — UI Widget(s)
+- `lib/features/profile/widgets/display/profile_stats_row.dart` — UI Widget(s)
+- `lib/features/profile/widgets/display/storage_breakdown_bar.dart` — UI Widget(s)
+- `lib/features/profile/widgets/display/storage_card.dart` — UI Widget(s)
+- `lib/features/profile/widgets/checklist/checklist_completed_tile.dart` — UI Widget(s)
+- `lib/features/profile/widgets/checklist/checklist_discovery_item.dart` — UI Widget(s)
+- `lib/features/profile/widgets/checklist/checklist_first_setup_card.dart` — UI Widget(s)
+- `lib/features/profile/widgets/checklist/checklist_more_things_card.dart` — UI Widget(s)
+- `lib/features/profile/widgets/checklist/checklist_pending_tile.dart` — UI Widget(s)
+- `lib/features/profile/widgets/checklist/checklist_progress_banner.dart` — UI Widget(s)
+- `lib/features/profile/widgets/checklist/checklist_skeleton.dart` — UI Widget(s)
+- `lib/features/friends/models/blocked_user.dart` — Data model (plain data structures)
+- `lib/features/friends/models/friend_discovery_models.dart` — Data model (plain data structures)
+- `lib/features/friends/models/friend_discovery_preferences.dart` — Data model (plain data structures)
+- `lib/features/friends/models/friend_discovery_visibility.dart` — Data model (plain data structures)
+- `lib/features/friends/models/friend_model.dart` — Data model (plain data structures)
+- `lib/features/friends/models/friend_request_model.dart` — Data model (plain data structures)
+- `lib/features/friends/models/friend_search_result.dart` — Data model (plain data structures)
+- `lib/features/friends/models/person_link.dart` — Data model (plain data structures)
+- `lib/features/friends/screens/add_friend_screen.dart` — Screen / Page UI
+- `lib/features/friends/screens/friends_screen.dart` — Screen / Page UI
+- `lib/features/friends/screens/friends_split_view.dart` — Screen / Page UI
+- `lib/features/friends/bindings/friends_binding.dart` — Binding / DI registration
+- `lib/features/friends/controllers/debounced_search_runner.dart` — Controller: manages feature state and actions
+- `lib/features/friends/controllers/friends_feature_state.dart` — Controller: manages feature state and actions
+- `lib/features/friends/controllers/friends_feature_state_actions.dart` — Controller: manages feature state and actions
+- `lib/features/friends/controllers/friends_feature_state_requests.dart` — Controller: manages feature state and actions
+- `lib/features/friends/controllers/friends_search_helper.dart` — Controller: manages feature state and actions
+- `lib/features/friends/services/friends/friends_service.dart` — Service: business logic or system integration
+- `lib/features/friends/services/friends/discovery/friends_service_discovery.dart` — Service: business logic or system integration
+- `lib/features/friends/services/friends/discovery/friends_service_discovery_preferences.dart` — Service: business logic or system integration
+- `lib/features/friends/services/friends/lifecycle/friends_service_firestore_sync.dart` — Service: business logic or system integration
+- `lib/features/friends/services/friends/lifecycle/friends_service_lifecycle.dart` — Service: business logic or system integration
+- `lib/features/friends/services/friends/management/friends_service_management.dart` — Service: business logic or system integration
+- `lib/features/friends/services/friends/storage/friends_service_storage.dart` — Service: business logic or system integration
+- `lib/features/friends/services/friends/requests/friends_service_requests.dart` — Service: business logic or system integration
+- `lib/features/friends/services/friends/safety/friends_service_safety.dart` — Service: business logic or system integration
+- `lib/features/friends/services/friends/presence/friends_service_presence.dart` — Service: business logic or system integration
+- `lib/features/friends/services/friends/presence/friends_service_visibility.dart` — Service: business logic or system integration
+- `lib/features/friends/services/friends/profiles/friends_service_profiles.dart` — Service: business logic or system integration
+- `lib/features/friends/widgets/friends_header.dart` — UI Widget(s)
+- `lib/features/friends/widgets/tabs/friends_tab.dart` — UI Widget(s)
+- `lib/features/friends/widgets/tabs/requests_tab.dart` — UI Widget(s)
+- `lib/features/friends/widgets/tabs/requests_tab_helpers.dart` — UI Widget(s)
+- `lib/features/friends/widgets/sheets/friend_detail_actions.dart` — UI Widget(s)
+- `lib/features/friends/widgets/sheets/friend_detail_sheet.dart` — UI Widget(s)
+- `lib/features/friends/widgets/sheets/friend_detail_stats.dart` — UI Widget(s)
+- `lib/features/friends/widgets/tiles/friend_empty_icon.dart` — UI Widget(s)
+- `lib/features/friends/widgets/tiles/friend_list_tile.dart` — UI Widget(s)
+- `lib/features/friends/widgets/tiles/friend_request_tile.dart` — UI Widget(s)
+- `lib/features/friends/widgets/tiles/friend_tile_components.dart` — UI Widget(s)
+- `lib/features/friends/widgets/tiles/outgoing_request_tile.dart` — UI Widget(s)
+- `lib/features/friends/widgets/find_people/find_people_panel.dart` — UI Widget(s)
+- `lib/features/onboarding/models/onboarding_page_data.dart` — Data model (plain data structures)
+- `lib/features/onboarding/screens/onboarding_desktop_view.dart` — Screen / Page UI
+- `lib/features/onboarding/screens/onboarding_screen.dart` — Screen / Page UI
+- `lib/features/onboarding/widgets/onboarding_analytics_toggle.dart` — UI Widget(s)
+- `lib/features/onboarding/widgets/onboarding_badge_pill.dart` — UI Widget(s)
+- `lib/features/onboarding/widgets/onboarding_bottom_bar.dart` — UI Widget(s)
+- `lib/features/onboarding/widgets/onboarding_brand_pill.dart` — UI Widget(s)
+- `lib/features/onboarding/widgets/onboarding_desktop_card.dart` — UI Widget(s)
+- `lib/features/onboarding/widgets/onboarding_hero_card.dart` — UI Widget(s)
+- `lib/features/onboarding/widgets/onboarding_page_content.dart` — UI Widget(s)
+- `lib/features/onboarding/widgets/onboarding_page_indicators.dart` — UI Widget(s)
+- `lib/features/onboarding/widgets/onboarding_tone.dart` — UI Widget(s)
+- `lib/features/onboarding/widgets/previews/onboarding_discovery_preview.dart` — UI Widget(s)
+- `lib/features/onboarding/widgets/previews/onboarding_files_preview.dart` — UI Widget(s)
+- `lib/features/onboarding/widgets/previews/onboarding_security_preview.dart` — UI Widget(s)
+- `lib/features/onboarding/widgets/previews/onboarding_transfer_preview.dart` — UI Widget(s)
 
 ## **l10n/**
 
 - `lib/l10n/app_ar.arb` — File
+- `lib/l10n/app_bn.arb` — File
 - `lib/l10n/app_copy.dart` — Implementation file (Dart)
 - `lib/l10n/app_copy_catalog.g.dart` — Generated file (build artifacts)
+- `lib/l10n/app_de.arb` — File
 - `lib/l10n/app_en.arb` — File
+- `lib/l10n/app_es.arb` — File
+- `lib/l10n/app_fr.arb` — File
 - `lib/l10n/app_hi.arb` — File
+- `lib/l10n/app_id.arb` — File
+- `lib/l10n/app_ja.arb` — File
 - `lib/l10n/app_localizations.dart` — Implementation file (Dart)
 - `lib/l10n/app_localizations_ar.dart` — Implementation file (Dart)
+- `lib/l10n/app_localizations_bn.dart` — Implementation file (Dart)
+- `lib/l10n/app_localizations_de.dart` — Implementation file (Dart)
 - `lib/l10n/app_localizations_en.dart` — Implementation file (Dart)
+- `lib/l10n/app_localizations_es.dart` — Implementation file (Dart)
+- `lib/l10n/app_localizations_fr.dart` — Implementation file (Dart)
 - `lib/l10n/app_localizations_hi.dart` — Implementation file (Dart)
+- `lib/l10n/app_localizations_id.dart` — Implementation file (Dart)
+- `lib/l10n/app_localizations_ja.dart` — Implementation file (Dart)
+- `lib/l10n/app_localizations_pt.dart` — Implementation file (Dart)
+- `lib/l10n/app_localizations_ru.dart` — Implementation file (Dart)
+- `lib/l10n/app_localizations_tr.dart` — Implementation file (Dart)
+- `lib/l10n/app_localizations_zh.dart` — Implementation file (Dart)
+- `lib/l10n/app_pt.arb` — File
+- `lib/l10n/app_ru.arb` — File
+- `lib/l10n/app_tr.arb` — File
+- `lib/l10n/app_zh.arb` — File
 
 ## **shared/**
 
+- `lib/shared/.DS_Store` — 
 - `lib/shared/database/database.dart` — Database layer / table definitions
 - `lib/shared/database/database.g.dart` — Generated file (build artifacts)
 - `lib/shared/database/history_status_migration.dart` — Database layer / table definitions
+- `lib/shared/database/tables/friend_tables.dart` — Database layer / table definitions
+- `lib/shared/database/tables/notification_tables.dart` — Database layer / table definitions
 - `lib/shared/database/connection/connection.dart` — Database layer / table definitions
 - `lib/shared/database/connection/native.dart` — Database layer / table definitions
 - `lib/shared/database/connection/unsupported.dart` — Database layer / table definitions
 - `lib/shared/database/connection/web.dart` — Database layer / table definitions
-- `lib/shared/database/tables/friend_tables.dart` — Database layer / table definitions
-- `lib/shared/database/tables/notification_tables.dart` — Database layer / table definitions
+- `lib/shared/native/native_crypto_kill_switch.dart` — Implementation file (Dart)
+- `lib/shared/native/native_sha256.dart` — Implementation file (Dart)
+- `lib/shared/native/native_sha256_io.dart` — Implementation file (Dart)
+- `lib/shared/native/native_sha256_web.dart` — Implementation file (Dart)
+- `lib/shared/native/zap_crypto_library.dart` — Implementation file (Dart)
+- `lib/shared/utils/asset_directory.dart` — Implementation file (Dart)
+- `lib/shared/utils/browser_camera_capability_stub.dart` — Implementation file (Dart)
+- `lib/shared/utils/browser_camera_capability_web.dart` — Implementation file (Dart)
+- `lib/shared/utils/capability_detector.dart` — Implementation file (Dart)
+- `lib/shared/utils/compression_utils.dart` — Implementation file (Dart)
+- `lib/shared/utils/download_directory.dart` — Implementation file (Dart)
+- `lib/shared/utils/file_size_formatter.dart` — Implementation file (Dart)
+- `lib/shared/utils/file_type_utils.dart` — Implementation file (Dart)
+- `lib/shared/utils/locale_format.dart` — Implementation file (Dart)
+- `lib/shared/utils/platform_detector.dart` — Implementation file (Dart)
+- `lib/shared/utils/transfer_checksum.dart` — Implementation file (Dart)
+- `lib/shared/utils/transfer_checksum_cache.dart` — Implementation file (Dart)
+- `lib/shared/utils/transfer_checksum_isolate.dart` — Implementation file (Dart)
+- `lib/shared/utils/transfer_string_utils.dart` — Implementation file (Dart)
+- `lib/shared/utils/transfer_time_estimate.dart` — Implementation file (Dart)
+- `lib/shared/utils/web_file_saver.dart` — Implementation file (Dart)
+- `lib/shared/utils/web_file_saver_io.dart` — Implementation file (Dart)
+- `lib/shared/utils/web_file_saver_web.dart` — Implementation file (Dart)
 - `lib/shared/models/active_transfer.dart` — Data model (plain data structures)
 - `lib/shared/models/device_model.dart` — Data model (plain data structures)
 - `lib/shared/models/realtime_presence_models.dart` — Data model (plain data structures)
 - `lib/shared/models/share_content_kind.dart` — Data model (plain data structures)
 - `lib/shared/models/shareable_file.dart` — Data model (plain data structures)
 - `lib/shared/models/transfer_action_kind.dart` — Data model (plain data structures)
+- `lib/shared/models/transfer_limits.dart` — Data model (plain data structures)
 - `lib/shared/models/transfer_outcome.dart` — Data model (plain data structures)
 - `lib/shared/models/transfer_ui_phase.dart` — Data model (plain data structures)
-- `lib/shared/native/native_crypto_kill_switch.dart` — Implementation file (Dart)
-- `lib/shared/native/native_sha256.dart` — Implementation file (Dart)
-- `lib/shared/native/native_sha256_io.dart` — Implementation file (Dart)
-- `lib/shared/native/native_sha256_web.dart` — Implementation file (Dart)
-- `lib/shared/native/zap_crypto_library.dart` — Implementation file (Dart)
-- `lib/shared/services/device/device_installation_identity.dart` — Service: business logic or system integration
-- `lib/shared/services/device/device_service.dart` — Service: business logic or system integration
-- `lib/shared/services/device/device_service_network_context.dart` — Service: business logic or system integration
-- `lib/shared/services/device/device_service_presence.dart` — Service: business logic or system integration
-- `lib/shared/services/device/device_service_registration.dart` — Service: business logic or system integration
-- `lib/shared/services/device/device_service_utils.dart` — Service: business logic or system integration
-- `lib/shared/services/device/device_service_visibility.dart` — Service: business logic or system integration
-- `lib/shared/services/device/foreground_service_manager.dart` — Service: business logic or system integration
-- `lib/shared/services/firebase/firebase_app_check_setup.dart` — Service: business logic or system integration
-- `lib/shared/services/firebase/firebase_platform_options.dart` — Service: business logic or system integration
-- `lib/shared/services/firebase/firebase_service_manager.dart` — Service: business logic or system integration
-- `lib/shared/services/firebase/functions_auth_guard.dart` — Service: business logic or system integration
-- `lib/shared/services/system/analytics/analytics_service.dart` — Service: business logic or system integration
+- `lib/shared/state/zap.dart` — Implementation file (Dart)
+- `lib/shared/state/zap_lifecycle.dart` — Implementation file (Dart)
+- `lib/shared/state/zap_signals.dart` — Implementation file (Dart)
+- `lib/shared/state/zap_ui.dart` — Implementation file (Dart)
+- `lib/shared/state/zap_utils.dart` — Implementation file (Dart)
+- `lib/shared/services/system/locale/app_language_names.dart` — Service: business logic or system integration
+- `lib/shared/services/system/locale/locale_service.dart` — Service: business logic or system integration
+- `lib/shared/services/system/notification/notification_service.dart` — Service: business logic or system integration
+- `lib/shared/services/system/network/local_network_platform_service.dart` — Service: business logic or system integration
+- `lib/shared/services/system/desktop/desktop_integration_service.dart` — Service: business logic or system integration
+- `lib/shared/services/system/desktop/desktop_launch_selection.dart` — Service: business logic or system integration
+- `lib/shared/services/system/desktop/macos_desktop_service.dart` — Service: business logic or system integration
 - `lib/shared/services/system/app_update/app_update_action_executor.dart` — Service: business logic or system integration
 - `lib/shared/services/system/app_update/app_update_config_source.dart` — Service: business logic or system integration
 - `lib/shared/services/system/app_update/app_update_coordinator.dart` — Service: business logic or system integration
@@ -752,61 +832,50 @@ Scanned: 827 files under `lib/`
 - `lib/shared/services/system/app_update/desktop_update_copy.dart` — Service: business logic or system integration
 - `lib/shared/services/system/app_update/desktop_update_release.dart` — Service: business logic or system integration
 - `lib/shared/services/system/app_update/desktop_update_service.dart` — Service: business logic or system integration
+- `lib/shared/services/system/feedback/feedback_sound_service.dart` — Service: business logic or system integration
+- `lib/shared/services/system/storage/encrypted_local_storage_service.dart` — Service: business logic or system integration
+- `lib/shared/services/system/storage/secure_storage_service.dart` — Service: business logic or system integration
+- `lib/shared/services/system/storage/sensitive_data_cipher_service.dart` — Service: business logic or system integration
+- `lib/shared/services/system/storage/storage_health_service.dart` — Service: business logic or system integration
+- `lib/shared/services/system/shorebird/app_restart.dart` — Service: business logic or system integration
+- `lib/shared/services/system/shorebird/app_restart_io.dart` — Service: business logic or system integration
+- `lib/shared/services/system/shorebird/app_restart_stub.dart` — Service: business logic or system integration
+- `lib/shared/services/system/shorebird/shorebird_service.dart` — Service: business logic or system integration
+- `lib/shared/services/system/shorebird/shorebird_update_result.dart` — Service: business logic or system integration
+- `lib/shared/services/system/review/review_prompt.dart` — Service: business logic or system integration
+- `lib/shared/services/system/history/history_file_actions_service.dart` — Service: business logic or system integration
+- `lib/shared/services/system/history/history_presentation.dart` — Service: business logic or system integration
+- `lib/shared/services/system/history/history_service.dart` — Service: business logic or system integration
+- `lib/shared/services/system/history/history_service_crypto.dart` — Service: business logic or system integration
 - `lib/shared/services/system/cloud_functions/cloud_functions_warmup.dart` — Service: business logic or system integration
 - `lib/shared/services/system/cloud_functions/zap_callable_exception.dart` — Service: business logic or system integration
 - `lib/shared/services/system/cloud_functions/zap_function_calls.dart` — Service: business logic or system integration
 - `lib/shared/services/system/cloud_functions/zap_function_calls_gateway_io.dart` — Service: business logic or system integration
 - `lib/shared/services/system/cloud_functions/zap_function_calls_gateway_stub.dart` — Service: business logic or system integration
 - `lib/shared/services/system/cloud_functions/zap_function_calls_response.dart` — Service: business logic or system integration
-- `lib/shared/services/system/desktop/desktop_integration_service.dart` — Service: business logic or system integration
-- `lib/shared/services/system/desktop/desktop_launch_selection.dart` — Service: business logic or system integration
-- `lib/shared/services/system/desktop/macos_desktop_service.dart` — Service: business logic or system integration
+- `lib/shared/services/system/permission/service/nearby_permissions.dart` — Service: business logic or system integration
+- `lib/shared/services/system/permission/service/permission_service.dart` — Service: business logic or system integration
 - `lib/shared/services/system/error/desktop_error_log_io.dart` — Service: business logic or system integration
 - `lib/shared/services/system/error/desktop_error_log_service.dart` — Service: business logic or system integration
 - `lib/shared/services/system/error/desktop_error_log_stub.dart` — Service: business logic or system integration
 - `lib/shared/services/system/error/error_feedback.dart` — Service: business logic or system integration
-- `lib/shared/services/system/feedback/feedback_sound_service.dart` — Service: business logic or system integration
-- `lib/shared/services/system/history/history_file_actions_service.dart` — Service: business logic or system integration
-- `lib/shared/services/system/history/history_presentation.dart` — Service: business logic or system integration
-- `lib/shared/services/system/history/history_service.dart` — Service: business logic or system integration
-- `lib/shared/services/system/history/history_service_crypto.dart` — Service: business logic or system integration
-- `lib/shared/services/system/locale/locale_service.dart` — Service: business logic or system integration
-- `lib/shared/services/system/network/local_network_platform_service.dart` — Service: business logic or system integration
-- `lib/shared/services/system/notification/notification_service.dart` — Service: business logic or system integration
 - `lib/shared/services/system/onboarding/onboarding_service.dart` — Service: business logic or system integration
-- `lib/shared/services/system/permission/service/nearby_permissions.dart` — Service: business logic or system integration
-- `lib/shared/services/system/permission/service/permission_service.dart` — Service: business logic or system integration
-- `lib/shared/services/system/shorebird/app_restart.dart` — Service: business logic or system integration
-- `lib/shared/services/system/shorebird/app_restart_io.dart` — Service: business logic or system integration
-- `lib/shared/services/system/shorebird/app_restart_stub.dart` — Service: business logic or system integration
-- `lib/shared/services/system/shorebird/shorebird_service.dart` — Service: business logic or system integration
-- `lib/shared/services/system/shorebird/shorebird_update_result.dart` — Service: business logic or system integration
-- `lib/shared/services/system/storage/encrypted_local_storage_service.dart` — Service: business logic or system integration
-- `lib/shared/services/system/storage/secure_storage_service.dart` — Service: business logic or system integration
-- `lib/shared/services/system/storage/sensitive_data_cipher_service.dart` — Service: business logic or system integration
-- `lib/shared/services/system/storage/storage_health_service.dart` — Service: business logic or system integration
-- `lib/shared/state/zap.dart` — Implementation file (Dart)
-- `lib/shared/state/zap_lifecycle.dart` — Implementation file (Dart)
-- `lib/shared/state/zap_signals.dart` — Implementation file (Dart)
-- `lib/shared/state/zap_ui.dart` — Implementation file (Dart)
-- `lib/shared/state/zap_utils.dart` — Implementation file (Dart)
-- `lib/shared/utils/asset_directory.dart` — Implementation file (Dart)
-- `lib/shared/utils/browser_camera_capability_stub.dart` — Implementation file (Dart)
-- `lib/shared/utils/browser_camera_capability_web.dart` — Implementation file (Dart)
-- `lib/shared/utils/capability_detector.dart` — Implementation file (Dart)
-- `lib/shared/utils/compression_utils.dart` — Implementation file (Dart)
-- `lib/shared/utils/download_directory.dart` — Implementation file (Dart)
-- `lib/shared/utils/file_size_formatter.dart` — Implementation file (Dart)
-- `lib/shared/utils/file_type_utils.dart` — Implementation file (Dart)
-- `lib/shared/utils/platform_detector.dart` — Implementation file (Dart)
-- `lib/shared/utils/transfer_checksum.dart` — Implementation file (Dart)
-- `lib/shared/utils/transfer_checksum_cache.dart` — Implementation file (Dart)
-- `lib/shared/utils/transfer_checksum_isolate.dart` — Implementation file (Dart)
-- `lib/shared/utils/transfer_string_utils.dart` — Implementation file (Dart)
-- `lib/shared/utils/transfer_time_estimate.dart` — Implementation file (Dart)
-- `lib/shared/utils/web_file_saver.dart` — Implementation file (Dart)
-- `lib/shared/utils/web_file_saver_io.dart` — Implementation file (Dart)
-- `lib/shared/utils/web_file_saver_web.dart` — Implementation file (Dart)
+- `lib/shared/services/system/analytics/analytics_service.dart` — Service: business logic or system integration
+- `lib/shared/services/system/analytics/telemetry_consent.dart` — Service: business logic or system integration
+- `lib/shared/services/firebase/firebase_app_check_setup.dart` — Service: business logic or system integration
+- `lib/shared/services/firebase/firebase_platform_options.dart` — Service: business logic or system integration
+- `lib/shared/services/firebase/firebase_service_manager.dart` — Service: business logic or system integration
+- `lib/shared/services/firebase/functions_auth_guard.dart` — Service: business logic or system integration
+- `lib/shared/services/device/device_installation_identity.dart` — Service: business logic or system integration
+- `lib/shared/services/device/device_service.dart` — Service: business logic or system integration
+- `lib/shared/services/device/device_service_network_context.dart` — Service: business logic or system integration
+- `lib/shared/services/device/device_service_presence.dart` — Service: business logic or system integration
+- `lib/shared/services/device/device_service_registration.dart` — Service: business logic or system integration
+- `lib/shared/services/device/device_service_utils.dart` — Service: business logic or system integration
+- `lib/shared/services/device/device_service_visibility.dart` — Service: business logic or system integration
+- `lib/shared/services/device/foreground_service_manager.dart` — Service: business logic or system integration
+- `lib/shared/widgets/identity/deterministic_avatar.dart` — UI Widget(s)
+- `lib/shared/widgets/feedback/app_loading.dart` — UI Widget(s)
 - `lib/shared/widgets/dialogs/app_confirm_dialog.dart` — UI Widget(s)
 - `lib/shared/widgets/dialogs/app_dialog.dart` — UI Widget(s)
 - `lib/shared/widgets/dialogs/transfer_accept_dialog.dart` — UI Widget(s)
@@ -819,8 +888,6 @@ Scanned: 827 files under `lib/`
 - `lib/shared/widgets/dialogs/transfer_accept_dialog_verification_code.dart` — UI Widget(s)
 - `lib/shared/widgets/dialogs/transfer_accept_folder_group.dart` — UI Widget(s)
 - `lib/shared/widgets/dialogs/transfer_accept_offer_watch.dart` — UI Widget(s)
-- `lib/shared/widgets/feedback/app_loading.dart` — UI Widget(s)
-- `lib/shared/widgets/identity/deterministic_avatar.dart` — UI Widget(s)
 - `lib/shared/widgets/surfaces/app_screen_background.dart` — UI Widget(s)
 - `lib/shared/widgets/surfaces/bottom_sheet_drag_handle.dart` — UI Widget(s)
 - `lib/shared/widgets/surfaces/responsive_content.dart` — UI Widget(s)
