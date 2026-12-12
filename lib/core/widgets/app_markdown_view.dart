@@ -168,7 +168,7 @@ class _MarkdownH2 extends StatelessWidget {
               right: AppTokens.space12,
             ),
             decoration: BoxDecoration(
-              color: AppTokens.signalBlue.withValues(alpha: 0.7),
+              color: AppTokens.brandFor(context).withValues(alpha: 0.7),
               borderRadius: BorderRadius.circular(AppTokens.rFull),
             ),
           ),
@@ -211,7 +211,7 @@ class _MarkdownBullet extends StatelessWidget {
               right: AppTokens.space12,
             ),
             decoration: BoxDecoration(
-              color: AppTokens.signalBlue.withValues(alpha: 0.8),
+              color: AppTokens.brandFor(context).withValues(alpha: 0.8),
               shape: BoxShape.circle,
             ),
           ),

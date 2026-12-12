@@ -27,7 +27,7 @@ class AddFilesZone extends StatelessWidget {
       ),
       child: CustomPaint(
         foregroundPainter: DashedDropBorder(
-          color: AppTokens.signalBlue,
+          color: AppTokens.progressFor(context),
           radius: AppTokens.r20,
         ),
         child: Material(

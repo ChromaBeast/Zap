@@ -53,6 +53,9 @@ import 'package:zap/features/transfers/shared/services/transfer/cancel/transfer_
 import 'package:zap/features/transfers/shared/services/transfer/models/transfer_runtime_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_diagnostics_policy.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/auto_accept_guard.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/sender_label.dart';
+import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transport_transfer_support.dart';
@@ -66,6 +69,9 @@ import 'package:zap/features/transfers/shared/services/networking/offline_nearby
 import 'offline_nearby_cipher_factory.dart';
 import 'offline_nearby_receive_digest.dart';
 import 'offline_nearby_pairing.dart';
+import 'offline_nearby_dialog_gate.dart';
+import 'offline_nearby_presence_limits.dart';
+import 'offline_nearby_request_limiter.dart';
 import 'offline_nearby_stream_frames.dart';
 part 'offline_nearby_internal_models.dart';
 part 'offline_nearby_security_identity.dart';
@@ -140,6 +146,8 @@ class LocalNearbyService extends AppResource
   final availability = LocalNearbyAvailability.ready().signal;
 
   final Map<String, LocalNearbyPeer> _peerCache = {};
+  final OfflineNearbyRequestLimiter _requestLimiter =
+      OfflineNearbyRequestLimiter();
   final Map<String, _OfflineNearbyAcceptedRequest> _acceptedRequests = {};
   final Map<String, _OfflineNearbySecureSession> _secureSessions = {};
   OfflineNearbyCipher? _cipherPool;

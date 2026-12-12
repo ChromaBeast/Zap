@@ -47,8 +47,8 @@ void main() {
     test('is selected and matches the pool byte for byte', () async {
       expect(native, isA<OfflineNearbyNativeCipher>());
       expect(native.isNative, isTrue);
-      final a = await native.encrypt(
-          key: keyA, bytes: plain, nonce: nonce, aad: aad);
+      final a =
+          await native.encrypt(key: keyA, bytes: plain, nonce: nonce, aad: aad);
       final b =
           await pool.encrypt(key: keyA, bytes: plain, nonce: nonce, aad: aad);
       expect(a.length, 3);
@@ -58,27 +58,33 @@ void main() {
     });
 
     test('each side opens the other side\'s output', () async {
-      final fromNative = await native.encrypt(
-          key: keyA, bytes: plain, nonce: nonce, aad: aad);
+      final fromNative =
+          await native.encrypt(key: keyA, bytes: plain, nonce: nonce, aad: aad);
       final fromPool =
           await pool.encrypt(key: keyA, bytes: plain, nonce: nonce, aad: aad);
       final viaPool = await pool.decrypt(
-          key: keyA, bytes: fromNative[1], nonce: nonce, aad: aad,
+          key: keyA,
+          bytes: fromNative[1],
+          nonce: nonce,
+          aad: aad,
           mac: fromNative[2]);
       final viaNative = await native.decrypt(
-          key: keyA, bytes: fromPool[1], nonce: nonce, aad: aad,
+          key: keyA,
+          bytes: fromPool[1],
+          nonce: nonce,
+          aad: aad,
           mac: fromPool[2]);
       expect(viaPool.single, equals(plain));
       expect(viaNative.single, equals(plain));
     });
 
     test('switches keys between requests', () async {
-      final a = await native.encrypt(
-          key: keyA, bytes: plain, nonce: nonce, aad: aad);
-      final b = await native.encrypt(
-          key: keyB, bytes: plain, nonce: nonce, aad: aad);
-      final again = await native.encrypt(
-          key: keyA, bytes: plain, nonce: nonce, aad: aad);
+      final a =
+          await native.encrypt(key: keyA, bytes: plain, nonce: nonce, aad: aad);
+      final b =
+          await native.encrypt(key: keyB, bytes: plain, nonce: nonce, aad: aad);
+      final again =
+          await native.encrypt(key: keyA, bytes: plain, nonce: nonce, aad: aad);
       expect(a[1], isNot(equals(b[1])));
       expect(again[1], equals(a[1]));
       expect(
@@ -90,8 +96,8 @@ void main() {
     });
 
     test('fails authentication like the pool', () async {
-      final sealed = await native.encrypt(
-          key: keyA, bytes: plain, nonce: nonce, aad: aad);
+      final sealed =
+          await native.encrypt(key: keyA, bytes: plain, nonce: nonce, aad: aad);
       final badMac = Uint8List.fromList(sealed[2])..[0] ^= 1;
       for (final cipher in <OfflineNearbyCipher>[native, pool]) {
         await expectLater(
@@ -101,7 +107,10 @@ void main() {
         );
         await expectLater(
           cipher.decrypt(
-              key: keyB, bytes: sealed[1], nonce: nonce, aad: aad,
+              key: keyB,
+              bytes: sealed[1],
+              nonce: nonce,
+              aad: aad,
               mac: sealed[2]),
           throwsA(isA<SecretBoxAuthenticationError>()),
         );
@@ -114,8 +123,12 @@ void main() {
       expect(sealed[1], isEmpty);
       expect(sealed[2].length, 16);
       expect(
-        (await native.decrypt(key: keyA, bytes: sealed[1], nonce: nonce,
-                aad: aad, mac: sealed[2]))
+        (await native.decrypt(
+                key: keyA,
+                bytes: sealed[1],
+                nonce: nonce,
+                aad: aad,
+                mac: sealed[2]))
             .single,
         isEmpty,
       );

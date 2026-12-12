@@ -41,8 +41,9 @@ void _persistAutomationSentSignatures(
 }
 
 List<AutomationRule> _readAutomationRules(GetStorage storage) {
-  final raw = storage.read<List<dynamic>>(TransferAutomationService._rulesKey) ??
-      const [];
+  final raw =
+      storage.read<List<dynamic>>(TransferAutomationService._rulesKey) ??
+          const [];
   return raw
       .whereType<Map>()
       .map(AutomationRule.fromJson)
@@ -51,8 +52,9 @@ List<AutomationRule> _readAutomationRules(GetStorage storage) {
 }
 
 List<AutomationQueueItem> _readAutomationQueue(GetStorage storage) {
-  final raw = storage.read<List<dynamic>>(TransferAutomationService._queueKey) ??
-      const [];
+  final raw =
+      storage.read<List<dynamic>>(TransferAutomationService._queueKey) ??
+          const [];
   return raw
       .whereType<Map>()
       .map(AutomationQueueItem.fromJson)
@@ -61,9 +63,9 @@ List<AutomationQueueItem> _readAutomationQueue(GetStorage storage) {
 }
 
 Set<String> _readAutomationTrustedDevices(GetStorage storage) {
-  final raw =
-      storage.read<List<dynamic>>(TransferAutomationService._trustedDevicesKey) ??
-          const [];
+  final raw = storage
+          .read<List<dynamic>>(TransferAutomationService._trustedDevicesKey) ??
+      const [];
   return raw.whereType<String>().toSet();
 }
 

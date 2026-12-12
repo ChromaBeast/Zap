@@ -29,10 +29,10 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
   }
 
   String _requestDetail(TransferRequest request) {
-    final sender = request.senderName ?? 'Someone';
+    final sender = sanitizeSenderLabel(request.senderName,
+        fallback: AppCopy.text('uiSomeone'));
     final totalSize = request.totalSize ?? request.fileSize ?? 0;
-    final sizeMb = (totalSize / (1024 * 1024)).toStringAsFixed(1);
-    return '$sender wants to send $sizeMb MB';
+    return '$sender wants to send ${FileSizeFormatter.format(totalSize)}';
   }
 
   void _syncPendingRequestCards(List<TransferRequest> requests) {
@@ -62,7 +62,7 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
     final transfer = ActiveTransfer(
       id: transferId,
       fileName: _requestSummaryName(req),
-      status: 'Waiting for your decision',
+      status: AppCopy.text('uiWaitingForYourDecision'),
       progress: 0.0,
       isDownload: true,
       detail: _requestDetail(req),

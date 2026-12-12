@@ -9,12 +9,12 @@ mixin _WebRTCManagerTurnConfigurationRefresh {
 
   Future<void>? _turnConfigRefresh;
   DateTime? _lastTurnConfigFetchAt;
-  
+
   // Stored credentials and URLs fetched from the Firebase Function
   String? _callableTurnUsername;
   String? _callableTurnCredential;
   List<String> _callableTurnUrls = const [];
-  
+
   final Map<String, String> _preferredTurnTransportByNetworkHint = {};
 
   List<String> _parseIceUrlList(String raw) => raw

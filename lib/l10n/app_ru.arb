@@ -1259,5 +1259,166 @@
   "uiChecklistGetStarted": "Давайте всё настроим!",
   "uiThemeMatchDevice": "Как на устройстве",
   "uiThemeMatchDeviceHint": "Светлая или тёмная, как на устройстве",
-  "uiLanguageMatchDevice": "Язык устройства"
+  "uiLanguageMatchDevice": "Язык устройства",
+  "uiRiskyFilesWarning": "Некоторые файлы могут запускать код на вашем устройстве (например, .apk или .exe). Принимайте их, только если доверяете отправителю.",
+  "uiTransferFromSender": "От {p0}",
+  "@uiTransferFromSender": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAlwaysAcceptFrom": "Всегда принимать от {p0}",
+  "@uiAlwaysAcceptFrom": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSomeone": "Кто-то",
+  "uiThisFriend": "этот друг",
+  "uiDeclineFailed": "Не удалось отклонить запрос",
+  "uiShareUsageDataTitle": "Передавать данные об использовании?",
+  "uiShareUsageDataBody": "Анонимные отчёты о сбоях и статистика использования помогают нам исправлять ошибки. Ваши файлы никогда не включаются. Это можно изменить в любой момент в настройках.",
+  "uiNotNow": "Не сейчас",
+  "uiAllow": "Разрешить",
+  "uiOpenWithDefaultApp": "Открыть в приложении по умолчанию",
+  "uiSendWithAnotherApp": "Отправить через другое приложение",
+  "uiSendRequest": "Отправить запрос",
+  "uiResendMessageCopied": "Сообщение скопировано. Вставьте его и отправьте отправителю.",
+  "uiCopyResendRequest": "Скопировать запрос на повторную отправку",
+  "uiResendRequestNamed": "{p0}, файл «{p1}» не дошёл до меня полностью. Можете отправить его ещё раз? Zap продолжит с того места, где остановился.",
+  "@uiResendRequestNamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uiResendRequestUnnamed": "Файл «{p0}» не дошёл до меня полностью. Можете отправить его ещё раз? Zap продолжит с того места, где остановился.",
+  "@uiResendRequestUnnamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAskNameToSendAgain": "Попросите {p0} отправить его ещё раз.",
+  "@uiAskNameToSendAgain": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiConnectionDroppedBeforeFinish": "Соединение прервалось до завершения этого файла.",
+  "uiStalled": "Остановлено",
+  "uiCalculating": "Расчёт…",
+  "uiBulkRemovedOne": "1 удалён из истории",
+  "uiBulkRemovedOther": "Удалено из истории: {p0}",
+  "@uiBulkRemovedOther": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiBulkRemovedFailed": "Удалено: {p0}, не удалось: {p1}",
+  "@uiBulkRemovedFailed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uiBulkSkippedOne": "Пропущен 1: файла больше нет на этом устройстве",
+  "uiBulkSkippedOther": "Пропущено: {p0}. Файлов больше нет на этом устройстве",
+  "@uiBulkSkippedOther": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSearchHistory": "Поиск по истории",
+  "uiSharedStat": "Передано",
+  "uiFileKindImage": "Изображение",
+  "uiFileKindVideo": "Видео",
+  "uiFileKindDocument": "Документ",
+  "uiFileKindArchive": "Архив",
+  "uiFileKindFile": "Файл",
+  "uiSelect": "Выбрать",
+  "uiReview": "Проверить",
+  "uiWaitingForYourDecision": "Ожидает вашего решения",
+  "uiLocalConnectionUnavailableDetail": "Локальное соединение недоступно. Выберите устройство поблизости в той же сети Wi-Fi или используйте интернет.",
+  "uiCouldNotSignOut": "Не удалось выйти. Попробуйте ещё раз.",
+  "uiAddFriendCodeOnlyId": "В этом коде есть только ID. Попросите человека поделиться своим @именем и найдите его здесь.",
+  "uiAddFriendScanMismatch": "Этот человек не совпадает с отсканированным кодом. Запрос не отправлен.",
+  "uiAddPersonTitle": "Добавить {p0}?",
+  "@uiAddPersonTitle": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAddPersonBody": "Zap отправит этому человеку запрос в друзья. Убедитесь, что это нужный человек.",
+  "uiFriendCodeScanHint": "Это код друга. Чтобы добавить друзей, используйте «Найти людей».",
+  "uiTorchOff": "Выключить фонарик",
+  "uiTorchOn": "Включить фонарик",
+  "uiShareConnectionLink": "Поделиться ссылкой для подключения",
+  "uiQrConnectLabel": "QR-код для подключения к этому устройству",
+  "uiInternetLimitBanner": "Больше {p0}: отправляйте по Wi-Fi или на устройство поблизости, иначе через интернет передача не удастся.",
+  "@uiInternetLimitBanner": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiStorageNoSpace": "Недостаточно места в {p0}: выберите другую папку.",
+  "@uiStorageNoSpace": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiStorageCannotSave": "Не удаётся сохранить в {p0}: выберите другую папку.",
+  "@uiStorageCannotSave": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiYou": "Вы",
+  "uiAdd": "Добавить",
+  "uiYourEmail": "ваш адрес эл. почты",
+  "uiAboutLegalese": "© 2026 Авторы Zap",
+  "uiDeleteConfirmPhrase": "УДАЛИТЬ",
+  "uiTypePhrase": "Введите {p0}",
+  "@uiTypePhrase": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDeleteAccountConfirmBody": "Ваш аккаунт, профиль и метаданные передач будут удалены навсегда. Введите {p0}, чтобы разблокировать последнее действие.",
+  "@uiDeleteAccountConfirmBody": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  }
 }

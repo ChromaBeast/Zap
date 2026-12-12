@@ -170,7 +170,9 @@ extension TransferRequestServiceRequests on TransferRequestService {
 
     const action = 'rejected';
     await _callWithRetry(() {
-      return zapInvokeFunction(_functions, 'RespondTransferRequest',
+      return zapInvokeFunction(
+          _functions,
+          'RespondTransferRequest',
           RespondTransferRequestPayload(requestId: requestId, action: action)
               .toJson());
     });

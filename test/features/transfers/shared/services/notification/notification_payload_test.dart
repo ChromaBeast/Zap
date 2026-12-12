@@ -111,16 +111,15 @@ void main() {
     });
 
     test('unknown kind on the wire falls back to progress', () {
-      final payload = TransferActivityNotificationPayload.fromMap(
-          {'kind': 'mystery-kind'});
+      final payload =
+          TransferActivityNotificationPayload.fromMap({'kind': 'mystery-kind'});
 
       expect(payload.kind, TransferActivityNotificationKind.progress);
       expect(payload.isComplete, isFalse);
     });
 
     test('missing fields fall back to defaults', () {
-      final payload =
-          TransferActivityNotificationPayload.fromMap(const {});
+      final payload = TransferActivityNotificationPayload.fromMap(const {});
 
       expect(payload.transferId, '');
       expect(payload.fileName, 'a file');
@@ -159,9 +158,9 @@ void main() {
 
     test('preferredTabIndex accepts int, double, numeric string, else null',
         () {
-      int? tabIndexOf(dynamic raw) => TransferActivityNotificationPayload.fromMap(
-              {'preferredTabIndex': raw})
-          .preferredTabIndex;
+      int? tabIndexOf(dynamic raw) =>
+          TransferActivityNotificationPayload.fromMap(
+              {'preferredTabIndex': raw}).preferredTabIndex;
 
       expect(tabIndexOf(3), 3);
       expect(tabIndexOf(3.0), 3);
@@ -191,10 +190,8 @@ void main() {
     });
 
     test('parses maps and json strings into typed payloads', () {
-      final request = NotificationPayload.tryParse(<String, dynamic>{
-        'type': 'transfer_request',
-        'senderName': 'Ada'
-      });
+      final request = NotificationPayload.tryParse(
+          <String, dynamic>{'type': 'transfer_request', 'senderName': 'Ada'});
       final activity = NotificationPayload.tryParse(jsonEncode({
         'type': 'transfer_activity',
         'transferId': 't1',
@@ -205,9 +202,8 @@ void main() {
 
       expect(request, isA<TransferRequestNotificationPayload>());
       expect(activity, isA<TransferActivityNotificationPayload>());
-      expect((activity!
-              as TransferActivityNotificationPayload)
-          .isComplete, isTrue);
+      expect((activity! as TransferActivityNotificationPayload).isComplete,
+          isTrue);
     });
 
     test('malformed json throws a typed parse exception, never crashes', () {

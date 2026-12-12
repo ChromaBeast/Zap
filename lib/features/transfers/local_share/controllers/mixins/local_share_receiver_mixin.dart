@@ -11,7 +11,8 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
     final senderDevice = _deviceService.myDevices.firstWhereOrNull(
       (device) => device.id == deviceId,
     );
-    final senderLabel = senderDevice?.name ?? deviceId;
+    final senderLabel = sanitizeSenderLabel(senderDevice?.name,
+        senderId: deviceId, fallback: 'Device');
     _addTransfer(
       transferId,
       fileName,
@@ -43,7 +44,15 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
     );
     final roomForAutoAccept =
         initialHealth.writable && initialHealth.enoughSpace;
-    if (autoPlan?.autoAccept == true && roomForAutoAccept) {
+    final route = LocalShareAcceptPolicy.route(
+      fileName: fileName,
+      size: size,
+      autoPlanAccepts: autoPlan?.autoAccept == true,
+      autoAcceptSameAccount: receivePrefs.autoAcceptSameAccount,
+      quickAccept: false,
+      roomForAutoAccept: roomForAutoAccept,
+    );
+    if (route == LocalIncomingRoute.autoPlan) {
       _startAcceptedDownload(receivePrefs, effectiveInitialDirectory,
           receivePrefs.duplicatePolicy, incoming);
       AppToast.success(
@@ -53,7 +62,7 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       );
       return;
     }
-    if (receivePrefs.autoAcceptSameAccount && roomForAutoAccept) {
+    if (route == LocalIncomingRoute.autoSameAccount) {
       _startAcceptedDownload(receivePrefs, initialDirectory,
           receivePrefs.duplicatePolicy, incoming);
       AppToast.success(
@@ -176,7 +185,16 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
     int size,
     String transferId,
   ) async {
-    if (receivePrefs.quickAccept) {
+    final quick = LocalShareAcceptPolicy.route(
+          fileName: fileName,
+          size: size,
+          autoPlanAccepts: false,
+          autoAcceptSameAccount: false,
+          quickAccept: receivePrefs.quickAccept,
+          roomForAutoAccept: false,
+        ) ==
+        LocalIncomingRoute.quick;
+    if (quick) {
       return (
         decision: TransferAcceptDecision(
           acceptedFileIds: [transferId],
@@ -187,7 +205,7 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
         senderGone: false,
       );
     }
-    final sizeLabel = _humanFileSize(size);
+    final sizeLabel = FileSizeFormatter.format(size);
     // The sender cancelling finalizes this transfer id before it starts.
     final offer = TransferOfferWatch()
       ..watchListener<WebRTCTransferFinalization>(
@@ -216,21 +234,6 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
     offer.dispose();
     return (decision: decision, senderGone: senderGone);
   }
-}
-
-String _humanFileSize(int bytes) {
-  if (bytes <= 0) return '0 B';
-  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-  var i = 0;
-  var size = bytes.toDouble();
-  while (size >= 1024 && i < units.length - 1) {
-    size /= 1024;
-    i++;
-  }
-  final formatted = size == size.truncateToDouble()
-      ? size.toInt().toString()
-      : size.toStringAsFixed(1);
-  return '$formatted ${units[i]}';
 }
 
 /// The file offered by a device of the same account.

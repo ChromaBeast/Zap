@@ -60,7 +60,7 @@ Future<bool> _sendDirectTransferEntries(
       await runtime.failRemaining(
         failedEntries: failedEntries,
         status: 'Failed (send)',
-        detail: e.toString(),
+        detail: ErrorFeedbackMapper.toastDetail(e),
         telemetryEnd: 'failed',
         toastTitle: 'Transfer failed',
       );

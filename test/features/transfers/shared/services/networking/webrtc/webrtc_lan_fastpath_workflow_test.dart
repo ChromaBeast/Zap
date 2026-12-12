@@ -135,7 +135,7 @@ void main() {
     expect(pair.receiverControl, isNot(contains('lan_upgrade_offer')));
     expect(pair.senderControl, isNot(contains('lan_flush')));
     expect(pair.channelBinaryFrames, greaterThan(0));
-    expect(webRtcLocalTransferFeatures.contains(webRtcFeatureLanFastPath),
-        isTrue);
+    expect(
+        webRtcLocalTransferFeatures.contains(webRtcFeatureLanFastPath), isTrue);
   });
 }

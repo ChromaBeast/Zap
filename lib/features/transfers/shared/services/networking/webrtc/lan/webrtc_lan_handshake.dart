@@ -80,7 +80,8 @@ class WebRTCLanListener {
   }) async {
     final server =
         await ServerSocket.bind(address ?? InternetAddress.anyIPv4, 0);
-    return WebRTCLanListener._(server, token ?? newWebRtcLanToken(), transferId);
+    return WebRTCLanListener._(
+        server, token ?? newWebRtcLanToken(), transferId);
   }
 
   /// Completes with the authenticated socket, or null if none connected within
@@ -187,7 +188,14 @@ Future<String?> webRtcLocalLanHost() async {
     for (final iface in interfaces) {
       final name = iface.name.toLowerCase();
       final virtual = const [
-        'virtual', 'vethernet', 'wsl', 'docker', 'vmnet', 'utun', 'veth', 'br-'
+        'virtual',
+        'vethernet',
+        'wsl',
+        'docker',
+        'vmnet',
+        'utun',
+        'veth',
+        'br-'
       ].any(name.contains);
       for (final address in iface.addresses) {
         if (!isWebRtcLanHostAllowed(address.address)) continue;

@@ -36,7 +36,7 @@ class FriendDetailStats extends ConsumerWidget {
           const SizedBox(width: AppTokens.space8),
           _Stat(
               value: FileSizeFormatter.format(bytes),
-              label: AppCopy.translate('Shared')),
+              label: AppCopy.text('uiSharedStat')),
         ],
       );
     });

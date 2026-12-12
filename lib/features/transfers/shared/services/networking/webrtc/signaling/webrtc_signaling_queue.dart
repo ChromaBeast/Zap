@@ -35,8 +35,7 @@ extension WebRTCSignalingBatch on WebRTCSignalingService {
     final allowBatching = _pendingCandidateBatchingSupport.remove(key) ?? false;
     final timer = _candidateBatchTimers.remove(key);
     timer?.cancel();
-    _candidateBatchFlushCount[key] =
-        (_candidateBatchFlushCount[key] ?? 0) + 1;
+    _candidateBatchFlushCount[key] = (_candidateBatchFlushCount[key] ?? 0) + 1;
     if (signals == null || signals.isEmpty) return;
     final batch = _QueuedCandidateBatch(
       targetUserId: targetUserId,

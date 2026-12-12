@@ -80,10 +80,9 @@ extension OfflineNearbyDiscoveryPresence on OfflineNearbyService {
 
   void _refreshNearbyPeers() {
     final peers = _peerCache.values.toList()
-      ..retainWhere(
-          (peer) =>
-              (peer.isNearbyVisible || peer.isFriendVisible) &&
-              peer.uid != _auth.currentUser?.uid)
+      ..retainWhere((peer) =>
+          (peer.isNearbyVisible || peer.isFriendVisible) &&
+          peer.uid != _auth.currentUser?.uid)
       ..sort((a, b) {
         final byName =
             a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase());

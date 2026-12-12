@@ -12,7 +12,7 @@ export const routes = [
   {
     name: "Remote",
     title: "Anywhere with internet",
-    body: "The two devices connect directly over the internet. The file goes straight across, and a relay option is there for networks that block direct connections.",
+    body: "The two devices connect directly over the internet and the file goes straight across. If a network blocks direct connections, an encrypted relay can carry the connection; relay servers cannot read file contents.",
   },
   {
     name: "Friends",
@@ -43,8 +43,8 @@ export const steps = [
 
 export const security = [
   {
-    title: "Files skip the server",
-    body: "Files go device to device. Our servers handle sign-in and helping devices find each other, never file contents.",
+    title: "Files travel directly between devices",
+    body: "Files travel directly between devices. If a network blocks direct connections, an encrypted relay can carry the connection; relay servers cannot read file contents. Our servers handle sign-in and helping devices find each other.",
   },
   {
     title: "Encrypted nearby sessions",
@@ -52,7 +52,7 @@ export const security = [
   },
   {
     title: "Encrypted remote channels",
-    body: "Remote transfers are encrypted in transit, with an optional relay mode that hides your IP address from the other side.",
+    body: "Remote transfers run over WebRTC data channels, which are encrypted with DTLS, and Zap also encrypts the file payload. An optional relay mode hides your IP address from the other side.",
   },
 ];
 
@@ -100,7 +100,7 @@ export const comparison = [
   {
     topic: "Where the file sits",
     cloud: "On someone else's server until the link expires.",
-    zap: "Only on the two devices involved.",
+    zap: "On the two devices involved. A relay, if needed, only carries the encrypted connection.",
   },
   {
     topic: "Who can open it",
@@ -117,7 +117,7 @@ export const comparison = [
 export const faq = [
   {
     q: "Where do my files go?",
-    a: "Straight from your device to the other one. Our servers handle sign-in and help the two devices find each other, but file contents do not pass through them.",
+    a: "Files travel directly between devices. If a network blocks direct connections, an encrypted relay can carry the connection; relay servers cannot read file contents. Our servers handle sign-in and help the two devices find each other.",
   },
   {
     q: "Does it work without internet?",
@@ -142,7 +142,7 @@ export const faq = [
 ];
 
 export const specs = [
-  { label: "Direct transport", value: "WebRTC data channels, with an optional relay for networks that block direct connections" },
+  { label: "Direct transport", value: "WebRTC data channels (DTLS), with an encrypted relay for networks that block direct connections" },
   { label: "Nearby encryption", value: "X25519 key exchange, AES-GCM, verification-code pairing" },
   { label: "Integrity", value: "SHA-256 checksum on every file when it arrives" },
   { label: "Offline", value: "Same Wi-Fi network or a phone hotspot, no internet needed" },

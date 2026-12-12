@@ -7,7 +7,8 @@ void main() {
     String senderUid = 'alice',
     String recipientDeviceId = 'laptop',
     int expiresAt = 2000,
-  }) => TransferSessionRecord(
+  }) =>
+      TransferSessionRecord(
         senderUid: senderUid,
         recipientUid: 'bob',
         recipientDeviceId: recipientDeviceId,

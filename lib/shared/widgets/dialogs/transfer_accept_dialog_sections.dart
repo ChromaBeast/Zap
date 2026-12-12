@@ -2,6 +2,7 @@ import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
+import 'package:zap/features/transfers/shared/services/transfer/receive/auto_accept_guard.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_destination_card.dart';
@@ -58,7 +59,6 @@ class TransferAcceptContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final subtitleColor = AppTokens.mutedTextFor(context);
-
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 520),
       child: SingleChildScrollView(
@@ -71,6 +71,7 @@ class TransferAcceptContent extends StatelessWidget {
               summaryName: summaryName,
               sizeLabel: sizeLabel,
             ),
+            _RiskyFilesWarning(fileOptions),
             if (fileOptions.isNotEmpty) ...[
               const SizedBox(height: 14),
               _FileListHeader(
@@ -213,6 +214,31 @@ class _FileListHeader extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _RiskyFilesWarning extends StatelessWidget {
+  const _RiskyFilesWarning(this.fileOptions);
+
+  final List<TransferAcceptFileOption> fileOptions;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!AutoAcceptGuard.hasRiskyFile(fileOptions.map((f) => f.name))) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: AppTokens.space12),
+      child: Text(
+        AppCopy.text('uiRiskyFilesWarning'),
+        key: const ValueKey('transfer_accept_risky_warning'),
+        style: AppTokens.bodyMd.copyWith(
+          fontSize: 13,
+          color: AppTokens.warningStrong,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
 }

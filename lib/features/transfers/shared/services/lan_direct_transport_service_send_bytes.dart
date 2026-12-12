@@ -69,7 +69,8 @@ extension LanDirectTransportServiceSendBytes on LanDirectTransportService {
 
       await connection.guard(_socketFlush(socket));
       if (!computeHash) return null;
-      final sha256 = digest != null ? await digest.finish() : await fullFileHash;
+      final sha256 =
+          digest != null ? await digest.finish() : await fullFileHash;
       if (sha256 == null) throw StateError('Could not checksum the file.');
       return sha256;
     } finally {

@@ -31,7 +31,8 @@ class TransferAutomationService extends AppResource {
 
   final GetStorage _storage;
   final AppSignalList<AutomationRule> _rules = <AutomationRule>[].signal;
-  final AppSignalList<AutomationQueueItem> _queue = <AutomationQueueItem>[].signal;
+  final AppSignalList<AutomationQueueItem> _queue =
+      <AutomationQueueItem>[].signal;
   final AppSignalSet<String> _trustedDeviceIds = <String>{}.signal;
   final AppSignalSet<String> _sentSignatures = <String>{}.signal;
   final Map<String, StreamSubscription<FileSystemEvent>> _watchers = {};
@@ -154,10 +155,8 @@ class TransferAutomationService extends AppResource {
 
   List<AutomationRule> _readRules() => _readAutomationRules(_storage);
   List<AutomationQueueItem> _readQueue() => _readAutomationQueue(_storage);
-  Set<String> _readTrustedDevices() =>
-      _readAutomationTrustedDevices(_storage);
-  Set<String> _readSentSignatures() =>
-      _readAutomationSentSignatures(_storage);
+  Set<String> _readTrustedDevices() => _readAutomationTrustedDevices(_storage);
+  Set<String> _readSentSignatures() => _readAutomationSentSignatures(_storage);
 }
 
 class AutoReceivePlan {

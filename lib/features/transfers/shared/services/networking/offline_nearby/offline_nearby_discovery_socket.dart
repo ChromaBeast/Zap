@@ -121,7 +121,8 @@ void _offlineNearbyHandleSocketEvent(
       datagram.address.address,
     );
     if (peer == null) continue;
-    service._peerCache[peer.key] = peer;
+    OfflineNearbyPresenceLimits.insertCapped(
+        service._peerCache, peer.key, peer);
   }
   service._removeExpiredPeers();
   service._refreshNearbyPeers();
@@ -149,19 +150,30 @@ LocalNearbyPeer? _offlineNearbyPeerFromPayload(
       !_isSupportedPresenceVersion(payload['v'])) {
     return null;
   }
-  final uid = payload['uid'] as String? ?? '';
-  final deviceId = payload['deviceId'] as String? ?? '';
-  final publicKey = payload['publicKey'] as String? ?? '';
-  final visibility = payload['visibility'] as String? ?? 'nearby';
-  final port = (payload['port'] as num?)?.toInt() ?? 0;
-  final expiresAtMs = (payload['expiresAt'] as num?)?.toInt() ?? 0;
-  if (uid.isEmpty ||
-      deviceId.isEmpty ||
-      publicKey.isEmpty ||
-      port <= 0 ||
-      expiresAtMs <= 0) {
+  final uid = OfflineNearbyPresenceLimits.boundedString(
+      payload['uid'], OfflineNearbyPresenceLimits.maxIdLength);
+  final deviceId = OfflineNearbyPresenceLimits.boundedString(
+      payload['deviceId'], OfflineNearbyPresenceLimits.maxIdLength);
+  final publicKey = OfflineNearbyPresenceLimits.boundedString(
+      payload['publicKey'], OfflineNearbyPresenceLimits.maxPublicKeyLength);
+  final rawVisibility = payload['visibility'];
+  final visibility = rawVisibility is String ? rawVisibility : 'nearby';
+  final port = OfflineNearbyPresenceLimits.port(payload['port']);
+  final expiresAt =
+      OfflineNearbyPresenceLimits.clampExpiry(payload['expiresAt']);
+  if (uid == null ||
+      deviceId == null ||
+      publicKey == null ||
+      port == null ||
+      expiresAt == null) {
     return null;
   }
+  final rawName = payload['displayName'];
+  final displayName = rawName is String && rawName.trim().isNotEmpty
+      ? sanitizeSenderLabel(rawName,
+          maxLength: OfflineNearbyPresenceLimits.maxDisplayNameLength,
+          fallback: 'Nearby device')
+      : 'Nearby device';
   if (uid == service._auth.currentUser?.uid &&
       deviceId == service._deviceService.currentDeviceId) {
     return null;
@@ -184,10 +196,10 @@ LocalNearbyPeer? _offlineNearbyPeerFromPayload(
   }
   return LocalNearbyPeer(
     uid: uid,
-    displayName: payload['displayName'] as String? ?? 'Nearby device',
+    displayName: displayName,
     deviceId: deviceId,
     publicKey: publicKey,
-    expiresAt: DateTime.fromMillisecondsSinceEpoch(expiresAtMs),
+    expiresAt: expiresAt,
     address: address,
     port: port,
     visibility: visibility,

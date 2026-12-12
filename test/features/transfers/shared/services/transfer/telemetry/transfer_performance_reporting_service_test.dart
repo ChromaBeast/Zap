@@ -28,20 +28,20 @@ void main() {
       await storage.erase();
     });
 
-    test('isEnabled defaults to true when unset', () {
-      expect(TransferPerformanceReportingService.isEnabled(), isTrue);
+    test('isEnabled defaults to false when unset (opt-in)', () {
+      expect(TransferPerformanceReportingService.isEnabled(), isFalse);
     });
 
-    test('setEnabled changes isEnabled state', () {
-      TransferPerformanceReportingService.setEnabled(false);
+    test('setEnabled changes isEnabled state', () async {
+      await TransferPerformanceReportingService.setEnabled(false);
       expect(TransferPerformanceReportingService.isEnabled(), isFalse);
 
-      TransferPerformanceReportingService.setEnabled(true);
+      await TransferPerformanceReportingService.setEnabled(true);
       expect(TransferPerformanceReportingService.isEnabled(), isTrue);
     });
 
     test('reportTransfer does not throw when disabled', () async {
-      TransferPerformanceReportingService.setEnabled(false);
+      await TransferPerformanceReportingService.setEnabled(false);
       final manager = _FakeWebRTCManager();
 
       await expectLater(
@@ -54,7 +54,7 @@ void main() {
     });
 
     test('reportTransfer parses sender events and executes safely', () async {
-      TransferPerformanceReportingService.setEnabled(true);
+      await TransferPerformanceReportingService.setEnabled(true);
       final t0 = DateTime(2026, 1, 1, 12, 0, 0);
       final events = <WebRTCDebugEvent>[
         WebRTCDebugEvent(stage: 'connect_requested', timestamp: t0),
@@ -69,7 +69,10 @@ void main() {
         WebRTCDebugEvent(
           stage: 'ice_connection_state_changed',
           timestamp: t0.add(const Duration(milliseconds: 400)),
-          data: {'iceConnectionState': 'RTCIceConnectionState.RTCIceConnectionStateConnected'},
+          data: {
+            'iceConnectionState':
+                'RTCIceConnectionState.RTCIceConnectionStateConnected'
+          },
         ),
         WebRTCDebugEvent(
           stage: 'wait_open_completed',
@@ -108,8 +111,9 @@ void main() {
       );
     });
 
-    test('reportTransfer detects relay route and receiver events safely', () async {
-      TransferPerformanceReportingService.setEnabled(true);
+    test('reportTransfer detects relay route and receiver events safely',
+        () async {
+      await TransferPerformanceReportingService.setEnabled(true);
       final t0 = DateTime(2026, 1, 1, 12, 0, 0);
       final events = <WebRTCDebugEvent>[
         WebRTCDebugEvent(stage: 'offer_handling_started', timestamp: t0),
@@ -144,8 +148,10 @@ void main() {
       );
     });
 
-    test('reportLanTransfer and reportNearbyTransfer execute safely when enabled', () async {
-      TransferPerformanceReportingService.setEnabled(true);
+    test(
+        'reportLanTransfer and reportNearbyTransfer execute safely when enabled',
+        () async {
+      await TransferPerformanceReportingService.setEnabled(true);
 
       await expectLater(
         TransferPerformanceReportingService.reportLanTransfer(
@@ -170,8 +176,9 @@ void main() {
       );
     });
 
-    test('reportLanTransfer and reportNearbyTransfer do nothing when disabled', () async {
-      TransferPerformanceReportingService.setEnabled(false);
+    test('reportLanTransfer and reportNearbyTransfer do nothing when disabled',
+        () async {
+      await TransferPerformanceReportingService.setEnabled(false);
 
       await expectLater(
         TransferPerformanceReportingService.reportLanTransfer(

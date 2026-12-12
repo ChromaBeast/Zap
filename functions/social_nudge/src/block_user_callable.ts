@@ -1,5 +1,6 @@
 import * as admin from "firebase-admin";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
+import { enforceCallableRateLimit, friendActionWindows } from "./callable_rate_limit";
 import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
 import { endTransferSessionsBetween } from "./transfer_session_cleanup";
 
@@ -27,6 +28,12 @@ export const BlockUser = onCall(
         "Cannot block yourself"
       );
     }
+
+    await enforceCallableRateLimit({
+      uid: requesterUid,
+      bucket: "block_user",
+      windows: friendActionWindows("block"),
+    });
 
     const firestore = admin.firestore();
     // The block record is readable by the blocker, so it only holds what they
@@ -68,6 +75,8 @@ export const BlockUser = onCall(
         .collection("blockedUsers")
         .doc(targetUid),
       {
+        // Lets account deletion find blocks other people hold about an account.
+        blockedUid: targetUid,
         email,
         displayName,
         blockedAt: admin.firestore.FieldValue.serverTimestamp(),

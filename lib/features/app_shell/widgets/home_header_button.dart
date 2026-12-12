@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/l10n/app_copy.dart';
 
 /// Flat 44px circular header action (bell, settings) with an optional unread
 /// badge, matching the redesign's quiet icon buttons.
@@ -34,9 +35,15 @@ class HomeHeaderButton extends StatelessWidget {
     );
     return Tooltip(
       message: tooltip,
+      excludeFromSemantics: true,
       child: Semantics(
         button: true,
-        label: tooltip,
+        // The badge is decorative to screen readers, so the count is in the label.
+        label: unreadCount > 0
+            ? AppCopy.text('uiNavItemWithCount', [tooltip, '$unreadCount'])
+            : tooltip,
+        onTap: onTap,
+        excludeSemantics: true,
         child: Stack(
           clipBehavior: Clip.none,
           children: [

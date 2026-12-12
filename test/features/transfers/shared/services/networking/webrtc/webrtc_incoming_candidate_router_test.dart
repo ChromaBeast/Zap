@@ -43,7 +43,8 @@ void main() {
         ),
       );
 
-      expect(disposition, WebRTCIncomingCandidateDisposition.bufferPendingOffer);
+      expect(
+          disposition, WebRTCIncomingCandidateDisposition.bufferPendingOffer);
     });
 
     test('queues active-session candidates until the peer is ready', () {
@@ -58,7 +59,8 @@ void main() {
         ),
       );
 
-      expect(disposition, WebRTCIncomingCandidateDisposition.queueActiveSession);
+      expect(
+          disposition, WebRTCIncomingCandidateDisposition.queueActiveSession);
     });
 
     test('queues pre-validation candidates before offer handling starts', () {

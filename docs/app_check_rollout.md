@@ -16,6 +16,17 @@ reads `APP_CHECK_MODE` (`off` default, `monitor`, `enforce`).
    watch the `app_check_missing` logs plus the App Check metrics dashboard.
 3. Once mobile traffic is ~100% verified, decide on enforcement.
 
+## Recommended setting
+Set `APP_CHECK_MODE=monitor` in production for now. It logs
+`app_check_missing` for callers without a token and never rejects. Keep the
+default (`off`) out of production so the logs show the real mobile/desktop mix.
+Do not set `enforce` until Windows is exempted (below).
+
+`alphaSignup` (plain HTTPS, used by the website through a proxy) is log-only in
+every mode: it checks the `X-Firebase-AppCheck` header when present and logs
+`app_check_missing` / `app_check_invalid`, but never rejects, so the proxy path
+keeps working even under `enforce`.
+
 ## Constraint: desktop clients
 Firebase's console enforcement for RTDB/Firestore/Functions is per product, not
 per platform. Windows is a primary target and cannot attest, so enabling

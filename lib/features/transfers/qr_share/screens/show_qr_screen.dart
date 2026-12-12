@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -42,13 +43,9 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
         actions: [
           AppIconButton(
             icon: LucideIcons.share_2,
-            tooltip: AppCopy.text('uia15f37e4'),
-            onTap: () {
-              if (qrData.data != null) {
-                Clipboard.setData(ClipboardData(text: qrData.data!));
-                AppToast.success(AppCopy.text('ui9662f8e6'));
-              }
-            },
+            tooltip: AppCopy.text('uiShareConnectionLink'),
+            semanticLabel: AppCopy.text('uiShareConnectionLink'),
+            onTap: () => _share(qrData.data),
           ),
           const SizedBox(width: AppTokens.space12),
         ],
@@ -194,6 +191,17 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
       displayName: displayName,
       signedIn: uid != null,
     );
+  }
+
+  Future<void> _share(String? data) async {
+    if (data == null) return;
+    try {
+      await SharePlus.instance.share(ShareParams(text: data));
+    } catch (_) {
+      // Platforms without a share sheet: fall back to the clipboard.
+      await Clipboard.setData(ClipboardData(text: data));
+      AppToast.success(AppCopy.text('ui9662f8e6'));
+    }
   }
 
   Future<void> _copy(String data) async {

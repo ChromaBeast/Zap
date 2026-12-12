@@ -166,7 +166,9 @@ void main() {
     expect(rows.map((r) => r.fileName), ['a.txt', 'b.txt']);
     void checkFailedRow(ActiveTransfer r) {
       expect(r.status, 'Failed (send)');
-      expect(r.detail, contains('Data channel not open'));
+      // Raw exception text is mapped to plain language, not shown verbatim.
+      expect(r.detail, isNot(contains('Data channel not open')));
+      expect(r.detail, isNotEmpty);
       expect((r.phase, r.actionLabel), (TransferUiPhase.failed, 'Retry'));
       expect(r.secondaryActionLabel, 'Dismiss');
     }

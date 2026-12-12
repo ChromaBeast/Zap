@@ -70,10 +70,12 @@
 	<!-- Permissions -->
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Zap needs access to photos to share them.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Zap saves received photos and videos to your photo library.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Zap needs camera access to scan QR codes.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Zap needs local network access to discover devices.</string>
+	<string>Zap uses your local network to find nearby devices and send files directly. Files stay between your devices.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_zap._tcp</string>
@@ -102,11 +104,7 @@
 		</dict>
 	</array>
 
-	<!-- Background Execution: allows beginBackgroundTask to receive extended time for active transfers -->
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>fetch</string>
-		<string>processing</string>
-	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>

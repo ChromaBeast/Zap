@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/app/theme/theme_settings_state.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart';
@@ -48,11 +49,34 @@ void main() {
 
     expect(
         find.textContaining('Ask the sender to send it again'), findsOneWidget);
-    expect(find.text('Setup checklist'), findsOneWidget);
+    expect(find.text('Copy resend request'), findsOneWidget);
     expect(find.text('Dismiss'), findsOneWidget);
 
     await tester.tap(find.text('Dismiss'));
     expect(dismissedTransferIds.contains('row-1'), isTrue);
+  });
+
+  testWidgets('a named sender is asked by name and the request is copyable',
+      (tester) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copied = (call.arguments as Map)['text'] as String?;
+      }
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null));
+    await pumpRow(
+        tester, failedRow(isDownload: true).copyWith(targetLabel: 'Asha'));
+
+    expect(find.textContaining('Ask Asha to send it again.'), findsOneWidget);
+    await tester.tap(find.text('Copy resend request'));
+    await tester.pump();
+    expect(copied, contains('Asha, '));
+    expect(copied, contains('Could you send it again?'));
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('a failed send without actions points to History',

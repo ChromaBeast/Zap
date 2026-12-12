@@ -51,15 +51,15 @@ class FirebaseRemoteConfigAppUpdateConfigSource
     if (refreshRemote) {
       try {
         await _remoteConfig.fetch().timeout(
-          const Duration(seconds: 4),
-          onTimeout: () =>
-              throw TimeoutException('Remote Config fetch timed out'),
-        );
+              const Duration(seconds: 4),
+              onTimeout: () =>
+                  throw TimeoutException('Remote Config fetch timed out'),
+            );
         await _remoteConfig.activate().timeout(
-          const Duration(seconds: 2),
-          onTimeout: () =>
-              throw TimeoutException('Remote Config activate timed out'),
-        );
+              const Duration(seconds: 2),
+              onTimeout: () =>
+                  throw TimeoutException('Remote Config activate timed out'),
+            );
         final snapshot = AppUpdateConfigSnapshot.fromMap({
           AppUpdateRemoteConfigKeys.androidMinimumVersion: _remoteConfig
               .getString(AppUpdateRemoteConfigKeys.androidMinimumVersion),
@@ -139,21 +139,23 @@ class FirebaseRemoteConfigAppUpdateConfigSource
 
     try {
       await _remoteConfig.ensureInitialized().timeout(
-        const Duration(seconds: 4),
-        onTimeout: () =>
-            throw TimeoutException('Remote Config initialization timed out'),
-      );
-      await _remoteConfig.setConfigSettings(
-        RemoteConfigSettings(
-          fetchTimeout: const Duration(seconds: 4),
-          minimumFetchInterval:
-              kDebugMode ? Duration.zero : const Duration(hours: 1),
-        ),
-      ).timeout(
-        const Duration(seconds: 2),
-        onTimeout: () =>
-            throw TimeoutException('Remote Config settings update timed out'),
-      );
+            const Duration(seconds: 4),
+            onTimeout: () => throw TimeoutException(
+                'Remote Config initialization timed out'),
+          );
+      await _remoteConfig
+          .setConfigSettings(
+            RemoteConfigSettings(
+              fetchTimeout: const Duration(seconds: 4),
+              minimumFetchInterval:
+                  kDebugMode ? Duration.zero : const Duration(hours: 1),
+            ),
+          )
+          .timeout(
+            const Duration(seconds: 2),
+            onTimeout: () => throw TimeoutException(
+                'Remote Config settings update timed out'),
+          );
       await _remoteConfig.setDefaults(const {
         AppUpdateRemoteConfigKeys.androidMinimumVersion: '',
         AppUpdateRemoteConfigKeys.iosMinimumVersion: '',

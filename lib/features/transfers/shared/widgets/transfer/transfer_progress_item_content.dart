@@ -2,9 +2,10 @@ part of 'transfer_progress_item.dart';
 
 /// Card body for one transfer: header row, live metrics, then the footer.
 class _TransferProgressContent extends StatelessWidget {
-  const _TransferProgressContent({required this.transfer});
+  const _TransferProgressContent({required this.transfer, this.etaState});
 
   final ActiveTransfer transfer;
+  final TransferEtaState? etaState;
 
   @override
   Widget build(BuildContext context) {
@@ -48,32 +49,38 @@ class _TransferProgressContent extends StatelessWidget {
         progress >= 1.0 ||
         phase != TransferUiPhase.transferring;
 
-    return Container(
-      padding: const EdgeInsets.all(AppTokens.space16),
-      decoration: BoxDecoration(
-        color: AppTokens.cardFor(context),
-        borderRadius: BorderRadius.circular(AppTokens.r20),
-        border: Border.all(color: AppTokens.subtleBorderFor(context)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _TransferProgressHeader(
-            transfer: transfer,
-            accentColor: badge.accent,
-            pill: showPill ? badge : null,
-            showClose: cancelAsClose,
-          ),
-          if (showMetrics)
-            _TransferProgressItemMetrics(
+    return Semantics(
+      container: true,
+      label: '${transfer.fileName}, ${badge.label}',
+      value: '${(progress.clamp(0.0, 1.0) * 100).floor()}%',
+      child: Container(
+        padding: const EdgeInsets.all(AppTokens.space16),
+        decoration: BoxDecoration(
+          color: AppTokens.cardFor(context),
+          borderRadius: BorderRadius.circular(AppTokens.r20),
+          border: Border.all(color: AppTokens.subtleBorderFor(context)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _TransferProgressHeader(
               transfer: transfer,
               accentColor: badge.accent,
+              pill: showPill ? badge : null,
+              showClose: cancelAsClose,
             ),
-          if (footer.isVisible) ...[
-            const SizedBox(height: AppTokens.space8),
-            footer,
+            if (showMetrics)
+              _TransferProgressItemMetrics(
+                transfer: transfer,
+                etaState: etaState,
+                accentColor: badge.accent,
+              ),
+            if (footer.isVisible) ...[
+              const SizedBox(height: AppTokens.space8),
+              footer,
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -231,33 +238,41 @@ class _TransferStatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(AppTokens.rFull),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration:
-                BoxDecoration(color: foreground, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: TextStyle(
-              fontFamily: AppTokens.fontFamily,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: foreground,
-              fontFeatures: AppTokens.tabularNums,
+    // The pill text changes only on a phase change or terminal state, never
+    // per progress tick, so it is the one live region on the card.
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      label: label,
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(AppTokens.rFull),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 6,
+              height: 6,
+              decoration:
+                  BoxDecoration(color: foreground, shape: BoxShape.circle),
             ),
-          ),
-        ],
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontFamily: AppTokens.fontFamily,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: foreground,
+                fontFeatures: AppTokens.tabularNums,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

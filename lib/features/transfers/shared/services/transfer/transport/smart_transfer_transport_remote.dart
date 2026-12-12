@@ -40,8 +40,7 @@ class NearbyCompatTransferTransport extends TransferTransport {
     AutoTransferJob job, {
     TransportProbeResult? probeResult,
   }) async {
-    final peer =
-        probeResult?.metadata as LocalNearbyPeer? ??
+    final peer = probeResult?.metadata as LocalNearbyPeer? ??
         await _resolvePeer(job.target);
     if (peer == null || peer.isExpired || peer.publicKey == 'nearby-native') {
       return _result(started: false);
@@ -168,8 +167,8 @@ class RemoteSendTransferTransport extends TransferTransport {
   @override
   Future<TransportProbeResult> probe(AutoTransferTarget target) async {
     final gateway = _remoteGateway;
-    final targetedFriend = target.friend != null &&
-        target.recipientDeviceId != null;
+    final targetedFriend =
+        target.friend != null && target.recipientDeviceId != null;
     if ((target.device == null && target.friend == null) ||
         (targetedFriend &&
             (gateway is! SmartTransferTargetedRemoteGateway ||

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
+import { PRIVACY_UPDATED_ISO, PRIVACY_UPDATED_LABEL } from "@/lib/legal";
 
 export const metadata: Metadata = pageMetadata(
   "/privacy",
@@ -20,12 +21,12 @@ const sections = [
   {
     title: "2. Cloud services",
     body:
-      "Zap runs on Google cloud services. They provide sign-in and account management, storage for profiles, friends, requests, discovery and connection setup, server operations such as account deletion and alpha tester signup, push notifications, and crash reporting. Crash reports may include diagnostic information, device or app information, identifiers, and event metadata.",
+      "Zap runs on Google Firebase, a cloud platform provided by Google. Firebase provides sign-in and account management, storage for profiles, friends, requests, discovery and connection setup, server operations such as account deletion and alpha tester signup, push notifications, and crash reporting. Crash reports may include diagnostic information, device or app information, identifiers, and event metadata.",
   },
   {
     title: "3. Transfers and files",
     body:
-      "Files are intended to transfer peer-to-peer directly over the internet or a nearby local connection. Zap does not intentionally upload file contents to its servers, but connection setup, transfer requests, file names, sizes, peer or device identifiers, status, timestamps, and related metadata may be processed. Transfer history and received files may remain on your device until you remove them.",
+      "Files travel directly between devices, over the internet using WebRTC (whose data channels are encrypted with DTLS) or over a nearby local connection. If a network blocks direct connections, an encrypted relay can carry the connection; relay servers cannot read file contents. Zap does not intentionally upload file contents to its servers. To set up a transfer and, when used, a relay, Zap processes file names, sizes, peer and device identifiers, network addresses, transfer requests, status, timestamps, and related metadata. Transfer history and received files may remain on your device until you remove them.",
   },
   {
     title: "4. Permissions and local storage",
@@ -45,7 +46,7 @@ const sections = [
   {
     title: "7. Service providers",
     body:
-      "Google provides the cloud infrastructure used to operate Zap and has its own terms and privacy documentation.",
+      "Google Firebase (provided by Google) is the service provider that processes account, discovery, notification, crash-report, and alpha signup data on Zap's behalf. Google has its own terms and privacy documentation.",
   },
   {
     title: "8. Policy updates",
@@ -55,8 +56,8 @@ const sections = [
 ];
 
 const commitments = [
-  "Files go directly between devices, not through a Zap server.",
-  "Nearby transfers are encrypted with X25519 key exchange and AES-GCM.",
+  "Files travel directly between devices. If a network blocks direct connections, an encrypted relay can carry the connection; relay servers cannot read file contents.",
+  "Nearby transfers are encrypted with X25519 key exchange and AES-GCM; remote WebRTC data channels use DTLS.",
   "Camera access is used for QR pairing.",
   "Transfer history is stored on your own device.",
   "You can delete your account from inside the app.",
@@ -64,7 +65,7 @@ const commitments = [
 
 export default function PrivacyPage() {
   return (
-    <main className="privacy-page-root">
+    <main id="main" tabIndex={-1} className="privacy-page-root">
       {/* Privacy Hero Header */}
       <section className="privacy-hero-section">
         <div className="privacy-hero-content">
@@ -73,7 +74,7 @@ export default function PrivacyPage() {
             What Zap collects, and what it does not.
           </h1>
           <p className="privacy-meta-text">
-            Last updated: November 2026
+            Last updated: <time dateTime={PRIVACY_UPDATED_ISO}>{PRIVACY_UPDATED_LABEL}</time>
           </p>
           <p className="privacy-lead-text">{intro}</p>
           <div className="privacy-actions-row">
@@ -104,13 +105,13 @@ export default function PrivacyPage() {
           <div className="privacy-articles-stack">
             {sections.map((section, idx) => (
               <article key={idx} className="privacy-article-card">
-                <h3 className="privacy-article-title">{section.title}</h3>
+                <h2 className="privacy-article-title">{section.title}</h2>
                 <p className="privacy-article-body">{section.body}</p>
               </article>
             ))}
 
             <article className="privacy-article-card">
-              <h3 className="privacy-article-title">9. Contact & Account Deletion</h3>
+              <h2 className="privacy-article-title">9. Contact & Account Deletion</h2>
               <p className="privacy-article-body">
                 For privacy questions or to request account deletion online, visit our{" "}
                 <Link href="/delete-account" className="privacy-contact-link font-semibold">

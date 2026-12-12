@@ -4048,4 +4048,208 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get uiLanguageMatchDevice => '端末の言語';
+
+  @override
+  String get uiRiskyFilesWarning =>
+      '一部のファイルは端末上でコードを実行する可能性があります（例：.apk、.exe）。送信者を信頼できる場合のみ受け入れてください。';
+
+  @override
+  String uiTransferFromSender(String p0) {
+    return '$p0 から';
+  }
+
+  @override
+  String uiAlwaysAcceptFrom(String p0) {
+    return '$p0 からは常に受け入れる';
+  }
+
+  @override
+  String get uiSomeone => '誰か';
+
+  @override
+  String get uiThisFriend => 'このフレンド';
+
+  @override
+  String get uiDeclineFailed => 'リクエストを辞退できませんでした';
+
+  @override
+  String get uiShareUsageDataTitle => '利用状況データを共有しますか？';
+
+  @override
+  String get uiShareUsageDataBody =>
+      '匿名のクラッシュレポートと利用統計は、不具合の修正に役立ちます。ファイルが含まれることはありません。設定でいつでも変更できます。';
+
+  @override
+  String get uiNotNow => '今はしない';
+
+  @override
+  String get uiAllow => '許可';
+
+  @override
+  String get uiOpenWithDefaultApp => '既定のアプリで開く';
+
+  @override
+  String get uiSendWithAnotherApp => '別のアプリで送信';
+
+  @override
+  String get uiSendRequest => 'リクエストを送信';
+
+  @override
+  String get uiResendMessageCopied => 'メッセージをコピーしました。送信者に貼り付けて送ってください。';
+
+  @override
+  String get uiCopyResendRequest => '再送リクエストをコピー';
+
+  @override
+  String uiResendRequestNamed(String p0, String p1) {
+    return '$p0、「$p1」が最後まで届きませんでした。もう一度送っていただけますか？Zap は中断した場所から再開します。';
+  }
+
+  @override
+  String uiResendRequestUnnamed(String p0) {
+    return '「$p0」が最後まで届きませんでした。もう一度送っていただけますか？Zap は中断した場所から再開します。';
+  }
+
+  @override
+  String uiAskNameToSendAgain(String p0) {
+    return '$p0 さんにもう一度送ってもらってください。';
+  }
+
+  @override
+  String get uiConnectionDroppedBeforeFinish => 'このファイルが完了する前に接続が切れました。';
+
+  @override
+  String get uiStalled => '停止中';
+
+  @override
+  String get uiCalculating => '計算中…';
+
+  @override
+  String get uiBulkRemovedOne => '履歴から1件を削除しました';
+
+  @override
+  String uiBulkRemovedOther(String p0) {
+    return '履歴から$p0件を削除しました';
+  }
+
+  @override
+  String uiBulkRemovedFailed(String p0, String p1) {
+    return '$p0件を削除、$p1件は失敗しました';
+  }
+
+  @override
+  String get uiBulkSkippedOne => '1件をスキップ: ファイルはこの端末にありません';
+
+  @override
+  String uiBulkSkippedOther(String p0) {
+    return '$p0件をスキップ: ファイルはこの端末にありません';
+  }
+
+  @override
+  String get uiSearchHistory => '履歴を検索';
+
+  @override
+  String get uiSharedStat => '共有済み';
+
+  @override
+  String get uiFileKindImage => '画像';
+
+  @override
+  String get uiFileKindVideo => '動画';
+
+  @override
+  String get uiFileKindDocument => 'ドキュメント';
+
+  @override
+  String get uiFileKindArchive => 'アーカイブ';
+
+  @override
+  String get uiFileKindFile => 'ファイル';
+
+  @override
+  String get uiSelect => '選択';
+
+  @override
+  String get uiReview => '確認';
+
+  @override
+  String get uiWaitingForYourDecision => 'あなたの判断を待っています';
+
+  @override
+  String get uiLocalConnectionUnavailableDetail =>
+      'ローカル接続を利用できません。同じ Wi-Fi 上の近くのデバイスを選ぶか、インターネットを使用してください。';
+
+  @override
+  String get uiCouldNotSignOut => 'サインアウトできませんでした。もう一度お試しください。';
+
+  @override
+  String get uiAddFriendCodeOnlyId =>
+      'このコードにはIDしか含まれていません。相手に @ハンドルを共有してもらい、ここで検索してください。';
+
+  @override
+  String get uiAddFriendScanMismatch =>
+      'この人物はスキャンしたコードと一致しません。リクエストは送信されませんでした。';
+
+  @override
+  String uiAddPersonTitle(String p0) {
+    return '$p0 を追加しますか？';
+  }
+
+  @override
+  String get uiAddPersonBody => 'Zap が相手にフレンドリクエストを送信します。正しい相手か確認してください。';
+
+  @override
+  String get uiFriendCodeScanHint => 'これはフレンドコードです。「ユーザーを探す」からフレンドを追加してください。';
+
+  @override
+  String get uiTorchOff => 'ライトをオフにする';
+
+  @override
+  String get uiTorchOn => 'ライトをオンにする';
+
+  @override
+  String get uiShareConnectionLink => '接続リンクを共有';
+
+  @override
+  String get uiQrConnectLabel => 'この端末と接続するための QR コード';
+
+  @override
+  String uiInternetLimitBanner(String p0) {
+    return '$p0 を超えています。Wi-Fi または近くのデバイスで送信してください。インターネット経由では失敗します。';
+  }
+
+  @override
+  String uiStorageNoSpace(String p0) {
+    return '$p0 の空き容量が足りません。別のフォルダを選んでください。';
+  }
+
+  @override
+  String uiStorageCannotSave(String p0) {
+    return '$p0 には保存できません。別のフォルダを選んでください。';
+  }
+
+  @override
+  String get uiYou => 'あなた';
+
+  @override
+  String get uiAdd => '追加';
+
+  @override
+  String get uiYourEmail => 'メールアドレス';
+
+  @override
+  String get uiAboutLegalese => '© 2026 Zap の作者';
+
+  @override
+  String get uiDeleteConfirmPhrase => '削除';
+
+  @override
+  String uiTypePhrase(String p0) {
+    return '$p0 と入力';
+  }
+
+  @override
+  String uiDeleteAccountConfirmBody(String p0) {
+    return 'アカウント、プロフィール、転送のメタデータが完全に削除されます。最後の操作を有効にするには $p0 と入力してください。';
+  }
 }

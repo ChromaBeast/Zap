@@ -67,7 +67,8 @@ class _StubFriendsService extends FriendsService {
   AppSignalList<Friend> get friends => roster.signal;
 }
 
-class _StubDirectTransferService extends Fake implements DirectTransferService {}
+class _StubDirectTransferService extends Fake
+    implements DirectTransferService {}
 
 class _StubOrchestration extends Fake implements TransferOrchestrationService {
   @override
@@ -88,7 +89,8 @@ class _StubOrchestration extends Fake implements TransferOrchestrationService {
     required String recipientDeviceId,
     required String fileName,
     required Future<void> Function() send,
-  }) async => false;
+  }) async =>
+      false;
 
   @override
   void markRequestResolved(String requestId) {}

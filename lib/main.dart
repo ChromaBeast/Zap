@@ -13,7 +13,8 @@ Future<void> main() async {
     // Zone-guarded errors bypass the FlutterError/PlatformDispatcher handlers,
     // so persist them to the desktop log file explicitly (no-op off desktop).
     DesktopErrorLog.recordUncaught(error, stack);
-    if (CapabilityDetector.hasFirebaseCrashlyticsSupport() && Firebase.apps.isNotEmpty) {
+    if (CapabilityDetector.hasFirebaseCrashlyticsSupport() &&
+        Firebase.apps.isNotEmpty) {
       FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
     }
     Zap.log('Uncaught zone error: $error', error: error, stackTrace: stack);

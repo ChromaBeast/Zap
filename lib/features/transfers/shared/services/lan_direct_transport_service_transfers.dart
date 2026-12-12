@@ -71,8 +71,7 @@ extension LanDirectTransportServiceTransfers on LanDirectTransportService {
         progress: notificationProgress,
         detail: AppCopy.text('uif0a4409', [
           (speedLabel).toString(),
-          (TransferProgressFormatting.eta(snapshot.estimatedSecondsRemaining))
-              .toString()
+          (TransferProgressFormatting.etaFor(snapshot)).toString()
         ]),
       ));
     }

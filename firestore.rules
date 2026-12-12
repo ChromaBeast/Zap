@@ -69,6 +69,16 @@ service cloud.firestore {
         (data[key] is string && data[key].size() <= maxSize);
     }
 
+    function visibilityValues() {
+      // discoverable_by_exact_email and hidden are what the app writes;
+      // friends_only is honoured by the callables and the profile rule.
+      return ['discoverable_by_exact_email', 'hidden', 'friends_only'];
+    }
+
+    function optionalTimestamp(data, key) {
+      return !(key in data) || data[key] == null || data[key] is timestamp;
+    }
+
     function optionalBool(data, key) {
       return !(key in data) || data[key] == null || data[key] is bool;
     }
@@ -82,6 +92,8 @@ service cloud.firestore {
         optionalString(data, 'searchableEmail', 320) &&
         optionalString(data, 'displayName', 100) &&
         optionalString(data, 'visibility', 40) &&
+        (!('visibility' in data) || data.visibility == null ||
+          data.visibility in visibilityValues()) &&
         optionalString(data, 'photoURL', 2048) &&
         (!('photoURL' in data) || data.photoURL == null ||
           data.photoURL.matches('https://.*')) &&
@@ -99,6 +111,37 @@ service cloud.firestore {
     function onlyKeysOnUpdate(allowed) {
       return request.resource.data.diff(resource.data).affectedKeys()
         .hasOnly(allowed);
+    }
+
+    function blockedRecordKeys() {
+      return ['blockedUid', 'email', 'displayName', 'blockedAt'];
+    }
+
+    // Block records are written by the BlockUser callable; an owner may only
+    // keep them to that shape and to small values.
+    function blockedRecordValid(blockedUid) {
+      let data = request.resource.data;
+      return optionalString(data, 'email', 320) &&
+        optionalString(data, 'displayName', 200) &&
+        (!('blockedUid' in data) || data.blockedUid == blockedUid) &&
+        optionalTimestamp(data, 'blockedAt');
+    }
+
+    function inviteRecordKeys() {
+      return ['email', 'normalizedEmail', 'status', 'inviteCount',
+        'lastInvitedAt', 'updatedAt'];
+    }
+
+    function inviteRecordValid() {
+      let data = request.resource.data;
+      return optionalString(data, 'email', 320) &&
+        optionalString(data, 'normalizedEmail', 320) &&
+        optionalString(data, 'status', 40) &&
+        (!('inviteCount' in data) || data.inviteCount == null ||
+          (data.inviteCount is number && data.inviteCount >= 0 &&
+            data.inviteCount <= 1000000)) &&
+        optionalTimestamp(data, 'lastInvitedAt') &&
+        optionalTimestamp(data, 'updatedAt');
     }
 
     function userVisibility(userId) {
@@ -186,11 +229,21 @@ service cloud.firestore {
       }
 
       match /blockedUsers/{blockedUid} {
-        allow read, create, update, delete: if isOwner(userId);
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          onlyKeysOnCreate(blockedRecordKeys()) &&
+          blockedRecordValid(blockedUid);
+        allow update: if isOwner(userId) &&
+          onlyKeysOnUpdate(blockedRecordKeys()) &&
+          blockedRecordValid(blockedUid);
       }
 
       match /inviteRecords/{inviteId} {
-        allow read, create, update, delete: if isOwner(userId);
+        allow read, delete: if isOwner(userId);
+        allow create: if isOwner(userId) && inviteId.size() <= 320 &&
+          onlyKeysOnCreate(inviteRecordKeys()) && inviteRecordValid();
+        allow update: if isOwner(userId) &&
+          onlyKeysOnUpdate(inviteRecordKeys()) && inviteRecordValid();
       }
 
       match /incomingRequests/{fromUserId} {

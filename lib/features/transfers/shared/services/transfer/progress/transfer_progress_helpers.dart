@@ -1,6 +1,19 @@
 import 'dart:async';
 import 'dart:collection';
 
+import 'package:zap/l10n/app_copy.dart';
+
+/// What an ETA readout can honestly say.
+enum TransferEtaState {
+  /// Too few samples to know the speed yet.
+  calculating,
+
+  /// A smoothed speed exists; the ETA is meaningful.
+  estimating,
+
+  /// No bytes arrived for longer than the stall threshold.
+  stalled,
+}
 
 class TransferProgressSnapshot {
   const TransferProgressSnapshot({
@@ -11,7 +24,13 @@ class TransferProgressSnapshot {
     required this.transferredBytes,
     required this.totalBytes,
     this.rttMs,
+    this.smoothedSpeedBps = 0,
+    this.etaState = TransferEtaState.calculating,
   });
+
+  /// Exponentially smoothed speed; the ETA is computed from it.
+  final int smoothedSpeedBps;
+  final TransferEtaState etaState;
 
   final int currentSpeedBps;
   final int averageSpeedBps;
@@ -38,7 +57,18 @@ class TransferProgressWindowSampler {
   TransferProgressWindowSampler({
     this.currentWindow = const Duration(milliseconds: 250),
     this.averageWindow = const Duration(seconds: 5),
+    this.stallThreshold = const Duration(seconds: 5),
+    this.smoothing = 0.3,
   });
+
+  /// No byte progress for this long (before completion) counts as stalled.
+  final Duration stallThreshold;
+
+  /// EMA weight of the newest speed reading, in (0, 1].
+  final double smoothing;
+  double _emaBps = 0;
+  int? _lastBytes;
+  int _lastAdvanceMs = 0;
 
   final Duration currentWindow;
   final Duration averageWindow;
@@ -59,10 +89,24 @@ class TransferProgressWindowSampler {
       transferredBytes: normalizedTransferred,
     ));
     _prune(timestampMs);
+    if (_lastBytes == null || normalizedTransferred != _lastBytes) {
+      _lastAdvanceMs = timestampMs;
+    }
+    _lastBytes = normalizedTransferred;
+    final stalled = normalizedTransferred < normalizedTotal &&
+        timestampMs - _lastAdvanceMs > stallThreshold.inMilliseconds;
 
     final currentSpeed = _speedForWindow(currentWindow, timestampMs);
     final averageSpeed = _speedForWindow(averageWindow, timestampMs);
-    final effectiveSpeed = currentSpeed > 0 ? currentSpeed : averageSpeed;
+    final instantSpeed = currentSpeed > 0 ? currentSpeed : averageSpeed;
+    if (stalled) {
+      _emaBps = 0;
+    } else if (instantSpeed > 0) {
+      _emaBps = _emaBps <= 0
+          ? instantSpeed.toDouble()
+          : smoothing * instantSpeed + (1 - smoothing) * _emaBps;
+    }
+    final effectiveSpeed = _emaBps.round();
     final remainingBytes =
         (normalizedTotal - normalizedTransferred).clamp(0, 1 << 62);
     final etaSeconds = effectiveSpeed <= 0
@@ -80,10 +124,21 @@ class TransferProgressWindowSampler {
       transferredBytes: normalizedTransferred,
       totalBytes: normalizedTotal,
       rttMs: rttMs,
+      smoothedSpeedBps: effectiveSpeed,
+      etaState: stalled
+          ? TransferEtaState.stalled
+          : effectiveSpeed > 0
+              ? TransferEtaState.estimating
+              : TransferEtaState.calculating,
     );
   }
 
-  void reset() => _samples.clear();
+  void reset() {
+    _samples.clear();
+    _emaBps = 0;
+    _lastBytes = null;
+    _lastAdvanceMs = 0;
+  }
 
   void _prune(int nowMs) {
     final cutoff = nowMs - averageWindow.inMilliseconds;
@@ -144,6 +199,19 @@ class TransferProgressFormatting {
       return '${(bytesPerSecond / 1024).toStringAsFixed(0)} KB/s';
     }
     return '$bytesPerSecond B/s';
+  }
+
+  /// "Calculating…" before a speed is known, "Stalled" when bytes stopped,
+  /// otherwise [eta]. Never prints "ETA 0 s".
+  static String etaFor(TransferProgressSnapshot snapshot) {
+    switch (snapshot.etaState) {
+      case TransferEtaState.calculating:
+        return AppCopy.text('uiCalculating');
+      case TransferEtaState.stalled:
+        return AppCopy.text('uiStalled');
+      case TransferEtaState.estimating:
+        return eta(snapshot.estimatedSecondsRemaining);
+    }
   }
 
   static String eta(int seconds) {

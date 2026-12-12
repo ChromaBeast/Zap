@@ -146,8 +146,7 @@ Future<void> _resolveDirectory(Directory? override) async {
   _logDirectory = Directory(p.join(baseDir.path, 'logs'));
   await _logDirectory!.create(recursive: true);
   _activeFile = File(p.join(_logDirectory!.path, _logBaseName));
-  _activeBytes =
-      await _activeFile!.exists() ? await _activeFile!.length() : 0;
+  _activeBytes = await _activeFile!.exists() ? await _activeFile!.length() : 0;
 }
 
 void _enqueue({

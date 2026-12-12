@@ -95,7 +95,12 @@ class _QrIdentityCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppTokens.space16),
-            AppQRDisplay(data: qrData.data!, size: qrSize, branded: true),
+            Semantics(
+              label: AppCopy.text('uiQrConnectLabel'),
+              image: true,
+              child:
+                  AppQRDisplay(data: qrData.data!, size: qrSize, branded: true),
+            ),
           ],
         ),
       ),

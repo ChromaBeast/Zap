@@ -67,9 +67,9 @@ class WebRTCNativeChunkCipher implements WebRTCChunkCipher, Finalizable {
   }) {
     return Future<Uint8List>.sync(() {
       if (frame.length < _frameHeaderBytes) {
-        throw StateError(const FormatException(
-                'Encrypted WebRTC chunk frame is too short.')
-            .toString());
+        throw StateError(
+            const FormatException('Encrypted WebRTC chunk frame is too short.')
+                .toString());
       }
       return _run(
         seal: false,
@@ -104,8 +104,8 @@ class WebRTCNativeChunkCipher implements WebRTCChunkCipher, Finalizable {
     final base = _scratch.pointer;
 
     final call = seal ? _lib.sealFrame : _lib.openFrame;
-    final rc = call(_handle, base + inputAt, input.length, base,
-        base + aadAt, aad.length, base + outputAt, outputLength);
+    final rc = call(_handle, base + inputAt, input.length, base, base + aadAt,
+        aad.length, base + outputAt, outputLength);
     if (rc == nativeOk) {
       final output = view.sublist(outputAt, total);
       // Copied out; leave no plaintext staged between chunks.

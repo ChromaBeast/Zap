@@ -20,8 +20,8 @@ void main() {
   test('fails open when every route would be disabled', () {
     final all = ['lan_socket', 'webrtc_direct'];
     expect(
-      withoutDisabledRoutes<String>(all, {'lan_socket', 'webrtc_direct'},
-          (id) => id),
+      withoutDisabledRoutes<String>(
+          all, {'lan_socket', 'webrtc_direct'}, (id) => id),
       all,
     );
   });

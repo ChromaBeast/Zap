@@ -101,10 +101,13 @@ void main() {
   testWidgets('batch mode lists every file with its size and total',
       (tester) async {
     await pumpHost(tester);
-    TransferProofSheet.showForBatch('Holiday photos', [
-      _entry(id: 'h-1', fileName: 'alpha.pdf', fileSize: 1024),
-      _entry(id: 'h-2', fileName: 'beta.jpg', fileSize: 2048),
-    ], null);
+    TransferProofSheet.showForBatch(
+        'Holiday photos',
+        [
+          _entry(id: 'h-1', fileName: 'alpha.pdf', fileSize: 1024),
+          _entry(id: 'h-2', fileName: 'beta.jpg', fileSize: 2048),
+        ],
+        null);
     await tester.pumpAndSettle();
 
     expect(find.text('Batch summary'), findsOneWidget);
@@ -144,10 +147,13 @@ void main() {
   testWidgets('long batch file names ellipsize on one line', (tester) async {
     final longName = '${'l' * 70}.pdf';
     await pumpHost(tester);
-    TransferProofSheet.showForBatch('Docs', [
-      _entry(id: 'h-1', fileName: longName),
-      _entry(id: 'h-2', fileName: 'beta.jpg'),
-    ], null);
+    TransferProofSheet.showForBatch(
+        'Docs',
+        [
+          _entry(id: 'h-1', fileName: longName),
+          _entry(id: 'h-2', fileName: 'beta.jpg'),
+        ],
+        null);
     await tester.pumpAndSettle();
 
     final rowText = tester.widget<Text>(find.text(longName));
@@ -179,8 +185,7 @@ GoRouter _testRouter() {
       ),
       GoRoute(
         path: AppRoutes.fileDetails,
-        builder: (_, __) =>
-            const Scaffold(body: Text('file-details-route')),
+        builder: (_, __) => const Scaffold(body: Text('file-details-route')),
       ),
       GoRoute(
         path: AppRoutes.fileSelection,

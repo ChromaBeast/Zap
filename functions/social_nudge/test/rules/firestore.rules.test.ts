@@ -163,6 +163,92 @@ describe("public profile visibility", () => {
   });
 });
 
+describe("visibility values", () => {
+  it("accepts the values the app and callables use", async () => {
+    for (const visibility of [
+      "discoverable_by_exact_email",
+      "hidden",
+      "friends_only",
+    ]) {
+      await assertSucceeds(fs("alice").doc("users/alice").set({ visibility }));
+      await assertSucceeds(fs("alice").doc("users/alice/public/profile")
+        .set({ visibility }));
+    }
+  });
+
+  it("rejects any other value", async () => {
+    for (const visibility of ["public", "everyone", "", "HIDDEN"]) {
+      await assertFails(fs("alice").doc("users/alice").set({ visibility }));
+      await assertFails(fs("alice").doc("users/alice/public/profile")
+        .set({ visibility }));
+    }
+    await assertFails(fs("alice").doc("users/alice").set({ visibility: 1 }));
+  });
+});
+
+describe("blockedUsers records", () => {
+  const path = "users/alice/blockedUsers/bob";
+
+  it("accepts the shape BlockUser writes", async () => {
+    await assertSucceeds(fs("alice").doc(path).set({
+      blockedUid: "bob",
+      email: "bob@example.com",
+      displayName: "Bob",
+      blockedAt: new Date(),
+    }));
+  });
+
+  it("rejects unknown keys, a mismatched uid and oversized values", async () => {
+    await assertFails(fs("alice").doc(path).set({ note: "x" }));
+    await assertFails(fs("alice").doc(path).set({ blockedUid: "eve" }));
+    await assertFails(fs("alice").doc(path).set({ email: "e".repeat(321) }));
+    await assertFails(fs("alice").doc(path).set({ displayName: "d".repeat(201) }));
+    await assertFails(fs("alice").doc(path).set({ blockedAt: "yesterday" }));
+  });
+
+  it("stays owner-only, and owners can still unblock", async () => {
+    await seed((db) => db.doc(path).set({ blockedUid: "bob" }));
+    await assertFails(fs("mallory").doc(path).get());
+    await assertFails(fs("bob").doc(path).delete());
+    await assertSucceeds(fs("alice").doc(path).get());
+    await assertSucceeds(fs("alice").doc(path).delete());
+  });
+});
+
+describe("inviteRecords", () => {
+  const path = "users/alice/inviteRecords/bob@example.com";
+  const record = (over: Record<string, unknown> = {}) => ({
+    email: "bob@example.com",
+    normalizedEmail: "bob@example.com",
+    status: "shared",
+    inviteCount: 1,
+    lastInvitedAt: new Date(),
+    updatedAt: new Date(),
+    ...over,
+  });
+
+  it("accepts the record the app writes, including a merge update", async () => {
+    await assertSucceeds(fs("alice").doc(path).set(record()));
+    await assertSucceeds(fs("alice").doc(path)
+      .set({ inviteCount: 2, updatedAt: new Date() }, { merge: true }));
+  });
+
+  it("rejects unknown keys and oversized or mistyped values", async () => {
+    await assertFails(fs("alice").doc(path).set(record({ blob: "x" })));
+    await assertFails(fs("alice").doc(path).set(record({ email: "e".repeat(321) })));
+    await assertFails(fs("alice").doc(path).set(record({ status: "s".repeat(41) })));
+    await assertFails(fs("alice").doc(path).set(record({ inviteCount: -1 })));
+    await assertFails(fs("alice").doc(path).set(record({ inviteCount: "1" })));
+    await assertFails(fs("alice").doc(path).set(record({ updatedAt: "now" })));
+  });
+
+  it("rejects an oversized document id and other users", async () => {
+    await assertFails(fs("alice")
+      .doc(`users/alice/inviteRecords/${"a".repeat(321)}`).set(record()));
+    await assertFails(fs("mallory").doc(path).set(record()));
+  });
+});
+
 describe("friends and requests", () => {
   it("blocks client creation of friends and requests", async () => {
     await assertFails(fs("alice").doc("users/alice/friends/bob").set({}));

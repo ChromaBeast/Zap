@@ -1,7 +1,8 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, TargetPlatform;
 import 'package:zap/shared/state/zap.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:zap/shared/services/system/app_update/app_update_models.dart';

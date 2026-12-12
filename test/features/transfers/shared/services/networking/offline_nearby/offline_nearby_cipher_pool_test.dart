@@ -15,18 +15,28 @@ void main() {
         nonce[0] = i;
         final bytes = Uint8List.fromList([i, i + 1, i + 2]);
         final encrypted = await pool.encrypt(
-          key: key, bytes: bytes, nonce: nonce, aad: aad,
+          key: key,
+          bytes: bytes,
+          nonce: nonce,
+          aad: aad,
         );
         final decrypted = await pool.decrypt(
-          key: key, bytes: encrypted[1], nonce: encrypted[0],
-          aad: aad, mac: encrypted[2],
+          key: key,
+          bytes: encrypted[1],
+          nonce: encrypted[0],
+          aad: aad,
+          mac: encrypted[2],
         );
         expect(decrypted.single, bytes);
         final damaged = Uint8List.fromList(encrypted[1]);
         damaged[0] ^= 1;
         await expectLater(
-          pool.decrypt(key: key, bytes: damaged, nonce: encrypted[0],
-              aad: aad, mac: encrypted[2]),
+          pool.decrypt(
+              key: key,
+              bytes: damaged,
+              nonce: encrypted[0],
+              aad: aad,
+              mac: encrypted[2]),
           throwsA(isA<SecretBoxAuthenticationError>()),
         );
       }

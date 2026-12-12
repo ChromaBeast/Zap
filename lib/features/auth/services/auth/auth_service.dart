@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/services/system/analytics/telemetry_consent.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/app/bindings/authenticated_session_binding.dart';
 import 'package:zap/app/providers/feature_providers.dart';
@@ -217,6 +218,8 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
     }
   }
 
+  static const Duration _signOutCleanupTimeout = Duration(seconds: 5);
+
   Future<void> signOut() async {
     Zap.log('Auth lifecycle: sign-out started');
     // Fix #7: signal DeviceService to set isOnline=false before disconnecting
@@ -225,8 +228,13 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
     try {
       if (Zap.isRegistered<DeviceService>()) {
         final devices = Zap.find<DeviceService>();
-        await devices.goOffline();
-        await devices.removeCurrentDevice();
+        // Bounded: offline, these writes may never complete and would
+        // otherwise keep the user signed in forever.
+        await (() async {
+          await devices.goOffline();
+          await devices.removeCurrentDevice();
+        })()
+            .timeout(_signOutCleanupTimeout);
       }
     } catch (e) {
       Zap.log('Error setting offline status: $e');
@@ -235,7 +243,9 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
     // Clear FCM token from database before signing out
     if (Zap.isRegistered<NotificationService>()) {
       try {
-        await Zap.find<NotificationService>().clearFcmToken();
+        await Zap.find<NotificationService>()
+            .clearFcmToken()
+            .timeout(_signOutCleanupTimeout);
         Zap.find<NotificationService>().cleanup();
       } catch (e) {
         Zap.log('Error clearing FCM token on logout: $e');
@@ -249,6 +259,9 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
     // nothing: prefs/caches, secrets, then in-memory singletons.
     try {
       await GetStorage().erase();
+      // erase() resets consent to unset (= off); Firebase persists its own
+      // collection flags natively, so push the reset value to the SDKs too.
+      await TelemetryConsent.apply();
     } catch (e) {
       Zap.log('Error clearing local prefs on logout: $e');
     }

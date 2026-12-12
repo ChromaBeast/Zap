@@ -45,7 +45,7 @@ class BulkActionBar extends StatelessWidget {
                 if (onShare != null)
                   _BulkAction(
                     icon: LucideIcons.share_2,
-                    label: AppCopy.translate('Share'),
+                    label: AppCopy.text('ui4f856dd8'),
                     color: AppTokens.textFor(context),
                     onTap: onShare!,
                   ),

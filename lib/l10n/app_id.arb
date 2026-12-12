@@ -1259,5 +1259,166 @@
   "uiChecklistGetStarted": "Ayo kita siapkan!",
   "uiThemeMatchDevice": "Ikuti perangkat",
   "uiThemeMatchDeviceHint": "Terang atau gelap, mengikuti perangkat Anda",
-  "uiLanguageMatchDevice": "Bahasa perangkat"
+  "uiLanguageMatchDevice": "Bahasa perangkat",
+  "uiRiskyFilesWarning": "Beberapa file dapat menjalankan kode di perangkat Anda (misalnya .apk atau .exe). Terima hanya jika Anda memercayai pengirimnya.",
+  "uiTransferFromSender": "Dari {p0}",
+  "@uiTransferFromSender": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAlwaysAcceptFrom": "Selalu terima dari {p0}",
+  "@uiAlwaysAcceptFrom": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSomeone": "Seseorang",
+  "uiThisFriend": "teman ini",
+  "uiDeclineFailed": "Tidak dapat menolak permintaan",
+  "uiShareUsageDataTitle": "Bagikan data penggunaan?",
+  "uiShareUsageDataBody": "Laporan kerusakan anonim dan statistik penggunaan membantu kami memperbaiki bug. File Anda tidak pernah disertakan. Anda dapat mengubahnya kapan saja di Pengaturan.",
+  "uiNotNow": "Nanti saja",
+  "uiAllow": "Izinkan",
+  "uiOpenWithDefaultApp": "Buka dengan aplikasi default",
+  "uiSendWithAnotherApp": "Kirim dengan aplikasi lain",
+  "uiSendRequest": "Kirim permintaan",
+  "uiResendMessageCopied": "Pesan disalin. Tempel dan kirim ke pengirim.",
+  "uiCopyResendRequest": "Salin permintaan kirim ulang",
+  "uiResendRequestNamed": "{p0}, \"{p1}\" tidak selesai diterima di perangkat saya. Bisakah kamu mengirimnya lagi? Zap melanjutkan dari titik terakhir.",
+  "@uiResendRequestNamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uiResendRequestUnnamed": "\"{p0}\" tidak selesai diterima di perangkat saya. Bisakah kamu mengirimnya lagi? Zap melanjutkan dari titik terakhir.",
+  "@uiResendRequestUnnamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAskNameToSendAgain": "Minta {p0} mengirimnya lagi.",
+  "@uiAskNameToSendAgain": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiConnectionDroppedBeforeFinish": "Koneksi terputus sebelum file ini selesai.",
+  "uiStalled": "Macet",
+  "uiCalculating": "Menghitung…",
+  "uiBulkRemovedOne": "1 dihapus dari riwayat",
+  "uiBulkRemovedOther": "{p0} dihapus dari riwayat",
+  "@uiBulkRemovedOther": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiBulkRemovedFailed": "{p0} dihapus, {p1} gagal",
+  "@uiBulkRemovedFailed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uiBulkSkippedOne": "1 dilewati: file tidak lagi ada di perangkat ini",
+  "uiBulkSkippedOther": "{p0} dilewati: file tidak lagi ada di perangkat ini",
+  "@uiBulkSkippedOther": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSearchHistory": "Cari riwayat",
+  "uiSharedStat": "Dibagikan",
+  "uiFileKindImage": "Gambar",
+  "uiFileKindVideo": "Video",
+  "uiFileKindDocument": "Dokumen",
+  "uiFileKindArchive": "Arsip",
+  "uiFileKindFile": "File",
+  "uiSelect": "Pilih",
+  "uiReview": "Tinjau",
+  "uiWaitingForYourDecision": "Menunggu keputusan Anda",
+  "uiLocalConnectionUnavailableDetail": "Koneksi lokal tidak tersedia. Pilih perangkat terdekat di Wi-Fi yang sama atau gunakan Internet.",
+  "uiCouldNotSignOut": "Tidak dapat keluar. Coba lagi.",
+  "uiAddFriendCodeOnlyId": "Kode ini hanya berisi ID. Minta mereka membagikan @handle-nya, lalu cari di sini.",
+  "uiAddFriendScanMismatch": "Orang ini tidak cocok dengan kode yang dipindai. Tidak ada permintaan yang dikirim.",
+  "uiAddPersonTitle": "Tambahkan {p0}?",
+  "@uiAddPersonTitle": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAddPersonBody": "Zap akan mengirim permintaan pertemanan kepadanya. Pastikan ini orang yang benar.",
+  "uiFriendCodeScanHint": "Ini kode teman. Gunakan Cari orang untuk menambahkan teman.",
+  "uiTorchOff": "Matikan senter",
+  "uiTorchOn": "Nyalakan senter",
+  "uiShareConnectionLink": "Bagikan tautan koneksi",
+  "uiQrConnectLabel": "Kode QR untuk terhubung dengan perangkat ini",
+  "uiInternetLimitBanner": "Lebih dari {p0}: kirim lewat Wi-Fi atau perangkat terdekat, atau pengiriman lewat internet akan gagal.",
+  "@uiInternetLimitBanner": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiStorageNoSpace": "Ruang tidak cukup di {p0}: pilih folder lain.",
+  "@uiStorageNoSpace": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiStorageCannotSave": "Tidak dapat menyimpan ke {p0}: pilih folder lain.",
+  "@uiStorageCannotSave": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiYou": "Anda",
+  "uiAdd": "Tambah",
+  "uiYourEmail": "email Anda",
+  "uiAboutLegalese": "© 2026 Penulis Zap",
+  "uiDeleteConfirmPhrase": "HAPUS",
+  "uiTypePhrase": "Ketik {p0}",
+  "@uiTypePhrase": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDeleteAccountConfirmBody": "Ini akan menghapus permanen akun, profil, dan metadata transfer Anda. Ketik {p0} untuk membuka tindakan terakhir.",
+  "@uiDeleteAccountConfirmBody": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  }
 }

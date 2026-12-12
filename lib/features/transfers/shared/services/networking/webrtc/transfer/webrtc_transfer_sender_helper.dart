@@ -219,7 +219,9 @@ extension WebRTCTransferSenderHelper on WebRTCManager {
       fileSizeBytes: size,
       durationMs: session.outgoingStartedAt == null
           ? null
-          : DateTime.now().difference(session.outgoingStartedAt!).inMilliseconds,
+          : DateTime.now()
+              .difference(session.outgoingStartedAt!)
+              .inMilliseconds,
       isSender: true,
     ));
     _resetAppLayerCrypto(session, transferId: effectiveTransferId);

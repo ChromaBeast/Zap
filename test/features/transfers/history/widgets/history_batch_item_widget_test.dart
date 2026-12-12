@@ -91,8 +91,7 @@ void main() {
     expect(find.text('Failed'), findsOneWidget);
   });
 
-  testWidgets('tapping the row opens the transfer proof sheet',
-      (tester) async {
+  testWidgets('tapping the row opens the transfer proof sheet', (tester) async {
     ignoreSheetTileDebugNoise();
     await pumpHost(tester, child: HistoryBatchItemWidget(items: _items()));
 

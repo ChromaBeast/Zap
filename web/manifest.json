@@ -2,11 +2,13 @@
     "name": "Zap",
     "short_name": "Zap",
     "start_url": ".",
+    "id": "/",
+    "scope": ".",
     "display": "standalone",
     "background_color": "#050814",
     "theme_color": "#050814",
     "description": "Zap is a direct file transfer app for your devices, trusted friends, and nearby peers.",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
@@ -30,6 +32,24 @@
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"
+        }
+    ],
+    "categories": [
+        "utilities",
+        "productivity"
+    ],
+    "shortcuts": [
+        {
+            "name": "Open Zap",
+            "short_name": "Zap",
+            "url": ".",
+            "icons": [
+                {
+                    "src": "icons/Icon-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
         }
     ]
 }

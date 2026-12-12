@@ -240,6 +240,7 @@ void main() {
     expect(service.queue, isEmpty);
   });
 }
+
 Future<void> settle() async {
   for (var i = 0; i < 25; i += 1) {
     await Future<void>.delayed(const Duration(milliseconds: 2));

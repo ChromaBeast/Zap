@@ -73,7 +73,8 @@ class ProfileFeatureState extends AppFeatureState {
     for (final entry in entries) {
       if (historyCategoryMatches(entry.fileName, HistoryCategory.videos)) {
         videos += entry.fileSize;
-      } else if (historyCategoryMatches(entry.fileName, HistoryCategory.images)) {
+      } else if (historyCategoryMatches(
+          entry.fileName, HistoryCategory.images)) {
         images += entry.fileSize;
       } else if (historyCategoryMatches(
           entry.fileName, HistoryCategory.documents)) {

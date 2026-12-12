@@ -1,6 +1,5 @@
 @Timeout(Duration(minutes: 3))
-@Skip(
-    'Manual benchmark, not a correctness test; run with '
+@Skip('Manual benchmark, not a correctness test; run with '
     '--run-skipped: see the doc comment below')
 library;
 
@@ -48,8 +47,8 @@ void main() {
     return nonce;
   }
 
-  Uint8List aadFor(int chunkIndex, int plainSize) => utf8.encoder
-      .convert('$transferId|$chunkIndex|$plainSize|$fileSize');
+  Uint8List aadFor(int chunkIndex, int plainSize) =>
+      utf8.encoder.convert('$transferId|$chunkIndex|$plainSize|$fileSize');
 
   String rate(int bytes, Duration elapsed) {
     final seconds = elapsed.inMicroseconds / Duration.microsecondsPerSecond;

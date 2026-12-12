@@ -1,5 +1,6 @@
 import * as admin from "firebase-admin";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
+import { enforceCallableRateLimit, friendActionWindows } from "./callable_rate_limit";
 import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
 import { endTransferSessionsBetween } from "./transfer_session_cleanup";
 
@@ -26,6 +27,12 @@ export const RemoveFriend = onCall(
         "Cannot remove yourself as a friend"
       );
     }
+
+    await enforceCallableRateLimit({
+      uid: requesterUid,
+      bucket: "friend_remove",
+      windows: friendActionWindows("friend removal"),
+    });
 
     const firestore = admin.firestore();
     const requesterFriendsRef = firestore

@@ -76,4 +76,3 @@ class TransferConnectionSubtype {
   static const String webrtcDirect = 'webrtc_direct';
   static const String webrtcRelay = 'webrtc_relay';
 }
-

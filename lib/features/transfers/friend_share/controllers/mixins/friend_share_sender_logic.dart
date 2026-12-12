@@ -155,7 +155,7 @@ extension FriendShareSenderLogic on FriendShareWorkflow {
         // The request is still pending, so keep the row live and cancellable.
         _update(id,
             status: 'Cancel failed',
-            detail: e.toString(),
+            detail: ErrorFeedbackMapper.toastDetail(e),
             phase: TransferUiPhase.waiting);
         _setAction(id);
       }

@@ -87,16 +87,31 @@ class SupportSettingsCard extends StatelessWidget {
             title: AppCopy.text('uid98ffb79'),
             subtitle: AppCopy.text('uie0635379'),
             trailing: const AppSettingsChevron(),
-            onTap: () => showAboutDialog(
-              context: context,
-              applicationName: 'Zap',
-              applicationVersion: '2.0.0',
-              applicationIcon: const FlutterLogo(size: 40),
-              applicationLegalese: '© 2026 Zap Authors',
-            ),
+            onTap: () => _showAbout(context),
           ),
         ],
       ),
+    );
+  }
+
+  /// The version comes from the same source as [AppVersionLabel].
+  Future<void> _showAbout(BuildContext context) async {
+    String? version;
+    try {
+      final info = await PackageInfo.fromPlatform();
+      version = info.buildNumber.isEmpty
+          ? info.version
+          : '${info.version}+${info.buildNumber}';
+    } catch (_) {
+      version = null;
+    }
+    if (!context.mounted) return;
+    showAboutDialog(
+      context: context,
+      applicationName: 'Zap',
+      applicationVersion: version,
+      applicationIcon: const FlutterLogo(size: 40),
+      applicationLegalese: AppCopy.text('uiAboutLegalese'),
     );
   }
 }

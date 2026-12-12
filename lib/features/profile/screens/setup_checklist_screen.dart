@@ -21,7 +21,8 @@ class SetupChecklistScreen extends StatefulWidget {
   State<SetupChecklistScreen> createState() => _SetupChecklistScreenState();
 }
 
-class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
+class _SetupChecklistScreenState extends State<SetupChecklistScreen>
+    with WidgetsBindingObserver {
   final PermissionService _permissions = Zap.find<PermissionService>();
   bool _loading = true;
   bool _storageGranted = false;
@@ -32,29 +33,48 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _refresh();
   }
 
-  Future<void> _refresh() async {
-    final notificationState =
-        await _permissions.getNotificationPermissionState();
-    final storageGranted = await _permissions.isStoragePermissionGranted();
-    final cameraGranted = await _permissions.isCameraPermissionGranted();
-    final nearbyBlocker = PlatformDetector.isAndroid
-        ? await const NearbyPermissions().check()
-        : NearbyBlocker.none;
-    final notificationsGranted =
-        notificationState == NotificationPermissionState.granted ||
-            notificationState == NotificationPermissionState.notRequired;
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
-    if (!mounted) return;
-    setState(() {
-      _storageGranted = storageGranted;
-      _cameraGranted = cameraGranted;
-      _notificationsGranted = notificationsGranted;
-      _nearbyBlocker = nearbyBlocker;
-      _loading = false;
-    });
+  Future<void> _refresh() async {
+    try {
+      final notificationState =
+          await _permissions.getNotificationPermissionState();
+      final storageGranted = await _permissions.isStoragePermissionGranted();
+      final cameraGranted = await _permissions.isCameraPermissionGranted();
+      final nearbyBlocker = PlatformDetector.isAndroid
+          ? await const NearbyPermissions().check()
+          : NearbyBlocker.none;
+      final notificationsGranted =
+          notificationState == NotificationPermissionState.granted ||
+              notificationState == NotificationPermissionState.notRequired;
+
+      if (!mounted) return;
+      setState(() {
+        _storageGranted = storageGranted;
+        _cameraGranted = cameraGranted;
+        _notificationsGranted = notificationsGranted;
+        _nearbyBlocker = nearbyBlocker;
+      });
+    } catch (e) {
+      Zap.log('SetupChecklist: refresh failed: $e');
+    } finally {
+      // Never leave the skeleton up if a permission probe throws.
+      if (mounted && _loading) setState(() => _loading = false);
+    }
+  }
+
+  /// Permissions are often changed in system settings; re-check on return.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh();
   }
 
   Future<void> _fixNearby() async {

@@ -1259,5 +1259,166 @@
   "uiChecklistGetStarted": "セットアップを始めましょう！",
   "uiThemeMatchDevice": "端末に合わせる",
   "uiThemeMatchDeviceHint": "端末の設定に合わせてライトまたはダーク",
-  "uiLanguageMatchDevice": "端末の言語"
+  "uiLanguageMatchDevice": "端末の言語",
+  "uiRiskyFilesWarning": "一部のファイルは端末上でコードを実行する可能性があります（例：.apk、.exe）。送信者を信頼できる場合のみ受け入れてください。",
+  "uiTransferFromSender": "{p0} から",
+  "@uiTransferFromSender": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAlwaysAcceptFrom": "{p0} からは常に受け入れる",
+  "@uiAlwaysAcceptFrom": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSomeone": "誰か",
+  "uiThisFriend": "このフレンド",
+  "uiDeclineFailed": "リクエストを辞退できませんでした",
+  "uiShareUsageDataTitle": "利用状況データを共有しますか？",
+  "uiShareUsageDataBody": "匿名のクラッシュレポートと利用統計は、不具合の修正に役立ちます。ファイルが含まれることはありません。設定でいつでも変更できます。",
+  "uiNotNow": "今はしない",
+  "uiAllow": "許可",
+  "uiOpenWithDefaultApp": "既定のアプリで開く",
+  "uiSendWithAnotherApp": "別のアプリで送信",
+  "uiSendRequest": "リクエストを送信",
+  "uiResendMessageCopied": "メッセージをコピーしました。送信者に貼り付けて送ってください。",
+  "uiCopyResendRequest": "再送リクエストをコピー",
+  "uiResendRequestNamed": "{p0}、「{p1}」が最後まで届きませんでした。もう一度送っていただけますか？Zap は中断した場所から再開します。",
+  "@uiResendRequestNamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uiResendRequestUnnamed": "「{p0}」が最後まで届きませんでした。もう一度送っていただけますか？Zap は中断した場所から再開します。",
+  "@uiResendRequestUnnamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAskNameToSendAgain": "{p0} さんにもう一度送ってもらってください。",
+  "@uiAskNameToSendAgain": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiConnectionDroppedBeforeFinish": "このファイルが完了する前に接続が切れました。",
+  "uiStalled": "停止中",
+  "uiCalculating": "計算中…",
+  "uiBulkRemovedOne": "履歴から1件を削除しました",
+  "uiBulkRemovedOther": "履歴から{p0}件を削除しました",
+  "@uiBulkRemovedOther": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiBulkRemovedFailed": "{p0}件を削除、{p1}件は失敗しました",
+  "@uiBulkRemovedFailed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uiBulkSkippedOne": "1件をスキップ: ファイルはこの端末にありません",
+  "uiBulkSkippedOther": "{p0}件をスキップ: ファイルはこの端末にありません",
+  "@uiBulkSkippedOther": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSearchHistory": "履歴を検索",
+  "uiSharedStat": "共有済み",
+  "uiFileKindImage": "画像",
+  "uiFileKindVideo": "動画",
+  "uiFileKindDocument": "ドキュメント",
+  "uiFileKindArchive": "アーカイブ",
+  "uiFileKindFile": "ファイル",
+  "uiSelect": "選択",
+  "uiReview": "確認",
+  "uiWaitingForYourDecision": "あなたの判断を待っています",
+  "uiLocalConnectionUnavailableDetail": "ローカル接続を利用できません。同じ Wi-Fi 上の近くのデバイスを選ぶか、インターネットを使用してください。",
+  "uiCouldNotSignOut": "サインアウトできませんでした。もう一度お試しください。",
+  "uiAddFriendCodeOnlyId": "このコードにはIDしか含まれていません。相手に @ハンドルを共有してもらい、ここで検索してください。",
+  "uiAddFriendScanMismatch": "この人物はスキャンしたコードと一致しません。リクエストは送信されませんでした。",
+  "uiAddPersonTitle": "{p0} を追加しますか？",
+  "@uiAddPersonTitle": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAddPersonBody": "Zap が相手にフレンドリクエストを送信します。正しい相手か確認してください。",
+  "uiFriendCodeScanHint": "これはフレンドコードです。「ユーザーを探す」からフレンドを追加してください。",
+  "uiTorchOff": "ライトをオフにする",
+  "uiTorchOn": "ライトをオンにする",
+  "uiShareConnectionLink": "接続リンクを共有",
+  "uiQrConnectLabel": "この端末と接続するための QR コード",
+  "uiInternetLimitBanner": "{p0} を超えています。Wi-Fi または近くのデバイスで送信してください。インターネット経由では失敗します。",
+  "@uiInternetLimitBanner": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiStorageNoSpace": "{p0} の空き容量が足りません。別のフォルダを選んでください。",
+  "@uiStorageNoSpace": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiStorageCannotSave": "{p0} には保存できません。別のフォルダを選んでください。",
+  "@uiStorageCannotSave": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiYou": "あなた",
+  "uiAdd": "追加",
+  "uiYourEmail": "メールアドレス",
+  "uiAboutLegalese": "© 2026 Zap の作者",
+  "uiDeleteConfirmPhrase": "削除",
+  "uiTypePhrase": "{p0} と入力",
+  "@uiTypePhrase": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDeleteAccountConfirmBody": "アカウント、プロフィール、転送のメタデータが完全に削除されます。最後の操作を有効にするには {p0} と入力してください。",
+  "@uiDeleteAccountConfirmBody": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  }
 }

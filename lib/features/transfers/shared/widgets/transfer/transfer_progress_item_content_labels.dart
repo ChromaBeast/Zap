@@ -48,7 +48,10 @@ String _formatEta(int seconds) {
           '${unit('uiDurationMinutes', remainingMin)}';
 }
 
-_TransferMetricsData _buildTransferProgressMetrics(ActiveTransfer transfer) {
+_TransferMetricsData _buildTransferProgressMetrics(
+  ActiveTransfer transfer, [
+  TransferEtaState? etaState,
+]) {
   final transferred = transfer.transferredBytes;
   final total = transfer.totalBytes;
   final speed = (transfer.averageSpeedBps ?? 0) > 0
@@ -65,7 +68,11 @@ _TransferMetricsData _buildTransferProgressMetrics(ActiveTransfer transfer) {
                   : 'uiTransferSendingNow')
               : '';
 
+  final running =
+      transfer.phase == TransferUiPhase.transferring && transfer.progress < 1.0;
+  final stalled = running && etaState == TransferEtaState.stalled;
   final speedLabel = transfer.phase == TransferUiPhase.transferring &&
+          !stalled &&
           speed != null &&
           speed > 0
       ? TransferProgressFormatting.speed(speed)
@@ -76,11 +83,19 @@ _TransferMetricsData _buildTransferProgressMetrics(ActiveTransfer transfer) {
   final etaText =
       canEstimate ? _formatEta(transfer.etaRemaining?.inSeconds ?? 0) : '';
 
+  // No estimate yet is "Calculating…", never a blank or a fake "0 s".
+  final etaLabel = stalled
+      ? AppCopy.text('uiStalled')
+      : etaText.isNotEmpty
+          ? AppCopy.text('uiTransferTimeLeft', [etaText])
+          : running && total != null && total > 0
+              ? AppCopy.text('uiCalculating')
+              : '';
+
   return _TransferMetricsData(
     bytesLabel: bytesLabel,
     speedLabel: speedLabel,
-    etaLabel:
-        etaText.isEmpty ? '' : AppCopy.text('uiTransferTimeLeft', [etaText]),
+    etaLabel: etaLabel,
   );
 }
 
@@ -122,6 +137,11 @@ String? _transferDetailFor(ActiveTransfer transfer) {
   final readable =
       detail == null ? null : ErrorFeedbackMapper.readableDetail(detail);
   if (readable != null) return readable;
+  final resendHint = transfer.isDownload ? askToResendHint(transfer) : null;
+  if (resendHint != null) {
+    return '${AppCopy.text('uiConnectionDroppedBeforeFinish')} '
+        '$resendHint';
+  }
   return AppCopy.text(transfer.isDownload
       ? 'uiTransferFailedReceiveHint'
       : 'uiTransferFailedSendHint');

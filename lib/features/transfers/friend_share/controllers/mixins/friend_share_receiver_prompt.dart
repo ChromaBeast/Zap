@@ -17,7 +17,7 @@ Future<void> _promptFriendShareRequestAcceptance(
       ? request.files
       : [
           TransferRequestFile(
-            fileName: request.fileName ?? 'Incoming file',
+            fileName: request.fileName ?? AppCopy.text('uiaf565765'),
             fileSize: request.fileSize ?? 0,
             senderTransferId: request.senderTransferId,
           ),
@@ -29,6 +29,7 @@ Future<void> _promptFriendShareRequestAcceptance(
     bytesNeeded: totalSize,
   );
   if (receivePrefs.shouldAutoAcceptFriend(request.senderId) &&
+      _friendFilesSafeToAutoAccept(files) &&
       initialHealth.writable &&
       initialHealth.enoughSpace) {
     _setFriendReceivePlan(
@@ -39,14 +40,15 @@ Future<void> _promptFriendShareRequestAcceptance(
     );
     _markFriendRequestAccepting(controller, request, requestTransferId);
     AppToast.success(
-      AppCopy.text('ui8abd0241',
-          [(request.senderName ?? 'your trusted friend').toString()]),
+      AppCopy.text('ui8abd0241', [
+        sanitizeSenderLabel(request.senderName, senderId: request.senderId),
+      ]),
       detail: AppCopy.text('ui38a50b10'),
     );
     await controller._acceptRequest(request, acceptedFiles: files);
     return;
   }
-  final (:decision, :senderGone) = await _decideFriendShareRequest(
+  final (:decision, :senderGone, :declined) = await _decideFriendShareRequest(
     controller,
     request,
     receivePrefs,
@@ -60,8 +62,13 @@ Future<void> _promptFriendShareRequestAcceptance(
     controller._transfers.remove(requestTransferId);
     return;
   }
-  if (decision == null) {
+  if (decision == null && declined) {
     await _declineFriendShareRequest(controller, request, requestTransferId);
+    return;
+  }
+  if (decision == null) {
+    // Dismissed without choosing: keep the request pending and re-promptable.
+    controller._upsertPendingRequestCard(request);
     return;
   }
 
@@ -89,9 +96,6 @@ Future<void> _acceptFriendShareDecision(
       request.senderId!,
       decision.rememberSenderTrust,
     );
-    if (decision.rememberSenderTrust && !receivePrefs.silentReceiveTrusted) {
-      receivePrefs.updateDefaults(silentReceiveTrusted: true);
-    }
   }
 
   final selectedFiles = files.where((file) {
@@ -107,7 +111,10 @@ Future<void> _acceptFriendShareDecision(
   if (!storageResult.writable || !storageResult.enoughSpace) {
     AppToast.error(
       AppCopy.text('ui708f6d67'),
-      detail: storageResult.errorMessage ?? AppCopy.text('ui9a8f1dc1'),
+      detail: storageRejectionDetail(
+        decision.destinationDirectory,
+        writable: storageResult.writable,
+      ),
     );
     unawaited(_promptFriendShareRequestAcceptance(controller, request));
     return;
@@ -163,10 +170,17 @@ void _markFriendRequestAccepting(
   controller._setActions(requestTransferId);
 }
 
+bool _friendFilesSafeToAutoAccept(List<TransferRequestFile> files) =>
+    AutoAcceptGuard.canAutoAccept(
+      fileNames: files.map((file) => file.fileName),
+      totalBytes: files.fold<int>(0, (sum, file) => sum + file.fileSize),
+    );
+
 /// The receiver's choice for the request: quick-accept builds it from the
-/// defaults, otherwise the dialog asks. A null decision with [senderGone]
-/// means the sender withdrew first.
-Future<({TransferAcceptDecision? decision, bool senderGone})>
+/// defaults (unless the files look risky or large), otherwise the dialog
+/// asks. A null decision with [senderGone] means the sender withdrew first;
+/// with [declined] the receiver tapped Decline; otherwise it was dismissed.
+Future<({TransferAcceptDecision? decision, bool senderGone, bool declined})>
     _decideFriendShareRequest(
   FriendShareWorkflow controller,
   TransferRequest request,
@@ -175,7 +189,7 @@ Future<({TransferAcceptDecision? decision, bool senderGone})>
   String initialDirectory,
   StorageHealthResult initialHealth,
 ) async {
-  if (receivePrefs.quickAccept) {
+  if (receivePrefs.quickAccept && _friendFilesSafeToAutoAccept(files)) {
     return (
       decision: TransferAcceptDecision(
         acceptedFileIds: files
@@ -186,15 +200,23 @@ Future<({TransferAcceptDecision? decision, bool senderGone})>
         rememberSenderTrust: false,
       ),
       senderGone: false,
+      declined: false,
     );
   }
   final totalSize = files.fold<int>(0, (sum, file) => sum + file.fileSize);
   final offer = _watchFriendShareOffer(controller, request);
+  var declined = false;
   final decision = await TransferAcceptDialog.show(
     titleText: files.length > 1
         ? AppCopy.text('ui1aeb17a2')
         : AppCopy.text('uiaf565765'),
-    senderLabel: 'From ${request.senderName ?? 'Someone'}',
+    senderLabel: AppCopy.text('uiTransferFromSender', [
+      sanitizeSenderLabel(
+        request.senderName,
+        senderId: request.senderId,
+        fallback: AppCopy.text('uiSomeone'),
+      ),
+    ]),
     summaryName: controller._requestSummaryName(request),
     sizeLabel: FileSizeFormatter.format(totalSize),
     fileOptions: files
@@ -213,13 +235,19 @@ Future<({TransferAcceptDecision? decision, bool senderGone})>
     availableBytes: initialHealth.availableBytes,
     rememberSenderLabel: request.senderId == null
         ? null
-        : 'Always accept from ${request.senderName ?? 'this friend'}',
+        : AppCopy.text('uiAlwaysAcceptFrom', [
+            sanitizeSenderLabel(
+              request.senderName,
+              fallback: AppCopy.text('uiThisFriend'),
+            ),
+          ]),
     initialRememberSender: receivePrefs.isFriendTrusted(request.senderId),
     dismissWhen: offer.gone,
+    onDeclined: () => declined = true,
   );
   final senderGone = offer.isGone;
   offer.dispose();
-  return (decision: decision, senderGone: senderGone);
+  return (decision: decision, senderGone: senderGone, declined: declined);
 }
 
 Future<void> _declineFriendShareRequest(
@@ -238,10 +266,26 @@ Future<void> _declineFriendShareRequest(
     phase: TransferUiPhase.cancelled,
   );
   controller._setActions(requestTransferId);
-  await controller._requestService.rejectRequest(request.id).whenComplete(() {
+  var failed = false;
+  try {
+    await controller._requestService.rejectRequest(request.id);
+  } catch (error) {
+    failed = true;
+    Zap.log('FriendShare: failed to decline request: $error');
+    AppToast.error(
+      AppCopy.text('uiDeclineFailed'),
+      detail: ErrorFeedbackMapper.toastDetail(error),
+    );
+  } finally {
     controller._requestActionsInFlight.remove(request.id);
-    controller._transfers.remove(requestTransferId);
-  });
+    if (failed) {
+      // Still pending on the server: bring the card back so it can be retried.
+      controller._handledRequestIds.remove(request.id);
+      controller._upsertPendingRequestCard(request);
+    } else {
+      controller._transfers.remove(requestTransferId);
+    }
+  }
 }
 
 /// Closes the accept dialog when the request record leaves "pending"

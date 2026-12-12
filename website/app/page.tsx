@@ -8,6 +8,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { siteUrl } from "@/lib/seo";
 import { getLatestRelease } from "@/lib/release";
 import {
   comparison,
@@ -32,14 +33,24 @@ export default async function HomePage() {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       name: "Zap",
-      url: "https://zap.sheershjaiswal.in/",
+      url: `${siteUrl}/`,
       description:
         "A direct file transfer app for Windows, macOS and Android. Send to your devices, friends or people nearby with no upload step.",
       applicationCategory: "UtilitiesApplication",
       operatingSystem: "Windows, macOS, Android",
       downloadUrl: "https://github.com/ChromaBeast/Zap/releases/latest",
       ...(release ? { softwareVersion: release.tag.replace(/^v/, "") } : {}),
-      image: "https://zap.sheershjaiswal.in/opengraph-image",
+      image: `${siteUrl}/opengraph-image`,
+      screenshot: screenshots.map((shot) => `${siteUrl}${shot.src}`),
+      featureList: [
+        "Send files directly between devices over the internet",
+        "Send to friends you have added",
+        "Send to nearby devices on the same Wi-Fi or hotspot without internet",
+        "Encrypted transfers with a SHA-256 checksum on every file",
+      ],
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      author: { "@type": "Person", name: "Sheersh Jaiswal", url: siteUrl },
+      publisher: { "@type": "Organization", name: "Zap", url: siteUrl, logo: `${siteUrl}/zap-mark.png` },
     },
     {
       "@context": "https://schema.org",
@@ -53,7 +64,7 @@ export default async function HomePage() {
   ];
 
   return (
-    <main>
+    <main id="main" tabIndex={-1}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
@@ -96,20 +107,25 @@ export default async function HomePage() {
             skips both.
           </p>
         </div>
-        <div className="compare" role="table" aria-label="Cloud link compared with Zap">
-          <div className="compare-row compare-head" role="row">
-            <span role="columnheader" />
-            <span role="columnheader">Cloud link</span>
-            <span role="columnheader">Zap</span>
-          </div>
-          {comparison.map((row) => (
-            <div className="compare-row" role="row" key={row.topic}>
-              <span role="rowheader" className="compare-topic">{row.topic}</span>
-              <span role="cell">{row.cloud}</span>
-              <span role="cell" className="compare-zap">{row.zap}</span>
-            </div>
-          ))}
-        </div>
+        <table className="compare">
+          <caption className="sr-only">Cloud link compared with Zap</caption>
+          <thead>
+            <tr>
+              <th scope="col"><span className="sr-only">Topic</span></th>
+              <th scope="col">Cloud link</th>
+              <th scope="col">Zap</th>
+            </tr>
+          </thead>
+          <tbody>
+            {comparison.map((row) => (
+              <tr key={row.topic}>
+                <th scope="row" className="compare-topic">{row.topic}</th>
+                <td data-label="Cloud link">{row.cloud}</td>
+                <td data-label="Zap" className="compare-zap">{row.zap}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </section>
 
       <section className="section container row" id="routes" aria-labelledby="routes-title">
@@ -146,13 +162,19 @@ export default async function HomePage() {
             width={1280}
             height={720}
             aria-label="Zap product demonstration"
+            aria-describedby="demo-description"
           >
             <source src="/media/zap-promo-720p.mp4" type="video/mp4" />
             Your browser does not support embedded video.{" "}
             <a href="/media/zap-promo-720p.mp4">Open the demonstration</a>.
           </video>
         </div>
-        <ul className="gallery" aria-label="Zap screenshots">
+        <p id="demo-description" className="sr-only">
+          A 20-second product demonstration of the Zap app. Screenshots of the
+          main screens, each with a text description, follow below.
+        </p>
+        <div className="gallery" role="region" aria-label="Zap screenshots, scrollable" tabIndex={0}>
+          <ul className="gallery-list">
           {screenshots.map((shot) => (
             <li key={shot.src}>
               <figure>
@@ -168,6 +190,7 @@ export default async function HomePage() {
             </li>
           ))}
         </ul>
+        </div>
       </section>
 
       <section className="section container row" id="how-it-works" aria-labelledby="how-title">

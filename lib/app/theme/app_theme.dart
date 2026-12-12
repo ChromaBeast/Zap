@@ -1,4 +1,6 @@
 import 'package:zap/core/theme/desktop_platform.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
@@ -68,6 +70,14 @@ class AppTheme {
       fontFamilyFallback: AppTokens.fontFamilyFallback,
       brightness: scheme.brightness,
       colorScheme: scheme,
+      pageTransitionsTheme: const PageTransitionsTheme(builders: {
+        TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.fuchsia: FadeForwardsPageTransitionsBuilder(),
+      }),
       scaffoldBackgroundColor: scheme.surface,
       cardColor: card,
       dividerColor: subtle,

@@ -4,6 +4,7 @@ import 'package:zap/features/profile/controllers/profile_feature_state.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/app_tokens.dart';
@@ -18,24 +19,6 @@ import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
-
-  Future<void> _logout(BuildContext context) async {
-    await Zap.dialog<void>(
-      AppConfirmDialog(
-        icon: LucideIcons.log_out,
-        titleText: AppCopy.text('ui88c6d8b5'),
-        contentText: AppCopy.text('ui114b5092'),
-        secondaryLabel: AppCopy.text('ui35afca3b'),
-        onSecondary: () => Zap.back(),
-        primaryLabel: AppCopy.text('ui88c6d8b5'),
-        onPrimary: () async {
-          Zap.back();
-          await Zap.find<AuthService>().signOut();
-          Zap.offAllNamed(AppRoutes.root);
-        },
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -56,10 +39,10 @@ class ProfileScreen extends ConsumerWidget {
           const SizedBox(width: AppTokens.space8),
         ],
       ),
-      body: AppSignalBuilder(() => _ProfileBody(
-            profileCtrl: profileCtrl,
-            logout: _logout,
-          )),
+      body: _ProfileBody(
+        profileCtrl: profileCtrl,
+        authService: ref.watch(authServiceProvider),
+      ),
     );
   }
 }
@@ -67,8 +50,13 @@ class ProfileScreen extends ConsumerWidget {
 class _LogoutButton extends StatelessWidget {
   final VoidCallback onTap;
   final bool fullWidth;
+  final bool busy;
 
-  const _LogoutButton({required this.onTap, this.fullWidth = false});
+  const _LogoutButton({
+    required this.onTap,
+    this.fullWidth = false,
+    this.busy = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -78,32 +66,110 @@ class _LogoutButton extends StatelessWidget {
       variant: AppButtonVariant.ghost,
       size: fullWidth ? AppButtonSize.md : AppButtonSize.sm,
       fullWidth: fullWidth,
-      onTap: onTap,
+      loading: busy,
+      onTap: busy ? null : onTap,
     );
   }
 }
 
-class _ProfileBody extends StatelessWidget {
-  const _ProfileBody({
-    required this.profileCtrl,
-    required this.logout,
-  });
+class _ProfileBody extends StatefulWidget {
+  const _ProfileBody({required this.profileCtrl, required this.authService});
 
   final ProfileFeatureState profileCtrl;
-  final Future<void> Function(BuildContext) logout;
+  final AuthService authService;
+
+  @override
+  State<_ProfileBody> createState() => _ProfileBodyState();
+}
+
+class _ProfileBodyState extends State<_ProfileBody> {
+  String? _handle;
+  bool _loggingOut = false;
+
+  ProfileFeatureState get profileCtrl => widget.profileCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadHandle();
+  }
+
+  /// Cached so [build] stays synchronous; null hides the @handle entirely.
+  Future<void> _loadHandle() async {
+    try {
+      final handle = await widget.authService.currentAccountHandle();
+      if (!mounted || handle == _handle) return;
+      setState(() => _handle = handle);
+    } catch (_) {
+      // Leave the handle hidden rather than showing a made-up one.
+    }
+  }
+
+  Future<void> _logout(BuildContext context) async {
+    if (_loggingOut) return;
+    await Zap.dialog<void>(
+      AppConfirmDialog(
+        icon: LucideIcons.log_out,
+        titleText: AppCopy.text('ui88c6d8b5'),
+        contentText: AppCopy.text('ui114b5092'),
+        secondaryLabel: AppCopy.text('ui35afca3b'),
+        onSecondary: () => Zap.back(),
+        primaryLabel: AppCopy.text('ui88c6d8b5'),
+        onPrimary: () {
+          Zap.back();
+          _performLogout();
+        },
+      ),
+    );
+  }
+
+  Future<void> _performLogout() async {
+    if (mounted) setState(() => _loggingOut = true);
+    try {
+      await widget.authService.signOut();
+      Zap.offAllNamed(AppRoutes.root);
+    } catch (e) {
+      AppToast.error(AppCopy.text('uiCouldNotSignOut'));
+    } finally {
+      if (mounted) setState(() => _loggingOut = false);
+    }
+  }
+
+  List<Widget> _statsSection() => [
+        ProfileStatsRow(
+          filesShared: profileCtrl.totalFiles.value,
+          friendCount: profileCtrl.friendCount,
+          deviceCount: profileCtrl.deviceCount,
+        ),
+        const SizedBox(height: AppTokens.space16),
+        StorageCard(
+          totalBytes: profileCtrl.totalBytes,
+          totalFiles: profileCtrl.totalFiles.value,
+          friendCount: profileCtrl.friendCount,
+          deviceCount: profileCtrl.deviceCount,
+          videoBytes: profileCtrl.videoBytes.value,
+          imageBytes: profileCtrl.imageBytes.value,
+          documentBytes: profileCtrl.documentBytes.value,
+        ),
+        const SizedBox(height: AppTokens.space16),
+      ];
 
   @override
   Widget build(BuildContext context) {
     return AppSignalBuilder(() {
-      final authService = Zap.find<AuthService>();
+      final authService = widget.authService;
       final user = authService.user;
 
       final userName = user?.displayName?.trim().isNotEmpty == true
           ? user!.displayName!.trim()
           : AppCopy.text('uiZapUser');
-      final userEmail = user?.email ?? 'user@example.com';
-      final username =
-          userEmail.contains('@') ? userEmail.split('@').first : userEmail;
+      final userEmail = user?.email ?? '';
+      final handle = _handle;
+      final subtitle = [
+        if (handle != null && handle.isNotEmpty) '@$handle',
+        if (userEmail.isNotEmpty) userEmail,
+      ].join(' · ');
+      final logout = _logout;
 
       return ResponsiveContent(
         padding: EdgeInsets.zero,
@@ -119,8 +185,9 @@ class _ProfileBody extends StatelessWidget {
                   // ── 1. Hero Card: Avatar & Handle ──────────────────
                   UserProfileCard(
                     name: userName,
-                    subtitle: '@$username · $userEmail',
-                    trailing: _LogoutButton(onTap: () => logout(context)),
+                    subtitle: subtitle,
+                    trailing: _LogoutButton(
+                        onTap: () => logout(context), busy: _loggingOut),
                     imageUrl: user?.photoURL,
                     onTap: () => EditProfileSheet.show(
                       context,
@@ -130,25 +197,7 @@ class _ProfileBody extends StatelessWidget {
                   ),
                   const SizedBox(height: AppTokens.space16),
 
-                  // ── 2. Stats Row ───────────────────────────────────
-                  ProfileStatsRow(
-                    filesShared: profileCtrl.totalFiles.value,
-                    friendCount: profileCtrl.friendCount,
-                    deviceCount: profileCtrl.deviceCount,
-                  ),
-                  const SizedBox(height: AppTokens.space16),
-
-                  // ── 3. Storage & Activity Card ─────────────────────
-                  StorageCard(
-                    totalBytes: profileCtrl.totalBytes,
-                    totalFiles: profileCtrl.totalFiles.value,
-                    friendCount: profileCtrl.friendCount,
-                    deviceCount: profileCtrl.deviceCount,
-                    videoBytes: profileCtrl.videoBytes.value,
-                    imageBytes: profileCtrl.imageBytes.value,
-                    documentBytes: profileCtrl.documentBytes.value,
-                  ),
-                  const SizedBox(height: AppTokens.space16),
+                  ..._statsSection(),
 
                   // ── 4. Log out (in the hero on wide layouts) ─────
                   LayoutBuilder(
@@ -156,6 +205,7 @@ class _ProfileBody extends StatelessWidget {
                         ? const SizedBox.shrink()
                         : _LogoutButton(
                             onTap: () => logout(context),
+                            busy: _loggingOut,
                             fullWidth: true,
                           ),
                   ),

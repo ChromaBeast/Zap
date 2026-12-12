@@ -16,22 +16,23 @@ class OnboardingHeroCard extends StatelessWidget {
   });
 
   final OnboardingPageData data;
-  final double animationProgress;
+  final Animation<double> animationProgress;
 
-  Widget _buildPreview() {
+  Widget _buildPreview(BuildContext context, double progress) {
+    // Previews sit on a white card in light mode: draw with the AA tone.
+    final accent = onboardingTone(context, data.accent);
     switch (data.stepKind) {
       case OnboardingStepKind.discover:
         return OnboardingDiscoveryPreview(
-            accentColor: data.accent, progress: animationProgress);
+            accentColor: accent, progress: progress);
       case OnboardingStepKind.files:
-        return OnboardingFilesPreview(
-            accentColor: data.accent, progress: animationProgress);
+        return OnboardingFilesPreview(accentColor: accent, progress: progress);
       case OnboardingStepKind.transfer:
         return OnboardingTransferPreview(
-            accentColor: data.accent, progress: animationProgress);
+            accentColor: accent, progress: progress);
       case OnboardingStepKind.verified:
         return OnboardingSecurityPreview(
-            accentColor: data.accent, progress: animationProgress);
+            accentColor: accent, progress: progress);
     }
   }
 
@@ -52,7 +53,15 @@ class OnboardingHeroCard extends StatelessWidget {
           child: SizedBox(
             width: 320,
             height: 240,
-            child: MediaQuery.withNoTextScaling(child: _buildPreview()),
+            // Only the preview repaints each frame; the surrounding panel
+            // and the page copy stay out of the animation's rebuilds.
+            child: MediaQuery.withNoTextScaling(
+              child: AnimatedBuilder(
+                animation: animationProgress,
+                builder: (context, _) =>
+                    _buildPreview(context, animationProgress.value),
+              ),
+            ),
           ),
         ),
       ),

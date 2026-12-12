@@ -1,5 +1,6 @@
 import * as admin from "firebase-admin";
 import { onRequest } from "firebase-functions/v2/https";
+import { monitorAppCheckRequest } from "./app_check_request";
 import {
   alphaClientAddress,
   alphaRateBucketId,
@@ -24,6 +25,9 @@ export const alphaSignup = onRequest(
       res.status(405).json({ error: "method-not-allowed" });
       return;
     }
+
+    // Log-only: the website proxy has no App Check token and must keep working.
+    await monitorAppCheckRequest(req, "alphaSignup");
 
     const email = normalizeAlphaEmail(req.body?.email);
     if (!email) {

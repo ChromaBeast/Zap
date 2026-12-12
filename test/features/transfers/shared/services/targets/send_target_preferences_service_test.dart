@@ -98,10 +98,10 @@ void main() {
     );
 
     expect(resolved.map((target) => target.id), [
-        StoredSendTarget.deviceIdFor(userId: 'me', deviceId: 'device-a'),
-        StoredSendTarget.deviceIdFor(userId: 'me', deviceId: 'device-b'),
-        StoredSendTarget.friendIdFor('friend-1'),
-      ]);
+      StoredSendTarget.deviceIdFor(userId: 'me', deviceId: 'device-a'),
+      StoredSendTarget.deviceIdFor(userId: 'me', deviceId: 'device-b'),
+      StoredSendTarget.friendIdFor('friend-1'),
+    ]);
     expect(resolved.first.isDevice, isTrue);
     expect(resolved.last.isFriend, isTrue);
   });

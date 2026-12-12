@@ -67,8 +67,7 @@ void main() {
 
     test('is blocked when the Remote Config flag is set', () {
       expect(
-        nativeCryptoAllowed(
-            remoteConfig: _FakeRemoteConfig(disabled: true)),
+        nativeCryptoAllowed(remoteConfig: _FakeRemoteConfig(disabled: true)),
         isFalse,
       );
     });

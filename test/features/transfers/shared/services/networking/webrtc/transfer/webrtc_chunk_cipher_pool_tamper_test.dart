@@ -21,8 +21,8 @@ void main() {
     return nonce;
   }
 
-  Uint8List aadFor(String transferId, int chunkIndex, int plainSize,
-          int fileSize) =>
+  Uint8List aadFor(
+          String transferId, int chunkIndex, int plainSize, int fileSize) =>
       Uint8List.fromList(
           '$transferId|$chunkIndex|$plainSize|$fileSize'.codeUnits);
 
@@ -47,7 +47,8 @@ void main() {
 
     // One tampered byte deep in the ciphertext…
     await expectLater(
-      pool.decryptFrame(frame: flipped(frame.length - 1), nonce: nonce, aad: aad),
+      pool.decryptFrame(
+          frame: flipped(frame.length - 1), nonce: nonce, aad: aad),
       throwsStateError,
     );
     // …and one in the MAC tag itself.
@@ -57,8 +58,7 @@ void main() {
     );
   });
 
-  test('wrong key, wrong nonce, or wrong AAD never yields plaintext',
-      () async {
+  test('wrong key, wrong nonce, or wrong AAD never yields plaintext', () async {
     final pool = WebRTCChunkCipherPool(keyBytes: key, workerCount: 1);
     addTearDown(pool.dispose);
 
@@ -69,7 +69,8 @@ void main() {
       aad: aadFor('tid', 2, 300, 1024),
     );
 
-    final otherKey = Uint8List.fromList(List<int>.generate(32, (i) => i ^ 0xAB));
+    final otherKey =
+        Uint8List.fromList(List<int>.generate(32, (i) => i ^ 0xAB));
     final wrongKeyPool =
         WebRTCChunkCipherPool(keyBytes: otherKey, workerCount: 1);
     addTearDown(wrongKeyPool.dispose);

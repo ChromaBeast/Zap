@@ -41,6 +41,7 @@ Future<void> _handleRemoteShareAcceptDialog(
     allowTrustedFriendAutoAccept: true,
   );
   if (admission.shouldAutoAccept &&
+      AutoAcceptGuard.canAutoAccept(fileNames: [fileName], totalBytes: size) &&
       initialHealth.writable &&
       initialHealth.enoughSpace) {
     offer.accept(receivePrefs, initialDirectory, receivePrefs.duplicatePolicy);
@@ -57,9 +58,12 @@ Future<void> _handleRemoteShareAcceptDialog(
     );
     return;
   }
-  final decision =
+  final (:decision, :declined, :senderGone) =
       await offer.ask(receivePrefs, initialDirectory, initialHealth);
-  if (decision == null) return;
+  if (decision == null) {
+    offer.handleNoDecision(declined: declined, senderGone: senderGone);
+    return;
+  }
 
   if (!await _remoteDecisionHasRoom(storageHealth, decision, size)) {
     unawaited(offer.promptAgain());
@@ -178,9 +182,54 @@ class _RemoteIncomingOffer {
   void reject() => controller._webRTCManager.rejectIncomingTransfer(
       transferSessionId: transferSessionId, transferId: transferId);
 
-  /// Shows the receiver the incoming file; null when declined or the sender
-  /// cancelled first.
-  Future<TransferAcceptDecision?> ask(
+  /// Only an explicit Decline rejects. A dismiss leaves the offer pending
+  /// with a Review/Decline card, like friend requests.
+  void handleNoDecision({required bool declined, required bool senderGone}) {
+    if (declined) {
+      reject();
+    } else if (!senderGone) {
+      keepPending();
+    }
+  }
+
+  /// Leaves a dismissed offer pending: a waiting card the receiver can reopen
+  /// (Review) or reject (Decline). Nothing is sent to the sender.
+  void keepPending() {
+    final id = transferId.isNotEmpty ? transferId : 'remote_offer:$senderId';
+    controller._addTransfer(ActiveTransfer(
+      id: id,
+      fileName: fileName,
+      status: AppCopy.text('uiWaitingForYourDecision'),
+      progress: 0.0,
+      isDownload: true,
+      targetLabel: senderLabel,
+      batchIndex: 1,
+      batchCount: 1,
+      phase: TransferUiPhase.waiting,
+    ));
+    controller._setTransferActions(
+      id,
+      primaryLabel: AppCopy.text('uiReview'),
+      primaryAction: () => unawaited(promptAgain()),
+      secondaryLabel: AppCopy.text('uicb4844e6'),
+      secondaryAction: () {
+        reject();
+        controller._updateTransfer(
+          id,
+          status: 'Rejected',
+          phase: TransferUiPhase.cancelled,
+        );
+        controller._setTransferActions(id);
+        controller._scheduleTransferCleanup(id);
+      },
+    );
+  }
+
+  /// Shows the receiver the incoming file. A null decision means the sender
+  /// cancelled first ([senderGone]), Decline was tapped ([declined]), or the
+  /// dialog was dismissed (neither).
+  Future<({TransferAcceptDecision? decision, bool declined, bool senderGone})>
+      ask(
     ReceivePreferencesService receivePrefs,
     String initialDirectory,
     StorageHealthResult initialHealth,
@@ -192,11 +241,12 @@ class _RemoteIncomingOffer {
         remove: controller._webRTCManager.removeTransferFinalizedListener,
         isGoneEvent: (finalization) => finalization.transferId == transferId,
       );
+    var declined = false;
     final decision = await TransferAcceptDialog.show(
       titleText: AppCopy.text('uia20e7220'),
       senderLabel: senderLabel,
       summaryName: fileName,
-      sizeLabel: _humanFileSize(size),
+      sizeLabel: FileSizeFormatter.format(size),
       fileOptions: [
         TransferAcceptFileOption(
           id: transferId,
@@ -210,11 +260,11 @@ class _RemoteIncomingOffer {
       initialDuplicatePolicy: receivePrefs.duplicatePolicy,
       availableBytes: initialHealth.availableBytes,
       dismissWhen: offer.gone,
+      onDeclined: () => declined = true,
     );
     final senderGone = offer.isGone;
     offer.dispose();
-    if (decision == null && !senderGone) reject();
-    return decision;
+    return (decision: decision, declined: declined, senderGone: senderGone);
   }
 
   /// Adds the download to the live list and starts watching its runtime
@@ -286,19 +336,4 @@ void _announceTrustedAutoAccept(String fileName, String senderLabel) {
         content: Text(AppCopy.text('ui1cae4d3b', [(senderLabel).toString()])),
       ),
     );
-}
-
-String _humanFileSize(int bytes) {
-  if (bytes <= 0) return '0 B';
-  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-  var i = 0;
-  var size = bytes.toDouble();
-  while (size >= 1024 && i < units.length - 1) {
-    size /= 1024;
-    i++;
-  }
-  final formatted = size == size.truncateToDouble()
-      ? size.toInt().toString()
-      : size.toStringAsFixed(1);
-  return '$formatted ${units[i]}';
 }

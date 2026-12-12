@@ -125,8 +125,7 @@ class _Request extends Fake implements HttpClientRequest {
   @override
   void add(List<int> data) {}
   @override
-  Future<HttpClientResponse> close() async =>
-      _Response(body(), statusCode);
+  Future<HttpClientResponse> close() async => _Response(body(), statusCode);
 }
 
 class _Response extends Stream<List<int>> implements HttpClientResponse {

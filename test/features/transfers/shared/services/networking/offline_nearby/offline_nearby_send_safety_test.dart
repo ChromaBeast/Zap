@@ -105,8 +105,7 @@ void main() {
     expect(http.uploads, 0);
   });
 
-  test('a receiver without committed codes is never offered a file',
-      () async {
+  test('a receiver without committed codes is never offered a file', () async {
     http.legacyReceiver = true;
     final result = await send();
     expect(result.status, NearbySendStatus.safeFailure);

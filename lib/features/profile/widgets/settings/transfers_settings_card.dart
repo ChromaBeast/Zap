@@ -73,7 +73,8 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
   @override
   Widget build(BuildContext context) {
     final policy = _receivePreferences.duplicatePolicy;
-    final autoAccept = _receivePreferences.silentReceiveTrusted;
+    final autoAccept = _receivePreferences.silentReceiveTrusted ||
+        _receivePreferences.trustedFriendCount > 0;
     final managedSave = _isManagedSave || PlatformDetector.isWeb;
 
     return AppCard(
@@ -117,6 +118,7 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
               value: autoAccept,
               onChanged: (val) {
                 _receivePreferences.updateDefaults(silentReceiveTrusted: val);
+                if (!val) _receivePreferences.clearTrustedFriends();
                 setState(() {});
               },
               label: AppCopy.text('ui509b7286'),

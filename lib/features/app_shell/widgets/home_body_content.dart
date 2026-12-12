@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/app_shell/screens/home_screen_warmup_placeholders.dart';
+import 'package:zap/features/app_shell/widgets/telemetry_consent_card.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/action_buttons_section.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_section.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/device_picker_section.dart';
@@ -30,6 +31,7 @@ class HomeBodyContent extends StatelessWidget {
         // usually empty, so a skeleton would only flash and collapse.
         if (!appUsesTwoPaneLayout(width) && warmupReady)
           const ActiveTransfersSection(),
+        const TelemetryConsentCard(),
         const AppEntranceStagger(
           delay: Duration(milliseconds: 50),
           child: ActionButtonsSection(),

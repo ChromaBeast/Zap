@@ -36,7 +36,8 @@ void main() {
     expect(lateLan.commits, 0);
   });
 
-  test('LAN failure starts remote without waiting for the head start', () async {
+  test('LAN failure starts remote without waiting for the head start',
+      () async {
     final lan = _Transport('lan');
     final remote = _Transport('remote');
     final future = _race(lan, remote, const Duration(seconds: 1));
@@ -52,17 +53,25 @@ Future<PreparedTransferRoute?> _race(
   _Transport lan,
   _Transport remote, [
   Duration headStart = const Duration(milliseconds: 10),
-]) => racePreparedDeviceRoutes(
+]) =>
+    racePreparedDeviceRoutes(
       job: AutoTransferJob(
         target: AutoTransferTarget.nearbyPeer(LocalNearbyPeer(
-          uid: 'u', displayName: 'peer', deviceId: 'd', publicKey: 'key',
+          uid: 'u',
+          displayName: 'peer',
+          deviceId: 'd',
+          publicKey: 'key',
           expiresAt: DateTime.now().add(const Duration(minutes: 1)),
-          address: '127.0.0.1', port: 42, visibility: 'friends',
+          address: '127.0.0.1',
+          port: 42,
+          visibility: 'friends',
         )),
         files: [ShareableFile(name: 'x', size: 1, path: '/tmp/x')],
       ),
-      lan: lan, lanProbe: lan._probe,
-      remote: remote, remoteProbe: remote._probe,
+      lan: lan,
+      lanProbe: lan._probe,
+      remote: remote,
+      remoteProbe: remote._probe,
       remoteHeadStart: headStart,
     );
 
@@ -74,7 +83,10 @@ class _Transport extends TransferTransport {
   int prepareCalls = 0;
   int sendCalls = 0;
   TransportProbeResult get _probe => TransportProbeResult.available(
-        transportId: id, routeKind: id, connectionSubtype: id, score: 1,
+        transportId: id,
+        routeKind: id,
+        connectionSubtype: id,
+        score: 1,
       );
   @override
   Future<TransportProbeResult> probe(AutoTransferTarget target) async => _probe;
@@ -84,6 +96,7 @@ class _Transport extends TransferTransport {
     prepareCalls++;
     return ready.future;
   }
+
   @override
   Future<TransferExecutionResult> send(AutoTransferJob job,
       {TransportProbeResult? probeResult}) async {
@@ -102,10 +115,14 @@ class _Route extends PreparedTransferRoute {
   Future<TransferExecutionResult> commit() async {
     commits++;
     return TransferExecutionResult(
-      transportId: transportId, started: true, routeKind: transportId,
-      connectionSubtype: transportId, localLane: transportId == 'lan',
+      transportId: transportId,
+      started: true,
+      routeKind: transportId,
+      connectionSubtype: transportId,
+      localLane: transportId == 'lan',
     );
   }
+
   @override
   Future<void> dispose() async => disposed = true;
 }

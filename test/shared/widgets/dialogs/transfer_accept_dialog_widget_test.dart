@@ -29,6 +29,8 @@ void main() {
     WidgetTester tester, {
     bool selected = true,
     Future<void>? dismissWhen,
+    String fileName = 'notes.pdf',
+    VoidCallback? onDeclined,
   }) async {
     final storage =
         await tester.runAsync(() => initTestStorage('accept_dialog_test'));
@@ -48,7 +50,7 @@ void main() {
               fileOptions: [
                 TransferAcceptFileOption(
                   id: 'notes',
-                  name: 'notes.pdf',
+                  name: fileName,
                   size: 1024,
                   initiallySelected: selected,
                 ),
@@ -56,6 +58,7 @@ void main() {
               initialDirectory: '/downloads',
               initialDuplicatePolicy: DuplicateNamePolicy.rename,
               dismissWhen: dismissWhen,
+              onDeclined: onDeclined,
             ),
           ),
           child: const Text('open'),
@@ -70,6 +73,35 @@ void main() {
   AppButton primary(WidgetTester tester) => tester.widget<AppButton>(
         find.byKey(const ValueKey('transfer_accept_primary')),
       );
+
+  testWidgets('shows a warning only when a file looks risky', (tester) async {
+    const warning = ValueKey('transfer_accept_risky_warning');
+    await open(tester, fileName: 'installer.apk');
+    expect(find.byKey(warning), findsOneWidget);
+    await tester.tap(find.text('Reject'));
+    await tester.pumpAndSettle();
+
+    await open(tester);
+    expect(find.byKey(warning), findsNothing);
+  });
+
+  testWidgets('onDeclined fires on Decline but not on sender cancel',
+      (tester) async {
+    var declined = 0;
+    final gone = Completer<void>();
+    final result =
+        await open(tester, dismissWhen: gone.future, onDeclined: () => declined++);
+    gone.complete();
+    await tester.pumpAndSettle();
+    expect(await result, isNull);
+    expect(declined, 0);
+
+    final second = await open(tester, onDeclined: () => declined++);
+    await tester.tap(find.text('Reject'));
+    await tester.pumpAndSettle();
+    expect(await second, isNull);
+    expect(declined, 1);
+  });
 
   testWidgets('primary is disabled until a file is selected', (tester) async {
     final result = await open(tester, selected: false);

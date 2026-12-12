@@ -2150,5 +2150,166 @@
   "uiChecklistGetStarted": "Let's get you set up!",
   "uiThemeMatchDevice": "Match device",
   "uiThemeMatchDeviceHint": "Light or dark, following your device",
-  "uiLanguageMatchDevice": "Device language"
+  "uiLanguageMatchDevice": "Device language",
+  "uiRiskyFilesWarning": "Some files can run code on your device (for example .apk or .exe). Only accept them if you trust the sender.",
+  "uiTransferFromSender": "From {p0}",
+  "@uiTransferFromSender": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAlwaysAcceptFrom": "Always accept from {p0}",
+  "@uiAlwaysAcceptFrom": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSomeone": "Someone",
+  "uiThisFriend": "this friend",
+  "uiDeclineFailed": "Couldn't decline the request",
+  "uiShareUsageDataTitle": "Share usage data?",
+  "uiShareUsageDataBody": "Anonymous crash reports and usage stats help us fix bugs. Your files are never included. You can change this anytime in Settings.",
+  "uiNotNow": "Not now",
+  "uiAllow": "Allow",
+  "uiOpenWithDefaultApp": "Open with the default app",
+  "uiSendWithAnotherApp": "Send with another app",
+  "uiSendRequest": "Send request",
+  "uiResendMessageCopied": "Message copied. Paste it to the sender.",
+  "uiCopyResendRequest": "Copy resend request",
+  "uiResendRequestNamed": "{p0}, \"{p1}\" did not finish arriving on my side. Could you send it again? Zap continues from where it stopped.",
+  "@uiResendRequestNamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uiResendRequestUnnamed": "\"{p0}\" did not finish arriving on my side. Could you send it again? Zap continues from where it stopped.",
+  "@uiResendRequestUnnamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAskNameToSendAgain": "Ask {p0} to send it again.",
+  "@uiAskNameToSendAgain": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiConnectionDroppedBeforeFinish": "The connection dropped before this file finished.",
+  "uiStalled": "Stalled",
+  "uiCalculating": "Calculating…",
+  "uiBulkRemovedOne": "1 removed from history",
+  "uiBulkRemovedOther": "{p0} removed from history",
+  "@uiBulkRemovedOther": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiBulkRemovedFailed": "{p0} removed, {p1} failed",
+  "@uiBulkRemovedFailed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uiBulkSkippedOne": "1 skipped: file no longer on this device",
+  "uiBulkSkippedOther": "{p0} skipped: files no longer on this device",
+  "@uiBulkSkippedOther": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSearchHistory": "Search history",
+  "uiSharedStat": "Shared",
+  "uiFileKindImage": "Image",
+  "uiFileKindVideo": "Video",
+  "uiFileKindDocument": "Document",
+  "uiFileKindArchive": "Archive",
+  "uiFileKindFile": "File",
+  "uiSelect": "Select",
+  "uiReview": "Review",
+  "uiWaitingForYourDecision": "Waiting for your decision",
+  "uiLocalConnectionUnavailableDetail": "Local connection unavailable. Choose a nearby device on the same Wi-Fi or use Internet.",
+  "uiCouldNotSignOut": "Could not sign out. Try again.",
+  "uiAddFriendCodeOnlyId": "This code only has an ID. Ask them to share their @handle, then search for it here.",
+  "uiAddFriendScanMismatch": "This person does not match the scanned code. No request was sent.",
+  "uiAddPersonTitle": "Add {p0}?",
+  "@uiAddPersonTitle": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAddPersonBody": "Zap will send them a friend request. Check that this is the right person.",
+  "uiFriendCodeScanHint": "This is a friend code. Use Find people to add friends.",
+  "uiTorchOff": "Turn flashlight off",
+  "uiTorchOn": "Turn flashlight on",
+  "uiShareConnectionLink": "Share connection link",
+  "uiQrConnectLabel": "QR code to connect with this device",
+  "uiInternetLimitBanner": "Over {p0}: send over Wi-Fi or nearby, or it will fail on the internet route.",
+  "@uiInternetLimitBanner": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiStorageNoSpace": "Not enough space in {p0}: choose another folder.",
+  "@uiStorageNoSpace": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiStorageCannotSave": "Cannot save to {p0}: choose another folder.",
+  "@uiStorageCannotSave": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiYou": "You",
+  "uiAdd": "Add",
+  "uiYourEmail": "your email",
+  "uiAboutLegalese": "© 2026 Zap Authors",
+  "uiDeleteConfirmPhrase": "DELETE",
+  "uiTypePhrase": "Type {p0}",
+  "@uiTypePhrase": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDeleteAccountConfirmBody": "This permanently deletes your account, profile, and transfer metadata. Type {p0} to unlock the final action.",
+  "@uiDeleteAccountConfirmBody": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  }
 }

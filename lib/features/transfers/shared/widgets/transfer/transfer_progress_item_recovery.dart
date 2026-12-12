@@ -50,9 +50,15 @@ _TransferRecoveryActions _deriveFallbackRecoveryAction(
         AppCopy.text('ui4e4885ac'),
         () => Zap.toNamed(AppRoutes.history),
       ),
-    // Receiver-side failures cannot self-serve a Retry: resume-from-byte only
-    // engages when the sender retries, and every Retry executor lives inside
-    // the send workflows. The detail line asks for a resend instead.
+    // A receiver has no way to re-request a file: every transport is started
+    // by the sender, and the signalling/backend carry no receiver-to-sender
+    // "resend" message (adding one changes the wire protocol). Resume-from-
+    // byte engages when the sender retries, so the safe path is to ask the
+    // sender out of band; the shortcut copies a ready-made message.
+    _ when transfer.isDownload => (
+        AppCopy.text('uiCopyResendRequest'),
+        () => copyResendRequest(transfer),
+      ),
     // A send can be repeated from History, which keeps the file list.
     _ when !transfer.isDownload => (
         AppCopy.text('ui79d04770'),
@@ -69,4 +75,25 @@ _TransferRecoveryActions _deriveFallbackRecoveryAction(
     secondaryLabel: dismissLabel,
     secondaryAction: dismiss,
   );
+}
+
+/// The message a receiver can send to ask for the file again.
+String resendRequestMessage(ActiveTransfer transfer) {
+  final name = transfer.targetLabel?.trim() ?? '';
+  return name.isEmpty
+      ? AppCopy.text('uiResendRequestUnnamed', [transfer.fileName])
+      : AppCopy.text('uiResendRequestNamed', [name, transfer.fileName]);
+}
+
+/// "Ask {name} to send it again.", or null when the sender is unnamed.
+String? askToResendHint(ActiveTransfer transfer) {
+  final name = transfer.targetLabel?.trim() ?? '';
+  if (name.isEmpty) return null;
+  return AppCopy.text('uiAskNameToSendAgain', [name]);
+}
+
+Future<void> copyResendRequest(ActiveTransfer transfer) async {
+  await Clipboard.setData(ClipboardData(text: resendRequestMessage(transfer)));
+  AppToast.success(
+      AppCopy.text('uiResendMessageCopied'));
 }

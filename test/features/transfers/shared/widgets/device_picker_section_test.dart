@@ -116,8 +116,7 @@ void main() {
     ]);
     await pump(tester);
     expect(find.text('Native only'), findsNothing);
-    expect(find.textContaining('Not found nearby yet'),
-        findsOneWidget);
+    expect(find.textContaining('Not found nearby yet'), findsOneWidget);
     expect(find.textContaining('My device · Open Zap on this device'),
         findsOneWidget);
     await tester.tap(find.text('Internet'));

@@ -119,7 +119,8 @@ extension WebRTCLanReceiver on WebRTCManager {
 
   /// The socket ended before the sender's flush was confirmed: tell the sender
   /// the first frame still missing so it can replay from the data channel.
-  void _onLanSocketEnded(WebRTCTransferSession session, WebRTCLanRecvLink link) {
+  void _onLanSocketEnded(
+      WebRTCTransferSession session, WebRTCLanRecvLink link) {
     if (link.finished) return;
     link.finished = true;
     _logTransferState('lan_upgrade_dropped',
@@ -132,7 +133,8 @@ extension WebRTCLanReceiver on WebRTCManager {
     });
   }
 
-  void _handleLanFlush(WebRTCTransferSession session, Map<String, dynamic> data) {
+  void _handleLanFlush(
+      WebRTCTransferSession session, Map<String, dynamic> data) {
     final link = session.lanRecv;
     final total = (data['n'] as num?)?.toInt();
     if (link == null || total == null || data['id'] != link.transferId) return;

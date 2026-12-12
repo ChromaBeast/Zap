@@ -257,8 +257,8 @@ mixin _RemoteSharePickerTargetFlowMixin
       }
       AppToast.success(
         AppCopy.text('ui835808fb'),
-        detail: AppCopy.count(files.length, 'uiFilesQueuedOne', 'ui856d5122',
-            [displayName]),
+        detail: AppCopy.count(
+            files.length, 'uiFilesQueuedOne', 'ui856d5122', [displayName]),
       );
       return true;
     } catch (e) {

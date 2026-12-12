@@ -657,7 +657,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपकी प्रोफ़ाइल लोगों को ढूंढें ईमेल खोज में दिखाई नहीं देगी.';
 
   @override
-  String get uif955511d => 'लोगों को लगता है';
+  String get uif955511d => 'लोगों को खोजें';
 
   @override
   String get ui6e1e19e9 => 'हैंडल या ईमेल द्वारा खोजें';
@@ -4201,4 +4201,212 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get uiLanguageMatchDevice => 'डिवाइस की भाषा';
+
+  @override
+  String get uiRiskyFilesWarning =>
+      'कुछ फ़ाइलें आपके डिवाइस पर कोड चला सकती हैं (जैसे .apk या .exe)। इन्हें तभी स्वीकार करें जब आप भेजने वाले पर भरोसा करते हों।';
+
+  @override
+  String uiTransferFromSender(String p0) {
+    return '$p0 की ओर से';
+  }
+
+  @override
+  String uiAlwaysAcceptFrom(String p0) {
+    return '$p0 से हमेशा स्वीकार करें';
+  }
+
+  @override
+  String get uiSomeone => 'कोई';
+
+  @override
+  String get uiThisFriend => 'यह दोस्त';
+
+  @override
+  String get uiDeclineFailed => 'अनुरोध अस्वीकार नहीं किया जा सका';
+
+  @override
+  String get uiShareUsageDataTitle => 'उपयोग डेटा साझा करें?';
+
+  @override
+  String get uiShareUsageDataBody =>
+      'बिना पहचान वाली क्रैश रिपोर्ट और उपयोग के आँकड़े हमें बग ठीक करने में मदद करते हैं। आपकी फ़ाइलें कभी शामिल नहीं होतीं। आप इसे कभी भी सेटिंग में बदल सकते हैं।';
+
+  @override
+  String get uiNotNow => 'अभी नहीं';
+
+  @override
+  String get uiAllow => 'अनुमति दें';
+
+  @override
+  String get uiOpenWithDefaultApp => 'डिफ़ॉल्ट ऐप से खोलें';
+
+  @override
+  String get uiSendWithAnotherApp => 'दूसरे ऐप से भेजें';
+
+  @override
+  String get uiSendRequest => 'अनुरोध भेजें';
+
+  @override
+  String get uiResendMessageCopied =>
+      'संदेश कॉपी हो गया। इसे भेजने वाले को पेस्ट करके भेजें।';
+
+  @override
+  String get uiCopyResendRequest => 'दोबारा भेजने का अनुरोध कॉपी करें';
+
+  @override
+  String uiResendRequestNamed(String p0, String p1) {
+    return '$p0, \"$p1\" मेरी ओर पूरी तरह नहीं पहुँची। क्या आप इसे दोबारा भेज सकते हैं? Zap वहीं से जारी रखता है जहाँ रुका था।';
+  }
+
+  @override
+  String uiResendRequestUnnamed(String p0) {
+    return '\"$p0\" मेरी ओर पूरी तरह नहीं पहुँची। क्या आप इसे दोबारा भेज सकते हैं? Zap वहीं से जारी रखता है जहाँ रुका था।';
+  }
+
+  @override
+  String uiAskNameToSendAgain(String p0) {
+    return '$p0 से इसे दोबारा भेजने को कहें।';
+  }
+
+  @override
+  String get uiConnectionDroppedBeforeFinish =>
+      'इस फ़ाइल के पूरा होने से पहले कनेक्शन टूट गया।';
+
+  @override
+  String get uiStalled => 'रुका हुआ';
+
+  @override
+  String get uiCalculating => 'गणना हो रही है…';
+
+  @override
+  String get uiBulkRemovedOne => 'इतिहास से 1 हटाया गया';
+
+  @override
+  String uiBulkRemovedOther(String p0) {
+    return 'इतिहास से $p0 हटाए गए';
+  }
+
+  @override
+  String uiBulkRemovedFailed(String p0, String p1) {
+    return '$p0 हटाए गए, $p1 विफल रहे';
+  }
+
+  @override
+  String get uiBulkSkippedOne => '1 छोड़ा गया: फ़ाइल अब इस डिवाइस पर नहीं है';
+
+  @override
+  String uiBulkSkippedOther(String p0) {
+    return '$p0 छोड़े गए: फ़ाइलें अब इस डिवाइस पर नहीं हैं';
+  }
+
+  @override
+  String get uiSearchHistory => 'इतिहास खोजें';
+
+  @override
+  String get uiSharedStat => 'साझा किया गया';
+
+  @override
+  String get uiFileKindImage => 'छवि';
+
+  @override
+  String get uiFileKindVideo => 'वीडियो';
+
+  @override
+  String get uiFileKindDocument => 'दस्तावेज़';
+
+  @override
+  String get uiFileKindArchive => 'संग्रह';
+
+  @override
+  String get uiFileKindFile => 'फ़ाइल';
+
+  @override
+  String get uiSelect => 'चुनें';
+
+  @override
+  String get uiReview => 'समीक्षा करें';
+
+  @override
+  String get uiWaitingForYourDecision => 'आपके निर्णय की प्रतीक्षा';
+
+  @override
+  String get uiLocalConnectionUnavailableDetail =>
+      'लोकल कनेक्शन उपलब्ध नहीं है। उसी Wi-Fi पर कोई आस-पास का डिवाइस चुनें या इंटरनेट इस्तेमाल करें।';
+
+  @override
+  String get uiCouldNotSignOut => 'साइन आउट नहीं हो सका। फिर से कोशिश करें।';
+
+  @override
+  String get uiAddFriendCodeOnlyId =>
+      'इस कोड में केवल एक ID है। उनसे उनका @हैंडल साझा करने को कहें, फिर यहाँ खोजें।';
+
+  @override
+  String get uiAddFriendScanMismatch =>
+      'यह व्यक्ति स्कैन किए गए कोड से मेल नहीं खाता। कोई अनुरोध नहीं भेजा गया।';
+
+  @override
+  String uiAddPersonTitle(String p0) {
+    return '$p0 को जोड़ें?';
+  }
+
+  @override
+  String get uiAddPersonBody =>
+      'Zap उन्हें दोस्ती का अनुरोध भेजेगा। जाँच लें कि यही सही व्यक्ति है।';
+
+  @override
+  String get uiFriendCodeScanHint =>
+      'यह दोस्त का कोड है। दोस्त जोड़ने के लिए \"लोगों को खोजें\" का उपयोग करें।';
+
+  @override
+  String get uiTorchOff => 'फ़्लैशलाइट बंद करें';
+
+  @override
+  String get uiTorchOn => 'फ़्लैशलाइट चालू करें';
+
+  @override
+  String get uiShareConnectionLink => 'कनेक्शन लिंक साझा करें';
+
+  @override
+  String get uiQrConnectLabel => 'इस डिवाइस से कनेक्ट करने का QR कोड';
+
+  @override
+  String uiInternetLimitBanner(String p0) {
+    return '$p0 से अधिक: Wi-Fi या नज़दीकी डिवाइस से भेजें, वरना इंटरनेट रूट पर यह विफल हो जाएगा।';
+  }
+
+  @override
+  String uiStorageNoSpace(String p0) {
+    return '$p0 में पर्याप्त जगह नहीं है: कोई दूसरा फ़ोल्डर चुनें।';
+  }
+
+  @override
+  String uiStorageCannotSave(String p0) {
+    return '$p0 में सेव नहीं हो सकता: कोई दूसरा फ़ोल्डर चुनें।';
+  }
+
+  @override
+  String get uiYou => 'आप';
+
+  @override
+  String get uiAdd => 'जोड़ें';
+
+  @override
+  String get uiYourEmail => 'आपका ईमेल';
+
+  @override
+  String get uiAboutLegalese => '© 2026 Zap के लेखक';
+
+  @override
+  String get uiDeleteConfirmPhrase => 'हटाएं';
+
+  @override
+  String uiTypePhrase(String p0) {
+    return '$p0 टाइप करें';
+  }
+
+  @override
+  String uiDeleteAccountConfirmBody(String p0) {
+    return 'यह आपके खाते, प्रोफ़ाइल और स्थानांतरण मेटाडेटा को स्थायी रूप से हटा देता है। अंतिम क्रिया को अनलॉक करने के लिए $p0 टाइप करें।';
+  }
 }

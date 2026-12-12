@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LinkButton } from "@/components/link-button";
+import { MobileNav } from "@/components/mobile-nav";
+import { navLinks } from "@/lib/nav";
 
 export function SiteHeader() {
   return (
@@ -11,16 +13,18 @@ export function SiteHeader() {
           <span>Zap</span>
         </Link>
         <nav aria-label="Primary" className="nav">
-          <Link href="/#routes">Routes</Link>
-          <Link href="/#app">App</Link>
-          <Link href="/#security">Security</Link>
-          <Link href="/#alpha">Alpha</Link>
-          <Link href="/changelog">Changelog</Link>
-          <Link href="/privacy">Privacy</Link>
+          {navLinks.map((link) => (
+            <Link key={link.href} href={link.href}>
+              {link.label}
+            </Link>
+          ))}
         </nav>
-        <LinkButton href="/#download" small>
-          Download
-        </LinkButton>
+        <div className="header-actions">
+          <LinkButton href="/#download" small>
+            Download
+          </LinkButton>
+          <MobileNav />
+        </div>
       </div>
     </header>
   );

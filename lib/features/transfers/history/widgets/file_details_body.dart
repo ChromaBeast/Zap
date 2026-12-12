@@ -98,14 +98,14 @@ class FileDetailsBody extends StatelessWidget {
   static String _typeLabel(String fileName) {
     final ext = fileName.contains('.') ? fileName.split('.').last : '';
     final kind = switch (historyFileCategory(ext.toLowerCase())) {
-      HistoryFileKind.image => 'Image',
-      HistoryFileKind.video => 'Video',
-      HistoryFileKind.audio => 'Audio',
-      HistoryFileKind.document => 'Document',
-      HistoryFileKind.archive => 'Archive',
-      HistoryFileKind.other => 'File',
+      HistoryFileKind.image => 'uiFileKindImage',
+      HistoryFileKind.video => 'uiFileKindVideo',
+      HistoryFileKind.audio => 'ui88971439',
+      HistoryFileKind.document => 'uiFileKindDocument',
+      HistoryFileKind.archive => 'uiFileKindArchive',
+      HistoryFileKind.other => 'uiFileKindFile',
     };
-    final label = AppCopy.translate(kind);
+    final label = AppCopy.text(kind);
     return ext.isEmpty ? label : '$label (${ext.toUpperCase()})';
   }
 
@@ -117,8 +117,8 @@ class FileDetailsBody extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     final time = LocaleFormat.time(at);
     final diff = today.difference(day).inDays;
-    if (diff == 0) return '${AppCopy.translate('Today')}, $time';
-    if (diff == 1) return '${AppCopy.translate('Yesterday')}, $time';
+    if (diff == 0) return '${AppCopy.text('uie7c0775e')}, $time';
+    if (diff == 1) return '${AppCopy.text('ui93ae68c7')}, $time';
     return '${LocaleFormat.monthDay(at)}, $time';
   }
 

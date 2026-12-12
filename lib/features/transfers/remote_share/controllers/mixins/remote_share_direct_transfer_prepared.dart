@@ -10,7 +10,8 @@ void _reservePreparedBatchSession(
       Zap.isRegistered<TransferSessionReservationService>()
           ? Zap.find<TransferSessionReservationService>()
           : null;
-  if (reservationService == null || senderDeviceId == null ||
+  if (reservationService == null ||
+      senderDeviceId == null ||
       senderDeviceId.isEmpty) {
     return;
   }
@@ -33,11 +34,12 @@ void _primePreparedBatchChecksum(
   bool sameLocalNetwork,
   List<_DirectTransferBatchEntry> entries,
 ) {
-  if (entries.isNotEmpty && !_shouldSkipDirectTransferChecksum(
-    controller,
-    targetUid: targetUid,
-    sameLocalNetwork: sameLocalNetwork,
-  )) {
+  if (entries.isNotEmpty &&
+      !_shouldSkipDirectTransferChecksum(
+        controller,
+        targetUid: targetUid,
+        sameLocalNetwork: sameLocalNetwork,
+      )) {
     _primeDirectTransferChecksum(entries.first);
   }
 }

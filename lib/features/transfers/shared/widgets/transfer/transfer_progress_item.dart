@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+
 import 'package:zap/shared/utils/locale_format.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,6 +40,13 @@ class _TransferProgressItemState extends State<TransferProgressItem> {
   TransferProgressSnapshot? _sampledMetrics;
   DateTime? _firstMetricAt;
   int? _lastTransferredBytes;
+  Timer? _stallTimer;
+
+  @override
+  void dispose() {
+    _stallTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -58,6 +69,38 @@ class _TransferProgressItemState extends State<TransferProgressItem> {
     _recordMetrics(transfer);
   }
 
+  /// Progress events stop when a transfer stalls, so nothing would rebuild
+  /// the row to say so. One timer re-samples after the stall threshold.
+  void _armStallTimer(ActiveTransfer transfer) {
+    _stallTimer?.cancel();
+    _stallTimer = null;
+    final total = transfer.totalBytes;
+    final bytes = transfer.transferredBytes;
+    if (transfer.phase != TransferUiPhase.transferring ||
+        total == null ||
+        bytes == null ||
+        bytes >= total) {
+      return;
+    }
+    final wait =
+        _metricsSampler.stallThreshold + const Duration(milliseconds: 250);
+    final armedAtMs = DateTime.now().millisecondsSinceEpoch;
+    _stallTimer = Timer(
+      wait,
+      () {
+        if (!mounted) return;
+        setState(() {
+          _sampledMetrics = _metricsSampler.record(
+            transferredBytes: bytes,
+            totalBytes: total,
+            // The timer elapsed exactly [wait] after the last byte movement.
+            nowMs: armedAtMs + wait.inMilliseconds,
+          );
+        });
+      },
+    );
+  }
+
   void _recordMetrics(ActiveTransfer transfer) {
     final bytes = transfer.transferredBytes;
     final total = transfer.totalBytes;
@@ -67,11 +110,13 @@ class _TransferProgressItemState extends State<TransferProgressItem> {
       _firstMetricAt = null;
     }
     _firstMetricAt ??= DateTime.now();
+    final advanced = bytes != _lastTransferredBytes;
     _lastTransferredBytes = bytes;
     _sampledMetrics = _metricsSampler.record(
       transferredBytes: bytes,
       totalBytes: total,
     );
+    if (advanced || _stallTimer == null) _armStallTimer(transfer);
   }
 
   ActiveTransfer _transferForDisplay(ActiveTransfer transfer) {
@@ -91,8 +136,10 @@ class _TransferProgressItemState extends State<TransferProgressItem> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      _TransferProgressContent(transfer: _transferForDisplay(widget.transfer));
+  Widget build(BuildContext context) => _TransferProgressContent(
+        transfer: _transferForDisplay(widget.transfer),
+        etaState: _sampledMetrics?.etaState,
+      );
 }
 
 /// Tinted rounded-square file icon tile for transfer progress rows.

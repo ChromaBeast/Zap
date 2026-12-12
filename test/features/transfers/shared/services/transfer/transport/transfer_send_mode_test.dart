@@ -12,7 +12,9 @@ void main() {
       final local = _Route('lan_socket');
       final remote = _Route('webrtc_direct');
       final native = _Route('nearby_native');
-      final result = await AutoTransferOrchestrator(transports: [local, remote, native]).send(_job(mode));
+      final result =
+          await AutoTransferOrchestrator(transports: [local, remote, native])
+              .send(_job(mode));
       final allowed = mode == TransferSendMode.local ? local : remote;
       final excluded = mode == TransferSendMode.local ? remote : local;
       expect(result.execution.transportId, allowed.id);
@@ -24,23 +26,30 @@ void main() {
       expect(native.sends, 0);
     });
     test('${mode.name} failure does not fall back to the other mode', () async {
-      final local = _Route('lan_socket', starts: mode != TransferSendMode.local);
-      final remote = _Route('webrtc_direct', starts: mode != TransferSendMode.remote);
-      await expectLater(AutoTransferOrchestrator(transports: [local, remote]).send(_job(mode)), throwsStateError);
+      final local =
+          _Route('lan_socket', starts: mode != TransferSendMode.local);
+      final remote =
+          _Route('webrtc_direct', starts: mode != TransferSendMode.remote);
+      await expectLater(
+          AutoTransferOrchestrator(transports: [local, remote])
+              .send(_job(mode)),
+          throwsStateError);
       expect((mode == TransferSendMode.local ? remote : local).probes, 0);
     });
   }
   test('Auto does not resend after a local terminal failure', () async {
     final local = _Route('lan_socket', starts: false, terminalFailure: true);
     final remote = _Route('webrtc_direct');
-    final result = await AutoTransferOrchestrator(transports: [local, remote]).send(_job(TransferSendMode.auto));
+    final result = await AutoTransferOrchestrator(transports: [local, remote])
+        .send(_job(TransferSendMode.auto));
     expect(result.execution.terminalFailure, isTrue);
     expect(remote.sends, 0);
   });
   test('Auto can fall back from LAN to WebRTC', () async {
     final local = _Route('lan_socket', starts: false);
     final remote = _Route('webrtc_direct');
-    final result = await AutoTransferOrchestrator(transports: [local, remote]).send(_job(TransferSendMode.auto));
+    final result = await AutoTransferOrchestrator(transports: [local, remote])
+        .send(_job(TransferSendMode.auto));
     expect(result.execution.transportId, remote.id);
     expect(local.sends, 1);
     expect(remote.sends, 1);
@@ -48,10 +57,17 @@ void main() {
 }
 
 AutoTransferJob _job(TransferSendMode mode) => AutoTransferJob(
-  mode: mode,
-  target: AutoTransferTarget.device(DeviceModel(id: 'recipient', name: 'Laptop', os: 'windows', lastSeen: DateTime.now(), isOnline: true), ownerUid: 'owner'),
-  files: [ShareableFile(name: 'file', size: 1, path: '/tmp/file')],
-);
+      mode: mode,
+      target: AutoTransferTarget.device(
+          DeviceModel(
+              id: 'recipient',
+              name: 'Laptop',
+              os: 'windows',
+              lastSeen: DateTime.now(),
+              isOnline: true),
+          ownerUid: 'owner'),
+      files: [ShareableFile(name: 'file', size: 1, path: '/tmp/file')],
+    );
 
 class _Route extends TransferTransport {
   _Route(this.id, {this.starts = true, this.terminalFailure = false});
@@ -64,11 +80,23 @@ class _Route extends TransferTransport {
   @override
   Future<TransportProbeResult> probe(AutoTransferTarget target) async {
     probes++;
-    return TransportProbeResult.available(transportId: id, routeKind: id, connectionSubtype: id, score: id == 'lan_socket' ? 100 : 25);
+    return TransportProbeResult.available(
+        transportId: id,
+        routeKind: id,
+        connectionSubtype: id,
+        score: id == 'lan_socket' ? 100 : 25);
   }
+
   @override
-  Future<TransferExecutionResult> send(AutoTransferJob job, {TransportProbeResult? probeResult}) async {
+  Future<TransferExecutionResult> send(AutoTransferJob job,
+      {TransportProbeResult? probeResult}) async {
     sends++;
-    return TransferExecutionResult(transportId: id, started: starts, terminalFailure: terminalFailure, routeKind: id, connectionSubtype: id, localLane: id != 'webrtc_direct');
+    return TransferExecutionResult(
+        transportId: id,
+        started: starts,
+        terminalFailure: terminalFailure,
+        routeKind: id,
+        connectionSubtype: id,
+        localLane: id != 'webrtc_direct');
   }
 }

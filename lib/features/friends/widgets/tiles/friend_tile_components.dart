@@ -62,7 +62,7 @@ class FriendStatusPill extends StatelessWidget {
           AppTokens.mutedTextFor(context),
         ),
       FriendPillTone.accent => (
-          AppTokens.signalBlue.withValues(alpha: dark ? 0.18 : 0.12),
+          AppTokens.brandFor(context).withValues(alpha: dark ? 0.18 : 0.12),
           AppTokens.accentFor(context),
         ),
       FriendPillTone.success => (
@@ -253,7 +253,7 @@ class FriendTonalButton extends StatelessWidget {
         minimumSize: const Size(0, 40),
         fixedSize: const Size.fromHeight(40),
         padding: const EdgeInsets.symmetric(horizontal: 14),
-        backgroundColor: AppTokens.signalBlue.withValues(
+        backgroundColor: AppTokens.brandFor(context).withValues(
           alpha: AppTokens.isDark(context) ? 0.18 : 0.12,
         ),
         foregroundColor: AppTokens.accentFor(context),

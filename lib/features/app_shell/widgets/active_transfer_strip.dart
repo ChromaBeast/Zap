@@ -85,60 +85,120 @@ class _StripBody extends StatelessWidget {
         ? LucideIcons.arrow_up_right
         : LucideIcons.arrow_down_left;
 
+    final sem = _StripSemantics.of(title, single, progress);
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(
           AppTokens.space16, 0, AppTokens.space16, AppTokens.space8),
-      child: Material(
-        color: HomeToneColors.tint(context, HomeTone.blue),
-        borderRadius: BorderRadius.circular(AppTokens.r16),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onOpen,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 14, vertical: AppTokens.space12),
-                child: Row(
+      child: Stack(
+        children: [
+          Semantics(
+            liveRegion: true,
+            label: sem.liveText,
+            child: const SizedBox.shrink(),
+          ),
+          Semantics(
+            container: true,
+            button: true,
+            label: sem.label,
+            value: '${sem.percent}%',
+            onTap: onOpen,
+            excludeSemantics: true,
+            child: Material(
+              color: HomeToneColors.tint(context, HomeTone.blue),
+              borderRadius: BorderRadius.circular(AppTokens.r16),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onOpen,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(icon, size: 20, color: AppTokens.accentFor(context)),
-                    const SizedBox(width: AppTokens.space12),
-                    Expanded(
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTokens.titleMd.copyWith(
-                          color: AppTokens.textFor(context),
-                        ),
-                      ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: AppTokens.space12),
+                      child: _StripRow(
+                          icon: icon, title: title, status: sem.phaseText),
                     ),
-                    const SizedBox(width: AppTokens.space8),
-                    Text(
-                      single != null &&
-                              single.phase != TransferUiPhase.transferring
-                          ? single.phase.label
-                          : '${(progress * 100).round()}%',
-                      style: AppTokens.bodyMd
-                          .copyWith(color: AppTokens.mutedTextFor(context)),
+                    LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 3,
+                      color: AppTokens.progressFor(context),
+                      backgroundColor: AppTokens.progressFor(context)
+                          .withValues(alpha: 0.16),
                     ),
-                    const SizedBox(width: AppTokens.space4),
-                    Icon(AppDirectionalIcons.chevronRight,
-                        size: 16, color: AppTokens.mutedTextFor(context)),
                   ],
                 ),
               ),
-              LinearProgressIndicator(
-                value: progress,
-                minHeight: 3,
-                color: AppTokens.signalBlue,
-                backgroundColor: AppTokens.signalBlue.withValues(alpha: 0.16),
-              ),
-            ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Screen-reader strings for the strip. [liveText] changes only on phase
+/// changes and 25% steps so the live region does not announce every tick.
+class _StripSemantics {
+  const _StripSemantics(
+      this.phaseText, this.percent, this.label, this.liveText);
+
+  factory _StripSemantics.of(
+      String title, ActiveTransfer? single, double progress) {
+    final percent = (progress * 100).round();
+    final phased =
+        single != null && single.phase != TransferUiPhase.transferring;
+    final phaseText = phased ? single.phase.label : '$percent%';
+    return _StripSemantics(
+      phaseText,
+      percent,
+      '$title, $phaseText',
+      phased
+          ? '$title, ${single.phase.label}'
+          : '$title, ${(progress * 4).floor() * 25}%',
+    );
+  }
+
+  final String phaseText;
+  final int percent;
+  final String label;
+  final String liveText;
+}
+
+class _StripRow extends StatelessWidget {
+  const _StripRow(
+      {required this.icon, required this.title, required this.status});
+
+  final IconData icon;
+  final String title;
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 20, color: AppTokens.accentFor(context)),
+        const SizedBox(width: AppTokens.space12),
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTokens.titleMd.copyWith(
+              color: AppTokens.textFor(context),
+            ),
           ),
         ),
-      ),
+        const SizedBox(width: AppTokens.space8),
+        Text(
+          status,
+          style:
+              AppTokens.bodyMd.copyWith(color: AppTokens.mutedTextFor(context)),
+        ),
+        const SizedBox(width: AppTokens.space4),
+        Icon(AppDirectionalIcons.chevronRight,
+            size: 16, color: AppTokens.mutedTextFor(context)),
+      ],
     );
   }
 }

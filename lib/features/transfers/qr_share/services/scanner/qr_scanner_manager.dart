@@ -41,8 +41,7 @@ class _QRScannerScreenState extends State<_QRScannerScreen> {
     for (final barcode in barcodes) {
       if (barcode.rawValue != null) {
         final String code = barcode.rawValue!;
-        if (code.startsWith('Zap://connect') ||
-            code.startsWith('Zap://person')) {
+        if (classifyScannedCode(code) != ScannedCodeKind.foreign) {
           _isProcessing = true;
           Zap.back(result: code);
           break;

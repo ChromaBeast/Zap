@@ -108,8 +108,7 @@ class AppUpdateConfigSnapshot {
           iosMinimumVersion?.toString() ?? '',
       AppUpdateRemoteConfigKeys.androidStoreUrl:
           androidStoreUrl?.toString() ?? '',
-      AppUpdateRemoteConfigKeys.iosStoreUrl:
-          iosStoreUrl?.toString() ?? '',
+      AppUpdateRemoteConfigKeys.iosStoreUrl: iosStoreUrl?.toString() ?? '',
     };
   }
 

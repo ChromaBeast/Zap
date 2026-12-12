@@ -9,11 +9,11 @@ class _OfflineNearbySecurityException implements Exception {
 extension OfflineNearbySecurityCrypto on OfflineNearbyService {
   Future<_OfflineNearbySecureSession> _createSecureSession(
     String requestId,
-    String remotePublicKeyB64,
-    {List<int>? friendSecret,
+    String remotePublicKeyB64, {
+    List<int>? friendSecret,
     bool friendPreaccepted = false,
-    Set<String>? friendAcceptedTransferIds,}
-  ) async {
+    Set<String>? friendAcceptedTransferIds,
+  }) async {
     if (requestId.isEmpty || remotePublicKeyB64.isEmpty) {
       throw const _OfflineNearbySecurityException('invalid-handshake-input');
     }
@@ -180,7 +180,9 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
       aad: Uint8List.fromList(aadBytes),
     );
     return _OfflineNearbyEncryptedPayload(
-      nonce: encrypted[0], cipherText: encrypted[1], mac: encrypted[2],
+      nonce: encrypted[0],
+      cipherText: encrypted[1],
+      mac: encrypted[2],
     );
   }
 
@@ -214,8 +216,7 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
         : Uint8List.fromList(rawCipherText);
     final nonce =
         rawNonce is Uint8List ? rawNonce : Uint8List.fromList(rawNonce);
-    final macBytes =
-        rawMac is Uint8List ? rawMac : Uint8List.fromList(rawMac);
+    final macBytes = rawMac is Uint8List ? rawMac : Uint8List.fromList(rawMac);
 
     final decrypted = await _nearbyCipher().decrypt(
       key: Uint8List.fromList(keyBytes),

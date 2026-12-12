@@ -19,9 +19,10 @@ void main() {
     return nonce;
   }
 
-  Uint8List aadFor(String transferId, int chunkIndex, int plainSize,
-          int fileSize) =>
-      Uint8List.fromList('$transferId|$chunkIndex|$plainSize|$fileSize'.codeUnits);
+  Uint8List aadFor(
+          String transferId, int chunkIndex, int plainSize, int fileSize) =>
+      Uint8List.fromList(
+          '$transferId|$chunkIndex|$plainSize|$fileSize'.codeUnits);
 
   Future<Uint8List> roundtrip(
     WebRTCChunkCipherPool pool,
@@ -50,7 +51,8 @@ void main() {
     }
   });
 
-  test('frames carry the documented layout: u32 BE size, 16-byte MAC', () async {
+  test('frames carry the documented layout: u32 BE size, 16-byte MAC',
+      () async {
     final pool = WebRTCChunkCipherPool(keyBytes: key, workerCount: 1);
     addTearDown(pool.dispose);
 

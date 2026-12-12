@@ -51,8 +51,9 @@ class NativeSha256 implements Finalizable {
     if (bytes.isEmpty) return;
     // Large inputs are staged in slices so the scratch buffer stays bounded.
     for (var start = 0; start < bytes.length; start += _sliceBytes) {
-      final end =
-          start + _sliceBytes < bytes.length ? start + _sliceBytes : bytes.length;
+      final end = start + _sliceBytes < bytes.length
+          ? start + _sliceBytes
+          : bytes.length;
       final length = end - start;
       _scratch.reserve(length).setRange(0, length, bytes, start);
       final rc = _lib.shaUpdate(_handle, _scratch.pointer, length);

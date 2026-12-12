@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { links } from "@/app/content";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,16 +14,24 @@ export function AlphaSignup() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
+  const [invalid, setInvalid] = useState(false);
+  const doneHeading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (status === "done") doneHeading.current?.focus();
+  }, [status]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = email.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
       setMessage("Enter a valid email address.");
+      setInvalid(true);
       return;
     }
     setStatus("sending");
     setMessage("");
+    setInvalid(false);
     try {
       const res = await fetch(ENDPOINT, {
         method: "POST",
@@ -31,10 +39,12 @@ export function AlphaSignup() {
         body: JSON.stringify({ email: value }),
       });
       if (res.status === 429) throw new Error("Too many requests. Try again later.");
+      if (res.status === 400) throw new Error("That email address was not accepted. Check it and try again.");
       if (!res.ok) throw new Error("Something went wrong. Please try again.");
       setStatus("done");
     } catch (err) {
       setStatus("idle");
+      setInvalid(true);
       setMessage(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     }
   }
@@ -52,8 +62,12 @@ export function AlphaSignup() {
         <div>
 
         {status === "done" ? (
-          <div className="max-w-[560px]">
-            <h3 className="text-base font-semibold text-foreground">
+          <div className="max-w-[560px]" role="status">
+            <h3
+              ref={doneHeading}
+              tabIndex={-1}
+              className="alpha-done text-base font-semibold text-foreground"
+            >
               Request received for <span className="font-mono text-primary">{email}</span>
             </h3>
             <p className="mt-2 text-sm text-[var(--text-secondary)] leading-relaxed">
@@ -75,6 +89,8 @@ export function AlphaSignup() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                aria-invalid={invalid}
+                aria-describedby={invalid ? "alpha-message alpha-consent" : "alpha-consent"}
                 className="h-11 flex-1 rounded-[10px] px-3.5 text-base transition focus-visible:ring-primary/40"
               />
               <Button
@@ -85,12 +101,12 @@ export function AlphaSignup() {
                 {status === "sending" ? "Sending..." : "Request access"}
               </Button>
             </div>
-            <p
-              className="mt-2.5 min-h-[1.6em] text-[0.95rem] text-[var(--text-secondary)]"
-              role="status"
-              aria-live="polite"
-            >
+            <p id="alpha-message" className="field-error" role="status" aria-live="polite">
               {message}
+            </p>
+            <p id="alpha-consent" className="field-note">
+              We use your email only to give you tester access on Google Play.
+              See the <Link href="/privacy">privacy policy</Link>.
             </p>
           </form>
         )}

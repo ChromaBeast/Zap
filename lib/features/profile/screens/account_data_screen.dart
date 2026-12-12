@@ -64,14 +64,15 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
   void _showDeleteBottomSheet(BuildContext context, String email) {
     _passwordController.clear();
     _deletePhraseController.clear();
+    final deletePhrase = AppCopy.text('uiDeleteConfirmPhrase');
     AppBottomSheet.show<void>(
       context: context,
       title: AppCopy.text('ui76a85421'),
       isScrollControlled: true,
       child: StatefulBuilder(
         builder: (context, setSheetState) {
-          final phraseMatches =
-              _deletePhraseController.text.trim().toUpperCase() == 'DELETE';
+          final phraseMatches = _deletePhraseMatches(
+              _deletePhraseController.text, deletePhrase);
           final hasPassword = _passwordController.text.isNotEmpty;
           final canDelete = phraseMatches && hasPassword && !_isBusy;
 
@@ -79,14 +80,14 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                AppCopy.text('uia143683f'),
+                AppCopy.text('uiDeleteAccountConfirmBody', [deletePhrase]),
                 style: AppTokens.body
                     .copyWith(color: AppTokens.mutedTextFor(context)),
               ),
               const SizedBox(height: AppTokens.space16),
               AppTextField(
                 label: AppCopy.text('ui5a7b4d74'),
-                hint: AppCopy.text('uicfeba444'),
+                hint: AppCopy.text('uiTypePhrase', [deletePhrase]),
                 controller: _deletePhraseController,
                 onChanged: (_) => setSheetState(() {}),
               ),
@@ -107,8 +108,7 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
                 onTap: canDelete
                     ? () async {
                         Navigator.pop(context);
-                        await _deleteAccount(
-                            email, _passwordController.text);
+                        await _deleteAccount(email, _passwordController.text);
                       }
                     : null,
               ),
@@ -189,4 +189,11 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
       ),
     );
   }
+}
+
+/// True when [typed] is the localized delete phrase (any case) or the English
+/// "DELETE", which stays accepted for people who learned it that way.
+bool _deletePhraseMatches(String typed, String localizedPhrase) {
+  final input = typed.trim().toUpperCase();
+  return input == localizedPhrase.trim().toUpperCase() || input == 'DELETE';
 }

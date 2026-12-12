@@ -1,3 +1,4 @@
+import 'package:zap/features/transfers/file_selection/widgets/internet_limit_banner.dart';
 import 'package:zap/shared/models/transfer_limits.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
@@ -122,11 +123,7 @@ class FileSelectionComposerSummary extends StatelessWidget {
               ],
               if (summary.exceedsFriendInternetLimit) ...[
                 const SizedBox(height: AppTokens.space12),
-                _InfoRow(
-                  icon: LucideIcons.info,
-                  text: AppCopy.text('uiFriendInternetLimitNote',
-                      [FileSizeFormatter.format(friendInternetSendLimitBytes)]),
-                ),
+                InternetLimitBanner(summary: summary),
               ],
               if (summary.hasInvalidFiles) ...[
                 const SizedBox(height: AppTokens.space12),

@@ -19,7 +19,8 @@ Future<void> activateFirebaseAppCheck({
   bool? isSupported,
   bool? isDebug,
 }) async {
-  final supported = isSupported ?? CapabilityDetector.hasFirebaseAppCheckSupport();
+  final supported =
+      isSupported ?? CapabilityDetector.hasFirebaseAppCheckSupport();
   if (!supported) {
     Zap.log('Firebase App Check not supported on this platform');
     return;

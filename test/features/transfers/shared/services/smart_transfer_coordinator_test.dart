@@ -28,14 +28,20 @@ void main() {
       auth.currentUserId = 'me';
       local.devicePeer = samplePeer(uid: 'me', deviceId: 'device-2');
       local.sendSucceeds = false;
-      await expectLater(coordinator.sendToDevice(sampleDevice(), [sampleFile()], mode: TransferSendMode.local), throwsStateError);
+      await expectLater(
+          coordinator.sendToDevice(sampleDevice(), [sampleFile()],
+              mode: TransferSendMode.local),
+          throwsStateError);
       expect(remote.deviceBatchCalls, 0);
     });
 
     test('Remote skips discovery and local transfer', () async {
       auth.currentUserId = 'me';
       local.devicePeer = samplePeer(uid: 'me', deviceId: 'device-2');
-      expect(await coordinator.sendToDevice(sampleDevice(), [sampleFile()], mode: TransferSendMode.remote), SmartTransferLane.remote);
+      expect(
+          await coordinator.sendToDevice(sampleDevice(), [sampleFile()],
+              mode: TransferSendMode.remote),
+          SmartTransferLane.remote);
       expect(local.sentPeers, isEmpty);
       expect(local.startWatchingCalls, 0);
       expect(device.refreshCalls, 0);
@@ -44,13 +50,20 @@ void main() {
 
     test('Remote refuses nearby-only peers', () async {
       auth.currentUserId = 'me';
-      await expectLater(coordinator.sendToNearbyPeer(samplePeer(uid: 'friend-1', deviceId: 'peer'), [sampleFile()], mode: TransferSendMode.remote), throwsStateError);
+      await expectLater(
+          coordinator.sendToNearbyPeer(
+              samplePeer(uid: 'friend-1', deviceId: 'peer'), [sampleFile()],
+              mode: TransferSendMode.remote),
+          throwsStateError);
       expect(local.sentPeers, isEmpty);
     });
 
     test('Local refuses friend without local reachability', () async {
       auth.currentUserId = 'me';
-      await expectLater(coordinator.sendToFriend(sampleFriend(), [sampleFile()], mode: TransferSendMode.local), throwsStateError);
+      await expectLater(
+          coordinator.sendToFriend(sampleFriend(), [sampleFile()],
+              mode: TransferSendMode.local),
+          throwsStateError);
       expect(remote.friendBatchCalls, 0);
     });
 
@@ -61,11 +74,13 @@ void main() {
       expect(local.startOwnPresenceCalls, 1);
     });
 
-    test('uses local lane for own device when local peer is available', () async {
+    test('uses local lane for own device when local peer is available',
+        () async {
       auth.currentUserId = 'me';
       local.devicePeer = samplePeer(uid: 'me', deviceId: 'device-2');
 
-      final lane = await coordinator.sendToDevice(sampleDevice(), [sampleFile()]);
+      final lane =
+          await coordinator.sendToDevice(sampleDevice(), [sampleFile()]);
 
       expect(lane, SmartTransferLane.local);
       expect(device.refreshCalls, 1);
@@ -78,7 +93,8 @@ void main() {
       local.devicePeer = samplePeer(uid: 'me', deviceId: 'device-2');
       local.sendSucceeds = false;
 
-      final lane = await coordinator.sendToDevice(sampleDevice(), [sampleFile()]);
+      final lane =
+          await coordinator.sendToDevice(sampleDevice(), [sampleFile()]);
 
       expect(lane, SmartTransferLane.remote);
       expect(remote.deviceBatchCalls, 1);
@@ -88,7 +104,8 @@ void main() {
       auth.currentUserId = 'me';
       local.userPeer = samplePeer(uid: 'friend-1', deviceId: 'friend-device');
 
-      final lane = await coordinator.sendToFriend(sampleFriend(), [sampleFile()]);
+      final lane =
+          await coordinator.sendToFriend(sampleFriend(), [sampleFile()]);
 
       expect(lane, SmartTransferLane.local);
       expect(remote.friendBatchCalls, 0);

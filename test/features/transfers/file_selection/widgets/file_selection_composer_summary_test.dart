@@ -77,12 +77,12 @@ void main() {
     controller.selectedFiles.assignAll(
         [ShareableFile(name: 'small.bin', size: 1024, path: '/x/s.bin')]);
     await tester.pumpAndSettle();
-    expect(find.textContaining('Friends can receive up to'), findsNothing);
+    expect(find.textContaining('Over 2 GB'), findsNothing);
 
     controller.selectedFiles.add(ShareableFile(
         name: 'movie.mkv', size: 3 * 1024 * 1024 * 1024, path: '/x/m.mkv'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Friends can receive up to 2 GB'),
+    expect(find.textContaining('Over 2 GB: send over Wi-Fi or nearby'),
         findsOneWidget);
     expect(tester.takeException(), isNull);
   });

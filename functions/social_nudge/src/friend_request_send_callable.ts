@@ -2,6 +2,11 @@ import * as admin from "firebase-admin";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 
 import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
+import {
+  enforceCallableRateLimit,
+  FRIEND_REQUEST_PENDING_MAX,
+  FRIEND_REQUEST_SEND_WINDOWS,
+} from "./callable_rate_limit";
 import { assertNotBlockedEitherWay } from "./friend_access";
 import {
   PEOPLE_LOOKUP_TOKEN_SECRET,
@@ -36,6 +41,12 @@ export const SendFriendRequest = onCall(
         "You can't send a friend request to yourself."
       );
     }
+
+    await enforceCallableRateLimit({
+      uid: requesterUid,
+      bucket: "friend_request_send",
+      windows: FRIEND_REQUEST_SEND_WINDOWS,
+    });
 
     await assertNotBlockedEitherWay(
       requesterUid,
@@ -90,6 +101,20 @@ export const SendFriendRequest = onCall(
       throw new HttpsError(
         "failed-precondition",
         "This user already sent you a friend request. Check the Requests tab."
+      );
+    }
+
+    const pendingOutgoing = await firestore
+      .collection("users")
+      .doc(requesterUid)
+      .collection("outgoingRequests")
+      .limit(FRIEND_REQUEST_PENDING_MAX)
+      .get();
+    if (pendingOutgoing.docs.length >= FRIEND_REQUEST_PENDING_MAX) {
+      throw new HttpsError(
+        "resource-exhausted",
+        `You have ${FRIEND_REQUEST_PENDING_MAX} pending friend requests. ` +
+          "Cancel some or wait for replies before sending more."
       );
     }
 

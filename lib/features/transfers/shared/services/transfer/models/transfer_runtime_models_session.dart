@@ -45,7 +45,8 @@ class TransferSessionRecord {
       lanSecret: data['lanSecret'] as String?,
       friendRequestId: data['friendRequestId'] as String?,
       lanAcceptedTransferIds: (data['lanAcceptedTransferIds'] as List?)
-          ?.whereType<String>().toList(growable: false),
+          ?.whereType<String>()
+          .toList(growable: false),
     );
   }
 

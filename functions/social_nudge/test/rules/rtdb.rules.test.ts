@@ -112,6 +112,93 @@ describe("transfer_requests", () => {
     }));
   });
 
+  describe("field limits", () => {
+    const accept = { status: "accepted", acceptedDeviceId: "dev1" };
+    const file = { fileName: "a.txt", fileSize: 3 };
+
+    it("caps senderName and fileName at 255 characters", async () => {
+      await seed(path, request({ senderName: "n".repeat(256) }));
+      await assertFails(db("bob").ref(path).update({
+        ...accept,
+        senderName: "n".repeat(256),
+      }));
+      await seed(path, request({ senderName: "n".repeat(255) }));
+      await assertSucceeds(db("bob").ref(path).update({
+        ...accept,
+        senderName: "n".repeat(255),
+      }));
+      await seed(path, request({ fileName: "f".repeat(256) }));
+      await assertFails(db("bob").ref(path).update({
+        ...accept,
+        fileName: "f".repeat(256),
+      }));
+    });
+
+    it("caps device ids and transfer ids at 256 characters", async () => {
+      await seed(path, request({ senderTransferId: "t".repeat(257) }));
+      await assertFails(db("bob").ref(path).update({
+        ...accept,
+        senderTransferId: "t".repeat(257),
+      }));
+      await seed(path, request());
+      await assertFails(db("bob").ref(path).update({
+        status: "accepted",
+        acceptedDeviceId: "d".repeat(257),
+      }));
+    });
+
+    it("accepts a well-formed files list", async () => {
+      const files = [
+        { ...file, relativePath: "dir/a.txt", sha256: "ab", senderTransferId: "t1" },
+        file,
+      ];
+      await seed(path, request({ files, fileCount: 2, totalSize: 6 }));
+      await assertSucceeds(db("bob").ref(path).update({ ...accept, files }));
+    });
+
+    it("rejects malformed file entries", async () => {
+      const bad = async (files: unknown) => {
+        await seed(path, request());
+        await assertFails(db("bob").ref(path).update({ ...accept, files }));
+      };
+      await bad([{ ...file, extra: "x" }]);
+      await bad([{ fileSize: 3 }]);
+      await bad([{ fileName: "", fileSize: 3 }]);
+      await bad([{ fileName: "f".repeat(256), fileSize: 3 }]);
+      await bad([{ fileName: "a", fileSize: -1 }]);
+      await bad([{ fileName: "a", fileSize: 2147483649 }]);
+      await bad([{ ...file, relativePath: "p".repeat(2049) }]);
+      await bad([{ ...file, sha256: "h".repeat(129) }]);
+    });
+
+    it("rejects more than 50 files", async () => {
+      await seed(path, request());
+      await assertSucceeds(db("bob").ref(path).update({
+        ...accept,
+        files: Array.from({ length: 50 }, () => file),
+      }));
+      await seed(path, request());
+      await assertFails(db("bob").ref(path).update({
+        ...accept,
+        files: Array.from({ length: 51 }, () => file),
+      }));
+    });
+
+    it("bounds fileCount and totalSize", async () => {
+      await seed(path, request());
+      await assertFails(db("bob").ref(path).update({ ...accept, fileCount: 51 }));
+      await assertFails(db("bob").ref(path).update({
+        ...accept,
+        totalSize: 2147483649,
+      }));
+      await assertSucceeds(db("bob").ref(path).update({
+        ...accept,
+        fileCount: 50,
+        totalSize: 100,
+      }));
+    });
+  });
+
   it("forbids transitions out of a non-pending status", async () => {
     await seed(path, request({ status: "rejected" }));
     await assertFails(db("bob").ref(path).update({
@@ -277,6 +364,18 @@ describe("transfers", () => {
 });
 
 describe("server-only nodes", () => {
+  it("keeps rate-limit counters closed to clients", async () => {
+    for (const node of [
+      "callable_rate/alice/x/minute",
+      "people_lookup_rate/alice",
+      "handle_availability_rate/abc",
+    ]) {
+      await seed(node, { count: 1 });
+      await assertFails(db("alice").ref(node).get());
+      await assertFails(db("alice").ref(node).set({ count: 0 }));
+    }
+  });
+
   it("keeps the retired discovery node closed", async () => {
     await assertFails(db("alice").ref("discovery/h/alice/d1").get());
     await assertFails(db("alice").ref("discovery/h/alice/d1")

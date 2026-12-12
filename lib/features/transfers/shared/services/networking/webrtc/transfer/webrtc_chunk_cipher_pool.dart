@@ -247,7 +247,8 @@ Uint8List _encryptToFrame(
   );
   final mac = box.mac.bytes;
   final cipherText = box.cipherText;
-  final frame = Uint8List(_framePlainSizeBytes + mac.length + cipherText.length);
+  final frame =
+      Uint8List(_framePlainSizeBytes + mac.length + cipherText.length);
   ByteData.sublistView(frame, 0, _framePlainSizeBytes)
       .setUint32(0, plainChunk.length, Endian.big);
   frame.setRange(_framePlainSizeBytes, _framePlainSizeBytes + mac.length, mac);
@@ -271,7 +272,8 @@ Uint8List _decryptFromFrame(
     SecretBox(
       Uint8List.sublistView(frame, _frameHeaderBytes),
       nonce: nonce,
-      mac: Mac(Uint8List.sublistView(frame, _framePlainSizeBytes, _frameHeaderBytes)),
+      mac: Mac(Uint8List.sublistView(
+          frame, _framePlainSizeBytes, _frameHeaderBytes)),
     ),
     secretKeyData: secretKeyData,
     aad: aad,

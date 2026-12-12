@@ -1,6 +1,6 @@
 import 'dart:ffi';
 import 'dart:io';
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -196,5 +196,23 @@ void main() {
     final entries = await service.watchTerminalHistory(limit: 10).first;
     expect(entries.map((e) => e.id), ['late', 'skip', 'done']);
     expect(entries.first.status, 'timedout');
+  });
+
+  test('getEntry returns the decrypted row by id, null when missing', () async {
+    await service.addEntry(TransferHistoryTableCompanion.insert(
+      id: 'old-1',
+      fileName: 'old.txt',
+      fileSize: 1,
+      userOrDeviceName: 'Peer',
+      isSender: true,
+      timestamp: DateTime(2020),
+      status: 'completed',
+      filePath: const Value('C:/tmp/old.txt'),
+    ));
+
+    final found = await service.getEntry('old-1');
+    expect(found?.id, 'old-1');
+    expect(found?.filePath, 'C:/tmp/old.txt');
+    expect(await service.getEntry('missing'), isNull);
   });
 }

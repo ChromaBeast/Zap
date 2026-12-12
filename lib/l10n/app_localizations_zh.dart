@@ -4027,4 +4027,206 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get uiLanguageMatchDevice => '设备语言';
+
+  @override
+  String get uiRiskyFilesWarning =>
+      '某些文件可能会在你的设备上运行代码（例如 .apk 或 .exe）。仅在信任发件人时才接受。';
+
+  @override
+  String uiTransferFromSender(String p0) {
+    return '来自 $p0';
+  }
+
+  @override
+  String uiAlwaysAcceptFrom(String p0) {
+    return '始终接受来自 $p0 的内容';
+  }
+
+  @override
+  String get uiSomeone => '某人';
+
+  @override
+  String get uiThisFriend => '该好友';
+
+  @override
+  String get uiDeclineFailed => '无法拒绝该请求';
+
+  @override
+  String get uiShareUsageDataTitle => '分享使用数据？';
+
+  @override
+  String get uiShareUsageDataBody =>
+      '匿名崩溃报告和使用统计可帮助我们修复问题，绝不包含你的文件。你可以随时在设置中更改。';
+
+  @override
+  String get uiNotNow => '以后再说';
+
+  @override
+  String get uiAllow => '允许';
+
+  @override
+  String get uiOpenWithDefaultApp => '用默认应用打开';
+
+  @override
+  String get uiSendWithAnotherApp => '用其他应用发送';
+
+  @override
+  String get uiSendRequest => '发送请求';
+
+  @override
+  String get uiResendMessageCopied => '消息已复制，请粘贴发送给对方。';
+
+  @override
+  String get uiCopyResendRequest => '复制重发请求';
+
+  @override
+  String uiResendRequestNamed(String p0, String p1) {
+    return '$p0，“$p1”没有完整传到我这边。你能再发一次吗？Zap 会从中断的地方继续。';
+  }
+
+  @override
+  String uiResendRequestUnnamed(String p0) {
+    return '“$p0”没有完整传到我这边。你能再发一次吗？Zap 会从中断的地方继续。';
+  }
+
+  @override
+  String uiAskNameToSendAgain(String p0) {
+    return '请让 $p0 再发送一次。';
+  }
+
+  @override
+  String get uiConnectionDroppedBeforeFinish => '此文件传输完成前连接已断开。';
+
+  @override
+  String get uiStalled => '已停滞';
+
+  @override
+  String get uiCalculating => '正在计算…';
+
+  @override
+  String get uiBulkRemovedOne => '已从历史记录中移除 1 项';
+
+  @override
+  String uiBulkRemovedOther(String p0) {
+    return '已从历史记录中移除 $p0 项';
+  }
+
+  @override
+  String uiBulkRemovedFailed(String p0, String p1) {
+    return '已移除 $p0 项，$p1 项失败';
+  }
+
+  @override
+  String get uiBulkSkippedOne => '已跳过 1 项：文件已不在此设备上';
+
+  @override
+  String uiBulkSkippedOther(String p0) {
+    return '已跳过 $p0 项：文件已不在此设备上';
+  }
+
+  @override
+  String get uiSearchHistory => '搜索历史记录';
+
+  @override
+  String get uiSharedStat => '已分享';
+
+  @override
+  String get uiFileKindImage => '图片';
+
+  @override
+  String get uiFileKindVideo => '视频';
+
+  @override
+  String get uiFileKindDocument => '文档';
+
+  @override
+  String get uiFileKindArchive => '压缩包';
+
+  @override
+  String get uiFileKindFile => '文件';
+
+  @override
+  String get uiSelect => '选择';
+
+  @override
+  String get uiReview => '查看';
+
+  @override
+  String get uiWaitingForYourDecision => '等待你的决定';
+
+  @override
+  String get uiLocalConnectionUnavailableDetail =>
+      '本地连接不可用。请选择同一 Wi-Fi 下的附近设备，或改用互联网。';
+
+  @override
+  String get uiCouldNotSignOut => '无法退出登录，请重试。';
+
+  @override
+  String get uiAddFriendCodeOnlyId => '此二维码只包含 ID。请让对方分享其 @用户名，然后在这里搜索。';
+
+  @override
+  String get uiAddFriendScanMismatch => '此用户与扫描的二维码不匹配，未发送任何请求。';
+
+  @override
+  String uiAddPersonTitle(String p0) {
+    return '添加 $p0？';
+  }
+
+  @override
+  String get uiAddPersonBody => 'Zap 将向对方发送好友请求。请确认这是你要添加的人。';
+
+  @override
+  String get uiFriendCodeScanHint => '这是好友码。请使用“查找用户”来添加好友。';
+
+  @override
+  String get uiTorchOff => '关闭手电筒';
+
+  @override
+  String get uiTorchOn => '打开手电筒';
+
+  @override
+  String get uiShareConnectionLink => '分享连接链接';
+
+  @override
+  String get uiQrConnectLabel => '用于连接此设备的二维码';
+
+  @override
+  String uiInternetLimitBanner(String p0) {
+    return '超过 $p0：请通过 Wi-Fi 或附近设备发送，否则经互联网发送会失败。';
+  }
+
+  @override
+  String uiStorageNoSpace(String p0) {
+    return '$p0 空间不足：请选择其他文件夹。';
+  }
+
+  @override
+  String uiStorageCannotSave(String p0) {
+    return '无法保存到 $p0：请选择其他文件夹。';
+  }
+
+  @override
+  String get uiYou => '你';
+
+  @override
+  String get uiAdd => '添加';
+
+  @override
+  String get uiYourEmail => '你的邮箱';
+
+  @override
+  String get uiAboutLegalese => '© 2026 Zap 作者';
+
+  @override
+  String get uiDeleteConfirmPhrase => '删除';
+
+  @override
+  String uiTypePhrase(String p0) {
+    return '输入 $p0';
+  }
+
+  @override
+  String uiDeleteAccountConfirmBody(String p0) {
+    return '这将永久删除你的账号、资料和传输元数据。输入 $p0 以解锁最后一步。';
+  }
 }

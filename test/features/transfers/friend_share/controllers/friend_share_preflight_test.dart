@@ -59,8 +59,9 @@ void main() {
         ),
         pluginConstants: <String?, Object?>{},
       );
-      return _TestPigeonCodec()
-          .encodeMessage(<Object?>[<CoreInitializeResponse>[response]]);
+      return _TestPigeonCodec().encodeMessage(<Object?>[
+        <CoreInitializeResponse>[response]
+      ]);
     });
     await Firebase.initializeApp();
   });
@@ -75,7 +76,6 @@ void main() {
   late WebRTCManager webRTCManager;
   late _FakeRecoveryService recovery;
   late FriendShareWorkflow controller;
-
 
   List<WebRTCDebugEvent> eventsFor(String stage) => webRTCManager.debugEvents
       .where((event) => event.stage == stage)

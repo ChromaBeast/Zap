@@ -43,8 +43,12 @@ Name: "{autodesktop}\Zap"; Filename: "{app}\zap.exe"; Tasks: desktopicon
 Name: desktopicon; Description: "Create a desktop shortcut"; Flags: unchecked
 
 [Run]
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""Zap"" dir=in action=allow program=""{app}\zap.exe"" enable=yes profile=private"; Flags: runhidden waituntilterminated; StatusMsg: "Configuring firewall..."
 Filename: "{app}\zap.exe"; Description: "Open Zap"; Flags: nowait postinstall skipifsilent; Check: not IsUpdate
 Filename: "{app}\zap.exe"; Flags: nowait; Check: IsUpdate
+
+[UninstallRun]
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""Zap"" program=""{app}\zap.exe"""; Flags: runhidden; RunOnceId: "ZapFirewallRule"
 
 [Code]
 function OpenProcess(Access: LongWord; Inherit: Boolean; ProcessId: LongWord): THandle;

@@ -1259,5 +1259,166 @@
   "uiChecklistGetStarted": "¡Vamos a configurarlo todo!",
   "uiThemeMatchDevice": "Como el dispositivo",
   "uiThemeMatchDeviceHint": "Claro u oscuro, según tu dispositivo",
-  "uiLanguageMatchDevice": "Idioma del dispositivo"
+  "uiLanguageMatchDevice": "Idioma del dispositivo",
+  "uiRiskyFilesWarning": "Algunos archivos pueden ejecutar código en tu dispositivo (por ejemplo, .apk o .exe). Acéptalos solo si confías en el remitente.",
+  "uiTransferFromSender": "De {p0}",
+  "@uiTransferFromSender": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAlwaysAcceptFrom": "Aceptar siempre de {p0}",
+  "@uiAlwaysAcceptFrom": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSomeone": "Alguien",
+  "uiThisFriend": "este amigo",
+  "uiDeclineFailed": "No se pudo rechazar la solicitud",
+  "uiShareUsageDataTitle": "¿Compartir datos de uso?",
+  "uiShareUsageDataBody": "Los informes de fallos anónimos y las estadísticas de uso nos ayudan a corregir errores. Tus archivos nunca se incluyen. Puedes cambiarlo cuando quieras en Ajustes.",
+  "uiNotNow": "Ahora no",
+  "uiAllow": "Permitir",
+  "uiOpenWithDefaultApp": "Abrir con la app predeterminada",
+  "uiSendWithAnotherApp": "Enviar con otra app",
+  "uiSendRequest": "Enviar solicitud",
+  "uiResendMessageCopied": "Mensaje copiado. Pégalo y envíaselo al remitente.",
+  "uiCopyResendRequest": "Copiar solicitud de reenvío",
+  "uiResendRequestNamed": "{p0}, \"{p1}\" no terminó de llegar a mi dispositivo. ¿Puedes enviarlo de nuevo? Zap continúa desde donde se detuvo.",
+  "@uiResendRequestNamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uiResendRequestUnnamed": "\"{p0}\" no terminó de llegar a mi dispositivo. ¿Puedes enviarlo de nuevo? Zap continúa desde donde se detuvo.",
+  "@uiResendRequestUnnamed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAskNameToSendAgain": "Pídele a {p0} que lo envíe de nuevo.",
+  "@uiAskNameToSendAgain": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiConnectionDroppedBeforeFinish": "La conexión se cortó antes de que terminara este archivo.",
+  "uiStalled": "Detenido",
+  "uiCalculating": "Calculando…",
+  "uiBulkRemovedOne": "1 eliminado del historial",
+  "uiBulkRemovedOther": "{p0} eliminados del historial",
+  "@uiBulkRemovedOther": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiBulkRemovedFailed": "{p0} eliminados, {p1} con error",
+  "@uiBulkRemovedFailed": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      }
+    }
+  },
+  "uiBulkSkippedOne": "1 omitido: el archivo ya no está en este dispositivo",
+  "uiBulkSkippedOther": "{p0} omitidos: los archivos ya no están en este dispositivo",
+  "@uiBulkSkippedOther": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSearchHistory": "Buscar en el historial",
+  "uiSharedStat": "Compartido",
+  "uiFileKindImage": "Imagen",
+  "uiFileKindVideo": "Vídeo",
+  "uiFileKindDocument": "Documento",
+  "uiFileKindArchive": "Archivo comprimido",
+  "uiFileKindFile": "Archivo",
+  "uiSelect": "Seleccionar",
+  "uiReview": "Revisar",
+  "uiWaitingForYourDecision": "Esperando tu decisión",
+  "uiLocalConnectionUnavailableDetail": "Conexión local no disponible. Elige un dispositivo cercano en la misma red Wi-Fi o usa Internet.",
+  "uiCouldNotSignOut": "No se pudo cerrar sesión. Inténtalo de nuevo.",
+  "uiAddFriendCodeOnlyId": "Este código solo tiene un ID. Pídele que comparta su @usuario y búscalo aquí.",
+  "uiAddFriendScanMismatch": "Esta persona no coincide con el código escaneado. No se envió ninguna solicitud.",
+  "uiAddPersonTitle": "¿Añadir a {p0}?",
+  "@uiAddPersonTitle": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiAddPersonBody": "Zap les enviará una solicitud de amistad. Comprueba que sea la persona correcta.",
+  "uiFriendCodeScanHint": "Este es un código de amigo. Usa «Buscar personas» para añadir amigos.",
+  "uiTorchOff": "Apagar la linterna",
+  "uiTorchOn": "Encender la linterna",
+  "uiShareConnectionLink": "Compartir enlace de conexión",
+  "uiQrConnectLabel": "Código QR para conectar con este dispositivo",
+  "uiInternetLimitBanner": "Más de {p0}: envía por Wi-Fi o a un dispositivo cercano; por Internet fallará.",
+  "@uiInternetLimitBanner": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiStorageNoSpace": "No hay espacio suficiente en {p0}: elige otra carpeta.",
+  "@uiStorageNoSpace": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiStorageCannotSave": "No se puede guardar en {p0}: elige otra carpeta.",
+  "@uiStorageCannotSave": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiYou": "Tú",
+  "uiAdd": "Añadir",
+  "uiYourEmail": "tu correo electrónico",
+  "uiAboutLegalese": "© 2026 Autores de Zap",
+  "uiDeleteConfirmPhrase": "ELIMINAR",
+  "uiTypePhrase": "Escribe {p0}",
+  "@uiTypePhrase": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiDeleteAccountConfirmBody": "Esto elimina definitivamente tu cuenta, tu perfil y los metadatos de tus transferencias. Escribe {p0} para desbloquear la acción final.",
+  "@uiDeleteAccountConfirmBody": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -4196,4 +4196,212 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get uiLanguageMatchDevice => 'Cihaz dili';
+
+  @override
+  String get uiRiskyFilesWarning =>
+      'Bazı dosyalar cihazınızda kod çalıştırabilir (örneğin .apk veya .exe). Yalnızca göndericiye güveniyorsanız kabul edin.';
+
+  @override
+  String uiTransferFromSender(String p0) {
+    return 'Gönderen: $p0';
+  }
+
+  @override
+  String uiAlwaysAcceptFrom(String p0) {
+    return 'Her zaman $p0 kişisinden kabul et';
+  }
+
+  @override
+  String get uiSomeone => 'Biri';
+
+  @override
+  String get uiThisFriend => 'bu arkadaş';
+
+  @override
+  String get uiDeclineFailed => 'İstek reddedilemedi';
+
+  @override
+  String get uiShareUsageDataTitle => 'Kullanım verileri paylaşılsın mı?';
+
+  @override
+  String get uiShareUsageDataBody =>
+      'Anonim çökme raporları ve kullanım istatistikleri hataları düzeltmemize yardımcı olur. Dosyalarınız asla dahil edilmez. Bunu istediğiniz zaman Ayarlar’dan değiştirebilirsiniz.';
+
+  @override
+  String get uiNotNow => 'Şimdi değil';
+
+  @override
+  String get uiAllow => 'İzin ver';
+
+  @override
+  String get uiOpenWithDefaultApp => 'Varsayılan uygulamayla aç';
+
+  @override
+  String get uiSendWithAnotherApp => 'Başka bir uygulamayla gönder';
+
+  @override
+  String get uiSendRequest => 'İstek gönder';
+
+  @override
+  String get uiResendMessageCopied =>
+      'Mesaj kopyalandı. Göndericiye yapıştırın.';
+
+  @override
+  String get uiCopyResendRequest => 'Yeniden gönderme isteğini kopyala';
+
+  @override
+  String uiResendRequestNamed(String p0, String p1) {
+    return '$p0, \"$p1\" bana tam ulaşmadı. Tekrar gönderebilir misin? Zap kaldığı yerden devam eder.';
+  }
+
+  @override
+  String uiResendRequestUnnamed(String p0) {
+    return '\"$p0\" bana tam ulaşmadı. Tekrar gönderebilir misin? Zap kaldığı yerden devam eder.';
+  }
+
+  @override
+  String uiAskNameToSendAgain(String p0) {
+    return '$p0 kişisinden tekrar göndermesini isteyin.';
+  }
+
+  @override
+  String get uiConnectionDroppedBeforeFinish =>
+      'Bu dosya tamamlanmadan bağlantı koptu.';
+
+  @override
+  String get uiStalled => 'Takıldı';
+
+  @override
+  String get uiCalculating => 'Hesaplanıyor…';
+
+  @override
+  String get uiBulkRemovedOne => 'Geçmişten 1 öğe kaldırıldı';
+
+  @override
+  String uiBulkRemovedOther(String p0) {
+    return 'Geçmişten $p0 öğe kaldırıldı';
+  }
+
+  @override
+  String uiBulkRemovedFailed(String p0, String p1) {
+    return '$p0 kaldırıldı, $p1 başarısız oldu';
+  }
+
+  @override
+  String get uiBulkSkippedOne => '1 atlandı: dosya artık bu cihazda yok';
+
+  @override
+  String uiBulkSkippedOther(String p0) {
+    return '$p0 atlandı: dosyalar artık bu cihazda yok';
+  }
+
+  @override
+  String get uiSearchHistory => 'Geçmişte ara';
+
+  @override
+  String get uiSharedStat => 'Paylaşılan';
+
+  @override
+  String get uiFileKindImage => 'Görsel';
+
+  @override
+  String get uiFileKindVideo => 'Video';
+
+  @override
+  String get uiFileKindDocument => 'Belge';
+
+  @override
+  String get uiFileKindArchive => 'Arşiv';
+
+  @override
+  String get uiFileKindFile => 'Dosya';
+
+  @override
+  String get uiSelect => 'Seç';
+
+  @override
+  String get uiReview => 'İncele';
+
+  @override
+  String get uiWaitingForYourDecision => 'Kararınız bekleniyor';
+
+  @override
+  String get uiLocalConnectionUnavailableDetail =>
+      'Yerel bağlantı kullanılamıyor. Aynı Wi-Fi ağındaki yakın bir cihazı seçin veya İnternet’i kullanın.';
+
+  @override
+  String get uiCouldNotSignOut => 'Oturum kapatılamadı. Tekrar deneyin.';
+
+  @override
+  String get uiAddFriendCodeOnlyId =>
+      'Bu kodda yalnızca bir kimlik var. Kişiden @kullanıcı adını paylaşmasını isteyin, ardından burada arayın.';
+
+  @override
+  String get uiAddFriendScanMismatch =>
+      'Bu kişi taranan kodla eşleşmiyor. Hiçbir istek gönderilmedi.';
+
+  @override
+  String uiAddPersonTitle(String p0) {
+    return '$p0 eklensin mi?';
+  }
+
+  @override
+  String get uiAddPersonBody =>
+      'Zap ona bir arkadaşlık isteği gönderecek. Doğru kişi olduğundan emin olun.';
+
+  @override
+  String get uiFriendCodeScanHint =>
+      'Bu bir arkadaş kodu. Arkadaş eklemek için Kişi bul’u kullanın.';
+
+  @override
+  String get uiTorchOff => 'Feneri kapat';
+
+  @override
+  String get uiTorchOn => 'Feneri aç';
+
+  @override
+  String get uiShareConnectionLink => 'Bağlantı linkini paylaş';
+
+  @override
+  String get uiQrConnectLabel => 'Bu cihaza bağlanmak için QR kodu';
+
+  @override
+  String uiInternetLimitBanner(String p0) {
+    return '$p0 üzerinde: Wi-Fi veya yakındaki cihazla gönderin, aksi halde internet üzerinden başarısız olur.';
+  }
+
+  @override
+  String uiStorageNoSpace(String p0) {
+    return '$p0 içinde yeterli alan yok: başka bir klasör seçin.';
+  }
+
+  @override
+  String uiStorageCannotSave(String p0) {
+    return '$p0 içine kaydedilemiyor: başka bir klasör seçin.';
+  }
+
+  @override
+  String get uiYou => 'Siz';
+
+  @override
+  String get uiAdd => 'Ekle';
+
+  @override
+  String get uiYourEmail => 'e-posta adresiniz';
+
+  @override
+  String get uiAboutLegalese => '© 2026 Zap Yazarları';
+
+  @override
+  String get uiDeleteConfirmPhrase => 'KALDIR';
+
+  @override
+  String uiTypePhrase(String p0) {
+    return '$p0 yazın';
+  }
+
+  @override
+  String uiDeleteAccountConfirmBody(String p0) {
+    return 'Bu işlem hesabınızı, profilinizi ve aktarım meta verilerinizi kalıcı olarak siler. Son işlemin kilidini açmak için $p0 yazın.';
+  }
 }

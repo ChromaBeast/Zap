@@ -4243,4 +4243,214 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get uiLanguageMatchDevice => 'Gerätesprache';
+
+  @override
+  String get uiRiskyFilesWarning =>
+      'Manche Dateien können Code auf deinem Gerät ausführen (z. B. .apk oder .exe). Nimm sie nur an, wenn du dem Absender vertraust.';
+
+  @override
+  String uiTransferFromSender(String p0) {
+    return 'Von $p0';
+  }
+
+  @override
+  String uiAlwaysAcceptFrom(String p0) {
+    return 'Immer von $p0 annehmen';
+  }
+
+  @override
+  String get uiSomeone => 'Jemand';
+
+  @override
+  String get uiThisFriend => 'dieser Freund';
+
+  @override
+  String get uiDeclineFailed => 'Anfrage konnte nicht abgelehnt werden';
+
+  @override
+  String get uiShareUsageDataTitle => 'Nutzungsdaten teilen?';
+
+  @override
+  String get uiShareUsageDataBody =>
+      'Anonyme Absturzberichte und Nutzungsstatistiken helfen uns, Fehler zu beheben. Deine Dateien sind nie enthalten. Du kannst das jederzeit in den Einstellungen ändern.';
+
+  @override
+  String get uiNotNow => 'Nicht jetzt';
+
+  @override
+  String get uiAllow => 'Erlauben';
+
+  @override
+  String get uiOpenWithDefaultApp => 'Mit Standard-App öffnen';
+
+  @override
+  String get uiSendWithAnotherApp => 'Mit anderer App senden';
+
+  @override
+  String get uiSendRequest => 'Anfrage senden';
+
+  @override
+  String get uiResendMessageCopied =>
+      'Nachricht kopiert. Füge sie beim Absender ein.';
+
+  @override
+  String get uiCopyResendRequest => 'Anfrage zum erneuten Senden kopieren';
+
+  @override
+  String uiResendRequestNamed(String p0, String p1) {
+    return '$p0, „$p1“ ist bei mir nicht vollständig angekommen. Kannst du es noch einmal senden? Zap macht dort weiter, wo es aufgehört hat.';
+  }
+
+  @override
+  String uiResendRequestUnnamed(String p0) {
+    return '„$p0“ ist bei mir nicht vollständig angekommen. Kannst du es noch einmal senden? Zap macht dort weiter, wo es aufgehört hat.';
+  }
+
+  @override
+  String uiAskNameToSendAgain(String p0) {
+    return 'Bitte $p0, es erneut zu senden.';
+  }
+
+  @override
+  String get uiConnectionDroppedBeforeFinish =>
+      'Die Verbindung wurde unterbrochen, bevor diese Datei fertig war.';
+
+  @override
+  String get uiStalled => 'Stockt';
+
+  @override
+  String get uiCalculating => 'Wird berechnet…';
+
+  @override
+  String get uiBulkRemovedOne => '1 aus dem Verlauf entfernt';
+
+  @override
+  String uiBulkRemovedOther(String p0) {
+    return '$p0 aus dem Verlauf entfernt';
+  }
+
+  @override
+  String uiBulkRemovedFailed(String p0, String p1) {
+    return '$p0 entfernt, $p1 fehlgeschlagen';
+  }
+
+  @override
+  String get uiBulkSkippedOne =>
+      '1 übersprungen: Datei nicht mehr auf diesem Gerät';
+
+  @override
+  String uiBulkSkippedOther(String p0) {
+    return '$p0 übersprungen: Dateien nicht mehr auf diesem Gerät';
+  }
+
+  @override
+  String get uiSearchHistory => 'Verlauf durchsuchen';
+
+  @override
+  String get uiSharedStat => 'Geteilt';
+
+  @override
+  String get uiFileKindImage => 'Bild';
+
+  @override
+  String get uiFileKindVideo => 'Video';
+
+  @override
+  String get uiFileKindDocument => 'Dokument';
+
+  @override
+  String get uiFileKindArchive => 'Archiv';
+
+  @override
+  String get uiFileKindFile => 'Datei';
+
+  @override
+  String get uiSelect => 'Auswählen';
+
+  @override
+  String get uiReview => 'Prüfen';
+
+  @override
+  String get uiWaitingForYourDecision => 'Wartet auf deine Entscheidung';
+
+  @override
+  String get uiLocalConnectionUnavailableDetail =>
+      'Lokale Verbindung nicht verfügbar. Wähle ein Gerät in der Nähe im selben WLAN oder nutze das Internet.';
+
+  @override
+  String get uiCouldNotSignOut =>
+      'Abmeldung nicht möglich. Versuche es erneut.';
+
+  @override
+  String get uiAddFriendCodeOnlyId =>
+      'Dieser Code enthält nur eine ID. Bitte die Person, ihren @Handle zu teilen, und such hier danach.';
+
+  @override
+  String get uiAddFriendScanMismatch =>
+      'Diese Person passt nicht zum gescannten Code. Es wurde keine Anfrage gesendet.';
+
+  @override
+  String uiAddPersonTitle(String p0) {
+    return '$p0 hinzufügen?';
+  }
+
+  @override
+  String get uiAddPersonBody =>
+      'Zap sendet eine Freundschaftsanfrage. Prüfe, ob es die richtige Person ist.';
+
+  @override
+  String get uiFriendCodeScanHint =>
+      'Das ist ein Freundescode. Nutze „Personen finden“, um Freunde hinzuzufügen.';
+
+  @override
+  String get uiTorchOff => 'Taschenlampe ausschalten';
+
+  @override
+  String get uiTorchOn => 'Taschenlampe einschalten';
+
+  @override
+  String get uiShareConnectionLink => 'Verbindungslink teilen';
+
+  @override
+  String get uiQrConnectLabel => 'QR-Code zum Verbinden mit diesem Gerät';
+
+  @override
+  String uiInternetLimitBanner(String p0) {
+    return 'Über $p0: Sende per WLAN oder in der Nähe, sonst schlägt die Übertragung über das Internet fehl.';
+  }
+
+  @override
+  String uiStorageNoSpace(String p0) {
+    return 'Nicht genug Speicherplatz in $p0: Wähle einen anderen Ordner.';
+  }
+
+  @override
+  String uiStorageCannotSave(String p0) {
+    return 'Speichern in $p0 nicht möglich: Wähle einen anderen Ordner.';
+  }
+
+  @override
+  String get uiYou => 'Du';
+
+  @override
+  String get uiAdd => 'Hinzufügen';
+
+  @override
+  String get uiYourEmail => 'deine E-Mail-Adresse';
+
+  @override
+  String get uiAboutLegalese => '© 2026 Zap-Autoren';
+
+  @override
+  String get uiDeleteConfirmPhrase => 'LÖSCHEN';
+
+  @override
+  String uiTypePhrase(String p0) {
+    return '$p0 eingeben';
+  }
+
+  @override
+  String uiDeleteAccountConfirmBody(String p0) {
+    return 'Damit werden dein Konto, dein Profil und deine Übertragungsmetadaten endgültig gelöscht. Gib $p0 ein, um die letzte Aktion freizuschalten.';
+  }
 }

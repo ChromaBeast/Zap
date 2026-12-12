@@ -12,6 +12,7 @@ class _TransferProgressFooter extends StatelessWidget {
     required this.detail,
     required this.primary,
     required this.secondary,
+    this.fileName = '',
   });
 
   /// Picks the transfer's own actions, or recovery actions where it set none:
@@ -24,6 +25,7 @@ class _TransferProgressFooter extends StatelessWidget {
   }) {
     final recovery = _deriveFallbackRecoveryAction(transfer);
     return _TransferProgressFooter(
+      fileName: transfer.fileName,
       detail: _transferDetailFor(transfer),
       primary: showPrimaryAction
           ? (
@@ -49,6 +51,7 @@ class _TransferProgressFooter extends StatelessWidget {
     );
   }
 
+  final String fileName;
   final String? detail;
   final _TransferFooterAction? primary;
   final _TransferFooterAction? secondary;
@@ -98,13 +101,22 @@ class _TransferProgressFooter extends StatelessWidget {
             runSpacing: 8,
             children: [
               for (final action in actions)
-                AppButton(
-                  onTap: action.onPressed,
-                  label: action.label,
-                  size: AppButtonSize.small,
-                  variant: action.isPrimary
-                      ? AppButtonVariant.primary
-                      : AppButtonVariant.secondary,
+                // Several rows can show the same label; name the file so a
+                // screen reader or hover says which transfer it acts on.
+                Tooltip(
+                  message: fileName.isEmpty
+                      ? action.label
+                      : '${action.label}: $fileName',
+                  child: AppButton(
+                    onTap: action.onPressed,
+                    label: action.label,
+                    semanticLabel:
+                        fileName.isEmpty ? null : '${action.label}, $fileName',
+                    size: AppButtonSize.small,
+                    variant: action.isPrimary
+                        ? AppButtonVariant.primary
+                        : AppButtonVariant.secondary,
+                  ),
                 ),
             ],
           ),

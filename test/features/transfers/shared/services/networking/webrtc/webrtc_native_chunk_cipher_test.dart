@@ -92,7 +92,8 @@ void main() {
           plainChunk: plain, nonce: nonceFor(3), aad: aadFor(3));
       final tampered = Uint8List.fromList(frame)..[100] ^= 1;
       await expectLater(
-        native.decryptFrame(frame: tampered, nonce: nonceFor(3), aad: aadFor(3)),
+        native.decryptFrame(
+            frame: tampered, nonce: nonceFor(3), aad: aadFor(3)),
         throwsA(isA<StateError>()),
       );
       await expectLater(
@@ -114,7 +115,8 @@ void main() {
       );
       native.dispose();
       await expectLater(
-        native.encryptFrame(plainChunk: plain, nonce: nonceFor(0), aad: aadFor(0)),
+        native.encryptFrame(
+            plainChunk: plain, nonce: nonceFor(0), aad: aadFor(0)),
         throwsStateError,
       );
     });

@@ -64,6 +64,7 @@ describe("block user callable", () => {
     });
 
     expect(getFirestoreValue("users/alice/blockedUsers/bob")).toMatchObject({
+      blockedUid: "bob",
       email: "bob@example.com",
       displayName: "Bob",
     });

@@ -15,6 +15,8 @@ const firestoreBlockedDocs = new Set<string>();
 const firestoreIncomingRequestDocs = new Set<string>();
 const firestoreOutgoingRequestDocs = new Set<string>();
 
+let collectionGroupFailure: Error | null = null;
+
 const mockSendEachForMulticast = jest.fn();
 const mockGetUser = jest.fn();
 const mockDeleteUser = jest.fn().mockResolvedValue(undefined);
@@ -162,6 +164,33 @@ class MockRef {
     return {
       committed: true,
       snapshot: makeSnapshot(next),
+    };
+  }
+
+  orderByChild(child: string): {
+    equalTo: (value: unknown) => { get: () => Promise<any> };
+  } {
+    return {
+      equalTo: (expected: unknown) => ({
+        get: async () => {
+          const node = getAtPath(rtdbState, this.path);
+          const matches: JsonMap = {};
+          if (node && typeof node === "object") {
+            for (const [key, value] of Object.entries(node)) {
+              if (
+                value &&
+                typeof value === "object" &&
+                (value as JsonMap)[child] === expected
+              ) {
+                matches[key] = value;
+              }
+            }
+          }
+          return makeSnapshot(
+            Object.keys(matches).length === 0 ? null : matches
+          );
+        },
+      }),
     };
   }
 
@@ -392,6 +421,40 @@ function firestoreApi(): any {
       );
       return operation;
     },
+    // Only the blockedUsers group is modelled: users/*/blockedUsers/*.
+    collectionGroup: (name: string) => {
+      if (name !== "blockedUsers") {
+        throw new Error(`Unexpected collection group ${name}`);
+      }
+      return {
+        where: (field: string, op: string, expected: any) => {
+          if (op !== "==") throw new Error(`Unexpected operator ${op}`);
+          return {
+            get: async () => {
+              if (collectionGroupFailure) throw collectionGroupFailure;
+              const users = getAtPath(firestoreState, "users") ?? {};
+              const docs: any[] = [];
+              for (const [ownerId, owner] of Object.entries<any>(users)) {
+                const blocked = owner?.blockedUsers;
+                if (!blocked || typeof blocked !== "object") continue;
+                for (const [id, value] of Object.entries<any>(blocked)) {
+                  if (value && typeof value === "object" && value[field] === expected) {
+                    docs.push({
+                      id,
+                      ref: new MockFirestoreDocument(
+                        `users/${ownerId}/blockedUsers/${id}`
+                      ),
+                      data: () => value,
+                    });
+                  }
+                }
+              }
+              return { empty: docs.length === 0, docs };
+            },
+          };
+        },
+      };
+    },
     batch: () => new MockFirestoreBatch(),
     // Docs and their subcollections share one nested object here, so
     // removing the doc's path removes everything under it.
@@ -500,11 +563,13 @@ jest.mock("firebase-functions/params", () => ({
 
 jest.mock("firebase-functions/v2", () => ({
   logger: mockLogger,
+  setGlobalOptions: jest.fn(),
 }));
 
 function resetHarness(): void {
   rtdbState = {};
   firestoreState = { users: {} };
+  collectionGroupFailure = null;
   firestoreFriendDocs.clear();
   firestoreBlockedDocs.clear();
   firestoreIncomingRequestDocs.clear();
@@ -633,6 +698,11 @@ function addDiscoveryWindow(
   return networkHintHash;
 }
 
+/** Makes the next collection-group reads fail, e.g. a missing index. */
+function failCollectionGroupQueries(error: Error | null): void {
+  collectionGroupFailure = error;
+}
+
 function getRtdbValue(path: string): any {
   return getAtPath(rtdbState, path);
 }
@@ -654,6 +724,7 @@ export {
   addIncomingRequestEdge,
   addOutgoingRequestEdge,
   addUserProfile,
+  failCollectionGroupQueries,
   getBatchOperations,
   getFirestoreValue,
   getRtdbValue,

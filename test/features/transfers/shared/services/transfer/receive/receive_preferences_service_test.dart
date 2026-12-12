@@ -29,6 +29,7 @@ void main() {
     expect(service.autoAcceptSameAccount, isTrue);
     expect(service.silentReceiveTrusted, isTrue);
 
+    // The global flag alone never auto-accepts anyone.
     expect(service.shouldAutoAcceptFriend('friend-1'), isFalse);
 
     service.setFriendAutoAccept('friend-1', true);
@@ -40,6 +41,41 @@ void main() {
 
     expect(service.isFriendTrusted('friend-1'), isFalse);
     expect(service.shouldAutoAcceptFriend('friend-1'), isFalse);
+  });
+
+  test('quick accept is off by default but keeps an explicit stored value', () {
+    expect(service.quickAccept, isFalse);
+    service.updateDefaults(quickAccept: true);
+    expect(service.quickAccept, isTrue);
+  });
+
+  test('per-friend trust auto-accepts without the global flag', () {
+    expect(service.silentReceiveTrusted, isFalse);
+    service.setFriendAutoAccept('friend-1', true);
+    expect(service.shouldAutoAcceptFriend('friend-1'), isTrue);
+    expect(service.shouldAutoAcceptFriend('friend-2'), isFalse);
+    expect(service.silentReceiveTrusted, isFalse);
+  });
+
+  test('migration keeps trusted friends only for users with the global flag',
+      () async {
+    final legacyOn = await initTestStorage('receive_prefs_migrate_on');
+    legacyOn.write('receive.noApprovalDefaults.v1', true);
+    legacyOn.write('receive.silentReceiveTrusted', true);
+    legacyOn.write('receive.trustedFriendIds', ['f1']);
+    expect(ReceivePreferencesService(storage: legacyOn).isFriendTrusted('f1'),
+        isTrue);
+
+    final legacyOff = await initTestStorage('receive_prefs_migrate_off');
+    legacyOff.write('receive.noApprovalDefaults.v1', true);
+    legacyOff.write('receive.silentReceiveTrusted', false);
+    legacyOff.write('receive.trustedFriendIds', ['f1']);
+    final migrated = ReceivePreferencesService(storage: legacyOff);
+    expect(migrated.isFriendTrusted('f1'), isFalse);
+    // Runs once: trust granted afterwards survives a restart.
+    migrated.setFriendAutoAccept('f1', true);
+    expect(ReceivePreferencesService(storage: legacyOff).isFriendTrusted('f1'),
+        isTrue);
   });
 
   test('tracks pending receive plans and completes them one transfer at a time',

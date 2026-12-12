@@ -48,9 +48,8 @@ class ZapCryptoLibrary {
         bufferFinalizer = NativeFinalizer(lib
             .lookup<NativeFunction<_BufFreeNative>>('zap_buffer_free')
             .cast()),
-        shaFinalizer = NativeFinalizer(lib
-            .lookup<NativeFunction<_FreeNative>>('zap_sha256_free')
-            .cast()),
+        shaFinalizer = NativeFinalizer(
+            lib.lookup<NativeFunction<_FreeNative>>('zap_sha256_free').cast()),
         shaFree = lib.lookupFunction<_FreeNative, ZapFreeFn>('zap_sha256_free',
             isLeaf: true);
 

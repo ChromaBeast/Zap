@@ -14,17 +14,25 @@ part 'auto_transfer_orchestrator_prepared_fakes.dart';
 void main() {
   registerNearbyPreparedRaceTest();
   group('AutoTransferOrchestrator', () {
-    test('device race commits one prepared route and never sends twice', () async {
-      final lan = _PreparedTransport(SmartTransferConnectionSubtype.lanSocket, 100);
-      final remote = _PreparedTransport(SmartTransferConnectionSubtype.webrtcDirect, 25);
+    test('device race commits one prepared route and never sends twice',
+        () async {
+      final lan =
+          _PreparedTransport(SmartTransferConnectionSubtype.lanSocket, 100);
+      final remote =
+          _PreparedTransport(SmartTransferConnectionSubtype.webrtcDirect, 25);
       lan.ready.complete(_PreparedRoute(lan.id));
       final result = await AutoTransferOrchestrator(
         transports: [lan, remote],
       ).send(AutoTransferJob(
-        target: AutoTransferTarget.device(DeviceModel(
-          id: 'device', name: 'Laptop', os: 'windows',
-          lastSeen: DateTime.now(), isOnline: true,
-        ), ownerUid: 'owner'),
+        target: AutoTransferTarget.device(
+            DeviceModel(
+              id: 'device',
+              name: 'Laptop',
+              os: 'windows',
+              lastSeen: DateTime.now(),
+              isOnline: true,
+            ),
+            ownerUid: 'owner'),
         files: [ShareableFile(name: 'x', size: 1, path: '/tmp/x')],
       ));
       expect(result.execution.transportId, lan.id);
@@ -33,18 +41,26 @@ void main() {
       expect(remote.route?.commits ?? 0, 0);
     });
 
-    test('prepared route falls back to ranked alternative when commit fails', () async {
-      final lan = _PreparedTransport(SmartTransferConnectionSubtype.lanSocket, 100);
-      final remote = _PreparedTransport(SmartTransferConnectionSubtype.webrtcDirect, 25);
+    test('prepared route falls back to ranked alternative when commit fails',
+        () async {
+      final lan =
+          _PreparedTransport(SmartTransferConnectionSubtype.lanSocket, 100);
+      final remote =
+          _PreparedTransport(SmartTransferConnectionSubtype.webrtcDirect, 25);
       final fallback = _FakeTransport(id: 'fallback_ranked', score: 10);
       lan.ready.complete(_PreparedRoute(lan.id, failCommit: true));
       final result = await AutoTransferOrchestrator(
         transports: [lan, remote, fallback],
       ).send(AutoTransferJob(
-        target: AutoTransferTarget.device(DeviceModel(
-          id: 'device', name: 'Laptop', os: 'windows',
-          lastSeen: DateTime.now(), isOnline: true,
-        ), ownerUid: 'owner'),
+        target: AutoTransferTarget.device(
+            DeviceModel(
+              id: 'device',
+              name: 'Laptop',
+              os: 'windows',
+              lastSeen: DateTime.now(),
+              isOnline: true,
+            ),
+            ownerUid: 'owner'),
         files: [ShareableFile(name: 'x', size: 1, path: '/tmp/x')],
       ));
       expect(result.execution.transportId, 'fallback_ranked');
@@ -82,7 +98,9 @@ void main() {
       expect(fallback.sendCalls, 1);
     });
 
-    test('falls back to slower probe when high-priority early-exit route cannot start', () async {
+    test(
+        'falls back to slower probe when high-priority early-exit route cannot start',
+        () async {
       final highPriority = _FakeTransport(
         id: 'lan',
         score: 100,
@@ -163,7 +181,8 @@ void main() {
       expect(entries.first.transportId, 'first');
       expect(entries.first.successCount, 1);
     });
-    test('recovers from synchronous probe exception without stalling', () async {
+    test('recovers from synchronous probe exception without stalling',
+        () async {
       final crashing = _CrashingProbeTransport(id: 'crashing', score: 90);
       final fallback = _FakeTransport(id: 'fallback', score: 50);
       final orchestrator = AutoTransferOrchestrator(

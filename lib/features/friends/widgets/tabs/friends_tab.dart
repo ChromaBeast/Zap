@@ -40,7 +40,13 @@ class FriendsTab extends StatelessWidget {
     return AppSignalBuilder(() {
       final list = controller.friends;
       if (controller.isLoading) {
-        return const Center(child: AppProgressIndicator());
+        return Center(
+          child: Semantics(
+            label: AppCopy.text('uic4e2f181'),
+            liveRegion: true,
+            child: const AppProgressIndicator(),
+          ),
+        );
       }
 
       if (list.isEmpty) {
@@ -75,36 +81,13 @@ class FriendsTab extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    child: ListView(
-                      padding: EdgeInsets.fromLTRB(horizontalPadding, 4,
-                          horizontalPadding, bottomPadding),
-                      children: [
-                        if (online.isNotEmpty) ...[
-                          FriendSectionLabel(
-                            text: '${AppCopy.text('uibc3b88aa')} · '
-                                '${online.length}',
-                          ),
-                          _FriendGroup(
-                            items: online,
-                            selectedFriendId: selectedFriendId,
-                            onSelect: onSelect,
-                            controller: controller,
-                          ),
-                        ],
-                        if (offline.isNotEmpty) ...[
-                          FriendSectionLabel(
-                            text: '${AppCopy.text('uic47c37c8')} · '
-                                '${offline.length}',
-                          ),
-                          _FriendGroup(
-                            items: offline,
-                            selectedFriendId: selectedFriendId,
-                            onSelect: onSelect,
-                            controller: controller,
-                          ),
-                        ],
-                      ],
-                    ),
+                    child: friends.isEmpty
+                        ? AppEmptyState(
+                            title: AppCopy.text('uid29421ef'),
+                            subtitle: AppCopy.text('uic7dd223e'),
+                            iconData: LucideIcons.search,
+                          )
+                        : _groupedList(online, offline),
                   ),
                 ],
               ),
@@ -115,8 +98,38 @@ class FriendsTab extends StatelessWidget {
     });
   }
 
-  // The desktop list pane shows rows directly on the pane; mobile groups
-  // them into cards.
+  Widget _groupedList(List<Friend> online, List<Friend> offline) {
+    return ListView(
+      padding: EdgeInsets.fromLTRB(
+          horizontalPadding, 4, horizontalPadding, bottomPadding),
+      children: [
+        if (online.isNotEmpty) ...[
+          FriendSectionLabel(
+            text: '${AppCopy.text('uibc3b88aa')} · '
+                '${online.length}',
+          ),
+          _FriendGroup(
+            items: online,
+            selectedFriendId: selectedFriendId,
+            onSelect: onSelect,
+            controller: controller,
+          ),
+        ],
+        if (offline.isNotEmpty) ...[
+          FriendSectionLabel(
+            text: '${AppCopy.text('uic47c37c8')} · '
+                '${offline.length}',
+          ),
+          _FriendGroup(
+            items: offline,
+            selectedFriendId: selectedFriendId,
+            onSelect: onSelect,
+            controller: controller,
+          ),
+        ],
+      ],
+    );
+  }
 }
 
 /// Favorites first, then online, then by name / email. Filters by [query].

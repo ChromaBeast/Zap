@@ -16,6 +16,7 @@ class FindPeoplePanel extends StatelessWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: AppTokens.space16),
     this.shrinkWrap = false,
     this.autoFocus = false,
+    this.confirmSend,
   });
 
   final FriendsFeatureState controller;
@@ -24,6 +25,9 @@ class FindPeoplePanel extends StatelessWidget {
   /// Dialog mode: size to content instead of filling the screen.
   final bool shrinkWrap;
   final bool autoFocus;
+
+  /// When set, a request is only sent after this returns true.
+  final Future<bool> Function(FriendSearchResult result)? confirmSend;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +51,11 @@ class FindPeoplePanel extends StatelessWidget {
           final result = results[index];
           return FindPeopleResultTile(
             result: result,
-            onSend: () => controller.sendSearchResultRequest(result),
+            onSend: () async {
+              final confirm = confirmSend;
+              if (confirm != null && !await confirm(result)) return;
+              await controller.sendSearchResultRequest(result);
+            },
           );
         },
       );
@@ -132,8 +140,8 @@ class FindPeopleResultTile extends StatelessWidget {
           AppCopy.text('uiFriendRequestReceived'),
           FriendPillTone.accent
         ),
-      FriendRelationshipState.self => ('You', FriendPillTone.neutral),
-      FriendRelationshipState.eligible => ('Add', FriendPillTone.accent),
+      FriendRelationshipState.self => (AppCopy.text('uiYou'), FriendPillTone.neutral),
+      FriendRelationshipState.eligible => (AppCopy.text('uiAdd'), FriendPillTone.accent),
     };
 
     return Container(

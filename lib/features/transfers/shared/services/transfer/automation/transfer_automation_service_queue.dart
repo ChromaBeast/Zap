@@ -161,7 +161,8 @@ void _markSignatureSent(
 ) {
   if (signature.isEmpty) return;
   service._sentSignatures.add(signature);
-  if (service._sentSignatures.length > TransferAutomationService._maxSentSignatures) {
+  if (service._sentSignatures.length >
+      TransferAutomationService._maxSentSignatures) {
     final trimmed = service._sentSignatures.toList(growable: false)..sort();
     service._sentSignatures
       ..clear()

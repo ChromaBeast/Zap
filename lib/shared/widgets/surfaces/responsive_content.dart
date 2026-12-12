@@ -87,8 +87,8 @@ class ResponsiveContent extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final resolvedPadding =
-            padding ?? EdgeInsets.symmetric(horizontal: appHorizontalPaddingFor(width));
+        final resolvedPadding = padding ??
+            EdgeInsets.symmetric(horizontal: appHorizontalPaddingFor(width));
         final resolvedMaxWidth = maxWidth ?? appContentMaxWidthFor(width);
 
         return Align(

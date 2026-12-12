@@ -6,16 +6,55 @@ import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
+import 'package:zap/features/friends/models/friend_discovery_models.dart';
+import 'package:zap/features/friends/models/person_link.dart';
+import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/features/friends/widgets/find_people/find_people_panel.dart';
 import 'package:zap/features/friends/widgets/tiles/friend_tile_components.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 /// Find people (Figma "Find people — start" / "results").
-class AddFriendScreen extends ConsumerWidget {
+///
+/// Opened from a scanned person code, it searches for that person and asks
+/// "Add {name}?" before any request is sent.
+class AddFriendScreen extends ConsumerStatefulWidget {
   const AddFriendScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AddFriendScreen> createState() => _AddFriendScreenState();
+}
+
+class _AddFriendScreenState extends ConsumerState<AddFriendScreen> {
+  PersonLink? _link;
+
+  @override
+  void initState() {
+    super.initState();
+    final args = Zap.arguments;
+    if (args is PersonLink && args.take()) {
+      _link = args;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _resolveLink(args));
+    }
+  }
+
+  void _resolveLink(PersonLink link) {
+    if (!mounted) return;
+    final controller = ref.read(friendsStateProvider);
+    final query = link.searchQuery;
+    if (query == null) {
+      controller.searchMessage.value = AppCopy.text('uiAddFriendCodeOnlyId');
+      return;
+    }
+    controller.emailController.text = query;
+    controller.searchForPerson(query: query);
+  }
+
+  Future<bool> _confirm(FriendSearchResult result) =>
+      confirmAddPerson(context, result, expectedUid: _link?.uid);
+
+  @override
+  Widget build(BuildContext context) {
     final controller = ref.watch(friendsStateProvider);
     return AppScaffold(
       ambient: AmbientMode.none,
@@ -23,10 +62,42 @@ class AddFriendScreen extends ConsumerWidget {
       body: ResponsiveContent(
         maxWidth: 840,
         padding: EdgeInsets.zero,
-        child: FindPeoplePanel(controller: controller),
+        child: FindPeoplePanel(
+          controller: controller,
+          confirmSend: _link == null ? null : _confirm,
+        ),
       ),
     );
   }
+}
+
+/// Asks "Add {name}?" for a person found through a scanned code. Refuses when
+/// the match's uid differs from the uid the code claimed.
+Future<bool> confirmAddPerson(
+  BuildContext context,
+  FriendSearchResult result, {
+  String? expectedUid,
+}) async {
+  final matched = result.userId;
+  if (expectedUid != null && matched != null && matched != expectedUid) {
+    AppToast.error(AppCopy.text('uiAddFriendScanMismatch'));
+    return false;
+  }
+  final name = result.primaryLabel.trim().isEmpty
+      ? AppCopy.text('uiZapUser')
+      : result.primaryLabel.trim();
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AppConfirmDialog(
+      titleText: AppCopy.text('uiAddPersonTitle', [name]),
+      contentText: AppCopy.text('uiAddPersonBody'),
+      primaryLabel: AppCopy.text('uiSendRequest'),
+      onPrimary: () => Navigator.of(dialogContext).pop(true),
+      secondaryLabel: MaterialLocalizations.of(dialogContext).cancelButtonLabel,
+      onSecondary: () => Navigator.of(dialogContext).pop(false),
+    ),
+  );
+  return ok ?? false;
 }
 
 /// Desktop (≥840): Find people as a centered dialog over the Friends split.

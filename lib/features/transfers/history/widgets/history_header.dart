@@ -118,7 +118,7 @@ class _HistoryHeaderState extends ConsumerState<HistoryHeader> {
                 controller: _searchText,
                 onChanged: (value) => controller.searchQuery.value = value,
                 decoration: InputDecoration(
-                  hintText: AppCopy.translate('Search history'),
+                  hintText: AppCopy.text('uiSearchHistory'),
                   prefixIcon: const Icon(LucideIcons.search, size: 18),
                 ),
               ),

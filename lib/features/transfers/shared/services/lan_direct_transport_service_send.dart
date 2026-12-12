@@ -112,8 +112,8 @@ extension LanDirectTransportServiceSend on LanDirectTransportService {
           }
         }
         if (failure == null) {
-          await connection
-              .guard(_writeFrame(connection.socket, {'type': 'batch_complete'}));
+          await connection.guard(
+              _writeFrame(connection.socket, {'type': 'batch_complete'}));
         }
       }
 

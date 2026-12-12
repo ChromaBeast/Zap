@@ -74,7 +74,7 @@ mixin _RemoteShareWebRTCCancel on _RemoteShareStateMixin {
       _updateTransfer(
         transferId,
         status: 'Cancel failed',
-        detail: e.toString(),
+        detail: ErrorFeedbackMapper.toastDetail(e),
         phase: transfer.phase,
       );
       _setLiveCancelAction(transferId);

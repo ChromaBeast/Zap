@@ -38,7 +38,8 @@ class IncomingTransferWorkflowService extends AppResource {
       await _requestStore.refreshPendingRequests();
       return true;
     } catch (e) {
-      Zap.log('IncomingTransferWorkflowService: refreshPendingRequests failed: $e');
+      Zap.log(
+          'IncomingTransferWorkflowService: refreshPendingRequests failed: $e');
       return false;
     }
   }
@@ -51,7 +52,8 @@ class IncomingTransferWorkflowService extends AppResource {
     try {
       await _requestStore.refreshPendingRequests();
     } catch (e) {
-      Zap.log('IncomingTransferWorkflowService: promptIncomingRequestDialog refresh failed: $e');
+      Zap.log(
+          'IncomingTransferWorkflowService: promptIncomingRequestDialog refresh failed: $e');
     }
 
     for (var i = 0; i < attempts; i += 1) {
@@ -60,7 +62,8 @@ class IncomingTransferWorkflowService extends AppResource {
         if (_runtime.promptRemoteIncomingRequestDialog()) return true;
       } catch (e) {
         // Retried below, but a prompt that keeps throwing must be visible.
-        Zap.log('IncomingTransferWorkflowService: prompt attempt $i failed: $e');
+        Zap.log(
+            'IncomingTransferWorkflowService: prompt attempt $i failed: $e');
       }
       await Future.delayed(delay);
     }
@@ -78,7 +81,8 @@ class IncomingTransferWorkflowService extends AppResource {
       try {
         await _requestStore.refreshPendingRequests();
       } catch (e) {
-        Zap.log('IncomingTransferWorkflowService: resolvePendingRequest refresh failed: $e');
+        Zap.log(
+            'IncomingTransferWorkflowService: resolvePendingRequest refresh failed: $e');
       }
       final request =
           _matchPendingRequest(payload, _requestStore.incomingRequests);
@@ -128,7 +132,8 @@ TransferRequest? _matchPendingRequest(
         ? request.files.first.fileName
         : request.fileName;
     if (senderMatches && fileName == payload.filename) {
-      if (payload.fileCount != null && request.files.length != payload.fileCount) {
+      if (payload.fileCount != null &&
+          request.files.length != payload.fileCount) {
         continue;
       }
       if (payload.totalSize != null && request.totalSize != payload.totalSize) {

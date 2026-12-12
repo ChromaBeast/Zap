@@ -48,7 +48,9 @@ void main() {
       );
     });
 
-    test('defaults batching and negotiated dc support to false for older payloads', () {
+    test(
+        'defaults batching and negotiated dc support to false for older payloads',
+        () {
       final parsedOffer = WebRTCSignalMessage.fromMap({
         'type': 'offer',
         'senderId': 'user-1',

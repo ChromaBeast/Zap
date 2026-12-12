@@ -17,7 +17,7 @@ class OnboardingBottomBar extends StatelessWidget {
     required this.accentColor,
     required this.onNext,
     required this.onFinish,
-    required this.onSetupChecklist,
+    this.onSetupChecklist,
   });
 
   final int pageCount;
@@ -26,7 +26,9 @@ class OnboardingBottomBar extends StatelessWidget {
   final Color accentColor;
   final VoidCallback onNext;
   final VoidCallback onFinish;
-  final VoidCallback onSetupChecklist;
+
+  /// Null hides the action (signed-out users cannot open the checklist).
+  final VoidCallback? onSetupChecklist;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +61,7 @@ class OnboardingBottomBar extends StatelessWidget {
                 onNext: onNext,
                 onFinish: onFinish,
               ),
-              if (isLastPage) ...[
+              if (isLastPage && onSetupChecklist != null) ...[
                 const SizedBox(height: AppTokens.space8),
                 AppButton(
                   label:
