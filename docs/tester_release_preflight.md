@@ -36,6 +36,7 @@ Target: version `1.0.91+102`.
       multicast entitlement; encryption answer; App Store privacy answers.
 
 ## 5. Build and upload (run these yourself)
+- [ ] Optional but recommended: add `WINDOWS_PFX_BASE64` + `WINDOWS_PFX_PASSWORD` repo secrets (code-signing cert). Without them the Windows installer is unsigned and shows a SmartScreen warning. Android release secrets are all present.
 - [ ] Review and commit the working tree, then tag from `main`:
       `git tag v1.0.91 && git push origin v1.0.91`; `deploy_android.yml` builds and uploads to internal, then closed.
 - [ ] Manual alternative: `.agent/workflows/build-prod-aab.md`
