@@ -18,10 +18,10 @@ Settings → App updates offers three persisted choices:
 
 - **Manual checks only:** no startup or scheduled update requests. Use
   **Check for updates**, then **Install and restart**.
-- **Notify me at startup** (default): check on launch and every six hours while
+- **Notify me at startup**: check on launch and every six hours while
   running. Show a Windows notification once per new version. The user installs
   from Settings.
-- **Install automatically at startup:** check on launch and every six hours
+- **Install automatically at startup** (default): check on launch and every six hours
   while running, download and verify the installer, then install and reopen.
 
 Both manual and automatic installation wait for active transfers to finish.
