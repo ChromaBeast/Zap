@@ -27,12 +27,13 @@ class MainScreenNavRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppTokens.isDark(context);
     final destinations = mainScreenDestinations(badges);
-    final accent = AppTokens.accentFor(context);
+    final scheme = Theme.of(context).colorScheme;
+    final accent = scheme.onTertiaryContainer;
 
     // Design: surface sidebar, hairline right border, logo + wordmark header,
-    // 12-radius tinted indicator, accent active item, ink inactive labels.
+    // 12-radius golden Accent indicator with Dark ink on the active item, ink
+    // inactive labels. Matches the bottom navigation bar.
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppTokens.cardFor(context),
@@ -50,8 +51,7 @@ class MainScreenNavRail extends StatelessWidget {
         indicatorShape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppTokens.r12),
         ),
-        indicatorColor:
-            AppTokens.signalBlue.withValues(alpha: isDark ? 0.2 : 0.12),
+        indicatorColor: scheme.tertiaryContainer,
         scrollable: true,
         groupAlignment: -1,
         backgroundColor: Colors.transparent,
@@ -65,7 +65,10 @@ class MainScreenNavRail extends StatelessWidget {
           color: AppTokens.mutedTextFor(context),
           size: 20,
         ),
-        selectedLabelTextStyle: AppTokens.titleMd.copyWith(color: accent),
+        // The label sits beside the indicator on the card, so it takes body
+        // ink rather than the indicator's Dark ink.
+        selectedLabelTextStyle:
+            AppTokens.titleMd.copyWith(color: AppTokens.textFor(context)),
         unselectedLabelTextStyle: AppTokens.body.copyWith(
           color: AppTokens.textFor(context),
         ),

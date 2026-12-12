@@ -34,6 +34,7 @@ ChipThemeData _buildChipTheme({
 /// Inputs: 52px field, 16 radius, sunken fill, 2px accent focus ring.
 InputDecorationTheme _buildInputDecorationTheme({
   required Color accent,
+  required Color label,
   required Color border,
   required Color fill,
   required Color hint,
@@ -54,6 +55,18 @@ InputDecorationTheme _buildInputDecorationTheme({
     errorBorder: outline(error, 2),
     focusedErrorBorder: outline(error, 2),
     hintStyle: TextStyle(fontFamily: AppTokens.fontFamily, color: hint),
+    // Main is 3:1 for the focus border but under AA for small label text on
+    // the raised dark fill, so the floating label takes the secondary role.
+    floatingLabelStyle: WidgetStateTextStyle.resolveWith(
+      (states) => TextStyle(
+        fontFamily: AppTokens.fontFamily,
+        color: states.contains(WidgetState.error)
+            ? error
+            : states.contains(WidgetState.focused)
+                ? label
+                : hint,
+      ),
+    ),
     errorStyle: TextStyle(fontFamily: AppTokens.fontFamily, color: error),
   );
 }
@@ -123,7 +136,15 @@ NavigationBarThemeData _buildNavigationBarTheme(ColorScheme scheme) {
   final hint = scheme.onSurfaceVariant;
   return NavigationBarThemeData(
     backgroundColor: scheme.surfaceContainer,
-    indicatorColor: scheme.secondaryContainer,
+    // Golden Accent marks the current tab; Dark ink keeps the icon 9:1.
+    indicatorColor: scheme.tertiaryContainer,
+    iconTheme: WidgetStateProperty.resolveWith(
+      (states) => IconThemeData(
+        color: states.contains(WidgetState.selected)
+            ? scheme.onTertiaryContainer
+            : hint,
+      ),
+    ),
     elevation: 0,
     height: 80,
     labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,

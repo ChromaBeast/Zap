@@ -107,7 +107,7 @@ class _PhotosFolderItem extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: AppTokens.signalBlue,
+                color: onboardingTone(context, AppTokens.signalBlue),
               ),
             ),
           ),
