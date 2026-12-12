@@ -188,7 +188,7 @@ class DevicePickerSection extends StatelessWidget {
                 onUseRemote: () =>
                     remoteWorkflow.sendMode.value = TransferSendMode.remote)
           else
-            _TargetCardGrid(targets: allTargets),
+            _TargetCardGrid(targets: allTargets, nearbyCount: peers.length),
           const SizedBox(height: AppTokens.space20),
           selector,
         ],
@@ -197,18 +197,23 @@ class DevicePickerSection extends StatelessWidget {
   }
 }
 
-/// "Nearby" header over a one- or two-column grid of target cards.
+/// "Send to" header, with a tinted count of devices found nearby, over a one-
+/// or two-column grid of target cards.
 class _TargetCardGrid extends StatelessWidget {
-  const _TargetCardGrid({required this.targets});
+  const _TargetCardGrid({required this.targets, required this.nearbyCount});
 
   final List<PickerTarget> targets;
+  final int nearbyCount;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        HomeSectionHeader(title: AppCopy.text('ui7a1a59cc')),
+        HomeSectionHeader(
+          title: AppCopy.text('ui7a1a59cc'),
+          trailing: nearbyCount > 0 ? _NearbyCountChip(nearbyCount) : null,
+        ),
         const SizedBox(height: 10),
         LayoutBuilder(builder: (context, constraints) {
           final columns = constraints.maxWidth >= 440 ? 2 : 1;
@@ -221,6 +226,33 @@ class _TargetCardGrid extends StatelessWidget {
           ]);
         }),
       ],
+    );
+  }
+}
+
+/// Tinted pill on the brand container: "2 Nearby".
+class _NearbyCountChip extends StatelessWidget {
+  const _NearbyCountChip(this.count);
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppTokens.space12, vertical: AppTokens.space4),
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(AppTokens.rFull),
+      ),
+      child: Text(
+        '$count ${AppCopy.text('ui301a1bca')}', // Nearby
+        style: AppTokens.bodyMd.copyWith(
+          color: scheme.onSecondaryContainer,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
     );
   }
 }

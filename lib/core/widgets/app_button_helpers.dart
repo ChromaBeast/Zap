@@ -42,7 +42,6 @@ class _ZapButtonColors {
     AppButtonVariant variant,
     bool enabled,
   ) {
-    final text = AppTokens.textFor(context);
     final disabledText = AppTokens.mutedTextFor(context);
     final raised = AppTokens.elevatedFor(context);
 
@@ -64,10 +63,12 @@ class _ZapButtonColors {
           foreground: scheme.onPrimary,
           border: null,
         ),
+      // Outlined pill: no fill, label and outline in the secondary role
+      // (Dark on light, Light on dark), AA on every surface.
       AppButtonVariant.secondary => _ZapButtonColors(
-          background: AppTokens.cardFor(context),
-          foreground: text,
-          border: Border.all(color: AppTokens.borderFor(context)),
+          background: Colors.transparent,
+          foreground: scheme.secondary,
+          border: Border.all(color: scheme.secondary),
         ),
       AppButtonVariant.ghost => _ZapButtonColors(
           background: Colors.transparent,

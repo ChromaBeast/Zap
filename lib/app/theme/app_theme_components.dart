@@ -118,13 +118,13 @@ AppBarTheme _buildAppBarTheme(Color body) {
   );
 }
 
-CardThemeData _buildCardTheme({required Color card, required Color subtle}) {
+CardThemeData _buildCardTheme({required Color card}) {
   return CardThemeData(
     elevation: 0,
     surfaceTintColor: Colors.transparent,
+    // Soft filled cards with no outline, matching the home cards.
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppTokens.r20),
-      side: BorderSide(color: subtle),
     ),
     color: card,
     margin: EdgeInsets.zero,

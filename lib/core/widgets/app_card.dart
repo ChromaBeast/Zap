@@ -39,9 +39,11 @@ class AppCard extends StatefulWidget {
 class _ZapCardState extends State<AppCard> {
   @override
   Widget build(BuildContext context) {
-    // Design system card: 20 radius, neutral surface, hairline border, flat.
+    // Design system card: 20 radius, soft neutral fill, no resting outline.
     // Elevated cards (sheets/popovers) sit on the elevated surface with a
     // soft shadow. A `glow` is rendered as an accent-tinted border, not a halo.
+    // The resting border stays 1px but transparent, so focus doesn't shift
+    // layout.
     final radius = BorderRadius.circular(widget.borderRadius ?? AppTokens.r20);
     final fill = widget.color ??
         (widget.elevated
@@ -49,8 +51,7 @@ class _ZapCardState extends State<AppCard> {
             : AppTokens.cardFor(context));
     final shadow = widget.elevated ? AppTokens.shadowSm : const <BoxShadow>[];
     final restingBorder = widget.borderColor ??
-        (widget.glow?.withValues(alpha: 0.45) ??
-            AppTokens.subtleBorderFor(context));
+        (widget.glow?.withValues(alpha: 0.45) ?? Colors.transparent);
 
     Widget surface({
       required bool pressed,

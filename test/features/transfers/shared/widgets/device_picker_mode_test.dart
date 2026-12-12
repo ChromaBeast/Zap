@@ -41,8 +41,10 @@ void main() {
     expect(find.text('My device · Internet'), findsOneWidget);
     final laptop = tester.widget<Icon>(find.byIcon(LucideIcons.laptop));
     final phone = tester.widget<Icon>(find.byIcon(LucideIcons.smartphone));
-    expect(laptop.color, AppColorSchemes.dark.onSurface);
+    expect(laptop.color, AppColorSchemes.dark.onPrimaryContainer);
     expect(phone.color, AppColorSchemes.dark.onSurfaceVariant);
+    // Only the online row gets the outlined Send pill.
+    expect(find.text('Send'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -34,7 +34,6 @@ class CircularTargetCard extends StatelessWidget {
         color: AppTokens.cardFor(context),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppTokens.r20),
-          side: BorderSide(color: AppTokens.subtleBorderFor(context)),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -85,14 +84,18 @@ class _TargetLeading extends StatelessWidget {
       );
     }
     final online = target.isOnline;
+    final scheme = Theme.of(context).colorScheme;
+    // Online devices sit on the brand container (Light / Dark tile).
     return HomeIconTile(
       icon:
           target.type == 'laptop' ? LucideIcons.laptop : LucideIcons.smartphone,
       size: 48,
       iconSize: 24,
-      tone: online ? HomeTone.teal : HomeTone.neutral,
-      foreground:
-          online ? AppTokens.textFor(context) : AppTokens.mutedTextFor(context),
+      tone: HomeTone.neutral,
+      background: online ? scheme.primaryContainer : null,
+      foreground: online
+          ? scheme.onPrimaryContainer
+          : AppTokens.mutedTextFor(context),
     );
   }
 }
@@ -141,7 +144,8 @@ class _TargetText extends StatelessWidget {
   }
 }
 
-/// A remove menu for an offline saved device; otherwise a chevron.
+/// A remove menu for an offline saved device, an outlined Send pill for an
+/// online one, otherwise a chevron.
 class _TargetTrailing extends StatelessWidget {
   const _TargetTrailing({required this.target});
 
@@ -160,6 +164,17 @@ class _TargetTrailing extends StatelessWidget {
             child: Text(AppCopy.text('uiRemoveSavedDevice')),
           ),
         ],
+      );
+    }
+    if (target.isOnline) {
+      // Same action as tapping the row; the pill just makes it visible.
+      return ExcludeSemantics(
+        child: AppButton(
+          label: AppCopy.text('uif28e14cf'), // Send
+          size: AppButtonSize.small,
+          variant: AppButtonVariant.secondary,
+          onTap: target.onSendTap ?? target.onTap,
+        ),
       );
     }
     return Icon(AppDirectionalIcons.chevronRight,
