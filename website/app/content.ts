@@ -56,6 +56,13 @@ export const security = [
   },
 ];
 
+export const heroShot = {
+  src: "/screenshots/home.webp",
+  alt: "Zap home screen with Send files, Receive and Scan QR actions, the Auto, Local and Remote connection choice, and two of your devices to send to.",
+  width: 904,
+  height: 1355,
+};
+
 export const screenshots = [
   {
     src: "/screenshots/01-share-anywhere.webp",

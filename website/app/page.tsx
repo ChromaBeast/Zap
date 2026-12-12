@@ -12,6 +12,7 @@ import { getLatestRelease } from "@/lib/release";
 import {
   comparison,
   faq,
+  heroShot,
   links,
   platforms,
   routes,
@@ -48,11 +49,11 @@ export default async function HomePage() {
           <figure className="stage">
             <Image
               className="shot"
-              src={screenshots[0].src}
-              alt={screenshots[0].alt}
-              width={1080}
-              height={1920}
-              sizes="(max-width: 900px) 70vw, 320px"
+              src={heroShot.src}
+              alt={heroShot.alt}
+              width={heroShot.width}
+              height={heroShot.height}
+              sizes="(max-width: 900px) 70vw, 340px"
               priority
             />
           </figure>
