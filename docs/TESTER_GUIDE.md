@@ -24,7 +24,7 @@ Main targets are Android and Windows. This build is a pre-release; expect rough 
 Note the result of each item (pass / fail / odd) in the feedback template below.
 
 - [ ] **Sign-up, verify, handle:** new account, verification screen, username taken/free messages, sign out and back in.
-- [ ] **Usage data opt-in:** Settings has a switch for sharing usage data and it is off until you turn it on. Existing users see a one-time card on Home with Allow / Not now.
+- [ ] **Usage data opt-in:** Settings, Privacy & Discovery, "Help us improve the product" is off until you turn it on. Existing users see a one-time card on Home with Allow / Not now.
 - [ ] **Receive prompts:** a file from a friend now asks before saving. Check Accept, Decline, and dismissing the prompt (the request should stay pending).
 - [ ] **Risky-file warning:** send a file such as `.exe`, `.apk` or `.bat`. The receiver should get a warning and must confirm.
 - [ ] **Friends:** send a friend request by username, accept it on the other device, remove and block a friend.
@@ -51,7 +51,7 @@ Note the result of each item (pass / fail / odd) in the feedback template below.
 
 ## Report a bug
 
-In the app: Settings, Support, **Report an issue**. It opens an email to
+In the app: Settings, Support & About, **Report an issue**. It opens an email to
 `hello@sheershjaiswal.in` pre-filled with app version, platform and language.
 Please add:
 
