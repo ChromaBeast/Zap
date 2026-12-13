@@ -106,6 +106,8 @@ class HomeSectionHeader extends StatelessWidget {
           ),
         ),
         if (trailing != null) trailing!,
+        if (trailing != null && actionLabel != null && onAction != null)
+          const SizedBox(width: AppTokens.space8),
         if (actionLabel != null && onAction != null)
           InkWell(
             onTap: onAction,

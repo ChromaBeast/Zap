@@ -63,6 +63,10 @@ class _Workflow extends Fake with _Lifecycle implements RemoteShareWorkflow {
   final friendSends = <String>[];
   bool pickResult = true;
   int pickCalls = 0;
+  int sendFlows = 0;
+
+  @override
+  Future<void> beginUnifiedSendFlow() async => sendFlows++;
   @override
   Future<bool> pickFilesForSend(
       {bool replaceSelection = false,
