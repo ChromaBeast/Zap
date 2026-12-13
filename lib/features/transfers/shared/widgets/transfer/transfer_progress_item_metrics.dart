@@ -1,15 +1,19 @@
 part of 'transfer_progress_item.dart';
 
-/// Progress bar and speed / byte metrics row for active transfers.
+/// Progress for an active transfer. The face shows only the percent and
+/// time left (or a short state such as Calculating… or Stalled); bytes,
+/// speed and file count appear when [showDetails] is true.
 class _TransferProgressItemMetrics extends StatelessWidget {
   const _TransferProgressItemMetrics({
     required this.transfer,
     required this.accentColor,
+    required this.showDetails,
     this.etaState,
   });
 
   final ActiveTransfer transfer;
   final Color accentColor;
+  final bool showDetails;
   final TransferEtaState? etaState;
 
   @override
@@ -20,28 +24,33 @@ class _TransferProgressItemMetrics extends StatelessWidget {
         ? AppTokens.dangerFor(context)
         : AppTokens.accentFor(context);
     final metrics = _buildTransferProgressMetrics(transfer, etaState);
-    final batchCount = transfer.batchCount ?? 0;
-    final batchIndex = transfer.batchIndex ?? 0;
-    final showBatch = batchCount > 1 && batchIndex > 0;
     final indeterminate = progress == 0 &&
         (transfer.phase == TransferUiPhase.preparing ||
             transfer.phase == TransferUiPhase.waiting ||
             transfer.phase == TransferUiPhase.transferring);
+    final queueLabel = transfer.phase == TransferUiPhase.waiting &&
+            transfer.queuePosition != null &&
+            transfer.queuePosition! > 0
+        ? AppCopy.text('uiQueuePosition', ['${transfer.queuePosition}'])
+        : '';
+    final faceLabel =
+        metrics.etaLabel.isNotEmpty ? metrics.etaLabel : queueLabel;
+    final details = metrics.details;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         const SizedBox(height: AppTokens.space12),
-        if (!indeterminate || showBatch) ...[
+        if (!indeterminate || faceLabel.isNotEmpty) ...[
           Row(
             children: [
-              if (showBatch)
-                _MetricText(
-                  AppCopy.text('ui7e289577',
-                      [(batchIndex).toString(), (batchCount).toString()]),
-                  color: muted,
-                  tabular: false,
+              if (faceLabel.isNotEmpty)
+                Flexible(
+                  child: _MetricText(
+                    faceLabel,
+                    color: metrics.etaLabel.isNotEmpty ? strongText : muted,
+                  ),
                 ),
               const Spacer(),
               if (!indeterminate)
@@ -50,6 +59,18 @@ class _TransferProgressItemMetrics extends StatelessWidget {
                   color: strongText,
                   fontWeight: FontWeight.w600,
                 ),
+              if (details.isNotEmpty) ...[
+                const SizedBox(width: AppTokens.space4),
+                ExcludeSemantics(
+                  child: Icon(
+                    showDetails
+                        ? LucideIcons.chevron_up
+                        : LucideIcons.chevron_down,
+                    size: 16,
+                    color: muted,
+                  ),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: AppTokens.space4),
@@ -58,27 +79,42 @@ class _TransferProgressItemMetrics extends StatelessWidget {
           value: indeterminate ? null : progress,
           color: accentColor,
         ),
-        const SizedBox(height: AppTokens.space8),
-        Wrap(
-          spacing: AppTokens.space12,
-          runSpacing: AppTokens.space4,
-          children: [
-            if (metrics.bytesLabel.isNotEmpty)
-              _MetricText(metrics.bytesLabel, color: muted),
-            if (metrics.speedLabel.isNotEmpty)
-              _MetricText(metrics.speedLabel, color: strongText),
-            if (metrics.etaLabel.isNotEmpty)
-              _MetricText(metrics.etaLabel, color: strongText),
-            if (transfer.phase == TransferUiPhase.waiting &&
-                transfer.queuePosition != null &&
-                transfer.queuePosition! > 0)
-              _MetricText(
-                AppCopy.text('uiQueuePosition', ['${transfer.queuePosition}']),
-                color: muted,
-              ),
-          ],
+        _TransferDetailsReveal(
+          details: showDetails ? details : const [],
+          color: muted,
         ),
       ],
+    );
+  }
+}
+
+/// Bytes, speed and file count under the bar, opened and closed with a
+/// short size animation. Empty [details] collapse it.
+class _TransferDetailsReveal extends StatelessWidget {
+  const _TransferDetailsReveal({required this.details, required this.color});
+
+  final List<String> details;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSize(
+      duration: AppMotion.quick,
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      child: details.isEmpty
+          ? const SizedBox(width: double.infinity)
+          : Padding(
+              padding: const EdgeInsets.only(top: AppTokens.space8),
+              child: Wrap(
+                spacing: AppTokens.space12,
+                runSpacing: AppTokens.space4,
+                children: [
+                  for (final detail in details)
+                    _MetricText(detail, color: color),
+                ],
+              ),
+            ),
     );
   }
 }
@@ -119,13 +155,11 @@ class _MetricText extends StatelessWidget {
     this.label, {
     required this.color,
     this.fontWeight = FontWeight.w500,
-    this.tabular = true,
   });
 
   final String label;
   final Color color;
   final FontWeight fontWeight;
-  final bool tabular;
 
   @override
   Widget build(BuildContext context) {
@@ -136,7 +170,7 @@ class _MetricText extends StatelessWidget {
         fontSize: 12,
         fontWeight: fontWeight,
         color: color,
-        fontFeatures: tabular ? AppTokens.tabularNums : null,
+        fontFeatures: AppTokens.tabularNums,
       ),
     );
   }

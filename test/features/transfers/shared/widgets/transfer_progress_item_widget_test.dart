@@ -22,7 +22,7 @@ void main() {
   }
 
   testWidgets(
-      'TransferProgressItem displays speed, eta, and byte progress during active transfer',
+      'TransferProgressItem shows percent and time left; tap reveals speed and bytes',
       (tester) async {
     await initTheme(tester);
 
@@ -55,11 +55,14 @@ void main() {
     expect(find.text('dataset.zip'), findsOneWidget);
     expect(find.text('45%'), findsOneWidget);
 
-    // Verify speed and ETA are visible
-    expect(find.textContaining('MB/s'), findsOneWidget);
+    // The card face carries only percent and time left.
     expect(find.text('About 5 s left'), findsOneWidget);
+    expect(find.textContaining('MB/s'), findsNothing);
+    expect(find.textContaining('45.0 MB / 100.0 MB'), findsNothing);
 
-    // Verify byte progress is visible
+    await tester.tap(find.text('dataset.zip'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('MB/s'), findsOneWidget);
     expect(find.textContaining('45.0 MB / 100.0 MB'), findsOneWidget);
 
     // Verify progress bar is rendered
@@ -231,8 +234,11 @@ void main() {
       ),
     ));
 
-    expect(find.text('File 3 of 8'), findsOneWidget);
     expect(find.textContaining('3 min left'), findsOneWidget);
+    expect(find.text('File 3 of 8'), findsNothing);
+    await tester.tap(find.text('very-long-backup-file-name.zip'));
+    await tester.pumpAndSettle();
+    expect(find.text('File 3 of 8'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -5,11 +5,21 @@ class _TransferMetricsData {
     required this.bytesLabel,
     required this.speedLabel,
     required this.etaLabel,
+    this.batchLabel = '',
   });
 
   final String bytesLabel;
   final String speedLabel;
+
+  /// Card-face label: time left, Calculating… or Stalled; empty when the
+  /// phase has no time left to show.
   final String etaLabel;
+  final String batchLabel;
+
+  /// Numbers shown only once the card is opened.
+  List<String> get details => [batchLabel, bytesLabel, speedLabel]
+      .where((label) => label.isNotEmpty)
+      .toList(growable: false);
 }
 
 String _formatBytes(int bytes) {
@@ -92,10 +102,17 @@ _TransferMetricsData _buildTransferProgressMetrics(
               ? AppCopy.text('uiCalculating')
               : '';
 
+  final batchCount = transfer.batchCount ?? 0;
+  final batchIndex = transfer.batchIndex ?? 0;
+  final batchLabel = batchCount > 1 && batchIndex > 0
+      ? AppCopy.text('ui7e289577', ['$batchIndex', '$batchCount'])
+      : '';
+
   return _TransferMetricsData(
     bytesLabel: bytesLabel,
     speedLabel: speedLabel,
     etaLabel: etaLabel,
+    batchLabel: batchLabel,
   );
 }
 
