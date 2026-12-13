@@ -166,48 +166,25 @@ class _PickerTargetsState extends State<_PickerTargets> {
   }
 }
 
-/// Footer actions: optional "Change files" link and the Scan QR button.
+/// Footer "Change files" link. Scan QR lives in the Share menu only.
 class _PickerFooter extends StatelessWidget {
-  const _PickerFooter({
-    required this.controller,
-    required this.allowChangeFiles,
-  });
+  const _PickerFooter({required this.controller});
 
   final RemoteShareWorkflow controller;
-  final bool allowChangeFiles;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        if (allowChangeFiles)
-          Expanded(
-            child: AppButton(
-              label: AppCopy.text('uic627bfbe'),
-              icon: LucideIcons.file,
-              variant: AppButtonVariant.ghost,
-              onTap: () async {
-                await controller.pickFilesForSend(
-                  replaceSelection: true,
-                  allowRecentSuggestions: false,
-                );
-              },
-            ),
-          ),
-        if (allowChangeFiles) const SizedBox(width: AppTokens.space12),
-        Expanded(
-          child: AppButton(
-            label: AppCopy.text('ui334aaf1b'),
-            icon: LucideIcons.scan_line,
-            variant: AppButtonVariant.secondary,
-            fullWidth: true,
-            onTap: () {
-              Zap.back();
-              Zap.toNamed(AppRoutes.scanQr);
-            },
-          ),
-        ),
-      ],
+    return AppButton(
+      label: AppCopy.text('uic627bfbe'),
+      icon: LucideIcons.file,
+      variant: AppButtonVariant.ghost,
+      fullWidth: true,
+      onTap: () async {
+        await controller.pickFilesForSend(
+          replaceSelection: true,
+          allowRecentSuggestions: false,
+        );
+      },
     );
   }
 }
