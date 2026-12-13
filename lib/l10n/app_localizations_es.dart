@@ -652,9 +652,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ui63cc7b7a => 'Amigos';
 
   @override
-  String get ui65720d51 => 'Gestiona tus conexiones y solicitudes';
-
-  @override
   String get ui47a22ca6 => 'Solicitud de amistad enviada';
 
   @override
@@ -4252,4 +4249,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get uia475d9f3 => 'Ver todo';
+
+  @override
+  String get uiFriendRequestsTitle => 'Solicitudes de amistad';
+
+  @override
+  String get uiFriendRequestsCountOne => '1 solicitud de amistad';
+
+  @override
+  String uiFriendRequestsCountOther(String p0) {
+    return '$p0 solicitudes de amistad';
+  }
 }

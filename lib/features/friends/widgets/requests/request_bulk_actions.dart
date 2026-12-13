@@ -42,14 +42,16 @@ class BulkRequestActions extends StatelessWidget {
     return Semantics(
       container: true,
       label: AppCopy.text('ui3171a39a'),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      // Wraps so long translations never overflow a phone-width sheet.
+      child: Wrap(
+        alignment: WrapAlignment.end,
+        spacing: 4,
+        runSpacing: 4,
         children: [
           FriendTonalButton(
             label: AppCopy.text('uid0efcbee'),
             onPressed: onAcceptAll,
           ),
-          const SizedBox(width: 4),
           TextButton(
             onPressed: onDeclineAll,
             style: TextButton.styleFrom(

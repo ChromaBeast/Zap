@@ -15,7 +15,6 @@ void main() {
               child: Column(
                 children: [
                   const AppAppBar(titleText: 'Components'),
-                  const AppTabBar(tabs: ['All', 'Sent']),
                   AppCard(
                     child: Column(
                       children: [

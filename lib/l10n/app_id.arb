@@ -198,7 +198,6 @@
   "uif955511d": "Cari orang",
   "ui6e1e19e9": "Cari berdasarkan nama pengguna atau email",
   "ui63cc7b7a": "Teman",
-  "ui65720d51": "Kelola koneksi dan permintaan Anda",
   "ui47a22ca6": "Permintaan pertemanan terkirim",
   "ui499ffd12": "Permintaan pertemanan baru",
   "uie3932ed8": "{p0} mengirimi Anda permintaan pertemanan.",
@@ -1362,5 +1361,8 @@
   },
   "connectionAdvancedIntro": "Pilih Otomatis, Di sekitar, atau Internet saat mengirim. Zap mengingat pilihan Anda. Opsi ini berlaku untuk koneksi internet.",
   "connectionAdvancedSubtitle": "Relay privasi dan server kustom",
-  "uia475d9f3": "Lihat semua"
+  "uia475d9f3": "Lihat semua",
+  "uiFriendRequestsTitle": "Permintaan pertemanan",
+  "uiFriendRequestsCountOne": "1 permintaan pertemanan",
+  "uiFriendRequestsCountOther": "{p0} permintaan pertemanan"
 }

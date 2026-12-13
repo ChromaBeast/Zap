@@ -198,7 +198,6 @@
   "uif955511d": "Personen finden",
   "ui6e1e19e9": "Nach Nutzername oder E-Mail suchen",
   "ui63cc7b7a": "Freunde",
-  "ui65720d51": "Verwalte deine Kontakte und Anfragen",
   "ui47a22ca6": "Freundschaftsanfrage gesendet",
   "ui499ffd12": "Neue Freundschaftsanfrage",
   "uie3932ed8": "{p0} hat dir eine Freundschaftsanfrage gesendet.",
@@ -1362,5 +1361,8 @@
   },
   "connectionAdvancedIntro": "Wähle beim Senden Auto, In der Nähe oder Internet. Zap merkt sich deine Wahl. Diese Optionen gelten für Internetverbindungen.",
   "connectionAdvancedSubtitle": "Privatsphäre-Relay und eigene Server",
-  "uia475d9f3": "Alle anzeigen"
+  "uia475d9f3": "Alle anzeigen",
+  "uiFriendRequestsTitle": "Freundschaftsanfragen",
+  "uiFriendRequestsCountOne": "1 Freundschaftsanfrage",
+  "uiFriendRequestsCountOther": "{p0} Freundschaftsanfragen"
 }

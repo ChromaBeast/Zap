@@ -198,7 +198,6 @@
   "uif955511d": "Kişi bul",
   "ui6e1e19e9": "Kullanıcı adı veya e-postayla ara",
   "ui63cc7b7a": "Arkadaşlar",
-  "ui65720d51": "Bağlantılarınızı ve isteklerinizi yönetin",
   "ui47a22ca6": "Arkadaşlık isteği gönderildi",
   "ui499ffd12": "Yeni arkadaşlık isteği",
   "uie3932ed8": "{p0} size arkadaşlık isteği gönderdi.",
@@ -1362,5 +1361,8 @@
   },
   "connectionAdvancedIntro": "Gönderirken Otomatik, Yakında veya İnternet seçeneğini belirleyin. Zap seçiminizi hatırlar. Bu seçenekler internet bağlantıları için geçerlidir.",
   "connectionAdvancedSubtitle": "Gizlilik aktarıcısı ve özel sunucular",
-  "uia475d9f3": "Tümünü gör"
+  "uia475d9f3": "Tümünü gör",
+  "uiFriendRequestsTitle": "Arkadaşlık istekleri",
+  "uiFriendRequestsCountOne": "1 arkadaşlık isteği",
+  "uiFriendRequestsCountOther": "{p0} arkadaşlık isteği"
 }

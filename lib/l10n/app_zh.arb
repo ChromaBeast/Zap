@@ -198,7 +198,6 @@
   "uif955511d": "查找用户",
   "ui6e1e19e9": "按用户名或邮箱搜索",
   "ui63cc7b7a": "好友",
-  "ui65720d51": "管理你的好友和请求",
   "ui47a22ca6": "好友请求已发送",
   "ui499ffd12": "新的好友请求",
   "uie3932ed8": "{p0} 向你发送了好友请求。",
@@ -1362,5 +1361,8 @@
   },
   "connectionAdvancedIntro": "发送时可选择自动、附近或互联网，Zap 会记住你的选择。这些选项适用于互联网连接。",
   "connectionAdvancedSubtitle": "隐私中继和自定义服务器",
-  "uia475d9f3": "查看全部"
+  "uia475d9f3": "查看全部",
+  "uiFriendRequestsTitle": "好友请求",
+  "uiFriendRequestsCountOne": "1 个好友请求",
+  "uiFriendRequestsCountOther": "{p0} 个好友请求"
 }

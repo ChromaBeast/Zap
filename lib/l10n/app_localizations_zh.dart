@@ -628,9 +628,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ui63cc7b7a => '好友';
 
   @override
-  String get ui65720d51 => '管理你的好友和请求';
-
-  @override
   String get ui47a22ca6 => '好友请求已发送';
 
   @override
@@ -4051,4 +4048,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get uia475d9f3 => '查看全部';
+
+  @override
+  String get uiFriendRequestsTitle => '好友请求';
+
+  @override
+  String get uiFriendRequestsCountOne => '1 个好友请求';
+
+  @override
+  String uiFriendRequestsCountOther(String p0) {
+    return '$p0 个好友请求';
+  }
 }

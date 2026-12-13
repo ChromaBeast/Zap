@@ -631,9 +631,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ui63cc7b7a => 'フレンド';
 
   @override
-  String get ui65720d51 => 'つながりとリクエストを管理';
-
-  @override
   String get ui47a22ca6 => 'フレンドリクエストを送信しました';
 
   @override
@@ -4075,4 +4072,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get uia475d9f3 => 'すべて表示';
+
+  @override
+  String get uiFriendRequestsTitle => '友達リクエスト';
+
+  @override
+  String get uiFriendRequestsCountOne => '友達リクエスト1件';
+
+  @override
+  String uiFriendRequestsCountOther(String p0) {
+    return '友達リクエスト$p0件';
+  }
 }

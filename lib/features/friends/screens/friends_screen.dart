@@ -10,7 +10,6 @@ import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/screens/friends_split_view.dart';
 import 'package:zap/features/friends/widgets/friends_header.dart';
 import 'package:zap/features/friends/widgets/tabs/friends_tab.dart';
-import 'package:zap/features/friends/widgets/tabs/requests_tab.dart';
 import 'package:zap/features/friends/widgets/tiles/friend_tile_components.dart';
 import 'package:zap/core/widgets/app_page_header.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
@@ -40,65 +39,48 @@ class FriendsScreen extends StatelessWidget {
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     final contentBottomPadding = 120.0 + bottomInset;
 
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        backgroundColor: AppTokens.backgroundFor(context),
-        body: SafeArea(
-          bottom: false,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth >= friendsSplitBreakpoint) {
-                return FriendsSplitView(controller: controller);
-              }
-              return Column(
-                children: [
-                  ResponsiveContent(
+    return Scaffold(
+      backgroundColor: AppTokens.backgroundFor(context),
+      body: SafeArea(
+        bottom: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth >= friendsSplitBreakpoint) {
+              return FriendsSplitView(controller: controller);
+            }
+            return Column(
+              children: [
+                ResponsiveContent(
+                  padding: EdgeInsets.zero,
+                  child: FriendsHeader(
+                    controller: controller,
+                    leading: canPop
+                        ? AppPageHeaderButton(
+                            icon: AppDirectionalIcons.arrowLeft,
+                            onPressed: Zap.back,
+                          )
+                        : null,
+                    action: FriendIconButton(
+                      icon: LucideIcons.user_plus,
+                      tooltip: AppCopy.text('uif955511d'),
+                      filled: true,
+                      onPressed: () => Zap.toNamed(AppRoutes.addFriend),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: ResponsiveContent(
                     padding: EdgeInsets.zero,
-                    child: FriendsHeader(
+                    child: FriendsTab(
                       controller: controller,
-                      leading: canPop
-                          ? AppPageHeaderButton(
-                              icon: AppDirectionalIcons.arrowLeft,
-                              onPressed: Zap.back,
-                            )
-                          : null,
-                      action: FriendIconButton(
-                        icon: LucideIcons.user_plus,
-                        tooltip: AppCopy.text('uif955511d'),
-                        filled: true,
-                        onPressed: () => Zap.toNamed(AppRoutes.addFriend),
-                      ),
+                      bottomPadding: contentBottomPadding,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Expanded(
-                    child: ResponsiveContent(
-                      padding: EdgeInsets.zero,
-                      child: TabBarView(
-                        children: [
-                          FriendsTab(
-                            controller: controller,
-                            bottomPadding: contentBottomPadding,
-                          ),
-                          RequestsTab(
-                            controller: controller,
-                            bottomPadding: contentBottomPadding,
-                            showOutgoing: false,
-                          ),
-                          RequestsTab(
-                            controller: controller,
-                            bottomPadding: contentBottomPadding,
-                            showIncoming: false,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

@@ -198,7 +198,6 @@
   "uif955511d": "ユーザーを探す",
   "ui6e1e19e9": "ユーザー名またはメールで検索",
   "ui63cc7b7a": "フレンド",
-  "ui65720d51": "つながりとリクエストを管理",
   "ui47a22ca6": "フレンドリクエストを送信しました",
   "ui499ffd12": "新しいフレンドリクエスト",
   "uie3932ed8": "{p0} からフレンドリクエストが届きました。",
@@ -1362,5 +1361,8 @@
   },
   "connectionAdvancedIntro": "送信時に自動・近く・インターネットを選べます。Zap は選択を記憶します。ここでの設定はインターネット接続に適用されます。",
   "connectionAdvancedSubtitle": "プライバシーリレーとカスタムサーバー",
-  "uia475d9f3": "すべて表示"
+  "uia475d9f3": "すべて表示",
+  "uiFriendRequestsTitle": "友達リクエスト",
+  "uiFriendRequestsCountOne": "友達リクエスト1件",
+  "uiFriendRequestsCountOther": "友達リクエスト{p0}件"
 }

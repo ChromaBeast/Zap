@@ -649,9 +649,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ui63cc7b7a => 'Друзья';
 
   @override
-  String get ui65720d51 => 'Управляйте контактами и запросами';
-
-  @override
   String get ui47a22ca6 => 'Запрос в друзья отправлен';
 
   @override
@@ -4223,4 +4220,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get uia475d9f3 => 'Показать все';
+
+  @override
+  String get uiFriendRequestsTitle => 'Заявки в друзья';
+
+  @override
+  String get uiFriendRequestsCountOne => '1 заявка в друзья';
+
+  @override
+  String uiFriendRequestsCountOther(String p0) {
+    return 'Заявок в друзья: $p0';
+  }
 }

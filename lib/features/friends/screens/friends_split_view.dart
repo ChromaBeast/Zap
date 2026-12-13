@@ -9,7 +9,6 @@ import 'package:zap/features/friends/screens/add_friend_screen.dart';
 import 'package:zap/features/friends/widgets/friends_header.dart';
 import 'package:zap/features/friends/widgets/sheets/friend_detail_sheet.dart';
 import 'package:zap/features/friends/widgets/tabs/friends_tab.dart';
-import 'package:zap/features/friends/widgets/tabs/requests_tab.dart';
 import 'package:zap/shared/state/zap.dart';
 
 /// Desktop Friends (Figma "Friends list + detail"): list pane on the left,
@@ -101,33 +100,17 @@ class _FriendsListPane extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Expanded(
-          child: TabBarView(
-            children: [
-              AppSignalBuilder(() {
-                final selected = resolveSelected();
-                return FriendsTab(
-                  controller: controller,
-                  bottomPadding: 24,
-                  horizontalPadding: 24,
-                  selectedFriendId: selected?.id,
-                  onSelect: onSelect,
-                  onAddFriend: openFindPeople,
-                );
-              }),
-              RequestsTab(
-                controller: controller,
-                bottomPadding: 24,
-                horizontalPadding: 24,
-                showOutgoing: false,
-              ),
-              RequestsTab(
-                controller: controller,
-                bottomPadding: 24,
-                horizontalPadding: 24,
-                showIncoming: false,
-              ),
-            ],
-          ),
+          child: AppSignalBuilder(() {
+            final selected = resolveSelected();
+            return FriendsTab(
+              controller: controller,
+              bottomPadding: 24,
+              horizontalPadding: 24,
+              selectedFriendId: selected?.id,
+              onSelect: onSelect,
+              onAddFriend: openFindPeople,
+            );
+          }),
         ),
       ],
     );

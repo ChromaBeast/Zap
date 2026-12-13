@@ -258,7 +258,7 @@ void main() {
         drain();
       }
       if (entry.key == 'friends_requests') {
-        await tester.tap(find.textContaining('Received').first);
+        await tester.tap(find.textContaining('friend request').first);
         await tester.pump(const Duration(milliseconds: 600));
         await tester.pump(const Duration(milliseconds: 600));
         drain();

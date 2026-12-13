@@ -648,9 +648,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get ui63cc7b7a => 'Teman';
 
   @override
-  String get ui65720d51 => 'Kelola koneksi dan permintaan Anda';
-
-  @override
   String get ui47a22ca6 => 'Permintaan pertemanan terkirim';
 
   @override
@@ -4220,4 +4217,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get uia475d9f3 => 'Lihat semua';
+
+  @override
+  String get uiFriendRequestsTitle => 'Permintaan pertemanan';
+
+  @override
+  String get uiFriendRequestsCountOne => '1 permintaan pertemanan';
+
+  @override
+  String uiFriendRequestsCountOther(String p0) {
+    return '$p0 permintaan pertemanan';
+  }
 }

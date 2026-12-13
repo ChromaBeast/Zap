@@ -648,9 +648,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get ui63cc7b7a => 'दोस्त';
 
   @override
-  String get ui65720d51 => 'अपने कनेक्शन और अनुरोध प्रबंधित करें';
-
-  @override
   String get ui47a22ca6 => 'मित्र अनुरोध भेज दिया';
 
   @override
@@ -4217,4 +4214,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get uia475d9f3 => 'सभी देखें';
+
+  @override
+  String get uiFriendRequestsTitle => 'फ़्रेंड रिक्वेस्ट';
+
+  @override
+  String get uiFriendRequestsCountOne => '1 फ़्रेंड रिक्वेस्ट';
+
+  @override
+  String uiFriendRequestsCountOther(String p0) {
+    return '$p0 फ़्रेंड रिक्वेस्ट';
+  }
 }

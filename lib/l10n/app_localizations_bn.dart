@@ -646,9 +646,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get ui63cc7b7a => 'বন্ধুরা';
 
   @override
-  String get ui65720d51 => 'আপনার সংযোগ ও অনুরোধ পরিচালনা করুন';
-
-  @override
   String get ui47a22ca6 => 'বন্ধুত্বের অনুরোধ পাঠানো হয়েছে';
 
   @override
@@ -4190,4 +4187,15 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get uia475d9f3 => 'সব দেখুন';
+
+  @override
+  String get uiFriendRequestsTitle => 'বন্ধুত্বের অনুরোধ';
+
+  @override
+  String get uiFriendRequestsCountOne => '১টি বন্ধুত্বের অনুরোধ';
+
+  @override
+  String uiFriendRequestsCountOther(String p0) {
+    return '$p0টি বন্ধুত্বের অনুরোধ';
+  }
 }

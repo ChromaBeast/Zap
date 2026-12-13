@@ -284,7 +284,6 @@
   "uif955511d": "Find people",
   "ui6e1e19e9": "Search by handle or email",
   "ui63cc7b7a": "Friends",
-  "ui65720d51": "Manage your connections and requests",
   "ui47a22ca6": "Friend request sent",
   "ui499ffd12": "New friend request",
   "uie3932ed8": "{p0} sent you a friend request.",
@@ -2229,5 +2228,15 @@
   },
   "connectionAdvancedIntro": "Choose Auto, Nearby or Internet when you send. Zap remembers your choice. These options apply to internet connections.",
   "connectionAdvancedSubtitle": "Privacy relay and custom servers",
-  "uia475d9f3": "See all"
+  "uia475d9f3": "See all",
+  "uiFriendRequestsTitle": "Friend requests",
+  "uiFriendRequestsCountOne": "1 friend request",
+  "uiFriendRequestsCountOther": "{p0} friend requests",
+  "@uiFriendRequestsCountOther": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  }
 }
