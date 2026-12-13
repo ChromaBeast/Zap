@@ -3703,34 +3703,19 @@ class AppLocalizationsBn extends AppLocalizations {
   String get uiTargetNearbyDevice => 'কাছের ডিভাইস';
 
   @override
-  String get uiTargetOnYourNetwork => 'আপনার নেটওয়ার্কে';
-
-  @override
-  String get uiTargetCloseBy => 'কাছেই';
-
-  @override
-  String get uiTargetOpenZapOnDevice => 'এই ডিভাইসে Zap খুলুন';
+  String get uiTargetFriendFallback => 'বন্ধু';
 
   @override
   String get uiTargetOnYourWifi => 'আপনার Wi-Fi-তে';
 
   @override
-  String get uiTargetNotFoundNearby => 'এখনও কাছাকাছি পাওয়া যায়নি';
-
-  @override
   String get uiTargetOverInternet => 'ইন্টারনেটের মাধ্যমে';
 
   @override
-  String get uiTargetOfflineRequest => 'অফলাইন · তারা একটি অনুরোধ পাবেন';
-
-  @override
-  String get uiTargetFriendFallback => 'বন্ধু';
+  String get uiTargetNotNearby => 'কাছে নেই';
 
   @override
   String get uiTargetRoleMyDevice => 'আমার ডিভাইস';
-
-  @override
-  String get uiTargetAvailable => 'উপলব্ধ';
 
   @override
   String get uiModeAutoSummary =>

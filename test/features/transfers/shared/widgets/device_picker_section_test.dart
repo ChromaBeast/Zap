@@ -173,7 +173,7 @@ void main() {
     expect(find.text('Ava nearby'), findsNothing);
     expect(find.text('Ava'), findsOneWidget);
     expect(find.textContaining(RegExp(r'^\d+$')), findsNothing);
-    expect(find.textContaining('Friend · Over the internet'), findsWidgets);
+    expect(find.text('Over the internet'), findsWidgets);
     await tester.tap(find.text('Ava'));
     await tester.pump();
     expect(workflow.friendSends, ['ava']);
@@ -204,9 +204,8 @@ void main() {
     ]);
     await pump(tester);
     expect(find.text('Native only'), findsNothing);
-    expect(find.textContaining('Not found nearby yet'), findsOneWidget);
-    expect(find.textContaining('My device · Open Zap on this device'),
-        findsOneWidget);
+    expect(find.text('Not nearby'), findsOneWidget);
+    expect(find.text('Offline'), findsOneWidget);
     await tester.tap(find.text('Internet'));
     await tester.pump();
     expect(workflow.sendMode.value, TransferSendMode.remote);

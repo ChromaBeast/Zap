@@ -3728,34 +3728,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get uiTargetNearbyDevice => 'Yakındaki cihaz';
 
   @override
-  String get uiTargetOnYourNetwork => 'Ağınızda';
-
-  @override
-  String get uiTargetCloseBy => 'Yakında';
-
-  @override
-  String get uiTargetOpenZapOnDevice => 'Bu cihazda Zap\'i açın';
+  String get uiTargetFriendFallback => 'Arkadaş';
 
   @override
   String get uiTargetOnYourWifi => 'Wi-Fi\'nizde';
 
   @override
-  String get uiTargetNotFoundNearby => 'Henüz yakında bulunamadı';
-
-  @override
   String get uiTargetOverInternet => 'İnternet üzerinden';
 
   @override
-  String get uiTargetOfflineRequest => 'Çevrimdışı · bir istek alacak';
-
-  @override
-  String get uiTargetFriendFallback => 'Arkadaş';
+  String get uiTargetNotNearby => 'Yakında değil';
 
   @override
   String get uiTargetRoleMyDevice => 'Cihazım';
-
-  @override
-  String get uiTargetAvailable => 'Kullanılabilir';
 
   @override
   String get uiModeAutoSummary =>

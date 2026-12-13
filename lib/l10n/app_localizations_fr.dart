@@ -3779,35 +3779,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get uiTargetNearbyDevice => 'Appareil à proximité';
 
   @override
-  String get uiTargetOnYourNetwork => 'Sur votre réseau';
-
-  @override
-  String get uiTargetCloseBy => 'À proximité';
-
-  @override
-  String get uiTargetOpenZapOnDevice => 'Ouvrez Zap sur cet appareil';
+  String get uiTargetFriendFallback => 'Ami';
 
   @override
   String get uiTargetOnYourWifi => 'Sur votre Wi-Fi';
 
   @override
-  String get uiTargetNotFoundNearby => 'Pas encore trouvé à proximité';
-
-  @override
   String get uiTargetOverInternet => 'Via Internet';
 
   @override
-  String get uiTargetOfflineRequest =>
-      'Hors ligne · une demande lui sera envoyée';
-
-  @override
-  String get uiTargetFriendFallback => 'Ami';
+  String get uiTargetNotNearby => 'Pas à proximité';
 
   @override
   String get uiTargetRoleMyDevice => 'Mon appareil';
-
-  @override
-  String get uiTargetAvailable => 'Disponible';
 
   @override
   String get uiModeAutoSummary =>

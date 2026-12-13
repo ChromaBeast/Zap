@@ -3764,34 +3764,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get uiTargetNearbyDevice => 'Dispositivo próximo';
 
   @override
-  String get uiTargetOnYourNetwork => 'Na sua rede';
-
-  @override
-  String get uiTargetCloseBy => 'Por perto';
-
-  @override
-  String get uiTargetOpenZapOnDevice => 'Abra o Zap neste dispositivo';
+  String get uiTargetFriendFallback => 'Amigo';
 
   @override
   String get uiTargetOnYourWifi => 'No seu Wi-Fi';
 
   @override
-  String get uiTargetNotFoundNearby => 'Ainda não encontrado por perto';
-
-  @override
   String get uiTargetOverInternet => 'Pela internet';
 
   @override
-  String get uiTargetOfflineRequest => 'Offline · receberá uma solicitação';
-
-  @override
-  String get uiTargetFriendFallback => 'Amigo';
+  String get uiTargetNotNearby => 'Não está por perto';
 
   @override
   String get uiTargetRoleMyDevice => 'Meu dispositivo';
-
-  @override
-  String get uiTargetAvailable => 'Disponível';
 
   @override
   String get uiModeAutoSummary =>

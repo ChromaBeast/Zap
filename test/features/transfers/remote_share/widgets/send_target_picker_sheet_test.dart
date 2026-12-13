@@ -122,7 +122,12 @@ void main() {
           findsOneWidget);
       if (label == 'Last Windows laptop') {
         expect(
-            find.text('My device · Open Zap on this device'), findsOneWidget);
+            find.descendant(
+                of: find.ancestor(
+                    of: find.text(label),
+                    matching: find.byType(CircularTargetCard)),
+                matching: find.text('Offline')),
+            findsOneWidget);
       }
     }
     final lastRow = find.ancestor(

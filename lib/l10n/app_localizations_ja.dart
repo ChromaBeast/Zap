@@ -3597,34 +3597,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get uiTargetNearbyDevice => '近くのデバイス';
 
   @override
-  String get uiTargetOnYourNetwork => '同じネットワーク上';
-
-  @override
-  String get uiTargetCloseBy => '近く';
-
-  @override
-  String get uiTargetOpenZapOnDevice => 'このデバイスでZapを開いてください';
+  String get uiTargetFriendFallback => 'フレンド';
 
   @override
   String get uiTargetOnYourWifi => '同じWi-Fi上';
 
   @override
-  String get uiTargetNotFoundNearby => '近くでまだ見つかりません';
-
-  @override
   String get uiTargetOverInternet => 'インターネット経由';
 
   @override
-  String get uiTargetOfflineRequest => 'オフライン · リクエストが届きます';
-
-  @override
-  String get uiTargetFriendFallback => 'フレンド';
+  String get uiTargetNotNearby => '近くにありません';
 
   @override
   String get uiTargetRoleMyDevice => '自分のデバイス';
-
-  @override
-  String get uiTargetAvailable => '利用可能';
 
   @override
   String get uiModeAutoSummary => '自動で接続します。可能なら近距離で、できなければインターネット経由です。';
