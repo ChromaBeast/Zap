@@ -958,24 +958,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get uiff45ebb4 => 'E-mail de l’assistance copié';
 
   @override
-  String get uie90c6bba => 'Envoyez votre premier fichier';
-
-  @override
-  String get ui829f4dad => 'Ajoutez un ami';
-
-  @override
-  String get ui3c004cbe => 'Configurez les alertes de transfert';
-
-  @override
-  String get ui9978a05f => 'Scannez un QR code';
-
-  @override
-  String get ui547179c9 => 'Connectez un récepteur QR';
-
-  @override
-  String get ui9eacf9c8 => 'Personnalisez profil et avatar';
-
-  @override
   String get uibc3b88aa => 'En ligne';
 
   @override
@@ -2977,15 +2959,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get uia620b366 => 'Des questions ou des demandes de données ?';
 
   @override
-  String get ui3d2097b4 => 'Première configuration';
-
-  @override
-  String get ui32e60e16 => 'Je terminerai plus tard';
-
-  @override
-  String get uib281961f => 'D’autres choses à essayer';
-
-  @override
   String get ui603ef3f7 => 'Activité et stockage';
 
   @override
@@ -3742,44 +3715,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get uiZapUser => 'Utilisateur Zap';
 
   @override
-  String get uiSetupFilesReady => 'Le sélecteur de fichiers est prêt.';
-
-  @override
-  String get uiSetupNoSetupNeeded => 'Aucune configuration requise';
-
-  @override
-  String get uiSetupCameraWeb =>
-      'Votre navigateur demandera l\'accès à la caméra lors du scan.';
-
-  @override
-  String get uiSetupCameraReady => 'Déjà tout officiel !';
-
-  @override
   String get uiSetupNearbyTitle => 'Partage à proximité';
 
   @override
-  String get uiSetupNearbyReady =>
-      'Zap peut trouver les téléphones autour de vous.';
-
-  @override
-  String get uiSetupNotificationsReady => 'Alertes de transfert activées !';
-
-  @override
-  String uiSetupTimeSeconds(String p0) {
-    return '~ $p0 s';
-  }
-
-  @override
   String get uiChecklistAllActive => 'Tout est actif !';
-
-  @override
-  String get uiChecklistHalfway => 'Plus de la moitié du chemin !';
-
-  @override
-  String get uiChecklistGreatStart => 'Bon début ! Continuez.';
-
-  @override
-  String get uiChecklistAlreadyDone => 'Déjà fait';
 
   @override
   String get uiSaveFolderIos =>
@@ -4038,9 +3977,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get uiDesktopUpdateFailed =>
       'La mise à jour n\'a pas pu aboutir. Vérifiez votre connexion et réessayez.';
-
-  @override
-  String get uiChecklistGetStarted => 'Configurons tout ça !';
 
   @override
   String get uiThemeMatchDevice => 'Comme l\'appareil';

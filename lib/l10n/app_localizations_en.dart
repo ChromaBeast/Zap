@@ -937,24 +937,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiff45ebb4 => 'Support email copied';
 
   @override
-  String get uie90c6bba => 'Send your first file';
-
-  @override
-  String get ui829f4dad => 'Add a friend';
-
-  @override
-  String get ui3c004cbe => 'Set up transfer alerts';
-
-  @override
-  String get ui9978a05f => 'Scan a QR code';
-
-  @override
-  String get ui547179c9 => 'Connect QR receiver';
-
-  @override
-  String get ui9eacf9c8 => 'Customize profile & avatar';
-
-  @override
   String get uibc3b88aa => 'Online';
 
   @override
@@ -2906,15 +2888,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uia620b366 => 'Questions or Data Requests?';
 
   @override
-  String get ui3d2097b4 => 'First setup';
-
-  @override
-  String get ui32e60e16 => 'I\'ll finish later';
-
-  @override
-  String get uib281961f => 'More things to try';
-
-  @override
   String get ui603ef3f7 => 'Activity & Storage';
 
   @override
@@ -3658,43 +3631,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiZapUser => 'Zap user';
 
   @override
-  String get uiSetupFilesReady => 'File picker is ready to use.';
-
-  @override
-  String get uiSetupNoSetupNeeded => 'No setup needed';
-
-  @override
-  String get uiSetupCameraWeb =>
-      'Your browser asks for camera access when you scan.';
-
-  @override
-  String get uiSetupCameraReady => 'Looking official already!';
-
-  @override
   String get uiSetupNearbyTitle => 'Nearby sharing';
 
   @override
-  String get uiSetupNearbyReady => 'Zap can find phones around you.';
-
-  @override
-  String get uiSetupNotificationsReady => 'Transfer alerts enabled!';
-
-  @override
-  String uiSetupTimeSeconds(String p0) {
-    return '~ $p0 sec';
-  }
-
-  @override
   String get uiChecklistAllActive => 'All systems active!';
-
-  @override
-  String get uiChecklistHalfway => 'More than halfway there!';
-
-  @override
-  String get uiChecklistGreatStart => 'Great start! Keep going.';
-
-  @override
-  String get uiChecklistAlreadyDone => 'Already done';
 
   @override
   String get uiSaveFolderIos =>
@@ -3946,9 +3886,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get uiDesktopUpdateFailed =>
       'The update could not be completed. Check your connection and try again.';
-
-  @override
-  String get uiChecklistGetStarted => 'Let\'s get you set up!';
 
   @override
   String get uiThemeMatchDevice => 'Match device';

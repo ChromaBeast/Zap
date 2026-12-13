@@ -947,24 +947,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get uiff45ebb4 => 'Destek e-postası kopyalandı';
 
   @override
-  String get uie90c6bba => 'İlk dosyanızı gönderin';
-
-  @override
-  String get ui829f4dad => 'Bir arkadaş ekleyin';
-
-  @override
-  String get ui3c004cbe => 'Aktarım uyarılarını ayarlayın';
-
-  @override
-  String get ui9978a05f => 'Bir QR kodu tarayın';
-
-  @override
-  String get ui547179c9 => 'QR alıcısına bağlanın';
-
-  @override
-  String get ui9eacf9c8 => 'Profil ve avatarı özelleştirin';
-
-  @override
   String get uibc3b88aa => 'Çevrimiçi';
 
   @override
@@ -2935,15 +2917,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get uia620b366 => 'Sorularınız veya veri talepleriniz mi var?';
 
   @override
-  String get ui3d2097b4 => 'İlk kurulum';
-
-  @override
-  String get ui32e60e16 => 'Sonra bitireceğim';
-
-  @override
-  String get uib281961f => 'Denenecek başka şeyler';
-
-  @override
   String get ui603ef3f7 => 'Etkinlik ve depolama';
 
   @override
@@ -3695,43 +3668,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get uiZapUser => 'Zap kullanıcısı';
 
   @override
-  String get uiSetupFilesReady => 'Dosya seçici kullanıma hazır.';
-
-  @override
-  String get uiSetupNoSetupNeeded => 'Kurulum gerekmez';
-
-  @override
-  String get uiSetupCameraWeb =>
-      'Tarama yaptığınızda tarayıcınız kamera izni ister.';
-
-  @override
-  String get uiSetupCameraReady => 'Şimdiden resmi görünüyor!';
-
-  @override
   String get uiSetupNearbyTitle => 'Yakın paylaşım';
 
   @override
-  String get uiSetupNearbyReady => 'Zap çevrenizdeki telefonları bulabilir.';
-
-  @override
-  String get uiSetupNotificationsReady => 'Aktarım uyarıları açıldı!';
-
-  @override
-  String uiSetupTimeSeconds(String p0) {
-    return '~ $p0 sn';
-  }
-
-  @override
   String get uiChecklistAllActive => 'Her şey etkin!';
-
-  @override
-  String get uiChecklistHalfway => 'Yarıdan fazlası tamam!';
-
-  @override
-  String get uiChecklistGreatStart => 'Harika başlangıç! Devam edin.';
-
-  @override
-  String get uiChecklistAlreadyDone => 'Zaten tamam';
 
   @override
   String get uiSaveFolderIos =>
@@ -3983,9 +3923,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get uiDesktopUpdateFailed =>
       'Güncelleme tamamlanamadı. Bağlantınızı kontrol edip tekrar deneyin.';
-
-  @override
-  String get uiChecklistGetStarted => 'Hadi kurulumu yapalım!';
 
   @override
   String get uiThemeMatchDevice => 'Cihazla aynı';

@@ -944,24 +944,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get uiff45ebb4 => 'Email dukungan disalin';
 
   @override
-  String get uie90c6bba => 'Kirim file pertama Anda';
-
-  @override
-  String get ui829f4dad => 'Tambahkan teman';
-
-  @override
-  String get ui3c004cbe => 'Atur peringatan transfer';
-
-  @override
-  String get ui9978a05f => 'Pindai kode QR';
-
-  @override
-  String get ui547179c9 => 'Hubungkan penerima QR';
-
-  @override
-  String get ui9eacf9c8 => 'Sesuaikan profil & avatar';
-
-  @override
   String get uibc3b88aa => 'Online';
 
   @override
@@ -2934,15 +2916,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get uia620b366 => 'Ada pertanyaan atau permintaan data?';
 
   @override
-  String get ui3d2097b4 => 'Penyiapan pertama';
-
-  @override
-  String get ui32e60e16 => 'Nanti saya selesaikan';
-
-  @override
-  String get uib281961f => 'Hal lain untuk dicoba';
-
-  @override
   String get ui603ef3f7 => 'Aktivitas & Penyimpanan';
 
   @override
@@ -3698,44 +3671,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get uiZapUser => 'Pengguna Zap';
 
   @override
-  String get uiSetupFilesReady => 'Pemilih file siap digunakan.';
-
-  @override
-  String get uiSetupNoSetupNeeded => 'Tidak perlu pengaturan';
-
-  @override
-  String get uiSetupCameraWeb =>
-      'Browser Anda akan meminta akses kamera saat memindai.';
-
-  @override
-  String get uiSetupCameraReady => 'Sudah terlihat resmi!';
-
-  @override
   String get uiSetupNearbyTitle => 'Berbagi di sekitar';
 
   @override
-  String get uiSetupNearbyReady =>
-      'Zap dapat menemukan ponsel di sekitar Anda.';
-
-  @override
-  String get uiSetupNotificationsReady => 'Peringatan transfer aktif!';
-
-  @override
-  String uiSetupTimeSeconds(String p0) {
-    return '~ $p0 dtk';
-  }
-
-  @override
   String get uiChecklistAllActive => 'Semua aktif!';
-
-  @override
-  String get uiChecklistHalfway => 'Sudah lebih dari setengah jalan!';
-
-  @override
-  String get uiChecklistGreatStart => 'Awal yang bagus! Lanjutkan.';
-
-  @override
-  String get uiChecklistAlreadyDone => 'Sudah selesai';
 
   @override
   String get uiSaveFolderIos =>
@@ -3988,9 +3927,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get uiDesktopUpdateFailed =>
       'Pembaruan tidak dapat diselesaikan. Periksa koneksi Anda dan coba lagi.';
-
-  @override
-  String get uiChecklistGetStarted => 'Ayo kita siapkan!';
 
   @override
   String get uiThemeMatchDevice => 'Ikuti perangkat';
