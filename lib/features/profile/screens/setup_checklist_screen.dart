@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/profile/models/setup_item.dart';
+import 'package:zap/features/profile/services/setup_checklist_status.dart';
 import 'package:zap/features/profile/widgets/checklist/checklist_steps.dart';
 import 'package:zap/features/profile/widgets/checklist/checklist_skeleton.dart';
 import 'package:zap/shared/services/system/permission/service/nearby_permissions.dart';
@@ -10,7 +11,6 @@ import 'package:zap/shared/services/system/permission/service/permission_service
 import 'package:zap/core/widgets/app_app_bar.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/shared/utils/platform_detector.dart';
 import 'package:zap/app/routes/app_routes.dart';
 
@@ -25,10 +25,12 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen>
     with WidgetsBindingObserver {
   final PermissionService _permissions = Zap.find<PermissionService>();
   bool _loading = true;
-  bool _storageGranted = false;
-  bool _cameraGranted = false;
-  bool _notificationsGranted = false;
-  NearbyBlocker _nearbyBlocker = NearbyBlocker.none;
+  SetupChecklistStatus _status = const SetupChecklistStatus(
+    storageGranted: false,
+    cameraGranted: false,
+    notificationsGranted: false,
+    nearbyBlocker: NearbyBlocker.none,
+  );
 
   @override
   void initState() {
@@ -45,24 +47,9 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen>
 
   Future<void> _refresh() async {
     try {
-      final notificationState =
-          await _permissions.getNotificationPermissionState();
-      final storageGranted = await _permissions.isStoragePermissionGranted();
-      final cameraGranted = await _permissions.isCameraPermissionGranted();
-      final nearbyBlocker = PlatformDetector.isAndroid
-          ? await const NearbyPermissions().check()
-          : NearbyBlocker.none;
-      final notificationsGranted =
-          notificationState == NotificationPermissionState.granted ||
-              notificationState == NotificationPermissionState.notRequired;
-
+      final status = await SetupChecklistStatus.load(_permissions);
       if (!mounted) return;
-      setState(() {
-        _storageGranted = storageGranted;
-        _cameraGranted = cameraGranted;
-        _notificationsGranted = notificationsGranted;
-        _nearbyBlocker = nearbyBlocker;
-      });
+      setState(() => _status = status);
     } catch (e) {
       Zap.log('SetupChecklist: refresh failed: $e');
     } finally {
@@ -78,7 +65,7 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen>
   }
 
   Future<void> _fixNearby() async {
-    if (_nearbyBlocker == NearbyBlocker.permissionPermanentlyDenied) {
+    if (_status.nearbyBlocker == NearbyBlocker.permissionPermanentlyDenied) {
       await _permissions.openSystemSettings();
     } else {
       final blocker = await const NearbyPermissions().request();
@@ -91,51 +78,51 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen>
   }
 
   List<SetupItem> _buildItems() => [
-        SetupItem(
-          title: AppCopy.text('uia0c93121'),
-          subtitle: AppCopy.text('ui6a53f14d'),
-          complete: _storageGranted,
-          icon: Icons.folder_open_rounded,
-          action: () async {
-            await _permissions.requestStoragePermissions();
-            await _refresh();
-          },
-        ),
-        if (CapabilityDetector.hasCameraSupport())
-          SetupItem(
-            title: AppCopy.text('ui1684f7fd'),
-            subtitle: AppCopy.text('uibb8748ee'),
-            complete: _cameraGranted,
-            icon: Icons.qr_code_scanner_rounded,
-            action: () async {
-              if (PlatformDetector.isWeb) {
-                await Zap.toNamed(AppRoutes.scanQr);
-              } else {
-                await _permissions.requestCameraPermission();
-              }
-              await _refresh();
-            },
-          ),
-        if (PlatformDetector.isAndroid)
-          SetupItem(
-            title: AppCopy.text('uiSetupNearbyTitle'),
-            subtitle: NearbyPermissions.describe(_nearbyBlocker),
-            complete: _nearbyBlocker == NearbyBlocker.none,
-            icon: Icons.bluetooth_searching_rounded,
-            action: _fixNearby,
-          ),
-        if (CapabilityDetector.hasNotificationSupport())
-          SetupItem(
-            title: AppCopy.text('uied8c0511'),
-            subtitle: AppCopy.text('ui8693f92b'),
-            complete: _notificationsGranted,
-            icon: Icons.notifications_active_rounded,
-            action: () async {
-              await _permissions.requestNotificationPermission();
-              await _refresh();
-            },
-          ),
-      ];
+    SetupItem(
+      title: AppCopy.text('uia0c93121'),
+      subtitle: AppCopy.text('ui6a53f14d'),
+      complete: _status.storageGranted,
+      icon: Icons.folder_open_rounded,
+      action: () async {
+        await _permissions.requestStoragePermissions();
+        await _refresh();
+      },
+    ),
+    if (_status.showsCamera)
+      SetupItem(
+        title: AppCopy.text('ui1684f7fd'),
+        subtitle: AppCopy.text('uibb8748ee'),
+        complete: _status.cameraGranted,
+        icon: Icons.qr_code_scanner_rounded,
+        action: () async {
+          if (PlatformDetector.isWeb) {
+            await Zap.toNamed(AppRoutes.scanQr);
+          } else {
+            await _permissions.requestCameraPermission();
+          }
+          await _refresh();
+        },
+      ),
+    if (_status.showsNearby)
+      SetupItem(
+        title: AppCopy.text('uiSetupNearbyTitle'),
+        subtitle: NearbyPermissions.describe(_status.nearbyBlocker),
+        complete: _status.nearbyReady,
+        icon: Icons.bluetooth_searching_rounded,
+        action: _fixNearby,
+      ),
+    if (_status.showsNotifications)
+      SetupItem(
+        title: AppCopy.text('uied8c0511'),
+        subtitle: AppCopy.text('ui8693f92b'),
+        complete: _status.notificationsGranted,
+        icon: Icons.notifications_active_rounded,
+        action: () async {
+          await _permissions.requestNotificationPermission();
+          await _refresh();
+        },
+      ),
+  ];
 
   @override
   Widget build(BuildContext context) {
