@@ -1399,25 +1399,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ui542fed8a => 'Folders';
 
   @override
-  String uifee74d6e(String p0, String p1) {
-    return 'Selected $p0 - total $p1';
-  }
-
-  @override
-  String get uib27e438d => 'Pick files first, then choose a target.';
-
-  @override
-  String get uie71d1b30 => 'Files';
-
-  @override
   String get uia6478e7c => 'Size';
-
-  @override
-  String get ui7914d749 => 'Estimated';
-
-  @override
-  String get ui48d3f4c1 =>
-      'Faster on the same Wi-Fi, slower over the internet.';
 
   @override
   String get uif99fb30d => 'Remove invalid files';
@@ -3156,12 +3138,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uic2c76cb1 => 'Edit';
 
   @override
-  String get ui138f40b0 => 'Browse files';
-
-  @override
-  String get ui43efba47 => 'Choose photos, videos, documents, or archives';
-
-  @override
   String get uif4acc73a => 'Ready for target selection';
 
   @override
@@ -3171,9 +3147,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String uid7a29917(String p0) {
     return '$p0 files are missing a path. Remove or replace them before sending.';
   }
-
-  @override
-  String get ui13d0aec => '0 files · 0 KB';
 
   @override
   String uic4eeaa73(String p0, String p1) {
@@ -3817,10 +3790,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uiDropToAddFiles => 'Drop to add files';
-
-  @override
-  String get uiBrowseOrDropFiles =>
-      'Drop files here, or choose photos, videos, documents, or archives';
 
   @override
   String get uiUndo => 'Undo';

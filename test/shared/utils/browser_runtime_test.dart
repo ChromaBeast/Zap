@@ -11,7 +11,7 @@ import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/features/profile/widgets/settings/connection_routing_sheet.dart';
 import 'package:zap/features/profile/widgets/settings/desktop_settings_card.dart';
 import 'package:zap/features/profile/widgets/settings/transfers_settings_card.dart';
-import 'package:zap/features/transfers/file_selection/widgets/category_chips_row.dart';
+import 'package:zap/features/transfers/file_selection/widgets/add_files_menu_button.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
@@ -130,9 +130,12 @@ void main() {
       (tester) async {
     final workflow = _Workflow();
     await tester.pumpWidget(MaterialApp(
-        home: Scaffold(body: CategoryChipsRow(controller: workflow))));
+        home: Scaffold(body: AddFilesMenuButton(controller: workflow))));
+    await tester.tap(find.text('Add files'));
+    await tester.pumpAndSettle();
     expect(find.text('Folders'), findsNothing);
     await tester.tap(find.text('Images'));
+    await tester.pumpAndSettle();
     expect(workflow.pickedType, FileType.image);
     expect(tester.takeException(), isNull);
   });

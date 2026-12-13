@@ -1,5 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
-import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
+import 'package:zap/features/transfers/file_selection/models/file_selection_summary.dart';
 import 'package:zap/shared/models/transfer_limits.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:material_ui/material_ui.dart';

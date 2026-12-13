@@ -2,16 +2,15 @@ import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/core/theme/desktop_platform.dart';
 import 'package:zap/core/widgets/widgets.dart';
-import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
+import 'package:zap/features/transfers/file_selection/models/file_selection_summary.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/shared/state/zap.dart';
 
 /// Width at which Select files shows the desktop send panel.
 const double fileSelectionWideBreakpoint = 840;
 
-/// Desktop right-hand panel: summary metrics and the send action, replacing
+/// Wide right-hand panel: "3 files · 48 MB" and the send action, replacing
 /// the mobile sticky footer.
 class FileSelectionSidePanel extends StatelessWidget {
   const FileSelectionSidePanel({super.key, required this.controller});
@@ -33,29 +32,31 @@ class FileSelectionSidePanel extends StatelessWidget {
       child: AppSignalBuilder(() {
         final summary = summarizeSelectedFiles(controller.selectedFiles);
         final hasFiles = summary.hasFiles;
-        return ListView(
-          padding: EdgeInsets.zero,
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              fileSelectionStageLabel(summary),
+              hasFiles ? summary.totalLabel : AppCopy.text('ui7c773c02'),
               style: AppTokens.titleLg.copyWith(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
                 color: AppTokens.textFor(context),
+                fontFeatures: AppTokens.tabularNums,
               ),
             ),
-            const SizedBox(height: AppTokens.space4),
-            Text(
-              fileSelectionMessage(summary),
-              style: AppTokens.bodyMd.copyWith(
-                fontSize: 13,
-                color: AppTokens.mutedTextFor(context),
+            if (hasFiles) ...[
+              const SizedBox(height: AppTokens.space16),
+              AppButton(
+                fullWidth: true,
+                icon: LucideIcons.send,
+                label: AppCopy.text('uif2d8afbf'),
+                onTap: () => controller.showSendTargetPicker(
+                  pickIfEmpty: false,
+                  allowChangeFiles: false,
+                ),
               ),
-            ),
-            const SizedBox(height: AppTokens.space12),
-            FileSelectionComposerSummary(controller: controller),
-            const SizedBox(height: AppTokens.space20),
-            if (hasFiles)
+              const SizedBox(height: AppTokens.space8),
               TextButton(
                 onPressed: controller.discardSelectionWithUndo,
                 child: Text(
@@ -66,25 +67,7 @@ class FileSelectionSidePanel extends StatelessWidget {
                   ),
                 ),
               ),
-            const SizedBox(height: AppTokens.space8),
-            // Desktop: the drop zone already offers Add files while empty.
-            if (hasFiles || !isDesktopTarget)
-              AppButton(
-                fullWidth: true,
-                icon: hasFiles ? LucideIcons.send : LucideIcons.plus,
-                label: hasFiles
-                    ? AppCopy.text('uif2d8afbf')
-                    : AppCopy.text('uidd45c7bb'),
-                onTap: hasFiles
-                    ? () => controller.showSendTargetPicker(
-                          pickIfEmpty: false,
-                          allowChangeFiles: false,
-                        )
-                    : () => controller.pickFilesForSend(
-                          replaceSelection: true,
-                          allowRecentSuggestions: false,
-                        ),
-              ),
+            ],
           ],
         );
       }),

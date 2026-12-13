@@ -1407,24 +1407,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get ui542fed8a => 'फ़ोल्डर';
 
   @override
-  String uifee74d6e(String p0, String p1) {
-    return 'चयनित $p0 - कुल $p1';
-  }
-
-  @override
-  String get uib27e438d => 'पहले फ़ाइलें चुनें, फिर लक्ष्य चुनें।';
-
-  @override
-  String get uie71d1b30 => 'फ़ाइलें';
-
-  @override
   String get uia6478e7c => 'आकार';
-
-  @override
-  String get ui7914d749 => 'अनुमानित';
-
-  @override
-  String get ui48d3f4c1 => 'एक ही वाई-फ़ाई पर तेज़, इंटरनेट पर धीमा।';
 
   @override
   String get uif99fb30d => 'अमान्य फ़ाइलें हटाएँ';
@@ -3190,12 +3173,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get uic2c76cb1 => 'संपादन करना';
 
   @override
-  String get ui138f40b0 => 'फ़ाइलों को ब्राउज़ करें';
-
-  @override
-  String get ui43efba47 => 'फ़ोटो, वीडियो, दस्तावेज़ या संग्रह चुनें';
-
-  @override
   String get uif4acc73a => 'लक्ष्य चयन के लिए तैयार';
 
   @override
@@ -3205,9 +3182,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String uid7a29917(String p0) {
     return '$p0 फ़ाइलों का पथ गुम है। भेजने से पहले उन्हें हटाएँ या बदलें।';
   }
-
-  @override
-  String get ui13d0aec => '0 फ़ाइलें · 0 KB';
 
   @override
   String uic4eeaa73(String p0, String p1) {
@@ -3856,10 +3830,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get uiDropToAddFiles => 'फ़ाइलें जोड़ने के लिए छोड़ें';
-
-  @override
-  String get uiBrowseOrDropFiles =>
-      'फ़ाइलें यहाँ छोड़ें, या फ़ोटो, वीडियो, दस्तावेज़ या आर्काइव चुनें';
 
   @override
   String get uiUndo => 'पूर्ववत करें';

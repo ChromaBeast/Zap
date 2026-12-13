@@ -1413,25 +1413,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ui542fed8a => 'Папки';
 
   @override
-  String uifee74d6e(String p0, String p1) {
-    return 'Выбрано $p0 — всего $p1';
-  }
-
-  @override
-  String get uib27e438d => 'Сначала выберите файлы, затем получателя.';
-
-  @override
-  String get uie71d1b30 => 'Файлы';
-
-  @override
   String get uia6478e7c => 'Размер';
-
-  @override
-  String get ui7914d749 => 'Примерно';
-
-  @override
-  String get ui48d3f4c1 =>
-      'Быстрее в одной сети Wi-Fi, медленнее через интернет.';
 
   @override
   String get uif99fb30d => 'Удалить недопустимые файлы';
@@ -3193,12 +3175,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get uic2c76cb1 => 'Изменить';
 
   @override
-  String get ui138f40b0 => 'Обзор файлов';
-
-  @override
-  String get ui43efba47 => 'Выберите фото, видео, документы или архивы';
-
-  @override
   String get uif4acc73a => 'Готово к выбору получателя';
 
   @override
@@ -3208,9 +3184,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String uid7a29917(String p0) {
     return 'У файлов ($p0) нет пути. Удалите или замените их перед отправкой.';
   }
-
-  @override
-  String get ui13d0aec => '0 файлов · 0 КБ';
 
   @override
   String uic4eeaa73(String p0, String p1) {
@@ -3861,10 +3834,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get uiDropToAddFiles => 'Перетащите, чтобы добавить файлы';
-
-  @override
-  String get uiBrowseOrDropFiles =>
-      'Перетащите файлы сюда или выберите фото, видео, документы или архивы';
 
   @override
   String get uiUndo => 'Отменить';

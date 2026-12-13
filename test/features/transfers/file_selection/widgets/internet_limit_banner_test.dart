@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
+import 'package:zap/features/transfers/file_selection/models/file_selection_summary.dart';
 import 'package:zap/features/transfers/file_selection/widgets/internet_limit_banner.dart';
 import 'package:zap/shared/models/shareable_file.dart';
 import 'package:zap/shared/models/transfer_limits.dart';

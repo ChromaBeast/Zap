@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
+import 'package:zap/features/transfers/file_selection/models/file_selection_summary.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/models/transfer_limits.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
@@ -15,7 +15,7 @@ class InternetLimitBanner extends StatelessWidget {
 
   /// The banner copy, with the limit formatted from the real constant.
   static String message() => AppCopy.text('uiInternetLimitBanner',
-          [FileSizeFormatter.format(friendInternetSendLimitBytes)]);
+      [FileSizeFormatter.format(friendInternetSendLimitBytes)]);
 
   @override
   Widget build(BuildContext context) {

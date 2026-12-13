@@ -153,15 +153,14 @@ Scanned: 868 files under `lib/`
 - `lib/features/auth/widgets/signup_identity_fields.dart` — UI Widget(s)
 - `lib/features/auth/widgets/signup_password_fields.dart` — UI Widget(s)
 - `lib/features/transfers/file_selection/models/selection_models.dart` — Data model (plain data structures)
+- `lib/features/transfers/file_selection/models/file_selection_summary.dart` — Data model (plain data structures)
 - `lib/features/transfers/file_selection/screens/file_selection_screen.dart` — Screen / Page UI
-- `lib/features/transfers/file_selection/widgets/add_files_zone.dart` — UI Widget(s)
-- `lib/features/transfers/file_selection/widgets/category_chips_row.dart` — UI Widget(s)
-- `lib/features/transfers/file_selection/widgets/dashed_drop_border.dart` — UI Widget(s)
-- `lib/features/transfers/file_selection/widgets/file_selection_composer_summary.dart` — UI Widget(s)
+- `lib/features/transfers/file_selection/widgets/add_files_menu_button.dart` — UI Widget(s)
 - `lib/features/transfers/file_selection/widgets/file_selection_side_panel.dart` — UI Widget(s)
 - `lib/features/transfers/file_selection/widgets/folder_scan_indicator.dart` — UI Widget(s)
 - `lib/features/transfers/file_selection/widgets/internet_limit_banner.dart` — UI Widget(s)
 - `lib/features/transfers/file_selection/widgets/selected_files_list.dart` — UI Widget(s)
+- `lib/features/transfers/file_selection/widgets/selection_warnings.dart` — UI Widget(s)
 - `lib/features/transfers/file_selection/widgets/sticky_bottom_bar.dart` — UI Widget(s)
 - `lib/features/transfers/qr_share/screens/scan_screen.dart` — Screen / Page UI
 - `lib/features/transfers/qr_share/screens/scan_screen_frame.dart` — Screen / Page UI
@@ -797,7 +796,6 @@ Scanned: 868 files under `lib/`
 - `lib/shared/utils/transfer_checksum_cache.dart` — Implementation file (Dart)
 - `lib/shared/utils/transfer_checksum_isolate.dart` — Implementation file (Dart)
 - `lib/shared/utils/transfer_string_utils.dart` — Implementation file (Dart)
-- `lib/shared/utils/transfer_time_estimate.dart` — Implementation file (Dart)
 - `lib/shared/utils/web_file_saver.dart` — Implementation file (Dart)
 - `lib/shared/utils/web_file_saver_io.dart` — Implementation file (Dart)
 - `lib/shared/utils/web_file_saver_web.dart` — Implementation file (Dart)
