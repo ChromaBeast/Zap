@@ -29,7 +29,7 @@ export const routes = [
 export const steps = [
   {
     title: "Pick who, then what",
-    body: "Choose a device, a friend or a nearby receiver, then select files or whole folders. Auto picks the route; you can force Local or Remote.",
+    body: "Choose a device, a friend or a nearby receiver, then select files or whole folders. Auto picks the route; you can choose Nearby or Internet instead.",
   },
   {
     title: "Confirm the connection",
@@ -58,35 +58,40 @@ export const security = [
 
 export const heroShot = {
   src: "/screenshots/home.webp",
-  alt: "Zap home screen with Send files, Receive and Scan QR actions, the Auto, Local and Remote connection choice, and two of your devices to send to.",
+  alt: "Zap home screen with three transfers in progress, a Send files button, and a Send to list of friends with Send buttons.",
   width: 904,
-  height: 1355,
+  height: 1482,
 };
 
 export const screenshots = [
   {
     src: "/screenshots/01-share-anywhere.webp",
-    alt: "Zap home screen with a Send files action, Receive and Scan QR shortcuts, and a connection selector.",
+    alt: "Zap home screen with transfers in progress, a Send files button and a Send to list of friends.",
     title: "Home",
   },
   {
-    src: "/screenshots/02-recipient-first.webp",
-    alt: "Zap recipient picker with Auto, Local and Remote connection options and a Pixel device row.",
-    title: "Choose a recipient",
+    src: "/screenshots/02-send-anything.webp",
+    alt: "Zap Share menu with Send files, Send text or link, and Show QR code.",
+    title: "Share menu",
   },
   {
-    src: "/screenshots/03-choose-files.webp",
-    alt: "Android file picker with three files selected to send in Zap.",
-    title: "Choose files",
+    src: "/screenshots/03-friends.webp",
+    alt: "Zap Friends screen with a friend requests banner, a search box, and online and offline friends.",
+    title: "Friends",
   },
   {
-    src: "/screenshots/04-transfer-preferences.webp",
-    alt: "Zap notification settings with switches for transfer completions and requests.",
-    title: "Alerts",
+    src: "/screenshots/04-history.webp",
+    alt: "Zap History screen with file type filters and sent and received transfers grouped by day.",
+    title: "History",
   },
   {
-    src: "/screenshots/05-choose-your-theme.webp",
-    alt: "Zap appearance settings listing the Daylight, Eclipse and Midnight themes.",
+    src: "/screenshots/05-connect-with-qr.webp",
+    alt: "Zap My code screen with a QR code to scan and a Copy connection link button.",
+    title: "My code",
+  },
+  {
+    src: "/screenshots/06-choose-your-theme.webp",
+    alt: "Zap theme picker with Match device, Daylight, Eclipse and Midnight.",
     title: "Themes",
   },
 ];
