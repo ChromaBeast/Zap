@@ -87,18 +87,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Устройства рядом появляются мгновенно. Без сопряжения и паролей — просто нажмите.';
 
   @override
-  String get onboardingSelectTitle => 'Выберите файлы';
-
-  @override
-  String get onboardingSelectDescription =>
-      'Фото, видео, документы. Соберите всё вместе и отправьте разом.';
-
-  @override
-  String get onboardingTransferTitle => 'Мгновенная передача';
+  String get onboardingTransferTitle => 'Рядом или через интернет';
 
   @override
   String get onboardingTransferDescription =>
-      'Смотрите, как файлы перемещаются через комнату в реальном времени. Без облака и ожидания.';
+      'Устройства рядом подключаются по Wi-Fi или точке доступа, без интернета и без ограничений по размеру. Друзья где угодно получают файлы через интернет, до 2 ГБ.';
 
   @override
   String get onboardingVerifyTitle => 'Всегда проверено';
@@ -284,9 +277,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get uib057c8ee => 'Отправить на устройство';
-
-  @override
-  String get ui766a583e => 'Начать передачу';
 
   @override
   String get uif629ec3e => 'Чек-лист настройки';
@@ -792,23 +782,14 @@ class AppLocalizationsRu extends AppLocalizations {
       'RAW-фото, 4K-видео, целые папки и большие архивы. Всё приходит побитово идентичным.';
 
   @override
-  String get ui23b67f3b => 'Оригинальные 4K и RAW';
+  String get ui5f618668 => 'Без ограничений рядом';
 
   @override
-  String get ui8cd313dd => 'Без ограничений размера';
-
-  @override
-  String get ui2d382b77 => 'Целые папки';
-
-  @override
-  String get uic6706d3a => 'Максимальная скорость без облака';
+  String get uib91101a3 => 'До 2 ГБ онлайн';
 
   @override
   String get ui8dca926a =>
       'Файлы передаются напрямую между устройствами на полной скорости локальной сети. Ничего не проходит через облачный сервер.';
-
-  @override
-  String get uiad890318 => 'До 100+ МБ/с';
 
   @override
   String get ui9cc40c3b => 'Ноль облачного хранения';
@@ -2995,13 +2976,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ui4b0fd830 => 'Нажмите ×, чтобы закрыть';
 
   @override
-  String get uibbd12f21 => 'Прямая отправка между устройствами';
-
-  @override
-  String get uib71d4612 =>
-      'Выберите фото, видео или папки, чтобы отправить их напрямую на устройства рядом или друзьям.';
-
-  @override
   String get uicb7a044f => 'Виден друзьям';
 
   @override
@@ -3365,12 +3339,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ui76d1b7d7 =>
       'Откройте Zap на другом устройстве. Используйте ту же сеть Wi-Fi для локального подключения или добавьте друга, чтобы отправлять через интернет.';
-
-  @override
-  String get ui8fd4cc07 => 'Недавние действия';
-
-  @override
-  String get uia475d9f3 => 'Показать все';
 
   @override
   String get ui1b4eb2a => 'Автоматически (рекомендуется)';

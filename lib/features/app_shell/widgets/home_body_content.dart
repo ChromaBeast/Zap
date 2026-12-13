@@ -6,7 +6,6 @@ import 'package:zap/features/app_shell/widgets/telemetry_consent_card.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/action_buttons_section.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/active_transfers_section.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/device_picker_section.dart';
-import 'package:zap/features/transfers/shared/widgets/sections/past_activity_section.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 
 class HomeBodyContent extends StatelessWidget {
@@ -61,10 +60,6 @@ class HomeBodyContent extends StatelessWidget {
                 ? const ActiveTransfersSection()
                 : const ActiveTransfersSection(isLoading: true),
           ),
-        const AppEntranceStagger(
-          delay: Duration(milliseconds: 250),
-          child: PastActivitySection(),
-        ),
       ],
     );
 

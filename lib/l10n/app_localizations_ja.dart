@@ -86,17 +86,11 @@ class AppLocalizationsJa extends AppLocalizations {
       '近くのデバイスがすぐに表示されます。ペアリングもパスワードも不要。タップするだけ。';
 
   @override
-  String get onboardingSelectTitle => 'ファイルを選ぶ';
-
-  @override
-  String get onboardingSelectDescription => '写真、動画、ドキュメント。まとめて選んで一度に送信。';
-
-  @override
-  String get onboardingTransferTitle => 'すぐに転送';
+  String get onboardingTransferTitle => '近くでも、インターネット経由でも';
 
   @override
   String get onboardingTransferDescription =>
-      'ファイルが部屋の向こうへリアルタイムで届きます。クラウド不要、待ち時間なし。';
+      '近くのデバイスとは Wi-Fi やホットスポットで接続します。インターネット不要で、サイズの制限もありません。離れた友達にはインターネット経由で最大 2 GB まで送れます。';
 
   @override
   String get onboardingVerifyTitle => '常に検証済み';
@@ -274,9 +268,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get uib057c8ee => 'デバイスに送信';
-
-  @override
-  String get ui766a583e => '転送を開始';
 
   @override
   String get uif629ec3e => 'セットアップチェックリスト';
@@ -769,23 +760,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get uibe5273e7 => 'RAW写真、4K動画、フォルダごと、大きなアーカイブも。すべてビット単位で同一のまま届きます。';
 
   @override
-  String get ui23b67f3b => 'オリジナルの4KとRAW';
+  String get ui5f618668 => '近くならサイズ無制限';
 
   @override
-  String get ui8cd313dd => 'サイズ制限なし';
-
-  @override
-  String get ui2d382b77 => 'フォルダごと送信';
-
-  @override
-  String get uic6706d3a => '最高速度、クラウドを経由しない';
+  String get uib91101a3 => 'オンラインは最大 2 GB';
 
   @override
   String get ui8dca926a =>
       'ファイルはローカルの帯域幅をフルに使ってデバイス間で直接送られます。クラウドサーバーには一切触れません。';
-
-  @override
-  String get uiad890318 => '最大100+ MB/s';
 
   @override
   String get ui9cc40c3b => 'クラウド保存ゼロ';
@@ -2880,12 +2862,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ui4b0fd830 => '× をタップして閉じる';
 
   @override
-  String get uibbd12f21 => 'デバイス間で直接共有';
-
-  @override
-  String get uib71d4612 => '写真、動画、フォルダを選んで、近くのデバイスやフレンドに直接送信します。';
-
-  @override
   String get uicb7a044f => 'フレンドに表示中';
 
   @override
@@ -3238,12 +3214,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get ui76d1b7d7 =>
       '別のデバイスでZapを開いてください。ローカル接続には同じWi-Fiを使い、インターネット経由で送るにはフレンドを追加します。';
-
-  @override
-  String get ui8fd4cc07 => '最近のアクティビティ';
-
-  @override
-  String get uia475d9f3 => 'すべて表示';
 
   @override
   String get ui1b4eb2a => '自動（推奨）';

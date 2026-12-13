@@ -87,18 +87,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Dispositivos próximos aparecem na hora. Sem pareamento, sem senhas: é só tocar e pronto.';
 
   @override
-  String get onboardingSelectTitle => 'Escolha seus arquivos';
-
-  @override
-  String get onboardingSelectDescription =>
-      'Fotos, vídeos, documentos. Junte tudo e envie o conjunto de uma vez.';
-
-  @override
-  String get onboardingTransferTitle => 'Transferência instantânea';
+  String get onboardingTransferTitle => 'Por perto ou pela internet';
 
   @override
   String get onboardingTransferDescription =>
-      'Veja os arquivos atravessarem a sala em tempo real. Sem nuvem, sem espera.';
+      'Dispositivos por perto se conectam por Wi-Fi ou hotspot, sem internet e sem limite de tamanho. Amigos em qualquer lugar recebem arquivos pela internet, até 2 GB.';
 
   @override
   String get onboardingVerifyTitle => 'Sempre verificado';
@@ -285,9 +278,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get uib057c8ee => 'Enviar para o dispositivo';
-
-  @override
-  String get ui766a583e => 'Iniciar transferência';
 
   @override
   String get uif629ec3e => 'Checklist de configuração';
@@ -794,23 +784,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Fotos RAW, vídeos 4K, pastas inteiras e arquivos grandes. Tudo chega idêntico, bit a bit.';
 
   @override
-  String get ui23b67f3b => '4K original e RAW';
+  String get ui5f618668 => 'Sem limite por perto';
 
   @override
-  String get ui8cd313dd => 'Sem limite de tamanho';
-
-  @override
-  String get ui2d382b77 => 'Pastas inteiras';
-
-  @override
-  String get uic6706d3a => 'Velocidade máxima, sem desvio pela nuvem';
+  String get uib91101a3 => 'Até 2 GB online';
 
   @override
   String get ui8dca926a =>
       'Os arquivos vão direto de um dispositivo para outro com toda a largura de banda local. Nada passa por um servidor na nuvem.';
-
-  @override
-  String get uiad890318 => 'Até 100+ MB/s';
 
   @override
   String get ui9cc40c3b => 'Zero armazenamento na nuvem';
@@ -3019,13 +3000,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get ui4b0fd830 => 'Toque em × para dispensar';
 
   @override
-  String get uibbd12f21 => 'Compartilhamento direto entre dispositivos';
-
-  @override
-  String get uib71d4612 =>
-      'Selecione fotos, vídeos ou pastas para enviar diretamente a dispositivos próximos ou amigos.';
-
-  @override
   String get uicb7a044f => 'Visível para amigos';
 
   @override
@@ -3391,12 +3365,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get ui76d1b7d7 =>
       'Abra o Zap em outro dispositivo. Use o mesmo Wi-Fi para uma conexão local ou adicione um amigo para enviar pela internet.';
-
-  @override
-  String get ui8fd4cc07 => 'Atividade recente';
-
-  @override
-  String get uia475d9f3 => 'Ver tudo';
 
   @override
   String get ui1b4eb2a => 'Automático (recomendado)';

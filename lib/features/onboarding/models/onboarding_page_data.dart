@@ -4,7 +4,7 @@ import 'package:zap/shared/utils/platform_detector.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/l10n/app_localizations.dart';
 
-enum OnboardingStepKind { discover, files, transfer, verified }
+enum OnboardingStepKind { discover, transfer, verified }
 
 class OnboardingBadgeInfo {
   final String? label;
@@ -38,10 +38,11 @@ class OnboardingPageData {
   });
 }
 
+/// Three slides: what Zap does, nearby vs internet, then privacy with the
+/// analytics choice and the setup checklist.
 List<OnboardingPageData> buildOnboardingData(AppLocalizations? l10n) {
   return [
     _discoverPage(l10n),
-    _filesPage(l10n),
     _transferPage(l10n),
     _verifyPage(l10n),
   ];
@@ -83,66 +84,56 @@ OnboardingPageData _discoverPage(AppLocalizations? l10n) {
   );
 }
 
-OnboardingPageData _filesPage(AppLocalizations? l10n) {
-  return OnboardingPageData(
-    title: l10n?.onboardingSelectTitle ?? AppCopy.text('ui8da5a8b1'),
-    description:
-        l10n?.onboardingSelectDescription ?? AppCopy.text('uibe5273e7'),
-    stepKind: OnboardingStepKind.files,
-    accent: AppTokens.signalPurple,
-    stepNumber: 2,
-    badges: [
-      OnboardingBadgeInfo(
-        label: AppCopy.text('ui23b67f3b'),
-        icon: Icons.photo_library_rounded,
-        alignment: Alignment(-1.02, -0.82),
-        floatPhase: 0.2,
-      ),
-      OnboardingBadgeInfo(
-        label: AppCopy.text('ui8cd313dd'),
-        icon: Icons.all_inclusive_rounded,
-        alignment: Alignment(1.02, -0.62),
-        floatPhase: 0.7,
-      ),
-      OnboardingBadgeInfo(
-        label: AppCopy.text('ui2d382b77'),
-        icon: Icons.folder_zip_rounded,
-        alignment: Alignment(0.92, 0.82),
-        floatPhase: 0.4,
-      ),
-    ],
-  );
-}
-
 OnboardingPageData _transferPage(AppLocalizations? l10n) {
   return OnboardingPageData(
-    title: l10n?.onboardingTransferTitle ?? AppCopy.text('uic6706d3a'),
+    title: PlatformDetector.isWeb
+        ? 'Over the internet'
+        : l10n?.onboardingTransferTitle ??
+            AppCopy.text('onboardingTransferTitle'),
     description: PlatformDetector.isWeb
         ? 'Send files and text directly between your browser and Zap apps. Keep this tab open while sharing.'
-        : l10n?.onboardingTransferDescription ?? AppCopy.text('ui8dca926a'),
+        : l10n?.onboardingTransferDescription ??
+            AppCopy.text('onboardingTransferDescription'),
     stepKind: OnboardingStepKind.transfer,
     accent: AppTokens.signalBlue,
-    stepNumber: 3,
-    badges: [
-      OnboardingBadgeInfo(
-        label: AppCopy.text('uiad890318'),
-        icon: Icons.speed_rounded,
-        alignment: Alignment(-1.02, -0.82),
-        floatPhase: 0.1,
-      ),
-      OnboardingBadgeInfo(
-        label: AppCopy.text('ui9cc40c3b'),
-        icon: Icons.cloud_off_rounded,
-        alignment: Alignment(1.02, -0.62),
-        floatPhase: 0.6,
-      ),
-      OnboardingBadgeInfo(
-        label: PlatformDetector.isWeb ? 'Internet' : AppCopy.text('uibc3af3b2'),
-        icon: Icons.wifi_off_rounded,
-        alignment: Alignment(0.92, 0.82),
-        floatPhase: 0.3,
-      ),
-    ],
+    stepNumber: 2,
+    badges: PlatformDetector.isWeb
+        ? [
+            OnboardingBadgeInfo(
+              label: AppCopy.text('ui9cc40c3b'),
+              icon: Icons.cloud_off_rounded,
+              alignment: Alignment(-1.02, -0.82),
+              floatPhase: 0.1,
+            ),
+            OnboardingBadgeInfo(
+              label: AppCopy.text('uibc3b88aa'),
+              icon: Icons.public_rounded,
+              alignment: Alignment(0.92, 0.82),
+              floatPhase: 0.3,
+            ),
+          ]
+        : [
+            // Keep these true to the limits in transfer_limits.dart: nearby
+            // sends have no size cap; internet sends stop at 2 GB.
+            OnboardingBadgeInfo(
+              label: AppCopy.text('ui5f618668'),
+              icon: Icons.all_inclusive_rounded,
+              alignment: Alignment(-1.02, -0.82),
+              floatPhase: 0.1,
+            ),
+            OnboardingBadgeInfo(
+              label: AppCopy.text('uibc3af3b2'),
+              icon: Icons.wifi_off_rounded,
+              alignment: Alignment(1.02, -0.62),
+              floatPhase: 0.6,
+            ),
+            OnboardingBadgeInfo(
+              label: AppCopy.text('uib91101a3'),
+              icon: Icons.public_rounded,
+              alignment: Alignment(0.92, 0.82),
+              floatPhase: 0.3,
+            ),
+          ],
   );
 }
 
@@ -153,7 +144,7 @@ OnboardingPageData _verifyPage(AppLocalizations? l10n) {
         l10n?.onboardingVerifyDescription ?? AppCopy.text('ui4b56bf67'),
     stepKind: OnboardingStepKind.verified,
     accent: AppTokens.signalGreen,
-    stepNumber: 4,
+    stepNumber: 3,
     badges: [
       OnboardingBadgeInfo(
         label: AppCopy.text('uia7f835fc'),

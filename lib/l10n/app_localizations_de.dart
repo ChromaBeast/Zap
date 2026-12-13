@@ -87,18 +87,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Geräte in der Nähe erscheinen sofort. Kein Koppeln, keine Passwörter – einfach tippen und los.';
 
   @override
-  String get onboardingSelectTitle => 'Dateien auswählen';
-
-  @override
-  String get onboardingSelectDescription =>
-      'Fotos, Videos, Dokumente. Stapeln und alles auf einmal senden.';
-
-  @override
-  String get onboardingTransferTitle => 'Sofortige Übertragung';
+  String get onboardingTransferTitle => 'In der Nähe oder übers Internet';
 
   @override
   String get onboardingTransferDescription =>
-      'Sieh zu, wie Dateien in Echtzeit durch den Raum wandern. Keine Cloud, kein Warten.';
+      'Geräte in der Nähe verbinden sich über WLAN oder Hotspot, ohne Internet und ohne Größenlimit. Freunde überall erhalten Dateien übers Internet, bis zu 2 GB.';
 
   @override
   String get onboardingVerifyTitle => 'Immer verifiziert';
@@ -285,9 +278,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get uib057c8ee => 'An Gerät senden';
-
-  @override
-  String get ui766a583e => 'Übertragung starten';
 
   @override
   String get uif629ec3e => 'Einrichtungs-Checkliste';
@@ -801,23 +791,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'RAW-Fotos, 4K-Videos, ganze Ordner und große Archive. Alles kommt bitgenau identisch an.';
 
   @override
-  String get ui23b67f3b => 'Original-4K & RAW';
+  String get ui5f618668 => 'Kein Limit in der Nähe';
 
   @override
-  String get ui8cd313dd => 'Keine Größenbeschränkung';
-
-  @override
-  String get ui2d382b77 => 'Ganze Verzeichnisse';
-
-  @override
-  String get uic6706d3a => 'Höchstes Tempo, kein Umweg über die Cloud';
+  String get uib91101a3 => 'Bis zu 2 GB online';
 
   @override
   String get ui8dca926a =>
       'Dateien fließen mit voller lokaler Bandbreite direkt von Gerät zu Gerät. Nichts berührt einen Cloud-Server.';
-
-  @override
-  String get uiad890318 => 'Bis zu 100+ MB/s';
 
   @override
   String get ui9cc40c3b => 'Null Cloud-Speicher';
@@ -3027,13 +3008,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ui4b0fd830 => 'Tippe auf ×, um zu schließen';
 
   @override
-  String get uibbd12f21 => 'Direktes Teilen von Gerät zu Gerät';
-
-  @override
-  String get uib71d4612 =>
-      'Wähle Fotos, Videos oder Ordner, um sie direkt an Geräte in der Nähe oder an Freunde zu senden.';
-
-  @override
   String get uicb7a044f => 'Für Freunde sichtbar';
 
   @override
@@ -3399,12 +3373,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ui76d1b7d7 =>
       'Öffne Zap auf einem anderen Gerät. Nutze dasselbe WLAN für eine lokale Verbindung oder füge einen Freund hinzu, um über das Internet zu senden.';
-
-  @override
-  String get ui8fd4cc07 => 'Letzte Aktivität';
-
-  @override
-  String get uia475d9f3 => 'Alle anzeigen';
 
   @override
   String get ui1b4eb2a => 'Automatisch (empfohlen)';

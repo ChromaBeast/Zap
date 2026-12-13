@@ -87,18 +87,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yakındaki cihazlar anında görünür. Eşleştirme yok, şifre yok; dokunun ve gönderin.';
 
   @override
-  String get onboardingSelectTitle => 'Dosyalarınızı seçin';
-
-  @override
-  String get onboardingSelectDescription =>
-      'Fotoğraflar, videolar, belgeler. Hepsini bir araya toplayın ve tek seferde gönderin.';
-
-  @override
-  String get onboardingTransferTitle => 'Anında aktarım';
+  String get onboardingTransferTitle => 'Yakında veya internet üzerinden';
 
   @override
   String get onboardingTransferDescription =>
-      'Dosyaların odanın öbür ucuna gerçek zamanlı gidişini izleyin. Bulut yok, bekleme yok.';
+      'Yakındaki cihazlar Wi-Fi veya hotspot ile bağlanır; internet gerekmez, boyut sınırı yoktur. Her yerdeki arkadaşlar dosyaları internet üzerinden 2 GB\'a kadar alır.';
 
   @override
   String get onboardingVerifyTitle => 'Her zaman doğrulanmış';
@@ -283,9 +276,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get uib057c8ee => 'Cihaza gönder';
-
-  @override
-  String get ui766a583e => 'Aktarımı başlat';
 
   @override
   String get uif629ec3e => 'Kurulum kontrol listesi';
@@ -794,23 +784,14 @@ class AppLocalizationsTr extends AppLocalizations {
       'RAW fotoğraflar, 4K videolar, tüm klasörler ve büyük arşivler. Her şey bit bit aynı şekilde ulaşır.';
 
   @override
-  String get ui23b67f3b => 'Orijinal 4K ve RAW';
+  String get ui5f618668 => 'Yakında sınır yok';
 
   @override
-  String get ui8cd313dd => 'Boyut sınırı yok';
-
-  @override
-  String get ui2d382b77 => 'Tüm klasörler';
-
-  @override
-  String get uic6706d3a => 'En yüksek hız, buluta uğramadan';
+  String get uib91101a3 => 'Çevrimiçi 2 GB\'a kadar';
 
   @override
   String get ui8dca926a =>
       'Dosyalar tam yerel bant genişliğiyle doğrudan cihazdan cihaza akar. Hiçbir şey bir bulut sunucusuna dokunmaz.';
-
-  @override
-  String get uiad890318 => '100+ MB/sn\'ye kadar';
 
   @override
   String get ui9cc40c3b => 'Sıfır bulut depolama';
@@ -2987,13 +2968,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ui4b0fd830 => 'Kapatmak için × simgesine dokunun';
 
   @override
-  String get uibbd12f21 => 'Cihazdan cihaza doğrudan paylaşım';
-
-  @override
-  String get uib71d4612 =>
-      'Yakındaki cihazlara veya arkadaşlarınıza doğrudan göndermek için fotoğraf, video veya klasör seçin.';
-
-  @override
   String get uicb7a044f => 'Arkadaşlara görünür';
 
   @override
@@ -3357,12 +3331,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get ui76d1b7d7 =>
       'Zap\'i başka bir cihazda açın. Yerel bağlantı için aynı Wi-Fi\'yi kullanın ya da internet üzerinden göndermek için bir arkadaş ekleyin.';
-
-  @override
-  String get ui8fd4cc07 => 'Son etkinlik';
-
-  @override
-  String get uia475d9f3 => 'Tümünü gör';
 
   @override
   String get ui1b4eb2a => 'Otomatik (önerilen)';

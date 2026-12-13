@@ -140,7 +140,6 @@ void main() {
     'onboarding_1': () => const OnboardingScreen(),
     'onboarding_2': () => const OnboardingScreen(),
     'onboarding_3': () => const OnboardingScreen(),
-    'onboarding_4': () => const OnboardingScreen(),
     'home': () => const HomeScreen(),
     'home_loading': () => const HomeScreen(),
     'home_quick_actions': () => const HomeScreen(),
@@ -183,7 +182,6 @@ void main() {
   const onboardingStep = {
     'onboarding_2': 1,
     'onboarding_3': 2,
-    'onboarding_4': 3,
   };
 
   for (final entry in screens.entries) {

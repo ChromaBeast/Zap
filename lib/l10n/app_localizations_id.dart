@@ -87,18 +87,11 @@ class AppLocalizationsId extends AppLocalizations {
       'Perangkat di sekitar langsung muncul. Tanpa penyandingan, tanpa kata sandi, cukup ketuk dan kirim.';
 
   @override
-  String get onboardingSelectTitle => 'Pilih file Anda';
-
-  @override
-  String get onboardingSelectDescription =>
-      'Foto, video, dokumen. Kumpulkan dan kirim semuanya sekaligus.';
-
-  @override
-  String get onboardingTransferTitle => 'Transfer instan';
+  String get onboardingTransferTitle => 'Di dekat atau lewat internet';
 
   @override
   String get onboardingTransferDescription =>
-      'Lihat file berpindah ke seberang ruangan secara real-time. Tanpa cloud, tanpa menunggu.';
+      'Perangkat di dekat Anda terhubung lewat Wi-Fi atau hotspot, tanpa internet dan tanpa batas ukuran. Teman di mana pun menerima file lewat internet hingga 2 GB.';
 
   @override
   String get onboardingVerifyTitle => 'Selalu terverifikasi';
@@ -283,9 +276,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get uib057c8ee => 'Kirim ke perangkat';
-
-  @override
-  String get ui766a583e => 'Mulai transfer';
 
   @override
   String get uif629ec3e => 'Daftar periksa penyiapan';
@@ -791,23 +781,14 @@ class AppLocalizationsId extends AppLocalizations {
       'Foto RAW, video 4K, folder lengkap, dan arsip besar. Semuanya tiba identik bit demi bit.';
 
   @override
-  String get ui23b67f3b => '4K & RAW asli';
+  String get ui5f618668 => 'Tanpa batas di dekat';
 
   @override
-  String get ui8cd313dd => 'Tanpa batas ukuran';
-
-  @override
-  String get ui2d382b77 => 'Direktori lengkap';
-
-  @override
-  String get uic6706d3a => 'Kecepatan maksimal, tanpa mampir ke cloud';
+  String get uib91101a3 => 'Hingga 2 GB online';
 
   @override
   String get ui8dca926a =>
       'File mengalir langsung dari perangkat ke perangkat dengan bandwidth lokal penuh. Tidak ada yang menyentuh server cloud.';
-
-  @override
-  String get uiad890318 => 'Hingga 100+ MB/dtk';
 
   @override
   String get ui9cc40c3b => 'Tanpa penyimpanan cloud';
@@ -2986,13 +2967,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get ui4b0fd830 => 'Ketuk × untuk menutup';
 
   @override
-  String get uibbd12f21 => 'Berbagi langsung antarperangkat';
-
-  @override
-  String get uib71d4612 =>
-      'Pilih foto, video, atau folder untuk dikirim langsung ke perangkat di sekitar atau teman.';
-
-  @override
   String get uicb7a044f => 'Terlihat oleh teman';
 
   @override
@@ -3358,12 +3332,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get ui76d1b7d7 =>
       'Buka Zap di perangkat lain. Gunakan Wi-Fi yang sama untuk koneksi lokal, atau tambahkan teman untuk mengirim lewat internet.';
-
-  @override
-  String get ui8fd4cc07 => 'Aktivitas terbaru';
-
-  @override
-  String get uia475d9f3 => 'Lihat semua';
 
   @override
   String get ui1b4eb2a => 'Otomatis (disarankan)';

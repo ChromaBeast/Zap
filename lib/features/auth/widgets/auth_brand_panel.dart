@@ -69,7 +69,7 @@ class AuthBrandPanel extends StatelessWidget {
                       runSpacing: AppTokens.space8,
                       children: [
                         _chip(LucideIcons.shield_check, 'uia7f835fc'),
-                        _chip(LucideIcons.hard_drive, 'ui8cd313dd'),
+                        _chip(LucideIcons.hard_drive, 'ui5f618668'),
                         _chip(LucideIcons.wifi_off, 'uibc3af3b2'),
                       ],
                     ),
