@@ -1,37 +1,37 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/profile/models/setup_item.dart';
 import 'package:zap/features/profile/screens/setup_checklist_screen.dart';
 import 'package:zap/features/profile/widgets/checklist/checklist_completed_tile.dart';
-import 'package:zap/features/profile/widgets/checklist/checklist_discovery_item.dart';
-import 'package:zap/features/profile/widgets/checklist/checklist_first_setup_card.dart';
-import 'package:zap/features/profile/widgets/checklist/checklist_more_things_card.dart';
 import 'package:zap/features/profile/widgets/checklist/checklist_pending_tile.dart';
-import 'package:zap/features/profile/widgets/checklist/checklist_progress_banner.dart';
+import 'package:zap/features/profile/widgets/checklist/checklist_steps.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/state/zap.dart';
 
 class FakePermissionService extends AppResource implements PermissionService {
   bool throwOnProbe = false;
+  bool granted = true;
 
   @override
   Future<NotificationPermissionState> getNotificationPermissionState() async {
     if (throwOnProbe) throw StateError('probe failed');
-    return NotificationPermissionState.granted;
+    return granted
+        ? NotificationPermissionState.granted
+        : NotificationPermissionState.denied;
   }
 
   @override
-  Future<bool> isStoragePermissionGranted() async => true;
+  Future<bool> isStoragePermissionGranted() async => granted;
 
   @override
-  Future<bool> isCameraPermissionGranted() async => true;
+  Future<bool> isCameraPermissionGranted() async => granted;
 
   @override
-  Future<bool> isLocationPermissionGranted() async => true;
+  Future<bool> isLocationPermissionGranted() async => granted;
 
   @override
-  Future<bool> isNotificationPermissionGranted() async => true;
+  Future<bool> isNotificationPermissionGranted() async => granted;
 
   @override
   Future<bool> openSystemSettings() async => true;
@@ -49,6 +49,32 @@ class FakePermissionService extends AppResource implements PermissionService {
   Future<bool> requestNotificationPermission() async => true;
 }
 
+SetupItem _item(String title, {required bool complete, VoidCallback? onTap}) =>
+    SetupItem(
+      title: title,
+      subtitle: '$title reason',
+      complete: complete,
+      icon: Icons.check_box_outline_blank,
+      action: () async => onTap?.call(),
+    );
+
+Future<void> _pumpSteps(
+  WidgetTester tester,
+  List<SetupItem> items, {
+  ThemeData? theme,
+}) {
+  return tester.pumpWidget(
+    MaterialApp(
+      theme: theme,
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: ChecklistSteps(items: items, onRefresh: () {}),
+        ),
+      ),
+    ),
+  );
+}
+
 void main() {
   setUp(() {
     Zap.reset();
@@ -60,214 +86,133 @@ void main() {
     Zap.reset();
   });
 
-  group('ChecklistProgressBanner', () {
-    testWidgets('renders progress text and percentage correctly',
+  group('ChecklistSteps', () {
+    testWidgets('nothing done: every step pending, no Done section',
         (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: ChecklistProgressBanner(
-              completion: 0.6,
-              completeCount: 3,
-              totalCount: 5,
-            ),
-          ),
-        ),
-      );
+      await _pumpSteps(tester, [
+        _item('Files', complete: false),
+        _item('Camera', complete: false),
+      ]);
 
-      expect(find.text('More than halfway there!'), findsOneWidget);
-      expect(find.text('60%'), findsOneWidget);
+      expect(find.text('0 of 2 configured'), findsOneWidget);
+      expect(find.byType(ChecklistPendingTile), findsNWidgets(2));
+      expect(find.text('Files reason'), findsOneWidget);
+      expect(find.textContaining('Done ('), findsNothing);
     });
 
-    testWidgets('renders 100% complete state', (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: ChecklistProgressBanner(
-              completion: 1.0,
-              completeCount: 4,
-              totalCount: 4,
-            ),
-          ),
-        ),
-      );
+    testWidgets('some done: pending listed, done folded under Done (N)',
+        (tester) async {
+      await _pumpSteps(tester, [
+        _item('Files', complete: false),
+        _item('Camera', complete: true),
+        _item('Alerts', complete: true),
+      ]);
+
+      expect(find.text('2 of 3 configured'), findsOneWidget);
+      expect(find.byType(ChecklistPendingTile), findsOneWidget);
+      expect(find.text('Done (2)'), findsOneWidget);
+      // Folded by default: finished steps stay out of the way.
+      expect(find.byType(ChecklistCompletedTile), findsNothing);
+      expect(find.text('Camera'), findsNothing);
+    });
+
+    testWidgets('Done section expands and collapses on tap', (tester) async {
+      await _pumpSteps(tester, [
+        _item('Files', complete: false),
+        _item('Camera', complete: true),
+      ]);
+
+      await tester.tap(find.text('Done (1)'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ChecklistCompletedTile), findsOneWidget);
+      expect(find.text('Camera'), findsOneWidget);
+      // A finished step shows no reason line and no action.
+      expect(find.text('Camera reason'), findsNothing);
+
+      await tester.tap(find.text('Done (1)'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ChecklistCompletedTile), findsNothing);
+    });
+
+    testWidgets('all done: one success line and nothing pending',
+        (tester) async {
+      await _pumpSteps(tester, [
+        _item('Files', complete: true),
+        _item('Camera', complete: true),
+      ]);
 
       expect(find.text('All systems active!'), findsOneWidget);
-      expect(find.text('100%'), findsOneWidget);
+      expect(find.textContaining('configured'), findsNothing);
+      expect(find.byType(ChecklistPendingTile), findsNothing);
+      expect(find.text('Done (2)'), findsOneWidget);
     });
-  });
 
-  group('ChecklistPendingTile', () {
-    testWidgets('renders title and estimated time', (tester) async {
-      bool actionCalled = false;
-      final item = SetupItem(
-        title: 'Photos & Files access',
-        subtitle: 'To pick files',
-        estimatedTime: '~ 1 min',
-        complete: false,
-        icon: Icons.folder,
-        color: AppTokens.signalBlue,
-        action: () async {
-          actionCalled = true;
-        },
-      );
+    testWidgets('tapping a pending step runs its action', (tester) async {
+      var tapped = false;
+      await _pumpSteps(tester, [
+        _item('Files', complete: false, onTap: () => tapped = true),
+      ]);
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ChecklistPendingTile(item: item),
-          ),
-        ),
-      );
-
-      expect(find.text('Photos & Files access'), findsOneWidget);
-      expect(find.text('~ 1 min'), findsOneWidget);
-
-      await tester.tap(find.byType(ChecklistPendingTile));
+      await tester.tap(find.text('Files'));
       await tester.pumpAndSettle();
-      expect(actionCalled, isTrue);
-    });
-  });
-
-  group('ChecklistCompletedTile', () {
-    testWidgets('renders completed title, microcopy, and Done badge',
-        (tester) async {
-      final item = SetupItem(
-        title: 'Set your working hours',
-        subtitle: 'Default subtitle',
-        completedSubtitle: 'Congrats! No more 3 AM bookings.',
-        complete: true,
-        icon: Icons.access_time,
-        color: AppTokens.signalGreen,
-        action: () async {},
-      );
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ChecklistCompletedTile(item: item),
-          ),
-        ),
-      );
-
-      expect(find.text('Set your working hours'), findsOneWidget);
-      expect(find.text('Congrats! No more 3 AM bookings.'), findsOneWidget);
-      expect(find.text('Done'), findsOneWidget);
-      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
-    });
-  });
-
-  group('ChecklistMoreThingsCard', () {
-    testWidgets('renders custom discovery items and responds to taps',
-        (tester) async {
-      bool tapped = false;
-      final customItems = [
-        ChecklistDiscoveryItem(
-          icon: Icons.qr_code,
-          title: 'Connect QR-cashier',
-          onTap: () {
-            tapped = true;
-          },
-        ),
-      ];
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ChecklistMoreThingsCard(customItems: customItems),
-          ),
-        ),
-      );
-
-      expect(find.text('More things to try'), findsOneWidget);
-      expect(find.text('Connect QR-cashier'), findsOneWidget);
-
-      await tester.tap(find.text('Connect QR-cashier'));
       expect(tapped, isTrue);
     });
+
+    for (final brightness in Brightness.values) {
+      testWidgets('renders in ${brightness.name} theme', (tester) async {
+        await _pumpSteps(
+          tester,
+          [
+            _item('Files', complete: false),
+            _item('Camera', complete: true),
+          ],
+          theme: brightness == Brightness.dark
+              ? AppTheme.darkTheme
+              : AppTheme.lightTheme,
+        );
+        await tester.tap(find.text('Done (1)'));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('Files'), findsOneWidget);
+        expect(find.text('Camera'), findsOneWidget);
+      });
+    }
   });
 
-  group('ChecklistFirstSetupCard', () {
-    testWidgets('separates pending and completed items with footer',
-        (tester) async {
-      bool closed = false;
-      final items = [
-        SetupItem(
-          title: 'Add company info',
-          subtitle: '',
-          estimatedTime: '~ 1 min',
-          complete: false,
-          icon: Icons.business,
-          color: AppTokens.signalBlue,
-          action: () async {},
-        ),
-        SetupItem(
-          title: 'Create profile',
-          subtitle: '',
-          completedSubtitle: 'Welcome aboard!',
-          complete: true,
-          icon: Icons.person,
-          color: AppTokens.signalGreen,
-          action: () async {},
-        ),
-      ];
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: ChecklistFirstSetupCard(
-                items: items,
-                onRefresh: () {},
-                onClose: () => closed = true,
-              ),
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('First setup'), findsOneWidget);
-      expect(find.text('1 step to finish'), findsOneWidget);
-      expect(find.text('Add company info'), findsOneWidget);
-      expect(find.text('Already done'), findsOneWidget);
-      expect(find.text('Create profile'), findsOneWidget);
-      expect(find.text("I'll finish later"), findsOneWidget);
-
-      await tester.tap(find.text("I'll finish later"));
-      expect(closed, isTrue);
-    });
-  });
-
-  group('SetupChecklistScreen Rendering', () {
-    testWidgets('renders full setup checklist screen with cards',
-        (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: SetupChecklistScreen(),
-        ),
-      );
-
-      // Pump to process initState and start _refresh
+  group('SetupChecklistScreen', () {
+    Future<void> pumpScreen(WidgetTester tester) async {
+      await tester.pumpWidget(const MaterialApp(home: SetupChecklistScreen()));
       await tester.pump();
-      // Pump to process state update after _refresh and AnimatedSwitcher duration
       await tester.pump(const Duration(milliseconds: 350));
+    }
 
-      expect(find.text('First setup'), findsOneWidget);
-      expect(find.text('More things to try'), findsOneWidget);
-      expect(find.text("I'll finish later"), findsOneWidget);
+    testWidgets('shows one titled list and no extra cards', (tester) async {
+      await pumpScreen(tester);
+
+      expect(find.text('Setup checklist'), findsOneWidget);
+      expect(find.byType(ChecklistSteps), findsOneWidget);
+      expect(find.text('More things to try'), findsNothing);
+      expect(find.text("I'll finish later"), findsNothing);
+    });
+
+    testWidgets('lists ungranted permissions as steps to do', (tester) async {
+      await Zap.delete<PermissionService>(force: true);
+      Zap.put<PermissionService>(FakePermissionService()..granted = false);
+      await pumpScreen(tester);
+
+      expect(find.text('Photos & Files access'), findsOneWidget);
+      expect(find.byType(ChecklistPendingTile), findsWidgets);
+      expect(find.textContaining('Done ('), findsNothing);
     });
 
     testWidgets('leaves the skeleton when a permission probe throws',
         (tester) async {
       await Zap.delete<PermissionService>(force: true);
       Zap.put<PermissionService>(FakePermissionService()..throwOnProbe = true);
-      await tester.pumpWidget(
-        const MaterialApp(home: SetupChecklistScreen()),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
+      await pumpScreen(tester);
 
-      expect(find.text('First setup'), findsOneWidget);
+      expect(find.byType(ChecklistSteps), findsOneWidget);
     });
   });
 }

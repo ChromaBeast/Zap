@@ -3,6 +3,7 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/models/setup_item.dart';
 
+/// A step still to do: tapping the row runs its one action.
 class ChecklistPendingTile extends StatefulWidget {
   final SetupItem item;
   final VoidCallback? onCompleted;
@@ -33,69 +34,18 @@ class _ChecklistPendingTileState extends State<ChecklistPendingTile> {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppTokens.elevatedSurfaceFor(context),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTokens.r16),
-        side: BorderSide(color: AppTokens.subtleBorderFor(context)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: _handleTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTokens.space16,
-            vertical: AppTokens.space12 + 2,
-          ),
-          child: Row(
-            children: [
-              _buildIndicator(context),
-              const SizedBox(width: AppTokens.space12 + 2),
-              Expanded(
-                child: Text(
-                  widget.item.title,
-                  style: AppTokens.titleMd.copyWith(
-                    color: AppTokens.textFor(context),
-                  ),
-                ),
-              ),
-              if (widget.item.estimatedTime != null)
-                Text(
-                  widget.item.estimatedTime!,
-                  style: AppTokens.bodyMd.copyWith(
-                    color: AppTokens.mutedTextFor(context),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildIndicator(BuildContext context) {
-    if (_busy) {
-      return SizedBox(
-        width: 36,
-        height: 36,
-        child: AppProgressIndicator(
-          size: 36,
-          strokeWidth: 2,
-          color: AppTokens.accentFor(context),
-        ),
-      );
-    }
-    return Container(
-      width: 36,
-      height: 36,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: AppTokens.elevatedFor(context),
-      ),
-      child:
-          Icon(widget.item.icon, size: 18, color: AppTokens.textFor(context)),
+    return AppSettingsTile(
+      icon: widget.item.icon,
+      title: widget.item.title,
+      subtitle: widget.item.subtitle.isEmpty ? null : widget.item.subtitle,
+      trailing: _busy
+          ? AppProgressIndicator(
+              size: 20,
+              strokeWidth: 2,
+              color: AppTokens.accentFor(context),
+            )
+          : const AppSettingsChevron(),
+      onTap: _handleTap,
     );
   }
 }

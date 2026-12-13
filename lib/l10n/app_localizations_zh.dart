@@ -925,24 +925,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get uiff45ebb4 => '支持邮箱已复制';
 
   @override
-  String get uie90c6bba => '发送你的第一个文件';
-
-  @override
-  String get ui829f4dad => '添加好友';
-
-  @override
-  String get ui3c004cbe => '设置传输提醒';
-
-  @override
-  String get ui9978a05f => '扫描二维码';
-
-  @override
-  String get ui547179c9 => '连接二维码接收方';
-
-  @override
-  String get ui9eacf9c8 => '自定义资料和头像';
-
-  @override
   String get uibc3b88aa => '在线';
 
   @override
@@ -2848,15 +2830,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get uia620b366 => '有疑问或数据请求？';
 
   @override
-  String get ui3d2097b4 => '首次设置';
-
-  @override
-  String get ui32e60e16 => '稍后再完成';
-
-  @override
-  String get uib281961f => '更多可尝试的功能';
-
-  @override
   String get ui603ef3f7 => '活动与存储';
 
   @override
@@ -3574,42 +3547,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get uiZapUser => 'Zap 用户';
 
   @override
-  String get uiSetupFilesReady => '文件选择器已就绪。';
-
-  @override
-  String get uiSetupNoSetupNeeded => '无需设置';
-
-  @override
-  String get uiSetupCameraWeb => '扫描时浏览器会请求使用相机。';
-
-  @override
-  String get uiSetupCameraReady => '已经很正式了！';
-
-  @override
   String get uiSetupNearbyTitle => '附近共享';
 
   @override
-  String get uiSetupNearbyReady => 'Zap 可以找到你附近的手机。';
-
-  @override
-  String get uiSetupNotificationsReady => '已开启传输提醒！';
-
-  @override
-  String uiSetupTimeSeconds(String p0) {
-    return '约 $p0 秒';
-  }
-
-  @override
   String get uiChecklistAllActive => '全部就绪！';
-
-  @override
-  String get uiChecklistHalfway => '已完成一半以上！';
-
-  @override
-  String get uiChecklistGreatStart => '开局不错！继续加油。';
-
-  @override
-  String get uiChecklistAlreadyDone => '已完成';
 
   @override
   String get uiSaveFolderIos => '保存到应用的文稿文件夹（由 iOS 管理）';
@@ -3848,9 +3789,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get uiDesktopUpdateFailed => '无法完成更新。请检查网络后重试。';
-
-  @override
-  String get uiChecklistGetStarted => '我们来完成设置吧！';
 
   @override
   String get uiThemeMatchDevice => '跟随设备';

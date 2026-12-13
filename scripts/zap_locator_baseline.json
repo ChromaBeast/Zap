@@ -14,7 +14,6 @@
   "lib/features/app_shell/controllers/desktop_shell_controller.dart": 2,
   "lib/features/app_shell/controllers/main_shell_state.dart": 6,
   "lib/features/app_shell/screens/main_screen.dart": 5,
-  "lib/features/app_shell/widgets/first_transfer_card.dart": 1,
   "lib/features/app_shell/widgets/home_header.dart": 2,
   "lib/features/app_shell/widgets/home_header_visibility.dart": 2,
   "lib/features/auth/screens/forgot_password_screen.dart": 1,

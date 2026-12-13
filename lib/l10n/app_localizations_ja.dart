@@ -929,24 +929,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get uiff45ebb4 => 'サポートのメールアドレスをコピーしました';
 
   @override
-  String get uie90c6bba => '最初のファイルを送信';
-
-  @override
-  String get ui829f4dad => 'フレンドを追加';
-
-  @override
-  String get ui3c004cbe => '転送の通知を設定';
-
-  @override
-  String get ui9978a05f => 'QRコードをスキャン';
-
-  @override
-  String get ui547179c9 => 'QR受信側に接続';
-
-  @override
-  String get ui9eacf9c8 => 'プロフィールとアバターをカスタマイズ';
-
-  @override
   String get uibc3b88aa => 'オンライン';
 
   @override
@@ -2857,15 +2839,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get uia620b366 => 'ご質問やデータのリクエストはありますか？';
 
   @override
-  String get ui3d2097b4 => '初回セットアップ';
-
-  @override
-  String get ui32e60e16 => '後で完了する';
-
-  @override
-  String get uib281961f => 'ほかにも試せること';
-
-  @override
   String get ui603ef3f7 => 'アクティビティとストレージ';
 
   @override
@@ -3589,42 +3562,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get uiZapUser => 'Zap ユーザー';
 
   @override
-  String get uiSetupFilesReady => 'ファイル選択を使用できます。';
-
-  @override
-  String get uiSetupNoSetupNeeded => '設定は不要です';
-
-  @override
-  String get uiSetupCameraWeb => 'スキャン時にブラウザーがカメラへのアクセスを求めます。';
-
-  @override
-  String get uiSetupCameraReady => '準備万端です！';
-
-  @override
   String get uiSetupNearbyTitle => '近くの共有';
 
   @override
-  String get uiSetupNearbyReady => 'Zap は近くのスマートフォンを見つけられます。';
-
-  @override
-  String get uiSetupNotificationsReady => '転送の通知が有効になりました！';
-
-  @override
-  String uiSetupTimeSeconds(String p0) {
-    return '約$p0秒';
-  }
-
-  @override
   String get uiChecklistAllActive => 'すべて有効です！';
-
-  @override
-  String get uiChecklistHalfway => '半分以上完了しました！';
-
-  @override
-  String get uiChecklistGreatStart => 'いいスタートです！続けましょう。';
-
-  @override
-  String get uiChecklistAlreadyDone => '完了済み';
 
   @override
   String get uiSaveFolderIos => 'アプリの書類フォルダーに保存（iOS が管理）';
@@ -3869,9 +3810,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get uiDesktopUpdateFailed => 'アップデートを完了できませんでした。接続を確認してもう一度お試しください。';
-
-  @override
-  String get uiChecklistGetStarted => 'セットアップを始めましょう！';
 
   @override
   String get uiThemeMatchDevice => '端末に合わせる';

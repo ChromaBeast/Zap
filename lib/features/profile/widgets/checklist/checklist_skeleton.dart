@@ -14,14 +14,17 @@ class ChecklistSkeleton extends StatelessWidget {
       label: AppCopy.text('uic4e2f181'),
       excludeSemantics: true,
       child: const Padding(
-        padding: EdgeInsets.all(AppTokens.space16),
+        padding: EdgeInsets.symmetric(
+          horizontal: AppTokens.space20,
+          vertical: AppTokens.space16,
+        ),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AppLoadingSkeleton(height: 80, radius: AppTokens.r20),
-            SizedBox(height: AppTokens.space16),
-            AppLoadingSkeleton(height: 56, radius: AppTokens.r16),
+            // Progress line, then the card of steps.
+            AppLoadingSkeleton(width: 140, height: 16, radius: AppTokens.r8),
             SizedBox(height: AppTokens.space12),
-            AppLoadingSkeleton(height: 56, radius: AppTokens.r16),
+            AppLoadingSkeleton(height: 200, radius: AppTokens.r20),
           ],
         ),
       ),

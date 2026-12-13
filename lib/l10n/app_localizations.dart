@@ -1891,42 +1891,6 @@ abstract class AppLocalizations {
   /// **'Support email copied'**
   String get uiff45ebb4;
 
-  /// No description provided for @uie90c6bba.
-  ///
-  /// In en, this message translates to:
-  /// **'Send your first file'**
-  String get uie90c6bba;
-
-  /// No description provided for @ui829f4dad.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a friend'**
-  String get ui829f4dad;
-
-  /// No description provided for @ui3c004cbe.
-  ///
-  /// In en, this message translates to:
-  /// **'Set up transfer alerts'**
-  String get ui3c004cbe;
-
-  /// No description provided for @ui9978a05f.
-  ///
-  /// In en, this message translates to:
-  /// **'Scan a QR code'**
-  String get ui9978a05f;
-
-  /// No description provided for @ui547179c9.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect QR receiver'**
-  String get ui547179c9;
-
-  /// No description provided for @ui9eacf9c8.
-  ///
-  /// In en, this message translates to:
-  /// **'Customize profile & avatar'**
-  String get ui9eacf9c8;
-
   /// No description provided for @uibc3b88aa.
   ///
   /// In en, this message translates to:
@@ -5527,24 +5491,6 @@ abstract class AppLocalizations {
   /// **'Questions or Data Requests?'**
   String get uia620b366;
 
-  /// No description provided for @ui3d2097b4.
-  ///
-  /// In en, this message translates to:
-  /// **'First setup'**
-  String get ui3d2097b4;
-
-  /// No description provided for @ui32e60e16.
-  ///
-  /// In en, this message translates to:
-  /// **'I\'ll finish later'**
-  String get ui32e60e16;
-
-  /// No description provided for @uib281961f.
-  ///
-  /// In en, this message translates to:
-  /// **'More things to try'**
-  String get uib281961f;
-
   /// No description provided for @ui603ef3f7.
   ///
   /// In en, this message translates to:
@@ -6829,77 +6775,17 @@ abstract class AppLocalizations {
   /// **'Zap user'**
   String get uiZapUser;
 
-  /// No description provided for @uiSetupFilesReady.
-  ///
-  /// In en, this message translates to:
-  /// **'File picker is ready to use.'**
-  String get uiSetupFilesReady;
-
-  /// No description provided for @uiSetupNoSetupNeeded.
-  ///
-  /// In en, this message translates to:
-  /// **'No setup needed'**
-  String get uiSetupNoSetupNeeded;
-
-  /// No description provided for @uiSetupCameraWeb.
-  ///
-  /// In en, this message translates to:
-  /// **'Your browser asks for camera access when you scan.'**
-  String get uiSetupCameraWeb;
-
-  /// No description provided for @uiSetupCameraReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Looking official already!'**
-  String get uiSetupCameraReady;
-
   /// No description provided for @uiSetupNearbyTitle.
   ///
   /// In en, this message translates to:
   /// **'Nearby sharing'**
   String get uiSetupNearbyTitle;
 
-  /// No description provided for @uiSetupNearbyReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Zap can find phones around you.'**
-  String get uiSetupNearbyReady;
-
-  /// No description provided for @uiSetupNotificationsReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Transfer alerts enabled!'**
-  String get uiSetupNotificationsReady;
-
-  /// No description provided for @uiSetupTimeSeconds.
-  ///
-  /// In en, this message translates to:
-  /// **'~ {p0} sec'**
-  String uiSetupTimeSeconds(String p0);
-
   /// No description provided for @uiChecklistAllActive.
   ///
   /// In en, this message translates to:
   /// **'All systems active!'**
   String get uiChecklistAllActive;
-
-  /// No description provided for @uiChecklistHalfway.
-  ///
-  /// In en, this message translates to:
-  /// **'More than halfway there!'**
-  String get uiChecklistHalfway;
-
-  /// No description provided for @uiChecklistGreatStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Great start! Keep going.'**
-  String get uiChecklistGreatStart;
-
-  /// No description provided for @uiChecklistAlreadyDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Already done'**
-  String get uiChecklistAlreadyDone;
 
   /// No description provided for @uiSaveFolderIos.
   ///
@@ -7332,12 +7218,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The update could not be completed. Check your connection and try again.'**
   String get uiDesktopUpdateFailed;
-
-  /// No description provided for @uiChecklistGetStarted.
-  ///
-  /// In en, this message translates to:
-  /// **'Let\'s get you set up!'**
-  String get uiChecklistGetStarted;
 
   /// No description provided for @uiThemeMatchDevice.
   ///

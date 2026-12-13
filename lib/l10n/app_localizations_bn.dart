@@ -950,24 +950,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get uiff45ebb4 => 'সহায়তার ইমেল কপি হয়েছে';
 
   @override
-  String get uie90c6bba => 'আপনার প্রথম ফাইল পাঠান';
-
-  @override
-  String get ui829f4dad => 'একজন বন্ধু যোগ করুন';
-
-  @override
-  String get ui3c004cbe => 'ট্রান্সফার সতর্কতা সেট করুন';
-
-  @override
-  String get ui9978a05f => 'একটি QR কোড স্ক্যান করুন';
-
-  @override
-  String get ui547179c9 => 'QR রিসিভার সংযুক্ত করুন';
-
-  @override
-  String get ui9eacf9c8 => 'প্রোফাইল ও অবতার সাজান';
-
-  @override
   String get uibc3b88aa => 'অনলাইন';
 
   @override
@@ -2942,15 +2924,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get uia620b366 => 'প্রশ্ন বা ডেটা অনুরোধ আছে?';
 
   @override
-  String get ui3d2097b4 => 'প্রথম সেটআপ';
-
-  @override
-  String get ui32e60e16 => 'পরে শেষ করব';
-
-  @override
-  String get uib281961f => 'চেষ্টা করার মতো আরও কিছু';
-
-  @override
   String get ui603ef3f7 => 'কার্যকলাপ ও স্টোরেজ';
 
   @override
@@ -3697,43 +3670,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get uiZapUser => 'Zap ব্যবহারকারী';
 
   @override
-  String get uiSetupFilesReady => 'ফাইল পিকার ব্যবহারের জন্য তৈরি।';
-
-  @override
-  String get uiSetupNoSetupNeeded => 'কোনো সেটআপ লাগবে না';
-
-  @override
-  String get uiSetupCameraWeb =>
-      'স্ক্যান করার সময় ব্রাউজার ক্যামেরার অনুমতি চাইবে।';
-
-  @override
-  String get uiSetupCameraReady => 'ইতিমধ্যেই দারুণ দেখাচ্ছে!';
-
-  @override
   String get uiSetupNearbyTitle => 'কাছাকাছি শেয়ারিং';
 
   @override
-  String get uiSetupNearbyReady => 'Zap আপনার আশেপাশের ফোন খুঁজে পেতে পারে।';
-
-  @override
-  String get uiSetupNotificationsReady => 'ট্রান্সফার অ্যালার্ট চালু হয়েছে!';
-
-  @override
-  String uiSetupTimeSeconds(String p0) {
-    return '~ $p0 সে';
-  }
-
-  @override
   String get uiChecklistAllActive => 'সব কিছু চালু!';
-
-  @override
-  String get uiChecklistHalfway => 'অর্ধেকের বেশি হয়ে গেছে!';
-
-  @override
-  String get uiChecklistGreatStart => 'দারুণ শুরু! চালিয়ে যান।';
-
-  @override
-  String get uiChecklistAlreadyDone => 'ইতিমধ্যেই হয়ে গেছে';
 
   @override
   String get uiSaveFolderIos =>
@@ -3985,9 +3925,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get uiDesktopUpdateFailed =>
       'আপডেট শেষ করা যায়নি। কানেকশন দেখে আবার চেষ্টা করুন।';
-
-  @override
-  String get uiChecklistGetStarted => 'চলুন সেটআপ শুরু করি!';
 
   @override
   String get uiThemeMatchDevice => 'ডিভাইসের মতো';
