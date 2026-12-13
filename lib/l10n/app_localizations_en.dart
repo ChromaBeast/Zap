@@ -87,18 +87,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Nearby devices show up in an instant. No pairing, no passwords, just tap and go.';
 
   @override
-  String get onboardingSelectTitle => 'Pick your files';
-
-  @override
-  String get onboardingSelectDescription =>
-      'Photos, videos, documents. Stack them up and send the whole set at once.';
-
-  @override
-  String get onboardingTransferTitle => 'Instant transfer';
+  String get onboardingTransferTitle => 'Nearby or over the internet';
 
   @override
   String get onboardingTransferDescription =>
-      'Watch files move across the room in real time. No cloud, no waiting.';
+      'Nearby devices connect over Wi-Fi or hotspot, with no internet and no size limit. Friends anywhere get files over the internet, up to 2 GB.';
 
   @override
   String get onboardingVerifyTitle => 'Always verified';
@@ -282,9 +275,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uib057c8ee => 'Send to device';
-
-  @override
-  String get ui766a583e => 'Start transfer';
 
   @override
   String get uif629ec3e => 'Setup checklist';
@@ -786,23 +776,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Raw photos, 4K videos, full folders, and large archives. Everything arrives bit-for-bit identical.';
 
   @override
-  String get ui23b67f3b => 'Original 4K & RAW';
+  String get ui5f618668 => 'No limit nearby';
 
   @override
-  String get ui8cd313dd => 'No size limits';
-
-  @override
-  String get ui2d382b77 => 'Full directories';
-
-  @override
-  String get uic6706d3a => 'Max speed, zero cloud detour';
+  String get uib91101a3 => 'Up to 2 GB online';
 
   @override
   String get ui8dca926a =>
       'Files stream directly from device to device at full local bandwidth. Nothing touches a cloud server.';
-
-  @override
-  String get uiad890318 => 'Up to 100+ MB/s';
 
   @override
   String get ui9cc40c3b => 'Zero cloud storage';
@@ -2904,13 +2885,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ui4b0fd830 => 'Tap × to dismiss';
 
   @override
-  String get uibbd12f21 => 'Direct device-to-device sharing';
-
-  @override
-  String get uib71d4612 =>
-      'Select photos, videos, or folders to send directly to nearby devices or friends.';
-
-  @override
   String get uicb7a044f => 'Visible to friends';
 
   @override
@@ -3261,12 +3235,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ui76d1b7d7 =>
       'Open Zap on another device. Use the same Wi-Fi for a local connection, or add a friend to send over the internet.';
-
-  @override
-  String get ui8fd4cc07 => 'Recent activity';
-
-  @override
-  String get uia475d9f3 => 'See all';
 
   @override
   String get ui1b4eb2a => 'Automatic (recommended)';

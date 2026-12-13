@@ -22,6 +22,7 @@ import 'package:zap/shared/services/system/history/history_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/features/app_shell/controllers/main_shell_state.dart';
 import 'package:zap/app/theme/theme_settings_state.dart';
+import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/shared/services/system/notification/notification_service.dart'
     as sys;
@@ -140,6 +141,44 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(HomeScreen), findsOneWidget);
   });
+
+  // Past transfers live in the History tab only; Home has no recent list.
+  for (final dark in [false, true]) {
+    testWidgets('Home has no Recent activity (${dark ? 'dark' : 'light'})',
+        (tester) async {
+      await setTestWindow(tester);
+      await tester.runAsync(() => setupFakes());
+      Zap.find<HistoryFeatureState>().recentTerminalHistory.assignAll([
+        TransferHistoryTableData(
+          id: 'recent-1',
+          fileName: 'report.pdf',
+          fileSize: 1024,
+          userOrDeviceName: 'Pixel',
+          isSender: true,
+          timestamp: DateTime(2026),
+          status: 'completed',
+        ),
+      ]);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          appShellServicesProvider.overrideWith((ref) {}),
+          authenticatedSessionServicesProvider.overrideWith((ref) {}),
+          transferWorkflowWarmupServiceProvider
+              .overrideWith((ref) => FakeTransferWorkflowWarmupService()),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+          home: const HomeScreen(),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Recent activity'), findsNothing);
+      expect(find.text('report.pdf'), findsNothing);
+    });
+  }
 
   testWidgets('FriendsScreen Rendering Test', (WidgetTester tester) async {
     await setTestWindow(tester);

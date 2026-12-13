@@ -87,18 +87,11 @@ class AppLocalizationsBn extends AppLocalizations {
       'কাছের ডিভাইস মুহূর্তেই দেখা যায়। পেয়ারিং নেই, পাসওয়ার্ড নেই, শুধু ট্যাপ করুন।';
 
   @override
-  String get onboardingSelectTitle => 'আপনার ফাইল বাছুন';
-
-  @override
-  String get onboardingSelectDescription =>
-      'ছবি, ভিডিও, ডকুমেন্ট। একসাথে জড়ো করে পুরো সেট একবারে পাঠান।';
-
-  @override
-  String get onboardingTransferTitle => 'তাৎক্ষণিক ট্রান্সফার';
+  String get onboardingTransferTitle => 'কাছাকাছি বা ইন্টারনেটে';
 
   @override
   String get onboardingTransferDescription =>
-      'রিয়েল টাইমে ফাইলকে ঘরের এপার থেকে ওপারে যেতে দেখুন। ক্লাউড নেই, অপেক্ষা নেই।';
+      'কাছাকাছি ডিভাইস Wi-Fi বা হটস্পটে যুক্ত হয়, ইন্টারনেট ছাড়াই এবং সাইজের কোনো সীমা ছাড়াই। যেকোনো জায়গার বন্ধুরা ইন্টারনেটে 2 GB পর্যন্ত ফাইল পান।';
 
   @override
   String get onboardingVerifyTitle => 'সবসময় যাচাই করা';
@@ -282,9 +275,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get uib057c8ee => 'ডিভাইসে পাঠান';
-
-  @override
-  String get ui766a583e => 'ট্রান্সফার শুরু করুন';
 
   @override
   String get uif629ec3e => 'সেটআপ চেকলিস্ট';
@@ -789,23 +779,14 @@ class AppLocalizationsBn extends AppLocalizations {
       'RAW ছবি, 4K ভিডিও, পুরো ফোল্ডার ও বড় আর্কাইভ। সবকিছু বিট-বাই-বিট হুবহু পৌঁছায়।';
 
   @override
-  String get ui23b67f3b => 'আসল 4K ও RAW';
+  String get ui5f618668 => 'কাছাকাছি সাইজের সীমা নেই';
 
   @override
-  String get ui8cd313dd => 'সাইজের কোনো সীমা নেই';
-
-  @override
-  String get ui2d382b77 => 'পুরো ডিরেক্টরি';
-
-  @override
-  String get uic6706d3a => 'সর্বোচ্চ গতি, ক্লাউডের ঘুরপথ নেই';
+  String get uib91101a3 => 'অনলাইনে 2 GB পর্যন্ত';
 
   @override
   String get ui8dca926a =>
       'ফাইল পুরো লোকাল ব্যান্ডউইথে সরাসরি এক ডিভাইস থেকে আরেক ডিভাইসে যায়। কিছুই ক্লাউড সার্ভারে যায় না।';
-
-  @override
-  String get uiad890318 => '১০০+ MB/s পর্যন্ত';
 
   @override
   String get ui9cc40c3b => 'শূন্য ক্লাউড স্টোরেজ';
@@ -2915,13 +2896,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get ui4b0fd830 => 'খারিজ করতে × ট্যাপ করুন';
 
   @override
-  String get uibbd12f21 => 'সরাসরি ডিভাইস থেকে ডিভাইসে শেয়ারিং';
-
-  @override
-  String get uib71d4612 =>
-      'কাছের ডিভাইস বা বন্ধুদের সরাসরি পাঠাতে ছবি, ভিডিও বা ফোল্ডার নির্বাচন করুন।';
-
-  @override
   String get uicb7a044f => 'বন্ধুদের কাছে দৃশ্যমান';
 
   @override
@@ -3272,12 +3246,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get ui76d1b7d7 =>
       'অন্য ডিভাইসে Zap খুলুন। লোকাল সংযোগের জন্য একই Wi-Fi ব্যবহার করুন, অথবা ইন্টারনেটে পাঠাতে বন্ধু যোগ করুন।';
-
-  @override
-  String get ui8fd4cc07 => 'সাম্প্রতিক কার্যকলাপ';
-
-  @override
-  String get uia475d9f3 => 'সব দেখুন';
 
   @override
   String get ui1b4eb2a => 'স্বয়ংক্রিয় (প্রস্তাবিত)';

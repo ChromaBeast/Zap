@@ -9,18 +9,16 @@ import 'package:zap/features/transfers/history/controllers/history_feature_state
 import 'package:zap/features/transfers/history/models/history_filter_models.dart';
 import 'package:zap/features/transfers/history/widgets/file_preview_context_menu.dart';
 import 'package:zap/features/transfers/history/widgets/history_file_icon.dart';
-import 'package:zap/features/transfers/shared/widgets/sections/past_activity_section.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/state/zap.dart';
 
 void main() {
   late _History history;
-  late MainShellState shell;
   setUp(() async {
     await Zap.reset();
     Zap.testMode = true;
     history = Zap.put<HistoryFeatureState>(_History()) as _History;
-    shell = Zap.put(MainShellState());
+    Zap.put(MainShellState());
   });
   tearDown(Zap.reset);
 
@@ -117,35 +115,6 @@ void main() {
     }
     expect(find.text('Open file'), findsOneWidget);
     expect(find.byIcon(Icons.audiotrack_rounded), findsOneWidget);
-  });
-
-  testWidgets('recent activity caps at six files and See all selects History',
-      (tester) async {
-    history.recentTerminalHistory.assignAll([
-      for (final name in [
-        'photo.png',
-        'movie.mp4',
-        'report.pdf',
-        'note.txt',
-        'archive.zip',
-        'track.mp3',
-        'hidden.bin'
-      ])
-        _item(name),
-    ]);
-    await tester.pumpWidget(const MaterialApp(
-        home: Scaffold(
-      body: SingleChildScrollView(child: PastActivitySection()),
-    )));
-    await tester.pumpAndSettle();
-    expect(find.text('Recent activity'), findsOneWidget);
-    expect(find.text('report.pdf'), findsOneWidget);
-    expect(find.text('hidden.bin'), findsNothing);
-    await tester.tap(find.text('See all'));
-    expect(shell.selectedIndex, MainShellState.historyIndex);
-    history.recentTerminalHistory.clear();
-    await tester.pumpAndSettle();
-    expect(find.text('Recent activity'), findsNothing);
   });
 }
 

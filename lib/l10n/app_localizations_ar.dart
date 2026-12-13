@@ -87,18 +87,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'تظهر الأجهزة القريبة في لحظة. لا يوجد اقتران ولا كلمات مرور، فقط اضغط وانطلق.';
 
   @override
-  String get onboardingSelectTitle => 'اختر ملفاتك';
-
-  @override
-  String get onboardingSelectDescription =>
-      'الصور ومقاطع الفيديو والمستندات. قم بتكديسها وإرسال المجموعة بأكملها مرة واحدة.';
-
-  @override
-  String get onboardingTransferTitle => 'نقل فوري';
+  String get onboardingTransferTitle => 'بالقرب أو عبر الإنترنت';
 
   @override
   String get onboardingTransferDescription =>
-      'شاهد الملفات تتحرك عبر الغرفة في الوقت الفعلي. لا سحابة ولا انتظار.';
+      'تتصل الأجهزة القريبة عبر Wi-Fi أو نقطة الاتصال، دون إنترنت ودون حد للحجم. ويتلقى الأصدقاء في أي مكان الملفات عبر الإنترنت حتى 2 غيغابايت.';
 
   @override
   String get onboardingVerifyTitle => 'تحقق دائم';
@@ -280,9 +273,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get uib057c8ee => 'إرسال إلى الجهاز';
-
-  @override
-  String get ui766a583e => 'ابدأ النقل';
 
   @override
   String get uif629ec3e => 'قائمة التحقق من الإعداد';
@@ -787,23 +777,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'صور أولية ومقاطع فيديو بدقة 4K ومجلدات كاملة وأرشيفات كبيرة. كل شيء يصل متطابقًا بعض الشيء.';
 
   @override
-  String get ui23b67f3b => 'أصلي 4K وRAW';
+  String get ui5f618668 => 'بلا حد للحجم بالقرب';
 
   @override
-  String get ui8cd313dd => 'لا حدود للحجم';
-
-  @override
-  String get ui2d382b77 => 'الدلائل الكاملة';
-
-  @override
-  String get uic6706d3a => 'أقصى سرعة، صفر انحراف سحابة';
+  String get uib91101a3 => 'حتى 2 غيغابايت عبر الإنترنت';
 
   @override
   String get ui8dca926a =>
       'يتم بث الملفات مباشرة من جهاز إلى جهاز بنطاق ترددي محلي كامل. لا شيء يمس الخادم السحابي.';
-
-  @override
-  String get uiad890318 => 'ما يصل إلى 100+ ميجا بايت / ثانية';
 
   @override
   String get ui9cc40c3b => 'تخزين سحابي صفر';
@@ -2896,13 +2877,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ui4b0fd830 => 'اضغط × للرفض';
 
   @override
-  String get uibbd12f21 => 'المشاركة المباشرة من جهاز إلى جهاز';
-
-  @override
-  String get uib71d4612 =>
-      'حدد الصور أو مقاطع الفيديو أو المجلدات لإرسالها مباشرةً إلى الأجهزة أو الأصدقاء القريبين.';
-
-  @override
   String get uicb7a044f => 'مرئية للأصدقاء';
 
   @override
@@ -3252,12 +3226,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get ui76d1b7d7 =>
       'افتح Zap على جهاز آخر. استخدم نفس شبكة Wi-Fi للاتصال المحلي، أو قم بإضافة صديق لإرساله عبر الإنترنت.';
-
-  @override
-  String get ui8fd4cc07 => 'النشاط الأخير';
-
-  @override
-  String get uia475d9f3 => 'شاهد الكل';
 
   @override
   String get ui1b4eb2a => 'تلقائي (مستحسن)';

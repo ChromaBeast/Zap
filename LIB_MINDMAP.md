@@ -479,7 +479,6 @@ Scanned: 868 files under `lib/`
 - `lib/features/transfers/shared/widgets/sections/device_picker_section.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/device_picker_targets.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/hotspot_help_sheet.dart` — UI Widget(s)
-- `lib/features/transfers/shared/widgets/sections/past_activity_section.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/saved_device_removal.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/transfer_mode_selector.dart` — UI Widget(s)
 - `lib/features/transfers/shared/widgets/sections/transfer_mode_switch.dart` — UI Widget(s)
@@ -607,7 +606,6 @@ Scanned: 868 files under `lib/`
 - `lib/features/app_shell/widgets/active_transfer_strip.dart` — UI Widget(s)
 - `lib/features/app_shell/widgets/desktop_drop_target.dart` — UI Widget(s)
 - `lib/features/app_shell/widgets/desktop_tab_shortcuts.dart` — UI Widget(s)
-- `lib/features/app_shell/widgets/first_transfer_card.dart` — UI Widget(s)
 - `lib/features/app_shell/widgets/home_avatar_menu.dart` — UI Widget(s)
 - `lib/features/app_shell/widgets/home_body_content.dart` — UI Widget(s)
 - `lib/features/app_shell/widgets/home_greeting.dart` — UI Widget(s)
@@ -729,7 +727,6 @@ Scanned: 868 files under `lib/`
 - `lib/features/onboarding/widgets/onboarding_page_indicators.dart` — UI Widget(s)
 - `lib/features/onboarding/widgets/onboarding_tone.dart` — UI Widget(s)
 - `lib/features/onboarding/widgets/previews/onboarding_discovery_preview.dart` — UI Widget(s)
-- `lib/features/onboarding/widgets/previews/onboarding_files_preview.dart` — UI Widget(s)
 - `lib/features/onboarding/widgets/previews/onboarding_security_preview.dart` — UI Widget(s)
 - `lib/features/onboarding/widgets/previews/onboarding_transfer_preview.dart` — UI Widget(s)
 

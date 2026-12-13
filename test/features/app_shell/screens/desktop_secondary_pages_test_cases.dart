@@ -14,15 +14,15 @@ void desktopSecondaryPageTests() {
       );
     })));
     await tester.pump(const Duration(milliseconds: 500));
-    for (var step = 0; step < 4; step++) {
+    for (var step = 0; step < 3; step++) {
       expect(tester.takeException(), isNull, reason: 'Onboarding step $step');
-      if (step < 3) {
+      if (step < 2) {
         await tester.drag(find.byType(PageView), const Offset(-700, 0));
         await tester.pump(const Duration(milliseconds: 500));
         await tester.pump(const Duration(milliseconds: 500));
       }
     }
-    expect(tester.widget<PageView>(find.byType(PageView)).controller!.page, 3);
+    expect(tester.widget<PageView>(find.byType(PageView)).controller!.page, 2);
   });
 
   for (final page in <Widget>[

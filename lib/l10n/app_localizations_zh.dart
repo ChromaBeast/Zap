@@ -85,16 +85,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingDiscoverDescription => '附近的设备即刻出现。无需配对，无需密码，轻点即传。';
 
   @override
-  String get onboardingSelectTitle => '选择文件';
+  String get onboardingTransferTitle => '附近或通过互联网';
 
   @override
-  String get onboardingSelectDescription => '照片、视频、文档。一次选好，整批发送。';
-
-  @override
-  String get onboardingTransferTitle => '即时传输';
-
-  @override
-  String get onboardingTransferDescription => '实时看着文件穿过房间。不经云端，无需等待。';
+  String get onboardingTransferDescription =>
+      '附近的设备通过 Wi-Fi 或热点连接，无需互联网，也没有大小限制。任何地方的好友都可以通过互联网接收最多 2 GB 的文件。';
 
   @override
   String get onboardingVerifyTitle => '始终经过验证';
@@ -271,9 +266,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get uib057c8ee => '发送到设备';
-
-  @override
-  String get ui766a583e => '开始传输';
 
   @override
   String get uif629ec3e => '设置清单';
@@ -765,22 +757,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get uibe5273e7 => 'RAW 照片、4K 视频、整个文件夹和大型压缩包，全部逐位一致地送达。';
 
   @override
-  String get ui23b67f3b => '原始 4K 和 RAW';
+  String get ui5f618668 => '附近无大小限制';
 
   @override
-  String get ui8cd313dd => '无大小限制';
-
-  @override
-  String get ui2d382b77 => '完整目录';
-
-  @override
-  String get uic6706d3a => '极速传输，不绕道云端';
+  String get uib91101a3 => '在线最多 2 GB';
 
   @override
   String get ui8dca926a => '文件以完整的本地带宽在设备间直接传输，不经过任何云服务器。';
-
-  @override
-  String get uiad890318 => '高达 100+ MB/s';
 
   @override
   String get ui9cc40c3b => '零云端存储';
@@ -2819,12 +2802,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ui4b0fd830 => '点按 × 关闭';
 
   @override
-  String get uibbd12f21 => '设备间直接分享';
-
-  @override
-  String get uib71d4612 => '选择照片、视频或文件夹，直接发送到附近设备或好友。';
-
-  @override
   String get uicb7a044f => '对好友可见';
 
   @override
@@ -3161,12 +3138,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ui76d1b7d7 => '在另一台设备上打开 Zap。使用同一 Wi-Fi 进行本地连接，或添加好友通过互联网发送。';
-
-  @override
-  String get ui8fd4cc07 => '最近活动';
-
-  @override
-  String get uia475d9f3 => '查看全部';
 
   @override
   String get ui1b4eb2a => '自动（推荐）';

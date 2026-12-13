@@ -87,18 +87,11 @@ class AppLocalizationsHi extends AppLocalizations {
       'आस-पास के डिवाइस पल भर में दिख जाते हैं। कोई पेयरिंग नहीं, कोई पासवर्ड नहीं, बस टैप करें और शुरू करें।';
 
   @override
-  String get onboardingSelectTitle => 'फाइलें चुनें';
-
-  @override
-  String get onboardingSelectDescription =>
-      'फोटो, वीडियो, दस्तावेज़। सबको एक साथ जोड़ें और पूरा सेट एक बार में भेजें।';
-
-  @override
-  String get onboardingTransferTitle => 'तुरंत ट्रांसफर';
+  String get onboardingTransferTitle => 'आस-पास या इंटरनेट पर';
 
   @override
   String get onboardingTransferDescription =>
-      'फाइलों को वास्तविक समय में कमरे के आर-पार जाते देखें। कोई क्लाउड नहीं, कोई इंतज़ार नहीं।';
+      'आस-पास के डिवाइस Wi-Fi या हॉटस्पॉट से जुड़ते हैं, बिना इंटरनेट और बिना साइज़ सीमा के। कहीं भी मौजूद दोस्तों को इंटरनेट पर 2 GB तक की फ़ाइलें मिलती हैं।';
 
   @override
   String get onboardingVerifyTitle => 'हमेशा सत्यापित';
@@ -282,9 +275,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get uib057c8ee => 'डिवाइस पर भेजें';
-
-  @override
-  String get ui766a583e => 'स्थानांतरण प्रारंभ करें';
 
   @override
   String get uif629ec3e => 'सेटअप चेकलिस्ट';
@@ -791,23 +781,14 @@ class AppLocalizationsHi extends AppLocalizations {
       'कच्ची तस्वीरें, 4K वीडियो, पूर्ण फ़ोल्डर और बड़े संग्रह। हर चीज़ थोड़ा-थोड़ा करके समान आती है।';
 
   @override
-  String get ui23b67f3b => 'मूल 4K और रॉ';
+  String get ui5f618668 => 'आस-पास कोई सीमा नहीं';
 
   @override
-  String get ui8cd313dd => 'कोई आकार सीमा नहीं';
-
-  @override
-  String get ui2d382b77 => 'पूर्ण निर्देशिकाएँ';
-
-  @override
-  String get uic6706d3a => 'अधिकतम गति, शून्य बादल चक्कर';
+  String get uib91101a3 => 'ऑनलाइन 2 GB तक';
 
   @override
   String get ui8dca926a =>
       'फ़ाइलें पूर्ण स्थानीय बैंडविड्थ पर सीधे डिवाइस से डिवाइस पर स्ट्रीम होती हैं। क्लाउड सर्वर को कुछ भी नहीं छूता.';
-
-  @override
-  String get uiad890318 => '100+ एमबी/एस तक';
 
   @override
   String get ui9cc40c3b => 'शून्य क्लाउड स्टोरेज';
@@ -2938,13 +2919,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get ui4b0fd830 => 'ख़ारिज करने के लिए Ã टैप करें';
 
   @override
-  String get uibbd12f21 => 'डायरेक्ट डिवाइस-टू-डिवाइस शेयरिंग';
-
-  @override
-  String get uib71d4612 =>
-      'आस-पास के डिवाइस या दोस्तों को सीधे भेजने के लिए फ़ोटो, वीडियो या फ़ोल्डर चुनें।';
-
-  @override
   String get uicb7a044f => 'मित्रों को दृश्यमान';
 
   @override
@@ -3298,12 +3272,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get ui76d1b7d7 =>
       'किसी अन्य डिवाइस पर जैप खोलें। स्थानीय कनेक्शन के लिए उसी वाई-फ़ाई का उपयोग करें, या इंटरनेट पर भेजने के लिए किसी मित्र को जोड़ें।';
-
-  @override
-  String get ui8fd4cc07 => 'हाल की गतिविधि';
-
-  @override
-  String get uia475d9f3 => 'सभी देखें';
 
   @override
   String get ui1b4eb2a => 'अपने आप चुनें (अनुशंसित)';

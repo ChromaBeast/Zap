@@ -3,7 +3,6 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/onboarding/models/onboarding_page_data.dart';
 import 'package:zap/features/onboarding/widgets/onboarding_tone.dart';
 import 'package:zap/features/onboarding/widgets/previews/onboarding_discovery_preview.dart';
-import 'package:zap/features/onboarding/widgets/previews/onboarding_files_preview.dart';
 import 'package:zap/features/onboarding/widgets/previews/onboarding_transfer_preview.dart';
 import 'package:zap/features/onboarding/widgets/previews/onboarding_security_preview.dart';
 
@@ -25,8 +24,6 @@ class OnboardingHeroCard extends StatelessWidget {
       case OnboardingStepKind.discover:
         return OnboardingDiscoveryPreview(
             accentColor: accent, progress: progress);
-      case OnboardingStepKind.files:
-        return OnboardingFilesPreview(accentColor: accent, progress: progress);
       case OnboardingStepKind.transfer:
         return OnboardingTransferPreview(
             accentColor: accent, progress: progress);

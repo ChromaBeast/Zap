@@ -265,28 +265,16 @@ abstract class AppLocalizations {
   /// **'Nearby devices show up in an instant. No pairing, no passwords, just tap and go.'**
   String get onboardingDiscoverDescription;
 
-  /// No description provided for @onboardingSelectTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick your files'**
-  String get onboardingSelectTitle;
-
-  /// No description provided for @onboardingSelectDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Photos, videos, documents. Stack them up and send the whole set at once.'**
-  String get onboardingSelectDescription;
-
   /// No description provided for @onboardingTransferTitle.
   ///
   /// In en, this message translates to:
-  /// **'Instant transfer'**
+  /// **'Nearby or over the internet'**
   String get onboardingTransferTitle;
 
   /// No description provided for @onboardingTransferDescription.
   ///
   /// In en, this message translates to:
-  /// **'Watch files move across the room in real time. No cloud, no waiting.'**
+  /// **'Nearby devices connect over Wi-Fi or hotspot, with no internet and no size limit. Friends anywhere get files over the internet, up to 2 GB.'**
   String get onboardingTransferDescription;
 
   /// No description provided for @onboardingVerifyTitle.
@@ -636,12 +624,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send to device'**
   String get uib057c8ee;
-
-  /// No description provided for @ui766a583e.
-  ///
-  /// In en, this message translates to:
-  /// **'Start transfer'**
-  String get ui766a583e;
 
   /// No description provided for @uif629ec3e.
   ///
@@ -1573,41 +1555,23 @@ abstract class AppLocalizations {
   /// **'Raw photos, 4K videos, full folders, and large archives. Everything arrives bit-for-bit identical.'**
   String get uibe5273e7;
 
-  /// No description provided for @ui23b67f3b.
+  /// No description provided for @ui5f618668.
   ///
   /// In en, this message translates to:
-  /// **'Original 4K & RAW'**
-  String get ui23b67f3b;
+  /// **'No limit nearby'**
+  String get ui5f618668;
 
-  /// No description provided for @ui8cd313dd.
+  /// No description provided for @uib91101a3.
   ///
   /// In en, this message translates to:
-  /// **'No size limits'**
-  String get ui8cd313dd;
-
-  /// No description provided for @ui2d382b77.
-  ///
-  /// In en, this message translates to:
-  /// **'Full directories'**
-  String get ui2d382b77;
-
-  /// No description provided for @uic6706d3a.
-  ///
-  /// In en, this message translates to:
-  /// **'Max speed, zero cloud detour'**
-  String get uic6706d3a;
+  /// **'Up to 2 GB online'**
+  String get uib91101a3;
 
   /// No description provided for @ui8dca926a.
   ///
   /// In en, this message translates to:
   /// **'Files stream directly from device to device at full local bandwidth. Nothing touches a cloud server.'**
   String get ui8dca926a;
-
-  /// No description provided for @uiad890318.
-  ///
-  /// In en, this message translates to:
-  /// **'Up to 100+ MB/s'**
-  String get uiad890318;
 
   /// No description provided for @ui9cc40c3b.
   ///
@@ -5479,18 +5443,6 @@ abstract class AppLocalizations {
   /// **'Tap × to dismiss'**
   String get ui4b0fd830;
 
-  /// No description provided for @uibbd12f21.
-  ///
-  /// In en, this message translates to:
-  /// **'Direct device-to-device sharing'**
-  String get uibbd12f21;
-
-  /// No description provided for @uib71d4612.
-  ///
-  /// In en, this message translates to:
-  /// **'Select photos, videos, or folders to send directly to nearby devices or friends.'**
-  String get uib71d4612;
-
   /// No description provided for @uicb7a044f.
   ///
   /// In en, this message translates to:
@@ -6102,18 +6054,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open Zap on another device. Use the same Wi-Fi for a local connection, or add a friend to send over the internet.'**
   String get ui76d1b7d7;
-
-  /// No description provided for @ui8fd4cc07.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent activity'**
-  String get ui8fd4cc07;
-
-  /// No description provided for @uia475d9f3.
-  ///
-  /// In en, this message translates to:
-  /// **'See all'**
-  String get uia475d9f3;
 
   /// No description provided for @ui1b4eb2a.
   ///
