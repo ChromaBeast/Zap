@@ -66,24 +66,65 @@ class _ProgressLine extends StatelessWidget {
     final color = allDone
         ? AppTokens.successFor(context)
         : AppTokens.mutedTextFor(context);
+    final label = Text(
+      text,
+      style: AppTokens.bodyMd.copyWith(
+        color: allDone ? AppTokens.textFor(context) : color,
+        fontWeight: FontWeight.w600,
+        fontFeatures: AppTokens.tabularNums,
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppTokens.space4),
+      child: allDone
+          ? Row(
+              children: [
+                Icon(Icons.check_circle_rounded, size: 18, color: color),
+                const SizedBox(width: AppTokens.space8),
+                Expanded(child: label),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                label,
+                const SizedBox(height: AppTokens.space8),
+                _StepSegments(doneCount: doneCount, totalCount: totalCount),
+              ],
+            ),
+    );
+  }
+}
+
+/// One short segment per step, filled for each finished one. Reads at a
+/// glance without a percentage or a ring.
+class _StepSegments extends StatelessWidget {
+  final int doneCount;
+  final int totalCount;
+
+  const _StepSegments({required this.doneCount, required this.totalCount});
+
+  @override
+  Widget build(BuildContext context) {
+    final filled = AppTokens.progressFor(context);
+    final track = AppTokens.subtleBorderFor(context);
+    return ExcludeSemantics(
       child: Row(
         children: [
-          if (allDone) ...[
-            Icon(Icons.check_circle_rounded, size: 18, color: color),
-            const SizedBox(width: AppTokens.space8),
-          ],
-          Expanded(
-            child: Text(
-              text,
-              style: AppTokens.bodyMd.copyWith(
-                color: allDone ? AppTokens.textFor(context) : color,
-                fontWeight: FontWeight.w600,
-                fontFeatures: AppTokens.tabularNums,
+          for (var i = 0; i < totalCount; i++) ...[
+            if (i > 0) const SizedBox(width: AppTokens.space4),
+            Expanded(
+              child: Container(
+                key: ValueKey('checklist-segment-$i'),
+                height: 6,
+                decoration: BoxDecoration(
+                  color: i < doneCount ? filled : track,
+                  borderRadius: BorderRadius.circular(3),
+                ),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );

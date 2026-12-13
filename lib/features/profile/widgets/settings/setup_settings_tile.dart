@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
-import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
+import 'package:zap/features/profile/services/setup_checklist_status.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/state/zap.dart';
 
@@ -18,8 +18,8 @@ class SetupSettingsTile extends StatefulWidget {
 
 class _SetupSettingsTileState extends State<SetupSettingsTile> {
   final PermissionService _permissions = Zap.find<PermissionService>();
-  static const _totalSteps = 5;
   int _completeSteps = 0;
+  int _totalSteps = 1;
 
   @override
   void initState() {
@@ -28,26 +28,11 @@ class _SetupSettingsTileState extends State<SetupSettingsTile> {
   }
 
   Future<void> _checkProgress() async {
-    final notificationState =
-        await _permissions.getNotificationPermissionState();
-    final storageGranted = await _permissions.isStoragePermissionGranted();
-    final cameraGranted = await _permissions.isCameraPermissionGranted();
-    final locationGranted = await _permissions.isLocationPermissionGranted();
-    final notificationsGranted =
-        notificationState == NotificationPermissionState.granted ||
-            notificationState == NotificationPermissionState.notRequired;
-    final webrtcReady = Zap.isRegistered<WebRTCManager>();
-
-    int complete = 0;
-    if (storageGranted) complete++;
-    if (cameraGranted) complete++;
-    if (locationGranted) complete++;
-    if (notificationsGranted) complete++;
-    if (webrtcReady) complete++;
-
+    final status = await SetupChecklistStatus.load(_permissions);
     if (mounted) {
       setState(() {
-        _completeSteps = complete;
+        _completeSteps = status.done;
+        _totalSteps = status.total;
       });
     }
   }
@@ -61,12 +46,17 @@ class _SetupSettingsTileState extends State<SetupSettingsTile> {
       // A static count reads as status; a tiny partial ring looked like a
       // spinner that never stopped and had no accessible name.
       trailing: Semantics(
-        label: AppCopy.text(
-            'ui917dae9', [_completeSteps.toString(), _totalSteps.toString()]),
+        label: AppCopy.text('ui917dae9', [
+          _completeSteps.toString(),
+          _totalSteps.toString(),
+        ]),
         excludeSemantics: true,
         child: _completeSteps >= _totalSteps
-            ? Icon(Icons.check_circle_rounded,
-                size: 20, color: AppTokens.successFor(context))
+            ? Icon(
+                Icons.check_circle_rounded,
+                size: 20,
+                color: AppTokens.successFor(context),
+              )
             : Text(
                 '$_completeSteps/$_totalSteps',
                 style: AppTokens.label.copyWith(

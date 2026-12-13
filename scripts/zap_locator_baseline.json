@@ -156,7 +156,6 @@
   "lib/features/transfers/shared/widgets/sections/action_buttons_section.dart": 1,
   "lib/features/transfers/shared/widgets/sections/active_transfers_source.dart": 1,
   "lib/features/transfers/shared/widgets/sections/device_picker_section.dart": 7,
-  "lib/features/transfers/shared/widgets/sections/past_activity_section.dart": 2,
   "lib/features/transfers/shared/widgets/text_share_composer.dart": 1,
   "lib/features/transfers/shared/widgets/transfer/transfer_progress_item_recovery.dart": 1,
   "lib/shared/services/device/foreground_service_manager.dart": 1,
