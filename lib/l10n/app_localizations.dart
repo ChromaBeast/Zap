@@ -2059,41 +2059,11 @@ abstract class AppLocalizations {
   /// **'Current: {p0}'**
   String uid238c97c(String p0);
 
-  /// No description provided for @uid1d5de63.
-  ///
-  /// In en, this message translates to:
-  /// **'Connection routing'**
-  String get uid1d5de63;
-
   /// No description provided for @ui70ef668d.
   ///
   /// In en, this message translates to:
   /// **'Routing settings updated'**
   String get ui70ef668d;
-
-  /// No description provided for @uifc85b24a.
-  ///
-  /// In en, this message translates to:
-  /// **'Automatic (Recommended)'**
-  String get uifc85b24a;
-
-  /// No description provided for @uicfe7e163.
-  ///
-  /// In en, this message translates to:
-  /// **'Automatically picks the fastest available route.'**
-  String get uicfe7e163;
-
-  /// No description provided for @ui22fab1fb.
-  ///
-  /// In en, this message translates to:
-  /// **'Force Local Network (LAN)'**
-  String get ui22fab1fb;
-
-  /// No description provided for @ui1569be44.
-  ///
-  /// In en, this message translates to:
-  /// **'Direct connections only. Internet relays are disabled.'**
-  String get ui1569be44;
 
   /// No description provided for @ui98651be4.
   ///
@@ -2124,12 +2094,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save changes'**
   String get ui61efb279;
-
-  /// No description provided for @ui7d7f936a.
-  ///
-  /// In en, this message translates to:
-  /// **'Automatic (Best Route)'**
-  String get ui7d7f936a;
 
   /// No description provided for @uib66ebd5a.
   ///
@@ -5869,12 +5833,6 @@ abstract class AppLocalizations {
   /// **'{p0} of {p1} configured'**
   String ui917dae9(String p0, String p1);
 
-  /// No description provided for @ui7da450dc.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose how Zap routes your connection and configure custom STUN/TURN servers.'**
-  String get ui7da450dc;
-
   /// No description provided for @uie352a53a.
   ///
   /// In en, this message translates to:
@@ -7992,6 +7950,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This permanently deletes your account, profile, and transfer metadata. Type {p0} to unlock the final action.'**
   String uiDeleteAccountConfirmBody(String p0);
+
+  /// No description provided for @connectionAdvancedIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Auto, Nearby or Internet when you send. Zap remembers your choice. These options apply to internet connections.'**
+  String get connectionAdvancedIntro;
+
+  /// No description provided for @connectionAdvancedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy relay and custom servers'**
+  String get connectionAdvancedSubtitle;
 }
 
 class _AppLocalizationsDelegate

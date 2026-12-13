@@ -1048,23 +1048,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get uid1d5de63 => 'Bağlantı yönlendirme';
-
-  @override
   String get ui70ef668d => 'Yönlendirme ayarları güncellendi';
-
-  @override
-  String get uifc85b24a => 'Otomatik (Önerilen)';
-
-  @override
-  String get uicfe7e163 => 'Kullanılabilir en hızlı yolu otomatik seçer.';
-
-  @override
-  String get ui22fab1fb => 'Yerel ağı zorla (LAN)';
-
-  @override
-  String get ui1569be44 =>
-      'Yalnızca doğrudan bağlantılar. İnternet aktarıcıları devre dışı.';
 
   @override
   String get ui98651be4 => 'Gizlilik aktarıcısı (yalnızca TURN)';
@@ -1082,9 +1066,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get ui61efb279 => 'Değişiklikleri kaydet';
-
-  @override
-  String get ui7d7f936a => 'Otomatik (en iyi yol)';
 
   @override
   String get uib66ebd5a => 'Gelişmiş bağlantı ayarları';
@@ -3148,10 +3129,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get ui7da450dc =>
-      'Zap\'in bağlantınızı nasıl yönlendireceğini seçin ve özel STUN/TURN sunucuları yapılandırın.';
-
-  @override
   String get uie352a53a => 'Sistem tepsisine küçült';
 
   @override
@@ -4389,4 +4366,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String uiDeleteAccountConfirmBody(String p0) {
     return 'Bu işlem hesabınızı, profilinizi ve aktarım meta verilerinizi kalıcı olarak siler. Son işlemin kilidini açmak için $p0 yazın.';
   }
+
+  @override
+  String get connectionAdvancedIntro =>
+      'Gönderirken Otomatik, Yakında veya İnternet seçeneğini belirleyin. Zap seçiminizi hatırlar. Bu seçenekler internet bağlantıları için geçerlidir.';
+
+  @override
+  String get connectionAdvancedSubtitle =>
+      'Gizlilik aktarıcısı ve özel sunucular';
 }

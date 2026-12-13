@@ -1045,22 +1045,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get uid1d5de63 => 'कनेक्शन रूटिंग';
-
-  @override
   String get ui70ef668d => 'रूटिंग सेटिंग अपडेट की गईं';
-
-  @override
-  String get uifc85b24a => 'स्वचालित (अनुशंसित)';
-
-  @override
-  String get uicfe7e163 => 'स्वचालित रूप से सबसे तेज़ उपलब्ध मार्ग चुनता है।';
-
-  @override
-  String get ui22fab1fb => 'फोर्स लोकल नेटवर्क (LAN)';
-
-  @override
-  String get ui1569be44 => 'केवल सीधे कनेक्शन. इंटरनेट रिले अक्षम हैं.';
 
   @override
   String get ui98651be4 => 'गोपनीयता रिले (केवल मुड़ें)';
@@ -1078,9 +1063,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ui61efb279 => 'परिवर्तनों को सुरक्षित करें';
-
-  @override
-  String get ui7d7f936a => 'स्वचालित (सर्वोत्तम मार्ग)';
 
   @override
   String get uib66ebd5a => 'कनेक्शन की उन्नत सेटिंग्स';
@@ -3154,10 +3136,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get ui7da450dc =>
-      'चुनें कि जैप आपके कनेक्शन को कैसे रूट करता है और कस्टम STUN/TURN सर्वर को कॉन्फ़िगर करता है।';
-
-  @override
   String get uie352a53a => 'सिस्टम ट्रे में रखें';
 
   @override
@@ -4394,4 +4372,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String uiDeleteAccountConfirmBody(String p0) {
     return 'यह आपके खाते, प्रोफ़ाइल और स्थानांतरण मेटाडेटा को स्थायी रूप से हटा देता है। अंतिम क्रिया को अनलॉक करने के लिए $p0 टाइप करें।';
   }
+
+  @override
+  String get connectionAdvancedIntro =>
+      'भेजते समय ऑटो, आस-पास या इंटरनेट चुनें। Zap आपकी पसंद याद रखता है। ये विकल्प इंटरनेट कनेक्शन पर लागू होते हैं।';
+
+  @override
+  String get connectionAdvancedSubtitle => 'प्राइवेसी रिले और कस्टम सर्वर';
 }

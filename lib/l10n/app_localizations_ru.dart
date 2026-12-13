@@ -1045,24 +1045,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get uid1d5de63 => 'Маршрутизация подключения';
-
-  @override
   String get ui70ef668d => 'Настройки маршрутизации обновлены';
-
-  @override
-  String get uifc85b24a => 'Автоматически (рекомендуется)';
-
-  @override
-  String get uicfe7e163 =>
-      'Автоматически выбирает самый быстрый доступный маршрут.';
-
-  @override
-  String get ui22fab1fb => 'Только локальная сеть (LAN)';
-
-  @override
-  String get ui1569be44 =>
-      'Только прямые подключения. Интернет-ретрансляторы отключены.';
 
   @override
   String get ui98651be4 => 'Ретранслятор конфиденциальности (только TURN)';
@@ -1080,9 +1063,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ui61efb279 => 'Сохранить изменения';
-
-  @override
-  String get ui7d7f936a => 'Автоматически (лучший маршрут)';
 
   @override
   String get uib66ebd5a => 'Расширенные настройки подключения';
@@ -3157,10 +3137,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get ui7da450dc =>
-      'Выберите, как Zap прокладывает маршрут подключения, и настройте свои серверы STUN/TURN.';
-
-  @override
   String get uie352a53a => 'Сворачивать в трей';
 
   @override
@@ -4402,4 +4378,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String uiDeleteAccountConfirmBody(String p0) {
     return 'Ваш аккаунт, профиль и метаданные передач будут удалены навсегда. Введите $p0, чтобы разблокировать последнее действие.';
   }
+
+  @override
+  String get connectionAdvancedIntro =>
+      'Выбирайте «Авто», «Рядом» или «Интернет» при отправке. Zap запомнит выбор. Эти параметры относятся к подключениям через интернет.';
+
+  @override
+  String get connectionAdvancedSubtitle =>
+      'Ретранслятор конфиденциальности и свои серверы';
 }

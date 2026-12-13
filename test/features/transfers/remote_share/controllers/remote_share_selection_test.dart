@@ -13,6 +13,8 @@ import 'package:zap/features/transfers/shared/services/transfer/orchestration/tr
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/telemetry/transfer_telemetry_service.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:zap/features/transfers/shared/services/transfer/transport/connection_preferences.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/models/shareable_file.dart';
@@ -252,5 +254,20 @@ void main() {
     expect(workflow.selectedFiles.single.path, path);
     expect(workflow.selectedFiles.single.size, 3);
     expect(workflow.pickers, 1);
+  });
+
+  test('the Auto / Nearby / Internet choice is remembered; Force LAN is Nearby',
+      () async {
+    await GetStorage.init();
+    final box = GetStorage();
+    await box.erase();
+    box.write(ConnectionPreferences.legacyRoutingModeKey, 'local_lan');
+    workflow.restoreSendMode();
+    expect(workflow.sendMode.value, TransferSendMode.local);
+    workflow.sendMode.value = TransferSendMode.remote;
+    expect(box.read<String>(ConnectionPreferences.sendModeKey), 'remote');
+    final next = _ExternalWorkflow(auth, friends)..restoreSendMode();
+    expect(next.sendMode.value, TransferSendMode.remote);
+    await box.erase();
   });
 }

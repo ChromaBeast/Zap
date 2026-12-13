@@ -20,7 +20,20 @@ mixin _RemoteShareStateMixin on AppFeatureState {
 
   /// Notifies whenever [activeRemoteTransfers] changes.
   Listenable get activeRemoteTransfersListenable => _activeRemoteTransfers;
+
+  /// The Auto / Nearby / Internet choice. It is remembered across sends and
+  /// restarts; see [ConnectionPreferences].
   final sendMode = TransferSendMode.auto.signal;
+
+  /// Loads the remembered choice and saves every later change. Runs once,
+  /// from `onInit`.
+  @visibleForTesting
+  void restoreSendMode() {
+    final preferences = ConnectionPreferences();
+    sendMode.value = preferences.sendMode;
+    sendMode.addListener(() => preferences.sendMode = sendMode.value);
+  }
+
   final selectedFiles = <ShareableFile>[].signal;
   final selectionSortMode = SelectionSortMode.name.signal;
   final selectionGroupMode = SelectionGroupMode.none.signal;

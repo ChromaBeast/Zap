@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/transfers/shared/services/smart_transfer_coordinator.dart';
+import 'package:zap/features/transfers/shared/services/transfer/transport/connection_preferences.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
 
 import '../../../../support/smart_transfer_test_support.dart';
@@ -101,7 +102,9 @@ void main() {
   test('privacy relay preserves the selected friend device without local send',
       () async {
     final storage = await initTestStorage('recipient_privacy_relay');
-    await storage.write('connection_routing_mode', 'privacy_relay');
+    // Stored by older builds; read through the migration.
+    await storage.write(
+        ConnectionPreferences.legacyRoutingModeKey, 'privacy_relay');
     coordinator = SmartTransferCoordinator(
       authService: auth,
       deviceService: devices,
@@ -129,7 +132,7 @@ void main() {
   test('privacy relay rejects a gateway that cannot target the friend device',
       () async {
     final storage = await initTestStorage('recipient_privacy_unsupported');
-    await storage.write('connection_routing_mode', 'privacy_relay');
+    await storage.write(ConnectionPreferences.privacyRelayKey, true);
     remote = FakeRemoteGateway();
     coordinator = SmartTransferCoordinator(
       authService: auth,

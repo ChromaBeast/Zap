@@ -323,18 +323,12 @@
   "ui4eaf7c92": "Tema",
   "ui9a73db9b": "Idioma",
   "uid238c97c": "Atual: {p0}",
-  "uid1d5de63": "Roteamento da conexão",
   "ui70ef668d": "Configurações de roteamento atualizadas",
-  "uifc85b24a": "Automático (recomendado)",
-  "uicfe7e163": "Escolhe automaticamente a rota mais rápida disponível.",
-  "ui22fab1fb": "Forçar rede local (LAN)",
-  "ui1569be44": "Somente conexões diretas. Relés pela internet ficam desativados.",
   "ui98651be4": "Relé de privacidade (somente TURN)",
   "ui71aeb879": "Força todo o tráfego por servidores de relé. Oculta seu IP.",
   "uieaa9a274": "Servidores STUN/TURN personalizados",
   "ui71c0f1f0": "stun:my-server.com:3478\n(um por linha, opcional)",
   "ui61efb279": "Salvar alterações",
-  "ui7d7f936a": "Automático (melhor rota)",
   "uib66ebd5a": "Configurações avançadas de conexão",
   "ui2bf6e11a": "Não foi possível atualizar as configurações da área de trabalho. Tente novamente.",
   "uidb418603": "Comportamento no computador",
@@ -958,7 +952,6 @@
   "ui884edc85": "Você já pode enviar e receber arquivos na hora.",
   "ui72bb6e29": "Conceda as permissões necessárias abaixo para ativar o compartilhamento por perto.",
   "ui917dae9": "{p0} de {p1} configurados",
-  "ui7da450dc": "Escolha como o Zap roteia sua conexão e configure servidores STUN/TURN personalizados.",
   "uie352a53a": "Minimizar para a bandeja",
   "uief198661": "Sair do app",
   "uib4bb78d9": "Escolher avatar",
@@ -1415,5 +1408,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "connectionAdvancedIntro": "Escolha Auto, Por perto ou Internet ao enviar. O Zap lembra sua escolha. Estas opções se aplicam a conexões pela internet.",
+  "connectionAdvancedSubtitle": "Relé de privacidade e servidores personalizados"
 }

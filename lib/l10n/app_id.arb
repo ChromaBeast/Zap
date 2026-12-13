@@ -323,18 +323,12 @@
   "ui4eaf7c92": "Tema",
   "ui9a73db9b": "Bahasa",
   "uid238c97c": "Saat ini: {p0}",
-  "uid1d5de63": "Perutean koneksi",
   "ui70ef668d": "Setelan perutean diperbarui",
-  "uifc85b24a": "Otomatis (Disarankan)",
-  "uicfe7e163": "Otomatis memilih rute tercepat yang tersedia.",
-  "ui22fab1fb": "Paksa Jaringan Lokal (LAN)",
-  "ui1569be44": "Hanya koneksi langsung. Relay internet dinonaktifkan.",
   "ui98651be4": "Relay Privasi (Hanya TURN)",
   "ui71aeb879": "Paksa semua lalu lintas lewat server relay. Menyamarkan IP Anda.",
   "uieaa9a274": "Server STUN/TURN Kustom",
   "ui71c0f1f0": "stun:my-server.com:3478\n(satu per baris, opsional)",
   "ui61efb279": "Simpan perubahan",
-  "ui7d7f936a": "Otomatis (Rute Terbaik)",
   "uib66ebd5a": "Setelan koneksi lanjutan",
   "ui2bf6e11a": "Tidak dapat memperbarui setelan desktop. Coba lagi.",
   "uidb418603": "Perilaku desktop",
@@ -958,7 +952,6 @@
   "ui884edc85": "Anda siap mengirim dan menerima file secara instan.",
   "ui72bb6e29": "Berikan izin yang diperlukan di bawah untuk mengaktifkan berbagi di sekitar.",
   "ui917dae9": "{p0} dari {p1} diatur",
-  "ui7da450dc": "Pilih cara Zap merutekan koneksi Anda dan atur server STUN/TURN kustom.",
   "uie352a53a": "Kecilkan ke baki sistem",
   "uief198661": "Keluar dari aplikasi",
   "uib4bb78d9": "Pilih avatar",
@@ -1415,5 +1408,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "connectionAdvancedIntro": "Pilih Otomatis, Di sekitar, atau Internet saat mengirim. Zap mengingat pilihan Anda. Opsi ini berlaku untuk koneksi internet.",
+  "connectionAdvancedSubtitle": "Relay privasi dan server kustom"
 }

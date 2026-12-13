@@ -5,12 +5,13 @@ extension WebRTCConnectionHandlerUtils on WebRTCManager {
 
   Future<void> _refreshTurnForConnection({
     required bool forceRelay,
-    required String routingMode,
+    required ConnectionPreferences preferences,
   }) async {
-    if (routingMode == 'local_lan') return;
+    if (!preferences.allowsRelay) return;
+    final relayOnly = forceRelay || preferences.privacyRelay;
     try {
       final refresh = _refreshTurnConfiguration();
-      if (forceRelay || routingMode == 'privacy_relay') {
+      if (relayOnly) {
         await refresh;
       } else {
         // Do not hold a direct offer behind a cold Firebase credential fetch.
@@ -18,7 +19,7 @@ extension WebRTCConnectionHandlerUtils on WebRTCManager {
         await refresh.timeout(const Duration(milliseconds: 750));
       }
     } catch (error) {
-      if (forceRelay || routingMode == 'privacy_relay') rethrow;
+      if (relayOnly) rethrow;
       if (error is TimeoutException) {
         _logTransferState('turn_deadline_missed');
       }

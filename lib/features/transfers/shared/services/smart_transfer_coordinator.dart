@@ -1,4 +1,5 @@
 import 'package:zap/l10n/app_copy.dart';
+import 'package:zap/features/transfers/shared/services/transfer/transport/connection_preferences.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
 import 'dart:async';
 
@@ -40,6 +41,10 @@ class SmartTransferCoordinator extends AppResource {
   final LanDirectTransportService? _lanDirectTransportService;
   final NearbyNativeTransportService? _nearbyNativeTransportService;
   final GetStorage? _storage;
+
+  /// Whether the user routes every send through the privacy relay.
+  bool get _privacyRelayOn =>
+      _storage != null && ConnectionPreferences(_storage).privacyRelay;
   final List<Friend> Function() _friendsProvider;
   TransferRouteQualityCache? _routeQualityCache;
   AutoTransferOrchestrator? _autoTransferOrchestrator;
@@ -133,8 +138,7 @@ class SmartTransferCoordinator extends AppResource {
     TransferSendMode mode = TransferSendMode.auto,
   }) async {
     _ensureAuthenticated();
-    if (mode != TransferSendMode.local &&
-        _storage?.read<String>('connection_routing_mode') == 'privacy_relay') {
+    if (mode != TransferSendMode.local && _privacyRelayOn) {
       await _remoteSendWorkflow.sendFilesToDeviceBatch(files, device);
       return SmartTransferLane.remote;
     }

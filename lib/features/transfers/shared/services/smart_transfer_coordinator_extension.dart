@@ -44,8 +44,7 @@ extension SmartTransferCoordinatorExtension on SmartTransferCoordinator {
     TransferSendMode mode = TransferSendMode.auto,
   }) async {
     _ensureAuthenticated();
-    if (mode != TransferSendMode.local &&
-        _storage?.read<String>('connection_routing_mode') == 'privacy_relay') {
+    if (mode != TransferSendMode.local && _privacyRelayOn) {
       await _remoteSendWorkflow.sendFilesToFriendBatch(files, friend);
       return SmartTransferLane.remote;
     }
@@ -90,8 +89,7 @@ extension SmartTransferCoordinatorExtension on SmartTransferCoordinator {
                 friend.friendUserId == peer.uid)
             .firstOrNull
         : null;
-    if (mode == TransferSendMode.auto &&
-        _storage?.read<String>('connection_routing_mode') == 'privacy_relay') {
+    if (mode == TransferSendMode.auto && _privacyRelayOn) {
       if (ownDevice != null) {
         await _remoteSendWorkflow.sendFilesToDeviceBatch(files, ownDevice);
         return SmartTransferLane.remote;

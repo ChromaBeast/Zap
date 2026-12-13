@@ -169,17 +169,16 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
       ),
     );
     final turnRefreshStopwatch = Stopwatch()..start();
-    final routingMode =
-        GetStorage().read<String>('connection_routing_mode') ?? 'automatic';
+    final preferences = ConnectionPreferences();
     await _refreshTurnForConnection(
-        forceRelay: forceRelay, routingMode: routingMode);
+        forceRelay: forceRelay, preferences: preferences);
     _throwIfTransferCancelled(transferSessionId);
     turnRefreshStopwatch.stop();
     final configBuildStopwatch = Stopwatch()..start();
     final config = _buildRtcConfiguration(
       connectionProfile: connectionProfile,
       forceRelay: forceRelay,
-      includeTurnServers: routingMode != 'local_lan',
+      includeTurnServers: preferences.allowsRelay,
     );
     configBuildStopwatch.stop();
     final turnUrls = _extractTurnUrls(configOverride: config);
