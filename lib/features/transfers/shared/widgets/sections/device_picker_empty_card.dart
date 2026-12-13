@@ -7,7 +7,6 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/shared/widgets/common/home_icon_tile.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
 
 /// Shown while no recipient is reachable: discovery keeps running, so this
@@ -20,7 +19,6 @@ class DevicePickerEmptyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final canScan = CapabilityDetector.hasCameraSupport();
     final muted = AppTokens.mutedTextFor(context);
 
     return Container(
@@ -57,28 +55,18 @@ class DevicePickerEmptyCard extends StatelessWidget {
             spacing: 10,
             runSpacing: AppTokens.space8,
             children: [
-              if (canScan)
-                AppButton(
-                  label: AppCopy.text('ui334aaf1b'),
-                  size: AppButtonSize.md,
-                  variant: AppButtonVariant.primary,
-                  icon: LucideIcons.qr_code,
-                  onTap: () => Zap.toNamed(AppRoutes.scanQr),
-                ),
               if (mode == TransferSendMode.local && onUseRemote != null)
                 AppButton(
                     label: AppCopy.text('ui4b91d34b'),
                     size: AppButtonSize.md,
-                    variant: AppButtonVariant.secondary,
+                    variant: AppButtonVariant.primary,
                     icon: LucideIcons.globe,
                     onTap: onUseRemote),
               if (mode != TransferSendMode.local)
                 AppButton(
                   label: AppCopy.text('ui6a7bbb34'),
                   size: AppButtonSize.md,
-                  variant: canScan
-                      ? AppButtonVariant.secondary
-                      : AppButtonVariant.primary,
+                  variant: AppButtonVariant.primary,
                   icon: LucideIcons.user_plus,
                   onTap: () => Zap.toNamed(AppRoutes.addFriend),
                 ),

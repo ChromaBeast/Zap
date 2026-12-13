@@ -7,7 +7,6 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
@@ -113,11 +112,10 @@ class _SendTargetPickerBody extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: AppTokens.space12),
-              _PickerFooter(
-                controller: controller,
-                allowChangeFiles: allowChangeFiles,
-              ),
+              if (allowChangeFiles) ...[
+                const SizedBox(height: AppTokens.space12),
+                _PickerFooter(controller: controller),
+              ],
             ],
           ),
         ),
