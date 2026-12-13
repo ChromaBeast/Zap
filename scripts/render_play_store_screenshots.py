@@ -31,8 +31,8 @@ shots = [
      (0, 60, 1080, 1640), ['Connect with', 'a scan.'],
      'Show your code on one device, scan it on the other.', 'No setup needed.'),
     ('06-choose-your-theme', RAW / 'store-theme.png',
-     (0, 1410, 1080, 2300), ['A theme for', 'your style.'],
-     'Daylight, Eclipse, or Midnight.', 'Make Zap yours.'),
+     (0, 1215, 1080, 2300), ['A theme for', 'your style.'],
+     'Match your device, or pick Daylight, Eclipse or Midnight.', 'Make Zap yours.'),
 ]
 
 # Short, wide crops sit lower so they don't hang off the caption.
@@ -45,8 +45,8 @@ def font(size, bold=False):
 def render(spec):
     name, source, crop, title, caption, footer = spec
     img = Image.new('RGB', (1080, 1920), '#111110')
-    # Soft blue depth follows the current Eclipse palette.
-    light = Image.new('RGB', img.size, '#1c324d')
+    # Soft blue depth uses the golden palette's Dark (AppGoldenPalette.dark).
+    light = Image.new('RGB', img.size, '#173661')
     mask = Image.new('L', img.size, 0)
     ImageDraw.Draw(mask).ellipse((280, -520, 1640, 830), fill=140)
     img.paste(light, (0, 0), mask.filter(ImageFilter.GaussianBlur(200)))
