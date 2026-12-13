@@ -1,4 +1,5 @@
 import * as admin from "firebase-admin";
+import { isFunctionsEmulator } from "./emulator";
 import { logger } from "firebase-functions/v2";
 import {
   cleanupStaleTokens,
@@ -97,6 +98,11 @@ export async function sendTransferRequestPush(
         `No FCM tokens available for recipient ${input.recipientUid}`
       );
       return { sent: 0, failed: 0, noTokens: true };
+    }
+    if (isFunctionsEmulator()) {
+      // FCM is not emulated; never reach the real service from local runs.
+      logger.info("Emulator: skipping FCM transfer request push");
+      return { sent: 0, failed: 0, noTokens: false };
     }
     const response = await admin
       .messaging()

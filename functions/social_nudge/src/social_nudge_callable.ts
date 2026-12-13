@@ -1,4 +1,5 @@
 import * as admin from "firebase-admin";
+import { isFunctionsEmulator } from "./emulator";
 import { logger } from "firebase-functions/v2";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
@@ -120,6 +121,17 @@ export const SocialNudge = onCall(
         `No FCM tokens available for recipient ${recipientUid}`
       );
       return { success: false, message: "Recipient has no FCM tokens registered" };
+    }
+
+    if (isFunctionsEmulator()) {
+      // FCM is not emulated; never reach the real service from local runs.
+      logger.info("Emulator: skipping FCM nudge");
+      return {
+        success: true,
+        sent: 0,
+        failed: 0,
+        authorizationMode: authorization.authorizationMode,
+      };
     }
 
     const senderName = await lookupSenderName(senderId);

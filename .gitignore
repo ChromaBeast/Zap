@@ -139,3 +139,6 @@ flutter_*.log
 
 # Rust build output
 native/**/target/
+
+# Firebase emulator data (see docs/firebase_emulator.md)
+emulator-data/
