@@ -2,12 +2,8 @@ part of 'notification_settings_sheet.dart';
 
 class _StatusCard extends StatelessWidget {
   final NotificationPermissionState state;
-  final NotificationPreferencesSnapshot preferences;
 
-  const _StatusCard({
-    required this.state,
-    required this.preferences,
-  });
+  const _StatusCard({required this.state});
 
   @override
   Widget build(BuildContext context) {
@@ -47,14 +43,6 @@ class _StatusCard extends StatelessWidget {
                   style: AppTokens.bodyMd.copyWith(
                     color: subtitleColor,
                     height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  _preferencesSummary(preferences),
-                  style: AppTokens.bodyMd.copyWith(
-                    color: subtitleColor,
-                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -99,16 +87,3 @@ class _StatusCard extends StatelessWidget {
               subtitle: AppCopy.text('uiea76c8ab'),
             ),
         };
-
-String _alertChip(String labelKey, bool enabled) => AppCopy.text(
-    enabled ? 'uiAlertSettingOn' : 'uiAlertSettingOff',
-    [AppCopy.text(labelKey)]);
-
-String _preferencesSummary(NotificationPreferencesSnapshot preferences) {
-  final chips = <String>[
-    _alertChip('ui340586f3', preferences.requestAlertsEnabled),
-    _alertChip('ui1a36a166', preferences.progressAlertsEnabled),
-    _alertChip('uieb58d4c7', preferences.completionAlertsEnabled),
-  ];
-  return chips.join(' | ');
-}

@@ -1096,16 +1096,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get uic9d7cf4d => 'أضف Zap إلى قائمة \"إرسال إلى\" في Explorer';
 
   @override
-  String get uia61983c1 => 'عمليات النقل المكتملة';
-
-  @override
-  String get uie72ef35f => 'إعلام على الملفات المكتملة';
-
-  @override
   String get uic07e2bc4 => 'طلبات النقل';
-
-  @override
-  String get ui23d195e1 => 'تنبيه بشأن الملفات الواردة';
 
   @override
   String get uid40ba662 => 'المؤثرات الصوتية';
@@ -1118,12 +1109,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get uic21b5ad6 => 'الاهتزاز على الصنابير والنتائج';
-
-  @override
-  String get uiecb1db73 => 'ساعات هادئة وتجاوزات';
-
-  @override
-  String get ui442ba761 => 'جدولة وقت هادئ وتكوين تنبيهات لكل صديق';
 
   @override
   String get uib9d1cbf9 =>
@@ -1267,48 +1252,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'منع كافة الإخطارات خلال هذه النافذة بالتوقيت المحلي.';
 
   @override
-  String get uia5605bc0 => 'البداية (سم:مم)';
-
-  @override
-  String get uid596144d => 'النهاية (سمو: مم)';
-
-  @override
-  String get uic08934ed => 'ساعات هادئة واضحة';
-
-  @override
-  String get uia61b1804 => 'نافذة الحفظ';
-
-  @override
-  String get ui79d57a06 => 'التجاوزات المتقدمة';
-
-  @override
-  String get uiea0dd92d => 'تمكين تجاوزات التفضيلات لكل صديق أو لكل جهاز.';
-
-  @override
-  String get ui2eed3132 => 'إعدادات خاصة لكل صديق';
-
-  @override
-  String get ui99605347 =>
-      'السماح بقواعد تجاوز الإشعارات على مستوى جهة الاتصال.';
-
-  @override
-  String get ui25d3a27d => 'إدارة قواعد الأصدقاء';
-
-  @override
-  String ui8d39bbdf(String p0) {
-    return 'تم تكوين $p0';
-  }
-
-  @override
-  String get ui5c7cd9d8 => 'التجاوزات لكل جهاز';
-
-  @override
-  String get ui3e9afb6a => 'السماح بقواعد الإشعارات الخاصة بالجهاز المستهدف.';
-
-  @override
-  String get ui97aa1d3 => 'إدارة قواعد الجهاز';
-
-  @override
   String get ui760aaee6 => 'تم تمكين الإخطارات';
 
   @override
@@ -1317,18 +1260,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get uif66eef1d => 'لا يمكن حفظ تفضيلات الإخطار';
-
-  @override
-  String get uid5487daf => 'قواعد إعلام الأصدقاء';
-
-  @override
-  String get uif998f5a9 => 'قواعد إعلام الجهاز';
-
-  @override
-  String get ui340586f3 => 'الطلبات';
-
-  @override
-  String get uieb58d4c7 => 'انتهاء';
 
   @override
   String get uifff00206 =>
@@ -3125,10 +3056,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ui6e3c0713 => 'اختر لون الخلفية';
 
   @override
-  String get uif9528907 =>
-      'تحكم في إذن النظام بشكل منفصل عن فئات التنبيه الثلاثة أدناه.';
-
-  @override
   String get ui97c1cc57 =>
       'إشعارات النظام محظورة حاليًا، لذلك سيتم تطبيق هذه التفضيلات بمجرد استعادة الإذن.';
 
@@ -3951,10 +3878,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get uiTurnOnNotifications => 'تفعيل الإشعارات';
 
   @override
-  String get uiOpenSystemSettings => 'فتح إعدادات النظام';
+  String get uiNotificationsSummaryOn => 'مفعّلة';
 
   @override
-  String get uiNoDevicesFound => 'لم يتم العثور على أجهزة';
+  String get uiNotificationsSummaryOff => 'متوقفة';
+
+  @override
+  String uiNotificationsSummaryQuiet(String p0, String p1, String p2) {
+    return '$p0 · هدوء $p1–$p2';
+  }
+
+  @override
+  String get uiQuietHoursStarts => 'تبدأ';
+
+  @override
+  String get uiQuietHoursEnds => 'تنتهي';
+
+  @override
+  String uiFriendNotificationsTitle(String p0) {
+    return 'إشعارات من $p0';
+  }
+
+  @override
+  String get uiFriendNotificationsBody =>
+      'تبدأ هذه المفاتيح بإعداداتك. غيّر أحدها لإنشاء قاعدة لهذا الصديق فقط.';
+
+  @override
+  String get uiFriendNotificationsReset => 'استخدام إعداداتي';
+
+  @override
+  String get uiOpenSystemSettings => 'فتح إعدادات النظام';
 
   @override
   String get uiFriendRequestSent => 'تم إرسال الطلب';
@@ -4032,16 +3985,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get uiNoNotificationsBody => 'ستظهر تحديثات النقل وطلبات الصداقة هنا.';
-
-  @override
-  String uiAlertSettingOn(String p0) {
-    return '$p0: مفعّل';
-  }
-
-  @override
-  String uiAlertSettingOff(String p0) {
-    return '$p0: متوقف';
-  }
 
   @override
   String get uiGreetingAnonymous => 'مرحبًا';

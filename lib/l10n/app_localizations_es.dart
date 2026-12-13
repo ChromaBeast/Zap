@@ -1107,16 +1107,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get uic9d7cf4d => 'Añadir Zap al menú Enviar a del Explorador';
 
   @override
-  String get uia61983c1 => 'Transferencias completadas';
-
-  @override
-  String get uie72ef35f => 'Avisar al completar archivos';
-
-  @override
   String get uic07e2bc4 => 'Solicitudes de transferencia';
-
-  @override
-  String get ui23d195e1 => 'Avisar de archivos entrantes';
 
   @override
   String get uid40ba662 => 'Efectos de sonido';
@@ -1130,13 +1121,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get uic21b5ad6 => 'Vibración al tocar y al terminar';
-
-  @override
-  String get uiecb1db73 => 'Horas de silencio y excepciones';
-
-  @override
-  String get ui442ba761 =>
-      'Programa horas de silencio y configura alertas por amigo';
 
   @override
   String get uib9d1cbf9 =>
@@ -1286,49 +1270,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Silencia todas las notificaciones durante esta franja horaria local.';
 
   @override
-  String get uia5605bc0 => 'Inicio (HH:mm)';
-
-  @override
-  String get uid596144d => 'Fin (HH:mm)';
-
-  @override
-  String get uic08934ed => 'Borrar horas de silencio';
-
-  @override
-  String get uia61b1804 => 'Guardar franja';
-
-  @override
-  String get ui79d57a06 => 'Excepciones avanzadas';
-
-  @override
-  String get uiea0dd92d =>
-      'Activa excepciones de preferencias por amigo o por dispositivo.';
-
-  @override
-  String get ui2eed3132 => 'Excepciones por amigo';
-
-  @override
-  String get ui99605347 => 'Permite reglas de notificación por contacto.';
-
-  @override
-  String get ui25d3a27d => 'Gestionar reglas de amigos';
-
-  @override
-  String ui8d39bbdf(String p0) {
-    return '$p0 configuradas';
-  }
-
-  @override
-  String get ui5c7cd9d8 => 'Excepciones por dispositivo';
-
-  @override
-  String get ui3e9afb6a =>
-      'Permite reglas de notificación por dispositivo de destino.';
-
-  @override
-  String get ui97aa1d3 => 'Gestionar reglas de dispositivos';
-
-  @override
   String get ui760aaee6 => 'Notificaciones activadas';
 
   @override
@@ -1338,18 +1279,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get uif66eef1d =>
       'No se pudieron guardar las preferencias de notificaciones';
-
-  @override
-  String get uid5487daf => 'Reglas de notificación de amigos';
-
-  @override
-  String get uif998f5a9 => 'Reglas de notificación de dispositivos';
-
-  @override
-  String get ui340586f3 => 'Solicitudes';
-
-  @override
-  String get uieb58d4c7 => 'Finalización';
 
   @override
   String get uifff00206 =>
@@ -3195,10 +3124,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ui6e3c0713 => 'Elegir color de fondo';
 
   @override
-  String get uif9528907 =>
-      'Controla el permiso del sistema por separado de las tres categorías de alertas de abajo.';
-
-  @override
   String get ui97c1cc57 =>
       'Las notificaciones del sistema están bloqueadas, así que estas preferencias se aplicarán cuando se restaure el permiso.';
 
@@ -4037,10 +3962,36 @@ class AppLocalizationsEs extends AppLocalizations {
   String get uiTurnOnNotifications => 'Activar notificaciones';
 
   @override
-  String get uiOpenSystemSettings => 'Abrir ajustes del sistema';
+  String get uiNotificationsSummaryOn => 'Activadas';
 
   @override
-  String get uiNoDevicesFound => 'No se encontraron dispositivos';
+  String get uiNotificationsSummaryOff => 'Desactivadas';
+
+  @override
+  String uiNotificationsSummaryQuiet(String p0, String p1, String p2) {
+    return '$p0 · silencio $p1–$p2';
+  }
+
+  @override
+  String get uiQuietHoursStarts => 'Empieza';
+
+  @override
+  String get uiQuietHoursEnds => 'Termina';
+
+  @override
+  String uiFriendNotificationsTitle(String p0) {
+    return 'Notificaciones de $p0';
+  }
+
+  @override
+  String get uiFriendNotificationsBody =>
+      'Estos interruptores parten de tu configuración. Cambia uno para crear una regla solo para este amigo.';
+
+  @override
+  String get uiFriendNotificationsReset => 'Usar mi configuración';
+
+  @override
+  String get uiOpenSystemSettings => 'Abrir ajustes del sistema';
 
   @override
   String get uiFriendRequestSent => 'Solicitud enviada';
@@ -4123,16 +4074,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get uiNoNotificationsBody =>
       'Aquí aparecerán las transferencias y solicitudes de amistad.';
-
-  @override
-  String uiAlertSettingOn(String p0) {
-    return '$p0: activado';
-  }
-
-  @override
-  String uiAlertSettingOff(String p0) {
-    return '$p0: desactivado';
-  }
 
   @override
   String get uiGreetingAnonymous => 'Hola';

@@ -71,7 +71,6 @@ void main() {
         quietHoursStart: '22:00',
         quietHoursEnd: '07:00',
         friendOverridesEnabled: true,
-        deviceOverridesEnabled: true,
       );
 
       final prefs = service.notificationPreferences;
@@ -81,7 +80,6 @@ void main() {
       expect(prefs.quietHoursStart, '22:00');
       expect(prefs.quietHoursEnd, '07:00');
       expect(prefs.friendOverridesEnabled, isTrue);
-      expect(prefs.deviceOverridesEnabled, isTrue);
     });
 
     test('partial update merges with previously stored values', () async {
@@ -194,59 +192,54 @@ void main() {
     });
   });
 
-  group('device overrides', () {
-    test('upsert adds and empty override removes entries', () async {
+  group('friend rules from the friend menu', () {
+    test('setting a rule turns friend rules on', () async {
+      final service = createService();
+      expect(service.notificationPreferences.friendOverridesEnabled, isFalse);
+
+      await service.upsertFriendOverride(
+        'friend-1',
+        const NotificationPreferenceOverride(requestAlertsEnabled: false),
+      );
+
+      expect(service.notificationPreferences.friendOverridesEnabled, isTrue);
+      expect(service.friendOverride('friend-1')?.requestAlertsEnabled, isFalse);
+    });
+
+    test('rules stored while the old switch was off stay out of force',
+        () async {
+      await storage.write('notification.friendOverridesEnabled', false);
+      await storage.write('notification.friendRulesV2', {
+        'stale': {'requestAlertsEnabled': false},
+      });
       final service = createService();
 
-      await service.upsertDeviceOverride(
-        'device-1',
+      expect(service.friendOverride('stale'), isNull);
+
+      await service.upsertFriendOverride(
+        'friend-1',
         const NotificationPreferenceOverride(progressAlertsEnabled: false),
       );
+
       expect(
-        service.deviceOverride('device-1')?.progressAlertsEnabled,
-        isFalse,
-      );
-
-      await service.upsertDeviceOverride(
-          'device-1', const NotificationPreferenceOverride());
-
-      expect(service.notificationPreferences.deviceOverrides, isEmpty);
+          service.notificationPreferences.friendOverrides.keys, ['friend-1']);
+      expect(service.friendOverride('stale'), isNull);
     });
+  });
 
-    test('upsert ignores blank ids and remove tolerates missing ones',
-        () async {
+  group('device rules (no longer offered)', () {
+    test('stored device rules survive other preference writes', () async {
+      await storage.write('notification.deviceOverridesEnabled', true);
+      await storage.write('notification.deviceRulesV2', {
+        'device-9': {'requestAlertsEnabled': false},
+      });
       final service = createService();
 
-      await service.upsertDeviceOverride(
-        '   ',
-        const NotificationPreferenceOverride(progressAlertsEnabled: false),
-      );
-      expect(service.notificationPreferences.deviceOverrides, isEmpty);
+      await service.updateNotificationPreferences(requestAlertsEnabled: false);
 
-      await service.removeDeviceOverride('never-added');
-      expect(service.notificationPreferences.deviceOverrides, isEmpty);
-    });
-
-    test('upserted overrides survive a fresh service on the same storage',
-        () async {
-      final service = createService();
-      await service.upsertDeviceOverride(
-        'device-9',
-        const NotificationPreferenceOverride(
-          requestAlertsEnabled: false,
-          progressAlertsEnabled: false,
-          completionAlertsEnabled: false,
-        ),
-      );
-      await service.updateNotificationPreferences(deviceOverridesEnabled: true);
-
-      final reloaded = createService();
-
-      expect(reloaded.notificationPreferences.deviceOverridesEnabled, isTrue);
-      final stored = reloaded.deviceOverride('device-9');
-      expect(stored?.requestAlertsEnabled, isFalse);
-      expect(stored?.progressAlertsEnabled, isFalse);
-      expect(stored?.completionAlertsEnabled, isFalse);
+      final prefs = createService().notificationPreferences;
+      expect(prefs.deviceOverridesEnabled, isTrue);
+      expect(prefs.deviceOverrides['device-9']?.requestAlertsEnabled, isFalse);
     });
   });
 }

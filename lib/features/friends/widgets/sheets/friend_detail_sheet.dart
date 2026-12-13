@@ -8,7 +8,9 @@ import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/widgets/sheets/friend_detail_actions.dart';
 import 'package:zap/features/friends/widgets/sheets/friend_detail_stats.dart';
+import 'package:zap/features/friends/widgets/sheets/friend_notifications_sheet.dart';
 import 'package:zap/features/friends/widgets/tiles/friend_tile_components.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
 
 /// Friend details: a bottom sheet on mobile (Figma "Friend details sheet")
 /// and the right-hand pane of the desktop split ([pane] = true).
@@ -56,6 +58,12 @@ class _FriendDetailSheetState extends State<FriendDetailSheet> {
           widget.controller.toggleFavorite(_friend);
         }),
       ),
+      if (CapabilityDetector.hasNotificationSupport())
+        FriendDetailAction(
+          icon: LucideIcons.bell,
+          label: AppCopy.text('ui381d190f'),
+          onTap: () => FriendNotificationsSheet.show(context, _friend),
+        ),
       FriendDetailAction(
         icon: LucideIcons.user_minus,
         label: AppCopy.text('ui1b6055cb'),

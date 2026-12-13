@@ -1095,16 +1095,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uic9d7cf4d => 'Add Zap to Explorer’s Send to menu';
 
   @override
-  String get uia61983c1 => 'Transfer completions';
-
-  @override
-  String get uie72ef35f => 'Notify on completed files';
-
-  @override
   String get uic07e2bc4 => 'Transfer requests';
-
-  @override
-  String get ui23d195e1 => 'Alert on incoming files';
 
   @override
   String get uid40ba662 => 'Sound effects';
@@ -1117,13 +1108,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uic21b5ad6 => 'Vibration on taps and outcomes';
-
-  @override
-  String get uiecb1db73 => 'Quiet hours & overrides';
-
-  @override
-  String get ui442ba761 =>
-      'Schedule quiet time and configure per-friend alerts';
 
   @override
   String get uib9d1cbf9 =>
@@ -1270,48 +1254,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Suppress all notifications during this local time window.';
 
   @override
-  String get uia5605bc0 => 'Start (HH:mm)';
-
-  @override
-  String get uid596144d => 'End (HH:mm)';
-
-  @override
-  String get uic08934ed => 'Clear quiet hours';
-
-  @override
-  String get uia61b1804 => 'Save window';
-
-  @override
-  String get ui79d57a06 => 'Advanced overrides';
-
-  @override
-  String get uiea0dd92d =>
-      'Enable per-friend or per-device preference overrides.';
-
-  @override
-  String get ui2eed3132 => 'Per-friend overrides';
-
-  @override
-  String get ui99605347 => 'Allow contact-level notification override rules.';
-
-  @override
-  String get ui25d3a27d => 'Manage friend rules';
-
-  @override
-  String ui8d39bbdf(String p0) {
-    return '$p0 configured';
-  }
-
-  @override
-  String get ui5c7cd9d8 => 'Per-device overrides';
-
-  @override
-  String get ui3e9afb6a => 'Allow target-device specific notification rules.';
-
-  @override
-  String get ui97aa1d3 => 'Manage device rules';
-
-  @override
   String get ui760aaee6 => 'Notifications enabled';
 
   @override
@@ -1320,18 +1262,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uif66eef1d => 'Could not save notification preferences';
-
-  @override
-  String get uid5487daf => 'Friend notification rules';
-
-  @override
-  String get uif998f5a9 => 'Device notification rules';
-
-  @override
-  String get ui340586f3 => 'Requests';
-
-  @override
-  String get uieb58d4c7 => 'Completion';
 
   @override
   String get uifff00206 =>
@@ -3136,10 +3066,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ui6e3c0713 => 'Choose background color';
 
   @override
-  String get uif9528907 =>
-      'Control the system permission separately from the three alert categories below.';
-
-  @override
   String get ui97c1cc57 =>
       'System notifications are currently blocked, so these preferences will apply once permission is restored.';
 
@@ -3964,10 +3890,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiTurnOnNotifications => 'Turn on notifications';
 
   @override
-  String get uiOpenSystemSettings => 'Open system settings';
+  String get uiNotificationsSummaryOn => 'On';
 
   @override
-  String get uiNoDevicesFound => 'No devices found';
+  String get uiNotificationsSummaryOff => 'Off';
+
+  @override
+  String uiNotificationsSummaryQuiet(String p0, String p1, String p2) {
+    return '$p0 · quiet $p1–$p2';
+  }
+
+  @override
+  String get uiQuietHoursStarts => 'Starts';
+
+  @override
+  String get uiQuietHoursEnds => 'Ends';
+
+  @override
+  String uiFriendNotificationsTitle(String p0) {
+    return 'Notifications from $p0';
+  }
+
+  @override
+  String get uiFriendNotificationsBody =>
+      'These switches start at your own settings. Change one to make a rule just for this friend.';
+
+  @override
+  String get uiFriendNotificationsReset => 'Use my settings';
+
+  @override
+  String get uiOpenSystemSettings => 'Open system settings';
 
   @override
   String get uiFriendRequestSent => 'Request sent';
@@ -4048,16 +4000,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get uiNoNotificationsBody =>
       'Transfer updates and friend requests will appear here.';
-
-  @override
-  String uiAlertSettingOn(String p0) {
-    return '$p0 on';
-  }
-
-  @override
-  String uiAlertSettingOff(String p0) {
-    return '$p0 off';
-  }
 
   @override
   String get uiGreetingAnonymous => 'Hey there';

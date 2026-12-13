@@ -711,6 +711,7 @@ Scanned: 868 files under `lib/`
 - `lib/features/friends/widgets/sheets/friend_detail_actions.dart` — UI Widget(s)
 - `lib/features/friends/widgets/sheets/friend_detail_sheet.dart` — UI Widget(s)
 - `lib/features/friends/widgets/sheets/friend_detail_stats.dart` — UI Widget(s)
+- `lib/features/friends/widgets/sheets/friend_notifications_sheet.dart` — UI Widget(s)
 - `lib/features/friends/widgets/tiles/friend_empty_icon.dart` — UI Widget(s)
 - `lib/features/friends/widgets/tiles/friend_list_tile.dart` — UI Widget(s)
 - `lib/features/friends/widgets/tiles/friend_request_tile.dart` — UI Widget(s)

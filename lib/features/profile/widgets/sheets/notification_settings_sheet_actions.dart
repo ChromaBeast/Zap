@@ -2,6 +2,10 @@
 
 part of 'notification_settings_sheet.dart';
 
+/// Quiet hours a user gets when switching them on: 22:00–07:00.
+const _defaultQuietStart = TimeOfDay(hour: 22, minute: 0);
+const _defaultQuietEnd = TimeOfDay(hour: 7, minute: 0);
+
 extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
   Future<void> _handlePrimaryAction() async {
     final permissionState = _state;
@@ -10,20 +14,12 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
     setState(() => _isBusy = true);
     try {
       if (permissionState == NotificationPermissionState.denied) {
-        final notificationService = Zap.isRegistered<NotificationService>()
-            ? Zap.find<NotificationService>()
-            : null;
-        final result =
-            await notificationService?.ensureNotificationPermission() ??
-                NotificationPermissionState.denied;
-        if (result == NotificationPermissionState.granted &&
-            Zap.isRegistered<NotificationService>()) {
-          await Zap.find<NotificationService>().refreshToken();
+        final result = await _notifications.ensureNotificationPermission();
+        if (result == NotificationPermissionState.granted) {
+          await _notifications.refreshToken();
           AppToast.success(AppCopy.text('ui760aaee6'));
         } else {
-          AppToast.info(
-            AppCopy.text('ui43bcacf1'),
-          );
+          AppToast.info(AppCopy.text('ui43bcacf1'));
         }
       } else if (permissionState ==
           NotificationPermissionState.permanentlyDenied) {
@@ -43,8 +39,6 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
     setState(() {
       _state = permissionState;
       _preferences = _notifications.notificationPreferences;
-      _quietStartController.text = _preferences?.quietHoursStart ?? '';
-      _quietEndController.text = _preferences?.quietHoursEnd ?? '';
     });
   }
 
@@ -54,12 +48,9 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
     bool? completionAlertsEnabled,
     String? quietHoursStart,
     String? quietHoursEnd,
-    bool? friendOverridesEnabled,
-    bool? deviceOverridesEnabled,
     bool clearQuietHours = false,
   }) async {
-    final preferences = _preferences;
-    if (preferences == null || _isBusy) return;
+    if (_preferences == null || _isBusy) return;
 
     setState(() => _isBusy = true);
     try {
@@ -69,8 +60,6 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
         completionAlertsEnabled: completionAlertsEnabled,
         quietHoursStart: quietHoursStart,
         quietHoursEnd: quietHoursEnd,
-        friendOverridesEnabled: friendOverridesEnabled,
-        deviceOverridesEnabled: deviceOverridesEnabled,
         clearQuietHours: clearQuietHours,
       );
       if (!mounted) return;
@@ -87,6 +76,46 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
     }
   }
 
+  Future<void> _setFeedback({bool? sounds, bool? haptics}) async {
+    final feedback = ref.read(feedbackSettingsProvider);
+    if (sounds != null) await feedback.setSoundsEnabled(sounds);
+    if (haptics != null) await feedback.setHapticsEnabled(haptics);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _setQuietHoursEnabled(bool enabled) => enabled
+      ? _updatePreferences(
+          quietHoursStart: encodeQuietHoursTime(_defaultQuietStart),
+          quietHoursEnd: encodeQuietHoursTime(_defaultQuietEnd),
+        )
+      : _updatePreferences(clearQuietHours: true);
+
+  Future<void> _pickQuietTime({required bool start}) async {
+    final preferences = _preferences;
+    if (preferences == null || _isBusy) return;
+    final current = start
+        ? parseQuietHoursTime(preferences.quietHoursStart) ?? _defaultQuietStart
+        : parseQuietHoursTime(preferences.quietHoursEnd) ?? _defaultQuietEnd;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: current,
+      helpText: AppCopy.text(start ? 'uiQuietHoursStarts' : 'uiQuietHoursEnds'),
+    );
+    if (picked == null || picked == current || !mounted) return;
+    final encoded = encodeQuietHoursTime(picked);
+    // Write both ends so a half-set window never stays stored.
+    await _updatePreferences(
+      quietHoursStart: start
+          ? encoded
+          : (preferences.quietHoursStart ??
+              encodeQuietHoursTime(_defaultQuietStart)),
+      quietHoursEnd: start
+          ? (preferences.quietHoursEnd ??
+              encodeQuietHoursTime(_defaultQuietEnd))
+          : encoded,
+    );
+  }
+
   String? _actionLabel(NotificationPermissionState state) => switch (state) {
         NotificationPermissionState.notRequired ||
         NotificationPermissionState.granted =>
@@ -96,94 +125,4 @@ extension _NotificationSettingsSheetActions on _NotificationSettingsSheetState {
         NotificationPermissionState.permanentlyDenied =>
           AppCopy.text('uiOpenSystemSettings'),
       };
-
-  void _showFriendOverridesSheet(BuildContext context) {
-    final service =
-        Zap.isRegistered<FriendsService>() ? Zap.find<FriendsService>() : null;
-    final friends =
-        service?.friends.toList(growable: false) ?? const <Friend>[];
-
-    _showOverridesSheet(
-      context,
-      title: AppCopy.text('uid5487daf'),
-      emptyMessage: AppCopy.text('ui5c29b1fb'),
-      items: friends,
-      tileBuilder: (friend) => _OverrideEditorTile(
-        title: friend.friendDisplayName.isNotEmpty
-            ? friend.friendDisplayName
-            : friend.friendEmail,
-        subtitle: friend.friendEmail,
-        initial: _notifications.friendOverride(friend.friendUserId),
-        onChanged: (next) =>
-            _notifications.upsertFriendOverride(friend.friendUserId, next),
-      ),
-    );
-  }
-
-  void _showDeviceOverridesSheet(BuildContext context) {
-    final service =
-        Zap.isRegistered<DeviceService>() ? Zap.find<DeviceService>() : null;
-    final devices = service?.myDevices
-            .where((device) => device.isInstalledAppDevice)
-            .toList(growable: false) ??
-        const <DeviceModel>[];
-
-    _showOverridesSheet(
-      context,
-      title: AppCopy.text('uif998f5a9'),
-      emptyMessage: AppCopy.text('uiNoDevicesFound'),
-      items: devices,
-      tileBuilder: (device) => _OverrideEditorTile(
-        title: device.name,
-        subtitle: device.os,
-        initial: _notifications.deviceOverride(device.id),
-        onChanged: (next) =>
-            _notifications.upsertDeviceOverride(device.id, next),
-      ),
-    );
-  }
-
-  void _showOverridesSheet<T>(
-    BuildContext context, {
-    required String title,
-    required String emptyMessage,
-    required List<T> items,
-    required Widget Function(T) tileBuilder,
-  }) {
-    Zap.bottomSheet(
-      SafeArea(
-        top: false,
-        child: Container(
-          constraints: BoxConstraints(maxHeight: Zap.height * 0.75),
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-          decoration: BoxDecoration(
-            color: AppTokens.elevatedSurfaceFor(context),
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(AppTokens.r28),
-            ),
-          ),
-          child: Column(
-            children: [
-              const BottomSheetDragHandle(),
-              AppSheetHeader(title: title),
-              const SizedBox(height: 12),
-              Expanded(
-                child: items.isEmpty
-                    ? Center(child: Text(emptyMessage))
-                    : ListView.separated(
-                        itemCount: items.length,
-                        separatorBuilder: (_, __) => Container(
-                          height: 1,
-                          color: AppTokens.subtleBorderFor(context),
-                        ),
-                        itemBuilder: (_, index) => tileBuilder(items[index]),
-                      ),
-              ),
-            ],
-          ),
-        ),
-      ),
-      isScrollControlled: true,
-    );
-  }
 }

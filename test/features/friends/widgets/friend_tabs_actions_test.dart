@@ -133,6 +133,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(firestore.documents['users/owner/friends/Zulu']!['isFavorite'],
           isTrue);
+      await tester.ensureVisible(find.text('Remove friend'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Remove friend'));
       await tester.pumpAndSettle();
       expect(

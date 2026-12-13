@@ -1098,16 +1098,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get uic9d7cf4d => 'এক্সপ্লোরারের Send to মেনুতে Zap যোগ করুন';
 
   @override
-  String get uia61983c1 => 'ট্রান্সফার সম্পন্ন';
-
-  @override
-  String get uie72ef35f => 'ফাইল সম্পন্ন হলে জানান';
-
-  @override
   String get uic07e2bc4 => 'ট্রান্সফার অনুরোধ';
-
-  @override
-  String get ui23d195e1 => 'আগত ফাইলের সতর্কতা';
 
   @override
   String get uid40ba662 => 'সাউন্ড ইফেক্ট';
@@ -1120,13 +1111,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get uic21b5ad6 => 'ট্যাপ ও ফলাফলে কম্পন';
-
-  @override
-  String get uiecb1db73 => 'নীরব সময় ও ব্যতিক্রম';
-
-  @override
-  String get ui442ba761 =>
-      'নীরব সময় নির্ধারণ করুন এবং বন্ধু অনুযায়ী সতর্কতা সেট করুন';
 
   @override
   String get uib9d1cbf9 =>
@@ -1271,49 +1255,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get ui9eedccd0 => 'এই স্থানীয় সময়সীমায় সব নোটিফিকেশন বন্ধ রাখে।';
 
   @override
-  String get uia5605bc0 => 'শুরু (HH:mm)';
-
-  @override
-  String get uid596144d => 'শেষ (HH:mm)';
-
-  @override
-  String get uic08934ed => 'নীরব সময় মুছুন';
-
-  @override
-  String get uia61b1804 => 'সময়সীমা সংরক্ষণ করুন';
-
-  @override
-  String get ui79d57a06 => 'উন্নত ব্যতিক্রম';
-
-  @override
-  String get uiea0dd92d =>
-      'বন্ধু বা ডিভাইস অনুযায়ী পছন্দের ব্যতিক্রম চালু করুন।';
-
-  @override
-  String get ui2eed3132 => 'বন্ধু অনুযায়ী ব্যতিক্রম';
-
-  @override
-  String get ui99605347 => 'যোগাযোগভিত্তিক নোটিফিকেশন নিয়ম অনুমোদন করুন।';
-
-  @override
-  String get ui25d3a27d => 'বন্ধুর নিয়ম পরিচালনা করুন';
-
-  @override
-  String ui8d39bbdf(String p0) {
-    return '$p0টি কনফিগার করা';
-  }
-
-  @override
-  String get ui5c7cd9d8 => 'ডিভাইস অনুযায়ী ব্যতিক্রম';
-
-  @override
-  String get ui3e9afb6a =>
-      'নির্দিষ্ট গন্তব্য ডিভাইসের নোটিফিকেশন নিয়ম অনুমোদন করুন।';
-
-  @override
-  String get ui97aa1d3 => 'ডিভাইসের নিয়ম পরিচালনা করুন';
-
-  @override
   String get ui760aaee6 => 'নোটিফিকেশন চালু হয়েছে';
 
   @override
@@ -1322,18 +1263,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get uif66eef1d => 'নোটিফিকেশনের পছন্দ সংরক্ষণ করা যায়নি';
-
-  @override
-  String get uid5487daf => 'বন্ধুর নোটিফিকেশন নিয়ম';
-
-  @override
-  String get uif998f5a9 => 'ডিভাইসের নোটিফিকেশন নিয়ম';
-
-  @override
-  String get ui340586f3 => 'অনুরোধ';
-
-  @override
-  String get uieb58d4c7 => 'সমাপ্তি';
 
   @override
   String get uifff00206 =>
@@ -3145,10 +3074,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get ui6e3c0713 => 'পটভূমির রং বাছুন';
 
   @override
-  String get uif9528907 =>
-      'নিচের তিনটি সতর্কতা বিভাগ থেকে আলাদাভাবে সিস্টেম অনুমতি নিয়ন্ত্রণ করুন।';
-
-  @override
   String get ui97c1cc57 =>
       'সিস্টেম নোটিফিকেশন বর্তমানে ব্লক করা আছে, তাই অনুমতি ফিরে এলে এই পছন্দগুলো প্রযোজ্য হবে।';
 
@@ -3976,10 +3901,36 @@ class AppLocalizationsBn extends AppLocalizations {
   String get uiTurnOnNotifications => 'নোটিফিকেশন চালু করুন';
 
   @override
-  String get uiOpenSystemSettings => 'সিস্টেম সেটিংস খুলুন';
+  String get uiNotificationsSummaryOn => 'চালু';
 
   @override
-  String get uiNoDevicesFound => 'কোনো ডিভাইস পাওয়া যায়নি';
+  String get uiNotificationsSummaryOff => 'বন্ধ';
+
+  @override
+  String uiNotificationsSummaryQuiet(String p0, String p1, String p2) {
+    return '$p0 · নীরব $p1–$p2';
+  }
+
+  @override
+  String get uiQuietHoursStarts => 'শুরু';
+
+  @override
+  String get uiQuietHoursEnds => 'শেষ';
+
+  @override
+  String uiFriendNotificationsTitle(String p0) {
+    return '$p0-এর নোটিফিকেশন';
+  }
+
+  @override
+  String get uiFriendNotificationsBody =>
+      'এই সুইচগুলো আপনার নিজের সেটিংস থেকে শুরু হয়। শুধু এই বন্ধুর জন্য নিয়ম বানাতে একটি বদলান।';
+
+  @override
+  String get uiFriendNotificationsReset => 'আমার সেটিংস ব্যবহার করুন';
+
+  @override
+  String get uiOpenSystemSettings => 'সিস্টেম সেটিংস খুলুন';
 
   @override
   String get uiFriendRequestSent => 'অনুরোধ পাঠানো হয়েছে';
@@ -4059,16 +4010,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get uiNoNotificationsBody =>
       'ট্রান্সফারের আপডেট ও বন্ধুত্বের অনুরোধ এখানে দেখা যাবে।';
-
-  @override
-  String uiAlertSettingOn(String p0) {
-    return '$p0 চালু';
-  }
-
-  @override
-  String uiAlertSettingOff(String p0) {
-    return '$p0 বন্ধ';
-  }
 
   @override
   String get uiGreetingAnonymous => 'হাই';

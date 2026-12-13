@@ -1102,16 +1102,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get uic9d7cf4d => 'Explorer के Send to मेनू में ज़ैप जोड़ें';
 
   @override
-  String get uia61983c1 => 'स्थानांतरण पूर्णताएँ';
-
-  @override
-  String get uie72ef35f => 'पूर्ण फ़ाइलों पर सूचित करें';
-
-  @override
   String get uic07e2bc4 => 'स्थानांतरण अनुरोध';
-
-  @override
-  String get ui23d195e1 => 'आने वाली फ़ाइलों पर अलर्ट';
 
   @override
   String get uid40ba662 => 'ध्वनि प्रभाव';
@@ -1124,13 +1115,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get uic21b5ad6 => 'नलों पर कंपन और परिणाम';
-
-  @override
-  String get uiecb1db73 => 'शांत घंटे और ओवरराइड';
-
-  @override
-  String get ui442ba761 =>
-      'शांत समय निर्धारित करें और प्रति-मित्र अलर्ट कॉन्फ़िगर करें';
 
   @override
   String get uib9d1cbf9 =>
@@ -1276,50 +1260,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get ui9eedccd0 => 'इस स्थानीय समय विंडो के दौरान सभी सूचनाएं रोकें।';
 
   @override
-  String get uia5605bc0 => 'प्रारंभ (एचएच:मिमी)';
-
-  @override
-  String get uid596144d => 'अंत (एचएच:मिमी)';
-
-  @override
-  String get uic08934ed => 'साफ़ शांत घंटे';
-
-  @override
-  String get uia61b1804 => 'विंडो सहेजें';
-
-  @override
-  String get ui79d57a06 => 'उन्नत ओवरराइड';
-
-  @override
-  String get uiea0dd92d =>
-      'प्रति-मित्र या प्रति-डिवाइस प्राथमिकता ओवरराइड सक्षम करें।';
-
-  @override
-  String get ui2eed3132 => 'प्रति-मित्र ओवरराइड करता है';
-
-  @override
-  String get ui99605347 =>
-      'संपर्क-स्तरीय अधिसूचना ओवरराइड नियमों की अनुमति दें।';
-
-  @override
-  String get ui25d3a27d => 'मित्र नियम प्रबंधित करें';
-
-  @override
-  String ui8d39bbdf(String p0) {
-    return '$p0 कॉन्फ़िगर किया गया';
-  }
-
-  @override
-  String get ui5c7cd9d8 => 'प्रति-डिवाइस ओवरराइड करता है';
-
-  @override
-  String get ui3e9afb6a =>
-      'लक्ष्य-डिवाइस विशिष्ट अधिसूचना नियमों की अनुमति दें।';
-
-  @override
-  String get ui97aa1d3 => 'डिवाइस नियम प्रबंधित करें';
-
-  @override
   String get ui760aaee6 => 'सूचनाएं सक्षम की गईं';
 
   @override
@@ -1328,18 +1268,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get uif66eef1d => 'अधिसूचना प्राथमिकताएँ सहेजी नहीं जा सकीं';
-
-  @override
-  String get uid5487daf => 'मित्र अधिसूचना नियम';
-
-  @override
-  String get uif998f5a9 => 'डिवाइस अधिसूचना नियम';
-
-  @override
-  String get ui340586f3 => 'अनुरोध';
-
-  @override
-  String get uieb58d4c7 => 'समापन';
 
   @override
   String get uifff00206 =>
@@ -3170,10 +3098,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get ui6e3c0713 => 'पृष्ठभूमि रंग चुनें';
 
   @override
-  String get uif9528907 =>
-      'नीचे दी गई तीन चेतावनी श्रेणियों से अलग से सिस्टम अनुमति को नियंत्रित करें।';
-
-  @override
   String get ui97c1cc57 =>
       'सिस्टम सूचनाएं वर्तमान में अवरुद्ध हैं, इसलिए अनुमति बहाल होने के बाद ये प्राथमिकताएं लागू होंगी।';
 
@@ -4004,10 +3928,36 @@ class AppLocalizationsHi extends AppLocalizations {
   String get uiTurnOnNotifications => 'सूचनाएँ चालू करें';
 
   @override
-  String get uiOpenSystemSettings => 'सिस्टम सेटिंग खोलें';
+  String get uiNotificationsSummaryOn => 'चालू';
 
   @override
-  String get uiNoDevicesFound => 'कोई डिवाइस नहीं मिला';
+  String get uiNotificationsSummaryOff => 'बंद';
+
+  @override
+  String uiNotificationsSummaryQuiet(String p0, String p1, String p2) {
+    return '$p0 · शांत समय $p1–$p2';
+  }
+
+  @override
+  String get uiQuietHoursStarts => 'शुरू';
+
+  @override
+  String get uiQuietHoursEnds => 'खत्म';
+
+  @override
+  String uiFriendNotificationsTitle(String p0) {
+    return '$p0 की सूचनाएं';
+  }
+
+  @override
+  String get uiFriendNotificationsBody =>
+      'ये स्विच आपकी अपनी सेटिंग से शुरू होते हैं। सिर्फ़ इस दोस्त के लिए नियम बनाने के लिए कोई एक बदलें।';
+
+  @override
+  String get uiFriendNotificationsReset => 'मेरी सेटिंग इस्तेमाल करें';
+
+  @override
+  String get uiOpenSystemSettings => 'सिस्टम सेटिंग खोलें';
 
   @override
   String get uiFriendRequestSent => 'रिक्वेस्ट भेजी गई';
@@ -4088,16 +4038,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get uiNoNotificationsBody =>
       'ट्रांसफ़र अपडेट और फ़्रेंड रिक्वेस्ट यहाँ दिखेंगी।';
-
-  @override
-  String uiAlertSettingOn(String p0) {
-    return '$p0 चालू';
-  }
-
-  @override
-  String uiAlertSettingOff(String p0) {
-    return '$p0 बंद';
-  }
 
   @override
   String get uiGreetingAnonymous => 'नमस्ते';
