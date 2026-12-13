@@ -200,7 +200,6 @@ String _appCopy(String key, List<String> arguments, AppLocalizations locale) => 
   'uif955511d' => locale.uif955511d,
   'ui6e1e19e9' => locale.ui6e1e19e9,
   'ui63cc7b7a' => locale.ui63cc7b7a,
-  'ui65720d51' => locale.ui65720d51,
   'ui47a22ca6' => locale.ui47a22ca6,
   'ui499ffd12' => locale.ui499ffd12,
   'uie3932ed8' => locale.uie3932ed8(arguments.length > 0 ? arguments[0] : ''),
@@ -1244,6 +1243,9 @@ String _appCopy(String key, List<String> arguments, AppLocalizations locale) => 
   'connectionAdvancedIntro' => locale.connectionAdvancedIntro,
   'connectionAdvancedSubtitle' => locale.connectionAdvancedSubtitle,
   'uia475d9f3' => locale.uia475d9f3,
+  'uiFriendRequestsTitle' => locale.uiFriendRequestsTitle,
+  'uiFriendRequestsCountOne' => locale.uiFriendRequestsCountOne,
+  'uiFriendRequestsCountOther' => locale.uiFriendRequestsCountOther(arguments.length > 0 ? arguments[0] : ''),
   _ => key,
 };
 const _appCopySourceKeys = <String, String>{
@@ -1397,7 +1399,6 @@ const _appCopySourceKeys = <String, String>{
   "Find people": 'uif955511d',
   "Search by handle or email": 'ui6e1e19e9',
   "Friends": 'ui63cc7b7a',
-  "Manage your connections and requests": 'ui65720d51',
   "Friend request sent": 'ui47a22ca6',
   "New friend request": 'ui499ffd12',
   "Friend removed": 'ui8e251a0d',
@@ -2319,4 +2320,6 @@ const _appCopySourceKeys = <String, String>{
   "© 2026 Zap Authors": 'uiAboutLegalese',
   "DELETE": 'uiDeleteConfirmPhrase',
   "See all": 'uia475d9f3',
+  "Friend requests": 'uiFriendRequestsTitle',
+  "1 friend request": 'uiFriendRequestsCountOne',
 };

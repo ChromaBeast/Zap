@@ -644,9 +644,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ui63cc7b7a => 'أصدقاء';
 
   @override
-  String get ui65720d51 => 'إدارة اتصالاتك وطلباتك';
-
-  @override
   String get ui47a22ca6 => 'تم إرسال طلب الصداقة';
 
   @override
@@ -4111,4 +4108,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get uia475d9f3 => 'شاهد الكل';
+
+  @override
+  String get uiFriendRequestsTitle => 'طلبات الصداقة';
+
+  @override
+  String get uiFriendRequestsCountOne => 'طلب صداقة واحد';
+
+  @override
+  String uiFriendRequestsCountOther(String p0) {
+    return '$p0 طلبات صداقة';
+  }
 }

@@ -5,10 +5,13 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/models/friend_discovery_models.dart';
+import 'package:zap/features/friends/models/friend_request_model.dart';
+import 'package:zap/features/friends/widgets/tiles/outgoing_request_tile.dart';
 import 'package:zap/features/friends/widgets/tiles/friend_tile_components.dart';
 import 'package:zap/shared/state/zap.dart';
 
-/// Search field + results used by the Find people screen and dialog.
+/// Search field + results used by the Find people screen and dialog. Before
+/// a search returns results it lists the requests already sent.
 class FindPeoplePanel extends StatelessWidget {
   const FindPeoplePanel({
     super.key,
@@ -40,7 +43,16 @@ class FindPeoplePanel extends StatelessWidget {
         );
       }
       if (results.isEmpty) {
-        return _StartState(message: controller.searchMessage.value);
+        final message = controller.searchMessage.value;
+        final sent = controller.outgoingRequests;
+        if (sent.isEmpty) return _StartState(message: message);
+        return _SentRequests(
+          controller: controller,
+          requests: sent,
+          message: message,
+          padding: padding,
+          shrinkWrap: shrinkWrap,
+        );
       }
       return ListView.separated(
         shrinkWrap: shrinkWrap,
@@ -75,6 +87,57 @@ class FindPeoplePanel extends StatelessWidget {
           ),
         ),
         if (shrinkWrap) Flexible(child: results) else Expanded(child: results),
+      ],
+    );
+  }
+}
+
+/// Requests this person sent and nobody answered yet, with cancel, shown
+/// where they were made until a search returns results.
+class _SentRequests extends StatelessWidget {
+  const _SentRequests({
+    required this.controller,
+    required this.requests,
+    required this.message,
+    required this.padding,
+    required this.shrinkWrap,
+  });
+
+  final FriendsFeatureState controller;
+  final List<FriendRequest> requests;
+  final String message;
+  final EdgeInsets padding;
+  final bool shrinkWrap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      shrinkWrap: shrinkWrap,
+      padding: padding.copyWith(top: 0, bottom: AppTokens.space16),
+      children: [
+        FriendSectionLabel(
+          text: '${AppCopy.text('uie28dfb9f')} · ${requests.length}',
+        ),
+        FriendGroupCard(
+          children: [
+            for (final request in requests)
+              OutgoingRequestTile(
+                request: request,
+                onCancel: () => controller.cancelOutgoingRequest(request),
+              ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: AppTokens.space24),
+          child: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: AppTokens.body.copyWith(
+              fontSize: 15,
+              color: AppTokens.mutedTextFor(context),
+            ),
+          ),
+        ),
       ],
     );
   }

@@ -99,7 +99,6 @@ Scanned: 868 files under `lib/`
 - `lib/core/widgets/app_stat_card.dart` — UI Widget(s)
 - `lib/core/widgets/app_status_badge.dart` — UI Widget(s)
 - `lib/core/widgets/app_status_chip.dart` — UI Widget(s)
-- `lib/core/widgets/app_tab_bar.dart` — UI Widget(s)
 - `lib/core/widgets/app_text_field.dart` — UI Widget(s)
 - `lib/core/widgets/app_text_scale_limiter.dart` — UI Widget(s)
 - `lib/core/widgets/app_toast.dart` — UI Widget(s)
@@ -703,9 +702,9 @@ Scanned: 868 files under `lib/`
 - `lib/features/friends/services/friends/presence/friends_service_visibility.dart` — Service: business logic or system integration
 - `lib/features/friends/services/friends/profiles/friends_service_profiles.dart` — Service: business logic or system integration
 - `lib/features/friends/widgets/friends_header.dart` — UI Widget(s)
+- `lib/features/friends/widgets/requests/incoming_requests.dart` — UI Widget(s)
+- `lib/features/friends/widgets/requests/request_bulk_actions.dart` — UI Widget(s)
 - `lib/features/friends/widgets/tabs/friends_tab.dart` — UI Widget(s)
-- `lib/features/friends/widgets/tabs/requests_tab.dart` — UI Widget(s)
-- `lib/features/friends/widgets/tabs/requests_tab_helpers.dart` — UI Widget(s)
 - `lib/features/friends/widgets/sheets/friend_detail_actions.dart` — UI Widget(s)
 - `lib/features/friends/widgets/sheets/friend_detail_sheet.dart` — UI Widget(s)
 - `lib/features/friends/widgets/sheets/friend_detail_stats.dart` — UI Widget(s)

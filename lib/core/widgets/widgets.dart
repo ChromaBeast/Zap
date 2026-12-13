@@ -42,7 +42,6 @@ export 'app_status_badge.dart';
 export 'app_stat_card.dart';
 export 'app_status_chip.dart';
 export 'app_tone_pill.dart';
-export 'app_tab_bar.dart';
 export 'app_text_field.dart';
 export 'app_toast.dart';
 export 'app_toggle.dart';

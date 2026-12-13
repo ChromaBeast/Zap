@@ -198,7 +198,6 @@
   "uif955511d": "Buscar personas",
   "ui6e1e19e9": "Buscar por usuario o correo",
   "ui63cc7b7a": "Amigos",
-  "ui65720d51": "Gestiona tus conexiones y solicitudes",
   "ui47a22ca6": "Solicitud de amistad enviada",
   "ui499ffd12": "Nueva solicitud de amistad",
   "uie3932ed8": "{p0} te ha enviado una solicitud de amistad.",
@@ -1345,5 +1344,8 @@
   },
   "connectionAdvancedIntro": "Elige Auto, Cerca o Internet al enviar. Zap recuerda tu elección. Estas opciones se aplican a las conexiones por internet.",
   "connectionAdvancedSubtitle": "Relé de privacidad y servidores personalizados",
-  "uia475d9f3": "Ver todo"
+  "uia475d9f3": "Ver todo",
+  "uiFriendRequestsTitle": "Solicitudes de amistad",
+  "uiFriendRequestsCountOne": "1 solicitud de amistad",
+  "uiFriendRequestsCountOther": "{p0} solicitudes de amistad"
 }

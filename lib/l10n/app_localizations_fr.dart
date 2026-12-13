@@ -660,9 +660,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ui63cc7b7a => 'Amis';
 
   @override
-  String get ui65720d51 => 'Gérez vos connexions et vos demandes';
-
-  @override
   String get ui47a22ca6 => 'Demande d’ami envoyée';
 
   @override
@@ -4217,4 +4214,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get uia475d9f3 => 'Tout voir';
+
+  @override
+  String get uiFriendRequestsTitle => 'Demandes d’ami';
+
+  @override
+  String get uiFriendRequestsCountOne => '1 demande d’ami';
+
+  @override
+  String uiFriendRequestsCountOther(String p0) {
+    return '$p0 demandes d’ami';
+  }
 }
