@@ -1037,16 +1037,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get uic9d7cf4d => 'エクスプローラーの「送る」メニューにZapを追加';
 
   @override
-  String get uia61983c1 => '転送完了';
-
-  @override
-  String get uie72ef35f => 'ファイルの完了を通知';
-
-  @override
   String get uic07e2bc4 => '転送リクエスト';
-
-  @override
-  String get ui23d195e1 => 'ファイルの受信を通知';
 
   @override
   String get uid40ba662 => '効果音';
@@ -1059,12 +1050,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get uic21b5ad6 => 'タップや結果に応じて振動';
-
-  @override
-  String get uiecb1db73 => 'おやすみ時間と例外';
-
-  @override
-  String get ui442ba761 => 'おやすみ時間を設定し、フレンドごとに通知を設定';
 
   @override
   String get uib9d1cbf9 => 'ユーザー名検索、メールの公開範囲、招待、ブロックしたユーザー';
@@ -1193,47 +1178,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ui9eedccd0 => 'この現地時間帯はすべての通知をオフにします。';
 
   @override
-  String get uia5605bc0 => '開始（HH:mm）';
-
-  @override
-  String get uid596144d => '終了（HH:mm）';
-
-  @override
-  String get uic08934ed => 'おやすみ時間をクリア';
-
-  @override
-  String get uia61b1804 => '時間帯を保存';
-
-  @override
-  String get ui79d57a06 => '詳細な例外設定';
-
-  @override
-  String get uiea0dd92d => 'フレンドごと・デバイスごとの例外設定を有効にします。';
-
-  @override
-  String get ui2eed3132 => 'フレンドごとの例外';
-
-  @override
-  String get ui99605347 => '連絡先ごとの通知ルールを許可します。';
-
-  @override
-  String get ui25d3a27d => 'フレンドのルールを管理';
-
-  @override
-  String ui8d39bbdf(String p0) {
-    return '$p0 件設定済み';
-  }
-
-  @override
-  String get ui5c7cd9d8 => 'デバイスごとの例外';
-
-  @override
-  String get ui3e9afb6a => '送信先デバイスごとの通知ルールを許可します。';
-
-  @override
-  String get ui97aa1d3 => 'デバイスのルールを管理';
-
-  @override
   String get ui760aaee6 => '通知を有効にしました';
 
   @override
@@ -1241,18 +1185,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get uif66eef1d => '通知設定を保存できませんでした';
-
-  @override
-  String get uid5487daf => 'フレンドの通知ルール';
-
-  @override
-  String get uif998f5a9 => 'デバイスの通知ルール';
-
-  @override
-  String get ui340586f3 => 'リクエスト';
-
-  @override
-  String get uieb58d4c7 => '完了';
 
   @override
   String get uifff00206 => 'ユーザー名やメールでの検出、リクエスト、ブロックを管理';
@@ -2974,9 +2906,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ui6e3c0713 => '背景色を選択';
 
   @override
-  String get uif9528907 => 'システムの権限は、下の3つの通知カテゴリとは別に管理します。';
-
-  @override
   String get ui97c1cc57 => 'システム通知は現在ブロックされています。権限が戻るとこれらの設定が適用されます。';
 
   @override
@@ -3744,10 +3673,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String get uiTurnOnNotifications => '通知をオンにする';
 
   @override
-  String get uiOpenSystemSettings => 'システム設定を開く';
+  String get uiNotificationsSummaryOn => 'オン';
 
   @override
-  String get uiNoDevicesFound => 'デバイスが見つかりません';
+  String get uiNotificationsSummaryOff => 'オフ';
+
+  @override
+  String uiNotificationsSummaryQuiet(String p0, String p1, String p2) {
+    return '$p0 · おやすみ $p1–$p2';
+  }
+
+  @override
+  String get uiQuietHoursStarts => '開始';
+
+  @override
+  String get uiQuietHoursEnds => '終了';
+
+  @override
+  String uiFriendNotificationsTitle(String p0) {
+    return '$p0 からの通知';
+  }
+
+  @override
+  String get uiFriendNotificationsBody =>
+      'これらのスイッチは最初はあなたの設定と同じです。変更すると、この友達だけのルールになります。';
+
+  @override
+  String get uiFriendNotificationsReset => '自分の設定を使う';
+
+  @override
+  String get uiOpenSystemSettings => 'システム設定を開く';
 
   @override
   String get uiFriendRequestSent => 'リクエスト送信済み';
@@ -3825,16 +3780,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get uiNoNotificationsBody => '転送の更新や友達リクエストがここに表示されます。';
-
-  @override
-  String uiAlertSettingOn(String p0) {
-    return '$p0：オン';
-  }
-
-  @override
-  String uiAlertSettingOff(String p0) {
-    return '$p0：オフ';
-  }
 
   @override
   String get uiGreetingAnonymous => 'こんにちは';

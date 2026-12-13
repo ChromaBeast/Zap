@@ -1,18 +1,164 @@
 part of 'notification_settings_sheet.dart';
 
+typedef _UpdatePreferences = Future<void> Function({
+  bool? requestAlertsEnabled,
+  bool? progressAlertsEnabled,
+  bool? completionAlertsEnabled,
+});
+
+class _AlertsCard extends StatelessWidget {
+  const _AlertsCard({
+    required this.preferences,
+    required this.feedback,
+    required this.isBusy,
+    required this.updatePreferences,
+    required this.setFeedback,
+  });
+
+  final NotificationPreferencesSnapshot preferences;
+  final FeedbackSettingsState feedback;
+  final bool isBusy;
+  final _UpdatePreferences updatePreferences;
+  final Future<void> Function({bool? sounds, bool? haptics}) setFeedback;
+
+  @override
+  Widget build(BuildContext context) {
+    final divider =
+        Container(height: 1, color: AppTokens.subtleBorderFor(context));
+    return _NotificationPreferenceCard(
+      title: AppCopy.text('ui66fb0320'),
+      subtitle: AppCopy.text('uic663e65c'),
+      children: [
+        _NotificationPreferenceTile(
+          title: AppCopy.text('uie1ff4a96'),
+          subtitle: AppCopy.text('ui87ace084'),
+          value: preferences.requestAlertsEnabled,
+          onChanged: isBusy
+              ? null
+              : (value) => updatePreferences(requestAlertsEnabled: value),
+        ),
+        divider,
+        _NotificationPreferenceTile(
+          title: AppCopy.text('ui84605b6d'),
+          subtitle: AppCopy.text('ui5d8a3798'),
+          value: preferences.progressAlertsEnabled,
+          onChanged: isBusy
+              ? null
+              : (value) => updatePreferences(progressAlertsEnabled: value),
+        ),
+        divider,
+        _NotificationPreferenceTile(
+          title: AppCopy.text('ui970e09a8'),
+          subtitle: AppCopy.text('uibd5cf30d'),
+          value: preferences.completionAlertsEnabled,
+          onChanged: isBusy
+              ? null
+              : (value) => updatePreferences(completionAlertsEnabled: value),
+        ),
+        divider,
+        _NotificationPreferenceTile(
+          title: AppCopy.text('uid40ba662'),
+          subtitle: AppCopy.text('ui9398a773'),
+          value: feedback.soundsEnabled,
+          onChanged: (value) => setFeedback(sounds: value),
+        ),
+        divider,
+        _NotificationPreferenceTile(
+          title: AppCopy.text('uiaf2641f5'),
+          subtitle: AppCopy.text('uic21b5ad6'),
+          value: feedback.hapticsEnabled,
+          onChanged: (value) => setFeedback(haptics: value),
+        ),
+      ],
+    );
+  }
+}
+
+class _QuietHoursCard extends StatelessWidget {
+  const _QuietHoursCard({
+    required this.preferences,
+    required this.isBusy,
+    required this.onEnabledChanged,
+    required this.onPickStart,
+    required this.onPickEnd,
+  });
+
+  final NotificationPreferencesSnapshot preferences;
+  final bool isBusy;
+  final ValueChanged<bool> onEnabledChanged;
+  final VoidCallback onPickStart;
+  final VoidCallback onPickEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final start = parseQuietHoursTime(preferences.quietHoursStart);
+    final end = parseQuietHoursTime(preferences.quietHoursEnd);
+    final enabled = start != null && end != null;
+    return _NotificationPreferenceCard(
+      children: [
+        _NotificationPreferenceTile(
+          title: AppCopy.text('ui721abce4'),
+          subtitle: AppCopy.text('ui9eedccd0'),
+          value: enabled,
+          onChanged: isBusy ? null : onEnabledChanged,
+        ),
+        if (enabled) ...[
+          _QuietHoursTimeRow(
+            label: AppCopy.text('uiQuietHoursStarts'),
+            time: start,
+            onTap: isBusy ? null : onPickStart,
+          ),
+          _QuietHoursTimeRow(
+            label: AppCopy.text('uiQuietHoursEnds'),
+            time: end,
+            onTap: isBusy ? null : onPickEnd,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _QuietHoursTimeRow extends StatelessWidget {
+  const _QuietHoursTimeRow({
+    required this.label,
+    required this.time,
+    required this.onTap,
+  });
+
+  final String label;
+  final TimeOfDay time;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppListTile(
+      leading: const Icon(Icons.schedule_rounded),
+      title: label,
+      trailing: Text(
+        formatQuietHoursTime(context, time),
+        style: AppTokens.titleMd.copyWith(color: AppTokens.accentFor(context)),
+      ),
+      onTap: onTap,
+    );
+  }
+}
+
 class _NotificationPreferenceCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
+  final String? title;
+  final String? subtitle;
   final List<Widget> children;
 
   const _NotificationPreferenceCard({
-    required this.title,
-    required this.subtitle,
+    this.title,
+    this.subtitle,
     required this.children,
   });
 
   @override
   Widget build(BuildContext context) {
+    final title = this.title;
+    final subtitle = this.subtitle;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -24,21 +170,24 @@ class _NotificationPreferenceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: AppTokens.titleMd.copyWith(
-              color: AppTokens.textFor(context),
+          if (title != null)
+            Text(
+              title,
+              style: AppTokens.titleMd.copyWith(
+                color: AppTokens.textFor(context),
+              ),
             ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            style: AppTokens.bodyMd.copyWith(
-              color: AppTokens.mutedTextFor(context),
-              height: 1.4,
+          if (subtitle != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              style: AppTokens.bodyMd.copyWith(
+                color: AppTokens.mutedTextFor(context),
+                height: 1.4,
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
+          ],
+          if (title != null || subtitle != null) const SizedBox(height: 12),
           ...children,
         ],
       ),
@@ -51,14 +200,12 @@ class _NotificationPreferenceTile extends StatelessWidget {
   final String subtitle;
   final bool value;
   final ValueChanged<bool>? onChanged;
-  final WidgetStateProperty<Icon?>? thumbIcon;
 
   const _NotificationPreferenceTile({
     required this.title,
     required this.subtitle,
     required this.value,
     required this.onChanged,
-    this.thumbIcon,
   });
 
   @override
@@ -70,109 +217,6 @@ class _NotificationPreferenceTile extends StatelessWidget {
         subtitle: subtitle,
         value: value,
         onChanged: onChanged,
-      ),
-    );
-  }
-}
-
-class _OverrideEditorTile extends StatefulWidget {
-  const _OverrideEditorTile({
-    required this.title,
-    required this.subtitle,
-    required this.initial,
-    required this.onChanged,
-  });
-
-  final String title;
-  final String subtitle;
-  final NotificationPreferenceOverride? initial;
-  final ValueChanged<NotificationPreferenceOverride> onChanged;
-
-  @override
-  State<_OverrideEditorTile> createState() => _OverrideEditorTileState();
-}
-
-class _OverrideEditorTileState extends State<_OverrideEditorTile> {
-  bool _request = true;
-  bool _progress = true;
-  bool _completion = true;
-  bool _expanded = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _request = widget.initial?.requestAlertsEnabled ?? true;
-    _progress = widget.initial?.progressAlertsEnabled ?? true;
-    _completion = widget.initial?.completionAlertsEnabled ?? true;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      type: MaterialType.transparency,
-      child: ExpansionTile(
-        initiallyExpanded: _expanded,
-        onExpansionChanged: (value) => setState(() => _expanded = value),
-        tilePadding: EdgeInsets.zero,
-        shape: const Border(),
-        collapsedShape: const Border(),
-        iconColor: AppTokens.mutedTextFor(context),
-        collapsedIconColor: AppTokens.mutedTextFor(context),
-        title: Text(
-          widget.title,
-          style: AppTokens.titleMd.copyWith(color: AppTokens.textFor(context)),
-        ),
-        subtitle: Text(
-          widget.subtitle,
-          style: AppTokens.bodyMd.copyWith(
-            color: AppTokens.mutedTextFor(context),
-          ),
-        ),
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 12, right: 8, bottom: 8),
-            child: AppToggle(
-              label: AppCopy.text('ui340586f3'),
-              value: _request,
-              onChanged: (value) {
-                setState(() => _request = value);
-                _emit();
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(left: 12, right: 8, bottom: 8),
-            child: AppToggle(
-              label: AppCopy.text('ui1a36a166'),
-              value: _progress,
-              onChanged: (value) {
-                setState(() => _progress = value);
-                _emit();
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(left: 12, right: 8, bottom: 8),
-            child: AppToggle(
-              label: AppCopy.text('uieb58d4c7'),
-              value: _completion,
-              onChanged: (value) {
-                setState(() => _completion = value);
-                _emit();
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _emit() {
-    widget.onChanged(
-      NotificationPreferenceOverride(
-        requestAlertsEnabled: _request,
-        progressAlertsEnabled: _progress,
-        completionAlertsEnabled: _completion,
       ),
     );
   }

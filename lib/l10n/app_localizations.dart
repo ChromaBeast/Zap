@@ -2095,29 +2095,11 @@ abstract class AppLocalizations {
   /// **'Add Zap to Explorer’s Send to menu'**
   String get uic9d7cf4d;
 
-  /// No description provided for @uia61983c1.
-  ///
-  /// In en, this message translates to:
-  /// **'Transfer completions'**
-  String get uia61983c1;
-
-  /// No description provided for @uie72ef35f.
-  ///
-  /// In en, this message translates to:
-  /// **'Notify on completed files'**
-  String get uie72ef35f;
-
   /// No description provided for @uic07e2bc4.
   ///
   /// In en, this message translates to:
   /// **'Transfer requests'**
   String get uic07e2bc4;
-
-  /// No description provided for @ui23d195e1.
-  ///
-  /// In en, this message translates to:
-  /// **'Alert on incoming files'**
-  String get ui23d195e1;
 
   /// No description provided for @uid40ba662.
   ///
@@ -2142,18 +2124,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vibration on taps and outcomes'**
   String get uic21b5ad6;
-
-  /// No description provided for @uiecb1db73.
-  ///
-  /// In en, this message translates to:
-  /// **'Quiet hours & overrides'**
-  String get uiecb1db73;
-
-  /// No description provided for @ui442ba761.
-  ///
-  /// In en, this message translates to:
-  /// **'Schedule quiet time and configure per-friend alerts'**
-  String get ui442ba761;
 
   /// No description provided for @uib9d1cbf9.
   ///
@@ -2407,84 +2377,6 @@ abstract class AppLocalizations {
   /// **'Suppress all notifications during this local time window.'**
   String get ui9eedccd0;
 
-  /// No description provided for @uia5605bc0.
-  ///
-  /// In en, this message translates to:
-  /// **'Start (HH:mm)'**
-  String get uia5605bc0;
-
-  /// No description provided for @uid596144d.
-  ///
-  /// In en, this message translates to:
-  /// **'End (HH:mm)'**
-  String get uid596144d;
-
-  /// No description provided for @uic08934ed.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear quiet hours'**
-  String get uic08934ed;
-
-  /// No description provided for @uia61b1804.
-  ///
-  /// In en, this message translates to:
-  /// **'Save window'**
-  String get uia61b1804;
-
-  /// No description provided for @ui79d57a06.
-  ///
-  /// In en, this message translates to:
-  /// **'Advanced overrides'**
-  String get ui79d57a06;
-
-  /// No description provided for @uiea0dd92d.
-  ///
-  /// In en, this message translates to:
-  /// **'Enable per-friend or per-device preference overrides.'**
-  String get uiea0dd92d;
-
-  /// No description provided for @ui2eed3132.
-  ///
-  /// In en, this message translates to:
-  /// **'Per-friend overrides'**
-  String get ui2eed3132;
-
-  /// No description provided for @ui99605347.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow contact-level notification override rules.'**
-  String get ui99605347;
-
-  /// No description provided for @ui25d3a27d.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage friend rules'**
-  String get ui25d3a27d;
-
-  /// No description provided for @ui8d39bbdf.
-  ///
-  /// In en, this message translates to:
-  /// **'{p0} configured'**
-  String ui8d39bbdf(String p0);
-
-  /// No description provided for @ui5c7cd9d8.
-  ///
-  /// In en, this message translates to:
-  /// **'Per-device overrides'**
-  String get ui5c7cd9d8;
-
-  /// No description provided for @ui3e9afb6a.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow target-device specific notification rules.'**
-  String get ui3e9afb6a;
-
-  /// No description provided for @ui97aa1d3.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage device rules'**
-  String get ui97aa1d3;
-
   /// No description provided for @ui760aaee6.
   ///
   /// In en, this message translates to:
@@ -2502,30 +2394,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save notification preferences'**
   String get uif66eef1d;
-
-  /// No description provided for @uid5487daf.
-  ///
-  /// In en, this message translates to:
-  /// **'Friend notification rules'**
-  String get uid5487daf;
-
-  /// No description provided for @uif998f5a9.
-  ///
-  /// In en, this message translates to:
-  /// **'Device notification rules'**
-  String get uif998f5a9;
-
-  /// No description provided for @ui340586f3.
-  ///
-  /// In en, this message translates to:
-  /// **'Requests'**
-  String get ui340586f3;
-
-  /// No description provided for @uieb58d4c7.
-  ///
-  /// In en, this message translates to:
-  /// **'Completion'**
-  String get uieb58d4c7;
 
   /// No description provided for @uifff00206.
   ///
@@ -5749,12 +5617,6 @@ abstract class AppLocalizations {
   /// **'Choose background color'**
   String get ui6e3c0713;
 
-  /// No description provided for @uif9528907.
-  ///
-  /// In en, this message translates to:
-  /// **'Control the system permission separately from the three alert categories below.'**
-  String get uif9528907;
-
   /// No description provided for @ui97c1cc57.
   ///
   /// In en, this message translates to:
@@ -7129,17 +6991,59 @@ abstract class AppLocalizations {
   /// **'Turn on notifications'**
   String get uiTurnOnNotifications;
 
+  /// No description provided for @uiNotificationsSummaryOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get uiNotificationsSummaryOn;
+
+  /// No description provided for @uiNotificationsSummaryOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get uiNotificationsSummaryOff;
+
+  /// No description provided for @uiNotificationsSummaryQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'{p0} · quiet {p1}–{p2}'**
+  String uiNotificationsSummaryQuiet(String p0, String p1, String p2);
+
+  /// No description provided for @uiQuietHoursStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get uiQuietHoursStarts;
+
+  /// No description provided for @uiQuietHoursEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get uiQuietHoursEnds;
+
+  /// No description provided for @uiFriendNotificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications from {p0}'**
+  String uiFriendNotificationsTitle(String p0);
+
+  /// No description provided for @uiFriendNotificationsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These switches start at your own settings. Change one to make a rule just for this friend.'**
+  String get uiFriendNotificationsBody;
+
+  /// No description provided for @uiFriendNotificationsReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my settings'**
+  String get uiFriendNotificationsReset;
+
   /// No description provided for @uiOpenSystemSettings.
   ///
   /// In en, this message translates to:
   /// **'Open system settings'**
   String get uiOpenSystemSettings;
-
-  /// No description provided for @uiNoDevicesFound.
-  ///
-  /// In en, this message translates to:
-  /// **'No devices found'**
-  String get uiNoDevicesFound;
 
   /// No description provided for @uiFriendRequestSent.
   ///
@@ -7278,18 +7182,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transfer updates and friend requests will appear here.'**
   String get uiNoNotificationsBody;
-
-  /// No description provided for @uiAlertSettingOn.
-  ///
-  /// In en, this message translates to:
-  /// **'{p0} on'**
-  String uiAlertSettingOn(String p0);
-
-  /// No description provided for @uiAlertSettingOff.
-  ///
-  /// In en, this message translates to:
-  /// **'{p0} off'**
-  String uiAlertSettingOff(String p0);
 
   /// No description provided for @uiGreetingAnonymous.
   ///

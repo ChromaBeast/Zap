@@ -1065,16 +1065,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get uic9d7cf4d => 'Tambahkan Zap ke menu Kirim ke di Explorer';
 
   @override
-  String get uia61983c1 => 'Transfer selesai';
-
-  @override
-  String get uie72ef35f => 'Beri tahu saat file selesai';
-
-  @override
   String get uic07e2bc4 => 'Permintaan transfer';
-
-  @override
-  String get ui23d195e1 => 'Peringatkan saat ada file masuk';
 
   @override
   String get uid40ba662 => 'Efek suara';
@@ -1087,13 +1078,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get uic21b5ad6 => 'Getaran saat mengetuk dan saat ada hasil';
-
-  @override
-  String get uiecb1db73 => 'Jam tenang & pengecualian';
-
-  @override
-  String get ui442ba761 =>
-      'Jadwalkan waktu tenang dan atur peringatan per teman';
 
   @override
   String get uib9d1cbf9 =>
@@ -1230,48 +1214,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Senyapkan semua notifikasi selama rentang waktu lokal ini.';
 
   @override
-  String get uia5605bc0 => 'Mulai (HH:mm)';
-
-  @override
-  String get uid596144d => 'Selesai (HH:mm)';
-
-  @override
-  String get uic08934ed => 'Hapus jam tenang';
-
-  @override
-  String get uia61b1804 => 'Simpan rentang waktu';
-
-  @override
-  String get ui79d57a06 => 'Pengecualian lanjutan';
-
-  @override
-  String get uiea0dd92d =>
-      'Aktifkan pengecualian preferensi per teman atau per perangkat.';
-
-  @override
-  String get ui2eed3132 => 'Pengecualian per teman';
-
-  @override
-  String get ui99605347 => 'Izinkan aturan notifikasi per kontak.';
-
-  @override
-  String get ui25d3a27d => 'Kelola aturan teman';
-
-  @override
-  String ui8d39bbdf(String p0) {
-    return '$p0 diatur';
-  }
-
-  @override
-  String get ui5c7cd9d8 => 'Pengecualian per perangkat';
-
-  @override
-  String get ui3e9afb6a => 'Izinkan aturan notifikasi khusus perangkat tujuan.';
-
-  @override
-  String get ui97aa1d3 => 'Kelola aturan perangkat';
-
-  @override
   String get ui760aaee6 => 'Notifikasi diaktifkan';
 
   @override
@@ -1280,18 +1222,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get uif66eef1d => 'Tidak dapat menyimpan preferensi notifikasi';
-
-  @override
-  String get uid5487daf => 'Aturan notifikasi teman';
-
-  @override
-  String get uif998f5a9 => 'Aturan notifikasi perangkat';
-
-  @override
-  String get ui340586f3 => 'Permintaan';
-
-  @override
-  String get uieb58d4c7 => 'Penyelesaian';
 
   @override
   String get uifff00206 =>
@@ -3081,10 +3011,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get ui6e3c0713 => 'Pilih warna latar';
 
   @override
-  String get uif9528907 =>
-      'Kontrol izin sistem secara terpisah dari tiga kategori peringatan di bawah.';
-
-  @override
   String get ui97c1cc57 =>
       'Notifikasi sistem sedang diblokir, jadi preferensi ini akan berlaku setelah izin dipulihkan.';
 
@@ -3887,10 +3813,36 @@ class AppLocalizationsId extends AppLocalizations {
   String get uiTurnOnNotifications => 'Aktifkan notifikasi';
 
   @override
-  String get uiOpenSystemSettings => 'Buka pengaturan sistem';
+  String get uiNotificationsSummaryOn => 'Aktif';
 
   @override
-  String get uiNoDevicesFound => 'Tidak ada perangkat ditemukan';
+  String get uiNotificationsSummaryOff => 'Nonaktif';
+
+  @override
+  String uiNotificationsSummaryQuiet(String p0, String p1, String p2) {
+    return '$p0 · senyap $p1–$p2';
+  }
+
+  @override
+  String get uiQuietHoursStarts => 'Mulai';
+
+  @override
+  String get uiQuietHoursEnds => 'Selesai';
+
+  @override
+  String uiFriendNotificationsTitle(String p0) {
+    return 'Notifikasi dari $p0';
+  }
+
+  @override
+  String get uiFriendNotificationsBody =>
+      'Sakelar ini mengikuti pengaturan Anda. Ubah salah satunya untuk membuat aturan khusus teman ini.';
+
+  @override
+  String get uiFriendNotificationsReset => 'Pakai pengaturan saya';
+
+  @override
+  String get uiOpenSystemSettings => 'Buka pengaturan sistem';
 
   @override
   String get uiFriendRequestSent => 'Permintaan terkirim';
@@ -3971,16 +3923,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get uiNoNotificationsBody =>
       'Pembaruan transfer dan permintaan teman akan muncul di sini.';
-
-  @override
-  String uiAlertSettingOn(String p0) {
-    return '$p0 aktif';
-  }
-
-  @override
-  String uiAlertSettingOff(String p0) {
-    return '$p0 nonaktif';
-  }
 
   @override
   String get uiGreetingAnonymous => 'Halo';

@@ -1068,16 +1068,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get uic9d7cf4d => 'Zap\'i Gezgin\'in Gönder menüsüne ekle';
 
   @override
-  String get uia61983c1 => 'Tamamlanan aktarımlar';
-
-  @override
-  String get uie72ef35f => 'Dosyalar tamamlandığında bildir';
-
-  @override
   String get uic07e2bc4 => 'Aktarım istekleri';
-
-  @override
-  String get ui23d195e1 => 'Gelen dosyalarda uyar';
 
   @override
   String get uid40ba662 => 'Ses efektleri';
@@ -1091,13 +1082,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get uic21b5ad6 => 'Dokunmalarda ve sonuçlarda titreşim';
-
-  @override
-  String get uiecb1db73 => 'Sessiz saatler ve istisnalar';
-
-  @override
-  String get ui442ba761 =>
-      'Sessiz zaman planlayın ve arkadaş bazında uyarıları ayarlayın';
 
   @override
   String get uib9d1cbf9 =>
@@ -1232,48 +1216,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu yerel zaman aralığında tüm bildirimleri susturur.';
 
   @override
-  String get uia5605bc0 => 'Başlangıç (SS:dd)';
-
-  @override
-  String get uid596144d => 'Bitiş (SS:dd)';
-
-  @override
-  String get uic08934ed => 'Sessiz saatleri temizle';
-
-  @override
-  String get uia61b1804 => 'Aralığı kaydet';
-
-  @override
-  String get ui79d57a06 => 'Gelişmiş istisnalar';
-
-  @override
-  String get uiea0dd92d =>
-      'Arkadaş veya cihaz bazında tercih istisnalarını etkinleştirin.';
-
-  @override
-  String get ui2eed3132 => 'Arkadaş bazında istisnalar';
-
-  @override
-  String get ui99605347 => 'Kişi düzeyinde bildirim kurallarına izin verin.';
-
-  @override
-  String get ui25d3a27d => 'Arkadaş kurallarını yönet';
-
-  @override
-  String ui8d39bbdf(String p0) {
-    return '$p0 yapılandırıldı';
-  }
-
-  @override
-  String get ui5c7cd9d8 => 'Cihaz bazında istisnalar';
-
-  @override
-  String get ui3e9afb6a => 'Hedef cihaza özel bildirim kurallarına izin verin.';
-
-  @override
-  String get ui97aa1d3 => 'Cihaz kurallarını yönet';
-
-  @override
   String get ui760aaee6 => 'Bildirimler etkinleştirildi';
 
   @override
@@ -1282,18 +1224,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get uif66eef1d => 'Bildirim tercihleri kaydedilemedi';
-
-  @override
-  String get uid5487daf => 'Arkadaş bildirim kuralları';
-
-  @override
-  String get uif998f5a9 => 'Cihaz bildirim kuralları';
-
-  @override
-  String get ui340586f3 => 'İstekler';
-
-  @override
-  String get uieb58d4c7 => 'Tamamlanma';
 
   @override
   String get uifff00206 =>
@@ -3080,10 +3010,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ui6e3c0713 => 'Arka plan rengi seç';
 
   @override
-  String get uif9528907 =>
-      'Sistem iznini aşağıdaki üç uyarı kategorisinden ayrı olarak yönetin.';
-
-  @override
   String get ui97c1cc57 =>
       'Sistem bildirimleri şu anda engelli; bu tercihler izin geri verildiğinde uygulanacak.';
 
@@ -3882,10 +3808,36 @@ class AppLocalizationsTr extends AppLocalizations {
   String get uiTurnOnNotifications => 'Bildirimleri aç';
 
   @override
-  String get uiOpenSystemSettings => 'Sistem ayarlarını aç';
+  String get uiNotificationsSummaryOn => 'Açık';
 
   @override
-  String get uiNoDevicesFound => 'Cihaz bulunamadı';
+  String get uiNotificationsSummaryOff => 'Kapalı';
+
+  @override
+  String uiNotificationsSummaryQuiet(String p0, String p1, String p2) {
+    return '$p0 · sessiz $p1–$p2';
+  }
+
+  @override
+  String get uiQuietHoursStarts => 'Başlangıç';
+
+  @override
+  String get uiQuietHoursEnds => 'Bitiş';
+
+  @override
+  String uiFriendNotificationsTitle(String p0) {
+    return '$p0 bildirimleri';
+  }
+
+  @override
+  String get uiFriendNotificationsBody =>
+      'Bu anahtarlar kendi ayarlarınla başlar. Yalnızca bu arkadaş için kural oluşturmak üzere birini değiştir.';
+
+  @override
+  String get uiFriendNotificationsReset => 'Ayarlarımı kullan';
+
+  @override
+  String get uiOpenSystemSettings => 'Sistem ayarlarını aç';
 
   @override
   String get uiFriendRequestSent => 'İstek gönderildi';
@@ -3965,16 +3917,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get uiNoNotificationsBody =>
       'Aktarım güncellemeleri ve arkadaşlık istekleri burada görünür.';
-
-  @override
-  String uiAlertSettingOn(String p0) {
-    return '$p0 açık';
-  }
-
-  @override
-  String uiAlertSettingOff(String p0) {
-    return '$p0 kapalı';
-  }
 
   @override
   String get uiGreetingAnonymous => 'Merhaba';

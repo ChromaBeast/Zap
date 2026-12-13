@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +24,25 @@ Future<void> mountProfile(WidgetTester tester, Widget child) async {
     navigatorKey: appRootNavigatorKey,
     home: Scaffold(body: child),
   ));
+  await tester.pumpAndSettle();
+}
+
+/// Mounts [child] in a ProviderScope with a 24-hour clock so times read as "22:00".
+Future<void> mountSheet(WidgetTester tester, Widget child,
+    {ThemeData? theme}) async {
+  tester.view.physicalSize = const Size(900, 1800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(ProviderScope(
+      child: MaterialApp(
+    navigatorKey: appRootNavigatorKey,
+    theme: theme,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+      child: child!,
+    ),
+    home: Scaffold(body: child),
+  )));
   await tester.pumpAndSettle();
 }
 

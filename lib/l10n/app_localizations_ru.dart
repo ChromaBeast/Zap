@@ -1065,16 +1065,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get uic9d7cf4d => 'Добавить Zap в меню «Отправить» Проводника';
 
   @override
-  String get uia61983c1 => 'Завершённые передачи';
-
-  @override
-  String get uie72ef35f => 'Уведомлять о завершении файлов';
-
-  @override
   String get uic07e2bc4 => 'Запросы на передачу';
-
-  @override
-  String get ui23d195e1 => 'Оповещать о входящих файлах';
 
   @override
   String get uid40ba662 => 'Звуковые эффекты';
@@ -1088,13 +1079,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get uic21b5ad6 => 'Вибрация при нажатиях и результатах';
-
-  @override
-  String get uiecb1db73 => 'Тихие часы и исключения';
-
-  @override
-  String get ui442ba761 =>
-      'Задайте тихое время и настройте оповещения для каждого друга';
 
   @override
   String get uib9d1cbf9 =>
@@ -1231,50 +1215,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Отключает все уведомления в этот промежуток местного времени.';
 
   @override
-  String get uia5605bc0 => 'Начало (ЧЧ:мм)';
-
-  @override
-  String get uid596144d => 'Конец (ЧЧ:мм)';
-
-  @override
-  String get uic08934ed => 'Сбросить тихие часы';
-
-  @override
-  String get uia61b1804 => 'Сохранить интервал';
-
-  @override
-  String get ui79d57a06 => 'Расширенные исключения';
-
-  @override
-  String get uiea0dd92d =>
-      'Включите исключения для отдельных друзей или устройств.';
-
-  @override
-  String get ui2eed3132 => 'Исключения для друзей';
-
-  @override
-  String get ui99605347 =>
-      'Разрешить правила уведомлений для отдельных контактов.';
-
-  @override
-  String get ui25d3a27d => 'Правила для друзей';
-
-  @override
-  String ui8d39bbdf(String p0) {
-    return 'Настроено: $p0';
-  }
-
-  @override
-  String get ui5c7cd9d8 => 'Исключения для устройств';
-
-  @override
-  String get ui3e9afb6a =>
-      'Разрешить правила уведомлений для отдельных устройств.';
-
-  @override
-  String get ui97aa1d3 => 'Правила для устройств';
-
-  @override
   String get ui760aaee6 => 'Уведомления включены';
 
   @override
@@ -1283,18 +1223,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get uif66eef1d => 'Не удалось сохранить настройки уведомлений';
-
-  @override
-  String get uid5487daf => 'Правила уведомлений для друзей';
-
-  @override
-  String get uif998f5a9 => 'Правила уведомлений для устройств';
-
-  @override
-  String get ui340586f3 => 'Запросы';
-
-  @override
-  String get uieb58d4c7 => 'Завершение';
 
   @override
   String get uifff00206 =>
@@ -3088,10 +3016,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ui6e3c0713 => 'Выбрать цвет фона';
 
   @override
-  String get uif9528907 =>
-      'Системное разрешение управляется отдельно от трёх категорий оповещений ниже.';
-
-  @override
   String get ui97c1cc57 =>
       'Системные уведомления сейчас заблокированы, поэтому эти настройки начнут действовать после восстановления разрешения.';
 
@@ -3891,10 +3815,36 @@ class AppLocalizationsRu extends AppLocalizations {
   String get uiTurnOnNotifications => 'Включить уведомления';
 
   @override
-  String get uiOpenSystemSettings => 'Открыть настройки системы';
+  String get uiNotificationsSummaryOn => 'Вкл.';
 
   @override
-  String get uiNoDevicesFound => 'Устройства не найдены';
+  String get uiNotificationsSummaryOff => 'Выкл.';
+
+  @override
+  String uiNotificationsSummaryQuiet(String p0, String p1, String p2) {
+    return '$p0 · тишина $p1–$p2';
+  }
+
+  @override
+  String get uiQuietHoursStarts => 'Начало';
+
+  @override
+  String get uiQuietHoursEnds => 'Конец';
+
+  @override
+  String uiFriendNotificationsTitle(String p0) {
+    return 'Уведомления от $p0';
+  }
+
+  @override
+  String get uiFriendNotificationsBody =>
+      'Сначала эти переключатели повторяют ваши настройки. Измените любой, чтобы задать правило только для этого друга.';
+
+  @override
+  String get uiFriendNotificationsReset => 'Использовать мои настройки';
+
+  @override
+  String get uiOpenSystemSettings => 'Открыть настройки системы';
 
   @override
   String get uiFriendRequestSent => 'Запрос отправлен';
@@ -3975,16 +3925,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get uiNoNotificationsBody =>
       'Здесь появятся обновления передач и запросы в друзья.';
-
-  @override
-  String uiAlertSettingOn(String p0) {
-    return '$p0: вкл.';
-  }
-
-  @override
-  String uiAlertSettingOff(String p0) {
-    return '$p0: выкл.';
-  }
 
   @override
   String get uiGreetingAnonymous => 'Привет';

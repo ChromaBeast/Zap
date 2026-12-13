@@ -1033,16 +1033,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get uic9d7cf4d => '将 Zap 添加到资源管理器的“发送到”菜单';
 
   @override
-  String get uia61983c1 => '传输完成';
-
-  @override
-  String get uie72ef35f => '文件完成时通知';
-
-  @override
   String get uic07e2bc4 => '传输请求';
-
-  @override
-  String get ui23d195e1 => '有文件传入时提醒';
 
   @override
   String get uid40ba662 => '音效';
@@ -1055,12 +1046,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get uic21b5ad6 => '点击和结果时振动';
-
-  @override
-  String get uiecb1db73 => '免打扰时段与例外';
-
-  @override
-  String get ui442ba761 => '安排免打扰时段，并按好友设置提醒';
 
   @override
   String get uib9d1cbf9 => '用户名搜索、邮箱可见性、邀请和已屏蔽用户';
@@ -1189,47 +1174,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ui9eedccd0 => '在此本地时间段内静音所有通知。';
 
   @override
-  String get uia5605bc0 => '开始（HH:mm）';
-
-  @override
-  String get uid596144d => '结束（HH:mm）';
-
-  @override
-  String get uic08934ed => '清除免打扰时段';
-
-  @override
-  String get uia61b1804 => '保存时段';
-
-  @override
-  String get ui79d57a06 => '高级例外';
-
-  @override
-  String get uiea0dd92d => '启用按好友或按设备的偏好例外。';
-
-  @override
-  String get ui2eed3132 => '按好友例外';
-
-  @override
-  String get ui99605347 => '允许按联系人设置通知规则。';
-
-  @override
-  String get ui25d3a27d => '管理好友规则';
-
-  @override
-  String ui8d39bbdf(String p0) {
-    return '已配置 $p0 项';
-  }
-
-  @override
-  String get ui5c7cd9d8 => '按设备例外';
-
-  @override
-  String get ui3e9afb6a => '允许为特定目标设备设置通知规则。';
-
-  @override
-  String get ui97aa1d3 => '管理设备规则';
-
-  @override
   String get ui760aaee6 => '通知已开启';
 
   @override
@@ -1237,18 +1181,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get uif66eef1d => '无法保存通知偏好';
-
-  @override
-  String get uid5487daf => '好友通知规则';
-
-  @override
-  String get uif998f5a9 => '设备通知规则';
-
-  @override
-  String get ui340586f3 => '请求';
-
-  @override
-  String get uieb58d4c7 => '完成';
 
   @override
   String get uifff00206 => '控制用户名和邮箱发现、请求及屏蔽';
@@ -2965,9 +2897,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ui6e3c0713 => '选择背景颜色';
 
   @override
-  String get uif9528907 => '系统权限与下方三类提醒分开控制。';
-
-  @override
   String get ui97c1cc57 => '系统通知当前被禁止，权限恢复后这些偏好才会生效。';
 
   @override
@@ -3728,10 +3657,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get uiTurnOnNotifications => '开启通知';
 
   @override
-  String get uiOpenSystemSettings => '打开系统设置';
+  String get uiNotificationsSummaryOn => '开启';
 
   @override
-  String get uiNoDevicesFound => '未找到设备';
+  String get uiNotificationsSummaryOff => '关闭';
+
+  @override
+  String uiNotificationsSummaryQuiet(String p0, String p1, String p2) {
+    return '$p0 · 免打扰 $p1–$p2';
+  }
+
+  @override
+  String get uiQuietHoursStarts => '开始';
+
+  @override
+  String get uiQuietHoursEnds => '结束';
+
+  @override
+  String uiFriendNotificationsTitle(String p0) {
+    return '来自 $p0 的通知';
+  }
+
+  @override
+  String get uiFriendNotificationsBody => '这些开关默认与你的设置一致。更改任意一项即可为这位好友单独设置规则。';
+
+  @override
+  String get uiFriendNotificationsReset => '使用我的设置';
+
+  @override
+  String get uiOpenSystemSettings => '打开系统设置';
 
   @override
   String get uiFriendRequestSent => '已发送请求';
@@ -3809,16 +3763,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get uiNoNotificationsBody => '传输动态和好友请求会显示在这里。';
-
-  @override
-  String uiAlertSettingOn(String p0) {
-    return '$p0：开';
-  }
-
-  @override
-  String uiAlertSettingOff(String p0) {
-    return '$p0：关';
-  }
 
   @override
   String get uiGreetingAnonymous => '你好';

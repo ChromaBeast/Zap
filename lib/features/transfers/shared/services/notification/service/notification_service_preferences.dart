@@ -20,9 +20,7 @@ extension NotificationServicePreferences on NotificationService {
     String? quietHoursStart,
     String? quietHoursEnd,
     bool? friendOverridesEnabled,
-    bool? deviceOverridesEnabled,
     Map<String, NotificationPreferenceOverride>? friendOverrides,
-    Map<String, NotificationPreferenceOverride>? deviceOverrides,
     bool clearQuietHours = false,
   }) async {
     final store = NotificationPreferencesStore(storage: _storage);
@@ -34,9 +32,7 @@ extension NotificationServicePreferences on NotificationService {
       quietHoursStart: quietHoursStart,
       quietHoursEnd: quietHoursEnd,
       friendOverridesEnabled: friendOverridesEnabled,
-      deviceOverridesEnabled: deviceOverridesEnabled,
       friendOverrides: friendOverrides,
-      deviceOverrides: deviceOverrides,
       clearQuietHours: clearQuietHours,
     );
     await store.write(next);
@@ -64,16 +60,13 @@ extension NotificationServicePreferences on NotificationService {
     }
   }
 
+  /// The rule set from this friend's menu; null when none is in force.
   NotificationPreferenceOverride? friendOverride(String friendUserId) {
     final key = friendUserId.trim();
     if (key.isEmpty) return null;
-    return notificationPreferences.friendOverrides[key];
-  }
-
-  NotificationPreferenceOverride? deviceOverride(String deviceId) {
-    final key = deviceId.trim();
-    if (key.isEmpty) return null;
-    return notificationPreferences.deviceOverrides[key];
+    final preferences = notificationPreferences;
+    if (!preferences.friendOverridesEnabled) return null;
+    return preferences.friendOverrides[key];
   }
 
   Future<void> upsertFriendOverride(
@@ -83,15 +76,20 @@ extension NotificationServicePreferences on NotificationService {
     final key = friendUserId.trim();
     if (key.isEmpty) return;
     final current = notificationPreferences;
+    // Rules once saved behind the old "Per-friend overrides" switch while it
+    // was off were never in force; drop them rather than turn them on.
     final next = Map<String, NotificationPreferenceOverride>.from(
-      current.friendOverrides,
+      current.friendOverridesEnabled ? current.friendOverrides : const {},
     );
     if (override.isEmpty) {
       next.remove(key);
     } else {
       next[key] = override;
     }
-    await updateNotificationPreferences(friendOverrides: next);
+    await updateNotificationPreferences(
+      friendOverridesEnabled: true,
+      friendOverrides: next,
+    );
   }
 
   Future<void> removeFriendOverride(String friendUserId) async {
@@ -103,35 +101,6 @@ extension NotificationServicePreferences on NotificationService {
       current.friendOverrides,
     )..remove(key);
     await updateNotificationPreferences(friendOverrides: next);
-  }
-
-  Future<void> upsertDeviceOverride(
-    String deviceId,
-    NotificationPreferenceOverride override,
-  ) async {
-    final key = deviceId.trim();
-    if (key.isEmpty) return;
-    final current = notificationPreferences;
-    final next = Map<String, NotificationPreferenceOverride>.from(
-      current.deviceOverrides,
-    );
-    if (override.isEmpty) {
-      next.remove(key);
-    } else {
-      next[key] = override;
-    }
-    await updateNotificationPreferences(deviceOverrides: next);
-  }
-
-  Future<void> removeDeviceOverride(String deviceId) async {
-    final key = deviceId.trim();
-    if (key.isEmpty) return;
-    final current = notificationPreferences;
-    if (!current.deviceOverrides.containsKey(key)) return;
-    final next = Map<String, NotificationPreferenceOverride>.from(
-      current.deviceOverrides,
-    )..remove(key);
-    await updateNotificationPreferences(deviceOverrides: next);
   }
 }
 
@@ -155,24 +124,10 @@ bool _shouldDisplayNotificationPayload(
       preferences.friendOverrides[peerUserId.trim()],
     _ => null,
   };
-  final deviceOverride = switch (payload) {
-    TransferRequestNotificationPayload(:final senderDeviceId)
-        when preferences.deviceOverridesEnabled &&
-            senderDeviceId != null &&
-            senderDeviceId.trim().isNotEmpty =>
-      preferences.deviceOverrides[senderDeviceId.trim()],
-    TransferActivityNotificationPayload(:final peerDeviceId)
-        when preferences.deviceOverridesEnabled &&
-            peerDeviceId != null &&
-            peerDeviceId.trim().isNotEmpty =>
-      preferences.deviceOverrides[peerDeviceId.trim()],
-    _ => null,
-  };
   if (payload is TransferRequestNotificationPayload) {
     return _resolveOverrideForCategory(
       baseValue: preferences.requestAlertsEnabled,
       friendOverride: friendOverride?.requestAlertsEnabled,
-      deviceOverride: deviceOverride?.requestAlertsEnabled,
     );
   }
   if (payload is TransferActivityNotificationPayload) {
@@ -182,13 +137,9 @@ bool _shouldDisplayNotificationPayload(
     final friend = payload.isComplete
         ? friendOverride?.completionAlertsEnabled
         : friendOverride?.progressAlertsEnabled;
-    final device = payload.isComplete
-        ? deviceOverride?.completionAlertsEnabled
-        : deviceOverride?.progressAlertsEnabled;
     return _resolveOverrideForCategory(
       baseValue: base,
       friendOverride: friend,
-      deviceOverride: device,
     );
   }
   return true;
@@ -197,12 +148,8 @@ bool _shouldDisplayNotificationPayload(
 bool _resolveOverrideForCategory({
   required bool baseValue,
   bool? friendOverride,
-  bool? deviceOverride,
-}) {
-  if (deviceOverride != null) return deviceOverride;
-  if (friendOverride != null) return friendOverride;
-  return baseValue;
-}
+}) =>
+    friendOverride ?? baseValue;
 
 bool _isWithinQuietHours(NotificationPreferencesSnapshot preferences) {
   final start = _parseQuietHour(preferences.quietHoursStart);

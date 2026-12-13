@@ -457,16 +457,11 @@
   "ui3a50cdbd": "When closing Zap",
   "uibf2098b8": "Start with Windows",
   "uic9d7cf4d": "Add Zap to Explorer’s Send to menu",
-  "uia61983c1": "Transfer completions",
-  "uie72ef35f": "Notify on completed files",
   "uic07e2bc4": "Transfer requests",
-  "ui23d195e1": "Alert on incoming files",
   "uid40ba662": "Sound effects",
   "ui9398a773": "Play a cue when transfers finish or fail",
   "uiaf2641f5": "Haptic feedback",
   "uic21b5ad6": "Vibration on taps and outcomes",
-  "uiecb1db73": "Quiet hours & overrides",
-  "ui442ba761": "Schedule quiet time and configure per-friend alerts",
   "uib9d1cbf9": "Username search, email visibility, invites & blocked users",
   "uia2e83a6c": "Configure permissions and options",
   "uid3dc12ac": "Contact support",
@@ -509,33 +504,9 @@
   "uibd5cf30d": "Shows a final alert when the transfer finishes.",
   "ui721abce4": "Quiet hours",
   "ui9eedccd0": "Suppress all notifications during this local time window.",
-  "uia5605bc0": "Start (HH:mm)",
-  "uid596144d": "End (HH:mm)",
-  "uic08934ed": "Clear quiet hours",
-  "uia61b1804": "Save window",
-  "ui79d57a06": "Advanced overrides",
-  "uiea0dd92d": "Enable per-friend or per-device preference overrides.",
-  "ui2eed3132": "Per-friend overrides",
-  "ui99605347": "Allow contact-level notification override rules.",
-  "ui25d3a27d": "Manage friend rules",
-  "ui8d39bbdf": "{p0} configured",
-  "@ui8d39bbdf": {
-    "placeholders": {
-      "p0": {
-        "type": "String"
-      }
-    }
-  },
-  "ui5c7cd9d8": "Per-device overrides",
-  "ui3e9afb6a": "Allow target-device specific notification rules.",
-  "ui97aa1d3": "Manage device rules",
   "ui760aaee6": "Notifications enabled",
   "ui43bcacf1": "Notifications are still off. You can enable them later in system settings.",
   "uif66eef1d": "Could not save notification preferences",
-  "uid5487daf": "Friend notification rules",
-  "uif998f5a9": "Device notification rules",
-  "ui340586f3": "Requests",
-  "uieb58d4c7": "Completion",
   "uifff00206": "Control username and email discovery, requests, and blocks",
   "uiedfc4af6": "No username set",
   "uia9ac1cbb": "Find me by username",
@@ -1460,7 +1431,6 @@
   "uief198661": "Quit app",
   "uib4bb78d9": "Choose avatar",
   "ui6e3c0713": "Choose background color",
-  "uif9528907": "Control the system permission separately from the three alert categories below.",
   "ui97c1cc57": "System notifications are currently blocked, so these preferences will apply once permission is restored.",
   "ui83fd046f": "Email search visibility",
   "ui1fc1a882": "Blocked people",
@@ -1963,8 +1933,35 @@
   "uiPresenceOnline": "You appear online to friends",
   "uiPresenceOffline": "You now appear offline",
   "uiTurnOnNotifications": "Turn on notifications",
+  "uiNotificationsSummaryOn": "On",
+  "uiNotificationsSummaryOff": "Off",
+  "uiNotificationsSummaryQuiet": "{p0} · quiet {p1}–{p2}",
+  "@uiNotificationsSummaryQuiet": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      },
+      "p1": {
+        "type": "String"
+      },
+      "p2": {
+        "type": "String"
+      }
+    }
+  },
+  "uiQuietHoursStarts": "Starts",
+  "uiQuietHoursEnds": "Ends",
+  "uiFriendNotificationsTitle": "Notifications from {p0}",
+  "@uiFriendNotificationsTitle": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiFriendNotificationsBody": "These switches start at your own settings. Change one to make a rule just for this friend.",
+  "uiFriendNotificationsReset": "Use my settings",
   "uiOpenSystemSettings": "Open system settings",
-  "uiNoDevicesFound": "No devices found",
   "uiFriendRequestSent": "Request sent",
   "uiFriendRequestReceived": "Request received",
   "uiNoPendingRequests": "No pending requests",
@@ -2019,22 +2016,6 @@
   "uiFileSendFailed": "File send failed",
   "uiNoNotificationsYet": "No notifications yet",
   "uiNoNotificationsBody": "Transfer updates and friend requests will appear here.",
-  "uiAlertSettingOn": "{p0} on",
-  "@uiAlertSettingOn": {
-    "placeholders": {
-      "p0": {
-        "type": "String"
-      }
-    }
-  },
-  "uiAlertSettingOff": "{p0} off",
-  "@uiAlertSettingOff": {
-    "placeholders": {
-      "p0": {
-        "type": "String"
-      }
-    }
-  },
   "uiGreetingAnonymous": "Hey there",
   "uiGreetingNamed": "Hey, {p0}",
   "@uiGreetingNamed": {
