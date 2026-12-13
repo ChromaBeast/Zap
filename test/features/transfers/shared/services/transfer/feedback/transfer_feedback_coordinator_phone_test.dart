@@ -69,6 +69,10 @@ void main() {
       remote.rows.add(feedbackRow(id, TransferUiPhase.transferring));
     }
     await pumpPhoneSection(tester);
+    // Five running: Home shows only the summary until See all.
+    expect(find.byKey(const ValueKey('item_a')), findsNothing);
+    await tester.tap(find.text('See all'));
+    await tester.pump(const Duration(seconds: 1));
     // Rows past the third are collapsed: no progress card is mounted.
     expect(find.byKey(const ValueKey('item_c')), findsOneWidget);
     expect(find.byKey(const ValueKey('queue_d')), findsOneWidget);

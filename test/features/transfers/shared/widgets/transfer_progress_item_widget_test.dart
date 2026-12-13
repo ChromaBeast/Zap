@@ -53,10 +53,8 @@ void main() {
 
     // Verify file name and percentage
     expect(find.text('dataset.zip'), findsOneWidget);
-    expect(find.text('45%'), findsOneWidget);
-
-    // The card face carries only percent and time left.
-    expect(find.text('About 5 s left'), findsOneWidget);
+    // The card face carries only percent and time left, on one line.
+    expect(find.text('45% · About 5 s left'), findsOneWidget);
     expect(find.textContaining('MB/s'), findsNothing);
     expect(find.textContaining('45.0 MB / 100.0 MB'), findsNothing);
 
@@ -298,7 +296,7 @@ void main() {
     await initTheme(tester);
     await tester.pumpWidget(MaterialApp(
         home: Scaffold(body: TransferProgressItem(transfer: running()))));
-    expect(find.text('Calculating…'), findsOneWidget);
+    expect(find.text('1% · Calculating…'), findsOneWidget);
     expect(find.textContaining('0 s'), findsNothing);
   });
 
@@ -311,9 +309,9 @@ void main() {
                 transfer:
                     running(progress: 0.4, eta: const Duration(seconds: 9))
                         .copyWith(currentSpeedBps: 1024 * 1024)))));
-    expect(find.text('Stalled'), findsNothing);
+    expect(find.text('40% · Stalled'), findsNothing);
     await tester.pump(const Duration(seconds: 6));
-    expect(find.text('Stalled'), findsOneWidget);
+    expect(find.text('40% · Stalled'), findsOneWidget);
     expect(find.text('1.0 MB/s'), findsNothing);
   });
 

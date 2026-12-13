@@ -33,8 +33,11 @@ class _TransferProgressItemMetrics extends StatelessWidget {
             transfer.queuePosition! > 0
         ? AppCopy.text('uiQueuePosition', ['${transfer.queuePosition}'])
         : '';
-    final faceLabel =
-        metrics.etaLabel.isNotEmpty ? metrics.etaLabel : queueLabel;
+    // One line, such as "26% · About 48 s left".
+    final face = [
+      if (!indeterminate) '${(progress * 100).clamp(0, 100).toInt()}%',
+      if (metrics.etaLabel.isNotEmpty) metrics.etaLabel else queueLabel,
+    ].where((part) => part.isNotEmpty).join(' · ');
     final details = metrics.details;
 
     return Column(
@@ -42,25 +45,17 @@ class _TransferProgressItemMetrics extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         const SizedBox(height: AppTokens.space12),
-        if (!indeterminate || faceLabel.isNotEmpty) ...[
+        if (face.isNotEmpty) ...[
           Row(
             children: [
-              if (faceLabel.isNotEmpty)
-                Flexible(
-                  child: _MetricText(
-                    faceLabel,
-                    color: metrics.etaLabel.isNotEmpty ? strongText : muted,
-                  ),
-                ),
-              const Spacer(),
-              if (!indeterminate)
-                _MetricText(
-                  '${(progress * 100).clamp(0, 100).toInt()}%',
+              Expanded(
+                child: _MetricText(
+                  face,
                   color: strongText,
                   fontWeight: FontWeight.w600,
                 ),
-              if (details.isNotEmpty) ...[
-                const SizedBox(width: AppTokens.space4),
+              ),
+              if (details.isNotEmpty)
                 ExcludeSemantics(
                   child: Icon(
                     showDetails
@@ -70,7 +65,6 @@ class _TransferProgressItemMetrics extends StatelessWidget {
                     color: muted,
                   ),
                 ),
-              ],
             ],
           ),
           const SizedBox(height: AppTokens.space4),

@@ -75,11 +75,10 @@ void main() {
     expect(find.text('90.0 MB / 200.0 MB'), findsOneWidget);
   }
 
-  testWidgets('face shows only percent and time left', (tester) async {
+  testWidgets('face is one line: percent and time left', (tester) async {
     await initTheme(tester);
     await pumpCard(tester, sending());
-    expect(find.text('45%'), findsOneWidget);
-    expect(find.text('About 2 min 5 s left'), findsOneWidget);
+    expect(find.text('45% · About 2 min 5 s left'), findsOneWidget);
     expectDetailsHidden();
   });
 
@@ -95,7 +94,7 @@ void main() {
     await tester.tap(find.text('holiday.mov'));
     await tester.pumpAndSettle();
     expectDetailsShown();
-    expect(find.text('About 2 min 5 s left'), findsOneWidget);
+    expect(find.text('45% · About 2 min 5 s left'), findsOneWidget);
     expect(tester.getSemantics(card).hint, 'Hide details');
 
     await tester.tap(find.text('holiday.mov'));
@@ -151,7 +150,7 @@ void main() {
     testWidgets('below 3% the face says Calculating…', (tester) async {
       await initTheme(tester);
       await pumpCard(tester, sending(progress: 0.01));
-      expect(find.text('Calculating…'), findsOneWidget);
+      expect(find.text('1% · Calculating…'), findsOneWidget);
       expect(find.textContaining('left'), findsNothing);
     });
 
@@ -159,11 +158,11 @@ void main() {
         (tester) async {
       await initTheme(tester);
       await pumpCard(tester, sending(eta: Duration.zero));
-      expect(find.text('Calculating…'), findsOneWidget);
+      expect(find.text('45% · Calculating…'), findsOneWidget);
       expect(find.textContaining('0 s'), findsNothing);
 
       await pumpCard(tester, sending(eta: null));
-      expect(find.text('Calculating…'), findsOneWidget);
+      expect(find.text('45% · Calculating…'), findsOneWidget);
     });
 
     testWidgets('queued shows the Queued pill and no time left',
@@ -236,7 +235,7 @@ void main() {
 
       final title = tester.widget<Text>(find.text('holiday.mov'));
       expect(title.style?.color, AppTokens.textFor(context));
-      final eta = tester.widget<Text>(find.text('About 2 min 5 s left'));
+      final eta = tester.widget<Text>(find.text('45% · About 2 min 5 s left'));
       expect(eta.style?.color, AppTokens.accentFor(context));
 
       await tester.tap(find.text('holiday.mov'));
