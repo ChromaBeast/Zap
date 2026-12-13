@@ -1368,5 +1368,6 @@
     }
   },
   "connectionAdvancedIntro": "Escolha Auto, Por perto ou Internet ao enviar. O Zap lembra sua escolha. Estas opções se aplicam a conexões pela internet.",
-  "connectionAdvancedSubtitle": "Relé de privacidade e servidores personalizados"
+  "connectionAdvancedSubtitle": "Relé de privacidade e servidores personalizados",
+  "uia475d9f3": "Ver tudo"
 }

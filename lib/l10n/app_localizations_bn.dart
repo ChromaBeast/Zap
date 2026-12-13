@@ -4213,4 +4213,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get connectionAdvancedSubtitle => 'প্রাইভেসি রিলে ও কাস্টম সার্ভার';
+
+  @override
+  String get uia475d9f3 => 'সব দেখুন';
 }

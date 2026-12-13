@@ -4240,4 +4240,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get connectionAdvancedSubtitle => 'प्राइवेसी रिले और कस्टम सर्वर';
+
+  @override
+  String get uia475d9f3 => 'सभी देखें';
 }

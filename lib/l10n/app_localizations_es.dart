@@ -4275,4 +4275,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get connectionAdvancedSubtitle =>
       'Relé de privacidad y servidores personalizados';
+
+  @override
+  String get uia475d9f3 => 'Ver todo';
 }

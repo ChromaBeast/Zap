@@ -4286,4 +4286,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get connectionAdvancedSubtitle =>
       'Privatsphäre-Relay und eigene Server';
+
+  @override
+  String get uia475d9f3 => 'Alle anzeigen';
 }

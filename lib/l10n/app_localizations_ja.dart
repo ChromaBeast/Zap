@@ -4092,4 +4092,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connectionAdvancedSubtitle => 'プライバシーリレーとカスタムサーバー';
+
+  @override
+  String get uia475d9f3 => 'すべて表示';
 }

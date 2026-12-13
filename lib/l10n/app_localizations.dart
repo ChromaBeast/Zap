@@ -7710,6 +7710,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Privacy relay and custom servers'**
   String get connectionAdvancedSubtitle;
+
+  /// No description provided for @uia475d9f3.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get uia475d9f3;
 }
 
 class _AppLocalizationsDelegate

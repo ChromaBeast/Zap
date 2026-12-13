@@ -1368,5 +1368,6 @@
     }
   },
   "connectionAdvancedIntro": "送信時に自動・近く・インターネットを選べます。Zap は選択を記憶します。ここでの設定はインターネット接続に適用されます。",
-  "connectionAdvancedSubtitle": "プライバシーリレーとカスタムサーバー"
+  "connectionAdvancedSubtitle": "プライバシーリレーとカスタムサーバー",
+  "uia475d9f3": "すべて表示"
 }

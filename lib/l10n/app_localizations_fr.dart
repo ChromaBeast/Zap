@@ -4293,4 +4293,7 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get connectionAdvancedSubtitle =>
       'Relais de confidentialité et serveurs personnalisés';
+
+  @override
+  String get uia475d9f3 => 'Tout voir';
 }

@@ -4236,4 +4236,7 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get connectionAdvancedSubtitle =>
       'Gizlilik aktarıcısı ve özel sunucular';
+
+  @override
+  String get uia475d9f3 => 'Tümünü gör';
 }

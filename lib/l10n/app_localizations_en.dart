@@ -4198,4 +4198,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connectionAdvancedSubtitle => 'Privacy relay and custom servers';
+
+  @override
+  String get uia475d9f3 => 'See all';
 }
