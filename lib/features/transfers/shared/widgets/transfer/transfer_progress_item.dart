@@ -12,7 +12,9 @@ import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/models/transfer_action_kind.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/features/transfers/shared/services/transfer/progress/transfer_progress_helpers.dart';
+import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_pressable.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/utils/transfer_string_utils.dart';
@@ -28,7 +30,16 @@ part 'transfer_progress_item_recovery.dart';
 
 class TransferProgressItem extends StatefulWidget {
   final ActiveTransfer transfer;
-  const TransferProgressItem({super.key, required this.transfer});
+
+  /// Shows bytes, speed and file count without a tap, for a pane that is
+  /// already the transfer's detail view (desktop split).
+  final bool alwaysShowDetails;
+
+  const TransferProgressItem({
+    super.key,
+    required this.transfer,
+    this.alwaysShowDetails = false,
+  });
 
   @override
   State<TransferProgressItem> createState() => _TransferProgressItemState();
@@ -41,6 +52,7 @@ class _TransferProgressItemState extends State<TransferProgressItem> {
   DateTime? _firstMetricAt;
   int? _lastTransferredBytes;
   Timer? _stallTimer;
+  bool _detailsOpen = false;
 
   @override
   void dispose() {
@@ -65,6 +77,7 @@ class _TransferProgressItemState extends State<TransferProgressItem> {
       _sampledMetrics = null;
       _firstMetricAt = null;
       _lastTransferredBytes = null;
+      _detailsOpen = false;
     }
     _recordMetrics(transfer);
   }
@@ -139,6 +152,10 @@ class _TransferProgressItemState extends State<TransferProgressItem> {
   Widget build(BuildContext context) => _TransferProgressContent(
         transfer: _transferForDisplay(widget.transfer),
         etaState: _sampledMetrics?.etaState,
+        showDetails: widget.alwaysShowDetails || _detailsOpen,
+        onToggleDetails: widget.alwaysShowDetails
+            ? null
+            : () => setState(() => _detailsOpen = !_detailsOpen),
       );
 }
 

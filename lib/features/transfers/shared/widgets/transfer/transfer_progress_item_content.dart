@@ -1,11 +1,20 @@
 part of 'transfer_progress_item.dart';
 
 /// Card body for one transfer: header row, live metrics, then the footer.
+/// A running card shows percent and time left; tapping it calls
+/// [onToggleDetails] to reveal bytes, speed and file count.
 class _TransferProgressContent extends StatelessWidget {
-  const _TransferProgressContent({required this.transfer, this.etaState});
+  const _TransferProgressContent({
+    required this.transfer,
+    required this.showDetails,
+    this.onToggleDetails,
+    this.etaState,
+  });
 
   final ActiveTransfer transfer;
   final TransferEtaState? etaState;
+  final bool showDetails;
+  final VoidCallback? onToggleDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -48,11 +57,68 @@ class _TransferProgressContent extends StatelessWidget {
         isQueued ||
         progress >= 1.0 ||
         phase != TransferUiPhase.transferring;
+    final onToggle = showMetrics &&
+            _buildTransferProgressMetrics(transfer, etaState).details.isNotEmpty
+        ? onToggleDetails
+        : null;
 
-    return Semantics(
-      container: true,
+    return _TransferCardShell(
       label: '${transfer.fileName}, ${badge.label}',
       value: '${(progress.clamp(0.0, 1.0) * 100).floor()}%',
+      showDetails: showDetails,
+      onToggleDetails: onToggle,
+      children: [
+        _TransferProgressHeader(
+          transfer: transfer,
+          accentColor: badge.accent,
+          pill: showPill ? badge : null,
+          showClose: cancelAsClose,
+        ),
+        if (showMetrics)
+          _TransferProgressItemMetrics(
+            transfer: transfer,
+            etaState: etaState,
+            accentColor: badge.accent,
+            showDetails: showDetails,
+          ),
+        if (footer.isVisible) ...[
+          const SizedBox(height: AppTokens.space8),
+          footer,
+        ],
+      ],
+    );
+  }
+}
+
+/// Card surface and semantics. With [onToggleDetails] the whole card is a
+/// button that opens or closes the details; buttons inside it still win
+/// their own taps.
+class _TransferCardShell extends StatelessWidget {
+  const _TransferCardShell({
+    required this.label,
+    required this.value,
+    required this.showDetails,
+    required this.onToggleDetails,
+    required this.children,
+  });
+
+  final String label;
+  final String value;
+  final bool showDetails;
+  final VoidCallback? onToggleDetails;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final onToggle = onToggleDetails;
+    final card = Semantics(
+      container: true,
+      button: onToggle != null,
+      hint: onToggle == null
+          ? null
+          : AppCopy.text(showDetails ? 'ui8aa23e3f' : 'uidc152062'),
+      label: label,
+      value: value,
       child: Container(
         padding: const EdgeInsets.all(AppTokens.space16),
         decoration: BoxDecoration(
@@ -61,26 +127,16 @@ class _TransferProgressContent extends StatelessWidget {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _TransferProgressHeader(
-              transfer: transfer,
-              accentColor: badge.accent,
-              pill: showPill ? badge : null,
-              showClose: cancelAsClose,
-            ),
-            if (showMetrics)
-              _TransferProgressItemMetrics(
-                transfer: transfer,
-                etaState: etaState,
-                accentColor: badge.accent,
-              ),
-            if (footer.isVisible) ...[
-              const SizedBox(height: AppTokens.space8),
-              footer,
-            ],
-          ],
+          children: children,
         ),
       ),
+    );
+    if (onToggle == null) return card;
+    return AppPressable(
+      onTap: onToggle,
+      builder: (context,
+              {required hovered, required pressed, required focused}) =>
+          card,
     );
   }
 }

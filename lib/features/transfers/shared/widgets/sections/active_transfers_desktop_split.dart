@@ -52,6 +52,7 @@ class _ActiveTransfersDesktopSplitState
           child: TransferProgressItem(
             key: ValueKey('selected_${selected.id}'),
             transfer: selected,
+            alwaysShowDetails: true,
           ),
         ),
       ],

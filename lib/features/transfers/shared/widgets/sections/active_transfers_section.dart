@@ -31,6 +31,9 @@ class ActiveTransfersSection extends StatefulWidget {
 class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
   bool _isActivated = false;
 
+  /// Set by See all when the phone list is collapsed to the summary card.
+  bool _showAll = false;
+
   @override
   void initState() {
     super.initState();
@@ -67,6 +70,13 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
 
       final sorted = orderActiveTransfers(combined);
       final running = sorted.where((t) => !t.phase.isTerminal).length;
+      final compactQueue =
+          !appUsesTwoPaneLayout(MediaQuery.sizeOf(context).width);
+      if (running < _summaryOnlyFrom) _showAll = false;
+      // A busy phone Home shows the summary card, not one card per file.
+      final collapsed =
+          compactQueue && running >= _summaryOnlyFrom && !_showAll;
+      final listed = collapsed ? summaryOnlyVisibleTransfers(sorted) : sorted;
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,12 +87,19 @@ class _ActiveTransfersSectionState extends State<ActiveTransfersSection> {
           // With two or more running, the summary card is the heading.
           if (running < 2) HomeSectionHeader(title: AppCopy.text('ui9a76fea7')),
           ActiveTransfersSummary(transfers: sorted),
-          const SizedBox(height: AppTokens.space12),
-          _TransferGroupList(
-            transfers: sorted,
-            compactQueue:
-                !appUsesTwoPaneLayout(MediaQuery.sizeOf(context).width),
-          ),
+          if (collapsed)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                key: const ValueKey('active_transfers_see_all'),
+                onPressed: () => setState(() => _showAll = true),
+                child: Text(AppCopy.text('uia475d9f3')),
+              ),
+            )
+          else
+            const SizedBox(height: AppTokens.space12),
+          if (listed.isNotEmpty)
+            _TransferGroupList(transfers: listed, compactQueue: compactQueue),
           const SizedBox(height: AppTokens.space20),
         ],
       );
@@ -102,6 +119,20 @@ List<ActiveTransfer> orderActiveTransfers(List<ActiveTransfer> transfers) {
     });
   return [for (final entry in ordered) entry.value];
 }
+
+/// Running transfers at which a phone Home shows only the summary card.
+const _summaryOnlyFrom = 3;
+
+/// Rows still listed under the summary card while it stands in for the
+/// rest: only those waiting on the user (Accept, Retry), so a prompt is
+/// never hidden behind See all.
+@visibleForTesting
+List<ActiveTransfer> summaryOnlyVisibleTransfers(
+        List<ActiveTransfer> ordered) =>
+    [
+      for (final t in ordered)
+        if (_orderBand(t) == 0) t
+    ];
 
 int _orderBand(ActiveTransfer transfer) {
   final needsUser = transfer.action != null &&

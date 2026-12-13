@@ -72,6 +72,15 @@ void main() {
       _transfer('plain-failed', TransferUiPhase.failed),
     ]);
     await pump(tester);
+    // Four running: the summary card stands in for them, and only the row
+    // waiting on the user (Retry) stays listed.
+    expect(find.byKey(const ValueKey('item_failed')), findsOneWidget);
+    expect(find.byKey(const ValueKey('item_remote')), findsNothing);
+    expect(find.byKey(const ValueKey('queue_prepare')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('active_transfers_see_all')));
+    await tester.pump(const Duration(seconds: 1));
+    expect(
+        find.byKey(const ValueKey('active_transfers_see_all')), findsNothing);
     // The first three show as full cards, the rest collapse into the queue.
     expect(find.byKey(const ValueKey('item_failed')), findsOneWidget);
     expect(find.byKey(const ValueKey('item_remote')), findsOneWidget);
@@ -85,6 +94,42 @@ void main() {
     expect(find.byKey(const ValueKey('queue_prepare')), findsOneWidget);
     expect(find.text('prepare.txt'), findsWidgets);
     expect(tester.takeException(), isNull);
+  });
+
+  Future<void> pumpPhone(WidgetTester tester, int running) async {
+    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    remote.activeRemoteTransfers.addAll([
+      for (var i = 1; i <= running; i++)
+        _transfer('run$i', TransferUiPhase.transferring),
+    ]);
+    await pump(tester);
+  }
+
+  testWidgets('phone Home keeps a card per transfer for two running',
+      (tester) async {
+    await pumpPhone(tester, 2);
+    expect(find.byKey(const ValueKey('item_run1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('item_run2')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('active_transfers_see_all')), findsNothing);
+  });
+
+  testWidgets('phone Home shows only the summary from three running',
+      (tester) async {
+    await pumpPhone(tester, 3);
+    expect(find.text('3 transfers in progress'), findsOneWidget);
+    expect(find.byKey(const ValueKey('item_run1')), findsNothing);
+    await tester.tap(find.text('See all'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(const ValueKey('item_run1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('item_run3')), findsOneWidget);
+    expect(find.text('See all'), findsNothing);
+    expect(tester.takeException(), isNull);
+    // Let the newly shown cards' entrance animations finish.
+    await tester.pump(const Duration(seconds: 2));
   });
 
   testWidgets('desktop split changes selected transfer details',
