@@ -10,11 +10,16 @@ class HistoryStatusPresentation {
     required this.label,
     required this.color,
     required this.icon,
+    this.isProblem = true,
   });
 
   final String label;
   final Color color;
   final IconData icon;
+
+  /// True when the transfer did not succeed. History rows show a status pill
+  /// only for these; a completed or skipped row needs no label.
+  final bool isProblem;
 }
 
 /// The outcome of a history row; metadata (when present) is more specific
@@ -67,11 +72,13 @@ HistoryStatusPresentation historyStatusPresentationForOutcome(
         label: AppCopy.text('uiec88aab2'),
         color: Colors.green,
         icon: Icons.check_circle_rounded,
+        isProblem: false,
       ),
     TransferOutcome.skipped => HistoryStatusPresentation(
         label: AppCopy.text('ui32d7a557'),
         color: Colors.blueGrey,
         icon: Icons.skip_next_rounded,
+        isProblem: false,
       ),
     TransferOutcome.cancelled => HistoryStatusPresentation(
         label: AppCopy.text('uia62b09bc'),

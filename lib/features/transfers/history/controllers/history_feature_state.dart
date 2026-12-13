@@ -108,9 +108,6 @@ class HistoryFeatureState extends AppFeatureState {
   bool get isNarrowed =>
       searchQuery.value.trim().isNotEmpty || filterState.value.isActive;
 
-  HistoryAnalyticsSnapshot get analytics =>
-      HistoryAnalyticsSnapshot.fromEntries(filteredHistory);
-
   @override
   void onInit() {
     super.onInit();

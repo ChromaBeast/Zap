@@ -1190,18 +1190,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ui87c520ea => 'Veri ve depolama';
 
   @override
-  String get ui2f9e56fd => 'Toplam aktarım';
-
-  @override
-  String get ui8ff341c9 => 'Gönderilen veri';
-
-  @override
-  String get ui1ebf690 => 'Alınan veri';
-
-  @override
-  String get uife7aeb98 => 'Taşınan toplam veri';
-
-  @override
   String get uie54b24e9 => 'Aktarım geçmişini temizle';
 
   @override
@@ -1887,11 +1875,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get ui7d96597f => 'Geçmiş';
-
-  @override
-  String uic25fc0d8(String p0, String p1, String p2) {
-    return '$p0 aktarım  •  $p1 gönderildi  •  $p2 hacim';
-  }
 
   @override
   String get ui3813826e => 'Geçmişi temizle';

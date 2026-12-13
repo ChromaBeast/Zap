@@ -19,7 +19,6 @@ import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/models/friend_request_model.dart';
-import 'package:zap/features/transfers/history/models/history_filter_models.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/models/device_model.dart';
@@ -59,19 +58,6 @@ class PreviewHistoryState extends HistoryFeatureState {
   void onInit() {}
   @override
   void onClose() {}
-
-  // The designs show a 48-transfer history; only the visible rows are real.
-  @override
-  HistoryAnalyticsSnapshot get analytics => const HistoryAnalyticsSnapshot(
-        total: 48,
-        sentCount: 31,
-        receivedCount: 17,
-        totalBytes: 13314398617,
-        successCount: 44,
-        failureCount: 2,
-        trendDeltaCount: 4,
-        trendPercent: 9.0,
-      );
 }
 
 List<TransferHistoryTableData> previewHistory() {

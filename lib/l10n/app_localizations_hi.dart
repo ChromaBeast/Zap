@@ -1185,18 +1185,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get ui87c520ea => 'आधार सामग्री भंडारण';
 
   @override
-  String get ui2f9e56fd => 'कुल स्थानान्तरण';
-
-  @override
-  String get ui8ff341c9 => 'डेटा भेजा गया';
-
-  @override
-  String get ui1ebf690 => 'डाटा प्राप्त हो गया';
-
-  @override
-  String get uife7aeb98 => 'कुल डेटा स्थानांतरित किया गया';
-
-  @override
   String get uie54b24e9 => 'स्थानांतरण इतिहास साफ़ करें';
 
   @override
@@ -1886,11 +1874,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ui7d96597f => 'इतिहास';
-
-  @override
-  String uic25fc0d8(String p0, String p1, String p2) {
-    return '$p0 स्थानान्तरण • $p1 भेजा गया • $p2 वॉल्यूम';
-  }
 
   @override
   String get ui3813826e => 'इतिहास मिटा दें';

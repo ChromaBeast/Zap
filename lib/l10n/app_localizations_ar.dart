@@ -1178,18 +1178,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ui87c520ea => 'البيانات والتخزين';
 
   @override
-  String get ui2f9e56fd => 'إجمالي التحويلات';
-
-  @override
-  String get ui8ff341c9 => 'تم إرسال البيانات';
-
-  @override
-  String get ui1ebf690 => 'تم استلام البيانات';
-
-  @override
-  String get uife7aeb98 => 'تم نقل إجمالي البيانات';
-
-  @override
   String get uie54b24e9 => 'مسح تاريخ النقل';
 
   @override
@@ -1867,11 +1855,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ui7d96597f => 'السجل';
-
-  @override
-  String uic25fc0d8(String p0, String p1, String p2) {
-    return 'عمليات نقل $p0 • تم إرسال $p1 • حجم $p2';
-  }
 
   @override
   String get ui3813826e => 'مسح التاريخ';

@@ -2329,30 +2329,6 @@ abstract class AppLocalizations {
   /// **'Data & Storage'**
   String get ui87c520ea;
 
-  /// No description provided for @ui2f9e56fd.
-  ///
-  /// In en, this message translates to:
-  /// **'Total transfers'**
-  String get ui2f9e56fd;
-
-  /// No description provided for @ui8ff341c9.
-  ///
-  /// In en, this message translates to:
-  /// **'Data sent'**
-  String get ui8ff341c9;
-
-  /// No description provided for @ui1ebf690.
-  ///
-  /// In en, this message translates to:
-  /// **'Data received'**
-  String get ui1ebf690;
-
-  /// No description provided for @uife7aeb98.
-  ///
-  /// In en, this message translates to:
-  /// **'Total data moved'**
-  String get uife7aeb98;
-
   /// No description provided for @uie54b24e9.
   ///
   /// In en, this message translates to:
@@ -3618,12 +3594,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'History'**
   String get ui7d96597f;
-
-  /// No description provided for @uic25fc0d8.
-  ///
-  /// In en, this message translates to:
-  /// **'{p0} transfers  •  {p1} sent  •  {p2} volume'**
-  String uic25fc0d8(String p0, String p1, String p2);
 
   /// No description provided for @ui3813826e.
   ///

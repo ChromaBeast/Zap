@@ -1186,18 +1186,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get ui87c520ea => 'Data & Penyimpanan';
 
   @override
-  String get ui2f9e56fd => 'Total transfer';
-
-  @override
-  String get ui8ff341c9 => 'Data terkirim';
-
-  @override
-  String get ui1ebf690 => 'Data diterima';
-
-  @override
-  String get uife7aeb98 => 'Total data dipindahkan';
-
-  @override
   String get uie54b24e9 => 'Hapus riwayat transfer';
 
   @override
@@ -1882,11 +1870,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get ui7d96597f => 'Riwayat';
-
-  @override
-  String uic25fc0d8(String p0, String p1, String p2) {
-    return '$p0 transfer  •  $p1 terkirim  •  volume $p2';
-  }
 
   @override
   String get ui3813826e => 'Hapus riwayat';

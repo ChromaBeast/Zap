@@ -89,7 +89,7 @@ class HistoryItemWidget extends StatelessWidget {
               const SizedBox(width: AppTokens.space8),
               HistoryItemTrailing(
                 sizeBytes: item.fileSize,
-                statusLabel: presentation.label,
+                statusLabel: presentation.isProblem ? presentation.label : null,
                 tone: historyToneForColor(presentation.color),
               ),
               if (!bulk.enabled)

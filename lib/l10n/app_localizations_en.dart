@@ -1178,18 +1178,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ui87c520ea => 'Data & Storage';
 
   @override
-  String get ui2f9e56fd => 'Total transfers';
-
-  @override
-  String get ui8ff341c9 => 'Data sent';
-
-  @override
-  String get ui1ebf690 => 'Data received';
-
-  @override
-  String get uife7aeb98 => 'Total data moved';
-
-  @override
   String get uie54b24e9 => 'Clear transfer history';
 
   @override
@@ -1871,11 +1859,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ui7d96597f => 'History';
-
-  @override
-  String uic25fc0d8(String p0, String p1, String p2) {
-    return '$p0 transfers  •  $p1 sent  •  $p2 volume';
-  }
 
   @override
   String get ui3813826e => 'Clear history';

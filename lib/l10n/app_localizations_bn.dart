@@ -1181,18 +1181,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get ui87c520ea => 'ডেটা ও স্টোরেজ';
 
   @override
-  String get ui2f9e56fd => 'মোট ট্রান্সফার';
-
-  @override
-  String get ui8ff341c9 => 'পাঠানো ডেটা';
-
-  @override
-  String get ui1ebf690 => 'প্রাপ্ত ডেটা';
-
-  @override
-  String get uife7aeb98 => 'মোট স্থানান্তরিত ডেটা';
-
-  @override
   String get uie54b24e9 => 'ট্রান্সফার ইতিহাস মুছুন';
 
   @override
@@ -1874,11 +1862,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get ui7d96597f => 'ইতিহাস';
-
-  @override
-  String uic25fc0d8(String p0, String p1, String p2) {
-    return '$p0টি ট্রান্সফার  •  $p1 পাঠানো  •  $p2 মোট';
-  }
 
   @override
   String get ui3813826e => 'ইতিহাস মুছুন';

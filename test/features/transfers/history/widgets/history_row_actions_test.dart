@@ -37,7 +37,7 @@ void main() {
     await _pump(tester, HistoryItemWidget(item: item));
     expect(find.textContaining('Sent to Pixel · '), findsOneWidget);
     expect(find.text('1 KB'), findsOneWidget);
-    expect(find.text('Completed'), findsOneWidget);
+    expect(find.text('Completed'), findsNothing);
     for (final action in ['Open', 'Reveal', 'Remove from history']) {
       await tester.tap(find.byTooltip('More actions'));
       await tester.pumpAndSettle();

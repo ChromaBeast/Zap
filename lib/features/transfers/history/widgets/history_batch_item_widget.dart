@@ -79,7 +79,7 @@ class HistoryBatchItemWidget extends StatelessWidget {
               const SizedBox(width: AppTokens.space8),
               HistoryItemTrailing(
                 sizeBytes: totalSize,
-                statusLabel: presentation.label,
+                statusLabel: presentation.isProblem ? presentation.label : null,
                 tone: historyToneForColor(presentation.color),
               ),
             ],

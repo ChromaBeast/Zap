@@ -1149,18 +1149,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ui87c520ea => '数据与存储';
 
   @override
-  String get ui2f9e56fd => '传输总数';
-
-  @override
-  String get ui8ff341c9 => '已发送数据';
-
-  @override
-  String get ui1ebf690 => '已接收数据';
-
-  @override
-  String get uife7aeb98 => '传输数据总量';
-
-  @override
   String get uie54b24e9 => '清除传输历史';
 
   @override
@@ -1826,11 +1814,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ui7d96597f => '历史记录';
-
-  @override
-  String uic25fc0d8(String p0, String p1, String p2) {
-    return '$p0 次传输  •  已发送 $p1  •  总量 $p2';
-  }
 
   @override
   String get ui3813826e => '清除历史记录';

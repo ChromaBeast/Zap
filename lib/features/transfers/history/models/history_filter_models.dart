@@ -1,6 +1,3 @@
-import 'package:zap/shared/database/database.dart';
-import 'package:zap/shared/models/transfer_outcome.dart';
-
 enum HistoryDirectionFilter {
   all,
   sent,
@@ -85,77 +82,6 @@ class HistoryBulkSelectionState {
     return HistoryBulkSelectionState(
       enabled: enabled ?? this.enabled,
       ids: ids ?? this.ids,
-    );
-  }
-}
-
-class HistoryAnalyticsSnapshot {
-  const HistoryAnalyticsSnapshot({
-    required this.total,
-    required this.sentCount,
-    required this.receivedCount,
-    required this.totalBytes,
-    required this.successCount,
-    required this.failureCount,
-    required this.trendDeltaCount,
-    required this.trendPercent,
-  });
-
-  final int total;
-  final int sentCount;
-  final int receivedCount;
-  final int totalBytes;
-  final int successCount;
-  final int failureCount;
-  final int trendDeltaCount;
-  final double trendPercent;
-
-  factory HistoryAnalyticsSnapshot.fromEntries(
-    List<TransferHistoryTableData> entries,
-  ) {
-    var sent = 0;
-    var received = 0;
-    var success = 0;
-    var failed = 0;
-    var bytes = 0;
-    var currentWindowCount = 0;
-    var previousWindowCount = 0;
-    final now = DateTime.now();
-    final currentWindowStart = now.subtract(const Duration(days: 7));
-    final previousWindowStart = now.subtract(const Duration(days: 14));
-    for (final entry in entries) {
-      if (entry.isSender) {
-        sent += 1;
-      } else {
-        received += 1;
-      }
-      bytes += entry.fileSize;
-      final outcome = parseTransferOutcome(entry.status);
-      // Pending or unrecognised rows count toward neither bucket.
-      if (outcome?.isSuccess == true) {
-        success += 1;
-      } else if (outcome != null) {
-        failed += 1;
-      }
-      if (entry.timestamp.isAfter(currentWindowStart)) {
-        currentWindowCount += 1;
-      } else if (entry.timestamp.isAfter(previousWindowStart)) {
-        previousWindowCount += 1;
-      }
-    }
-    final trendDelta = currentWindowCount - previousWindowCount;
-    final trendPercent = previousWindowCount == 0
-        ? (currentWindowCount > 0 ? 100.0 : 0.0)
-        : (trendDelta / previousWindowCount) * 100.0;
-    return HistoryAnalyticsSnapshot(
-      total: entries.length,
-      sentCount: sent,
-      receivedCount: received,
-      totalBytes: bytes,
-      successCount: success,
-      failureCount: failed,
-      trendDeltaCount: trendDelta,
-      trendPercent: trendPercent,
     );
   }
 }
