@@ -8,14 +8,15 @@ import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/state/zap.dart';
 
-class SetupSettingsCard extends StatefulWidget {
-  const SetupSettingsCard({super.key});
+/// The setup-checklist row with its progress, in the Account & help group.
+class SetupSettingsTile extends StatefulWidget {
+  const SetupSettingsTile({super.key});
 
   @override
-  State<SetupSettingsCard> createState() => _SetupSettingsCardState();
+  State<SetupSettingsTile> createState() => _SetupSettingsTileState();
 }
 
-class _SetupSettingsCardState extends State<SetupSettingsCard> {
+class _SetupSettingsTileState extends State<SetupSettingsTile> {
   final PermissionService _permissions = Zap.find<PermissionService>();
   static const _totalSteps = 5;
   int _completeSteps = 0;
@@ -53,33 +54,30 @@ class _SetupSettingsCardState extends State<SetupSettingsCard> {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
-      child: AppSettingsTile(
-        icon: Icons.checklist_rounded,
-        title: AppCopy.text('ui65f50b6b'),
-        subtitle: AppCopy.text('uia2e83a6c'),
-        // A static count reads as status; a tiny partial ring looked like a
-        // spinner that never stopped and had no accessible name.
-        trailing: Semantics(
-          label: AppCopy.text(
-              'ui917dae9', [_completeSteps.toString(), _totalSteps.toString()]),
-          excludeSemantics: true,
-          child: _completeSteps >= _totalSteps
-              ? Icon(Icons.check_circle_rounded,
-                  size: 20, color: AppTokens.successFor(context))
-              : Text(
-                  '$_completeSteps/$_totalSteps',
-                  style: AppTokens.label.copyWith(
-                    color: AppTokens.mutedTextFor(context),
-                  ),
+    return AppSettingsTile(
+      icon: Icons.checklist_rounded,
+      title: AppCopy.text('ui65f50b6b'),
+      subtitle: AppCopy.text('uia2e83a6c'),
+      // A static count reads as status; a tiny partial ring looked like a
+      // spinner that never stopped and had no accessible name.
+      trailing: Semantics(
+        label: AppCopy.text(
+            'ui917dae9', [_completeSteps.toString(), _totalSteps.toString()]),
+        excludeSemantics: true,
+        child: _completeSteps >= _totalSteps
+            ? Icon(Icons.check_circle_rounded,
+                size: 20, color: AppTokens.successFor(context))
+            : Text(
+                '$_completeSteps/$_totalSteps',
+                style: AppTokens.label.copyWith(
+                  color: AppTokens.mutedTextFor(context),
                 ),
-        ),
-        onTap: () async {
-          await context.push(AppRoutes.setupChecklist);
-          _checkProgress();
-        },
+              ),
       ),
+      onTap: () async {
+        await context.push(AppRoutes.setupChecklist);
+        _checkProgress();
+      },
     );
   }
 }

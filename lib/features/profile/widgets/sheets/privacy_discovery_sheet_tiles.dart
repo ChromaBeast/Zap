@@ -31,38 +31,21 @@ class _VisibilityTile extends StatelessWidget {
           ),
         ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 1),
-              child: Icon(
-                selected
-                    ? Icons.radio_button_checked_rounded
-                    : Icons.radio_button_off_rounded,
-                size: 22,
-                color: selected ? accent : AppTokens.mutedTextFor(context),
-              ),
+            Icon(
+              selected
+                  ? Icons.radio_button_checked_rounded
+                  : Icons.radio_button_off_rounded,
+              size: 22,
+              color: selected ? accent : AppTokens.mutedTextFor(context),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    value.label,
-                    style: AppTokens.titleMd.copyWith(
-                      color: AppTokens.textFor(context),
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    value.description,
-                    style: AppTokens.bodyMd.copyWith(
-                      color: AppTokens.mutedTextFor(context),
-                      height: 1.4,
-                    ),
-                  ),
-                ],
+              child: Text(
+                value.label,
+                style: AppTokens.titleMd.copyWith(
+                  color: AppTokens.textFor(context),
+                ),
               ),
             ),
           ],

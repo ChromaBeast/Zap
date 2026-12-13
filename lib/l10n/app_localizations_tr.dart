@@ -643,13 +643,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ui3c2dfe59 => 'Gizli';
 
   @override
-  String get ui9dada1a2 =>
-      'Kişiler e-posta adresinizin başını kullanarak sizi bulabilir.';
-
-  @override
-  String get ui8acc49b4 => 'Profiliniz Kişi Bul e-posta aramasında görünmez.';
-
-  @override
   String get uif955511d => 'Kişi bul';
 
   @override
@@ -912,22 +905,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ui58fd874f => 'Aktarımlar';
 
   @override
-  String get ui9ea4ff9 => 'Bağlantı';
-
-  @override
   String get ui31018b9f => 'Görünüm';
 
   @override
   String get uida76db83 => 'Gizlilik ve keşif';
 
   @override
-  String get uifb84c56c => 'Hesap ve güvenlik';
+  String get uiSettingsPrivacy => 'Gizlilik';
 
   @override
-  String get ui837a3d6 => 'Kurulum';
+  String get uiSettingsAccountHelp => 'Hesap ve yardım';
 
   @override
-  String get ui18916907 => 'Destek ve hakkında';
+  String get uiPrivacySheetSummary =>
+      'Sizi kimlerin bulabileceğini, istek gönderebileceğini ve çevrimiçi görebileceğini seçin.';
 
   @override
   String get uia0c93121 => 'Fotoğraf ve dosya erişimi';
@@ -1226,32 +1217,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get uif66eef1d => 'Bildirim tercihleri kaydedilemedi';
 
   @override
-  String get uifff00206 =>
-      'Kullanıcı adı ve e-postayla keşfi, istekleri ve engellemeleri yönetin';
-
-  @override
   String get uiedfc4af6 => 'Kullanıcı adı ayarlanmadı';
 
   @override
   String get uia9ac1cbb => 'Beni kullanıcı adıyla bul';
 
   @override
-  String get uia70e3092 =>
-      'Kişiler hesabınızı kullanıcı adınızın başıyla bulabilir. Bu, e-posta aramasındaki görünürlüğü değiştirmez.';
-
-  @override
   String get ui1ac70285 => 'Yeni arkadaşlık isteklerini kabul et';
 
   @override
-  String get ui432b5f5c =>
-      'Kişi Bul ve QR\'dan yeni istek almayı durdurmak için kapatın.';
-
-  @override
   String get ui21e3bb05 => 'Çevrimiçi durumumu göster';
-
-  @override
-  String get ui9e3aa962 =>
-      'Zap\'i kullanırken arkadaşlarınıza çevrimdışı görünmek için kapatın.';
 
   @override
   String get ui987c7d5f => 'Engeli kaldır';

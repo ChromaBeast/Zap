@@ -651,14 +651,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ui3c2dfe59 => 'Masqué';
 
   @override
-  String get ui9dada1a2 =>
-      'On peut vous trouver grâce au début de votre adresse e-mail.';
-
-  @override
-  String get ui8acc49b4 =>
-      'Votre profil n’apparaîtra pas dans la recherche par e-mail de Trouver des personnes.';
-
-  @override
   String get uif955511d => 'Trouver des personnes';
 
   @override
@@ -923,22 +915,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ui58fd874f => 'Transferts';
 
   @override
-  String get ui9ea4ff9 => 'Connexion';
-
-  @override
   String get ui31018b9f => 'Apparence';
 
   @override
   String get uida76db83 => 'Confidentialité et visibilité';
 
   @override
-  String get uifb84c56c => 'Compte et sécurité';
+  String get uiSettingsPrivacy => 'Confidentialité';
 
   @override
-  String get ui837a3d6 => 'Configuration';
+  String get uiSettingsAccountHelp => 'Compte et aide';
 
   @override
-  String get ui18916907 => 'Assistance et à propos';
+  String get uiPrivacySheetSummary =>
+      'Choisissez qui peut vous trouver, vous envoyer des demandes et vous voir en ligne.';
 
   @override
   String get uia0c93121 => 'Accès aux photos et fichiers';
@@ -1240,32 +1230,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d’enregistrer les préférences de notification';
 
   @override
-  String get uifff00206 =>
-      'Gérez la visibilité par pseudo et e-mail, les demandes et les blocages';
-
-  @override
   String get uiedfc4af6 => 'Aucun nom d’utilisateur défini';
 
   @override
   String get uia9ac1cbb => 'Me trouver par nom d’utilisateur';
 
   @override
-  String get uia70e3092 =>
-      'On peut trouver votre compte par le début de votre nom d’utilisateur. Cela ne change pas la visibilité dans la recherche par e-mail.';
-
-  @override
   String get ui1ac70285 => 'Accepter les nouvelles demandes d’ami';
 
   @override
-  String get ui432b5f5c =>
-      'Désactivez pour ne plus recevoir de nouvelles demandes via Trouver des personnes et QR.';
-
-  @override
   String get ui21e3bb05 => 'Afficher mon statut en ligne';
-
-  @override
-  String get ui9e3aa962 =>
-      'Désactivez pour apparaître hors ligne auprès de vos amis pendant que vous utilisez Zap.';
 
   @override
   String get ui987c7d5f => 'Débloquer';

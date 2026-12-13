@@ -51,7 +51,7 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
     final prefs = _preferences;
     return ProfileSheetScaffold(
       title: AppCopy.text('uida76db83'),
-      subtitle: AppCopy.text('uifff00206'),
+      subtitle: AppCopy.text('uiPrivacySheetSummary'),
       child: prefs == null
           ? const Center(child: AppProgressIndicator())
           : Column(
@@ -238,7 +238,6 @@ class _HandleSection extends StatelessWidget {
             value: prefs.handleSearchEnabled,
             onChanged: isSaving ? null : updateHandleSearch,
             label: AppCopy.text('uia9ac1cbb'),
-            subtitle: AppCopy.text('uia70e3092'),
           ),
         ),
       ],
@@ -293,7 +292,6 @@ class _VisibilitySection extends StatelessWidget {
             value: prefs.acceptsInvites,
             onChanged: isSaving ? null : updateAcceptsInvites,
             label: AppCopy.text('ui1ac70285'),
-            subtitle: AppCopy.text('ui432b5f5c'),
           ),
         ),
         const SizedBox(height: 4),
@@ -303,7 +301,6 @@ class _VisibilitySection extends StatelessWidget {
             value: prefs.shareOnlineStatus,
             onChanged: isSaving ? null : updateShareOnlineStatus,
             label: AppCopy.text('ui21e3bb05'),
-            subtitle: AppCopy.text('ui9e3aa962'),
           ),
         ),
       ],

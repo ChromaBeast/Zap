@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/app/providers/session_providers.dart';
+import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/app/theme/theme_settings_state.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/profile/controllers/profile_feature_state.dart';
@@ -151,27 +152,110 @@ void main() {
     });
   }
 
-  testWidgets('SettingsScreen renders all consolidated sections without errors',
-      (tester) async {
-    tester.view.physicalSize = const Size(1080, 2400);
+  Future<void> pumpSettings(WidgetTester tester, {ThemeData? theme}) async {
+    // Phone width (one pane), tall enough that the list builds every group.
+    tester.view.physicalSize = const Size(600, 4800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
 
-    await tester.pumpWidget(wrap(const SettingsScreen()));
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        receivePreferencesServiceProvider
+            .overrideWithValue(_FakeReceivePreferencesService()),
+        profileStateProvider.overrideWithValue(_FakeProfileState()),
+      ],
+      child: MaterialApp(theme: theme, home: const SettingsScreen()),
+    ));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
+  }
+
+  const sectionOrder = [
+    'TRANSFERS',
+    'NOTIFICATIONS',
+    'PRIVACY',
+    'APPEARANCE',
+    'ACCOUNT & HELP',
+  ];
+
+  // Each group's rows, in order. Every row from the old eight sections is
+  // still here: the regrouping removes no setting. Notifications is one row
+  // that opens the notification sheet.
+  const rowsBySection = {
+    'TRANSFERS': [
+      'Default save location',
+      'Duplicate handling',
+      'Auto-accept from Friends',
+      'Advanced connection settings',
+    ],
+    'NOTIFICATIONS': ['Notifications'],
+    'PRIVACY': ['Privacy & Discovery', 'Help us improve the product'],
+    'APPEARANCE': ['Theme', 'Language'],
+    'ACCOUNT & HELP': [
+      'Run setup checklist',
+      'Contact support',
+      'Privacy policy',
+      'Report an issue',
+      'About Zap',
+      'Account data & export',
+    ],
+  };
+
+  double top(WidgetTester tester, String text) =>
+      tester.getTopLeft(find.text(text)).dy;
+
+  testWidgets('SettingsScreen shows five groups in order with every row',
+      (tester) async {
+    await pumpSettings(tester);
 
     expect(tester.takeException(), isNull);
     expect(find.text('Settings'), findsOneWidget);
-    expect(find.text('TRANSFERS'), findsOneWidget);
-    expect(find.text('CONNECTION'), findsOneWidget);
-    expect(find.text('APPEARANCE'), findsOneWidget);
-    expect(find.text('NOTIFICATIONS'), findsOneWidget);
-    expect(find.text('PRIVACY & DISCOVERY'), findsOneWidget);
-    expect(find.text('ACCOUNT & SECURITY'), findsOneWidget);
-    expect(find.text('SETUP'), findsOneWidget);
-    expect(find.text('SUPPORT & ABOUT'), findsOneWidget);
+    for (final title in sectionOrder) {
+      expect(find.text(title), findsOneWidget, reason: title);
+    }
+    for (final old in [
+      'CONNECTION',
+      'PRIVACY & DISCOVERY',
+      'ACCOUNT & SECURITY',
+      'SETUP',
+      'SUPPORT & ABOUT',
+    ]) {
+      expect(find.text(old), findsNothing, reason: old);
+    }
+    for (var i = 1; i < sectionOrder.length; i++) {
+      expect(top(tester, sectionOrder[i - 1]),
+          lessThan(top(tester, sectionOrder[i])));
+    }
+    for (var i = 0; i < sectionOrder.length; i++) {
+      final section = sectionOrder[i];
+      final next = i + 1 < sectionOrder.length ? sectionOrder[i + 1] : null;
+      var previous = top(tester, section);
+      for (final row in rowsBySection[section]!) {
+        expect(find.text(row), findsOneWidget, reason: row);
+        final rowTop = top(tester, row);
+        expect(rowTop, greaterThan(previous), reason: '$row follows $section');
+        if (next != null) {
+          expect(rowTop, lessThan(top(tester, next)),
+              reason: '$row in $section');
+        }
+        previous = rowTop;
+      }
+    }
   });
+
+  for (final entry in {
+    'light': AppTheme.lightTheme,
+    'dark': AppTheme.darkTheme,
+  }.entries) {
+    testWidgets('SettingsScreen renders in the ${entry.key} theme',
+        (tester) async {
+      await pumpSettings(tester, theme: entry.value);
+      expect(tester.takeException(), isNull);
+      for (final title in sectionOrder) {
+        expect(find.text(title), findsOneWidget, reason: title);
+      }
+    });
+  }
 
   testWidgets('ProfileScreen renders focused view with single settings entry',
       (tester) async {

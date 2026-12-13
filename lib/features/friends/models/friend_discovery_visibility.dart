@@ -35,13 +35,4 @@ extension FriendDiscoveryVisibilityX on FriendDiscoveryVisibility {
         return AppCopy.text('ui3c2dfe59');
     }
   }
-
-  String get description {
-    switch (this) {
-      case FriendDiscoveryVisibility.discoverableByExactEmail:
-        return AppCopy.text('ui9dada1a2');
-      case FriendDiscoveryVisibility.hidden:
-        return AppCopy.text('ui8acc49b4');
-    }
-  }
 }

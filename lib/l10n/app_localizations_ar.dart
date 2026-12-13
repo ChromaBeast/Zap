@@ -635,14 +635,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ui3c2dfe59 => 'مختفي';
 
   @override
-  String get ui9dada1a2 =>
-      'يمكن للأشخاص العثور عليك باستخدام بداية عنوان بريدك الإلكتروني.';
-
-  @override
-  String get ui8acc49b4 =>
-      'لن يظهر ملفك الشخصي في بحث البريد الإلكتروني الخاص بـ \"البحث عن أشخاص\".';
-
-  @override
   String get uif955511d => 'ابحث عن الناس';
 
   @override
@@ -905,22 +897,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ui58fd874f => 'التحويلات';
 
   @override
-  String get ui9ea4ff9 => 'اتصال';
-
-  @override
   String get ui31018b9f => 'مظهر';
 
   @override
   String get uida76db83 => 'الخصوصية والاكتشاف';
 
   @override
-  String get uifb84c56c => 'الحساب والأمن';
+  String get uiSettingsPrivacy => 'الخصوصية';
 
   @override
-  String get ui837a3d6 => 'الإعداد';
+  String get uiSettingsAccountHelp => 'الحساب والمساعدة';
 
   @override
-  String get ui18916907 => 'الدعم والمعلومات';
+  String get uiPrivacySheetSummary =>
+      'اختر من يمكنه العثور عليك وإرسال الطلبات إليك ورؤيتك متصلاً.';
 
   @override
   String get uia0c93121 => 'الوصول إلى الصور والملفات';
@@ -1213,32 +1203,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get uif66eef1d => 'لا يمكن حفظ تفضيلات الإخطار';
 
   @override
-  String get uifff00206 =>
-      'التحكم في اكتشاف اسم المستخدم والبريد الإلكتروني والطلبات والحظر';
-
-  @override
   String get uiedfc4af6 => 'لم يتم تعيين اسم مستخدم';
 
   @override
   String get uia9ac1cbb => 'ابحث عني عن طريق اسم المستخدم';
 
   @override
-  String get uia70e3092 =>
-      'يمكن للأشخاص العثور على حسابك عن طريق بادئة اسم المستخدم. هذا لا يغير رؤية البحث في البريد الإلكتروني.';
-
-  @override
   String get ui1ac70285 => 'قبول طلبات الصداقة الجديدة';
 
   @override
-  String get ui432b5f5c =>
-      'قم بإيقاف تشغيل هذا لإيقاف طلبات البحث عن الأشخاص وطلبات QR الجديدة.';
-
-  @override
   String get ui21e3bb05 => 'إظهار حالتي على الإنترنت';
-
-  @override
-  String get ui9e3aa962 =>
-      'قم بإيقاف تشغيل هذا لتظهر للأصدقاء في وضع عدم الاتصال أثناء استخدام Zap.';
 
   @override
   String get ui987c7d5f => 'إلغاء الحظر';

@@ -1,11 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:zap/features/profile/widgets/settings/account_settings_card.dart';
+import 'package:zap/features/profile/widgets/settings/account_help_settings_card.dart';
 import 'package:zap/features/profile/widgets/settings/appearance_settings_card.dart';
-import 'package:zap/features/profile/widgets/settings/connection_settings_card.dart';
 import 'package:zap/features/profile/widgets/settings/notifications_settings_card.dart';
 import 'package:zap/features/profile/widgets/settings/privacy_settings_card.dart';
-import 'package:zap/features/profile/widgets/settings/setup_settings_card.dart';
-import 'package:zap/features/profile/widgets/settings/support_settings_card.dart';
 import 'package:zap/features/profile/widgets/settings/transfers_settings_card.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
@@ -30,16 +27,6 @@ List<SettingsSection> buildSettingsSections() => [
         icon: Icons.swap_vert_rounded,
         card: const TransfersSettingsCard(),
       ),
-      SettingsSection(
-        title: AppCopy.text('ui9ea4ff9'),
-        icon: Icons.route_rounded,
-        card: const ConnectionSettingsCard(),
-      ),
-      SettingsSection(
-        title: AppCopy.text('ui31018b9f'),
-        icon: Icons.palette_outlined,
-        card: const AppearanceSettingsCard(),
-      ),
       if (CapabilityDetector.hasNotificationSupport())
         SettingsSection(
           title: AppCopy.text('ui381d190f'),
@@ -47,23 +34,18 @@ List<SettingsSection> buildSettingsSections() => [
           card: const NotificationsSettingsCard(),
         ),
       SettingsSection(
-        title: AppCopy.text('uida76db83'),
+        title: AppCopy.text('uiSettingsPrivacy'),
         icon: Icons.shield_outlined,
         card: const PrivacySettingsCard(),
       ),
       SettingsSection(
-        title: AppCopy.text('uifb84c56c'),
-        icon: Icons.badge_outlined,
-        card: const AccountSettingsCard(),
+        title: AppCopy.text('ui31018b9f'),
+        icon: Icons.palette_outlined,
+        card: const AppearanceSettingsCard(),
       ),
       SettingsSection(
-        title: AppCopy.text('ui837a3d6'),
-        icon: Icons.checklist_rounded,
-        card: const SetupSettingsCard(),
-      ),
-      SettingsSection(
-        title: AppCopy.text('ui18916907'),
+        title: AppCopy.text('uiSettingsAccountHelp'),
         icon: Icons.help_outline_rounded,
-        card: const SupportSettingsCard(),
+        card: const AccountHelpSettingsCard(),
       ),
     ];
