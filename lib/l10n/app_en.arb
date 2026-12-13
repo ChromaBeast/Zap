@@ -1762,6 +1762,16 @@
   "uiTargetOnYourWifi": "On your Wi-Fi",
   "uiTargetOverInternet": "Over the internet",
   "uiTargetNotNearby": "Not nearby",
+  "uiShowOfflineDevicesOne": "Show 1 offline device",
+  "uiShowOfflineDevicesMany": "Show {p0} offline devices",
+  "@uiShowOfflineDevicesMany": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiHideOfflineDevices": "Hide offline devices",
   "uiTargetRoleMyDevice": "My device",
   "uiModeAutoSummary": "Connects automatically: nearby when possible, otherwise over the internet.",
   "uiHotspotHelpLink": "No Wi-Fi? Use a hotspot",

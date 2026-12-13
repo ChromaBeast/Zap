@@ -3409,6 +3409,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get uiTargetNotNearby => '不在附近';
 
   @override
+  String get uiShowOfflineDevicesOne => '显示 1 台离线设备';
+
+  @override
+  String uiShowOfflineDevicesMany(String p0) {
+    return '显示 $p0 台离线设备';
+  }
+
+  @override
+  String get uiHideOfflineDevices => '隐藏离线设备';
+
+  @override
   String get uiTargetRoleMyDevice => '我的设备';
 
   @override

@@ -125,6 +125,103 @@ void main() {
     });
   }
 
+  group('offline own devices fold', () {
+    const showTwo = 'Show 2 offline devices';
+    const hide = 'Hide offline devices';
+
+    testWidgets('no offline devices shows no fold line', (tester) async {
+      devices.myDevices.assignAll([_device('d1', 'Laptop')]);
+      friends.friends.assignAll([_friend('f1', 'Friend 1', online: false)]);
+      await pump(tester);
+      expect(shownNames(tester), ['Laptop', 'Friend 1']);
+      expect(find.textContaining('offline device'), findsNothing);
+    });
+
+    testWidgets('offline devices fold; offline friends stay listed',
+        (tester) async {
+      devices.myDevices.assignAll([
+        _device('d1', 'Laptop'),
+        _device('old1', 'Old tablet', online: false),
+        _device('old2', 'Old PC', online: false),
+      ]);
+      friends.friends.assignAll([_friend('f1', 'Fran', online: false)]);
+      await pump(tester);
+      expect(shownNames(tester), ['Laptop', 'Fran']);
+      expect(find.text(showTwo), findsOneWidget);
+      expect(find.text('See all'), findsNothing);
+
+      await tester.tap(find.text(showTwo));
+      await tester.pump();
+      expect(shownNames(tester).take(2), ['Laptop', 'Fran']);
+      expect(shownNames(tester).skip(2),
+          unorderedEquals(['Old tablet', 'Old PC']));
+      expect(find.text(hide), findsOneWidget);
+      await tester.tap(find.text('Old PC'));
+      expect(workflow.sentDevices, ['old2']);
+
+      await tester.tap(find.text(hide));
+      await tester.pump();
+      expect(shownNames(tester), ['Laptop', 'Fran']);
+      expect(find.text(showTwo), findsOneWidget);
+    });
+
+    testWidgets('only offline devices are listed without a fold',
+        (tester) async {
+      devices.myDevices.assignAll([
+        _device('old1', 'Old tablet', online: false),
+        _device('old2', 'Old PC', online: false),
+      ]);
+      await pump(tester);
+      expect(shownNames(tester), unorderedEquals(['Old tablet', 'Old PC']));
+      expect(find.textContaining('offline device'), findsNothing);
+    });
+
+    testWidgets('fold does not count toward the four and leaves See all alone',
+        (tester) async {
+      devices.myDevices.assignAll([
+        for (var i = 1; i <= 3; i++) _device('d$i', 'Device $i'),
+        _device('old', 'Old tablet', online: false),
+      ]);
+      friends.friends.assignAll([_friend('f1', 'Friend 1')]);
+      await pump(tester);
+      // Four online recipients fill Home; the fold sits under them.
+      expect(shownNames(tester),
+          unorderedEquals(['Device 1', 'Device 2', 'Device 3', 'Friend 1']));
+      expect(find.text('See all'), findsNothing);
+      expect(find.text('Show 1 offline device'), findsOneWidget);
+
+      // A fifth online recipient brings See all; offline devices then wait
+      // in the Send sheet instead of below the recipients Home leaves out.
+      friends.friends.add(_friend('f2', 'Friend 2'));
+      await tester.pump();
+      expect(shownNames(tester),
+          unorderedEquals(['Device 1', 'Device 2', 'Device 3', 'Friend 1']));
+      expect(find.text('See all'), findsOneWidget);
+      expect(find.textContaining('offline device'), findsNothing);
+    });
+
+    for (final brightness in Brightness.values) {
+      testWidgets('expanded fold renders in ${brightness.name} theme',
+          (tester) async {
+        devices.myDevices.assignAll([
+          _device('d1', 'Laptop'),
+          _device('old1', 'Old tablet', online: false),
+          _device('old2', 'Old PC', online: false),
+        ]);
+        await tester.pumpWidget(MaterialApp(
+          theme: ThemeData(brightness: brightness),
+          home: const Scaffold(
+              body: SingleChildScrollView(child: DevicePickerSection())),
+        ));
+        await tester.tap(find.text(showTwo));
+        await tester.pump();
+        expect(find.byType(CircularTargetCard), findsNWidgets(3));
+        expect(find.text(hide), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
   testWidgets('merges LAN/native peers and removes own or saved devices',
       (tester) async {
     devices.myDevices.assignAll([
@@ -205,6 +302,10 @@ void main() {
     await pump(tester);
     expect(find.text('Native only'), findsNothing);
     expect(find.text('Not nearby'), findsOneWidget);
+    // The offline phone is folded until asked for.
+    expect(find.text('Offline'), findsNothing);
+    await tester.tap(find.text('Show 1 offline device'));
+    await tester.pump();
     expect(find.text('Offline'), findsOneWidget);
     await tester.tap(find.text('Internet'));
     await tester.pump();

@@ -3547,6 +3547,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get uiTargetNotNearby => 'Не рядом';
 
   @override
+  String get uiShowOfflineDevicesOne => 'Показать 1 устройство не в сети';
+
+  @override
+  String uiShowOfflineDevicesMany(String p0) {
+    return 'Показать устройства не в сети: $p0';
+  }
+
+  @override
+  String get uiHideOfflineDevices => 'Скрыть устройства не в сети';
+
+  @override
   String get uiTargetRoleMyDevice => 'Моё устройство';
 
   @override

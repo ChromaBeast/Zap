@@ -3545,6 +3545,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get uiTargetNotNearby => 'Tidak di dekat';
 
   @override
+  String get uiShowOfflineDevicesOne => 'Tampilkan 1 perangkat offline';
+
+  @override
+  String uiShowOfflineDevicesMany(String p0) {
+    return 'Tampilkan $p0 perangkat offline';
+  }
+
+  @override
+  String get uiHideOfflineDevices => 'Sembunyikan perangkat offline';
+
+  @override
   String get uiTargetRoleMyDevice => 'Perangkat saya';
 
   @override

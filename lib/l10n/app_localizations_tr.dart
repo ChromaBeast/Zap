@@ -3542,6 +3542,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get uiTargetNotNearby => 'Yakında değil';
 
   @override
+  String get uiShowOfflineDevicesOne => '1 çevrimdışı cihazı göster';
+
+  @override
+  String uiShowOfflineDevicesMany(String p0) {
+    return '$p0 çevrimdışı cihazı göster';
+  }
+
+  @override
+  String get uiHideOfflineDevices => 'Çevrimdışı cihazları gizle';
+
+  @override
   String get uiTargetRoleMyDevice => 'Cihazım';
 
   @override

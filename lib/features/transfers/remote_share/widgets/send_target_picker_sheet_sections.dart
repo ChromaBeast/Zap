@@ -96,6 +96,8 @@ class _PickerTargets extends StatefulWidget {
 }
 
 class _PickerTargetsState extends State<_PickerTargets> {
+  bool _showOffline = false;
+
   @override
   void initState() {
     super.initState();
@@ -156,9 +158,27 @@ class _PickerTargetsState extends State<_PickerTargets> {
         );
       }
 
+      // Own devices that are offline fold, as on Home, unless a search is
+      // looking for them or they are all there is.
+      final searching = query.trim().isNotEmpty;
+      final offline = [
+        for (final device in filteredDevices)
+          if (!searching && !device.isRecentlyActive) device
+      ];
+      final online = [
+        for (final device in filteredDevices)
+          if (searching || device.isRecentlyActive) device
+      ];
+      final folds = offline.isNotEmpty &&
+          (online.isNotEmpty ||
+              filteredPeers.isNotEmpty ||
+              filteredFriends.isNotEmpty);
       return _PickerTargetSections(
         peers: filteredPeers,
-        devices: filteredDevices,
+        devices: folds ? online : filteredDevices,
+        offlineDevices: folds ? offline : const [],
+        showOffline: _showOffline,
+        onToggleOffline: () => setState(() => _showOffline = !_showOffline),
         friends: filteredFriends,
         controller: controller,
       );
@@ -262,12 +282,20 @@ class _PickerTargetSections extends StatelessWidget {
   const _PickerTargetSections({
     required this.peers,
     required this.devices,
+    required this.offlineDevices,
+    required this.showOffline,
+    required this.onToggleOffline,
     required this.friends,
     required this.controller,
   });
 
   final List<LocalNearbyPeer> peers;
   final List<DeviceModel> devices;
+
+  /// Own devices folded under "Show offline devices".
+  final List<DeviceModel> offlineDevices;
+  final bool showOffline;
+  final VoidCallback onToggleOffline;
   final List<Friend> friends;
   final RemoteShareWorkflow controller;
 
@@ -286,8 +314,18 @@ class _PickerTargetSections extends StatelessWidget {
           ),
         // Same order as Home: own devices before friends, so they are not
         // hidden below a long friends grid.
-        if (devices.isNotEmpty)
-          _RemoteDeviceListSection(devices: devices, controller: controller),
+        if (devices.isNotEmpty || offlineDevices.isNotEmpty)
+          _RemoteDeviceListSection(
+            devices: [...devices, if (showOffline) ...offlineDevices],
+            controller: controller,
+            fold: offlineDevices.isEmpty
+                ? null
+                : OfflineDevicesFold(
+                    count: offlineDevices.length,
+                    expanded: showOffline,
+                    onToggle: onToggleOffline,
+                  ),
+          ),
         if (friends.isNotEmpty)
           _TargetGridSection(
             title: AppCopy.text('ui63cc7b7a'),

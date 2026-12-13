@@ -1731,6 +1731,16 @@
   "uiTargetOnYourWifi": "आपके Wi-Fi पर",
   "uiTargetOverInternet": "इंटरनेट से",
   "uiTargetNotNearby": "पास में नहीं",
+  "uiShowOfflineDevicesOne": "1 ऑफ़लाइन डिवाइस दिखाएँ",
+  "uiShowOfflineDevicesMany": "{p0} ऑफ़लाइन डिवाइस दिखाएँ",
+  "@uiShowOfflineDevicesMany": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiHideOfflineDevices": "ऑफ़लाइन डिवाइस छिपाएँ",
   "uiTargetRoleMyDevice": "मेरा डिवाइस",
   "uiModeAutoSummary": "अपने-आप जुड़ता है: हो सके तो पास से, नहीं तो इंटरनेट से।",
   "uiHotspotHelpLink": "Wi-Fi नहीं है? हॉटस्पॉट इस्तेमाल करें",
