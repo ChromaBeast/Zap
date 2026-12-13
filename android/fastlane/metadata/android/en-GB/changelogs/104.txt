@@ -1,0 +1,6 @@
+• Simpler Home: up to 4 people and devices to send to, with See all for the rest
+• Send, Show QR and Scan QR now live in the Share menu
+• Transfer cards show percent and time left; tap for details
+• Cleaner History, Friends, Settings, notifications and setup checklist
+• One connection choice when sending: Auto, Nearby or Internet
+• Fixed the "No size limits" claim: nearby has no limit, internet sends go up to 2 GB
