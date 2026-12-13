@@ -20,39 +20,42 @@ class ProfileSheetScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Container(
-        constraints: BoxConstraints(maxHeight: Zap.height * 0.88),
-        decoration: BoxDecoration(
-          color: AppTokens.elevatedSurfaceFor(context),
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(AppTokens.r28),
-          ),
-          boxShadow: AppTokens.shadowMd,
+    // The fill runs to the screen edge; the safe area is padding inside it.
+    return Container(
+      constraints: BoxConstraints(maxHeight: Zap.height * 0.88),
+      decoration: BoxDecoration(
+        color: AppTokens.elevatedSurfaceFor(context),
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppTokens.r28),
         ),
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const BottomSheetDragHandle(),
-            AppSheetHeader(title: title),
-            if (subtitle != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                subtitle!,
-                style: AppTokens.bodyMd.copyWith(
-                  color: AppTokens.mutedTextFor(context),
-                ),
+        boxShadow: AppTokens.shadowMd,
+      ),
+      padding: EdgeInsets.fromLTRB(
+        24,
+        0,
+        24,
+        24 + MediaQuery.paddingOf(context).bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const BottomSheetDragHandle(),
+          AppSheetHeader(title: title),
+          if (subtitle != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              subtitle!,
+              style: AppTokens.bodyMd.copyWith(
+                color: AppTokens.mutedTextFor(context),
               ),
-            ],
-            const SizedBox(height: 20),
-            Flexible(
-              child: SingleChildScrollView(child: child),
             ),
           ],
-        ),
+          const SizedBox(height: 20),
+          Flexible(
+            child: SingleChildScrollView(child: child),
+          ),
+        ],
       ),
     );
   }

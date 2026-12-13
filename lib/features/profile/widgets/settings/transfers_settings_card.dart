@@ -9,7 +9,9 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/features/profile/widgets/settings/connection_settings_tile.dart';
+import 'package:zap/features/profile/widgets/settings/notifications_settings_card.dart';
 import 'package:zap/features/profile/widgets/settings/settings_hairline_divider.dart';
+import 'package:zap/shared/utils/capability_detector.dart';
 
 class TransfersSettingsCard extends ConsumerStatefulWidget {
   const TransfersSettingsCard({super.key});
@@ -123,6 +125,10 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
           ),
           const SettingsHairlineDivider(),
           const ConnectionSettingsTile(),
+          if (CapabilityDetector.hasNotificationSupport()) ...[
+            const SettingsHairlineDivider(),
+            const NotificationsSettingsTile(),
+          ],
         ],
       ),
     );

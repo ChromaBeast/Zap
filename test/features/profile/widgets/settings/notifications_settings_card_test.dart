@@ -26,14 +26,14 @@ void main() {
 
   testWidgets('one Notifications row summarises state and quiet hours',
       (tester) async {
-    await mountSheet(tester, const NotificationsSettingsCard());
+    await mountSheet(tester, const NotificationsSettingsTile());
     expect(find.text('Notifications'), findsOneWidget);
     expect(find.text('On'), findsOneWidget);
     expect(find.byType(Switch), findsNothing);
 
     await notifications.updateNotificationPreferences(
         quietHoursStart: '22:00', quietHoursEnd: '07:00');
-    await mountSheet(tester, const NotificationsSettingsCard(key: Key('b')));
+    await mountSheet(tester, const NotificationsSettingsTile(key: Key('b')));
     expect(find.text('On · quiet 22:00–07:00'), findsOneWidget);
 
     await notifications.updateNotificationPreferences(
@@ -42,7 +42,7 @@ void main() {
       completionAlertsEnabled: false,
       clearQuietHours: true,
     );
-    await mountSheet(tester, const NotificationsSettingsCard(key: Key('c')));
+    await mountSheet(tester, const NotificationsSettingsTile(key: Key('c')));
     expect(find.text('Off'), findsOneWidget);
   });
 
@@ -50,13 +50,13 @@ void main() {
       (tester) async {
     await notifications.updateNotificationPreferences(
         quietHoursStart: '7pm', quietHoursEnd: '07:00');
-    await mountSheet(tester, const NotificationsSettingsCard());
+    await mountSheet(tester, const NotificationsSettingsTile());
     expect(find.text('On'), findsOneWidget);
   });
 
   testWidgets('the row opens the sheet and refreshes when it closes',
       (tester) async {
-    await mountSheet(tester, const NotificationsSettingsCard());
+    await mountSheet(tester, const NotificationsSettingsTile());
     await tapProfile(tester, 'Notifications');
     expect(find.byType(NotificationSettingsSheet), findsOneWidget);
     await tapProfile(tester, 'Quiet hours');
@@ -71,7 +71,7 @@ void main() {
     ('dark', AppTheme.darkTheme),
   ]) {
     testWidgets('renders in the $name theme', (tester) async {
-      await mountSheet(tester, const NotificationsSettingsCard(), theme: theme);
+      await mountSheet(tester, const NotificationsSettingsTile(), theme: theme);
       expect(tester.takeException(), isNull);
       expect(find.text('Notifications'), findsOneWidget);
       expect(find.text('On'), findsOneWidget);

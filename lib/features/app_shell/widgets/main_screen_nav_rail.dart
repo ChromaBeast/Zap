@@ -29,7 +29,7 @@ class MainScreenNavRail extends StatelessWidget {
   Widget build(BuildContext context) {
     final destinations = mainScreenDestinations(badges);
     final scheme = Theme.of(context).colorScheme;
-    final accent = scheme.onTertiaryContainer;
+    final accent = scheme.onPrimaryContainer;
 
     // Design: surface sidebar, hairline right border, logo + wordmark header,
     // 12-radius golden Accent indicator with Dark ink on the active item, ink
@@ -51,7 +51,7 @@ class MainScreenNavRail extends StatelessWidget {
         indicatorShape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppTokens.r12),
         ),
-        indicatorColor: scheme.tertiaryContainer,
+        indicatorColor: scheme.primaryContainer,
         scrollable: true,
         groupAlignment: -1,
         backgroundColor: Colors.transparent,

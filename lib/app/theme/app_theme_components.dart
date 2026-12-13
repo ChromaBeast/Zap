@@ -136,12 +136,12 @@ NavigationBarThemeData _buildNavigationBarTheme(ColorScheme scheme) {
   final hint = scheme.onSurfaceVariant;
   return NavigationBarThemeData(
     backgroundColor: scheme.surfaceContainer,
-    // Golden Accent marks the current tab; Dark ink keeps the icon 9:1.
-    indicatorColor: scheme.tertiaryContainer,
+    // The brand blue container marks the current tab, with its own ink.
+    indicatorColor: scheme.primaryContainer,
     iconTheme: WidgetStateProperty.resolveWith(
       (states) => IconThemeData(
         color: states.contains(WidgetState.selected)
-            ? scheme.onTertiaryContainer
+            ? scheme.onPrimaryContainer
             : hint,
       ),
     ),

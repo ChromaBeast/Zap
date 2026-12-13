@@ -120,6 +120,13 @@ void main() {
             body: SingleChildScrollView(child: DevicePickerSection())),
       ));
       expect(find.byType(CircularTargetCard), findsNWidgets(4));
+      // One grouped card: rows are flat and separated by 3 dividers.
+      expect(
+          tester
+              .widgetList<CircularTargetCard>(find.byType(CircularTargetCard))
+              .every((card) => card.grouped),
+          isTrue);
+      expect(find.byType(Divider), findsNWidgets(3));
       expect(find.text('See all'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

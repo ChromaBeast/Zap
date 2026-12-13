@@ -1034,13 +1034,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get uid40ba662 => 'المؤثرات الصوتية';
 
   @override
-  String get ui9398a773 => 'العب إشارة عند انتهاء عمليات النقل أو فشلها';
-
-  @override
   String get uiaf2641f5 => 'ردود الفعل اللمسية';
-
-  @override
-  String get uic21b5ad6 => 'الاهتزاز على الصنابير والنتائج';
 
   @override
   String get uib9d1cbf9 =>
@@ -1137,39 +1131,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ui4d2d5d68 => 'حفظ';
 
   @override
-  String get uibe88f667 => 'إذن النظام وتفضيلات التنبيه داخل التطبيق';
-
-  @override
-  String get ui66fb0320 => 'تفضيلات التنبيه داخل التطبيق';
-
-  @override
-  String get uic663e65c =>
-      'يتم حفظ رموز التبديل هذه على هذا الجهاز ولا تغير إلا ما يعرضه Zap.';
-
-  @override
   String get uie1ff4a96 => 'طلبات النقل الواردة';
-
-  @override
-  String get ui87ace084 => 'يظهر تنبيهًا عندما يريد شخص ما أن يرسل لك ملفًا.';
 
   @override
   String get ui84605b6d => 'تقدم النقل';
 
   @override
-  String get ui5d8a3798 => 'يعرض التحديثات أثناء عملية النقل.';
-
-  @override
   String get ui970e09a8 => 'اكتمال النقل';
 
   @override
-  String get uibd5cf30d => 'يظهر تنبيه نهائي عند انتهاء عملية النقل.';
-
-  @override
   String get ui721abce4 => 'ساعات هادئة';
-
-  @override
-  String get ui9eedccd0 =>
-      'منع كافة الإخطارات خلال هذه النافذة بالتوقيت المحلي.';
 
   @override
   String get ui760aaee6 => 'تم تمكين الإخطارات';
@@ -3174,26 +3145,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ui6a4179d8 => 'لا حاجة إلى إذن إضافي';
 
   @override
-  String get ui3966b4e5 =>
-      'يمكن لهذا الجهاز عرض تنبيهات Zap بدون مطالبة إعلام منفصلة.';
-
-  @override
   String get ui59a6ebea => 'الإخطارات قيد التشغيل';
-
-  @override
-  String get uiab0ffc47 => 'تم تمكين تنبيهات النقل لهذا الجهاز.';
 
   @override
   String get uibdb15edc => 'الإخطارات معطلة';
 
   @override
-  String get ui81aead6b => 'قم بتشغيلها لتلقي طلبات النقل وتنبيهات التقدم.';
-
-  @override
   String get ui3fe0ca70 => 'محظور في إعدادات النظام';
-
-  @override
-  String get uiea76c8ab => 'افتح إعدادات النظام لتمكين الإشعارات مرة أخرى.';
 
   @override
   String get ui79d04770 => 'عرض التاريخ';

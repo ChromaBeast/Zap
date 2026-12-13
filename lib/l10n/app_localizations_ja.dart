@@ -1014,13 +1014,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get uid40ba662 => '効果音';
 
   @override
-  String get ui9398a773 => '転送の完了・失敗時に音を鳴らす';
-
-  @override
   String get uiaf2641f5 => '触覚フィードバック';
-
-  @override
-  String get uic21b5ad6 => 'タップや結果に応じて振動';
 
   @override
   String get uib9d1cbf9 => 'ユーザー名検索、メールの公開範囲、招待、ブロックしたユーザー';
@@ -1116,37 +1110,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ui4d2d5d68 => '保存';
 
   @override
-  String get uibe88f667 => 'システムの権限とアプリ内通知の設定';
-
-  @override
-  String get ui66fb0320 => 'アプリ内通知の設定';
-
-  @override
-  String get uic663e65c => 'これらのスイッチはこのデバイスに保存され、Zapの表示内容だけを変更します。';
-
-  @override
   String get uie1ff4a96 => '受信した転送リクエスト';
-
-  @override
-  String get ui87ace084 => '誰かがファイルを送ろうとしたときに通知します。';
 
   @override
   String get ui84605b6d => '転送の進行状況';
 
   @override
-  String get ui5d8a3798 => '転送中に進行状況を表示します。';
-
-  @override
   String get ui970e09a8 => '転送の完了';
 
   @override
-  String get uibd5cf30d => '転送が終わったときに最終通知を表示します。';
-
-  @override
   String get ui721abce4 => 'おやすみ時間';
-
-  @override
-  String get ui9eedccd0 => 'この現地時間帯はすべての通知をオフにします。';
 
   @override
   String get ui760aaee6 => '通知を有効にしました';
@@ -3105,25 +3078,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ui6a4179d8 => '追加の権限は不要です';
 
   @override
-  String get ui3966b4e5 => 'このデバイスでは通知の許可を別途求めずにZapの通知を表示できます。';
-
-  @override
   String get ui59a6ebea => '通知はオンです';
-
-  @override
-  String get uiab0ffc47 => 'このデバイスでは転送の通知が有効です。';
 
   @override
   String get uibdb15edc => '通知はオフです';
 
   @override
-  String get ui81aead6b => 'オンにすると転送リクエストや進行状況の通知を受け取れます。';
-
-  @override
   String get ui3fe0ca70 => 'システム設定でブロックされています';
-
-  @override
-  String get uiea76c8ab => 'システム設定を開いて、通知を再度有効にしてください。';
 
   @override
   String get ui79d04770 => '履歴を表示';

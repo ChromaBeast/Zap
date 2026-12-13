@@ -1055,14 +1055,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get uid40ba662 => 'Effets sonores';
 
   @override
-  String get ui9398a773 =>
-      'Jouer un son quand un transfert se termine ou échoue';
-
-  @override
   String get uiaf2641f5 => 'Retour haptique';
-
-  @override
-  String get uic21b5ad6 => 'Vibration aux touches et aux résultats';
 
   @override
   String get uib9d1cbf9 =>
@@ -1161,41 +1154,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ui4d2d5d68 => 'Enregistrer';
 
   @override
-  String get uibe88f667 =>
-      'Autorisation système et préférences d’alerte dans l’app';
-
-  @override
-  String get ui66fb0320 => 'Préférences d’alerte dans l’app';
-
-  @override
-  String get uic663e65c =>
-      'Ces options sont enregistrées sur cet appareil et ne modifient que ce qu’affiche Zap.';
-
-  @override
   String get uie1ff4a96 => 'Demandes de transfert entrantes';
-
-  @override
-  String get ui87ace084 =>
-      'Affiche une alerte quand quelqu’un veut vous envoyer un fichier.';
 
   @override
   String get ui84605b6d => 'Progression du transfert';
 
   @override
-  String get ui5d8a3798 => 'Affiche des mises à jour pendant un transfert.';
-
-  @override
   String get ui970e09a8 => 'Fin du transfert';
 
   @override
-  String get uibd5cf30d => 'Affiche une alerte finale à la fin du transfert.';
-
-  @override
   String get ui721abce4 => 'Heures calmes';
-
-  @override
-  String get ui9eedccd0 =>
-      'Coupe toutes les notifications pendant cette plage horaire locale.';
 
   @override
   String get ui760aaee6 => 'Notifications activées';
@@ -3256,29 +3224,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ui6a4179d8 => 'Aucune autorisation supplémentaire requise';
 
   @override
-  String get ui3966b4e5 =>
-      'Cet appareil peut afficher les alertes Zap sans demande de notification séparée.';
-
-  @override
   String get ui59a6ebea => 'Notifications activées';
-
-  @override
-  String get uiab0ffc47 =>
-      'Les alertes de transfert sont activées sur cet appareil.';
 
   @override
   String get uibdb15edc => 'Notifications désactivées';
 
   @override
-  String get ui81aead6b =>
-      'Activez-les pour recevoir les demandes de transfert et les alertes de progression.';
-
-  @override
   String get ui3fe0ca70 => 'Bloquées dans les paramètres système';
-
-  @override
-  String get uiea76c8ab =>
-      'Ouvrez les paramètres système pour réactiver les notifications.';
 
   @override
   String get ui79d04770 => 'Voir l’historique';

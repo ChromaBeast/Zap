@@ -87,9 +87,13 @@ class _NavBarItemButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    // Golden Accent pill on the current tab, Dark ink on it (9:1).
+    // Brand-blue tint pill on the current tab: a light wash of primary with
+    // primary ink in light mode, the dark blue container in dark mode.
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final pillColor =
+        dark ? scheme.primaryContainer : scheme.primary.withValues(alpha: 0.12);
     final iconColor = isSelected
-        ? scheme.onTertiaryContainer
+        ? (dark ? scheme.onPrimaryContainer : scheme.primary)
         : AppTokens.mutedTextFor(context);
     final labelColor = isSelected
         ? AppTokens.textFor(context)
@@ -118,9 +122,7 @@ class _NavBarItemButton extends StatelessWidget {
                 height: 32,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppTokens.rFull),
-                  color: isSelected
-                      ? scheme.tertiaryContainer
-                      : Colors.transparent,
+                  color: isSelected ? pillColor : Colors.transparent,
                 ),
                 alignment: Alignment.center,
                 child: _NavBarBadge(

@@ -1040,13 +1040,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get uid40ba662 => 'ध्वनि प्रभाव';
 
   @override
-  String get ui9398a773 => 'स्थानांतरण समाप्त होने या विफल होने पर क्यू बजाएँ';
-
-  @override
   String get uiaf2641f5 => 'हैप्टिक राय';
-
-  @override
-  String get uic21b5ad6 => 'नलों पर कंपन और परिणाम';
 
   @override
   String get uib9d1cbf9 =>
@@ -1145,39 +1139,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get ui4d2d5d68 => 'बचाना';
 
   @override
-  String get uibe88f667 => 'सिस्टम अनुमति और इन-ऐप अलर्ट प्राथमिकताएँ';
-
-  @override
-  String get ui66fb0320 => 'इन-ऐप अलर्ट प्राथमिकताएँ';
-
-  @override
-  String get uic663e65c =>
-      'ये स्विच इस डिवाइस पर सहेजे गए हैं और केवल वही बदलते हैं जो जैप दिखाता है।';
-
-  @override
   String get uie1ff4a96 => 'आने वाले स्थानांतरण अनुरोध';
-
-  @override
-  String get ui87ace084 =>
-      'जब कोई आपको फ़ाइल भेजना चाहता है तो अलर्ट दिखाता है।';
 
   @override
   String get ui84605b6d => 'स्थानांतरण प्रगति';
 
   @override
-  String get ui5d8a3798 => 'स्थानांतरण प्रगति पर होने पर अद्यतन दिखाता है।';
-
-  @override
   String get ui970e09a8 => 'स्थानांतरण पूरा होना';
 
   @override
-  String get uibd5cf30d => 'स्थानांतरण समाप्त होने पर अंतिम चेतावनी दिखाता है।';
-
-  @override
   String get ui721abce4 => 'शांत घंटे';
-
-  @override
-  String get ui9eedccd0 => 'इस स्थानीय समय विंडो के दौरान सभी सूचनाएं रोकें।';
 
   @override
   String get ui760aaee6 => 'सूचनाएं सक्षम की गईं';
@@ -3217,28 +3188,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get ui6a4179d8 => 'कोई अतिरिक्त अनुमति की आवश्यकता नहीं है';
 
   @override
-  String get ui3966b4e5 =>
-      'यह डिवाइस बिना किसी अलग अधिसूचना संकेत के जैप अलर्ट दिखा सकता है।';
-
-  @override
   String get ui59a6ebea => 'सूचनाएं चालू हैं';
-
-  @override
-  String get uiab0ffc47 => 'इस डिवाइस के लिए स्थानांतरण अलर्ट सक्षम हैं.';
 
   @override
   String get uibdb15edc => 'सूचनाएं बंद हैं';
 
   @override
-  String get ui81aead6b =>
-      'स्थानांतरण अनुरोध और प्रगति अलर्ट प्राप्त करने के लिए उन्हें चालू करें।';
-
-  @override
   String get ui3fe0ca70 => 'सिस्टम सेटिंग्स में अवरोधित';
-
-  @override
-  String get uiea76c8ab =>
-      'सूचनाओं को फिर से सक्षम करने के लिए सिस्टम सेटिंग्स खोलें।';
 
   @override
   String get ui79d04770 => 'इतिहास देखें';

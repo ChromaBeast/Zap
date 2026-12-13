@@ -122,6 +122,7 @@ class FriendsTab extends StatelessWidget {
           ),
           _FriendGroup(
             items: offline,
+            offlineSection: true,
             selectedFriendId: selectedFriendId,
             onSelect: onSelect,
             controller: controller,
@@ -170,8 +171,10 @@ class _FriendTile extends StatelessWidget {
     required this.selectedFriendId,
     required this.onSelect,
     required this.controller,
+    this.showOfflineStatus = true,
   });
 
+  final bool showOfflineStatus;
   final Friend friend;
   final String? selectedFriendId;
   final void Function(Friend)? onSelect;
@@ -182,6 +185,7 @@ class _FriendTile extends StatelessWidget {
     return FriendListTile(
       friend: friend,
       selected: friend.id == selectedFriendId,
+      showOfflineStatus: showOfflineStatus,
       onTap: onSelect != null
           ? () => onSelect!(friend)
           : () => FriendDetailSheet.show(context, friend, controller),
@@ -198,8 +202,10 @@ class _FriendGroup extends StatelessWidget {
     required this.selectedFriendId,
     required this.onSelect,
     required this.controller,
+    this.offlineSection = false,
   });
 
+  final bool offlineSection;
   final List<Friend> items;
   final String? selectedFriendId;
   final void Function(Friend)? onSelect;
@@ -211,6 +217,7 @@ class _FriendGroup extends StatelessWidget {
       for (final friend in items)
         _FriendTile(
           friend: friend,
+          showOfflineStatus: !offlineSection,
           selectedFriendId: selectedFriendId,
           onSelect: onSelect,
           controller: controller,

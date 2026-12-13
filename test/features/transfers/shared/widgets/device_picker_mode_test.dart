@@ -50,6 +50,13 @@ void main() {
     expect(phone.color, AppColorSchemes.dark.onSurfaceVariant);
     // Only the online row gets the outlined Send pill.
     expect(find.text('Send'), findsOneWidget);
+    // Status is shown once: the dot belongs to the avatar/tile, not the text.
+    expect(
+        find.byWidgetPredicate((w) =>
+            w is Container &&
+            w.constraints?.maxWidth == 6 &&
+            w.constraints?.maxHeight == 6),
+        findsNothing);
     expect(tester.takeException(), isNull);
   });
 

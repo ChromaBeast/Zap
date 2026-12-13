@@ -16,6 +16,9 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool showDivider;
   final bool transparent;
   final bool centerTitle;
+
+  /// Off by default: the body never scrolls under the bar, so the backdrop
+  /// blur only smeared the route-transition edge shadow under the left side.
   final bool blur;
 
   /// Desktop only: widest the bar's content may be (match the body's
@@ -31,7 +34,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.showDivider = false,
     this.transparent = true,
     this.centerTitle = false,
-    this.blur = true,
+    this.blur = false,
     this.contentMaxWidth,
   });
 
@@ -76,6 +79,8 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: desktop ? null : actions,
       elevation: 0,
       scrolledUnderElevation: 0,
+      shadowColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
       centerTitle: centerTitle,
       foregroundColor: AppTokens.textFor(context),
       backgroundColor: transparent

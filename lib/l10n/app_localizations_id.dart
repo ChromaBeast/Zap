@@ -1040,13 +1040,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get uid40ba662 => 'Efek suara';
 
   @override
-  String get ui9398a773 => 'Putar suara saat transfer selesai atau gagal';
-
-  @override
   String get uiaf2641f5 => 'Getar haptik';
-
-  @override
-  String get uic21b5ad6 => 'Getaran saat mengetuk dan saat ada hasil';
 
   @override
   String get uib9d1cbf9 =>
@@ -1145,42 +1139,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get ui4d2d5d68 => 'Simpan';
 
   @override
-  String get uibe88f667 =>
-      'Izin sistem dan preferensi peringatan dalam aplikasi';
-
-  @override
-  String get ui66fb0320 => 'Preferensi peringatan dalam aplikasi';
-
-  @override
-  String get uic663e65c =>
-      'Sakelar ini disimpan di perangkat ini dan hanya mengubah apa yang ditampilkan Zap.';
-
-  @override
   String get uie1ff4a96 => 'Permintaan transfer masuk';
-
-  @override
-  String get ui87ace084 =>
-      'Menampilkan peringatan saat seseorang ingin mengirimi Anda file.';
 
   @override
   String get ui84605b6d => 'Progres transfer';
 
   @override
-  String get ui5d8a3798 => 'Menampilkan pembaruan selama transfer berlangsung.';
-
-  @override
   String get ui970e09a8 => 'Transfer selesai';
 
   @override
-  String get uibd5cf30d =>
-      'Menampilkan peringatan akhir saat transfer selesai.';
-
-  @override
   String get ui721abce4 => 'Jam tenang';
-
-  @override
-  String get ui9eedccd0 =>
-      'Senyapkan semua notifikasi selama rentang waktu lokal ini.';
 
   @override
   String get ui760aaee6 => 'Notifikasi diaktifkan';
@@ -3212,29 +3180,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get ui6a4179d8 => 'Tidak perlu izin tambahan';
 
   @override
-  String get ui3966b4e5 =>
-      'Perangkat ini dapat menampilkan peringatan Zap tanpa permintaan izin notifikasi terpisah.';
-
-  @override
   String get ui59a6ebea => 'Notifikasi aktif';
-
-  @override
-  String get uiab0ffc47 =>
-      'Peringatan transfer diaktifkan untuk perangkat ini.';
 
   @override
   String get uibdb15edc => 'Notifikasi nonaktif';
 
   @override
-  String get ui81aead6b =>
-      'Aktifkan untuk menerima permintaan transfer dan peringatan progres.';
-
-  @override
   String get ui3fe0ca70 => 'Diblokir di setelan sistem';
-
-  @override
-  String get uiea76c8ab =>
-      'Buka setelan sistem untuk mengaktifkan notifikasi lagi.';
 
   @override
   String get ui79d04770 => 'Lihat riwayat';

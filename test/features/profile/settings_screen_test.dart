@@ -172,23 +172,22 @@ void main() {
 
   const sectionOrder = [
     'TRANSFERS',
-    'NOTIFICATIONS',
     'PRIVACY',
     'APPEARANCE',
     'ACCOUNT & HELP',
   ];
 
   // Each group's rows, in order. Every row from the old eight sections is
-  // still here: the regrouping removes no setting. Notifications is one row
-  // that opens the notification sheet.
+  // still here: the regrouping removes no setting. Notifications is the last
+  // row of the Transfers card and opens the notification sheet.
   const rowsBySection = {
     'TRANSFERS': [
       'Default save location',
       'Duplicate handling',
       'Auto-accept from Friends',
       'Advanced connection settings',
+      'Notifications',
     ],
-    'NOTIFICATIONS': ['Notifications'],
     'PRIVACY': ['Privacy & Discovery', 'Help us improve the product'],
     'APPEARANCE': ['Theme', 'Language'],
     'ACCOUNT & HELP': [
@@ -204,7 +203,7 @@ void main() {
   double top(WidgetTester tester, String text) =>
       tester.getTopLeft(find.text(text)).dy;
 
-  testWidgets('SettingsScreen shows five groups in order with every row',
+  testWidgets('SettingsScreen shows four groups in order with every row',
       (tester) async {
     await pumpSettings(tester);
 
@@ -214,6 +213,7 @@ void main() {
       expect(find.text(title), findsOneWidget, reason: title);
     }
     for (final old in [
+      'NOTIFICATIONS',
       'CONNECTION',
       'PRIVACY & DISCOVERY',
       'ACCOUNT & SECURITY',
