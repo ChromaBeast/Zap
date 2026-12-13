@@ -45,11 +45,15 @@ class IncomingRequestsBanner extends StatelessWidget {
       final accent = AppTokens.accentFor(context);
       final label = AppCopy.count(
           count, 'uiFriendRequestsCountOne', 'uiFriendRequestsCountOther');
+      void open() => showIncomingRequests(context, controller);
       return Padding(
         padding: padding,
+        // One button node for screen readers: the InkWell's own semantics
+        // are excluded, so the tap action has to live here.
         child: Semantics(
           button: true,
           label: label,
+          onTap: open,
           excludeSemantics: true,
           child: Material(
             color: AppTokens.brandFor(context)
@@ -57,7 +61,7 @@ class IncomingRequestsBanner extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppTokens.r16),
             child: InkWell(
               borderRadius: BorderRadius.circular(AppTokens.r16),
-              onTap: () => showIncomingRequests(context, controller),
+              onTap: open,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Padding(

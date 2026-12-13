@@ -129,7 +129,27 @@ void main() {
     });
   }
 
-  testWidgets('requests list bulk-confirms and empties', (tester) async {
+  testWidgets('requests banner is a screen-reader button that opens requests',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    service.incomingRequests
+        .addAll([_request('incoming'), _request('second', from: 'Cy')]);
+    await pumpSized(tester, 390, const FriendsScreen());
+    await tester.pump();
+    final banner = find.bySemanticsLabel('2 friend requests');
+    expect(banner, findsOneWidget);
+    expect(
+        tester.getSemantics(banner),
+        matchesSemantics(
+            label: '2 friend requests', isButton: true, hasTapAction: true));
+    tester.semantics.tap(find.semantics.byLabel('2 friend requests'));
+    await tester.pumpAndSettle();
+    expect(find.text('Friend requests'), findsOneWidget);
+    expect(find.text('Cy'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('accept all confirms before accepting', (tester) async {
     service.incomingRequests.add(_request('incoming'));
     await pump(tester, IncomingRequestsList(controller: controller));
     await tester.tap(find.text('Accept all'));
@@ -138,11 +158,37 @@ void main() {
     await tester.tap(find.text('Confirm'));
     await tester.pumpAndSettle();
     expect(functions.calls.single.name, 'AcceptFriendRequest');
+  });
+
+  testWidgets('decline all does nothing when the dialog is cancelled',
+      (tester) async {
+    service.incomingRequests.add(_request('incoming'));
+    await pump(tester, IncomingRequestsList(controller: controller));
     await tester.tap(find.text('Decline all'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel').last);
     await tester.pumpAndSettle();
     expect(firestore.deletes, isEmpty);
+    expect(find.text('Ava'), findsOneWidget);
+  });
+
+  testWidgets('decline all declines every request once confirmed',
+      (tester) async {
+    service.incomingRequests
+        .addAll([_request('incoming'), _request('second', from: 'Cy')]);
+    await pump(tester, IncomingRequestsList(controller: controller));
+    await tester.tap(find.text('Decline all'));
+    await tester.pumpAndSettle();
+    expect(find.text('Decline all requests?'), findsOneWidget);
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+    expect(firestore.deletes, [
+      'users/me/incomingRequests/incoming',
+      'users/incoming/outgoingRequests/me',
+      'users/me/incomingRequests/second',
+      'users/second/outgoingRequests/me',
+    ]);
+    expect(functions.calls, isEmpty);
     service.incomingRequests.clear();
     await tester.pumpAndSettle();
     expect(find.text('No pending requests'), findsOneWidget);
