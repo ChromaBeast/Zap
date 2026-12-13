@@ -566,22 +566,7 @@
   "ui88971439": "Audio",
   "ui8fcacbf2": "Docs",
   "ui542fed8a": "Folders",
-  "uifee74d6e": "Selected {p0} - total {p1}",
-  "@uifee74d6e": {
-    "placeholders": {
-      "p0": {
-        "type": "String"
-      },
-      "p1": {
-        "type": "String"
-      }
-    }
-  },
-  "uib27e438d": "Pick files first, then choose a target.",
-  "uie71d1b30": "Files",
   "uia6478e7c": "Size",
-  "ui7914d749": "Estimated",
-  "ui48d3f4c1": "Faster on the same Wi-Fi, slower over the internet.",
   "uif99fb30d": "Remove invalid files",
   "ui7c773c02": "No files selected",
   "uib1bca6e": "Add files or a folder to build a transfer batch.",
@@ -1507,8 +1492,6 @@
   "ui1fc1a882": "Blocked people",
   "ui4a4ae4ba": "Nobody is blocked right now.",
   "uic2c76cb1": "Edit",
-  "ui138f40b0": "Browse files",
-  "ui43efba47": "Choose photos, videos, documents, or archives",
   "uif4acc73a": "Ready for target selection",
   "ui74a0ae7": "Build your send queue",
   "uid7a29917": "{p0} files are missing a path. Remove or replace them before sending.",
@@ -1519,7 +1502,6 @@
       }
     }
   },
-  "ui13d0aec": "0 files · 0 KB",
   "uic4eeaa73": "{p0} ready | {p1}",
   "@uic4eeaa73": {
     "placeholders": {
@@ -1923,7 +1905,6 @@
     }
   },
   "uiDropToAddFiles": "Drop to add files",
-  "uiBrowseOrDropFiles": "Drop files here, or choose photos, videos, documents, or archives",
   "uiUndo": "Undo",
   "uiSelectionClearedOne": "Removed 1 file from your selection",
   "uiSelectionClearedMany": "Removed {p0} files from your selection",

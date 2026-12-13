@@ -1406,26 +1406,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ui542fed8a => 'Dossiers';
 
   @override
-  String uifee74d6e(String p0, String p1) {
-    return '$p0 sélectionnés - total $p1';
-  }
-
-  @override
-  String get uib27e438d =>
-      'Choisissez d’abord les fichiers, puis une destination.';
-
-  @override
-  String get uie71d1b30 => 'Fichiers';
-
-  @override
   String get uia6478e7c => 'Taille';
-
-  @override
-  String get ui7914d749 => 'Estimé';
-
-  @override
-  String get ui48d3f4c1 =>
-      'Plus rapide sur le même Wi-Fi, plus lent via Internet.';
 
   @override
   String get uif99fb30d => 'Retirer les fichiers non valides';
@@ -3206,13 +3187,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get uic2c76cb1 => 'Modifier';
 
   @override
-  String get ui138f40b0 => 'Parcourir les fichiers';
-
-  @override
-  String get ui43efba47 =>
-      'Choisissez des photos, vidéos, documents ou archives';
-
-  @override
   String get uif4acc73a => 'Prêt pour le choix de la destination';
 
   @override
@@ -3222,9 +3196,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String uid7a29917(String p0) {
     return '$p0 fichiers n’ont pas de chemin. Retirez-les ou remplacez-les avant d’envoyer.';
   }
-
-  @override
-  String get ui13d0aec => '0 fichier · 0 Ko';
 
   @override
   String uic4eeaa73(String p0, String p1) {
@@ -3864,10 +3835,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get uiDropToAddFiles => 'Déposez pour ajouter des fichiers';
-
-  @override
-  String get uiBrowseOrDropFiles =>
-      'Déposez des fichiers ici ou choisissez des photos, vidéos, documents ou archives';
 
   @override
   String get uiUndo => 'Annuler';

@@ -1340,24 +1340,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ui542fed8a => '文件夹';
 
   @override
-  String uifee74d6e(String p0, String p1) {
-    return '已选 $p0 - 共 $p1';
-  }
-
-  @override
-  String get uib27e438d => '请先选择文件，再选择目标。';
-
-  @override
-  String get uie71d1b30 => '文件';
-
-  @override
   String get uia6478e7c => '大小';
-
-  @override
-  String get ui7914d749 => '预计';
-
-  @override
-  String get ui48d3f4c1 => '同一 Wi-Fi 下更快，通过互联网较慢。';
 
   @override
   String get uif99fb30d => '移除无效文件';
@@ -3040,12 +3023,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get uic2c76cb1 => '编辑';
 
   @override
-  String get ui138f40b0 => '浏览文件';
-
-  @override
-  String get ui43efba47 => '选择照片、视频、文档或压缩包';
-
-  @override
   String get uif4acc73a => '准备选择目标';
 
   @override
@@ -3055,9 +3032,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String uid7a29917(String p0) {
     return '$p0 个文件缺少路径。发送前请移除或替换它们。';
   }
-
-  @override
-  String get ui13d0aec => '0 个文件 · 0 KB';
 
   @override
   String uic4eeaa73(String p0, String p1) {
@@ -3663,9 +3637,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get uiDropToAddFiles => '拖放以添加文件';
-
-  @override
-  String get uiBrowseOrDropFiles => '将文件拖放到此处，或选择照片、视频、文档或压缩包';
 
   @override
   String get uiUndo => '撤销';

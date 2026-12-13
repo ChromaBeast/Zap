@@ -1,15 +1,14 @@
 import 'package:zap/core/theme/app_directional_icons.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
-import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
+import 'package:zap/features/transfers/file_selection/models/file_selection_summary.dart';
 import 'package:zap/shared/state/zap.dart';
 
-/// Footer from the redesign: selection total + hint on the left, the
-/// primary action on the right, separated from content by a hairline.
+/// Footer shown once files are picked: "3 files · 48 MB" on the left,
+/// Choose recipient on the right, separated from content by a hairline.
 class StickyBottomBar extends StatelessWidget {
   final RemoteShareWorkflow controller;
 
@@ -46,14 +45,9 @@ class StickyBottomBar extends StatelessWidget {
 
   Widget _content(BuildContext context) {
     final summary = summarizeSelectedFiles(controller.selectedFiles);
-    final hasFiles = summary.hasFiles;
     final row = Row(
       children: [
-        _SelectionSummary(
-          hasFiles: hasFiles,
-          summary: summary,
-          controller: controller,
-        ),
+        _SelectionTotal(summary: summary, controller: controller),
         const SizedBox(width: AppTokens.space12),
         // Bounded height: the button would otherwise fill the footer's
         // loose vertical constraint inside this Row.
@@ -61,19 +55,12 @@ class StickyBottomBar extends StatelessWidget {
           height: 52,
           child: AppButton(
             variant: AppButtonVariant.primary,
-            icon: hasFiles ? AppDirectionalIcons.arrowRight : LucideIcons.plus,
-            label: hasFiles
-                ? AppCopy.text('uif2d8afbf')
-                : AppCopy.text('uidd45c7bb'),
-            onTap: hasFiles
-                ? () => controller.showSendTargetPicker(
-                      pickIfEmpty: false,
-                      allowChangeFiles: false,
-                    )
-                : () => controller.pickFilesForSend(
-                      replaceSelection: true,
-                      allowRecentSuggestions: false,
-                    ),
+            icon: AppDirectionalIcons.arrowRight,
+            label: AppCopy.text('uif2d8afbf'),
+            onTap: () => controller.showSendTargetPicker(
+              pickIfEmpty: false,
+              allowChangeFiles: false,
+            ),
           ),
         ),
       ],
@@ -89,14 +76,10 @@ class StickyBottomBar extends StatelessWidget {
   }
 }
 
-class _SelectionSummary extends StatelessWidget {
-  const _SelectionSummary({
-    required this.hasFiles,
-    required this.summary,
-    required this.controller,
-  });
+/// "3 files · 48 MB" with Discard under it.
+class _SelectionTotal extends StatelessWidget {
+  const _SelectionTotal({required this.summary, required this.controller});
 
-  final bool hasFiles;
   final FileSelectionSummary summary;
   final RemoteShareWorkflow controller;
 
@@ -108,49 +91,34 @@ class _SelectionSummary extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            hasFiles
-                ? '${summary.countLabel} · ${summary.sizeLabel}'
-                : AppCopy.text('ui13d0aec'),
+            summary.totalLabel,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTokens.titleMd.copyWith(
               fontSize: 15,
               fontWeight: FontWeight.w600,
               color: AppTokens.textFor(context),
+              fontFeatures: AppTokens.tabularNums,
             ),
           ),
-          const SizedBox(height: AppTokens.space2),
-          Text(
-            fileSelectionMessage(summary),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppTokens.bodyMd.copyWith(
-              fontSize: 13,
-              color: AppTokens.mutedTextFor(context),
+          TextButton(
+            onPressed: controller.discardSelectionWithUndo,
+            style: TextButton.styleFrom(
+              foregroundColor: AppTokens.dangerFor(context),
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(48, 36),
+              visualDensity: VisualDensity.compact,
+              alignment: AlignmentDirectional.centerStart,
             ),
-          ),
-          if (hasFiles)
-            Padding(
-              padding: const EdgeInsets.only(top: AppTokens.space2),
-              child: TextButton(
-                onPressed: controller.discardSelectionWithUndo,
-                style: TextButton.styleFrom(
-                  foregroundColor: AppTokens.dangerFor(context),
-                  padding: EdgeInsets.zero,
-                  minimumSize: const Size(48, 36),
-                  visualDensity: VisualDensity.compact,
-                  alignment: AlignmentDirectional.centerStart,
-                ),
-                child: Text(
-                  AppCopy.text('ui1e706c21'),
-                  style: AppTokens.bodyMd.copyWith(
-                    fontSize: 13,
-                    color: AppTokens.dangerFor(context),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+            child: Text(
+              AppCopy.text('ui1e706c21'),
+              style: AppTokens.bodyMd.copyWith(
+                fontSize: 13,
+                color: AppTokens.dangerFor(context),
+                fontWeight: FontWeight.w600,
               ),
             ),
+          ),
         ],
       ),
     );

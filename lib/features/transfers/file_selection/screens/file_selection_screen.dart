@@ -3,11 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/shared/state/zap.dart';
-import 'package:zap/features/transfers/file_selection/widgets/add_files_zone.dart';
-import 'package:zap/features/transfers/file_selection/widgets/category_chips_row.dart';
-import 'package:zap/features/transfers/file_selection/widgets/file_selection_composer_summary.dart';
+import 'package:zap/features/transfers/file_selection/models/file_selection_summary.dart';
+import 'package:zap/features/transfers/file_selection/widgets/add_files_menu_button.dart';
 import 'package:zap/features/transfers/file_selection/widgets/folder_scan_indicator.dart';
 import 'package:zap/features/transfers/file_selection/widgets/selected_files_list.dart';
+import 'package:zap/features/transfers/file_selection/widgets/selection_warnings.dart';
 import 'package:zap/features/transfers/file_selection/widgets/sticky_bottom_bar.dart';
 import 'package:zap/features/transfers/file_selection/widgets/file_selection_side_panel.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
@@ -65,8 +65,7 @@ class FileSelectionScreen extends ConsumerWidget {
         child: AppScaffold(
           ambient: AmbientMode.none,
           padding: EdgeInsets.zero,
-          // Empty, the drop zone already offers Add files; the footer waits
-          // until there is a selection to send.
+          // The footer waits until there is a selection to send.
           bottomNavigationBar: wide || controller.selectedFiles.isEmpty
               ? null
               : StickyBottomBar(controller: controller),
@@ -77,20 +76,9 @@ class FileSelectionScreen extends ConsumerWidget {
               tooltip: AppCopy.text('uic2954bc2'),
               onTap: () => _closeSelectionScreen(context, controller),
             ),
-            actions: [
-              if (controller.selectedFiles.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(right: AppTokens.space12),
-                  child: AppIconButton(
-                    icon: Icons.add,
-                    tooltip: AppCopy.text('uidd45c7bb'),
-                    onTap: () => controller.pickFiles(),
-                  ),
-                ),
-            ],
           ),
-          // The empty zone reads "drop files here" on desktop, so the whole
-          // screen accepts OS drops and adds them to the selection.
+          // On desktop the whole screen accepts OS drops and adds them to
+          // the selection.
           body: DesktopDropTarget(
             onPaths: (paths) => _addDroppedPaths(controller, paths),
             label: AppCopy.text('uiDropToAddFiles'),
@@ -100,23 +88,26 @@ class FileSelectionScreen extends ConsumerWidget {
               list: NestedScrollView(
                 headerSliverBuilder: (context, innerScrolled) => [
                   SliverToBoxAdapter(
-                      child: Column(children: [
-                    if (controller.selectedFiles.isEmpty)
-                      AddFilesZone(controller: controller)
-                    else if (!wide)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppTokens.space16,
-                          AppTokens.space8,
-                          AppTokens.space16,
-                          0,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppTokens.space16,
+                            AppTokens.space8,
+                            AppTokens.space16,
+                            0,
+                          ),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: AddFilesMenuButton(controller: controller),
+                          ),
                         ),
-                        child: FileSelectionComposerSummary(
-                            controller: controller),
-                      ),
-                    FolderScanIndicator(controller: controller),
-                    CategoryChipsRow(controller: controller),
-                  ])),
+                        FolderScanIndicator(controller: controller),
+                        SelectionWarnings(controller: controller),
+                      ],
+                    ),
+                  ),
                 ],
                 body: SelectedFilesList(controller: controller, expand: false),
               ),

@@ -2707,41 +2707,11 @@ abstract class AppLocalizations {
   /// **'Folders'**
   String get ui542fed8a;
 
-  /// No description provided for @uifee74d6e.
-  ///
-  /// In en, this message translates to:
-  /// **'Selected {p0} - total {p1}'**
-  String uifee74d6e(String p0, String p1);
-
-  /// No description provided for @uib27e438d.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick files first, then choose a target.'**
-  String get uib27e438d;
-
-  /// No description provided for @uie71d1b30.
-  ///
-  /// In en, this message translates to:
-  /// **'Files'**
-  String get uie71d1b30;
-
   /// No description provided for @uia6478e7c.
   ///
   /// In en, this message translates to:
   /// **'Size'**
   String get uia6478e7c;
-
-  /// No description provided for @ui7914d749.
-  ///
-  /// In en, this message translates to:
-  /// **'Estimated'**
-  String get ui7914d749;
-
-  /// No description provided for @ui48d3f4c1.
-  ///
-  /// In en, this message translates to:
-  /// **'Faster on the same Wi-Fi, slower over the internet.'**
-  String get ui48d3f4c1;
 
   /// No description provided for @uif99fb30d.
   ///
@@ -5893,18 +5863,6 @@ abstract class AppLocalizations {
   /// **'Edit'**
   String get uic2c76cb1;
 
-  /// No description provided for @ui138f40b0.
-  ///
-  /// In en, this message translates to:
-  /// **'Browse files'**
-  String get ui138f40b0;
-
-  /// No description provided for @ui43efba47.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose photos, videos, documents, or archives'**
-  String get ui43efba47;
-
   /// No description provided for @uif4acc73a.
   ///
   /// In en, this message translates to:
@@ -5922,12 +5880,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{p0} files are missing a path. Remove or replace them before sending.'**
   String uid7a29917(String p0);
-
-  /// No description provided for @ui13d0aec.
-  ///
-  /// In en, this message translates to:
-  /// **'0 files · 0 KB'**
-  String get ui13d0aec;
 
   /// No description provided for @uic4eeaa73.
   ///
@@ -7020,12 +6972,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drop to add files'**
   String get uiDropToAddFiles;
-
-  /// No description provided for @uiBrowseOrDropFiles.
-  ///
-  /// In en, this message translates to:
-  /// **'Drop files here, or choose photos, videos, documents, or archives'**
-  String get uiBrowseOrDropFiles;
 
   /// No description provided for @uiUndo.
   ///

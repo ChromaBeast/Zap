@@ -1383,24 +1383,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get ui542fed8a => 'ফোল্ডার';
 
   @override
-  String uifee74d6e(String p0, String p1) {
-    return 'নির্বাচিত $p0 - মোট $p1';
-  }
-
-  @override
-  String get uib27e438d => 'আগে ফাইল বাছুন, তারপর গন্তব্য বেছে নিন।';
-
-  @override
-  String get uie71d1b30 => 'ফাইল';
-
-  @override
   String get uia6478e7c => 'আকার';
-
-  @override
-  String get ui7914d749 => 'আনুমানিক';
-
-  @override
-  String get ui48d3f4c1 => 'একই Wi-Fi-তে দ্রুত, ইন্টারনেটে ধীর।';
 
   @override
   String get uif99fb30d => 'অবৈধ ফাইল সরান';
@@ -3143,12 +3126,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get uic2c76cb1 => 'সম্পাদনা';
 
   @override
-  String get ui138f40b0 => 'ফাইল ব্রাউজ করুন';
-
-  @override
-  String get ui43efba47 => 'ছবি, ভিডিও, ডকুমেন্ট বা আর্কাইভ বাছুন';
-
-  @override
   String get uif4acc73a => 'গন্তব্য বাছার জন্য প্রস্তুত';
 
   @override
@@ -3158,9 +3135,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String uid7a29917(String p0) {
     return '$p0টি ফাইলের পাথ নেই। পাঠানোর আগে সেগুলো সরান বা বদলান।';
   }
-
-  @override
-  String get ui13d0aec => '০টি ফাইল · 0 KB';
 
   @override
   String uic4eeaa73(String p0, String p1) {
@@ -3790,10 +3764,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get uiDropToAddFiles => 'ফাইল যোগ করতে এখানে ছাড়ুন';
-
-  @override
-  String get uiBrowseOrDropFiles =>
-      'এখানে ফাইল ছাড়ুন, অথবা ছবি, ভিডিও, ডকুমেন্ট বা আর্কাইভ বাছুন';
 
   @override
   String get uiUndo => 'পূর্বাবস্থায় ফেরান';
