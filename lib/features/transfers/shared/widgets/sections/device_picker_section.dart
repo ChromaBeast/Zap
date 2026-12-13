@@ -19,6 +19,7 @@ import 'device_picker_card.dart';
 import 'saved_device_removal.dart';
 import 'device_picker_targets.dart';
 import 'device_picker_empty_card.dart';
+import 'offline_devices_fold.dart';
 
 /// Nearby devices to offer as recipients. Home and the Send sheet both use
 /// this, so a device found on the network appears in the same place in each:
@@ -51,8 +52,29 @@ List<LocalNearbyPeer> nearbyRecipientPeers({
 /// Recipients Home lists inline; "See all" opens the Send sheet for the rest.
 const int homeRecipientLimit = 4;
 
-class DevicePickerSection extends StatelessWidget {
+/// Splits [targets] into those listed and the user's own offline devices,
+/// which fold under "Show offline devices". Nothing folds when it would
+/// leave the list empty.
+({List<PickerTarget> shown, List<PickerTarget> folded}) foldOfflineDevices(
+    List<PickerTarget> targets) {
+  bool folds(PickerTarget target) =>
+      target.kind == PickerTargetKind.ownDevice && !target.isOnline;
+  final shown = targets.where((target) => !folds(target)).toList();
+  if (shown.isEmpty || shown.length == targets.length) {
+    return (shown: targets, folded: const []);
+  }
+  return (shown: shown, folded: targets.where(folds).toList());
+}
+
+class DevicePickerSection extends StatefulWidget {
   const DevicePickerSection({super.key});
+
+  @override
+  State<DevicePickerSection> createState() => _DevicePickerSectionState();
+}
+
+class _DevicePickerSectionState extends State<DevicePickerSection> {
+  bool _showOffline = false;
 
   /// Recently used devices and friends first, then the rest with online
   /// recipients (nearby peers always are) ahead of offline ones. Within each
@@ -184,18 +206,45 @@ class DevicePickerSection extends StatelessWidget {
                 onUseRemote: () =>
                     remoteWorkflow.sendMode.value = TransferSendMode.remote)
           else
-            _TargetCardGrid(
-              targets: targets.take(homeRecipientLimit).toList(),
-              nearbyCount: peers.length,
-              onSeeAll: targets.length > homeRecipientLimit
-                  ? remoteWorkflow.beginUnifiedSendFlow
-                  : null,
-            ),
+            ..._recipientList(targets,
+                nearbyCount: peers.length,
+                onSeeAll: remoteWorkflow.beginUnifiedSendFlow),
           const SizedBox(height: AppTokens.space20),
           selector,
         ],
       );
     });
+  }
+
+  /// Up to [homeRecipientLimit] recipients. Offline own devices fold under
+  /// their own line; when "See all" is shown they wait in the Send sheet,
+  /// which has the same fold, rather than below recipients Home leaves out.
+  List<Widget> _recipientList(
+    List<PickerTarget> targets, {
+    required int nearbyCount,
+    required VoidCallback onSeeAll,
+  }) {
+    final (:shown, :folded) = foldOfflineDevices(targets);
+    final seeAll = shown.length > homeRecipientLimit;
+    final fold = folded.isNotEmpty && !seeAll;
+    return [
+      _TargetCardGrid(
+        targets: [
+          ...shown.take(homeRecipientLimit),
+          if (fold && _showOffline) ...folded,
+        ],
+        nearbyCount: nearbyCount,
+        onSeeAll: seeAll ? onSeeAll : null,
+      ),
+      if (fold) ...[
+        const SizedBox(height: AppTokens.space4),
+        OfflineDevicesFold(
+          count: folded.length,
+          expanded: _showOffline,
+          onToggle: () => setState(() => _showOffline = !_showOffline),
+        ),
+      ],
+    ];
   }
 }
 

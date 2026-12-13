@@ -23,6 +23,7 @@ import 'package:zap/features/transfers/shared/services/transfer/transport/transf
 import 'package:zap/features/transfers/shared/widgets/sections/transfer_mode_selector.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/device_picker_empty_card.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/device_picker_section.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/offline_devices_fold.dart';
 
 part 'send_target_picker_sheet_tiles.dart';
 part 'send_target_picker_sheet_target_tiles.dart';

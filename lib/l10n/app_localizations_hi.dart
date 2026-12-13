@@ -3518,6 +3518,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get uiTargetNotNearby => 'पास में नहीं';
 
   @override
+  String get uiShowOfflineDevicesOne => '1 ऑफ़लाइन डिवाइस दिखाएँ';
+
+  @override
+  String uiShowOfflineDevicesMany(String p0) {
+    return '$p0 ऑफ़लाइन डिवाइस दिखाएँ';
+  }
+
+  @override
+  String get uiHideOfflineDevices => 'ऑफ़लाइन डिवाइस छिपाएँ';
+
+  @override
   String get uiTargetRoleMyDevice => 'मेरा डिवाइस';
 
   @override

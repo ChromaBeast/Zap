@@ -111,6 +111,16 @@ void main() {
         matching: find.byWidgetPredicate((widget) =>
             widget is Scrollable &&
             widget.axisDirection == AxisDirection.down));
+    // The offline laptop is folded until asked for.
+    expect(find.text('Last Windows laptop'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Show 1 offline device'), 100,
+        scrollable: scrollable);
+    await tester.ensureVisible(find.text('Show 1 offline device'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show 1 offline device'));
+    await tester.pumpAndSettle();
+    await tester.drag(scrollable, const Offset(0, 2000));
+    await tester.pumpAndSettle();
     // Same order as Home: nearby, own devices, then friends.
     for (final label in ['Nearby phone', 'Last Windows laptop', 'Friend 5']) {
       await tester.scrollUntilVisible(find.text(label), 100,

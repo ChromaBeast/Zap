@@ -94,10 +94,14 @@ class _RemoteDeviceListSection extends StatelessWidget {
   const _RemoteDeviceListSection({
     required this.devices,
     required this.controller,
+    this.fold,
   });
 
   final List<DeviceModel> devices;
   final RemoteShareWorkflow controller;
+
+  /// "Show offline devices" line under the list, when some are folded.
+  final Widget? fold;
 
   @override
   Widget build(BuildContext context) {
@@ -117,6 +121,10 @@ class _RemoteDeviceListSection extends StatelessWidget {
             );
           },
         ),
+        if (fold != null) ...[
+          const SliverToBoxAdapter(child: SizedBox(height: AppTokens.space4)),
+          SliverToBoxAdapter(child: fold),
+        ],
         const SliverToBoxAdapter(child: SizedBox(height: AppTokens.space8)),
       ],
     );

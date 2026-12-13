@@ -3472,6 +3472,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get uiTargetNotNearby => 'ليس قريبًا';
 
   @override
+  String get uiShowOfflineDevicesOne => 'عرض جهاز واحد غير متصل';
+
+  @override
+  String uiShowOfflineDevicesMany(String p0) {
+    return 'عرض $p0 من الأجهزة غير المتصلة';
+  }
+
+  @override
+  String get uiHideOfflineDevices => 'إخفاء الأجهزة غير المتصلة';
+
+  @override
   String get uiTargetRoleMyDevice => 'جهازي';
 
   @override

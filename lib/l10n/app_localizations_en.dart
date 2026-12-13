@@ -3479,6 +3479,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiTargetNotNearby => 'Not nearby';
 
   @override
+  String get uiShowOfflineDevicesOne => 'Show 1 offline device';
+
+  @override
+  String uiShowOfflineDevicesMany(String p0) {
+    return 'Show $p0 offline devices';
+  }
+
+  @override
+  String get uiHideOfflineDevices => 'Hide offline devices';
+
+  @override
   String get uiTargetRoleMyDevice => 'My device';
 
   @override

@@ -3490,6 +3490,17 @@ class AppLocalizationsBn extends AppLocalizations {
   String get uiTargetNotNearby => 'কাছে নেই';
 
   @override
+  String get uiShowOfflineDevicesOne => '১টি অফলাইন ডিভাইস দেখান';
+
+  @override
+  String uiShowOfflineDevicesMany(String p0) {
+    return '$p0টি অফলাইন ডিভাইস দেখান';
+  }
+
+  @override
+  String get uiHideOfflineDevices => 'অফলাইন ডিভাইস লুকান';
+
+  @override
   String get uiTargetRoleMyDevice => 'আমার ডিভাইস';
 
   @override

@@ -1090,6 +1090,16 @@
   "uiTargetOnYourWifi": "على شبكة Wi-Fi لديك",
   "uiTargetOverInternet": "عبر الإنترنت",
   "uiTargetNotNearby": "ليس قريبًا",
+  "uiShowOfflineDevicesOne": "عرض جهاز واحد غير متصل",
+  "uiShowOfflineDevicesMany": "عرض {p0} من الأجهزة غير المتصلة",
+  "@uiShowOfflineDevicesMany": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
+  "uiHideOfflineDevices": "إخفاء الأجهزة غير المتصلة",
   "uiTargetRoleMyDevice": "جهازي",
   "uiModeAutoSummary": "يتصل تلقائيًا: عبر الشبكة القريبة عند الإمكان، وإلا عبر الإنترنت.",
   "uiHotspotHelpLink": "لا توجد شبكة Wi-Fi؟ استخدم نقطة اتصال",

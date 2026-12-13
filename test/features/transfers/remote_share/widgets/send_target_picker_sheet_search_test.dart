@@ -157,4 +157,72 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Native tablet'), findsNothing);
   });
+
+  group('offline own devices', () {
+    DeviceModel device(String id, String name, {required bool online}) =>
+        DeviceModel(
+          id: id,
+          name: name,
+          os: 'windows',
+          lastSeen: DateTime.now(),
+          isOnline: online,
+        );
+
+    testWidgets('fold under a line that expands and collapses them',
+        (tester) async {
+      workflow.deviceService.myDevices.addAll([
+        device('on', 'Work laptop', online: true),
+        device('off1', 'Old tablet', online: false),
+        device('off2', 'Old PC', online: false),
+      ]);
+      friends.friends.add(Friend(
+        id: 'f',
+        userId: 'owner',
+        friendUserId: 'ava',
+        friendEmail: 'ava@example.com',
+        friendDisplayName: 'Ava',
+        addedAt: DateTime.now(),
+        isOnline: false,
+      ));
+      await openSheet(tester);
+      // Offline friends stay listed; offline devices fold.
+      expect(find.text('Ava'), findsOneWidget);
+      expect(find.text('Work laptop'), findsOneWidget);
+      expect(find.text('Old tablet'), findsNothing);
+      expect(find.text('Old PC'), findsNothing);
+
+      await tester.tap(find.text('Show 2 offline devices'));
+      await tester.pumpAndSettle();
+      expect(find.text('Old tablet'), findsOneWidget);
+      expect(find.text('Old PC'), findsOneWidget);
+
+      await tester.tap(find.text('Hide offline devices'));
+      await tester.pumpAndSettle();
+      expect(find.text('Old tablet'), findsNothing);
+      expect(find.text('Show 2 offline devices'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a search finds them without the fold', (tester) async {
+      workflow.deviceService.myDevices.addAll([
+        device('on', 'Work laptop', online: true),
+        device('off', 'Old tablet', online: false),
+      ]);
+      await openSheet(tester);
+      expect(find.text('Old tablet'), findsNothing);
+
+      await tester.enterText(find.byType(TextField), 'tablet');
+      await tester.pumpAndSettle();
+      expect(find.text('Old tablet'), findsOneWidget);
+      expect(find.textContaining('offline device'), findsNothing);
+    });
+
+    testWidgets('are listed when they are all there is', (tester) async {
+      workflow.deviceService.myDevices
+          .add(device('off', 'Old tablet', online: false));
+      await openSheet(tester);
+      expect(find.text('Old tablet'), findsOneWidget);
+      expect(find.textContaining('offline device'), findsNothing);
+    });
+  });
 }

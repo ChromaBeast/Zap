@@ -6493,6 +6493,24 @@ abstract class AppLocalizations {
   /// **'Not nearby'**
   String get uiTargetNotNearby;
 
+  /// No description provided for @uiShowOfflineDevicesOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Show 1 offline device'**
+  String get uiShowOfflineDevicesOne;
+
+  /// No description provided for @uiShowOfflineDevicesMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {p0} offline devices'**
+  String uiShowOfflineDevicesMany(String p0);
+
+  /// No description provided for @uiHideOfflineDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide offline devices'**
+  String get uiHideOfflineDevices;
+
   /// No description provided for @uiTargetRoleMyDevice.
   ///
   /// In en, this message translates to:
