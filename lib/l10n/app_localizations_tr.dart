@@ -1044,14 +1044,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get uid40ba662 => 'Ses efektleri';
 
   @override
-  String get ui9398a773 =>
-      'Aktarımlar bittiğinde veya başarısız olduğunda ses çal';
-
-  @override
   String get uiaf2641f5 => 'Dokunsal geri bildirim';
-
-  @override
-  String get uic21b5ad6 => 'Dokunmalarda ve sonuçlarda titreşim';
 
   @override
   String get uib9d1cbf9 =>
@@ -1150,40 +1143,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ui4d2d5d68 => 'Kaydet';
 
   @override
-  String get uibe88f667 => 'Sistem izni ve uygulama içi uyarı tercihleri';
-
-  @override
-  String get ui66fb0320 => 'Uygulama içi uyarı tercihleri';
-
-  @override
-  String get uic663e65c =>
-      'Bu anahtarlar bu cihazda kaydedilir ve yalnızca Zap\'in gösterdiklerini değiştirir.';
-
-  @override
   String get uie1ff4a96 => 'Gelen aktarım istekleri';
-
-  @override
-  String get ui87ace084 =>
-      'Biri size dosya göndermek istediğinde uyarı gösterir.';
 
   @override
   String get ui84605b6d => 'Aktarım ilerlemesi';
 
   @override
-  String get ui5d8a3798 => 'Aktarım sürerken güncellemeler gösterir.';
-
-  @override
   String get ui970e09a8 => 'Aktarım tamamlanması';
 
   @override
-  String get uibd5cf30d => 'Aktarım bittiğinde son bir uyarı gösterir.';
-
-  @override
   String get ui721abce4 => 'Sessiz saatler';
-
-  @override
-  String get ui9eedccd0 =>
-      'Bu yerel zaman aralığında tüm bildirimleri susturur.';
 
   @override
   String get ui760aaee6 => 'Bildirimler etkinleştirildi';
@@ -3212,28 +3181,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ui6a4179d8 => 'Ek izin gerekmiyor';
 
   @override
-  String get ui3966b4e5 =>
-      'Bu cihaz, ayrı bir bildirim izni istemeden Zap uyarılarını gösterebilir.';
-
-  @override
   String get ui59a6ebea => 'Bildirimler açık';
-
-  @override
-  String get uiab0ffc47 => 'Bu cihazda aktarım uyarıları etkin.';
 
   @override
   String get uibdb15edc => 'Bildirimler kapalı';
 
   @override
-  String get ui81aead6b =>
-      'Aktarım isteklerini ve ilerleme uyarılarını almak için açın.';
-
-  @override
   String get ui3fe0ca70 => 'Sistem ayarlarında engellendi';
-
-  @override
-  String get uiea76c8ab =>
-      'Bildirimleri yeniden açmak için sistem ayarlarını açın.';
 
   @override
   String get ui79d04770 => 'Geçmişi görüntüle';

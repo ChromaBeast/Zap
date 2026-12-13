@@ -8,8 +8,15 @@ import 'package:zap/features/transfers/shared/widgets/common/home_icon_tile.dart
 
 /// Readable recipient row with pointer and keyboard activation.
 class CircularTargetCard extends StatelessWidget {
-  const CircularTargetCard({super.key, required this.target});
+  const CircularTargetCard({
+    super.key,
+    required this.target,
+    this.grouped = false,
+  });
   final PickerTarget target;
+
+  /// A row inside a shared grouped card: no fill or radius of its own.
+  final bool grouped;
 
   @override
   Widget build(BuildContext context) {
@@ -30,10 +37,12 @@ class CircularTargetCard extends StatelessWidget {
       button: true,
       label: '${target.name}, $subtitle',
       child: Material(
-        color: AppTokens.cardFor(context),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppTokens.r20),
-        ),
+        color: grouped ? Colors.transparent : AppTokens.cardFor(context),
+        shape: grouped
+            ? const RoundedRectangleBorder()
+            : RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppTokens.r20),
+              ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: target.onTap,
@@ -48,11 +57,7 @@ class CircularTargetCard extends StatelessWidget {
               Expanded(
                 child: Opacity(
                   opacity: online ? 1 : 0.6,
-                  child: _TargetText(
-                    name: target.name,
-                    subtitle: subtitle,
-                    dotColor: dotColor,
-                  ),
+                  child: _TargetText(name: target.name, subtitle: subtitle),
                 ),
               ),
               const SizedBox(width: 8),
@@ -98,17 +103,12 @@ class _TargetLeading extends StatelessWidget {
   }
 }
 
-/// Name over a status dot and subtitle.
+/// Name over its status line; the avatar already carries the presence dot.
 class _TargetText extends StatelessWidget {
-  const _TargetText({
-    required this.name,
-    required this.subtitle,
-    required this.dotColor,
-  });
+  const _TargetText({required this.name, required this.subtitle});
 
   final String name;
   final String subtitle;
-  final Color dotColor;
 
   @override
   Widget build(BuildContext context) {
@@ -122,21 +122,11 @@ class _TargetText extends StatelessWidget {
             style:
                 AppTokens.titleMd.copyWith(color: AppTokens.textFor(context))),
         const SizedBox(height: 4),
-        Row(children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTokens.bodyMd
-                    .copyWith(color: AppTokens.mutedTextFor(context))),
-          ),
-        ]),
+        Text(subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTokens.bodyMd
+                .copyWith(color: AppTokens.mutedTextFor(context))),
       ],
     );
   }

@@ -1036,13 +1036,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get uid40ba662 => 'সাউন্ড ইফেক্ট';
 
   @override
-  String get ui9398a773 => 'ট্রান্সফার শেষ বা ব্যর্থ হলে শব্দ বাজান';
-
-  @override
   String get uiaf2641f5 => 'হ্যাপটিক ফিডব্যাক';
-
-  @override
-  String get uic21b5ad6 => 'ট্যাপ ও ফলাফলে কম্পন';
 
   @override
   String get uib9d1cbf9 =>
@@ -1141,38 +1135,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String get ui4d2d5d68 => 'সংরক্ষণ করুন';
 
   @override
-  String get uibe88f667 => 'সিস্টেম অনুমতি ও অ্যাপের ভেতরের সতর্কতার পছন্দ';
-
-  @override
-  String get ui66fb0320 => 'অ্যাপের ভেতরের সতর্কতার পছন্দ';
-
-  @override
-  String get uic663e65c =>
-      'এই সুইচগুলো এই ডিভাইসে সংরক্ষিত থাকে এবং শুধু Zap কী দেখাবে তা বদলায়।';
-
-  @override
   String get uie1ff4a96 => 'আগত ট্রান্সফার অনুরোধ';
-
-  @override
-  String get ui87ace084 => 'কেউ আপনাকে ফাইল পাঠাতে চাইলে সতর্কতা দেখায়।';
 
   @override
   String get ui84605b6d => 'ট্রান্সফারের অগ্রগতি';
 
   @override
-  String get ui5d8a3798 => 'ট্রান্সফার চলাকালীন আপডেট দেখায়।';
-
-  @override
   String get ui970e09a8 => 'ট্রান্সফার সম্পন্ন';
 
   @override
-  String get uibd5cf30d => 'ট্রান্সফার শেষ হলে চূড়ান্ত সতর্কতা দেখায়।';
-
-  @override
   String get ui721abce4 => 'নীরব সময়';
-
-  @override
-  String get ui9eedccd0 => 'এই স্থানীয় সময়সীমায় সব নোটিফিকেশন বন্ধ রাখে।';
 
   @override
   String get ui760aaee6 => 'নোটিফিকেশন চালু হয়েছে';
@@ -3192,27 +3164,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get ui6a4179d8 => 'অতিরিক্ত অনুমতির দরকার নেই';
 
   @override
-  String get ui3966b4e5 =>
-      'এই ডিভাইস আলাদা নোটিফিকেশন অনুরোধ ছাড়াই Zap সতর্কতা দেখাতে পারে।';
-
-  @override
   String get ui59a6ebea => 'নোটিফিকেশন চালু';
-
-  @override
-  String get uiab0ffc47 => 'এই ডিভাইসে ট্রান্সফার সতর্কতা চালু আছে।';
 
   @override
   String get uibdb15edc => 'নোটিফিকেশন বন্ধ';
 
   @override
-  String get ui81aead6b =>
-      'ট্রান্সফার অনুরোধ ও অগ্রগতির সতর্কতা পেতে এগুলো চালু করুন।';
-
-  @override
   String get ui3fe0ca70 => 'সিস্টেম সেটিংসে ব্লক করা';
-
-  @override
-  String get uiea76c8ab => 'নোটিফিকেশন আবার চালু করতে সিস্টেম সেটিংস খুলুন।';
 
   @override
   String get ui79d04770 => 'ইতিহাস দেখুন';

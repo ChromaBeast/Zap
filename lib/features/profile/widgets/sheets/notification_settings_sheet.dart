@@ -68,7 +68,6 @@ class _NotificationSettingsSheetState
     final feedback = ref.watch(feedbackSettingsProvider);
     return ProfileSheetScaffold(
       title: AppCopy.text('ui381d190f'),
-      subtitle: AppCopy.text('uibe88f667'),
       child: permissionState == null || preferences == null
           ? const Center(child: AppProgressIndicator())
           : Column(

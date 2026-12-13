@@ -15,6 +15,9 @@ class FriendListTile extends StatelessWidget {
   final VoidCallback? onSend;
   final bool selected;
 
+  /// False inside an "Offline" section, whose header already says so.
+  final bool showOfflineStatus;
+
   const FriendListTile({
     super.key,
     required this.friend,
@@ -23,6 +26,7 @@ class FriendListTile extends StatelessWidget {
     this.onToggleFavorite,
     this.onSend,
     this.selected = false,
+    this.showOfflineStatus = true,
   });
 
   @override
@@ -31,10 +35,12 @@ class FriendListTile extends StatelessWidget {
       final label = friendLabel(friend);
       final online = friend.isOnline.value;
       final email = friend.friendEmail.trim();
-      final subtitle =
-          online ? (email == label ? null : email) : AppCopy.text('uif42ffecf');
       final statusText =
           online ? AppCopy.text('uibc3b88aa') : AppCopy.text('uif42ffecf');
+      final subtitle = online
+          ? (email == label ? null : email)
+          : (showOfflineStatus ? statusText : null);
+      final visibleText = online ? (subtitle ?? statusText) : subtitle;
       final radius = BorderRadius.circular(AppTokens.r16);
 
       return Material(
@@ -72,7 +78,7 @@ class FriendListTile extends StatelessWidget {
                         const SizedBox(width: 12),
                         Expanded(
                           child: FriendTileText(
-                              title: label, subtitle: subtitle ?? statusText),
+                              title: label, subtitle: visibleText),
                         ),
                         if (friend.isFavorite) ...[
                           Icon(

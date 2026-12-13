@@ -48,6 +48,8 @@ class HistoryCategoryChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Nothing to filter until there is at least one history entry.
+    if (controller.history.value.isEmpty) return const SizedBox.shrink();
     // Desktop's narrow list pane wraps chips instead of clipping them.
     if (isDesktopTarget) return _wrapped(context);
     return Container(

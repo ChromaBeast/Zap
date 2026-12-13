@@ -1009,13 +1009,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get uid40ba662 => '音效';
 
   @override
-  String get ui9398a773 => '传输完成或失败时播放提示音';
-
-  @override
   String get uiaf2641f5 => '触感反馈';
-
-  @override
-  String get uic21b5ad6 => '点击和结果时振动';
 
   @override
   String get uib9d1cbf9 => '用户名搜索、邮箱可见性、邀请和已屏蔽用户';
@@ -1111,37 +1105,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ui4d2d5d68 => '保存';
 
   @override
-  String get uibe88f667 => '系统权限和应用内提醒偏好';
-
-  @override
-  String get ui66fb0320 => '应用内提醒偏好';
-
-  @override
-  String get uic663e65c => '这些开关保存在此设备上，只影响 Zap 显示的内容。';
-
-  @override
   String get uie1ff4a96 => '收到的传输请求';
-
-  @override
-  String get ui87ace084 => '有人想给你发送文件时显示提醒。';
 
   @override
   String get ui84605b6d => '传输进度';
 
   @override
-  String get ui5d8a3798 => '传输进行时显示进度更新。';
-
-  @override
   String get ui970e09a8 => '传输完成';
 
   @override
-  String get uibd5cf30d => '传输结束时显示最终提醒。';
-
-  @override
   String get ui721abce4 => '免打扰时段';
-
-  @override
-  String get ui9eedccd0 => '在此本地时间段内静音所有通知。';
 
   @override
   String get ui760aaee6 => '通知已开启';
@@ -3092,25 +3065,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ui6a4179d8 => '无需额外权限';
 
   @override
-  String get ui3966b4e5 => '此设备无需单独的通知授权即可显示 Zap 提醒。';
-
-  @override
   String get ui59a6ebea => '通知已开启';
-
-  @override
-  String get uiab0ffc47 => '此设备已开启传输提醒。';
 
   @override
   String get uibdb15edc => '通知已关闭';
 
   @override
-  String get ui81aead6b => '开启后可接收传输请求和进度提醒。';
-
-  @override
   String get ui3fe0ca70 => '已在系统设置中禁止';
-
-  @override
-  String get uiea76c8ab => '打开系统设置以重新开启通知。';
 
   @override
   String get ui79d04770 => '查看历史记录';

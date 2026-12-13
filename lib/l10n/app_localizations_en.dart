@@ -1032,13 +1032,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uid40ba662 => 'Sound effects';
 
   @override
-  String get ui9398a773 => 'Play a cue when transfers finish or fail';
-
-  @override
   String get uiaf2641f5 => 'Haptic feedback';
-
-  @override
-  String get uic21b5ad6 => 'Vibration on taps and outcomes';
 
   @override
   String get uib9d1cbf9 =>
@@ -1137,40 +1131,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ui4d2d5d68 => 'Save';
 
   @override
-  String get uibe88f667 => 'System permission and in-app alert preferences';
-
-  @override
-  String get ui66fb0320 => 'In-app alert preferences';
-
-  @override
-  String get uic663e65c =>
-      'These switches are saved on this device and only change what Zap shows.';
-
-  @override
   String get uie1ff4a96 => 'Incoming transfer requests';
-
-  @override
-  String get ui87ace084 =>
-      'Shows an alert when someone wants to send you a file.';
 
   @override
   String get ui84605b6d => 'Transfer progress';
 
   @override
-  String get ui5d8a3798 => 'Shows updates while a transfer is in progress.';
-
-  @override
   String get ui970e09a8 => 'Transfer completion';
 
   @override
-  String get uibd5cf30d => 'Shows a final alert when the transfer finishes.';
-
-  @override
   String get ui721abce4 => 'Quiet hours';
-
-  @override
-  String get ui9eedccd0 =>
-      'Suppress all notifications during this local time window.';
 
   @override
   String get ui760aaee6 => 'Notifications enabled';
@@ -3182,28 +3152,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ui6a4179d8 => 'No extra permission needed';
 
   @override
-  String get ui3966b4e5 =>
-      'This device can show Zap alerts without a separate notification prompt.';
-
-  @override
   String get ui59a6ebea => 'Notifications are on';
-
-  @override
-  String get uiab0ffc47 => 'Transfer alerts are enabled for this device.';
 
   @override
   String get uibdb15edc => 'Notifications are off';
 
   @override
-  String get ui81aead6b =>
-      'Turn them on to receive transfer requests and progress alerts.';
-
-  @override
   String get ui3fe0ca70 => 'Blocked in system settings';
-
-  @override
-  String get uiea76c8ab =>
-      'Open system settings to enable notifications again.';
 
   @override
   String get ui79d04770 => 'View history';

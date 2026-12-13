@@ -38,10 +38,12 @@ class AppToggle extends StatelessWidget {
       onPrimary: Colors.white,
       primaryContainer: Colors.white,
       surface: scheme.surfaceContainer,
-      surfaceContainerHighest: scheme.outline,
+      // Off state: light track, visible outline, mid-grey thumb (the switch
+      // draws its idle thumb and its border with `outline`).
+      surfaceContainerHighest: scheme.surfaceContainerHighest,
       onSurface: scheme.onSurface,
       onSurfaceVariant: isDark ? scheme.onSurface : scheme.onSurfaceVariant,
-      outline: scheme.onSurfaceVariant,
+      outline: scheme.outline,
     );
     // Figma switch: 52×32 track, deep blue when on.
     final control = SizedBox(

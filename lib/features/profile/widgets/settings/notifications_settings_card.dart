@@ -1,21 +1,20 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/widgets/sheets/notification_settings_sheet.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 
-/// Settings entry for notifications: one row with a short summary that opens
+/// Settings row for notifications (last row of the Transfers card): one row with a short summary that opens
 /// [NotificationSettingsSheet], where every notification preference lives.
-class NotificationsSettingsCard extends StatefulWidget {
-  const NotificationsSettingsCard({super.key});
+class NotificationsSettingsTile extends StatefulWidget {
+  const NotificationsSettingsTile({super.key});
 
   @override
-  State<NotificationsSettingsCard> createState() =>
-      _NotificationsSettingsCardState();
+  State<NotificationsSettingsTile> createState() =>
+      _NotificationsSettingsTileState();
 }
 
-class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
+class _NotificationsSettingsTileState extends State<NotificationsSettingsTile> {
   Future<void> _open() async {
     await NotificationSettingsSheet.show();
     if (mounted) setState(() {});
@@ -24,15 +23,12 @@ class _NotificationsSettingsCardState extends State<NotificationsSettingsCard> {
   @override
   Widget build(BuildContext context) {
     final prefs = NotificationService.to.notificationPreferences;
-    return AppCard(
-      padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
-      child: AppSettingsTile(
-        icon: Icons.notifications_none_rounded,
-        title: AppCopy.text('ui381d190f'),
-        subtitle: notificationsSummary(context, prefs),
-        trailing: const AppSettingsChevron(),
-        onTap: _open,
-      ),
+    return AppSettingsTile(
+      icon: Icons.notifications_none_rounded,
+      title: AppCopy.text('ui381d190f'),
+      subtitle: notificationsSummary(context, prefs),
+      trailing: const AppSettingsChevron(),
+      onTap: _open,
     );
   }
 }

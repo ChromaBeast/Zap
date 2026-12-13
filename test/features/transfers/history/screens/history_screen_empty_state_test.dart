@@ -55,6 +55,19 @@ void main() {
     expect(find.text('No matches'), findsNothing);
   });
 
+  testWidgets('type filter chips are hidden while history is empty',
+      (tester) async {
+    await pump(tester);
+    expect(find.byType(ChoiceChip), findsNothing);
+  });
+
+  testWidgets('type filter chips show once there is an entry', (tester) async {
+    state.history.assignAll([row('report')]);
+    await pump(tester);
+    expect(find.byType(ChoiceChip), findsWidgets);
+    expect(find.text('All files'), findsOneWidget);
+  });
+
   testWidgets('a search with no hits offers to clear filters', (tester) async {
     state.history.assignAll([row('report')]);
     state.searchQuery.value = 'zzz';

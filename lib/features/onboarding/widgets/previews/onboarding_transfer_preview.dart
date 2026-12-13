@@ -20,48 +20,54 @@ class OnboardingTransferPreview extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: cardSurface,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Top: Speed badge & Protocol
-            _PreviewHeader(),
-            const SizedBox(height: 12),
-            // Progress Bar
-            _PreviewProgressBar(
-              accentColor: accentColor,
+      // Centre loosens the height so the card hugs its content.
+      child: Center(
+        child: SizedBox(
+          width: double.infinity,
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: cardSurface,
+              borderRadius: BorderRadius.circular(20),
             ),
-            const SizedBox(height: 10),
-            // Metrics line
-            Wrap(
-              spacing: 12,
-              runSpacing: 4,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  AppCopy.text('uibdaa9426'),
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppTokens.mutedTextFor(context),
-                  ),
+                // Top: Speed badge & Protocol
+                _PreviewHeader(),
+                const SizedBox(height: 12),
+                // Progress Bar
+                _PreviewProgressBar(
+                  accentColor: accentColor,
                 ),
-                Text(
-                  AppCopy.text('uife5eef91'),
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppTokens.textFor(context),
-                  ),
+                const SizedBox(height: 10),
+                // Metrics line
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 4,
+                  children: [
+                    Text(
+                      AppCopy.text('uibdaa9426'),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppTokens.mutedTextFor(context),
+                      ),
+                    ),
+                    Text(
+                      AppCopy.text('uife5eef91'),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppTokens.textFor(context),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );

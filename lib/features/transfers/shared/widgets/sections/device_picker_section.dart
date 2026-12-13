@@ -1,7 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
-import 'package:zap/core/theme/desktop_platform.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
@@ -248,10 +247,8 @@ class _DevicePickerSectionState extends State<DevicePickerSection> {
   }
 }
 
-const double _desktopCardMinWidth = 320;
-
 /// "Send to" header, with a tinted count of devices found nearby and an
-/// optional "See all" link, over a one- or two-column grid of target cards.
+/// optional "See all" link, over one grouped card of recipient rows.
 class _TargetCardGrid extends StatelessWidget {
   const _TargetCardGrid({
     required this.targets,
@@ -275,25 +272,38 @@ class _TargetCardGrid extends StatelessWidget {
           onAction: onSeeAll,
         ),
         const SizedBox(height: 10),
-        LayoutBuilder(builder: (context, constraints) {
-          var columns = constraints.maxWidth >= 440 ? 2 : 1;
-          if (isDesktopTarget) {
-            // Desktop sizes columns by card width (>= 320px, room for the Send button) so subtitles
-            // stay readable instead of truncating in two cramped columns.
-            columns =
-                ((constraints.maxWidth + 12) / (_desktopCardMinWidth + 12))
-                    .floor()
-                    .clamp(1, 4);
-          }
-          final rowWidth =
-              (constraints.maxWidth - (columns - 1) * 12) / columns;
-          return Wrap(spacing: 12, runSpacing: 10, children: [
-            for (final target in targets)
-              SizedBox(
-                  width: rowWidth, child: CircularTargetCard(target: target)),
-          ]);
-        }),
+        _RecipientGroupCard(targets: targets),
       ],
+    );
+  }
+}
+
+/// All recipient rows in a single card, separated by hairline dividers.
+class _RecipientGroupCard extends StatelessWidget {
+  const _RecipientGroupCard({required this.targets});
+
+  final List<PickerTarget> targets;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppTokens.cardFor(context),
+        borderRadius: BorderRadius.circular(AppTokens.r20),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(children: [
+        for (var i = 0; i < targets.length; i++) ...[
+          if (i > 0)
+            Divider(
+              height: 1,
+              thickness: 1,
+              indent: 78,
+              color: AppTokens.subtleBorderFor(context),
+            ),
+          CircularTargetCard(target: targets[i], grouped: true),
+        ],
+      ]),
     );
   }
 }

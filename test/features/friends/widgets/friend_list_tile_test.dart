@@ -64,5 +64,31 @@ void main() {
       await tester.pumpAndSettle();
       expect(removeCalled, isTrue);
     });
+
+    for (final showStatus in [true, false]) {
+      testWidgets('offline row ${showStatus ? 'shows' : 'omits'} its status',
+          (tester) async {
+        final friend = Friend(
+          id: 'friend-2',
+          userId: 'user-1',
+          friendUserId: 'friend-2-uid',
+          friendEmail: 'quiet@example.com',
+          friendDisplayName: 'Quiet Friend',
+          addedAt: DateTime.now(),
+        );
+        for (final theme in [ThemeData.light(), ThemeData.dark()]) {
+          await tester.pumpWidget(MaterialApp(
+            theme: theme,
+            home: Scaffold(
+              body:
+                  FriendListTile(friend: friend, showOfflineStatus: showStatus),
+            ),
+          ));
+          expect(find.text('Quiet Friend'), findsOneWidget);
+          expect(find.text('Offline or hidden'),
+              showStatus ? findsOneWidget : findsNothing);
+        }
+      });
+    }
   });
 }

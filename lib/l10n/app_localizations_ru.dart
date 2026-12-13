@@ -1040,14 +1040,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get uid40ba662 => 'Звуковые эффекты';
 
   @override
-  String get ui9398a773 =>
-      'Воспроизводить сигнал при завершении или сбое передачи';
-
-  @override
   String get uiaf2641f5 => 'Тактильный отклик';
-
-  @override
-  String get uic21b5ad6 => 'Вибрация при нажатиях и результатах';
 
   @override
   String get uib9d1cbf9 =>
@@ -1146,42 +1139,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ui4d2d5d68 => 'Сохранить';
 
   @override
-  String get uibe88f667 =>
-      'Системное разрешение и настройки оповещений в приложении';
-
-  @override
-  String get ui66fb0320 => 'Настройки оповещений в приложении';
-
-  @override
-  String get uic663e65c =>
-      'Эти переключатели сохраняются на этом устройстве и влияют только на то, что показывает Zap.';
-
-  @override
   String get uie1ff4a96 => 'Входящие запросы на передачу';
-
-  @override
-  String get ui87ace084 =>
-      'Показывает оповещение, когда кто-то хочет отправить вам файл.';
 
   @override
   String get ui84605b6d => 'Ход передачи';
 
   @override
-  String get ui5d8a3798 => 'Показывает обновления во время передачи.';
-
-  @override
   String get ui970e09a8 => 'Завершение передачи';
 
   @override
-  String get uibd5cf30d =>
-      'Показывает итоговое оповещение после завершения передачи.';
-
-  @override
   String get ui721abce4 => 'Тихие часы';
-
-  @override
-  String get ui9eedccd0 =>
-      'Отключает все уведомления в этот промежуток местного времени.';
 
   @override
   String get ui760aaee6 => 'Уведомления включены';
@@ -3216,29 +3183,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ui6a4179d8 => 'Дополнительные разрешения не нужны';
 
   @override
-  String get ui3966b4e5 =>
-      'Это устройство может показывать оповещения Zap без отдельного запроса на уведомления.';
-
-  @override
   String get ui59a6ebea => 'Уведомления включены';
-
-  @override
-  String get uiab0ffc47 =>
-      'Оповещения о передачах на этом устройстве включены.';
 
   @override
   String get uibdb15edc => 'Уведомления выключены';
 
   @override
-  String get ui81aead6b =>
-      'Включите их, чтобы получать запросы на передачу и оповещения о ходе.';
-
-  @override
   String get ui3fe0ca70 => 'Заблокировано в системных настройках';
-
-  @override
-  String get uiea76c8ab =>
-      'Откройте системные настройки, чтобы снова включить уведомления.';
 
   @override
   String get ui79d04770 => 'Открыть историю';

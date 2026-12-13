@@ -1052,14 +1052,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get uid40ba662 => 'Soundeffekte';
 
   @override
-  String get ui9398a773 =>
-      'Ton abspielen, wenn Übertragungen fertig sind oder fehlschlagen';
-
-  @override
   String get uiaf2641f5 => 'Haptisches Feedback';
-
-  @override
-  String get uic21b5ad6 => 'Vibration bei Tippen und Ergebnissen';
 
   @override
   String get uib9d1cbf9 =>
@@ -1158,42 +1151,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ui4d2d5d68 => 'Speichern';
 
   @override
-  String get uibe88f667 =>
-      'Systemberechtigung und In-App-Benachrichtigungseinstellungen';
-
-  @override
-  String get ui66fb0320 => 'In-App-Benachrichtigungseinstellungen';
-
-  @override
-  String get uic663e65c =>
-      'Diese Schalter werden auf diesem Gerät gespeichert und ändern nur, was Zap anzeigt.';
-
-  @override
   String get uie1ff4a96 => 'Eingehende Übertragungsanfragen';
-
-  @override
-  String get ui87ace084 =>
-      'Zeigt eine Benachrichtigung, wenn dir jemand eine Datei senden möchte.';
 
   @override
   String get ui84605b6d => 'Übertragungsfortschritt';
 
   @override
-  String get ui5d8a3798 => 'Zeigt Updates, während eine Übertragung läuft.';
-
-  @override
   String get ui970e09a8 => 'Übertragungsabschluss';
 
   @override
-  String get uibd5cf30d =>
-      'Zeigt eine abschließende Benachrichtigung, wenn die Übertragung fertig ist.';
-
-  @override
   String get ui721abce4 => 'Ruhezeiten';
-
-  @override
-  String get ui9eedccd0 =>
-      'Unterdrückt alle Benachrichtigungen in diesem lokalen Zeitfenster.';
 
   @override
   String get ui760aaee6 => 'Benachrichtigungen aktiviert';
@@ -3254,29 +3221,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ui6a4179d8 => 'Keine zusätzliche Berechtigung nötig';
 
   @override
-  String get ui3966b4e5 =>
-      'Dieses Gerät kann Zap-Benachrichtigungen ohne separate Abfrage anzeigen.';
-
-  @override
   String get ui59a6ebea => 'Benachrichtigungen sind an';
-
-  @override
-  String get uiab0ffc47 =>
-      'Übertragungsbenachrichtigungen sind auf diesem Gerät aktiviert.';
 
   @override
   String get uibdb15edc => 'Benachrichtigungen sind aus';
 
   @override
-  String get ui81aead6b =>
-      'Schalte sie ein, um Übertragungsanfragen und Fortschrittsmeldungen zu erhalten.';
-
-  @override
   String get ui3fe0ca70 => 'In den Systemeinstellungen blockiert';
-
-  @override
-  String get uiea76c8ab =>
-      'Öffne die Systemeinstellungen, um Benachrichtigungen wieder zu aktivieren.';
 
   @override
   String get ui79d04770 => 'Verlauf anzeigen';

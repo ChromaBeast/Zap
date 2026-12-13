@@ -2047,23 +2047,11 @@ abstract class AppLocalizations {
   /// **'Sound effects'**
   String get uid40ba662;
 
-  /// No description provided for @ui9398a773.
-  ///
-  /// In en, this message translates to:
-  /// **'Play a cue when transfers finish or fail'**
-  String get ui9398a773;
-
   /// No description provided for @uiaf2641f5.
   ///
   /// In en, this message translates to:
   /// **'Haptic feedback'**
   String get uiaf2641f5;
-
-  /// No description provided for @uic21b5ad6.
-  ///
-  /// In en, this message translates to:
-  /// **'Vibration on taps and outcomes'**
-  String get uic21b5ad6;
 
   /// No description provided for @uib9d1cbf9.
   ///
@@ -2251,35 +2239,11 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get ui4d2d5d68;
 
-  /// No description provided for @uibe88f667.
-  ///
-  /// In en, this message translates to:
-  /// **'System permission and in-app alert preferences'**
-  String get uibe88f667;
-
-  /// No description provided for @ui66fb0320.
-  ///
-  /// In en, this message translates to:
-  /// **'In-app alert preferences'**
-  String get ui66fb0320;
-
-  /// No description provided for @uic663e65c.
-  ///
-  /// In en, this message translates to:
-  /// **'These switches are saved on this device and only change what Zap shows.'**
-  String get uic663e65c;
-
   /// No description provided for @uie1ff4a96.
   ///
   /// In en, this message translates to:
   /// **'Incoming transfer requests'**
   String get uie1ff4a96;
-
-  /// No description provided for @ui87ace084.
-  ///
-  /// In en, this message translates to:
-  /// **'Shows an alert when someone wants to send you a file.'**
-  String get ui87ace084;
 
   /// No description provided for @ui84605b6d.
   ///
@@ -2287,35 +2251,17 @@ abstract class AppLocalizations {
   /// **'Transfer progress'**
   String get ui84605b6d;
 
-  /// No description provided for @ui5d8a3798.
-  ///
-  /// In en, this message translates to:
-  /// **'Shows updates while a transfer is in progress.'**
-  String get ui5d8a3798;
-
   /// No description provided for @ui970e09a8.
   ///
   /// In en, this message translates to:
   /// **'Transfer completion'**
   String get ui970e09a8;
 
-  /// No description provided for @uibd5cf30d.
-  ///
-  /// In en, this message translates to:
-  /// **'Shows a final alert when the transfer finishes.'**
-  String get uibd5cf30d;
-
   /// No description provided for @ui721abce4.
   ///
   /// In en, this message translates to:
   /// **'Quiet hours'**
   String get ui721abce4;
-
-  /// No description provided for @ui9eedccd0.
-  ///
-  /// In en, this message translates to:
-  /// **'Suppress all notifications during this local time window.'**
-  String get ui9eedccd0;
 
   /// No description provided for @ui760aaee6.
   ///
@@ -5947,23 +5893,11 @@ abstract class AppLocalizations {
   /// **'No extra permission needed'**
   String get ui6a4179d8;
 
-  /// No description provided for @ui3966b4e5.
-  ///
-  /// In en, this message translates to:
-  /// **'This device can show Zap alerts without a separate notification prompt.'**
-  String get ui3966b4e5;
-
   /// No description provided for @ui59a6ebea.
   ///
   /// In en, this message translates to:
   /// **'Notifications are on'**
   String get ui59a6ebea;
-
-  /// No description provided for @uiab0ffc47.
-  ///
-  /// In en, this message translates to:
-  /// **'Transfer alerts are enabled for this device.'**
-  String get uiab0ffc47;
 
   /// No description provided for @uibdb15edc.
   ///
@@ -5971,23 +5905,11 @@ abstract class AppLocalizations {
   /// **'Notifications are off'**
   String get uibdb15edc;
 
-  /// No description provided for @ui81aead6b.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn them on to receive transfer requests and progress alerts.'**
-  String get ui81aead6b;
-
   /// No description provided for @ui3fe0ca70.
   ///
   /// In en, this message translates to:
   /// **'Blocked in system settings'**
   String get ui3fe0ca70;
-
-  /// No description provided for @uiea76c8ab.
-  ///
-  /// In en, this message translates to:
-  /// **'Open system settings to enable notifications again.'**
-  String get uiea76c8ab;
 
   /// No description provided for @ui79d04770.
   ///
