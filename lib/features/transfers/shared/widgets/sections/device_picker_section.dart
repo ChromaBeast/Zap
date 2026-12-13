@@ -48,29 +48,15 @@ List<LocalNearbyPeer> nearbyRecipientPeers({
       .toList(growable: false);
 }
 
+/// Recipients Home lists inline; "See all" opens the Send sheet for the rest.
+const int homeRecipientLimit = 4;
+
 class DevicePickerSection extends StatelessWidget {
   const DevicePickerSection({super.key});
 
-  List<DeviceModel> _orderedDevices(
-    List<DeviceModel> devices, {
-    required String? ownerUid,
-    required SendTargetPreferencesService targetPrefs,
-  }) {
-    if (devices.isEmpty) return const [];
-    final recentDevices = targetPrefs
-        .resolveRecents(devices: devices, friends: const <Friend>[])
-        .where((item) => item.device != null)
-        .map((item) => item.device!)
-        .toList(growable: false);
-    final recentIds = recentDevices.map((device) => device.id).toSet();
-    final remaining = targetPrefs.sortDevices(
-      devices.where((device) => !recentIds.contains(device.id)).toList(),
-      ownerUid: ownerUid,
-    );
-    return [...recentDevices, ...remaining];
-  }
-
-  /// Nearby peers, then saved devices, then friends, as picker cards.
+  /// Recently used devices and friends first, then the rest with online
+  /// recipients (nearby peers always are) ahead of offline ones. Within each
+  /// group the order is nearby, saved devices, friends.
   List<PickerTarget> _pickerTargets(
     BuildContext context, {
     required List<LocalNearbyPeer> peers,
@@ -79,44 +65,55 @@ class DevicePickerSection extends StatelessWidget {
     required TransferSendMode mode,
     required RemoteShareWorkflow remoteWorkflow,
     required DeviceService deviceService,
+    required SendTargetPreferencesService targetPrefs,
   }) {
-    final allTargets = <PickerTarget>[];
+    PickerTarget deviceTarget(DeviceModel device) => DevicePickerTargets.device(
+          device,
+          mode: mode,
+          sameLocalNetwork: device.isRecentlyActive &&
+              mode != TransferSendMode.remote &&
+              deviceService.isLikelySameLocalNetwork(device),
+          onTap: () => remoteWorkflow.pickAndSendToDevice(device),
+          onRemoveTap: () => confirmSavedDeviceRemoval(
+            context,
+            device: device,
+            remove: () => deviceService.removeDeviceById(device.id),
+          ),
+        );
+    PickerTarget friendTarget(Friend friend) => DevicePickerTargets.friend(
+          friend,
+          mode: mode,
+          onTap: () async {
+            final picked = await remoteWorkflow.pickFilesForSend(
+              replaceSelection: true,
+              allowRecentSuggestions: false,
+            );
+            if (picked && remoteWorkflow.selectedFiles.isNotEmpty) {
+              await remoteWorkflow.sendFilesToFriendAndRemember(friend);
+            }
+          },
+        );
 
-    for (final peer in peers) {
-      allTargets.add(DevicePickerTargets.nearby(peer,
-          onTap: () => remoteWorkflow.sendSelectedFilesToNearbyPeer(peer)));
-    }
-    for (final device in devices) {
-      allTargets.add(DevicePickerTargets.device(
-        device,
-        mode: mode,
-        sameLocalNetwork: device.isRecentlyActive &&
-            mode != TransferSendMode.remote &&
-            deviceService.isLikelySameLocalNetwork(device),
-        onTap: () => remoteWorkflow.pickAndSendToDevice(device),
-        onRemoveTap: () => confirmSavedDeviceRemoval(
-          context,
-          device: device,
-          remove: () => deviceService.removeDeviceById(device.id),
-        ),
-      ));
-    }
-    for (final friend in friends) {
-      allTargets.add(DevicePickerTargets.friend(
-        friend,
-        mode: mode,
-        onTap: () async {
-          final picked = await remoteWorkflow.pickFilesForSend(
-            replaceSelection: true,
-            allowRecentSuggestions: false,
-          );
-          if (picked && remoteWorkflow.selectedFiles.isNotEmpty) {
-            await remoteWorkflow.sendFilesToFriendAndRemember(friend);
-          }
-        },
-      ));
-    }
-    return allTargets;
+    final recents =
+        targetPrefs.resolveRecents(devices: devices, friends: friends);
+    final recentDeviceIds = {for (final r in recents) r.device?.id};
+    final recentFriendIds = {for (final r in recents) r.friend?.friendUserId};
+    final rest = [
+      for (final peer in peers)
+        DevicePickerTargets.nearby(peer,
+            onTap: () => remoteWorkflow.sendSelectedFilesToNearbyPeer(peer)),
+      for (final device in devices)
+        if (!recentDeviceIds.contains(device.id)) deviceTarget(device),
+      for (final friend in friends)
+        if (!recentFriendIds.contains(friend.friendUserId))
+          friendTarget(friend),
+    ];
+    return [
+      for (final r in recents)
+        r.device != null ? deviceTarget(r.device!) : friendTarget(r.friend!),
+      ...rest.where((target) => target.isOnline),
+      ...rest.where((target) => !target.isOnline),
+    ];
   }
 
   @override
@@ -136,17 +133,14 @@ class DevicePickerSection extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final currentUser = authService.currentUser;
-
     return AppSignalBuilder(() {
       final mode = remoteWorkflow.sendMode.value;
-      final devices = _orderedDevices(
+      final devices = targetPrefs.sortDevices(
         deviceService.myDevices
             .where((d) =>
                 d.id != deviceService.currentDeviceId && d.isInstalledAppDevice)
             .toList(),
-        ownerUid: currentUser?.uid,
-        targetPrefs: targetPrefs,
+        ownerUid: authService.currentUser?.uid,
       );
       final sortedFriends = targetPrefs.sortFriends(friendsService.friends);
       final deviceIds = devices.map((device) => device.id).toSet();
@@ -166,7 +160,7 @@ class DevicePickerSection extends StatelessWidget {
               !nearbyFriendIds.contains(f.friendUserId))
           .toList();
 
-      final allTargets = _pickerTargets(
+      final targets = _pickerTargets(
         context,
         peers: peers,
         devices: devices,
@@ -174,6 +168,7 @@ class DevicePickerSection extends StatelessWidget {
         mode: mode,
         remoteWorkflow: remoteWorkflow,
         deviceService: deviceService,
+        targetPrefs: targetPrefs,
       );
 
       final selector = TransferModeSelector(
@@ -183,13 +178,19 @@ class DevicePickerSection extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (allTargets.isEmpty)
+          if (targets.isEmpty)
             DevicePickerEmptyCard(
                 mode: mode,
                 onUseRemote: () =>
                     remoteWorkflow.sendMode.value = TransferSendMode.remote)
           else
-            _TargetCardGrid(targets: allTargets, nearbyCount: peers.length),
+            _TargetCardGrid(
+              targets: targets.take(homeRecipientLimit).toList(),
+              nearbyCount: peers.length,
+              onSeeAll: targets.length > homeRecipientLimit
+                  ? remoteWorkflow.beginUnifiedSendFlow
+                  : null,
+            ),
           const SizedBox(height: AppTokens.space20),
           selector,
         ],
@@ -200,13 +201,18 @@ class DevicePickerSection extends StatelessWidget {
 
 const double _desktopCardMinWidth = 320;
 
-/// "Send to" header, with a tinted count of devices found nearby, over a one-
-/// or two-column grid of target cards.
+/// "Send to" header, with a tinted count of devices found nearby and an
+/// optional "See all" link, over a one- or two-column grid of target cards.
 class _TargetCardGrid extends StatelessWidget {
-  const _TargetCardGrid({required this.targets, required this.nearbyCount});
+  const _TargetCardGrid({
+    required this.targets,
+    required this.nearbyCount,
+    this.onSeeAll,
+  });
 
   final List<PickerTarget> targets;
   final int nearbyCount;
+  final VoidCallback? onSeeAll;
 
   @override
   Widget build(BuildContext context) {
@@ -216,6 +222,8 @@ class _TargetCardGrid extends StatelessWidget {
         HomeSectionHeader(
           title: AppCopy.text('ui7a1a59cc'),
           trailing: nearbyCount > 0 ? _NearbyCountChip(nearbyCount) : null,
+          actionLabel: onSeeAll == null ? null : AppCopy.text('uia475d9f3'),
+          onAction: onSeeAll,
         ),
         const SizedBox(height: 10),
         LayoutBuilder(builder: (context, constraints) {

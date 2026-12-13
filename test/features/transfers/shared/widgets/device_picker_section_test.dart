@@ -9,6 +9,7 @@ import 'package:zap/features/transfers/shared/services/nearby_native_transport_s
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/targets/send_target_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
+import 'package:zap/features/transfers/shared/widgets/sections/device_picker_card.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/device_picker_section.dart';
 import 'package:zap/shared/models/device_model.dart';
 import 'package:zap/shared/models/shareable_file.dart';
@@ -43,6 +44,87 @@ void main() {
             Scaffold(body: SingleChildScrollView(child: DevicePickerSection())),
       ));
 
+  testWidgets('no recipients shows neither the list nor See all',
+      (tester) async {
+    await pump(tester);
+    expect(find.text('Send to'), findsNothing);
+    expect(find.text('See all'), findsNothing);
+  });
+
+  testWidgets('exactly four recipients are all listed without See all',
+      (tester) async {
+    nearby.nearbyPeers.assignAll([_peer('n1', 'Nearby 1')]);
+    devices.myDevices.assignAll([_device('d1', 'Device 1')]);
+    friends.friends
+        .assignAll([_friend('f1', 'Friend 1'), _friend('f2', 'Friend 2')]);
+    await pump(tester);
+    for (final name in ['Nearby 1', 'Device 1', 'Friend 1', 'Friend 2']) {
+      expect(find.text(name), findsOneWidget);
+    }
+    expect(find.text('See all'), findsNothing);
+  });
+
+  List<String> shownNames(WidgetTester tester) => tester
+      .widgetList<CircularTargetCard>(find.byType(CircularTargetCard))
+      .map((card) => card.target.name)
+      .toList();
+
+  testWidgets('more than four lists four and See all opens the Send sheet',
+      (tester) async {
+    nearby.nearbyPeers
+        .assignAll([_peer('n1', 'Nearby 1'), _peer('n2', 'Nearby 2')]);
+    devices.myDevices.assignAll([_device('d1', 'Device 1')]);
+    friends.friends.assignAll([
+      _friend('f1', 'Friend 1'),
+      _friend('f2', 'Friend 2'),
+      _friend('f3', 'Friend 3'),
+    ]);
+    await pump(tester);
+    expect(
+        shownNames(tester), ['Nearby 1', 'Nearby 2', 'Device 1', 'Friend 1']);
+    await tester.tap(find.text('See all'));
+    await tester.pump();
+    expect(workflow.sendFlows, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('recent recipients lead, then online, then offline',
+      (tester) async {
+    final fran = _friend('fran', 'Fran', online: false);
+    nearby.nearbyPeers.assignAll([_peer('n1', 'Nearby 1')]);
+    devices.myDevices.assignAll([_device('off', 'Old tablet', online: false)]);
+    friends.friends.assignAll([
+      _friend('otto', 'Otto', online: false),
+      fran,
+      _friend('olly', 'Olly'),
+      _friend('ola', 'Ola'),
+    ]);
+    Zap.find<SendTargetPreferencesService>().markFriendUsed(fran);
+    await pump(tester);
+    // Fran was used last, so leads though offline; Old tablet and Otto are
+    // offline and wait behind See all.
+    expect(shownNames(tester), ['Fran', 'Nearby 1', 'Ola', 'Olly']);
+    expect(find.text('See all'), findsOneWidget);
+  });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('list with See all renders in ${brightness.name} theme',
+        (tester) async {
+      nearby.nearbyPeers
+          .assignAll([for (var i = 1; i <= 3; i++) _peer('n$i', 'Nearby $i')]);
+      friends.friends.assignAll(
+          [for (var i = 1; i <= 3; i++) _friend('f$i', 'Friend $i')]);
+      await tester.pumpWidget(MaterialApp(
+        theme: ThemeData(brightness: brightness),
+        home: const Scaffold(
+            body: SingleChildScrollView(child: DevicePickerSection())),
+      ));
+      expect(find.byType(CircularTargetCard), findsNWidgets(4));
+      expect(find.text('See all'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('merges LAN/native peers and removes own or saved devices',
       (tester) async {
     devices.myDevices.assignAll([
@@ -67,13 +149,16 @@ void main() {
     expect(find.text('Neighbor PC'), findsOneWidget);
     expect(find.text('Nearby phone'), findsOneWidget);
     expect(find.text('Ava'), findsNothing);
-    expect(find.text('Bob'), findsOneWidget);
+    // Five recipients: Bob, the fifth, waits behind See all.
+    expect(find.text('Bob'), findsNothing);
     // Nearby chip counts the neighbor, Ava's device and the native peer.
     expect(find.text('3'), findsOneWidget);
     await tester.tap(find.text('Neighbor PC'));
     await tester.tap(find.text('Saved laptop'));
     expect(workflow.sentNearby, ['neighbor']);
     expect(workflow.sentDevices, ['saved']);
+    await tester.tap(find.text('See all'));
+    expect(workflow.sendFlows, 1);
     expect(tester.takeException(), isNull);
   });
 
@@ -151,7 +236,8 @@ DeviceModel _device(String id, String name,
         {String os = 'Android', bool online = true}) =>
     DeviceModel(
         id: id, name: name, os: os, lastSeen: DateTime.now(), isOnline: online);
-Friend _friend(String id, String name, {String email = 'friend@example.com'}) =>
+Friend _friend(String id, String name,
+        {String email = 'friend@example.com', bool online = true}) =>
     Friend(
         id: id,
         userId: 'me',
@@ -159,7 +245,7 @@ Friend _friend(String id, String name, {String email = 'friend@example.com'}) =>
         friendEmail: email,
         friendDisplayName: name,
         addedAt: DateTime(2026),
-        isOnline: true);
+        isOnline: online);
 LocalNearbyPeer _peer(String id, String name,
         {String uid = 'other', String address = '192.168.1.20'}) =>
     LocalNearbyPeer(

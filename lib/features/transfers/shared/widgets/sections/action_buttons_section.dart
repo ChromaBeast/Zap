@@ -1,4 +1,3 @@
-import 'package:zap/core/theme/app_directional_icons.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -35,144 +34,60 @@ class ActionButtonsSection extends StatelessWidget {
       subtitle: AppCopy.text('ui3bc0e3b7'),
       onTap: () => Zap.toNamed(AppRoutes.scanQr),
     );
-    return LayoutBuilder(builder: (context, constraints) {
-      // Wide panes: hero + both receive cards share one row (desktop Home).
-      if (constraints.maxWidth >= 560) {
-        return IntrinsicHeight(
+    // A slim Send files button: the recipient list below is where most
+    // sends start, so the button no longer needs a hero card.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SendFilesButton(onTap: _beginSendFlow),
+        const SizedBox(height: AppTokens.space12),
+        IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                flex: 3,
-                child: _HeroSendCard(onTap: _beginSendFlow, stacked: true),
-              ),
+              Expanded(child: showQr),
               const SizedBox(width: AppTokens.space12),
-              Expanded(flex: 2, child: showQr),
-              const SizedBox(width: AppTokens.space12),
-              Expanded(flex: 2, child: scan),
+              Expanded(child: scan),
             ],
           ),
-        );
-      }
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _HeroSendCard(onTap: _beginSendFlow),
-          const SizedBox(height: AppTokens.space12),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: showQr),
-                const SizedBox(width: AppTokens.space12),
-                Expanded(child: scan),
-              ],
-            ),
-          ),
-        ],
-      );
-    });
-  }
-}
-
-class _HeroSendCard extends StatelessWidget {
-  final VoidCallback onTap;
-  final bool stacked;
-
-  const _HeroSendCard({required this.onTap, this.stacked = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final fill = AppTokens.brandFill;
-    return Material(
-      color: fill,
-      borderRadius: BorderRadius.circular(AppTokens.r20),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        focusColor: Colors.white.withValues(alpha: 0.12),
-        child: Padding(
-          padding: const EdgeInsets.all(AppTokens.space16),
-          child: stacked
-              ? _stacked()
-              : Row(
-                  children: [
-                    Container(
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(AppTokens.r16),
-                      ),
-                      alignment: Alignment.center,
-                      child: const Icon(
-                        LucideIcons.send,
-                        color: Colors.white,
-                        size: 24,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            AppCopy.text('ui34f48578'),
-                            style:
-                                AppTokens.titleLg.copyWith(color: Colors.white),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            AppCopy.text('ui4da23db0'),
-                            style: AppTokens.bodyMd.copyWith(
-                              color: Colors.white.withValues(alpha: 0.88),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: AppTokens.space8),
-                    const Icon(
-                      AppDirectionalIcons.arrowRight,
-                      color: Colors.white,
-                      size: 22,
-                    ),
-                  ],
-                ),
         ),
-      ),
+      ],
     );
   }
 }
 
-extension on _HeroSendCard {
-  Widget _stacked() => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(AppTokens.r16),
-            ),
-            alignment: Alignment.center,
-            child: const Icon(LucideIcons.send, color: Colors.white, size: 24),
+/// Full-width, 52px brand bar: icon and "Send files".
+class _SendFilesButton extends StatelessWidget {
+  const _SendFilesButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppTokens.brandFill,
+      borderRadius: BorderRadius.circular(AppTokens.r16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        focusColor: Colors.white.withValues(alpha: 0.12),
+        child: SizedBox(
+          height: 52,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(LucideIcons.send, color: Colors.white, size: 20),
+              const SizedBox(width: AppTokens.space8),
+              Text(
+                AppCopy.text('ui34f48578'), // Send files
+                style: AppTokens.titleMd.copyWith(color: Colors.white),
+              ),
+            ],
           ),
-          const SizedBox(height: AppTokens.space24),
-          Text(
-            AppCopy.text('ui34f48578'),
-            style: AppTokens.displayMd.copyWith(color: Colors.white),
-          ),
-          const SizedBox(height: AppTokens.space8),
-          Text(
-            AppCopy.text('ui4da23db0'),
-            style: AppTokens.bodyMd
-                .copyWith(color: Colors.white.withValues(alpha: 0.88)),
-          ),
-        ],
-      );
+        ),
+      ),
+    );
+  }
 }
 
 class _SecondaryActionCard extends StatelessWidget {
