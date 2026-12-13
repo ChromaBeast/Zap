@@ -4243,4 +4243,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get connectionAdvancedSubtitle => 'Relay privasi dan server kustom';
+
+  @override
+  String get uia475d9f3 => 'Lihat semua';
 }

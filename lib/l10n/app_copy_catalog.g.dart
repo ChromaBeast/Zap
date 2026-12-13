@@ -1267,6 +1267,7 @@ String _appCopy(String key, List<String> arguments, AppLocalizations locale) => 
   'uiDeleteAccountConfirmBody' => locale.uiDeleteAccountConfirmBody(arguments.length > 0 ? arguments[0] : ''),
   'connectionAdvancedIntro' => locale.connectionAdvancedIntro,
   'connectionAdvancedSubtitle' => locale.connectionAdvancedSubtitle,
+  'uia475d9f3' => locale.uia475d9f3,
   _ => key,
 };
 const _appCopySourceKeys = <String, String>{
@@ -2365,4 +2366,5 @@ const _appCopySourceKeys = <String, String>{
   "your email": 'uiYourEmail',
   "© 2026 Zap Authors": 'uiAboutLegalese',
   "DELETE": 'uiDeleteConfirmPhrase',
+  "See all": 'uia475d9f3',
 };

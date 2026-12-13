@@ -4069,4 +4069,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get connectionAdvancedSubtitle => '隐私中继和自定义服务器';
+
+  @override
+  String get uia475d9f3 => '查看全部';
 }

@@ -1368,5 +1368,6 @@
     }
   },
   "connectionAdvancedIntro": "Choisissez Auto, À proximité ou Internet lors de l’envoi. Zap mémorise votre choix. Ces options s’appliquent aux connexions Internet.",
-  "connectionAdvancedSubtitle": "Relais de confidentialité et serveurs personnalisés"
+  "connectionAdvancedSubtitle": "Relais de confidentialité et serveurs personnalisés",
+  "uia475d9f3": "Tout voir"
 }

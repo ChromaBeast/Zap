@@ -1368,5 +1368,6 @@
     }
   },
   "connectionAdvancedIntro": "Wähle beim Senden Auto, In der Nähe oder Internet. Zap merkt sich deine Wahl. Diese Optionen gelten für Internetverbindungen.",
-  "connectionAdvancedSubtitle": "Privatsphäre-Relay und eigene Server"
+  "connectionAdvancedSubtitle": "Privatsphäre-Relay und eigene Server",
+  "uia475d9f3": "Alle anzeigen"
 }

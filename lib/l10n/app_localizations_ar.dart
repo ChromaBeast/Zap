@@ -4185,4 +4185,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get connectionAdvancedSubtitle => 'مرحّل الخصوصية والخوادم المخصصة';
+
+  @override
+  String get uia475d9f3 => 'شاهد الكل';
 }

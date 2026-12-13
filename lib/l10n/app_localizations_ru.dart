@@ -4246,4 +4246,7 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get connectionAdvancedSubtitle =>
       'Ретранслятор конфиденциальности и свои серверы';
+
+  @override
+  String get uia475d9f3 => 'Показать все';
 }

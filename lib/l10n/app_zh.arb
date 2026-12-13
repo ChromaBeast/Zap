@@ -1368,5 +1368,6 @@
     }
   },
   "connectionAdvancedIntro": "发送时可选择自动、附近或互联网，Zap 会记住你的选择。这些选项适用于互联网连接。",
-  "connectionAdvancedSubtitle": "隐私中继和自定义服务器"
+  "connectionAdvancedSubtitle": "隐私中继和自定义服务器",
+  "uia475d9f3": "查看全部"
 }

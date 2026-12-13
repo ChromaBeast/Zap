@@ -2235,5 +2235,6 @@
     }
   },
   "connectionAdvancedIntro": "Choose Auto, Nearby or Internet when you send. Zap remembers your choice. These options apply to internet connections.",
-  "connectionAdvancedSubtitle": "Privacy relay and custom servers"
+  "connectionAdvancedSubtitle": "Privacy relay and custom servers",
+  "uia475d9f3": "See all"
 }
