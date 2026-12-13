@@ -95,8 +95,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     WebRTCTransferSession session,
     WebRTCOfferSignal data,
   ) {
-    if (GetStorage().read<String>('connection_routing_mode') !=
-            'privacy_relay' &&
+    if (!ConnectionPreferences().privacyRelay &&
         Zap.isRegistered<LanDiscoveryService>() &&
         Zap.find<LanDiscoveryService>().resolvedEndpointForDevice(
               data.senderId,

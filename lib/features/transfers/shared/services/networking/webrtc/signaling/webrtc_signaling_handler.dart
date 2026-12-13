@@ -101,10 +101,8 @@ extension WebRTCSignalingHandler on WebRTCManager {
         preserveSignalingContext: true,
         targetTransferSessionId: sessionId,
       );
-      final routingMode =
-          GetStorage().read<String>('connection_routing_mode') ?? 'automatic';
       await _refreshTurnForConnection(
-          forceRelay: false, routingMode: routingMode);
+          forceRelay: false, preferences: ConnectionPreferences());
     }
     return true;
   }

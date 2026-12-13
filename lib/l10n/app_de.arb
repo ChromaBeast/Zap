@@ -323,18 +323,12 @@
   "ui4eaf7c92": "Design",
   "ui9a73db9b": "Sprache",
   "uid238c97c": "Aktuell: {p0}",
-  "uid1d5de63": "Verbindungsrouting",
   "ui70ef668d": "Routing-Einstellungen aktualisiert",
-  "uifc85b24a": "Automatisch (empfohlen)",
-  "uicfe7e163": "Wählt automatisch die schnellste verfügbare Route.",
-  "ui22fab1fb": "Lokales Netzwerk (LAN) erzwingen",
-  "ui1569be44": "Nur direkte Verbindungen. Internet-Relays sind deaktiviert.",
   "ui98651be4": "Privacy-Relay (nur TURN)",
   "ui71aeb879": "Leitet den gesamten Verkehr über Relay-Server. Verbirgt deine IP.",
   "uieaa9a274": "Eigene STUN/TURN-Server",
   "ui71c0f1f0": "stun:my-server.com:3478\n(einer pro Zeile, optional)",
   "ui61efb279": "Änderungen speichern",
-  "ui7d7f936a": "Automatisch (beste Route)",
   "uib66ebd5a": "Erweiterte Verbindungseinstellungen",
   "ui2bf6e11a": "Desktop-Einstellungen konnten nicht aktualisiert werden. Bitte versuche es erneut.",
   "uidb418603": "Desktop-Verhalten",
@@ -958,7 +952,6 @@
   "ui884edc85": "Du kannst jetzt sofort Dateien senden und empfangen.",
   "ui72bb6e29": "Erteile unten die erforderlichen Berechtigungen, um Teilen in der Nähe zu aktivieren.",
   "ui917dae9": "{p0} von {p1} eingerichtet",
-  "ui7da450dc": "Lege fest, wie Zap deine Verbindung routet, und konfiguriere eigene STUN/TURN-Server.",
   "uie352a53a": "In den Infobereich minimieren",
   "uief198661": "App beenden",
   "uib4bb78d9": "Avatar wählen",
@@ -1420,5 +1413,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "connectionAdvancedIntro": "Wähle beim Senden Auto, In der Nähe oder Internet. Zap merkt sich deine Wahl. Diese Optionen gelten für Internetverbindungen.",
+  "connectionAdvancedSubtitle": "Privatsphäre-Relay und eigene Server"
 }

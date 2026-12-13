@@ -1038,23 +1038,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get uid1d5de63 => 'Connection routing';
-
-  @override
   String get ui70ef668d => 'Routing settings updated';
-
-  @override
-  String get uifc85b24a => 'Automatic (Recommended)';
-
-  @override
-  String get uicfe7e163 => 'Automatically picks the fastest available route.';
-
-  @override
-  String get ui22fab1fb => 'Force Local Network (LAN)';
-
-  @override
-  String get ui1569be44 =>
-      'Direct connections only. Internet relays are disabled.';
 
   @override
   String get ui98651be4 => 'Privacy Relay (TURN Only)';
@@ -1071,9 +1055,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ui61efb279 => 'Save changes';
-
-  @override
-  String get ui7d7f936a => 'Automatic (Best Route)';
 
   @override
   String get uib66ebd5a => 'Advanced connection settings';
@@ -3120,10 +3101,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get ui7da450dc =>
-      'Choose how Zap routes your connection and configure custom STUN/TURN servers.';
-
-  @override
   String get uie352a53a => 'Minimize to tray';
 
   @override
@@ -4367,4 +4344,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String uiDeleteAccountConfirmBody(String p0) {
     return 'This permanently deletes your account, profile, and transfer metadata. Type $p0 to unlock the final action.';
   }
+
+  @override
+  String get connectionAdvancedIntro =>
+      'Choose Auto, Nearby or Internet when you send. Zap remembers your choice. These options apply to internet connections.';
+
+  @override
+  String get connectionAdvancedSubtitle => 'Privacy relay and custom servers';
 }

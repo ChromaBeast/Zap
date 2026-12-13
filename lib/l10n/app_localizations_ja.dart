@@ -1019,22 +1019,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get uid1d5de63 => '接続ルーティング';
-
-  @override
   String get ui70ef668d => 'ルーティング設定を更新しました';
-
-  @override
-  String get uifc85b24a => '自動（推奨）';
-
-  @override
-  String get uicfe7e163 => '利用可能な最速ルートを自動で選びます。';
-
-  @override
-  String get ui22fab1fb => 'ローカルネットワーク（LAN）を強制';
-
-  @override
-  String get ui1569be44 => '直接接続のみ。インターネット経由のリレーは無効です。';
 
   @override
   String get ui98651be4 => 'プライバシーリレー（TURNのみ）';
@@ -1050,9 +1035,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ui61efb279 => '変更を保存';
-
-  @override
-  String get ui7d7f936a => '自動（最適ルート）';
 
   @override
   String get uib66ebd5a => '詳細な接続設定';
@@ -3038,9 +3020,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get ui7da450dc => 'Zapの接続ルートを選び、カスタムSTUN/TURNサーバーを設定します。';
-
-  @override
   String get uie352a53a => 'タスクトレイに最小化';
 
   @override
@@ -4252,4 +4231,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String uiDeleteAccountConfirmBody(String p0) {
     return 'アカウント、プロフィール、転送のメタデータが完全に削除されます。最後の操作を有効にするには $p0 と入力してください。';
   }
+
+  @override
+  String get connectionAdvancedIntro =>
+      '送信時に自動・近く・インターネットを選べます。Zap は選択を記憶します。ここでの設定はインターネット接続に適用されます。';
+
+  @override
+  String get connectionAdvancedSubtitle => 'プライバシーリレーとカスタムサーバー';
 }

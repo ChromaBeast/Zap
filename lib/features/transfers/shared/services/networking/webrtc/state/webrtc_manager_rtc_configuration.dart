@@ -96,12 +96,10 @@ mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
     bool forceRelay = false,
     bool includeTurnServers = true,
   }) {
-    final box = GetStorage();
-    final routingMode =
-        box.read<String>('connection_routing_mode') ?? 'automatic';
-    final customIceText = box.read<String>('custom_ice_servers') ?? '';
+    final preferences = ConnectionPreferences();
+    final customIceText = preferences.customIceServers;
 
-    final actualForceRelay = forceRelay || (routingMode == 'privacy_relay');
+    final actualForceRelay = forceRelay || preferences.privacyRelay;
     final iceServers = <Map<String, dynamic>>[];
 
     final customUrls = customIceText
@@ -124,8 +122,7 @@ mixin _WebRTCManagerRtcConfiguration on _WebRTCManagerTurnConfigurationRefresh {
           _defaultStunUrls.map((url) => <String, dynamic>{'urls': url}));
     }
 
-    if (routingMode != 'local_lan' &&
-        (includeTurnServers || actualForceRelay)) {
+    if (preferences.allowsRelay && (includeTurnServers || actualForceRelay)) {
       final turnUrls = _prioritizeTurnUrls(
         _resolveRegionalTurnUrls(),
         connectionProfile: connectionProfile,

@@ -1,5 +1,6 @@
 import 'package:zap/shared/models/transfer_limits.dart';
 import 'package:zap/l10n/app_copy.dart';
+import 'package:zap/features/transfers/shared/services/transfer/transport/connection_preferences.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
 import 'dart:async';
 import 'dart:io' show File, Platform, FileSystemException;
@@ -195,6 +196,7 @@ class RemoteShareWorkflow extends AppFeatureState
     _initWebRTC();
     _initIncomingRequestListener();
     _restoreRemoteRecoveryTransfers();
+    restoreSendMode();
   }
 
   @override

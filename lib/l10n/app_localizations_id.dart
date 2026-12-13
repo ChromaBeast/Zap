@@ -1045,23 +1045,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get uid1d5de63 => 'Perutean koneksi';
-
-  @override
   String get ui70ef668d => 'Setelan perutean diperbarui';
-
-  @override
-  String get uifc85b24a => 'Otomatis (Disarankan)';
-
-  @override
-  String get uicfe7e163 => 'Otomatis memilih rute tercepat yang tersedia.';
-
-  @override
-  String get ui22fab1fb => 'Paksa Jaringan Lokal (LAN)';
-
-  @override
-  String get ui1569be44 =>
-      'Hanya koneksi langsung. Relay internet dinonaktifkan.';
 
   @override
   String get ui98651be4 => 'Relay Privasi (Hanya TURN)';
@@ -1079,9 +1063,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get ui61efb279 => 'Simpan perubahan';
-
-  @override
-  String get ui7d7f936a => 'Otomatis (Rute Terbaik)';
 
   @override
   String get uib66ebd5a => 'Setelan koneksi lanjutan';
@@ -3149,10 +3130,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get ui7da450dc =>
-      'Pilih cara Zap merutekan koneksi Anda dan atur server STUN/TURN kustom.';
-
-  @override
   String get uie352a53a => 'Kecilkan ke baki sistem';
 
   @override
@@ -4412,4 +4389,11 @@ class AppLocalizationsId extends AppLocalizations {
   String uiDeleteAccountConfirmBody(String p0) {
     return 'Ini akan menghapus permanen akun, profil, dan metadata transfer Anda. Ketik $p0 untuk membuka tindakan terakhir.';
   }
+
+  @override
+  String get connectionAdvancedIntro =>
+      'Pilih Otomatis, Di sekitar, atau Internet saat mengirim. Zap mengingat pilihan Anda. Opsi ini berlaku untuk koneksi internet.';
+
+  @override
+  String get connectionAdvancedSubtitle => 'Relay privasi dan server kustom';
 }

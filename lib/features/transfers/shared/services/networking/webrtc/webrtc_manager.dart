@@ -58,7 +58,7 @@ import 'package:zap/shared/services/system/history/history_service.dart';
 import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
 import 'package:zap/shared/database/database.dart';
 
-import 'package:get_storage/get_storage.dart';
+import 'package:zap/features/transfers/shared/services/transfer/transport/connection_preferences.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';

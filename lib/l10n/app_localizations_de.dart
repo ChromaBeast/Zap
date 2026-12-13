@@ -1057,23 +1057,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get uid1d5de63 => 'Verbindungsrouting';
-
-  @override
   String get ui70ef668d => 'Routing-Einstellungen aktualisiert';
-
-  @override
-  String get uifc85b24a => 'Automatisch (empfohlen)';
-
-  @override
-  String get uicfe7e163 => 'Wählt automatisch die schnellste verfügbare Route.';
-
-  @override
-  String get ui22fab1fb => 'Lokales Netzwerk (LAN) erzwingen';
-
-  @override
-  String get ui1569be44 =>
-      'Nur direkte Verbindungen. Internet-Relays sind deaktiviert.';
 
   @override
   String get ui98651be4 => 'Privacy-Relay (nur TURN)';
@@ -1091,9 +1075,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ui61efb279 => 'Änderungen speichern';
-
-  @override
-  String get ui7d7f936a => 'Automatisch (beste Route)';
 
   @override
   String get uib66ebd5a => 'Erweiterte Verbindungseinstellungen';
@@ -3190,10 +3171,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get ui7da450dc =>
-      'Lege fest, wie Zap deine Verbindung routet, und konfiguriere eigene STUN/TURN-Server.';
-
-  @override
   String get uie352a53a => 'In den Infobereich minimieren';
 
   @override
@@ -4453,4 +4430,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String uiDeleteAccountConfirmBody(String p0) {
     return 'Damit werden dein Konto, dein Profil und deine Übertragungsmetadaten endgültig gelöscht. Gib $p0 ein, um die letzte Aktion freizuschalten.';
   }
+
+  @override
+  String get connectionAdvancedIntro =>
+      'Wähle beim Senden Auto, In der Nähe oder Internet. Zap merkt sich deine Wahl. Diese Optionen gelten für Internetverbindungen.';
+
+  @override
+  String get connectionAdvancedSubtitle =>
+      'Privatsphäre-Relay und eigene Server';
 }

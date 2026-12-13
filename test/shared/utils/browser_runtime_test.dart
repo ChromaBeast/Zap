@@ -15,6 +15,7 @@ import 'package:zap/features/transfers/file_selection/widgets/category_chips_row
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/transport/connection_preferences.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transfer_send_mode.dart';
 import 'package:zap/features/transfers/shared/widgets/sections/transfer_mode_selector.dart';
 import 'package:zap/shared/services/device/foreground_service_manager.dart';
@@ -164,12 +165,14 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('stale local routing preference is unavailable in browser',
+  testWidgets('stale Force LAN preference reads as Auto in browser',
       (tester) async {
-    await GetStorage().write('connection_routing_mode', 'local_lan');
+    await GetStorage()
+        .write(ConnectionPreferences.legacyRoutingModeKey, 'local_lan');
     await tester.pumpWidget(
         const MaterialApp(home: Scaffold(body: ConnectionRoutingSheet())));
     expect(find.text('Force Local Network (LAN)'), findsNothing);
+    expect(ConnectionPreferences(GetStorage()).sendMode, TransferSendMode.auto);
     expect(tester.takeException(), isNull);
   });
 }

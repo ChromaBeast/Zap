@@ -1,7 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/core/widgets/app_toggle.dart';
 import 'package:zap/features/profile/widgets/settings/connection_routing_sheet.dart';
+import 'package:zap/features/profile/widgets/settings/connection_settings_card.dart';
+import 'package:zap/features/transfers/shared/services/transfer/transport/connection_preferences.dart';
 import 'package:zap/shared/state/zap.dart';
 
 import '../../../shared/get_storage_test_support.dart';
@@ -33,38 +37,82 @@ void main() {
     await tapProfile(tester, 'Routing');
   }
 
-  testWidgets(
-      'routing restores stored relay choice and saves LAN with trimmed ICE servers',
+  testWidgets('sheet offers no routing list that overlaps Auto/Nearby/Internet',
       (tester) async {
-    await storage.write('connection_routing_mode', 'privacy_relay');
-    await storage.write('custom_ice_servers', 'stun:stored.example:3478');
     await open(tester);
-    expect(find.text('stun:stored.example:3478'), findsOneWidget);
-    expect(find.byIcon(Icons.check), findsOneWidget);
-    await tapProfile(tester, 'Force Local Network (LAN)');
-    await tester.enterText(
-        find.byType(TextField), '  stun:local.example:3478  ');
-    await tapProfile(tester, 'Save changes');
-    expect(storage.read<String>('connection_routing_mode'), 'local_lan');
-    expect(
-        storage.read<String>('custom_ice_servers'), 'stun:local.example:3478');
-    expect(find.byType(ConnectionRoutingSheet), findsNothing);
+    for (final removed in [
+      'Automatic (Recommended)',
+      'Force Local Network (LAN)',
+      'Automatic (Best Route)',
+    ]) {
+      expect(find.text(removed), findsNothing);
+    }
+    expect(find.text('Privacy Relay (TURN Only)'), findsOneWidget);
+    expect(find.textContaining('Choose Auto, Nearby or Internet when you send'),
+        findsOneWidget);
   });
 
   testWidgets(
-      'closing a changed routing sheet discards changes; automatic can be saved',
+      'legacy privacy relay shows switched on; saving keeps trimmed servers',
       (tester) async {
+    await storage.write(
+        ConnectionPreferences.legacyRoutingModeKey, 'privacy_relay');
+    await storage.write(
+        ConnectionPreferences.customIceServersKey, 'stun:stored.example:3478');
     await open(tester);
-    await tapProfile(tester, 'Privacy Relay (TURN Only)');
+    expect(find.text('stun:stored.example:3478'), findsOneWidget);
+    expect(tester.widget<AppToggle>(find.byType(AppToggle)).value, isTrue);
+    await tester.tap(find.byType(AppToggle));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byType(TextField), '  stun:local.example:3478  ');
+    await tapProfile(tester, 'Save changes');
+    expect(storage.read<bool>(ConnectionPreferences.privacyRelayKey), isFalse);
+    expect(storage.read<String>(ConnectionPreferences.customIceServersKey),
+        'stun:local.example:3478');
+    expect(
+        storage.hasData(ConnectionPreferences.legacyRoutingModeKey), isFalse);
+    expect(find.byType(ConnectionRoutingSheet), findsNothing);
+  });
+
+  testWidgets('closing a changed sheet discards changes', (tester) async {
+    await open(tester);
+    await tester.tap(find.byType(AppToggle));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'turn:unsaved.example');
     Zap.back();
     await tester.pumpAndSettle();
-    expect(storage.read<String>('connection_routing_mode'), isNull);
-    expect(storage.read<String>('custom_ice_servers'), isNull);
-    await tapProfile(tester, 'Routing');
-    await tapProfile(tester, 'Automatic (Recommended)');
-    await tapProfile(tester, 'Save changes');
-    expect(storage.read<String>('connection_routing_mode'), 'automatic');
-    expect(storage.read<String>('custom_ice_servers'), '');
+    expect(storage.read<bool>(ConnectionPreferences.privacyRelayKey), isNull);
+    expect(storage.read<String>(ConnectionPreferences.customIceServersKey),
+        isNull);
   });
+
+  for (final (name, theme) in [
+    ('light', AppTheme.lightTheme),
+    ('dark', AppTheme.darkTheme),
+  ]) {
+    testWidgets('settings card and sheet render in $name theme',
+        (tester) async {
+      tester.view.physicalSize = const Size(900, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        navigatorKey: appRootNavigatorKey,
+        theme: theme,
+        home: const Scaffold(body: ConnectionSettingsCard()),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('Privacy relay and custom servers'), findsOneWidget);
+      await tapProfile(tester, 'Advanced connection settings');
+      expect(find.byType(ConnectionRoutingSheet), findsOneWidget);
+      expect(find.text('Privacy Relay (TURN Only)'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byType(AppToggle));
+      await tester.pumpAndSettle();
+      await tapProfile(tester, 'Save changes');
+      // The card updates once the sheet closes.
+      expect(find.text('Privacy Relay (TURN Only)'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

@@ -1014,22 +1014,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get uid1d5de63 => '连接路由';
-
-  @override
   String get ui70ef668d => '路由设置已更新';
-
-  @override
-  String get uifc85b24a => '自动（推荐）';
-
-  @override
-  String get uicfe7e163 => '自动选择最快的可用路线。';
-
-  @override
-  String get ui22fab1fb => '强制局域网（LAN）';
-
-  @override
-  String get ui1569be44 => '仅直接连接，禁用互联网中继。';
 
   @override
   String get ui98651be4 => '隐私中继（仅 TURN）';
@@ -1045,9 +1030,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ui61efb279 => '保存更改';
-
-  @override
-  String get ui7d7f936a => '自动（最佳路线）';
 
   @override
   String get uib66ebd5a => '高级连接设置';
@@ -3028,9 +3010,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get ui7da450dc => '选择 Zap 的连接路由方式，并配置自定义 STUN/TURN 服务器。';
-
-  @override
   String get uie352a53a => '最小化到托盘';
 
   @override
@@ -4229,4 +4208,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String uiDeleteAccountConfirmBody(String p0) {
     return '这将永久删除你的账号、资料和传输元数据。输入 $p0 以解锁最后一步。';
   }
+
+  @override
+  String get connectionAdvancedIntro =>
+      '发送时可选择自动、附近或互联网，Zap 会记住你的选择。这些选项适用于互联网连接。';
+
+  @override
+  String get connectionAdvancedSubtitle => '隐私中继和自定义服务器';
 }

@@ -1042,22 +1042,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get uid1d5de63 => 'সংযোগ রাউটিং';
-
-  @override
   String get ui70ef668d => 'রাউটিং সেটিংস আপডেট হয়েছে';
-
-  @override
-  String get uifc85b24a => 'স্বয়ংক্রিয় (প্রস্তাবিত)';
-
-  @override
-  String get uicfe7e163 => 'স্বয়ংক্রিয়ভাবে দ্রুততম উপলব্ধ রুট বেছে নেয়।';
-
-  @override
-  String get ui22fab1fb => 'লোকাল নেটওয়ার্ক (LAN) বাধ্যতামূলক';
-
-  @override
-  String get ui1569be44 => 'শুধু সরাসরি সংযোগ। ইন্টারনেট রিলে বন্ধ।';
 
   @override
   String get ui98651be4 => 'প্রাইভেসি রিলে (শুধু TURN)';
@@ -1075,9 +1060,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get ui61efb279 => 'পরিবর্তন সংরক্ষণ করুন';
-
-  @override
-  String get ui7d7f936a => 'স্বয়ংক্রিয় (সেরা রুট)';
 
   @override
   String get uib66ebd5a => 'উন্নত সংযোগ সেটিংস';
@@ -3129,10 +3111,6 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get ui7da450dc =>
-      'Zap কীভাবে আপনার সংযোগ রাউট করবে তা বাছুন এবং কাস্টম STUN/TURN সার্ভার সেট করুন।';
-
-  @override
   String get uie352a53a => 'ট্রেতে ছোট করুন';
 
   @override
@@ -4381,4 +4359,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String uiDeleteAccountConfirmBody(String p0) {
     return 'এতে আপনার অ্যাকাউন্ট, প্রোফাইল ও ট্রান্সফার মেটাডেটা স্থায়ীভাবে মুছে যাবে। শেষ পদক্ষেপ চালু করতে $p0 লিখুন।';
   }
+
+  @override
+  String get connectionAdvancedIntro =>
+      'পাঠানোর সময় অটো, কাছাকাছি বা ইন্টারনেট বেছে নিন। Zap আপনার পছন্দ মনে রাখে। এই বিকল্পগুলি ইন্টারনেট সংযোগে প্রযোজ্য।';
+
+  @override
+  String get connectionAdvancedSubtitle => 'প্রাইভেসি রিলে ও কাস্টম সার্ভার';
 }

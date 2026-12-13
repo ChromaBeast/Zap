@@ -1040,22 +1040,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get uid1d5de63 => 'توجيه الاتصال';
-
-  @override
   String get ui70ef668d => 'تم تحديث إعدادات التوجيه';
-
-  @override
-  String get uifc85b24a => 'تلقائي (مستحسن)';
-
-  @override
-  String get uicfe7e163 => 'يختار تلقائيًا أسرع طريق متاح.';
-
-  @override
-  String get ui22fab1fb => 'فرض الشبكة المحلية (LAN)';
-
-  @override
-  String get ui1569be44 => 'اتصالات مباشرة فقط. تم تعطيل مرحلات الإنترنت.';
 
   @override
   String get ui98651be4 => 'ترحيل الخصوصية (TURN فقط)';
@@ -1072,9 +1057,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ui61efb279 => 'حفظ التغييرات';
-
-  @override
-  String get ui7d7f936a => 'تلقائي (أفضل طريق)';
 
   @override
   String get uib66ebd5a => 'إعدادات الاتصال المتقدمة';
@@ -3109,10 +3091,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get ui7da450dc =>
-      'اختر كيفية توجيه Zap لاتصالك وتكوين خوادم STUN/TURN المخصصة.';
-
-  @override
   String get uie352a53a => 'تصغير إلى الدرج';
 
   @override
@@ -4352,4 +4330,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String uiDeleteAccountConfirmBody(String p0) {
     return 'يؤدي هذا إلى حذف حسابك وملفك الشخصي ونقل البيانات الوصفية بشكل دائم. اكتب $p0 لفتح الإجراء النهائي.';
   }
+
+  @override
+  String get connectionAdvancedIntro =>
+      'اختر تلقائي أو قريب أو الإنترنت عند الإرسال. يتذكر Zap اختيارك. تنطبق هذه الخيارات على الاتصالات عبر الإنترنت.';
+
+  @override
+  String get connectionAdvancedSubtitle => 'مرحّل الخصوصية والخوادم المخصصة';
 }
