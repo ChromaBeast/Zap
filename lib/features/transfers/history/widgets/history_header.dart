@@ -5,7 +5,6 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/providers/feature_providers.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
-import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
@@ -81,24 +80,12 @@ class _HistoryHeaderState extends ConsumerState<HistoryHeader> {
           onClose: () => controller.toggleBulkSelectionMode(false),
         );
       }
-      final analytics = controller.analytics;
-      final totalFiles = analytics.total;
-      final totalVolume = FileSizeFormatter.format(analytics.totalBytes);
-
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppPageHeader(
+            // Transfer totals live on Profile only; History is the list.
             title: AppCopy.text('ui7d96597f'),
-            subtitleStyle: AppTokens.bodyMd.copyWith(
-              fontSize: 13,
-              color: AppTokens.mutedTextFor(context),
-            ),
-            subtitle: AppCopy.text('uic25fc0d8', [
-              (totalFiles).toString(),
-              (analytics.sentCount).toString(),
-              (totalVolume).toString()
-            ]),
             actions: [
               AppPageHeaderButton(
                 icon: _searching ? LucideIcons.x : LucideIcons.search,

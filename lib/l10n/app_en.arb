@@ -490,10 +490,6 @@
   "ui509b7286": "Auto-accept from Friends",
   "uieeb2e737": "Skip dialog for trusted friends",
   "ui87c520ea": "Data & Storage",
-  "ui2f9e56fd": "Total transfers",
-  "ui8ff341c9": "Data sent",
-  "ui1ebf690": "Data received",
-  "uife7aeb98": "Total data moved",
   "uie54b24e9": "Clear transfer history",
   "ui10a76e23": "Clear History?",
   "ui6cd71667": "This will permanently delete all transfer history records.",
@@ -818,20 +814,6 @@
   "uicc200e59": "Unknown",
   "uif333e253": "Encrypted",
   "ui7d96597f": "History",
-  "uic25fc0d8": "{p0} transfers  •  {p1} sent  •  {p2} volume",
-  "@uic25fc0d8": {
-    "placeholders": {
-      "p0": {
-        "type": "String"
-      },
-      "p1": {
-        "type": "String"
-      },
-      "p2": {
-        "type": "String"
-      }
-    }
-  },
   "ui3813826e": "Clear history",
   "uic8612678": "Delete file",
   "uiea033631": "\"{p0}\" will be permanently deleted from this device and removed from history.",

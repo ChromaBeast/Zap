@@ -1168,18 +1168,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ui87c520ea => 'Данные и хранилище';
 
   @override
-  String get ui2f9e56fd => 'Всего передач';
-
-  @override
-  String get ui8ff341c9 => 'Отправлено данных';
-
-  @override
-  String get ui1ebf690 => 'Получено данных';
-
-  @override
-  String get uife7aeb98 => 'Всего передано данных';
-
-  @override
   String get uie54b24e9 => 'Очистить историю передач';
 
   @override
@@ -1853,11 +1841,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ui7d96597f => 'История';
-
-  @override
-  String uic25fc0d8(String p0, String p1, String p2) {
-    return 'Передач: $p0  •  отправлено $p1  •  объём $p2';
-  }
 
   @override
   String get ui3813826e => 'Очистить историю';

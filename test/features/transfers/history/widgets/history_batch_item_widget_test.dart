@@ -75,7 +75,8 @@ void main() {
     expect(find.text('Pixel 9'), findsOneWidget);
     expect(find.text('Direct'), findsOneWidget);
     expect(find.text('Encrypted'), findsOneWidget);
-    expect(find.text('Completed'), findsOneWidget);
+    // Successful batches show no status pill.
+    expect(find.text('Completed'), findsNothing);
     expect(find.text('3 KB'), findsOneWidget);
     expect(find.text('Resend batch'), findsOneWidget);
   });

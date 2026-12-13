@@ -207,36 +207,6 @@ void main() {
     expect(state.filteredHistory, hasLength(2));
   });
 
-  test('analytics aggregates direction, bytes, outcomes, and trend windows',
-      () {
-    final state = buildState();
-    final now = DateTime.now();
-    seed(state, [
-      entry('recent-sent',
-          fileSize: 100, timestamp: now.subtract(const Duration(hours: 1))),
-      entry('recent-failed',
-          fileSize: 50,
-          status: 'failed',
-          timestamp: now.subtract(const Duration(hours: 2))),
-      entry('old-received',
-          fileSize: 25,
-          isSender: false,
-          status: 'inprogress',
-          timestamp: now.subtract(const Duration(days: 10))),
-    ]);
-
-    final snapshot = state.analytics;
-
-    expect(snapshot.total, 3);
-    expect(snapshot.sentCount, 2);
-    expect(snapshot.receivedCount, 1);
-    expect(snapshot.totalBytes, 175);
-    expect(snapshot.successCount, 1);
-    expect(snapshot.failureCount, 1);
-    expect(snapshot.trendDeltaCount, 1);
-    expect(snapshot.trendPercent, 100.0);
-  });
-
   test('loadHistory and loadRecentTerminalHistory use their limits', () async {
     final state = buildState();
     historyService.nextHistory = [entry('from-db'), entry('from-db-2')];

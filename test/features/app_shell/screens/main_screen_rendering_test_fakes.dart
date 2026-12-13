@@ -164,18 +164,6 @@ class FakeHistoryFeatureState extends Fake
 
   @override
   List<TransferHistoryTableData> get filteredHistory => [];
-
-  @override
-  HistoryAnalyticsSnapshot get analytics => const HistoryAnalyticsSnapshot(
-        total: 0,
-        sentCount: 0,
-        receivedCount: 0,
-        totalBytes: 0,
-        successCount: 0,
-        failureCount: 0,
-        trendDeltaCount: 0,
-        trendPercent: 0.0,
-      );
 }
 
 class FakeHistoryService extends Fake

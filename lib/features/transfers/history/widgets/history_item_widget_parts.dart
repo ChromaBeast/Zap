@@ -70,7 +70,9 @@ String historyTimeLabel(DateTime timestamp, {DateTime? now}) {
   return LocaleFormat.monthDay(local);
 }
 
-/// Right column: size (12/500 tertiary) above the status pill.
+/// Right column: size (12/500 tertiary) above the status pill. The pill
+/// shows only when [statusLabel] is set: callers pass it for failed or
+/// cancelled transfers, so successful rows leave the name room to breathe.
 class HistoryItemTrailing extends StatelessWidget {
   const HistoryItemTrailing({
     super.key,
@@ -80,7 +82,7 @@ class HistoryItemTrailing extends StatelessWidget {
   });
 
   final int sizeBytes;
-  final String statusLabel;
+  final String? statusLabel;
   final HistoryTone tone;
 
   @override
@@ -99,8 +101,10 @@ class HistoryItemTrailing extends StatelessWidget {
             fontFeatures: AppTokens.tabularNums,
           ),
         ),
-        const SizedBox(height: 6),
-        HistoryStatusPill(label: statusLabel, tone: tone),
+        if (statusLabel case final label?) ...[
+          const SizedBox(height: 6),
+          HistoryStatusPill(label: label, tone: tone),
+        ],
       ],
     );
   }

@@ -1183,18 +1183,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ui87c520ea => 'Données et stockage';
 
   @override
-  String get ui2f9e56fd => 'Total des transferts';
-
-  @override
-  String get ui8ff341c9 => 'Données envoyées';
-
-  @override
-  String get ui1ebf690 => 'Données reçues';
-
-  @override
-  String get uife7aeb98 => 'Total des données transférées';
-
-  @override
   String get uie54b24e9 => 'Effacer l’historique des transferts';
 
   @override
@@ -1872,11 +1860,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ui7d96597f => 'Historique';
-
-  @override
-  String uic25fc0d8(String p0, String p1, String p2) {
-    return '$p0 transferts  •  $p1 envoyés  •  $p2 de volume';
-  }
 
   @override
   String get ui3813826e => 'Effacer l’historique';

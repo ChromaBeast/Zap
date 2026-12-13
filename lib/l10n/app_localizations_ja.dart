@@ -1136,18 +1136,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ui87c520ea => 'データとストレージ';
 
   @override
-  String get ui2f9e56fd => '転送の合計';
-
-  @override
-  String get ui8ff341c9 => '送信データ';
-
-  @override
-  String get ui1ebf690 => '受信データ';
-
-  @override
-  String get uife7aeb98 => '転送データの合計';
-
-  @override
   String get uie54b24e9 => '転送履歴を消去';
 
   @override
@@ -1797,11 +1785,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ui7d96597f => '履歴';
-
-  @override
-  String uic25fc0d8(String p0, String p1, String p2) {
-    return '転送 $p0 件  •  送信 $p1  •  合計 $p2';
-  }
 
   @override
   String get ui3813826e => '履歴を消去';

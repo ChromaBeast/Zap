@@ -1180,18 +1180,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ui87c520ea => 'Daten & Speicher';
 
   @override
-  String get ui2f9e56fd => 'Übertragungen gesamt';
-
-  @override
-  String get ui8ff341c9 => 'Gesendete Daten';
-
-  @override
-  String get ui1ebf690 => 'Empfangene Daten';
-
-  @override
-  String get uife7aeb98 => 'Übertragene Daten gesamt';
-
-  @override
   String get uie54b24e9 => 'Übertragungsverlauf löschen';
 
   @override
@@ -1870,11 +1858,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ui7d96597f => 'Verlauf';
-
-  @override
-  String uic25fc0d8(String p0, String p1, String p2) {
-    return '$p0 Übertragungen  •  $p1 gesendet  •  $p2 Volumen';
-  }
 
   @override
   String get ui3813826e => 'Verlauf löschen';

@@ -1171,18 +1171,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get ui87c520ea => 'Dados e armazenamento';
 
   @override
-  String get ui2f9e56fd => 'Total de transferências';
-
-  @override
-  String get ui8ff341c9 => 'Dados enviados';
-
-  @override
-  String get ui1ebf690 => 'Dados recebidos';
-
-  @override
-  String get uife7aeb98 => 'Total de dados movidos';
-
-  @override
   String get uie54b24e9 => 'Limpar histórico de transferências';
 
   @override
@@ -1858,11 +1846,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ui7d96597f => 'Histórico';
-
-  @override
-  String uic25fc0d8(String p0, String p1, String p2) {
-    return '$p0 transferências  •  $p1 enviadas  •  $p2 de volume';
-  }
 
   @override
   String get ui3813826e => 'Limpar histórico';
