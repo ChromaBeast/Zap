@@ -643,9 +643,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ui63cc7b7a => 'Friends';
 
   @override
-  String get ui65720d51 => 'Manage your connections and requests';
-
-  @override
   String get ui47a22ca6 => 'Friend request sent';
 
   @override
@@ -4123,4 +4120,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uia475d9f3 => 'See all';
+
+  @override
+  String get uiFriendRequestsTitle => 'Friend requests';
+
+  @override
+  String get uiFriendRequestsCountOne => '1 friend request';
+
+  @override
+  String uiFriendRequestsCountOther(String p0) {
+    return '$p0 friend requests';
+  }
 }

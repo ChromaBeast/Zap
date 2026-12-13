@@ -652,9 +652,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ui63cc7b7a => 'Arkadaşlar';
 
   @override
-  String get ui65720d51 => 'Bağlantılarınızı ve isteklerinizi yönetin';
-
-  @override
   String get ui47a22ca6 => 'Arkadaşlık isteği gönderildi';
 
   @override
@@ -4162,4 +4159,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get uia475d9f3 => 'Tümünü gör';
+
+  @override
+  String get uiFriendRequestsTitle => 'Arkadaşlık istekleri';
+
+  @override
+  String get uiFriendRequestsCountOne => '1 arkadaşlık isteği';
+
+  @override
+  String uiFriendRequestsCountOther(String p0) {
+    return '$p0 arkadaşlık isteği';
+  }
 }

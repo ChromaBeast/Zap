@@ -1309,12 +1309,6 @@ abstract class AppLocalizations {
   /// **'Friends'**
   String get ui63cc7b7a;
 
-  /// No description provided for @ui65720d51.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage your connections and requests'**
-  String get ui65720d51;
-
   /// No description provided for @ui47a22ca6.
   ///
   /// In en, this message translates to:
@@ -7572,6 +7566,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See all'**
   String get uia475d9f3;
+
+  /// No description provided for @uiFriendRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend requests'**
+  String get uiFriendRequestsTitle;
+
+  /// No description provided for @uiFriendRequestsCountOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 friend request'**
+  String get uiFriendRequestsCountOne;
+
+  /// No description provided for @uiFriendRequestsCountOther.
+  ///
+  /// In en, this message translates to:
+  /// **'{p0} friend requests'**
+  String uiFriendRequestsCountOther(String p0);
 }
 
 class _AppLocalizationsDelegate

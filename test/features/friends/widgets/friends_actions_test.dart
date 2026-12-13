@@ -8,7 +8,10 @@ import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/models/friend_request_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/friends/widgets/tabs/friends_tab.dart';
-import 'package:zap/features/friends/widgets/tabs/requests_tab.dart';
+import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/features/friends/screens/friends_screen.dart';
+import 'package:zap/features/friends/widgets/find_people/find_people_panel.dart';
+import 'package:zap/features/friends/widgets/requests/incoming_requests.dart';
 import 'package:zap/features/friends/widgets/tiles/outgoing_request_tile.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/database/database.dart';
@@ -42,47 +45,108 @@ void main() {
             navigatorKey: appRootNavigatorKey, home: Scaffold(body: child)),
       ));
 
-  for (final width in [390.0, 1000.0]) {
-    testWidgets(
-        'request cards at $width accept, decline, cancel and bulk-confirm',
+  Future<void> pumpSized(WidgetTester tester, double width, Widget child,
+      {ThemeData? theme}) {
+    tester.view.physicalSize = Size(width, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    return tester.pumpWidget(ProviderScope(
+      overrides: [historyStateProvider.overrideWithValue(_FakeHistory())],
+      child: MaterialApp(
+          theme: theme, navigatorKey: appRootNavigatorKey, home: child),
+    ));
+  }
+
+  for (final (name, theme) in [
+    ('light', AppTheme.lightTheme),
+    ('dark', AppTheme.darkTheme),
+  ]) {
+    for (final width in [390.0, 1000.0]) {
+      testWidgets('friends at $width in $name: one list, no tabs or subtitle',
+          (tester) async {
+        service.friends.assignAll([_friend('Ava', online: true)]);
+        service.outgoingRequests.add(_request('out', toName: 'Bob'));
+        await pumpSized(tester, width, const FriendsScreen(), theme: theme);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.text('Friends'), findsWidgets);
+        expect(find.text('Ava'), findsWidgets);
+        expect(find.byType(TabBar), findsNothing);
+        expect(find.text('Manage your connections and requests'), findsNothing);
+        expect(find.textContaining('friend request'), findsNothing);
+        // Sent requests live in Find people, not on the Friends list.
+        expect(find.text('Bob'), findsNothing);
+      });
+
+      testWidgets('requests banner at $width in $name opens accept and decline',
+          (tester) async {
+        service.friends.assignAll([_friend('Zulu')]);
+        service.incomingRequests
+            .addAll([_request('incoming'), _request('second', from: 'Cy')]);
+        await pumpSized(tester, width, const FriendsScreen(), theme: theme);
+        await tester.pump();
+        expect(find.text('2 friend requests'), findsOneWidget);
+        await tester.tap(find.text('2 friend requests'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('Friend requests'), findsOneWidget);
+        expect(find.text('Ava'), findsOneWidget);
+        expect(find.text('Cy'), findsOneWidget);
+        await tester.tap(find.text('Accept').first);
+        await tester.pump();
+        expect(functions.calls.single.name, 'AcceptFriendRequest');
+        expect(functions.calls.single.payload['requesterUid'], 'incoming');
+        await tester.tap(find.byTooltip('Decline').first);
+        await tester.pump();
+        expect(firestore.deletes, isNotEmpty);
+        service.incomingRequests.removeAt(0);
+        await tester.pumpAndSettle();
+        expect(find.text('1 friend request'), findsOneWidget);
+      });
+    }
+
+    testWidgets('find people in $name lists sent requests with cancel',
         (tester) async {
-      tester.view.physicalSize = Size(width, 1000);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      service.incomingRequests.add(_request('incoming'));
       service.outgoingRequests.add(_request('outgoing', toName: 'Bob'));
-      await pump(tester, RequestsTab(controller: controller));
-      expect(find.text('RECEIVED · 1'), findsOneWidget);
+      await pumpSized(
+          tester, 390, Scaffold(body: FindPeoplePanel(controller: controller)),
+          theme: theme);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
       expect(find.text('SENT · 1'), findsOneWidget);
-      expect(find.text('Ava'), findsOneWidget);
       expect(find.text('Bob'), findsOneWidget);
-      await tester.tap(find.text('Accept'));
-      await tester.pump();
-      await tester.tap(find.byTooltip('Decline'));
-      await tester.pump();
+      expect(find.text('Pending'), findsOneWidget);
+      expect(find.text('Search by handle or email'), findsWidgets);
+      final deletes = firestore.deletes.length;
       await tester.tap(find.byTooltip('Cancel'));
       await tester.pump();
-      expect(functions.calls.single.name, 'AcceptFriendRequest');
-      expect(functions.calls.single.payload['requesterUid'], 'incoming');
-      expect(firestore.deletes, hasLength(4));
-      await tester.tap(find.text('Accept all'));
-      await tester.pumpAndSettle();
-      expect(find.text('Accept all requests?'), findsOneWidget);
-      await tester.tap(find.text('Confirm'));
-      await tester.pumpAndSettle();
-      expect(functions.calls, hasLength(2));
-      await tester.tap(find.text('Decline all'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Cancel').last);
-      await tester.pumpAndSettle();
-      expect(firestore.deletes, hasLength(4));
-      service.incomingRequests.clear();
+      expect(firestore.deletes.length, greaterThan(deletes));
       service.outgoingRequests.clear();
-      await tester.pumpAndSettle();
-      expect(find.text('No pending requests'), findsOneWidget);
+      await tester.pump();
+      expect(find.text('SENT · 1'), findsNothing);
+      expect(find.text('Search by handle or email'), findsWidgets);
     });
   }
+
+  testWidgets('requests list bulk-confirms and empties', (tester) async {
+    service.incomingRequests.add(_request('incoming'));
+    await pump(tester, IncomingRequestsList(controller: controller));
+    await tester.tap(find.text('Accept all'));
+    await tester.pumpAndSettle();
+    expect(find.text('Accept all requests?'), findsOneWidget);
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+    expect(functions.calls.single.name, 'AcceptFriendRequest');
+    await tester.tap(find.text('Decline all'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel').last);
+    await tester.pumpAndSettle();
+    expect(firestore.deletes, isEmpty);
+    service.incomingRequests.clear();
+    await tester.pumpAndSettle();
+    expect(find.text('No pending requests'), findsOneWidget);
+  });
 
   testWidgets(
       'outgoing request labels fall back to identifier, email and generic name',
@@ -151,12 +215,15 @@ void main() {
 }
 
 FriendRequest _request(String id,
-        {String toName = '', String toIdentifier = '', String toEmail = ''}) =>
+        {String from = 'Ava',
+        String toName = '',
+        String toIdentifier = '',
+        String toEmail = ''}) =>
     FriendRequest(
         id: id,
         fromUserId: id,
-        fromEmail: 'ava@example.com',
-        fromDisplayName: 'Ava',
+        fromEmail: '${from.toLowerCase()}@example.com',
+        fromDisplayName: from,
         toUserId: 'me',
         createdAt: DateTime(2026),
         toDisplayName: toName,
