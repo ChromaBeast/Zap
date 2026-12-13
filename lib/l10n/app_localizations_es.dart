@@ -643,14 +643,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ui3c2dfe59 => 'Oculto';
 
   @override
-  String get ui9dada1a2 =>
-      'Pueden encontrarte usando el principio de tu dirección de correo.';
-
-  @override
-  String get ui8acc49b4 =>
-      'Tu perfil no aparecerá en la búsqueda por correo de Buscar personas.';
-
-  @override
   String get uif955511d => 'Buscar personas';
 
   @override
@@ -913,22 +905,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ui58fd874f => 'Transferencias';
 
   @override
-  String get ui9ea4ff9 => 'Conexión';
-
-  @override
   String get ui31018b9f => 'Apariencia';
 
   @override
   String get uida76db83 => 'Privacidad y descubrimiento';
 
   @override
-  String get uifb84c56c => 'Cuenta y seguridad';
+  String get uiSettingsPrivacy => 'Privacidad';
 
   @override
-  String get ui837a3d6 => 'Configuración';
+  String get uiSettingsAccountHelp => 'Cuenta y ayuda';
 
   @override
-  String get ui18916907 => 'Soporte e información';
+  String get uiPrivacySheetSummary =>
+      'Elige quién puede encontrarte, enviarte solicitudes y verte en línea.';
 
   @override
   String get uia0c93121 => 'Acceso a fotos y archivos';
@@ -1230,32 +1220,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudieron guardar las preferencias de notificaciones';
 
   @override
-  String get uifff00206 =>
-      'Controla el descubrimiento por usuario y correo, las solicitudes y los bloqueos';
-
-  @override
   String get uiedfc4af6 => 'Sin nombre de usuario';
 
   @override
   String get uia9ac1cbb => 'Encontrarme por nombre de usuario';
 
   @override
-  String get uia70e3092 =>
-      'Pueden encontrar tu cuenta por el inicio de tu nombre de usuario. Esto no cambia la visibilidad en la búsqueda por correo.';
-
-  @override
   String get ui1ac70285 => 'Aceptar nuevas solicitudes de amistad';
 
   @override
-  String get ui432b5f5c =>
-      'Desactívalo para dejar de recibir solicitudes nuevas desde Buscar personas y QR.';
-
-  @override
   String get ui21e3bb05 => 'Mostrar mi estado en línea';
-
-  @override
-  String get ui9e3aa962 =>
-      'Desactívalo para aparecer desconectado ante tus amigos mientras usas Zap.';
 
   @override
   String get ui987c7d5f => 'Desbloquear';

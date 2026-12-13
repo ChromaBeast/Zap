@@ -639,14 +639,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get ui3c2dfe59 => 'छिपा हुआ';
 
   @override
-  String get ui9dada1a2 =>
-      'लोग आपके ईमेल पते की शुरुआत का उपयोग करके आपको ढूंढ सकते हैं।';
-
-  @override
-  String get ui8acc49b4 =>
-      'आपकी प्रोफ़ाइल लोगों को ढूंढें ईमेल खोज में दिखाई नहीं देगी.';
-
-  @override
   String get uif955511d => 'लोगों को खोजें';
 
   @override
@@ -909,22 +901,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get ui58fd874f => 'स्थानांतरण';
 
   @override
-  String get ui9ea4ff9 => 'संबंध';
-
-  @override
   String get ui31018b9f => 'उपस्थिति';
 
   @override
   String get uida76db83 => 'गोपनीयता और खोज';
 
   @override
-  String get uifb84c56c => 'खाता एवं सुरक्षा';
+  String get uiSettingsPrivacy => 'गोपनीयता';
 
   @override
-  String get ui837a3d6 => 'स्थापित करना';
+  String get uiSettingsAccountHelp => 'खाता और सहायता';
 
   @override
-  String get ui18916907 => 'समर्थन और उसके बारे में';
+  String get uiPrivacySheetSummary =>
+      'चुनें कि कौन आपको ढूँढ सके, अनुरोध भेज सके और ऑनलाइन देख सके।';
 
   @override
   String get uia0c93121 => 'फ़ोटो और फ़ाइलों तक पहुंच';
@@ -1221,32 +1211,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get uif66eef1d => 'अधिसूचना प्राथमिकताएँ सहेजी नहीं जा सकीं';
 
   @override
-  String get uifff00206 =>
-      'उपयोगकर्ता नाम और ईमेल खोज, अनुरोध और ब्लॉक को नियंत्रित करें';
-
-  @override
   String get uiedfc4af6 => 'कोई उपयोक्तानाम सेट नहीं';
 
   @override
   String get uia9ac1cbb => 'मुझे उपयोगकर्ता नाम से खोजें';
 
   @override
-  String get uia70e3092 =>
-      'लोग उपयोगकर्ता नाम उपसर्ग द्वारा आपका खाता ढूंढ सकते हैं। इससे ईमेल खोज दृश्यता नहीं बदलती.';
-
-  @override
   String get ui1ac70285 => 'नए मित्र अनुरोध स्वीकार करें';
 
   @override
-  String get ui432b5f5c =>
-      'नए लोगों को ढूंढें और QR अनुरोधों को रोकने के लिए इसे बंद करें।';
-
-  @override
   String get ui21e3bb05 => 'मेरी ऑनलाइन स्थिति दिखाओ';
-
-  @override
-  String get ui9e3aa962 =>
-      'जब आप जैप का उपयोग कर रहे हों तो दोस्तों को ऑफ़लाइन दिखने के लिए इसे बंद कर दें।';
 
   @override
   String get ui987c7d5f => 'अनब्लॉक';

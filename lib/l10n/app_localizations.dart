@@ -1291,18 +1291,6 @@ abstract class AppLocalizations {
   /// **'Hidden'**
   String get ui3c2dfe59;
 
-  /// No description provided for @ui9dada1a2.
-  ///
-  /// In en, this message translates to:
-  /// **'People can find you using the beginning of your email address.'**
-  String get ui9dada1a2;
-
-  /// No description provided for @ui8acc49b4.
-  ///
-  /// In en, this message translates to:
-  /// **'Your profile will not appear in Find People email search.'**
-  String get ui8acc49b4;
-
   /// No description provided for @uif955511d.
   ///
   /// In en, this message translates to:
@@ -1807,12 +1795,6 @@ abstract class AppLocalizations {
   /// **'Transfers'**
   String get ui58fd874f;
 
-  /// No description provided for @ui9ea4ff9.
-  ///
-  /// In en, this message translates to:
-  /// **'Connection'**
-  String get ui9ea4ff9;
-
   /// No description provided for @ui31018b9f.
   ///
   /// In en, this message translates to:
@@ -1825,23 +1807,23 @@ abstract class AppLocalizations {
   /// **'Privacy & Discovery'**
   String get uida76db83;
 
-  /// No description provided for @uifb84c56c.
+  /// No description provided for @uiSettingsPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'Account & Security'**
-  String get uifb84c56c;
+  /// **'Privacy'**
+  String get uiSettingsPrivacy;
 
-  /// No description provided for @ui837a3d6.
+  /// No description provided for @uiSettingsAccountHelp.
   ///
   /// In en, this message translates to:
-  /// **'Setup'**
-  String get ui837a3d6;
+  /// **'Account & help'**
+  String get uiSettingsAccountHelp;
 
-  /// No description provided for @ui18916907.
+  /// No description provided for @uiPrivacySheetSummary.
   ///
   /// In en, this message translates to:
-  /// **'Support & About'**
-  String get ui18916907;
+  /// **'Choose who can find you, send you requests and see you online.'**
+  String get uiPrivacySheetSummary;
 
   /// No description provided for @uia0c93121.
   ///
@@ -2395,12 +2377,6 @@ abstract class AppLocalizations {
   /// **'Could not save notification preferences'**
   String get uif66eef1d;
 
-  /// No description provided for @uifff00206.
-  ///
-  /// In en, this message translates to:
-  /// **'Control username and email discovery, requests, and blocks'**
-  String get uifff00206;
-
   /// No description provided for @uiedfc4af6.
   ///
   /// In en, this message translates to:
@@ -2413,35 +2389,17 @@ abstract class AppLocalizations {
   /// **'Find me by username'**
   String get uia9ac1cbb;
 
-  /// No description provided for @uia70e3092.
-  ///
-  /// In en, this message translates to:
-  /// **'People can find your account by username prefix. This does not change email search visibility.'**
-  String get uia70e3092;
-
   /// No description provided for @ui1ac70285.
   ///
   /// In en, this message translates to:
   /// **'Accept new friend requests'**
   String get ui1ac70285;
 
-  /// No description provided for @ui432b5f5c.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn this off to stop new Find People and QR requests.'**
-  String get ui432b5f5c;
-
   /// No description provided for @ui21e3bb05.
   ///
   /// In en, this message translates to:
   /// **'Show my online status'**
   String get ui21e3bb05;
-
-  /// No description provided for @ui9e3aa962.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn this off to appear offline to friends while you use Zap.'**
-  String get ui9e3aa962;
 
   /// No description provided for @ui987c7d5f.
   ///

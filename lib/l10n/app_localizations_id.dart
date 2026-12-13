@@ -639,14 +639,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get ui3c2dfe59 => 'Tersembunyi';
 
   @override
-  String get ui9dada1a2 =>
-      'Orang dapat menemukan Anda dengan awal alamat email Anda.';
-
-  @override
-  String get ui8acc49b4 =>
-      'Profil Anda tidak akan muncul di pencarian email Cari Orang.';
-
-  @override
   String get uif955511d => 'Cari orang';
 
   @override
@@ -909,22 +901,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get ui58fd874f => 'Transfer';
 
   @override
-  String get ui9ea4ff9 => 'Koneksi';
-
-  @override
   String get ui31018b9f => 'Tampilan';
 
   @override
   String get uida76db83 => 'Privasi & Penemuan';
 
   @override
-  String get uifb84c56c => 'Akun & Keamanan';
+  String get uiSettingsPrivacy => 'Privasi';
 
   @override
-  String get ui837a3d6 => 'Penyiapan';
+  String get uiSettingsAccountHelp => 'Akun & bantuan';
 
   @override
-  String get ui18916907 => 'Dukungan & Tentang';
+  String get uiPrivacySheetSummary =>
+      'Pilih siapa yang bisa menemukan Anda, mengirim permintaan, dan melihat Anda online.';
 
   @override
   String get uia0c93121 => 'Akses foto & file';
@@ -1224,32 +1214,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get uif66eef1d => 'Tidak dapat menyimpan preferensi notifikasi';
 
   @override
-  String get uifff00206 =>
-      'Kontrol penemuan lewat nama pengguna dan email, permintaan, dan pemblokiran';
-
-  @override
   String get uiedfc4af6 => 'Belum ada nama pengguna';
 
   @override
   String get uia9ac1cbb => 'Temukan saya lewat nama pengguna';
 
   @override
-  String get uia70e3092 =>
-      'Orang dapat menemukan akun Anda dengan awalan nama pengguna. Ini tidak mengubah visibilitas pencarian email.';
-
-  @override
   String get ui1ac70285 => 'Terima permintaan pertemanan baru';
 
   @override
-  String get ui432b5f5c =>
-      'Matikan untuk menghentikan permintaan baru dari Cari Orang dan QR.';
-
-  @override
   String get ui21e3bb05 => 'Tampilkan status online saya';
-
-  @override
-  String get ui9e3aa962 =>
-      'Matikan agar tampak offline bagi teman saat Anda menggunakan Zap.';
 
   @override
   String get ui987c7d5f => 'Buka blokir';

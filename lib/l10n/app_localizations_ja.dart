@@ -622,12 +622,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ui3c2dfe59 => '非表示';
 
   @override
-  String get ui9dada1a2 => 'メールアドレスの先頭部分であなたを見つけられます。';
-
-  @override
-  String get ui8acc49b4 => '「ユーザーを探す」のメール検索にあなたのプロフィールは表示されません。';
-
-  @override
   String get uif955511d => 'ユーザーを探す';
 
   @override
@@ -887,22 +881,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ui58fd874f => '転送';
 
   @override
-  String get ui9ea4ff9 => '接続';
-
-  @override
   String get ui31018b9f => '外観';
 
   @override
   String get uida76db83 => 'プライバシーと検出';
 
   @override
-  String get uifb84c56c => 'アカウントとセキュリティ';
+  String get uiSettingsPrivacy => 'プライバシー';
 
   @override
-  String get ui837a3d6 => 'セットアップ';
+  String get uiSettingsAccountHelp => 'アカウントとヘルプ';
 
   @override
-  String get ui18916907 => 'サポートと情報';
+  String get uiPrivacySheetSummary =>
+      'あなたを見つけられる人、リクエストを送れる人、オンライン状態を見られる人を選びます。';
 
   @override
   String get uia0c93121 => '写真とファイルへのアクセス';
@@ -1187,28 +1179,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get uif66eef1d => '通知設定を保存できませんでした';
 
   @override
-  String get uifff00206 => 'ユーザー名やメールでの検出、リクエスト、ブロックを管理';
-
-  @override
   String get uiedfc4af6 => 'ユーザー名が未設定です';
 
   @override
   String get uia9ac1cbb => 'ユーザー名で見つけてもらう';
 
   @override
-  String get uia70e3092 => 'ユーザー名の先頭部分であなたのアカウントを見つけられます。メール検索の公開範囲は変わりません。';
-
-  @override
   String get ui1ac70285 => '新しいフレンドリクエストを受け付ける';
 
   @override
-  String get ui432b5f5c => 'オフにすると「ユーザーを探す」やQRからの新しいリクエストを受け付けません。';
-
-  @override
   String get ui21e3bb05 => 'オンライン状態を表示';
-
-  @override
-  String get ui9e3aa962 => 'オフにすると、Zapを使用中でもフレンドにはオフラインとして表示されます。';
 
   @override
   String get ui987c7d5f => 'ブロックを解除';

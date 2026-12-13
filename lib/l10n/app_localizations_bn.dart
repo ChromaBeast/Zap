@@ -637,14 +637,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get ui3c2dfe59 => 'লুকানো';
 
   @override
-  String get ui9dada1a2 =>
-      'আপনার ইমেল ঠিকানার শুরুর অংশ দিয়ে লোকজন আপনাকে খুঁজে পেতে পারে।';
-
-  @override
-  String get ui8acc49b4 =>
-      'মানুষ খুঁজুন-এর ইমেল সার্চে আপনার প্রোফাইল দেখা যাবে না।';
-
-  @override
   String get uif955511d => 'মানুষ খুঁজুন';
 
   @override
@@ -907,22 +899,20 @@ class AppLocalizationsBn extends AppLocalizations {
   String get ui58fd874f => 'ট্রান্সফার';
 
   @override
-  String get ui9ea4ff9 => 'সংযোগ';
-
-  @override
   String get ui31018b9f => 'চেহারা';
 
   @override
   String get uida76db83 => 'গোপনীয়তা ও খুঁজে পাওয়া';
 
   @override
-  String get uifb84c56c => 'অ্যাকাউন্ট ও নিরাপত্তা';
+  String get uiSettingsPrivacy => 'গোপনীয়তা';
 
   @override
-  String get ui837a3d6 => 'সেটআপ';
+  String get uiSettingsAccountHelp => 'অ্যাকাউন্ট ও সহায়তা';
 
   @override
-  String get ui18916907 => 'সহায়তা ও পরিচিতি';
+  String get uiPrivacySheetSummary =>
+      'কে আপনাকে খুঁজে পাবে, অনুরোধ পাঠাবে এবং অনলাইনে দেখবে তা বেছে নিন।';
 
   @override
   String get uia0c93121 => 'ছবি ও ফাইলের অ্যাক্সেস';
@@ -1216,32 +1206,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String get uif66eef1d => 'নোটিফিকেশনের পছন্দ সংরক্ষণ করা যায়নি';
 
   @override
-  String get uifff00206 =>
-      'ইউজারনেম ও ইমেলে খুঁজে পাওয়া, অনুরোধ ও ব্লক নিয়ন্ত্রণ করুন';
-
-  @override
   String get uiedfc4af6 => 'কোনো ইউজারনেম সেট করা নেই';
 
   @override
   String get uia9ac1cbb => 'ইউজারনেম দিয়ে আমাকে খুঁজুন';
 
   @override
-  String get uia70e3092 =>
-      'ইউজারনেমের শুরুর অংশ দিয়ে লোকজন আপনার অ্যাকাউন্ট খুঁজে পেতে পারে। এতে ইমেল সার্চের দৃশ্যমানতা বদলায় না।';
-
-  @override
   String get ui1ac70285 => 'নতুন বন্ধুত্বের অনুরোধ গ্রহণ করুন';
 
   @override
-  String get ui432b5f5c =>
-      'মানুষ খুঁজুন ও QR থেকে নতুন অনুরোধ বন্ধ করতে এটি বন্ধ করুন।';
-
-  @override
   String get ui21e3bb05 => 'আমার অনলাইন স্ট্যাটাস দেখান';
-
-  @override
-  String get ui9e3aa962 =>
-      'Zap ব্যবহারের সময় বন্ধুদের কাছে অফলাইন দেখাতে এটি বন্ধ করুন।';
 
   @override
   String get ui987c7d5f => 'আনব্লক করুন';

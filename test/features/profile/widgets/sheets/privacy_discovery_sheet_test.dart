@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/core/widgets/app_toggle.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
@@ -126,4 +127,50 @@ void main() {
     expect(find.text('Nobody is blocked right now.'), findsOneWidget);
     expect(find.text('Blocked person'), findsNothing);
   });
+
+  for (final entry in {
+    'light': AppTheme.lightTheme,
+    'dark': AppTheme.darkTheme,
+  }.entries) {
+    testWidgets(
+        'sheet keeps every control under one summary line '
+        '(${entry.key} theme)', (tester) async {
+      tester.view.physicalSize = const Size(900, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        theme: entry.value,
+        home: Scaffold(body: PrivacyDiscoverySheet(handleService: handles)),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(
+          find.text(
+              'Choose who can find you, send you requests and see you online.'),
+          findsOneWidget);
+      for (final control in [
+        'Change',
+        'Find me by username',
+        'Email search',
+        'Hidden',
+        'Accept new friend requests',
+        'Show my online status',
+        'Blocked people',
+      ]) {
+        expect(find.text(control), findsOneWidget, reason: control);
+      }
+      for (final sentence in [
+        'Turn this off to stop new Find People and QR requests.',
+        'Turn this off to appear offline to friends while you use Zap.',
+        'Your profile will not appear in Find People email search.',
+      ]) {
+        expect(find.text(sentence), findsNothing, reason: sentence);
+      }
+      for (final toggle
+          in tester.widgetList<AppToggle>(find.byType(AppToggle))) {
+        expect(toggle.subtitle, isNull, reason: toggle.label);
+      }
+    });
+  }
 }

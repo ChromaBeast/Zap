@@ -8,6 +8,7 @@ import 'package:zap/app/providers/session_providers.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:zap/features/profile/widgets/settings/connection_settings_tile.dart';
 import 'package:zap/features/profile/widgets/settings/settings_hairline_divider.dart';
 
 class TransfersSettingsCard extends ConsumerStatefulWidget {
@@ -120,6 +121,8 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
               setState(() {});
             },
           ),
+          const SettingsHairlineDivider(),
+          const ConnectionSettingsTile(),
         ],
       ),
     );

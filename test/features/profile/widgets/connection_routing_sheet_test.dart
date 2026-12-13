@@ -4,7 +4,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/core/widgets/app_toggle.dart';
 import 'package:zap/features/profile/widgets/settings/connection_routing_sheet.dart';
-import 'package:zap/features/profile/widgets/settings/connection_settings_card.dart';
+import 'package:zap/features/profile/widgets/settings/connection_settings_tile.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/connection_preferences.dart';
 import 'package:zap/shared/state/zap.dart';
 
@@ -99,7 +99,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(
         navigatorKey: appRootNavigatorKey,
         theme: theme,
-        home: const Scaffold(body: ConnectionSettingsCard()),
+        home: const Scaffold(body: ConnectionSettingsTile()),
       ));
       await tester.pumpAndSettle();
       expect(find.text('Privacy relay and custom servers'), findsOneWidget);

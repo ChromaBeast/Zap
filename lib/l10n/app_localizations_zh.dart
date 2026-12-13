@@ -619,12 +619,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ui3c2dfe59 => '已隐藏';
 
   @override
-  String get ui9dada1a2 => '他人可以通过你邮箱地址的开头部分找到你。';
-
-  @override
-  String get ui8acc49b4 => '你的资料不会出现在“查找用户”的邮箱搜索中。';
-
-  @override
   String get uif955511d => '查找用户';
 
   @override
@@ -883,22 +877,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ui58fd874f => '传输';
 
   @override
-  String get ui9ea4ff9 => '连接';
-
-  @override
   String get ui31018b9f => '外观';
 
   @override
   String get uida76db83 => '隐私与发现';
 
   @override
-  String get uifb84c56c => '账号与安全';
+  String get uiSettingsPrivacy => '隐私';
 
   @override
-  String get ui837a3d6 => '设置向导';
+  String get uiSettingsAccountHelp => '账户与帮助';
 
   @override
-  String get ui18916907 => '支持与关于';
+  String get uiPrivacySheetSummary => '选择谁可以找到你、向你发送请求以及看到你在线。';
 
   @override
   String get uia0c93121 => '照片和文件访问权限';
@@ -1183,28 +1174,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get uif66eef1d => '无法保存通知偏好';
 
   @override
-  String get uifff00206 => '控制用户名和邮箱发现、请求及屏蔽';
-
-  @override
   String get uiedfc4af6 => '未设置用户名';
 
   @override
   String get uia9ac1cbb => '允许通过用户名找到我';
 
   @override
-  String get uia70e3092 => '他人可以通过用户名前缀找到你的账号。这不会改变邮箱搜索的可见性。';
-
-  @override
   String get ui1ac70285 => '接受新的好友请求';
 
   @override
-  String get ui432b5f5c => '关闭后将不再接收来自“查找用户”和二维码的新请求。';
-
-  @override
   String get ui21e3bb05 => '显示我的在线状态';
-
-  @override
-  String get ui9e3aa962 => '关闭后，你使用 Zap 时在好友看来处于离线状态。';
 
   @override
   String get ui987c7d5f => '取消屏蔽';

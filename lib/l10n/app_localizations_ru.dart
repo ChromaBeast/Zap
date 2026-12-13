@@ -640,14 +640,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ui3c2dfe59 => 'Скрыто';
 
   @override
-  String get ui9dada1a2 =>
-      'Вас могут найти по началу адреса электронной почты.';
-
-  @override
-  String get ui8acc49b4 =>
-      'Ваш профиль не будет отображаться в поиске по email в разделе «Найти людей».';
-
-  @override
   String get uif955511d => 'Найти людей';
 
   @override
@@ -910,22 +902,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ui58fd874f => 'Передачи';
 
   @override
-  String get ui9ea4ff9 => 'Подключение';
-
-  @override
   String get ui31018b9f => 'Оформление';
 
   @override
   String get uida76db83 => 'Конфиденциальность и поиск';
 
   @override
-  String get uifb84c56c => 'Аккаунт и безопасность';
+  String get uiSettingsPrivacy => 'Конфиденциальность';
 
   @override
-  String get ui837a3d6 => 'Настройка';
+  String get uiSettingsAccountHelp => 'Аккаунт и помощь';
 
   @override
-  String get ui18916907 => 'Поддержка и о приложении';
+  String get uiPrivacySheetSummary =>
+      'Выберите, кто может найти вас, отправлять вам запросы и видеть вас в сети.';
 
   @override
   String get uia0c93121 => 'Доступ к фото и файлам';
@@ -1225,32 +1215,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get uif66eef1d => 'Не удалось сохранить настройки уведомлений';
 
   @override
-  String get uifff00206 =>
-      'Управляйте поиском по имени пользователя и email, запросами и блокировками';
-
-  @override
   String get uiedfc4af6 => 'Имя пользователя не задано';
 
   @override
   String get uia9ac1cbb => 'Находить меня по имени пользователя';
 
   @override
-  String get uia70e3092 =>
-      'Ваш аккаунт можно найти по началу имени пользователя. Видимость в поиске по email при этом не меняется.';
-
-  @override
   String get ui1ac70285 => 'Принимать новые запросы в друзья';
 
   @override
-  String get ui432b5f5c =>
-      'Выключите, чтобы не получать новые запросы через «Найти людей» и QR.';
-
-  @override
   String get ui21e3bb05 => 'Показывать мой статус в сети';
-
-  @override
-  String get ui9e3aa962 =>
-      'Выключите, чтобы для друзей вы были офлайн, пока пользуетесь Zap.';
 
   @override
   String get ui987c7d5f => 'Разблокировать';

@@ -634,14 +634,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ui3c2dfe59 => 'Hidden';
 
   @override
-  String get ui9dada1a2 =>
-      'People can find you using the beginning of your email address.';
-
-  @override
-  String get ui8acc49b4 =>
-      'Your profile will not appear in Find People email search.';
-
-  @override
   String get uif955511d => 'Find people';
 
   @override
@@ -904,22 +896,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ui58fd874f => 'Transfers';
 
   @override
-  String get ui9ea4ff9 => 'Connection';
-
-  @override
   String get ui31018b9f => 'Appearance';
 
   @override
   String get uida76db83 => 'Privacy & Discovery';
 
   @override
-  String get uifb84c56c => 'Account & Security';
+  String get uiSettingsPrivacy => 'Privacy';
 
   @override
-  String get ui837a3d6 => 'Setup';
+  String get uiSettingsAccountHelp => 'Account & help';
 
   @override
-  String get ui18916907 => 'Support & About';
+  String get uiPrivacySheetSummary =>
+      'Choose who can find you, send you requests and see you online.';
 
   @override
   String get uia0c93121 => 'Photos & Files access';
@@ -1214,32 +1204,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uif66eef1d => 'Could not save notification preferences';
 
   @override
-  String get uifff00206 =>
-      'Control username and email discovery, requests, and blocks';
-
-  @override
   String get uiedfc4af6 => 'No username set';
 
   @override
   String get uia9ac1cbb => 'Find me by username';
 
   @override
-  String get uia70e3092 =>
-      'People can find your account by username prefix. This does not change email search visibility.';
-
-  @override
   String get ui1ac70285 => 'Accept new friend requests';
 
   @override
-  String get ui432b5f5c =>
-      'Turn this off to stop new Find People and QR requests.';
-
-  @override
   String get ui21e3bb05 => 'Show my online status';
-
-  @override
-  String get ui9e3aa962 =>
-      'Turn this off to appear offline to friends while you use Zap.';
 
   @override
   String get ui987c7d5f => 'Unblock';
