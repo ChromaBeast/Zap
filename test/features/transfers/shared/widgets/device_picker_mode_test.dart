@@ -13,7 +13,7 @@ import 'package:zap/features/transfers/shared/widgets/sections/transfer_mode_sel
 import 'package:zap/shared/models/device_model.dart';
 
 void main() {
-  testWidgets('availability uses icon colour without repeating status text',
+  testWidgets('availability uses icon colour and one short status',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
       theme: AppTheme.darkTheme,
@@ -27,18 +27,23 @@ void main() {
                 kind: PickerTargetKind.ownDevice,
                 isOwnDevice: true,
                 isOnline: online,
-                connectionLabel:
-                    online ? 'Internet' : 'Open Zap on this device',
+                connectionLabel: online ? 'Over the internet' : 'Offline',
                 onTap: () {},
               ),
             ),
         ]),
       ),
     ));
-    expect(find.textContaining('Offline'), findsNothing);
+    // The status replaces the role; no "My device ·" prefix.
+    expect(find.textContaining('My device'), findsNothing);
     expect(find.textContaining('Available'), findsNothing);
-    expect(find.text('My device · Open Zap on this device'), findsOneWidget);
-    expect(find.text('My device · Internet'), findsOneWidget);
+    expect(find.text('Offline'), findsOneWidget);
+    expect(find.text('Over the internet'), findsOneWidget);
+    expect(
+        find.byWidgetPredicate((w) =>
+            w is Semantics &&
+            w.properties.label == 'Online laptop, Over the internet'),
+        findsOneWidget);
     final laptop = tester.widget<Icon>(find.byIcon(LucideIcons.laptop));
     final phone = tester.widget<Icon>(find.byIcon(LucideIcons.smartphone));
     expect(laptop.color, AppColorSchemes.dark.onPrimaryContainer);

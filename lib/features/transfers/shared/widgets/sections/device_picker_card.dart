@@ -13,23 +13,22 @@ class CircularTargetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final role = AppCopy.text(target.isOwnDevice
-        ? 'uiTargetRoleMyDevice'
-        : target.kind == PickerTargetKind.friend
-            ? 'uiTargetFriendFallback'
-            : 'ui301a1bca'); // Nearby
-    final guidance = target.connectionLabel;
-    final subtitle =
-        guidance == null || guidance.isEmpty ? role : '$role · $guidance';
-    final status =
-        AppCopy.text(target.isOnline ? 'uiTargetAvailable' : 'uic47c37c8');
+    final status = target.connectionLabel;
+    // One short status per row; the role is only a fallback without one.
+    final subtitle = status != null && status.isNotEmpty
+        ? status
+        : AppCopy.text(target.isOwnDevice
+            ? 'uiTargetRoleMyDevice'
+            : target.kind == PickerTargetKind.friend
+                ? 'uiTargetFriendFallback'
+                : 'ui301a1bca'); // Nearby
     final online = target.isOnline;
     final dotColor = online
         ? AppTokens.successFor(context)
         : AppTokens.mutedTextFor(context);
     return Semantics(
       button: true,
-      label: '${target.name}, $subtitle, $status',
+      label: '${target.name}, $subtitle',
       child: Material(
         color: AppTokens.cardFor(context),
         shape: RoundedRectangleBorder(

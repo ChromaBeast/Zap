@@ -3684,34 +3684,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get uiTargetNearbyDevice => 'جهاز قريب';
 
   @override
-  String get uiTargetOnYourNetwork => 'على شبكتك';
-
-  @override
-  String get uiTargetCloseBy => 'بالقرب منك';
-
-  @override
-  String get uiTargetOpenZapOnDevice => 'افتح Zap على هذا الجهاز';
+  String get uiTargetFriendFallback => 'صديق';
 
   @override
   String get uiTargetOnYourWifi => 'على شبكة Wi-Fi لديك';
 
   @override
-  String get uiTargetNotFoundNearby => 'لم يُعثر عليه بالقرب بعد';
-
-  @override
   String get uiTargetOverInternet => 'عبر الإنترنت';
 
   @override
-  String get uiTargetOfflineRequest => 'غير متصل · سيصله طلب';
-
-  @override
-  String get uiTargetFriendFallback => 'صديق';
+  String get uiTargetNotNearby => 'ليس قريبًا';
 
   @override
   String get uiTargetRoleMyDevice => 'جهازي';
-
-  @override
-  String get uiTargetAvailable => 'متاح';
 
   @override
   String get uiModeAutoSummary =>

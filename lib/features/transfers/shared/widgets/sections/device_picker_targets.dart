@@ -6,6 +6,47 @@ import 'package:zap/features/transfers/shared/services/transfer/transport/transf
 import 'package:zap/shared/models/device_model.dart';
 import 'device_picker_card.dart';
 
+/// The one short status a recipient row shows under its name. The icon or
+/// avatar already says whether it is a device or a friend.
+enum RecipientStatus {
+  onYourWifi('uiTargetOnYourWifi'),
+  nearby('ui301a1bca'), // Nearby
+  overInternet('uiTargetOverInternet'),
+  notNearby('uiTargetNotNearby'),
+  offline('uic47c37c8'); // Offline
+
+  const RecipientStatus(this._key);
+  final String _key;
+
+  String get label => AppCopy.text(_key);
+}
+
+/// Picks the single most useful fact about how a recipient will be reached.
+/// [sameLocalNetwork] means it is on this device's Wi-Fi; for a nearby peer,
+/// that it has a LAN address rather than a native (Bluetooth/Wi-Fi Direct)
+/// link.
+RecipientStatus recipientStatus({
+  required PickerTargetKind kind,
+  required bool online,
+  TransferSendMode mode = TransferSendMode.auto,
+  bool sameLocalNetwork = false,
+}) {
+  if (kind == PickerTargetKind.nearby) {
+    return sameLocalNetwork
+        ? RecipientStatus.onYourWifi
+        : RecipientStatus.nearby;
+  }
+  if (!online) return RecipientStatus.offline;
+  if (kind == PickerTargetKind.ownDevice &&
+      sameLocalNetwork &&
+      mode != TransferSendMode.remote) {
+    return RecipientStatus.onYourWifi;
+  }
+  return mode == TransferSendMode.local
+      ? RecipientStatus.notNearby
+      : RecipientStatus.overInternet;
+}
+
 /// Presentation shared by the home recipient list and the send sheet.
 abstract final class DevicePickerTargets {
   static PickerTarget nearby(LocalNearbyPeer peer,
@@ -16,9 +57,11 @@ abstract final class DevicePickerTargets {
       type: _deviceType(name),
       kind: PickerTargetKind.nearby,
       isOnline: true,
-      connectionLabel: AppCopy.text(peer.address.isNotEmpty
-          ? 'uiTargetOnYourNetwork'
-          : 'uiTargetCloseBy'),
+      connectionLabel: recipientStatus(
+        kind: PickerTargetKind.nearby,
+        online: true,
+        sameLocalNetwork: peer.address.isNotEmpty,
+      ).label,
       onTap: onTap,
     );
   }
@@ -36,13 +79,12 @@ abstract final class DevicePickerTargets {
       kind: PickerTargetKind.ownDevice,
       isOwnDevice: true,
       isOnline: device.isRecentlyActive,
-      connectionLabel: AppCopy.text(!device.isRecentlyActive
-          ? 'uiTargetOpenZapOnDevice'
-          : mode != TransferSendMode.remote && sameLocalNetwork
-              ? 'uiTargetOnYourWifi'
-              : mode == TransferSendMode.local
-                  ? 'uiTargetNotFoundNearby'
-                  : 'uiTargetOverInternet'),
+      connectionLabel: recipientStatus(
+        kind: PickerTargetKind.ownDevice,
+        online: device.isRecentlyActive,
+        mode: mode,
+        sameLocalNetwork: sameLocalNetwork,
+      ).label,
       onTap: onTap,
       onRemoveTap: onRemoveTap,
     );
@@ -67,11 +109,11 @@ abstract final class DevicePickerTargets {
       imageUrl: friend.photoUrl,
       initials: name.characters.first.toUpperCase(),
       isOnline: friend.isOnline.value,
-      connectionLabel: AppCopy.text(mode == TransferSendMode.local
-          ? 'uiTargetNotFoundNearby'
-          : friend.isOnline.value
-              ? 'uiTargetOverInternet'
-              : 'uiTargetOfflineRequest'),
+      connectionLabel: recipientStatus(
+        kind: PickerTargetKind.friend,
+        online: friend.isOnline.value,
+        mode: mode,
+      ).label,
       onTap: onTap,
     );
   }

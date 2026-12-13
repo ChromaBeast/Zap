@@ -3582,34 +3582,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get uiTargetNearbyDevice => '附近设备';
 
   @override
-  String get uiTargetOnYourNetwork => '在你的网络中';
-
-  @override
-  String get uiTargetCloseBy => '就在附近';
-
-  @override
-  String get uiTargetOpenZapOnDevice => '在此设备上打开 Zap';
+  String get uiTargetFriendFallback => '好友';
 
   @override
   String get uiTargetOnYourWifi => '在你的 Wi-Fi 中';
 
   @override
-  String get uiTargetNotFoundNearby => '附近暂未发现';
-
-  @override
   String get uiTargetOverInternet => '通过互联网';
 
   @override
-  String get uiTargetOfflineRequest => '离线 · 对方会收到请求';
-
-  @override
-  String get uiTargetFriendFallback => '好友';
+  String get uiTargetNotNearby => '不在附近';
 
   @override
   String get uiTargetRoleMyDevice => '我的设备';
-
-  @override
-  String get uiTargetAvailable => '可用';
 
   @override
   String get uiModeAutoSummary => '自动连接：尽可能就近连接，否则通过互联网。';

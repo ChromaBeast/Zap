@@ -6883,23 +6883,11 @@ abstract class AppLocalizations {
   /// **'Nearby device'**
   String get uiTargetNearbyDevice;
 
-  /// No description provided for @uiTargetOnYourNetwork.
+  /// No description provided for @uiTargetFriendFallback.
   ///
   /// In en, this message translates to:
-  /// **'On your network'**
-  String get uiTargetOnYourNetwork;
-
-  /// No description provided for @uiTargetCloseBy.
-  ///
-  /// In en, this message translates to:
-  /// **'Close by'**
-  String get uiTargetCloseBy;
-
-  /// No description provided for @uiTargetOpenZapOnDevice.
-  ///
-  /// In en, this message translates to:
-  /// **'Open Zap on this device'**
-  String get uiTargetOpenZapOnDevice;
+  /// **'Friend'**
+  String get uiTargetFriendFallback;
 
   /// No description provided for @uiTargetOnYourWifi.
   ///
@@ -6907,41 +6895,23 @@ abstract class AppLocalizations {
   /// **'On your Wi-Fi'**
   String get uiTargetOnYourWifi;
 
-  /// No description provided for @uiTargetNotFoundNearby.
-  ///
-  /// In en, this message translates to:
-  /// **'Not found nearby yet'**
-  String get uiTargetNotFoundNearby;
-
   /// No description provided for @uiTargetOverInternet.
   ///
   /// In en, this message translates to:
   /// **'Over the internet'**
   String get uiTargetOverInternet;
 
-  /// No description provided for @uiTargetOfflineRequest.
+  /// No description provided for @uiTargetNotNearby.
   ///
   /// In en, this message translates to:
-  /// **'Offline · they\'ll get a request'**
-  String get uiTargetOfflineRequest;
-
-  /// No description provided for @uiTargetFriendFallback.
-  ///
-  /// In en, this message translates to:
-  /// **'Friend'**
-  String get uiTargetFriendFallback;
+  /// **'Not nearby'**
+  String get uiTargetNotNearby;
 
   /// No description provided for @uiTargetRoleMyDevice.
   ///
   /// In en, this message translates to:
   /// **'My device'**
   String get uiTargetRoleMyDevice;
-
-  /// No description provided for @uiTargetAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Available'**
-  String get uiTargetAvailable;
 
   /// No description provided for @uiModeAutoSummary.
   ///

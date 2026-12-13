@@ -3693,34 +3693,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiTargetNearbyDevice => 'Nearby device';
 
   @override
-  String get uiTargetOnYourNetwork => 'On your network';
-
-  @override
-  String get uiTargetCloseBy => 'Close by';
-
-  @override
-  String get uiTargetOpenZapOnDevice => 'Open Zap on this device';
+  String get uiTargetFriendFallback => 'Friend';
 
   @override
   String get uiTargetOnYourWifi => 'On your Wi-Fi';
 
   @override
-  String get uiTargetNotFoundNearby => 'Not found nearby yet';
-
-  @override
   String get uiTargetOverInternet => 'Over the internet';
 
   @override
-  String get uiTargetOfflineRequest => 'Offline · they\'ll get a request';
-
-  @override
-  String get uiTargetFriendFallback => 'Friend';
+  String get uiTargetNotNearby => 'Not nearby';
 
   @override
   String get uiTargetRoleMyDevice => 'My device';
-
-  @override
-  String get uiTargetAvailable => 'Available';
 
   @override
   String get uiModeAutoSummary =>

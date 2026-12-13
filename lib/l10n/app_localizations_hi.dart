@@ -3732,34 +3732,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get uiTargetNearbyDevice => 'पास का डिवाइस';
 
   @override
-  String get uiTargetOnYourNetwork => 'आपके नेटवर्क पर';
-
-  @override
-  String get uiTargetCloseBy => 'आपके पास';
-
-  @override
-  String get uiTargetOpenZapOnDevice => 'इस डिवाइस पर Zap खोलें';
+  String get uiTargetFriendFallback => 'दोस्त';
 
   @override
   String get uiTargetOnYourWifi => 'आपके Wi-Fi पर';
 
   @override
-  String get uiTargetNotFoundNearby => 'अभी पास में नहीं मिला';
-
-  @override
   String get uiTargetOverInternet => 'इंटरनेट से';
 
   @override
-  String get uiTargetOfflineRequest => 'ऑफ़लाइन · उन्हें अनुरोध मिलेगा';
-
-  @override
-  String get uiTargetFriendFallback => 'दोस्त';
+  String get uiTargetNotNearby => 'पास में नहीं';
 
   @override
   String get uiTargetRoleMyDevice => 'मेरा डिवाइस';
-
-  @override
-  String get uiTargetAvailable => 'उपलब्ध';
 
   @override
   String get uiModeAutoSummary =>

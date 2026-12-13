@@ -3732,34 +3732,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get uiTargetNearbyDevice => 'Perangkat di sekitar';
 
   @override
-  String get uiTargetOnYourNetwork => 'Di jaringan Anda';
-
-  @override
-  String get uiTargetCloseBy => 'Di dekat';
-
-  @override
-  String get uiTargetOpenZapOnDevice => 'Buka Zap di perangkat ini';
+  String get uiTargetFriendFallback => 'Teman';
 
   @override
   String get uiTargetOnYourWifi => 'Di Wi-Fi Anda';
 
   @override
-  String get uiTargetNotFoundNearby => 'Belum ditemukan di sekitar';
-
-  @override
   String get uiTargetOverInternet => 'Lewat internet';
 
   @override
-  String get uiTargetOfflineRequest => 'Offline · akan menerima permintaan';
-
-  @override
-  String get uiTargetFriendFallback => 'Teman';
+  String get uiTargetNotNearby => 'Tidak di dekat';
 
   @override
   String get uiTargetRoleMyDevice => 'Perangkat saya';
-
-  @override
-  String get uiTargetAvailable => 'Tersedia';
 
   @override
   String get uiModeAutoSummary =>

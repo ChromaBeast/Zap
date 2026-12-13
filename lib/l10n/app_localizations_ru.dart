@@ -3737,34 +3737,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get uiTargetNearbyDevice => 'Устройство рядом';
 
   @override
-  String get uiTargetOnYourNetwork => 'В вашей сети';
-
-  @override
-  String get uiTargetCloseBy => 'Рядом';
-
-  @override
-  String get uiTargetOpenZapOnDevice => 'Откройте Zap на этом устройстве';
+  String get uiTargetFriendFallback => 'Друг';
 
   @override
   String get uiTargetOnYourWifi => 'В вашей сети Wi-Fi';
 
   @override
-  String get uiTargetNotFoundNearby => 'Пока не найдено рядом';
-
-  @override
   String get uiTargetOverInternet => 'Через интернет';
 
   @override
-  String get uiTargetOfflineRequest => 'Офлайн · получит запрос';
-
-  @override
-  String get uiTargetFriendFallback => 'Друг';
+  String get uiTargetNotNearby => 'Не рядом';
 
   @override
   String get uiTargetRoleMyDevice => 'Моё устройство';
-
-  @override
-  String get uiTargetAvailable => 'Доступно';
 
   @override
   String get uiModeAutoSummary =>
