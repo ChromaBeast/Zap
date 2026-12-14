@@ -29,14 +29,17 @@ class DebouncedSearchRunner<T> {
     final generation = ++_generation;
     final query = value.trim();
     onClear();
-    onLoadingChanged(false);
     if (query.length < minimumLength) {
+      onLoadingChanged(false);
       onMessage(query.isEmpty
           ? 'Search by handle or email'
           : 'Type at least $minimumLength characters');
       return;
     }
     onMessage('');
+    // Doherty threshold: show the search working right away, not after the
+    // debounce, so typing gets a visible answer well inside 400ms.
+    onLoadingChanged(true);
     _timer = Timer(debounce, () => unawaited(_run(query, generation)));
   }
 

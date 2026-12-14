@@ -106,8 +106,8 @@ class _SelectionTotal extends StatelessWidget {
             style: TextButton.styleFrom(
               foregroundColor: AppTokens.dangerFor(context),
               padding: EdgeInsets.zero,
+              // Looks 36px tall but keeps the padded 48px tap area.
               minimumSize: const Size(48, 36),
-              visualDensity: VisualDensity.compact,
               alignment: AlignmentDirectional.centerStart,
             ),
             child: Text(

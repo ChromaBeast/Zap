@@ -254,8 +254,10 @@ class _ButtonFace extends StatelessWidget {
     final ring = focused
         ? BoxShadow(color: scheme.secondary, blurRadius: 0, spreadRadius: 2)
         : null;
+    // Fitts's law: the compact 40px face sits in a 48px tap area, so the
+    // target is never smaller than a fingertip even when the button looks it.
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 40.0),
+      constraints: const BoxConstraints(minHeight: 48.0),
       child: Center(
         heightFactor: 1.0,
         child: AnimatedSlide(
