@@ -28,3 +28,13 @@
 .privacy-article-body { color: var(--text-secondary); font-size: 0.98rem; line-height: 1.7; max-width: 68ch; }
 .privacy-contact-link { color: var(--text-primary); text-decoration: underline; text-underline-offset: 4px; }
 .privacy-contact-link:hover { color: var(--signal-blue); }
+
+/* Legal pages without a sidebar. */
+.legal-single { grid-template-columns: 1fr !important; max-width: 760px; }
+.privacy-article-body p + p, .privacy-article-body ul + p, .privacy-article-body p + ul { margin-top: 12px; }
+.privacy-article-body ul { list-style: disc; padding-left: 1.25rem; }
+.privacy-article-body a { color: var(--text-primary); text-decoration: underline; text-underline-offset: 4px; }
+.privacy-article-body dl { display: grid; grid-template-columns: 9rem 1fr; gap: 8px 16px; }
+.privacy-article-body dt { color: var(--text-muted); }
+/* Placeholder for a legal detail the owner still has to supply. Remove before launch. */
+.tbd { background: #5c4a00; color: #ffe9a3; padding: 0 4px; border-radius: 3px; }
