@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +13,24 @@ String _hex(Color color) => color
     .padLeft(8, '0')
     .substring(2)
     .toUpperCase();
+
+/// Decodes a PNG from the repository; call inside `tester.runAsync`.
+Future<ui.Image> _png(String path) async {
+  final codec =
+      await ui.instantiateImageCodec(File(path).readAsBytesSync());
+  return (await codec.getNextFrame()).image;
+}
+
+Future<Color> _firstPixel(String path) async {
+  final image = await _png(path);
+  final bytes = (await image.toByteData())!;
+  return Color.fromARGB(
+    bytes.getUint8(3),
+    bytes.getUint8(0),
+    bytes.getUint8(1),
+    bytes.getUint8(2),
+  );
+}
 
 void main() {
   void platformBrightness(WidgetTester tester, Brightness brightness) {
@@ -48,8 +67,38 @@ void main() {
       expect(File('$res/values-night/colors.xml').readAsStringSync(),
           contains('<color name="splash_background">#FF$dark</color>'));
       final web = File('web/index.html').readAsStringSync().toUpperCase();
-      expect(web, contains('#$light'));
-      expect(web, contains('#$dark'));
+      expect(web, contains('BACKGROUND: #$light;'));
+      expect(web, contains('HTML, BODY, #ZAP-SPLASH { BACKGROUND: #$dark; }'));
+    });
+
+    testWidgets('iOS launch background images carry the same colours',
+        (tester) async {
+      const set = 'ios/Runner/Assets.xcassets/LaunchBackground.imageset';
+      final colours = await tester.runAsync(() async => [
+            await _firstPixel('$set/background.png'),
+            await _firstPixel('$set/background_dark.png'),
+          ]);
+      expect(colours, [LaunchSplash.lightBackground, LaunchSplash.darkBackground]);
+    });
+
+    testWidgets('every platform draws the mark at the same size',
+        (tester) async {
+      final size = LaunchSplash.markSize.toInt();
+      final widths = await tester.runAsync(() async => [
+            for (final path in [
+              'ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png',
+              'android/app/src/main/res/drawable-mdpi/splash_mark.png',
+            ])
+              (await _png(path)).width,
+            (await _png('web/splash/zap_splash_mark.png')).width ~/ 2,
+          ]);
+      expect(widths, [size, size, size]);
+      expect(
+        File('ios/Runner/Base.lproj/LaunchScreen.storyboard').readAsStringSync(),
+        contains('<image name="LaunchImage" width="$size" height="$size"/>'),
+      );
+      expect(File('web/index.html').readAsStringSync(),
+          contains('width: ${size}px; height: ${size}px;'));
     });
   });
 
@@ -123,6 +172,26 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(LaunchSplash), findsNothing);
       expect(find.text('Home'), findsOneWidget);
+    });
+
+    testWidgets('a splash that comes back is painted over the last screen',
+        (tester) async {
+      await tester.pumpWidget(handoff(splash: false));
+      await tester.pumpWidget(handoff(splash: true));
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final stack = tester.widget<Stack>(find
+          .ancestor(of: find.text('Home'), matching: find.byType(Stack))
+          .first);
+      expect(
+        find.descendant(
+          of: find.byWidget(stack.children.last),
+          matching: find.byType(LaunchSplash),
+        ),
+        findsOneWidget,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Home'), findsNothing);
     });
 
     testWidgets('swaps between other screens are not animated',

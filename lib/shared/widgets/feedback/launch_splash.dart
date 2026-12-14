@@ -141,7 +141,8 @@ class _LaunchSplashState extends State<LaunchSplash> {
 ///
 /// The screen that replaces the splash appears at once underneath it and the
 /// splash fades out on top, so the hand-off never dips through a half-faded
-/// frame. Swaps between two non-splash screens are not animated, as before.
+/// frame. If a screen gives way to the splash again, the splash fades in on
+/// top of it. Swaps between two non-splash screens are not animated.
 class LaunchSplashHandoff extends StatelessWidget {
   const LaunchSplashHandoff({
     super.key,
@@ -155,6 +156,12 @@ class LaunchSplashHandoff extends StatelessWidget {
 
   static const _splashKey = ValueKey('launch-splash');
   static const _contentKey = ValueKey('launch-splash-content');
+  static const _splashLayerKey = ValueKey('launch-splash-layer');
+
+  /// AnimatedSwitcher wraps each layer in a [KeyedSubtree] of its own.
+  static bool _isSplashLayer(Widget layer) => layer is KeyedSubtree
+      ? _isSplashLayer(layer.child)
+      : layer.key == _splashLayerKey;
 
   @override
   Widget build(BuildContext context) {
@@ -162,13 +169,24 @@ class LaunchSplashHandoff extends StatelessWidget {
       duration: AppMotion.fadeFor(context, AppMotion.slow),
       switchInCurve: AppMotion.easeOut,
       switchOutCurve: AppMotion.easeOut,
-      // The outgoing splash stays on top of the incoming screen.
-      layoutBuilder: (current, previous) => Stack(
-        alignment: Alignment.center,
-        children: [if (current != null) current, ...previous],
-      ),
+      // The splash is always painted on top, whether it is fading out over
+      // the next screen or (rarely) fading back in over the last one.
+      layoutBuilder: (current, previous) {
+        final layers = [if (current != null) current, ...previous];
+        return Stack(
+          alignment: Alignment.center,
+          children: [
+            ...layers.where((layer) => !_isSplashLayer(layer)),
+            ...layers.where(_isSplashLayer),
+          ],
+        );
+      },
       transitionBuilder: (child, animation) => child.key == _splashKey
-          ? FadeTransition(opacity: animation, child: child)
+          ? FadeTransition(
+              key: _splashLayerKey,
+              opacity: animation,
+              child: child,
+            )
           : child,
       child: KeyedSubtree(
         key: showsSplash ? _splashKey : _contentKey,
