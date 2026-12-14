@@ -67,4 +67,26 @@ void main() {
     ]);
     runner.dispose();
   });
+
+  testWidgets('shows loading as soon as a valid query is typed',
+      (tester) async {
+    final loading = <bool>[];
+    final runner = DebouncedSearchRunner<String>(
+      search: (query) async => [query],
+      onClear: () {},
+      onLoadingChanged: loading.add,
+      onMessage: (_) {},
+      onResults: (_) {},
+      onError: (error) => throw error,
+    );
+
+    runner.queryChanged('a');
+    expect(loading.last, isFalse);
+    runner.queryChanged('al');
+    expect(loading.last, isTrue, reason: 'before the debounce elapses');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    expect(loading.last, isFalse);
+    runner.dispose();
+  });
 }

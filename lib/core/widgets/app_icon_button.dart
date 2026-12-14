@@ -3,6 +3,9 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
+/// Smallest tap area, from the Material and Android accessibility guidance.
+const double _minTapTarget = 48;
+
 /// Circular icon button with optional badge powered by expressive motion and haptics.
 class AppIconButton extends StatefulWidget {
   final IconData icon;
@@ -160,26 +163,35 @@ class _IconButtonFace extends StatelessWidget {
       onTapUp: (_) => setPressed(false),
       onTapCancel: () => setPressed(false),
       onTap: onTap,
-      child: AnimatedScale(
-        scale: pressed ? 0.92 : 1,
-        duration: M3EMotion.short3,
-        curve: AppMotion.spring,
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: backgroundColor ??
-                AppTokens.elevatedFor(context).withValues(alpha: 0.92),
-            shape: BoxShape.circle,
-            boxShadow: glow
-                ? AppTokens.glow(Theme.of(context).colorScheme.primary, 18)
-                : const <BoxShadow>[],
-          ),
-          child: Icon(
-            icon,
-            size: iconSize ?? 20,
-            color: color ?? AppTokens.textFor(context),
-          ),
+      // Fitts's law: a smaller circle still gets a full 48dp tap area, so the
+      // target you have to hit never shrinks with the icon.
+      child: SizedBox.square(
+        dimension: size < _minTapTarget ? _minTapTarget : size,
+        child: Center(child: _scaledCircle(context)),
+      ),
+    );
+  }
+
+  Widget _scaledCircle(BuildContext context) {
+    return AnimatedScale(
+      scale: pressed ? 0.92 : 1,
+      duration: M3EMotion.short3,
+      curve: AppMotion.spring,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: backgroundColor ??
+              AppTokens.elevatedFor(context).withValues(alpha: 0.92),
+          shape: BoxShape.circle,
+          boxShadow: glow
+              ? AppTokens.glow(Theme.of(context).colorScheme.primary, 18)
+              : const <BoxShadow>[],
+        ),
+        child: Icon(
+          icon,
+          size: iconSize ?? 20,
+          color: color ?? AppTokens.textFor(context),
         ),
       ),
     );
