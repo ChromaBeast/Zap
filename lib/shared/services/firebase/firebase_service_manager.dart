@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:zap/app/bootstrap/firebase_emulator.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'firebase_app_check_setup.dart';
 import 'firebase_platform_options.dart';
@@ -38,12 +39,19 @@ class FirebaseServiceManager {
         Zap.log('Firebase already initialized (hot restart)');
       }
 
+      // Local emulator builds (--dart-define=FIREBASE_EMULATOR_HOST) only.
+      await connectFirebaseEmulators();
+
       // App Check must be active before the first RTDB/Firestore/Functions
-      // request so every call carries a token. It is idempotent.
-      await activateFirebaseAppCheck();
+      // request so every call carries a token. It is idempotent. Emulators
+      // do not verify it, so emulator builds skip it.
+      if (!firebaseEmulatorEnabled) await activateFirebaseAppCheck();
 
       // Persistence must be set before any RTDB usage — skip if already live
-      if (!alreadyInitialized &&
+      // (and for emulator builds, so stale local data never survives).
+      if (firebaseEmulatorEnabled) {
+        Zap.log('Firebase RTDB persistence skipped (emulator build)');
+      } else if (!alreadyInitialized &&
           CapabilityDetector.hasFirebasePersistenceSupport()) {
         await _enableDatabasePersistence();
       } else if (alreadyInitialized) {

@@ -8,6 +8,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  await connectFirebaseEmulators();
 
   final localNotifications = FlutterLocalNotificationsPlugin();
   const initializationSettings = InitializationSettings(
@@ -79,5 +80,6 @@ Future<void> _notificationBackgroundTapHandler(
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  await connectFirebaseEmulators();
   await _handleNotificationBackgroundAction(details);
 }

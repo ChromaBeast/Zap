@@ -3,6 +3,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_performance/firebase_performance.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:zap/app/bootstrap/firebase_emulator.dart';
 import 'package:zap/shared/services/system/analytics/analytics_service.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
@@ -47,7 +48,9 @@ class TelemetryConsent {
   /// Applies [enabled] (default: the stored value) to Analytics, Crashlytics
   /// and Performance. Unsupported platforms are skipped; errors are logged.
   static Future<void> apply([bool? enabled]) async {
-    final value = enabled ?? isEnabled();
+    // Emulator builds (demo footage) never send telemetry, whatever the
+    // stored consent says.
+    final value = firebaseEmulatorEnabled ? false : (enabled ?? isEnabled());
     await _guarded('analytics', () async {
       if (Zap.isRegistered<AnalyticsService>()) {
         await AnalyticsService.to.setCollectionEnabled(value);

@@ -1,4 +1,5 @@
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
+import { isFunctionsEmulator } from "./emulator";
 import { defineSecret } from "firebase-functions/params";
 import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
 
@@ -46,7 +47,8 @@ export const ReportConnectionTiming = onCall(
     enforceRateLimit(uid);
 
     const apiKey = POSTHOG_API_KEY.value();
-    if (!apiKey) {
+    // Analytics must not leave the machine during local emulator runs.
+    if (!apiKey || isFunctionsEmulator()) {
       return { accepted: false };
     }
 

@@ -9,6 +9,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/firebase_options.dart';
+import 'package:zap/app/bootstrap/firebase_emulator.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
@@ -32,6 +33,7 @@ void backgroundTransferMain(ServiceInstance service) async {
 
   // 3. Init Firebase (essential for WebRTC and Firestore)
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await connectFirebaseEmulators();
 
   final user = FirebaseAuth.instance.currentUser;
   if (user == null) {

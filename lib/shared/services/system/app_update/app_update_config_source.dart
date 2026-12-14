@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:get_storage/get_storage.dart';
+import 'package:zap/app/bootstrap/firebase_emulator.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/services/system/app_update/app_update_models.dart';
 
@@ -48,7 +49,8 @@ class FirebaseRemoteConfigAppUpdateConfigSource
       return _inMemorySnapshot!;
     }
 
-    if (refreshRemote) {
+    // Emulator builds have no Remote Config backend: use the in-app defaults.
+    if (refreshRemote && !firebaseEmulatorEnabled) {
       try {
         await _remoteConfig.fetch().timeout(
               const Duration(seconds: 4),
