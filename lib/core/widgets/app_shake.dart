@@ -53,6 +53,10 @@ class _AppShakeState extends State<AppShake>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Reduced motion switched on mid-shake: settle at rest straight away.
+    if (_controller.isAnimating && AppMotion.isReduced(context)) {
+      _controller.value = 0;
+    }
     // Deferred from initState so the reduced-motion query is legal here.
     if (_started) return;
     _started = true;
