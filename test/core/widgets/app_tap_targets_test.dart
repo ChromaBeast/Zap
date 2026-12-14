@@ -17,7 +17,10 @@ void main() {
       tester,
       AppIconButton(icon: LucideIcons.x, size: 36, onTap: () => taps++),
     );
-    final area = tester.getRect(find.byType(GestureDetector).first);
+    final area = tester.getRect(find.descendant(
+      of: find.byType(AppIconButton),
+      matching: find.byType(GestureDetector),
+    ));
     expect(area.size, const Size(48, 48));
 
     // A tap just outside the 36px circle but inside the area still lands.
