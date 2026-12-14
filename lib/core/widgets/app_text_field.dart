@@ -2,6 +2,7 @@ import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_shake.dart';
 
 /// Design-system text field: visible label above, a 52px sunken field with a
 /// 16 radius, a 2px ring when focused or in error, and helper/error text below.
@@ -82,6 +83,9 @@ class _ZapTextFieldState extends State<AppTextField> {
       !widget.obscure && widget.keyboardType == TextInputType.emailAddress;
   bool _validatorError = false;
 
+  /// Failed submits and newly shown errors, counted to re-trigger the shake.
+  int _failures = 0;
+
   FocusNode get _focusNode =>
       widget.focusNode ?? (_internalNode ??= FocusNode());
 
@@ -97,12 +101,29 @@ class _ZapTextFieldState extends State<AppTextField> {
     super.dispose();
   }
 
+  @override
+  void didUpdateWidget(covariant AppTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.errorText == null && widget.errorText != null) _failures++;
+  }
+
   /// Runs the caller's validator and remembers whether it failed, so the
   /// trailing alert icon can follow form validation as well as [errorText].
   String? _validate(String? value) {
     final error = widget.validator?.call(value);
     final failed = error != null;
-    if (failed != _validatorError) {
+    // A plain field shakes on every failed submit. A field that may be
+    // validated live (an autovalidate mode, or a caller re-checking it through
+    // [fieldKey] as the user types elsewhere) can't tell a submit from a
+    // re-check, so it only shakes when its error first appears.
+    bool manual(AutovalidateMode? mode) =>
+        mode == null || mode == AutovalidateMode.disabled;
+    final onSubmitOnly = widget.fieldKey == null &&
+        manual(widget.autovalidateMode) &&
+        manual(Form.maybeOf(context)?.widget.autovalidateMode);
+    final shake = failed && (onSubmitOnly || !_validatorError);
+    if (shake) _failures++;
+    if (failed != _validatorError || shake) {
       _validatorError = failed;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) setState(() {});
@@ -114,10 +135,69 @@ class _ZapTextFieldState extends State<AppTextField> {
   @override
   Widget build(BuildContext context) {
     final hasError = widget.errorText != null || _validatorError;
-    final danger = AppTokens.dangerFor(context);
     final muted = AppTokens.mutedTextFor(context);
 
-    final trailing = <Widget>[
+    return AppShake(
+      // A new count for each failure; zero (no failure yet) never shakes.
+      trigger: _failures == 0 ? null : _failures,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.label != null) ...[
+            // The field itself carries the label for screen readers below.
+            _FieldLabel(
+              muted: muted,
+              danger: AppTokens.dangerFor(context),
+              label: widget.label,
+              isRequired: widget.isRequired,
+            ),
+            const SizedBox(height: AppTokens.space8),
+          ],
+          Semantics(
+            label: widget.label,
+            child: TextFormField(
+              key: widget.fieldKey,
+              // Keep the error/status line under the field visible above the
+              // keyboard when the field scrolls into view.
+              scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
+              focusNode: _focusNode,
+              controller: widget.controller,
+              obscureText: _obscureText,
+              textAlignVertical: TextAlignVertical.center,
+              keyboardType: widget.keyboardType,
+              // Long email addresses wrap instead of scrolling out of view, so
+              // people can check what they typed (QA-026).
+              minLines: 1,
+              maxLines: _wrapsLongText ? 3 : 1,
+              textInputAction: widget.textInputAction,
+              autofillHints: widget.enabled ? widget.autofillHints : null,
+              onChanged: widget.onChanged,
+              onFieldSubmitted: widget.onFieldSubmitted,
+              validator: widget.validator == null ? null : _validate,
+              autovalidateMode: widget.autovalidateMode,
+              readOnly: widget.readOnly,
+              enabled: widget.enabled,
+              onTap: widget.onTap,
+              cursorColor: AppTokens.accentFor(context),
+              style:
+                  AppTokens.body.copyWith(color: AppTokens.textFor(context)),
+              decoration: _decoration(
+                context,
+                hasError: hasError,
+                trailing: _trailing(context, hasError: hasError),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Show/hide toggle (or the caller's suffix) and the error alert icon.
+  List<Widget> _trailing(BuildContext context, {required bool hasError}) {
+    final muted = AppTokens.mutedTextFor(context);
+    return <Widget>[
       if (widget.obscure)
         IconButton(
           tooltip: _obscureText
@@ -139,57 +219,9 @@ class _ZapTextFieldState extends State<AppTextField> {
         Padding(
           padding: const EdgeInsetsDirectional.only(start: AppTokens.space4),
           child: Icon(LucideIcons.circle_exclamation_point,
-              size: 20, color: danger),
+              size: 20, color: AppTokens.dangerFor(context)),
         ),
     ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (widget.label != null) ...[
-          // The field itself carries the label for screen readers below.
-          _FieldLabel(
-            muted: muted,
-            danger: danger,
-            label: widget.label,
-            isRequired: widget.isRequired,
-          ),
-          const SizedBox(height: AppTokens.space8),
-        ],
-        Semantics(
-          label: widget.label,
-          child: TextFormField(
-            key: widget.fieldKey,
-            // Keep the error/status line under the field visible above the
-            // keyboard when the field scrolls into view.
-            scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
-            focusNode: _focusNode,
-            controller: widget.controller,
-            obscureText: _obscureText,
-            textAlignVertical: TextAlignVertical.center,
-            keyboardType: widget.keyboardType,
-            // Long email addresses wrap instead of scrolling out of view, so
-            // people can check what they typed (QA-026).
-            minLines: 1,
-            maxLines: _wrapsLongText ? 3 : 1,
-            textInputAction: widget.textInputAction,
-            autofillHints: widget.enabled ? widget.autofillHints : null,
-            onChanged: widget.onChanged,
-            onFieldSubmitted: widget.onFieldSubmitted,
-            validator: widget.validator == null ? null : _validate,
-            autovalidateMode: widget.autovalidateMode,
-            readOnly: widget.readOnly,
-            enabled: widget.enabled,
-            onTap: widget.onTap,
-            cursorColor: AppTokens.accentFor(context),
-            style: AppTokens.body.copyWith(color: AppTokens.textFor(context)),
-            decoration:
-                _decoration(context, hasError: hasError, trailing: trailing),
-          ),
-        ),
-      ],
-    );
   }
 
   InputDecoration _decoration(BuildContext context,

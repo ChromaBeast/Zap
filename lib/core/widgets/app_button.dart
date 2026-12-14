@@ -4,6 +4,7 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_pressable.dart';
+import 'package:zap/core/widgets/app_shake.dart';
 
 part 'app_button_helpers.dart';
 part 'app_button_shimmer.dart';

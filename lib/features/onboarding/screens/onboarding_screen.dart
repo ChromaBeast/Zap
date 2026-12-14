@@ -87,8 +87,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       return;
     }
     await _pageController.nextPage(
-      duration: const Duration(milliseconds: 380),
-      curve: Curves.easeOutCubic,
+      duration: AppMotion.page,
+      curve: AppMotion.emphasizedOut,
     );
   }
 
