@@ -35,7 +35,8 @@ class FilePreviewContextMenu extends StatelessWidget {
       barrierDismissible: true,
       barrierLabel: AppCopy.text('uiDismissPreview'),
       barrierColor: Colors.black.withValues(alpha: 0.4),
-      transitionDuration: AppMotion.normal,
+      // Reduced motion keeps a short fade so the menu never hard-cuts.
+      transitionDuration: AppMotion.fadeFor(context, AppMotion.normal),
       pageBuilder: (context, animation, secondaryAnimation) {
         final curved = CurvedAnimation(
           parent: animation,

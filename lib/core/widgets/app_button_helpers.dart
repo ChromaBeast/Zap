@@ -107,10 +107,11 @@ class _ButtonErrorShaker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Shakes on each move into the error state; staying there or leaving it
-    // (null) does not.
+    // Shakes on each move into the error state, including a button first
+    // built in it; staying there or leaving it (null) does not.
     return AppShake(
       trigger: state == ButtonState.error ? state : null,
+      shakeOnMount: true,
       child: child,
     );
   }

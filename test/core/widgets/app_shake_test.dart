@@ -53,6 +53,32 @@ void main() {
     expect(_dx(tester), rest);
   });
 
+  testWidgets('shakeOnMount shakes a widget that arrives already failed',
+      (tester) async {
+    await tester.pumpWidget(const Directionality(
+      textDirection: TextDirection.ltr,
+      child: Center(child: SizedBox(key: _boxKey, width: 40, height: 40)),
+    ));
+    final rest = _dx(tester);
+    await tester.pumpWidget(const MediaQuery(
+      data: MediaQueryData(),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Center(
+          child: AppShake(
+            trigger: 1,
+            shakeOnMount: true,
+            child: SizedBox(key: _boxKey, width: 40, height: 40),
+          ),
+        ),
+      ),
+    ));
+    await tester.pump(AppMotion.shake ~/ 12);
+    expect(_dx(tester), isNot(rest));
+    await tester.pump(AppMotion.shake);
+    expect(_dx(tester), rest);
+  });
+
   testWidgets('the same trigger does not shake twice', (tester) async {
     await _pump(tester, 1);
     final rest = _dx(tester);

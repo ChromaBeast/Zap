@@ -112,9 +112,10 @@ class _ZapTextFieldState extends State<AppTextField> {
   String? _validate(String? value) {
     final error = widget.validator?.call(value);
     final failed = error != null;
-    // A failed submit shakes the field every time. Live validation (an
-    // autovalidate mode, or a caller re-checking through [fieldKey] as the
-    // user types elsewhere) only shakes when the error first appears.
+    // A plain field shakes on every failed submit. A field that may be
+    // validated live (an autovalidate mode, or a caller re-checking it through
+    // [fieldKey] as the user types elsewhere) can't tell a submit from a
+    // re-check, so it only shakes when its error first appears.
     bool manual(AutovalidateMode? mode) =>
         mode == null || mode == AutovalidateMode.disabled;
     final onSubmitOnly = widget.fieldKey == null &&
