@@ -38,8 +38,33 @@
 
   <title>Zap | Direct File Transfer</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Launch splash: the Zap mark, 128 px, centred on the app's surface
+       colour, the same picture LaunchSplash draws once Flutter starts.
+       Images: scripts/build_splash_assets.py. -->
+  <style>
+    html, body { margin: 0; height: 100%; background: #fcf8fa; }
+    #zap-splash {
+      position: fixed; inset: 0; display: flex;
+      align-items: center; justify-content: center;
+      background: #fcf8fa;
+    }
+    #zap-splash img { width: 128px; height: 128px; }
+    @media (prefers-color-scheme: dark) {
+      html, body, #zap-splash { background: #131315; }
+    }
+  </style>
 </head>
 <body>
+  <div id="zap-splash" aria-hidden="true">
+    <img src="splash/zap_splash_mark.png" alt="">
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var splash = document.getElementById('zap-splash');
+      if (splash) splash.remove();
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

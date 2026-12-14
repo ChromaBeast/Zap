@@ -20,6 +20,7 @@ import 'package:zap/shared/services/device/foreground_service_manager.dart';
 import 'package:zap/shared/services/system/desktop/desktop_integration_service.dart';
 import 'package:zap/shared/services/system/analytics/analytics_service.dart';
 import 'package:zap/shared/services/system/analytics/telemetry_consent.dart';
+import 'package:zap/shared/widgets/feedback/launch_splash.dart';
 
 Future<void> bootstrapZapApp() async {
   final startupStopwatch = Stopwatch()..start();
@@ -32,11 +33,15 @@ Future<void> bootstrapZapApp() async {
   // instead of waiting behind it; it is the slowest step before runApp.
   final firebaseManager = FirebaseServiceManager();
   final firebaseReady = firebaseManager.initialize();
+  // The splash mark decodes meanwhile, so Flutter's first frame draws the
+  // same picture as the native launch screen rather than one without it.
+  final splashMarkReady = LaunchSplash.precache();
 
   await GetStorage.init();
 
   // These only depend on GetStorage, so run them concurrently.
   final results = await Future.wait<Object?>([
+    splashMarkReady,
     if (AppPlatform.isWindows)
       Zap.put(DesktopIntegrationService(), permanent: true).initialize(),
     ForegroundServiceManager.initialize(),

@@ -96,6 +96,7 @@ flutter:
     # Only the optimised mark is bundled; masters in assets/icons stay in the
     # repo for scripts/build_bundled_assets.py and the store-asset scripts.
     - assets/icons/zap_logo_v2_mark.webp
+    - assets/icons/zap_splash_mark.webp
     - assets/avatars/
     - assets/sfx/
   fonts:
