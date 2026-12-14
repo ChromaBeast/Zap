@@ -2,4 +2,7 @@
 <resources>
     <!-- Tints the notification small icon; keep in sync with ZapNotificationStyle. -->
     <color name="zap_notification_accent">#FF2563EB</color>
+    <!-- Launch splash background: the app's light surface. Keep in sync with
+         LaunchSplash.lightBackground (checked by launch_splash_test.dart). -->
+    <color name="splash_background">#FFFCF8FA</color>
 </resources>

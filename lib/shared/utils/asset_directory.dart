@@ -1,6 +1,9 @@
 class AssetDirectory {
   static const String logoTransparent = 'assets/icons/zap_logo_v2_mark.webp';
 
+  /// The launch splash mark, 512 px for 128 dp (scripts/build_splash_assets.py).
+  static const String splashMark = 'assets/icons/zap_splash_mark.webp';
+
   static const String _avatarPrefix = 'assets/avatars/';
 
   /// Maps a stored avatar id to the bundled file.

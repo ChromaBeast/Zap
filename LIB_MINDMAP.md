@@ -872,6 +872,7 @@ Scanned: 868 files under `lib/`
 - `lib/shared/services/device/foreground_service_manager.dart` — Service: business logic or system integration
 - `lib/shared/widgets/identity/deterministic_avatar.dart` — UI Widget(s)
 - `lib/shared/widgets/feedback/app_loading.dart` — UI Widget(s)
+- `lib/shared/widgets/feedback/launch_splash.dart` — UI Widget(s)
 - `lib/shared/widgets/dialogs/app_confirm_dialog.dart` — UI Widget(s)
 - `lib/shared/widgets/dialogs/app_dialog.dart` — UI Widget(s)
 - `lib/shared/widgets/dialogs/transfer_accept_dialog.dart` — UI Widget(s)
