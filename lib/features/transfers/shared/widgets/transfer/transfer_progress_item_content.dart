@@ -162,10 +162,10 @@ class _TransferProgressHeader extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        _TransferProgressItemIcon(
+        _TransferProgressStatusIcon(
           fileName: transfer.fileName,
           accentColor: accentColor,
-          size: 48.0,
+          completed: transfer.phase == TransferUiPhase.completed,
         ),
         const SizedBox(width: 14),
         Expanded(
