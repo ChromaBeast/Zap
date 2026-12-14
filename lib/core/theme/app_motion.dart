@@ -11,11 +11,23 @@ class AppMotion {
   static const Duration glacial = Duration(milliseconds: 800);
 
   static const Duration fast = quick;
-  static const Duration discoveryDuration = Duration(milliseconds: 560);
+
+  /// Ceiling for any one-off transition (a page, a card leaving, a success
+  /// pulse). Slower reads as lag, so nothing that answers a tap runs longer.
+  /// Endless loops (skeletons, shimmers) are not transitions and may be slower.
+  static const Duration max = Duration(milliseconds: 300);
+
+  /// Paging between full-screen steps, such as onboarding slides.
+  static const Duration page = max;
+
+  /// The sideways error shake in `AppShake`: three swings that settle.
+  static const Duration shake = max;
+
+  static const Duration discoveryDuration = max;
   static const Duration pulseDuration = Duration(milliseconds: 1400);
   static const Duration hoverDuration = Duration(milliseconds: 160);
-  static const Duration transferDuration = Duration(milliseconds: 900);
-  static const Duration verificationDuration = Duration(milliseconds: 650);
+  static const Duration transferDuration = max;
+  static const Duration verificationDuration = max;
 
   static const Curve spring = Curves.easeOutCubic;
   static const Curve ease = Curves.easeInOutCubic;

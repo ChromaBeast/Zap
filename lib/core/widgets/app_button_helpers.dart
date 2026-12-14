@@ -107,20 +107,10 @@ class _ButtonErrorShaker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final error = state == ButtonState.error;
-    return TweenAnimationBuilder<double>(
-      key: ValueKey<ButtonState>(state),
-      tween: Tween(begin: 0, end: error ? 1 : 0),
-      duration: AppMotion.verificationDuration,
-      curve: Curves.easeOutCubic,
-      builder: (context, shake, child) {
-        final shakeOffset =
-            error ? (1 - shake) * 5 * (shake < 0.5 ? 1 : -1) : 0.0;
-        return Transform.translate(
-          offset: Offset(shakeOffset, 0),
-          child: child,
-        );
-      },
+    // Shakes on each move into the error state; staying there or leaving it
+    // (null) does not.
+    return AppShake(
+      trigger: state == ButtonState.error ? state : null,
       child: child,
     );
   }

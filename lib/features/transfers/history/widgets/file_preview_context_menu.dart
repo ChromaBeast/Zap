@@ -6,6 +6,7 @@ import 'package:zap/shared/database/database.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/utils/file_type_utils.dart';
+import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
@@ -21,28 +22,64 @@ class FilePreviewContextMenu extends StatelessWidget {
     required this.controller,
   });
 
+  /// Opens the menu growing out of the row that was long-pressed, so it reads
+  /// as that file's menu rather than something unrelated popping in.
   static void show(
     BuildContext context,
     TransferHistoryTableData item,
     HistoryFeatureState controller,
   ) {
+    final origin = _originOf(context);
     showGeneralDialog(
       context: context,
       barrierDismissible: true,
       barrierLabel: AppCopy.text('uiDismissPreview'),
       barrierColor: Colors.black.withValues(alpha: 0.4),
-      transitionDuration: const Duration(milliseconds: 250),
+      transitionDuration: AppMotion.normal,
       pageBuilder: (context, animation, secondaryAnimation) {
-        return ScaleTransition(
-          scale: CurvedAnimation(parent: animation, curve: Curves.easeOutBack),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-            child: Center(
-              child: FilePreviewContextMenu(item: item, controller: controller),
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: AppMotion.emphasizedOut,
+          reverseCurve: AppMotion.easeIn,
+        );
+        Widget menu = Center(
+          child: FilePreviewContextMenu(item: item, controller: controller),
+        );
+        // Under reduced motion the menu only fades; nothing grows or travels.
+        if (!AppMotion.isReduced(context)) {
+          menu = ScaleTransition(
+            alignment: origin,
+            scale: Tween<double>(begin: 0.5, end: 1).animate(curved),
+            child: menu,
+          );
+        }
+        return AnimatedBuilder(
+          animation: curved,
+          builder: (context, child) => BackdropFilter(
+            filter: ImageFilter.blur(
+              sigmaX: 8 * curved.value,
+              sigmaY: 8 * curved.value,
             ),
+            child: child,
           ),
+          child: FadeTransition(opacity: curved, child: menu),
         );
       },
+    );
+  }
+
+  /// Where [context]'s widget sits on screen, as an [Alignment] for scaling
+  /// from it. Falls back to the centre when it has no size yet.
+  static Alignment _originOf(BuildContext context) {
+    final box = context.findRenderObject();
+    final screen = MediaQuery.sizeOf(context);
+    if (box is! RenderBox || !box.hasSize || screen.isEmpty) {
+      return Alignment.center;
+    }
+    final centre = box.localToGlobal(box.size.center(Offset.zero));
+    return Alignment(
+      (centre.dx / screen.width * 2 - 1).clamp(-1.0, 1.0),
+      (centre.dy / screen.height * 2 - 1).clamp(-1.0, 1.0),
     );
   }
 

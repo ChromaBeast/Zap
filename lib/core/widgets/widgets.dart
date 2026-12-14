@@ -38,6 +38,7 @@ export 'app_scaffold.dart';
 export 'app_search_bar.dart';
 export 'app_section_header.dart';
 export 'app_settings_tile.dart';
+export 'app_shake.dart';
 export 'app_status_badge.dart';
 export 'app_stat_card.dart';
 export 'app_status_chip.dart';
