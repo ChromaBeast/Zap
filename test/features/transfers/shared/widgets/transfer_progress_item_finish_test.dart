@@ -2,13 +2,14 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/app/theme/theme_settings_state.dart';
-import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/features/transfers/shared/widgets/transfer/transfer_progress_item.dart';
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/models/transfer_ui_phase.dart';
 import 'package:zap/shared/state/zap.dart';
 
 import '../../../../shared/get_storage_test_support.dart';
+
+const _finish = Duration(milliseconds: 300);
 
 ActiveTransfer _transfer(TransferUiPhase phase) => ActiveTransfer(
       id: 'finish-moment',
@@ -66,11 +67,11 @@ void main() {
     expect(find.byIcon(LucideIcons.check), findsNothing);
 
     await _pump(tester, TransferUiPhase.completed);
-    await tester.pump(AppMotion.max * 0.6);
+    await tester.pump(_finish * 0.6);
     expect(find.byIcon(LucideIcons.check), findsOneWidget);
     expect(_checkScale(tester), greaterThan(1.05));
 
-    await tester.pump(AppMotion.max);
+    await tester.pump(_finish);
     expect(_checkScale(tester), closeTo(1, 0.001));
   });
 
@@ -86,7 +87,7 @@ void main() {
     await initTheme(tester);
     await _pump(tester, TransferUiPhase.transferring, reduced: true);
     await _pump(tester, TransferUiPhase.completed, reduced: true);
-    await tester.pump(AppMotion.max * 0.6);
+    await tester.pump(_finish * 0.6);
     expect(_checkScale(tester), closeTo(1, 0.001));
   });
 }

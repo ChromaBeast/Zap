@@ -1,12 +1,15 @@
 part of 'transfer_progress_item.dart';
 
+/// Length of the finish moment: inside the 300ms ceiling for one-off motion.
+const Duration _finishDuration = Duration(milliseconds: 300);
+
 /// The card's file icon, which turns into a success check when the transfer
 /// finishes while the card is on screen.
 ///
 /// Peak-end rule: the finish is the part people remember, so it gets its own
 /// moment instead of a pill quietly changing to "Done". The check pops past
 /// full size and settles back (follow-through) while a ring breaks out behind
-/// it (secondary action). The whole moment fits in [AppMotion.max]. Under
+/// it (secondary action). The whole moment takes [_finishDuration]. Under
 /// reduced motion the icon only cross-fades. A card that is first built
 /// already finished shows the check at rest, with no celebration.
 class _TransferProgressStatusIcon extends StatefulWidget {
@@ -32,7 +35,7 @@ class _TransferProgressStatusIconState
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: AppMotion.max,
+    duration: _finishDuration,
     value: widget.completed ? 1 : 0,
   );
 
