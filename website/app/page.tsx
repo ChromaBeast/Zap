@@ -158,20 +158,27 @@ export default async function HomePage() {
             controls
             playsInline
             preload="metadata"
-            poster="/media/zap-promo-poster.webp"
+            poster="/media/zap-promo-v2-poster.webp"
             width={1280}
             height={720}
             aria-label="Zap product demonstration"
             aria-describedby="demo-description"
           >
-            <source src="/media/zap-promo-720p.mp4" type="video/mp4" />
+            <source src="/media/zap-promo-v2-720p.mp4" type="video/mp4" />
+            <track
+              kind="captions"
+              src="/media/zap-promo-v2.en.vtt"
+              srcLang="en"
+              label="English"
+            />
             Your browser does not support embedded video.{" "}
-            <a href="/media/zap-promo-720p.mp4">Open the demonstration</a>.
+            <a href="/media/zap-promo-v2-720p.mp4">Open the demonstration</a>.
           </video>
         </div>
         <p id="demo-description" className="sr-only">
-          A 20-second product demonstration of the Zap app. Screenshots of the
-          main screens, each with a text description, follow below.
+          A 19-second product demonstration of the Zap app, with a spoken
+          voiceover and English captions. Screenshots of the main screens, each
+          with a text description, follow below.
         </p>
         <div className="gallery" role="region" aria-label="Zap screenshots, scrollable" tabIndex={0}>
           <ul className="gallery-list">
