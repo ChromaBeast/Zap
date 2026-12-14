@@ -131,7 +131,9 @@ class _TransferCardShell extends StatelessWidget {
         ),
       ),
     );
-    if (onToggle == null) return card;
+    // Always wrapped, even with nothing to toggle: a finished transfer drops
+    // its details toggle, and changing the tree's shape at that moment would
+    // rebuild the card's state and skip the finish moment.
     return AppPressable(
       onTap: onToggle,
       builder: (context,
@@ -162,10 +164,10 @@ class _TransferProgressHeader extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        _TransferProgressItemIcon(
+        _TransferProgressStatusIcon(
           fileName: transfer.fileName,
           accentColor: accentColor,
-          size: 48.0,
+          completed: transfer.phase == TransferUiPhase.completed,
         ),
         const SizedBox(width: 14),
         Expanded(

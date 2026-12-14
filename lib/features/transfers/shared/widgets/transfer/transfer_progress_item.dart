@@ -24,6 +24,7 @@ import 'package:zap/shared/services/system/error/error_feedback.dart';
 
 part 'transfer_progress_item_content.dart';
 part 'transfer_progress_item_content_labels.dart';
+part 'transfer_progress_item_done_icon.dart';
 part 'transfer_progress_item_footer.dart';
 part 'transfer_progress_item_metrics.dart';
 part 'transfer_progress_item_recovery.dart';
