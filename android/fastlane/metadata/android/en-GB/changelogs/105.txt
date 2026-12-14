@@ -1,0 +1,6 @@
+• New launch screen: Zap opens straight onto its logo, in light or dark
+• A short check-mark moment when a transfer finishes
+• Fields with a mistake now give a gentle shake
+• Snappier animations; History's long-press menu grows from the row you pressed
+• Bigger tap targets on small buttons
+• Friend search shows it's working as soon as you type
