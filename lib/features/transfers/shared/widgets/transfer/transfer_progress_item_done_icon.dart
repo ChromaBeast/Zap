@@ -17,13 +17,14 @@ class _TransferProgressStatusIcon extends StatefulWidget {
     required this.fileName,
     required this.accentColor,
     required this.completed,
-    this.size = 48.0,
   });
 
   final String fileName;
   final Color accentColor;
   final bool completed;
-  final double size;
+
+  /// Tile edge, matching the card header's other 48dp leading elements.
+  static const double size = 48;
 
   @override
   State<_TransferProgressStatusIcon> createState() =>
@@ -87,7 +88,7 @@ class _TransferProgressStatusIconState
         final fade = const Interval(0, 0.4).transform(t);
         final moving = _celebrating && !reduced;
         return SizedBox.square(
-          dimension: widget.size,
+          dimension: _TransferProgressStatusIcon.size,
           child: Stack(
             clipBehavior: Clip.none,
             alignment: Alignment.center,
@@ -99,7 +100,7 @@ class _TransferProgressStatusIconState
                   child: _TransferProgressItemIcon(
                     fileName: widget.fileName,
                     accentColor: widget.accentColor,
-                    size: widget.size,
+                    size: _TransferProgressStatusIcon.size,
                   ),
                 ),
               if (fade > 0)
@@ -124,8 +125,8 @@ class _TransferProgressStatusIconState
       child: Transform.scale(
         scale: 1 + 0.5 * eased,
         child: Container(
-          width: widget.size,
-          height: widget.size,
+          width: _TransferProgressStatusIcon.size,
+          height: _TransferProgressStatusIcon.size,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppTokens.r12),
             border: Border.all(
@@ -140,8 +141,8 @@ class _TransferProgressStatusIconState
 
   Widget _doneTile(BuildContext context, Color success) {
     return Container(
-      width: widget.size,
-      height: widget.size,
+      width: _TransferProgressStatusIcon.size,
+      height: _TransferProgressStatusIcon.size,
       decoration: BoxDecoration(
         color: success.withValues(
             alpha: AppTokens.isDark(context) ? 0.18 : 0.14),
@@ -150,7 +151,7 @@ class _TransferProgressStatusIconState
       alignment: Alignment.center,
       child: Icon(
         LucideIcons.check,
-        size: widget.size * 0.5,
+        size: _TransferProgressStatusIcon.size * 0.5,
         color: success,
       ),
     );
