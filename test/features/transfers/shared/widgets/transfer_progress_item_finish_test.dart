@@ -40,13 +40,17 @@ Future<void> _pump(
   );
 }
 
-/// The tile under the check icon is scaled while the pop plays.
+/// The tile under the check icon is scaled while the pop plays. Other
+/// transforms above it (the route, the card) sit at 1, so the largest scale
+/// among the check's ancestors is the pop's.
 double _checkScale(WidgetTester tester) {
   final scales = tester.widgetList<Transform>(find.ancestor(
     of: find.byIcon(LucideIcons.check),
     matching: find.byType(Transform),
   ));
-  return scales.first.transform.getMaxScaleOnAxis();
+  return scales
+      .map((t) => t.transform.getMaxScaleOnAxis())
+      .reduce((a, b) => a > b ? a : b);
 }
 
 void main() {
@@ -67,6 +71,7 @@ void main() {
     expect(find.byIcon(LucideIcons.check), findsNothing);
 
     await _pump(tester, TransferUiPhase.completed);
+    await tester.pump();
     await tester.pump(_finish * 0.6);
     expect(find.byIcon(LucideIcons.check), findsOneWidget);
     expect(_checkScale(tester), greaterThan(1.05));
@@ -87,6 +92,7 @@ void main() {
     await initTheme(tester);
     await _pump(tester, TransferUiPhase.transferring, reduced: true);
     await _pump(tester, TransferUiPhase.completed, reduced: true);
+    await tester.pump();
     await tester.pump(_finish * 0.6);
     expect(_checkScale(tester), closeTo(1, 0.001));
   });
