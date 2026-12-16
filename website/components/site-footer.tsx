@@ -14,7 +14,7 @@ export function SiteFooter() {
           </p>
           <p className="footer-legal-line">
             Operated by {OPERATOR}, {OPERATOR_PLACE}.{" "}
-            <Tbd what="registered business name, if any, and full postal address" />
+            Individual developer, not a registered business. <Tbd what="postal address" />
           </p>
         </div>
         <nav aria-label="Footer">

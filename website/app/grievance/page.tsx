@@ -24,11 +24,11 @@ export default function GrievancePage() {
             <>
               <dl>
                 <dt>Name</dt>
-                <dd><Tbd what="Grievance Officer name" /></dd>
+                <dd>Sheersh Jaiswal</dd>
                 <dt>Designation</dt>
-                <dd><Tbd what="designation" /></dd>
+                <dd>Developer and owner</dd>
                 <dt>Email</dt>
-                <dd><Tbd what="Grievance Officer email" /></dd>
+                <dd><a href="mailto:hello@sheershjaiswal.in">hello@sheershjaiswal.in</a></dd>
                 <dt>Phone</dt>
                 <dd><Tbd what="phone number" /></dd>
                 <dt>Address</dt>
@@ -37,7 +37,7 @@ export default function GrievancePage() {
                 <dd><Tbd what="time within which complaints are acknowledged and resolved" /></dd>
               </dl>
               <p>
-                Until these details are filled in, write to <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> and
+                Write to <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> and
                 mention that it is a grievance.
               </p>
             </>

@@ -27,7 +27,7 @@ export default function AboutPage() {
                 <a href="https://github.com/ChromaBeast/Zap" target="_blank" rel="noopener noreferrer">GitHub</a>.
               </p>
               <p>
-                Registered business name and address: <Tbd what="registered business name, if any, and full postal address" />
+                Business status and address: Individual developer, not a registered business. <Tbd what="postal address" />
               </p>
             </>
           ),
