@@ -15,6 +15,7 @@ export function AlphaSignup() {
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
   const [invalid, setInvalid] = useState(false);
+  const [consent, setConsent] = useState(false);
   const doneHeading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -29,6 +30,11 @@ export function AlphaSignup() {
       setInvalid(true);
       return;
     }
+    if (!consent) {
+      setMessage("Tick the consent box to request access.");
+      setInvalid(true);
+      return;
+    }
     setStatus("sending");
     setMessage("");
     setInvalid(false);
@@ -36,7 +42,7 @@ export function AlphaSignup() {
       const res = await fetch(ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: value }),
+        body: JSON.stringify({ email: value, consent: true }),
       });
       if (res.status === 429) throw new Error("Too many requests. Try again later.");
       if (res.status === 400) throw new Error("That email address was not accepted. Check it and try again.");
@@ -101,12 +107,21 @@ export function AlphaSignup() {
                 {status === "sending" ? "Sending..." : "Request access"}
               </Button>
             </div>
+            <label id="alpha-consent" className="field-note consent-row">
+              <input
+                type="checkbox"
+                checked={consent}
+                onChange={(e) => setConsent(e.target.checked)}
+                required
+              />
+              <span>
+                I agree that Zap may use this email only to add me to the Google Play tester group, as described in
+                the <Link href="/privacy">privacy policy</Link> and <Link href="/terms">terms of use</Link>. I can
+                withdraw consent by emailing hello@sheershjaiswal.in.
+              </span>
+            </label>
             <p id="alpha-message" className="field-error" role="status" aria-live="polite">
               {message}
-            </p>
-            <p id="alpha-consent" className="field-note">
-              We use your email only to give you tester access on Google Play.
-              See the <Link href="/privacy">privacy policy</Link>.
             </p>
           </form>
         )}

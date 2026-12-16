@@ -45,10 +45,12 @@ export async function POST(request: Request) {
     return fail("invalid-request", 400);
   }
 
-  const raw =
+  const fields =
     typeof body === "object" && body !== null && !Array.isArray(body)
-      ? (body as Record<string, unknown>).email
-      : undefined;
+      ? (body as Record<string, unknown>)
+      : {};
+  if (fields.consent !== true) return fail("invalid-request", 400);
+  const raw = fields.email;
   const email = typeof raw === "string" ? raw.trim() : "";
   if (email.length === 0 || email.length > 254 || !EMAIL_RE.test(email)) {
     return fail("invalid-request", 400);

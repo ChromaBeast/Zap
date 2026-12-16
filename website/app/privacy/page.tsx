@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMetadata(
 );
 
 const intro =
-  "Zap processes the information needed to provide accounts, discovery, notifications, and peer-to-peer transfers. This policy does not identify a separate legal entity because none is specified here.";
+  "Zap processes the information needed to provide accounts, discovery, notifications, and peer-to-peer transfers. Zap is built and run by Sheersh Jaiswal, New Delhi, India, who is the data fiduciary for the data described here. No separate company is named.";
 
 const sections = [
   {
@@ -49,7 +49,22 @@ const sections = [
       "Google Firebase (provided by Google) is the service provider that processes account, discovery, notification, crash-report, and alpha signup data on Zap's behalf. Google has its own terms and privacy documentation.",
   },
   {
-    title: "8. Policy updates",
+    title: "8. Your rights and consent",
+    body:
+      "Under the Digital Personal Data Protection Act, 2023 you may ask what personal data we hold about you, ask us to correct or erase it, withdraw consent at any time, and nominate someone to exercise these rights for you. Where we rely on your consent, such as when you request alpha access with the consent box on this website, withdrawing it does not affect anything done before. You can delete your account in the app or on the account deletion page.",
+  },
+  {
+    title: "9. Children",
+    body:
+      "Zap is not directed at children. The DPDP Act treats anyone under 18 as a child, and we do not knowingly process the personal data of children. If you believe a child has an account, tell us and we will delete it.",
+  },
+  {
+    title: "10. Cookies on this website",
+    body:
+      "This website sets no cookies and loads no analytics, advertising or social scripts, so there is no cookie banner to accept or reject. The Android and desktop apps store data on the device as described in section 4.",
+  },
+  {
+    title: "11. Policy updates",
     body:
       "If this policy changes, the updated version will be published here with a new date.",
   },
@@ -111,7 +126,7 @@ export default function PrivacyPage() {
             ))}
 
             <article className="privacy-article-card">
-              <h2 className="privacy-article-title">9. Contact & Account Deletion</h2>
+              <h2 className="privacy-article-title">12. Contact, complaints & Account Deletion</h2>
               <p className="privacy-article-body">
                 For privacy questions or to request account deletion online, visit our{" "}
                 <Link href="/delete-account" className="privacy-contact-link font-semibold">
@@ -120,6 +135,14 @@ export default function PrivacyPage() {
                 or email{" "}
                 <Link href="mailto:hello@sheershjaiswal.in" className="privacy-contact-link">
                   hello@sheershjaiswal.in
+                </Link>
+                . Complaints go to the{" "}
+                <Link href="/grievance" className="privacy-contact-link">
+                  Grievance Officer
+                </Link>
+                ; see also the{" "}
+                <Link href="/terms" className="privacy-contact-link">
+                  terms of use
                 </Link>
                 .
               </p>
