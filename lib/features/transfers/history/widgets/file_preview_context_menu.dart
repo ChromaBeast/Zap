@@ -111,6 +111,7 @@ class FilePreviewContextMenu extends StatelessWidget {
               fileExists: fileExists,
               path: path,
               item: item,
+              peer: controller.peerLabelFor(item.userOrDeviceName),
             ),
             const SizedBox(height: 12),
             _ContextMenuActions(
@@ -168,6 +169,7 @@ class _ContextMenuPreview extends StatelessWidget {
     required this.fileExists,
     required this.path,
     required this.item,
+    required this.peer,
   });
 
   final Color hairline;
@@ -175,6 +177,9 @@ class _ContextMenuPreview extends StatelessWidget {
   final bool fileExists;
   final String? path;
   final TransferHistoryTableData item;
+
+  /// The peer as History shows it, with own-device ids named.
+  final String peer;
 
   @override
   Widget build(BuildContext context) {
@@ -226,8 +231,10 @@ class _ContextMenuPreview extends StatelessWidget {
                   Text(
                     '${FileSizeFormatter.format(item.fileSize)} · ${historyPeerLine(
                       isSender: item.isSender,
-                      peer: historyPeerLabel(item.userOrDeviceName),
+                      peer: peer,
                     )}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: AppTokens.bodyMd.copyWith(
                       color: AppTokens.mutedTextFor(context),
                     ),
