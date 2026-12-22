@@ -51,9 +51,10 @@ class LocaleFormat {
   /// weekday within the last week, "Mar 3" this year, else "Mar 3, 2025".
   static String when(DateTime at, {DateTime? now}) {
     final local = at.toLocal();
-    final ref = now ?? DateTime.now();
-    final today = DateTime(ref.year, ref.month, ref.day);
-    final day = DateTime(local.year, local.month, local.day);
+    final ref = (now ?? DateTime.now()).toLocal();
+    // UTC midnights, so a DST change can't make a day 23 or 25 hours long.
+    final today = DateTime.utc(ref.year, ref.month, ref.day);
+    final day = DateTime.utc(local.year, local.month, local.day);
     final days = today.difference(day).inDays;
     if (days <= 0) return time(local);
     if (days == 1) return AppCopy.text('ui93ae68c7');
