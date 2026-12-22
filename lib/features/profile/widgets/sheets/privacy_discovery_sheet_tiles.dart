@@ -66,8 +66,6 @@ class _BlockedUserTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final initial =
-        user.primaryLabel.isNotEmpty ? user.primaryLabel[0].toUpperCase() : 'U';
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -78,15 +76,7 @@ class _BlockedUserTile extends StatelessWidget {
       ),
       child: Row(
         children: [
-          CircleAvatar(
-            backgroundColor: AppTokens.elevatedFor(context),
-            child: Text(
-              initial,
-              style: AppTokens.titleMd.copyWith(
-                color: AppTokens.textFor(context),
-              ),
-            ),
-          ),
+          AppAvatar(initials: avatarInitials(user.primaryLabel), size: 40),
           const SizedBox(width: 14),
           Expanded(
             child: Column(

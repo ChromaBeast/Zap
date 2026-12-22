@@ -261,7 +261,7 @@ class _OpenInHeader extends StatelessWidget {
             children: [
               Text(
                 item.fileName,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: AppTokens.titleLg.copyWith(
                   color: AppTokens.textFor(context),

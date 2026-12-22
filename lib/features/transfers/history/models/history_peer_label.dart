@@ -1,3 +1,5 @@
+import 'package:zap/l10n/app_copy.dart';
+
 final _deviceIdPattern = RegExp(
   r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
   caseSensitive: false,
@@ -19,4 +21,12 @@ String historyPeerLabel(
     }
   }
   return _deviceIdPattern.hasMatch(value) ? '' : value;
+}
+
+/// "Sent to Asha" / "Received from Asha" for a [peer] from
+/// [historyPeerLabel], or just "Sent" / "Received" when it is unknown.
+String historyPeerLine({required bool isSender, required String peer}) {
+  if (peer.isEmpty) return AppCopy.text(isSender ? 'uie28dfb9f' : 'ui5cf817d2');
+  return AppCopy.text(
+      isSender ? 'uiSentToPeer' : 'uiReceivedFromPeer', [peer]);
 }

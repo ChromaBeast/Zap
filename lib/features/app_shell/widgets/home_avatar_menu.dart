@@ -24,9 +24,7 @@ class HomeAvatarMenu extends StatelessWidget {
     final device = this.device;
     return AppSignalBuilder(() {
       final user = auth.user;
-      final name = user?.displayName?.split(' ').first ??
-          user?.email?.split('@').first ??
-          '';
+      final name = user?.displayName ?? user?.email ?? '';
       final isVisible = device?.shareOnlineStatus.value ?? true;
       final success = AppTokens.successFor(context);
       final muted = AppTokens.mutedTextFor(context);
@@ -70,7 +68,7 @@ class HomeAvatarMenu extends StatelessWidget {
             child: AppAvatar(
               size: 40,
               imageUrl: user?.photoURL,
-              initials: name.isEmpty ? 'Z' : name.substring(0, 1),
+              initials: avatarInitials(name),
               statusColor: isVisible ? success : muted,
             ),
           ),

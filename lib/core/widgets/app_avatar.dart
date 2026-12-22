@@ -11,6 +11,22 @@ Color _initialsTintFor(BuildContext context) =>
 Color _initialsInkFor(BuildContext context) =>
     AppTokens.isDark(context) ? AppTokens.signalPurple : AppTokens.friendStrong;
 
+/// Up to two initials ("Sanya Joshi" → "SJ", "aditi@x" → "A"), counted in
+/// user-perceived characters so an emoji or an Indic letter stays whole.
+/// Empty for a blank name, so [AppAvatar] shows its person icon instead.
+String avatarInitials(String label) {
+  final words = label
+      .trim()
+      .split(RegExp(r'[\s._@-]+'))
+      .where((w) => w.isNotEmpty)
+      .toList();
+  if (words.isEmpty) return '';
+  if (words.length == 1 || label.contains('@')) {
+    return words.first.characters.first.toUpperCase();
+  }
+  return (words[0].characters.first + words[1].characters.first).toUpperCase();
+}
+
 class AppAvatar extends StatelessWidget {
   final String? imageUrl;
   final String? initials;

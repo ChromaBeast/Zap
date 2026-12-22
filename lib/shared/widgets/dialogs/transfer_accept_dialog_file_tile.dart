@@ -40,7 +40,7 @@ class TransferAcceptFileTile extends StatelessWidget {
                 children: [
                   Text(
                     file.name,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppTokens.bodyMd.copyWith(
                       fontWeight: FontWeight.w500,

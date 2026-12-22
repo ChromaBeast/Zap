@@ -146,18 +146,14 @@ class _ProfileBodyState extends State<_ProfileBody> {
   @override
   Widget build(BuildContext context) {
     return AppSignalBuilder(() {
-      final authService = widget.authService;
-      final user = authService.user;
-
-      final userName = user?.displayName?.trim().isNotEmpty == true
-          ? user!.displayName!.trim()
-          : AppCopy.text('uiZapUser');
+      final user = widget.authService.user;
+      final savedName = _savedDisplayName(user?.displayName);
       final userEmail = user?.email ?? '';
       final handle = _handle;
-      final subtitle = [
+      final details = [
         if (handle != null && handle.isNotEmpty) '@$handle',
         if (userEmail.isNotEmpty) userEmail,
-      ].join(' · ');
+      ];
       final logout = _logout;
 
       return ResponsiveContent(
@@ -186,14 +182,16 @@ class _ProfileBodyState extends State<_ProfileBody> {
                 delegate: SliverChildListDelegate([
                   // ── 1. Hero Card: Avatar & Handle ──────────────────
                   UserProfileCard(
-                    name: userName,
-                    subtitle: subtitle,
+                    name: savedName.isNotEmpty
+                        ? savedName
+                        : AppCopy.text('uiZapUser'),
+                    details: details,
                     trailing: _LogoutButton(
                         onTap: () => logout(context), busy: _loggingOut),
                     imageUrl: user?.photoURL,
                     onTap: () => EditProfileSheet.show(
                       context,
-                      userName,
+                      savedName,
                       user?.photoURL,
                     ),
                   ),
@@ -224,4 +222,13 @@ class _ProfileBodyState extends State<_ProfileBody> {
       );
     });
   }
+}
+
+/// The stored name; "Zap user" is only shown, never saved back. Older builds
+/// could save that placeholder itself, so it counts as no name.
+String _savedDisplayName(String? raw) {
+  final name = raw?.trim() ?? '';
+  final isPlaceholder =
+      name == 'Zap user' || name == AppCopy.text('uiZapUser');
+  return isPlaceholder ? '' : name;
 }

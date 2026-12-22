@@ -79,7 +79,7 @@ void main() {
     final item = _item('report.pdf', sender: false);
     await _pumpMenu(tester, item, history);
     expect(find.text('Open file'), findsNothing);
-    expect(find.text('1 KB • Received from Pixel'), findsOneWidget);
+    expect(find.text('1 KB · Received from Pixel'), findsOneWidget);
     await tester.tap(find.text('Select / Bulk Action'));
     await tester.pumpAndSettle();
     expect(history.bulkState.value.enabled, isTrue);

@@ -35,7 +35,7 @@ class AppFriendTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppListTile(
       leading: AppAvatar(
-        initials: name.isEmpty ? '?' : name.substring(0, 1),
+        initials: avatarInitials(name),
         size: 40,
         statusColor: isOnline ? AppTokens.signalGreen : null,
       ),

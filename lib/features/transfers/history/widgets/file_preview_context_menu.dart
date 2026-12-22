@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
+import 'package:zap/features/transfers/history/models/history_peer_label.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/utils/file_type_utils.dart';
 import 'package:zap/core/theme/app_motion.dart';
@@ -110,6 +111,7 @@ class FilePreviewContextMenu extends StatelessWidget {
               fileExists: fileExists,
               path: path,
               item: item,
+              peer: controller.peerLabelFor(item.userOrDeviceName),
             ),
             const SizedBox(height: 12),
             _ContextMenuActions(
@@ -167,6 +169,7 @@ class _ContextMenuPreview extends StatelessWidget {
     required this.fileExists,
     required this.path,
     required this.item,
+    required this.peer,
   });
 
   final Color hairline;
@@ -174,6 +177,9 @@ class _ContextMenuPreview extends StatelessWidget {
   final bool fileExists;
   final String? path;
   final TransferHistoryTableData item;
+
+  /// The peer as History shows it, with own-device ids named.
+  final String peer;
 
   @override
   Widget build(BuildContext context) {
@@ -218,12 +224,17 @@ class _ContextMenuPreview extends StatelessWidget {
                     item.fileName,
                     style: AppTokens.titleMd
                         .copyWith(color: AppTokens.textFor(context)),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${FileSizeFormatter.format(item.fileSize)} • ${item.isSender ? "Sent to" : "Received from"} ${item.userOrDeviceName}',
+                    '${FileSizeFormatter.format(item.fileSize)} · ${historyPeerLine(
+                      isSender: item.isSender,
+                      peer: peer,
+                    )}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: AppTokens.bodyMd.copyWith(
                       color: AppTokens.mutedTextFor(context),
                     ),
