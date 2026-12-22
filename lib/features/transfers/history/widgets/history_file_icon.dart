@@ -112,7 +112,7 @@ class _HistoryFileIconState extends State<HistoryFileIcon> {
         cacheWidth: 132,
       );
     } else {
-      final (fg, bg) = historyFileTone(context, ext, ext == 'pdf');
+      final (fg, bg) = historyFileTone(context);
       iconWidget = Container(
         color: bg,
         alignment: Alignment.center,
@@ -133,7 +133,7 @@ class _HistoryFileIconState extends State<HistoryFileIcon> {
 
 /// Every file type shares one neutral tile: the glyph already says the type,
 /// so colour stays free for the accent and for status.
-(Color, Color) historyFileTone(BuildContext context, String ext, bool isPdf) =>
+(Color, Color) historyFileTone(BuildContext context) =>
     (
       HomeToneColors.foreground(context, HomeTone.neutral),
       HomeToneColors.tint(context, HomeTone.neutral),

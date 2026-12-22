@@ -34,7 +34,7 @@ class AppAvatar extends StatelessWidget {
   final IconData? fallbackIcon;
 
   /// When provided, used as the avatar background (initials render white).
-  /// When null and [imageUrl] is also null, the friend tint is used.
+  /// When null and [imageUrl] is also null, the neutral raised fill is used.
   final Color? bgColor;
 
   const AppAvatar({
