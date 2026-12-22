@@ -5,6 +5,7 @@ import 'package:zap/l10n/app_localizations.dart';
 import 'package:zap/app/providers/app_router.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/app/theme/app_theme.dart';
+import 'package:zap/core/theme/app_system_bars.dart';
 import 'package:zap/core/theme/desktop_platform.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -36,14 +37,16 @@ class ZapApp extends ConsumerWidget {
           ...GlobalMaterialLocalizations.delegates,
         ],
         routerConfig: router,
-        builder: (context, child) => AppTextScaleLimiter(
-          child: Stack(
-            children: [
-              if (child != null)
-                // Desktop users expect to select and copy on-screen text.
-                isDesktopTarget ? _SelectableShell(child: child) : child,
-              _DeferredStartupBootstrap(ref: ref),
-            ],
+        builder: (context, child) => AppSystemBarsRegion(
+          child: AppTextScaleLimiter(
+            child: Stack(
+              children: [
+                if (child != null)
+                  // Desktop users expect to select and copy on-screen text.
+                  isDesktopTarget ? _SelectableShell(child: child) : child,
+                _DeferredStartupBootstrap(ref: ref),
+              ],
+            ),
           ),
         ),
       ),

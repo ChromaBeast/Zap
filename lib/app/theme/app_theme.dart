@@ -2,6 +2,7 @@ import 'package:zap/core/theme/desktop_platform.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
+import 'package:zap/core/theme/app_system_bars.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
 part 'app_theme_components.dart';
@@ -92,7 +93,7 @@ class AppTheme {
           ? const TooltipThemeData(waitDuration: Duration(milliseconds: 500))
           : null,
       textTheme: _textTheme(scheme),
-      appBarTheme: _buildAppBarTheme(body),
+      appBarTheme: _buildAppBarTheme(body, scheme.brightness),
       elevatedButtonTheme: _buildElevatedButtonTheme(scheme),
       filledButtonTheme: _buildFilledButtonTheme(scheme),
       outlinedButtonTheme: _buildOutlinedButtonTheme(scheme),

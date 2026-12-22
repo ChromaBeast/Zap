@@ -107,9 +107,11 @@ DialogThemeData _buildDialogTheme(Color elevated) {
   );
 }
 
-AppBarTheme _buildAppBarTheme(Color body) {
+AppBarTheme _buildAppBarTheme(Color body, Brightness brightness) {
   return AppBarTheme(
     backgroundColor: Colors.transparent,
+    // A transparent bar would otherwise read as dark and set light icons.
+    systemOverlayStyle: AppSystemBars.forBackground(brightness),
     elevation: 0,
     surfaceTintColor: Colors.transparent,
     scrolledUnderElevation: 0,
