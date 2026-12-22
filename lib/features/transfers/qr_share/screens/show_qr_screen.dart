@@ -190,6 +190,7 @@ class _ShowQrScreenState extends State<ShowQrScreen> {
       data: data,
       deviceId: deviceId,
       displayName: displayName,
+      photoUrl: user?.photoURL,
       signedIn: uid != null,
     );
   }
@@ -221,11 +222,13 @@ class _ConnectionQrData {
   final String? data;
   final String deviceId;
   final String displayName;
+  final String? photoUrl;
   final bool signedIn;
   const _ConnectionQrData({
     required this.data,
     required this.deviceId,
     required this.displayName,
+    this.photoUrl,
     required this.signedIn,
   });
 }

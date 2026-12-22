@@ -82,7 +82,7 @@ class _TargetLeading extends StatelessWidget {
     if (target.kind == PickerTargetKind.friend) {
       return AppAvatar(
         imageUrl: target.imageUrl,
-        initials: target.initials ?? 'U',
+        initials: target.initials,
         statusColor: dotColor,
         size: 48,
       );

@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
+import 'package:zap/features/transfers/history/models/history_peer_label.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/utils/file_type_utils.dart';
 import 'package:zap/core/theme/app_motion.dart';
@@ -218,12 +219,15 @@ class _ContextMenuPreview extends StatelessWidget {
                     item.fileName,
                     style: AppTokens.titleMd
                         .copyWith(color: AppTokens.textFor(context)),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${FileSizeFormatter.format(item.fileSize)} • ${item.isSender ? "Sent to" : "Received from"} ${item.userOrDeviceName}',
+                    '${FileSizeFormatter.format(item.fileSize)} · ${historyPeerLine(
+                      isSender: item.isSender,
+                      peer: historyPeerLabel(item.userOrDeviceName),
+                    )}',
                     style: AppTokens.bodyMd.copyWith(
                       color: AppTokens.mutedTextFor(context),
                     ),

@@ -60,7 +60,8 @@ class _QrIdentityCard extends StatelessWidget {
             Row(
               children: [
                 AppAvatar(
-                  initials: name.isEmpty ? '?' : name[0].toUpperCase(),
+                  imageUrl: qrData.photoUrl,
+                  initials: avatarInitials(name),
                   size: 40,
                   statusColor: AppTokens.successFor(context),
                 ),

@@ -146,18 +146,15 @@ class _ProfileBodyState extends State<_ProfileBody> {
   @override
   Widget build(BuildContext context) {
     return AppSignalBuilder(() {
-      final authService = widget.authService;
-      final user = authService.user;
-
-      final userName = user?.displayName?.trim().isNotEmpty == true
-          ? user!.displayName!.trim()
-          : AppCopy.text('uiZapUser');
+      final user = widget.authService.user;
+      // The stored name; "Zap user" is only shown, never saved back.
+      final savedName = user?.displayName?.trim() ?? '';
       final userEmail = user?.email ?? '';
       final handle = _handle;
-      final subtitle = [
+      final details = [
         if (handle != null && handle.isNotEmpty) '@$handle',
         if (userEmail.isNotEmpty) userEmail,
-      ].join(' · ');
+      ];
       final logout = _logout;
 
       return ResponsiveContent(
@@ -186,14 +183,16 @@ class _ProfileBodyState extends State<_ProfileBody> {
                 delegate: SliverChildListDelegate([
                   // ── 1. Hero Card: Avatar & Handle ──────────────────
                   UserProfileCard(
-                    name: userName,
-                    subtitle: subtitle,
+                    name: savedName.isNotEmpty
+                        ? savedName
+                        : AppCopy.text('uiZapUser'),
+                    details: details,
                     trailing: _LogoutButton(
                         onTap: () => logout(context), busy: _loggingOut),
                     imageUrl: user?.photoURL,
                     onTap: () => EditProfileSheet.show(
                       context,
-                      userName,
+                      savedName,
                       user?.photoURL,
                     ),
                   ),

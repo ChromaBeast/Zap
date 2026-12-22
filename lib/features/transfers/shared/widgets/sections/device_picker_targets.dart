@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:zap/core/widgets/app_avatar.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
@@ -107,7 +108,7 @@ abstract final class DevicePickerTargets {
       type: 'phone',
       kind: PickerTargetKind.friend,
       imageUrl: friend.photoUrl,
-      initials: name.characters.first.toUpperCase(),
+      initials: avatarInitials(name),
       isOnline: friend.isOnline.value,
       connectionLabel: recipientStatus(
         kind: PickerTargetKind.friend,

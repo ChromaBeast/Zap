@@ -10,6 +10,7 @@ import 'package:zap/features/transfers/history/screens/file_preview_video_widget
 import 'package:zap/features/transfers/history/screens/file_preview_audio_widget.dart';
 import 'package:zap/features/transfers/history/screens/file_preview_image_widget.dart';
 import 'package:zap/features/transfers/history/screens/file_preview_action_bar.dart';
+import 'package:zap/features/transfers/history/models/history_peer_label.dart';
 import 'package:zap/features/transfers/history/widgets/file_exists_builder.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/core/widgets/widgets.dart';
@@ -75,6 +76,8 @@ class _FilePreviewScreenState extends State<FilePreviewScreen> {
         systemOverlayStyle: AppSystemBars.lightIcons,
         elevation: 0,
         scrolledUnderElevation: 0,
+        // Room for a two-line file name over the size and peer line.
+        toolbarHeight: 72,
         leadingWidth: 64,
         leading: Padding(
           padding: const EdgeInsets.only(left: AppTokens.space16),
@@ -207,7 +210,7 @@ class _PreviewTitle extends StatelessWidget {
       children: [
         Text(
           currentItem.fileName,
-          maxLines: 1,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontFamily: AppTokens.fontFamily,
@@ -218,9 +221,10 @@ class _PreviewTitle extends StatelessWidget {
         ),
         Text(
           '${FileSizeFormatter.format(currentItem.fileSize)} · '
-          '${AppCopy.text(currentItem.isSender ? 'uiSentToPeer' : 'uiReceivedFromPeer', [
-                currentItem.userOrDeviceName
-              ])}',
+          '${historyPeerLine(
+            isSender: currentItem.isSender,
+            peer: historyPeerLabel(currentItem.userOrDeviceName),
+          )}',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(

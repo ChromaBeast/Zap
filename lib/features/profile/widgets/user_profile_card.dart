@@ -3,12 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 
-/// Profile hero: large avatar, Display M name, muted handle line and a
-/// compact secondary "Edit" button. Stacks centred on phones and lays out
-/// as a row on wide screens, where [trailing] (e.g. log out) sits beside it.
+/// Profile hero: large avatar, Display M name, muted handle and email lines
+/// and a compact secondary "Edit" button. Stacks centred on phones and lays
+/// out as a row on wide screens, where [trailing] (e.g. log out) sits beside
+/// it.
 class UserProfileCard extends StatelessWidget {
   final String name;
-  final String subtitle;
+
+  /// Muted lines under the name, such as "@handle" and the email, one each.
+  final List<String> details;
   final String? imageUrl;
   final VoidCallback onTap;
   final Widget? trailing;
@@ -16,7 +19,7 @@ class UserProfileCard extends StatelessWidget {
   const UserProfileCard({
     super.key,
     required this.name,
-    required this.subtitle,
+    this.details = const [],
     this.imageUrl,
     required this.onTap,
     this.trailing,
@@ -35,7 +38,7 @@ class UserProfileCard extends StatelessWidget {
         final wide = constraints.maxWidth >= 560;
         final avatar = AppAvatar(
           imageUrl: imageUrl,
-          initials: _initialsFor(name),
+          initials: avatarInitials(name),
           size: wide ? 72 : 88,
         );
         final editButton = AppButton(
@@ -84,32 +87,22 @@ class UserProfileCard extends StatelessWidget {
         Text(
           name,
           textAlign: align,
-          maxLines: 1,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: AppTokens.displayMd.copyWith(
             color: AppTokens.textFor(context),
           ),
         ),
-        const SizedBox(height: AppTokens.space4),
-        Text(
-          subtitle,
-          textAlign: align,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTokens.bodyMd.copyWith(
-            color: AppTokens.mutedTextFor(context),
+        if (details.isNotEmpty) const SizedBox(height: AppTokens.space4),
+        for (final line in details)
+          Text(
+            line,
+            textAlign: align,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTokens.bodyMd.copyWith(
+              color: AppTokens.mutedTextFor(context),
+            ),
           ),
-        ),
       ];
-
-  String _initialsFor(String name) {
-    final parts = name
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((part) => part.isNotEmpty)
-        .take(2)
-        .toList(growable: false);
-    if (parts.isEmpty) return 'U';
-    return parts.map((part) => part[0]).join();
-  }
 }

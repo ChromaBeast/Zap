@@ -177,7 +177,7 @@ class _TransferProgressHeader extends StatelessWidget {
             children: [
               Text(
                 transfer.fileName,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: AppTokens.titleMd.copyWith(
                   color: AppTokens.textFor(context),

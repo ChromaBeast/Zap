@@ -5,20 +5,6 @@ import 'package:zap/core/widgets/app_tone_pill.dart';
 
 export 'friend_empty_icon.dart';
 
-/// Up to two initials ("Sanya Joshi" → "SJ", "aditi@x" → "A").
-String friendInitials(String label) {
-  final words = label
-      .trim()
-      .split(RegExp(r'[\s._@-]+'))
-      .where((w) => w.isNotEmpty)
-      .toList();
-  if (words.isEmpty) return '?';
-  if (words.length == 1 || label.contains('@')) {
-    return words.first.characters.first.toUpperCase();
-  }
-  return (words[0].characters.first + words[1].characters.first).toUpperCase();
-}
-
 /// Figma "Avatar": friend-tinted initials with an optional presence dot.
 class FriendAvatar extends StatelessWidget {
   const FriendAvatar({
@@ -39,7 +25,7 @@ class FriendAvatar extends StatelessWidget {
     return AppAvatar(
       size: size,
       imageUrl: photoUrl,
-      initials: friendInitials(label),
+      initials: avatarInitials(label),
       statusColor: online ? AppTokens.successFor(context) : null,
     );
   }
@@ -135,10 +121,18 @@ class FriendSectionLabel extends StatelessWidget {
 
 /// Name + secondary line used by every friend row.
 class FriendTileText extends StatelessWidget {
-  const FriendTileText({super.key, required this.title, this.subtitle});
+  const FriendTileText({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.titleMaxLines = 1,
+  });
 
   final String title;
   final String? subtitle;
+
+  /// Rows whose actions sit on their own line give the name two lines.
+  final int titleMaxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -148,7 +142,7 @@ class FriendTileText extends StatelessWidget {
       children: [
         Text(
           title,
-          maxLines: 1,
+          maxLines: titleMaxLines,
           overflow: TextOverflow.ellipsis,
           style: AppTokens.titleMd.copyWith(
             fontSize: 15,

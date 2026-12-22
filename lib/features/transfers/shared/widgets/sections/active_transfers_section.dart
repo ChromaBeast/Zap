@@ -216,7 +216,7 @@ class _CompactTransferRow extends StatelessWidget {
       tilePadding: const EdgeInsets.symmetric(horizontal: AppTokens.space12),
       title: Text(
         transfer.fileName,
-        maxLines: 1,
+        maxLines: 2,
         overflow: TextOverflow.ellipsis,
       ),
       subtitle: Text(
