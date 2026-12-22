@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
@@ -11,7 +12,6 @@ import 'package:zap/shared/state/zap.dart';
 
 import '../../../shared/get_storage_test_support.dart';
 import '../profile_test_support.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
 
 void main() {
   late GetStorage storage;
