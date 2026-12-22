@@ -4,6 +4,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/friends/models/friend_request_model.dart';
 import 'package:zap/features/friends/widgets/tiles/friend_tile_components.dart';
+import 'package:zap/shared/utils/locale_format.dart';
 
 /// Figma "Friend Tile" (Type=Incoming): the name gets the full row width
 /// (two lines for long names), with tonal Accept and decline ✕ on a line
@@ -31,6 +32,8 @@ class FriendRequestTile extends StatelessWidget {
             displayName.toLowerCase() != email.toLowerCase()
         ? AppCopy.text('uiIncomingRequestFrom', [email])
         : AppCopy.text('ui67dde974');
+    // The time leads so a long email never cuts it off.
+    final subtitle = '${LocaleFormat.when(request.createdAt)} · $secondaryLabel';
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
@@ -45,7 +48,7 @@ class FriendRequestTile extends StatelessWidget {
               children: [
                 FriendTileText(
                   title: primaryLabel,
-                  subtitle: secondaryLabel,
+                  subtitle: subtitle,
                   titleMaxLines: 2,
                 ),
                 const SizedBox(height: AppTokens.space8),

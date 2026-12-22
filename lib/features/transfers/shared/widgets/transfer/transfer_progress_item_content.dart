@@ -111,26 +111,15 @@ class _TransferCardShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onToggle = onToggleDetails;
-    final card = Semantics(
-      container: true,
-      button: onToggle != null,
-      hint: onToggle == null
-          ? null
-          : AppCopy.text(showDetails ? 'ui8aa23e3f' : 'uidc152062'),
-      label: label,
-      value: value,
-      child: Container(
-        padding: const EdgeInsets.all(AppTokens.space16),
-        decoration: BoxDecoration(
-          color: AppTokens.cardFor(context),
-          borderRadius: BorderRadius.circular(AppTokens.r20),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: children,
-        ),
-      ),
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
     );
+    final fill = AppTokens.cardFor(context);
+    final hoverFill = Color.alphaBlend(
+        (AppTokens.isDark(context) ? Colors.white : Colors.black)
+            .withValues(alpha: 0.04),
+        fill);
     // Always wrapped, even with nothing to toggle: a finished transfer drops
     // its details toggle, and changing the tree's shape at that moment would
     // rebuild the card's state and skip the finish moment.
@@ -138,7 +127,35 @@ class _TransferCardShell extends StatelessWidget {
       onTap: onToggle,
       builder: (context,
               {required hovered, required pressed, required focused}) =>
-          card,
+          Semantics(
+        container: true,
+        button: onToggle != null,
+        hint: onToggle == null
+            ? null
+            : AppCopy.text(showDetails ? 'ui8aa23e3f' : 'uidc152062'),
+        label: label,
+        value: value,
+        // Same press, hover and focus feedback as a tappable AppCard.
+        child: AnimatedScale(
+          scale: pressed ? 0.98 : 1,
+          curve: AppMotion.spring,
+          duration: M3EMotion.short3,
+          child: AnimatedContainer(
+            duration: M3EMotion.short4,
+            curve: M3EMotion.standard,
+            padding: const EdgeInsets.all(AppTokens.space16),
+            decoration: BoxDecoration(
+              color: hovered ? hoverFill : fill,
+              borderRadius: BorderRadius.circular(AppTokens.r20),
+              border: Border.all(
+                color: focused ? AppTokens.signalBlue : Colors.transparent,
+                width: focused ? 2 : 1,
+              ),
+            ),
+            child: content,
+          ),
+        ),
+      ),
     );
   }
 }

@@ -46,4 +46,19 @@ class LocaleFormat {
   /// "Mar 3" in the app language.
   static String monthDay(DateTime at) =>
       DateFormat.MMMd(dateLocale()).format(at);
+
+  /// When something happened, for lists: "10:42" today, "Yesterday", the
+  /// weekday within the last week, "Mar 3" this year, else "Mar 3, 2025".
+  static String when(DateTime at, {DateTime? now}) {
+    final local = at.toLocal();
+    final ref = now ?? DateTime.now();
+    final today = DateTime(ref.year, ref.month, ref.day);
+    final day = DateTime(local.year, local.month, local.day);
+    final days = today.difference(day).inDays;
+    if (days <= 0) return time(local);
+    if (days == 1) return AppCopy.text('ui93ae68c7');
+    if (days < 7) return DateFormat.EEEE(dateLocale()).format(local);
+    if (local.year == ref.year) return monthDay(local);
+    return DateFormat.yMMMd(dateLocale()).format(local);
+  }
 }

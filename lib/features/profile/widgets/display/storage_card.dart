@@ -49,15 +49,12 @@ class StorageCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppTokens.space12),
-              GestureDetector(
+              AppButton(
+                label: AppCopy.text('ui6a180d15'),
+                variant: AppButtonVariant.ghost,
+                size: AppButtonSize.sm,
+                foregroundColor: AppTokens.accentFor(context),
                 onTap: () => DataStorageSheet.show(),
-                child: Text(
-                  AppCopy.text('ui6a180d15'),
-                  style: AppTokens.titleMd.copyWith(
-                    fontSize: 13,
-                    color: AppTokens.accentFor(context),
-                  ),
-                ),
               ),
             ],
           ),

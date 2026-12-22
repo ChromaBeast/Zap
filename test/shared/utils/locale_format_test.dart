@@ -30,6 +30,16 @@ void main() {
     expect(LocaleFormat.time(at), '14:11');
   });
 
+  test('list dates read as a person would say them', () {
+    AppCopy.language = 'en';
+    final now = DateTime(2026, 3, 12, 9, 30);
+    expect(LocaleFormat.when(DateTime(2026, 3, 12, 8, 5), now: now), '08:05');
+    expect(LocaleFormat.when(DateTime(2026, 3, 11, 23), now: now), 'Yesterday');
+    expect(LocaleFormat.when(DateTime(2026, 3, 10), now: now), 'Tuesday');
+    expect(LocaleFormat.when(DateTime(2026, 3, 3), now: now), 'Mar 3');
+    expect(LocaleFormat.when(DateTime(2025, 3, 3), now: now), 'Mar 3, 2025');
+  });
+
   test('an unknown language falls back to English', () {
     AppCopy.language = 'xx';
     expect(FileSizeFormatter.format(1536), '1.5 KB');
