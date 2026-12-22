@@ -46,7 +46,15 @@ extension OfflineNearbyReadiness on LocalNearbyService {
     _broadcastTimer?.cancel();
     _broadcastTimer = Timer.periodic(
       LocalNearbyService._broadcastInterval,
-      (_) => _broadcastPresence(),
+      (_) {
+        if (_socket == null && _isLifecycleActive) {
+          // Rebind after a socket error; a failure is retried next tick.
+          unawaited(_offlineNearbyEnsureSocket(this).catchError((Object e) {
+            Zap.log('OfflineNearby: discovery socket rebind failed: $e');
+          }));
+        }
+        _broadcastPresence();
+      },
     );
   }
 

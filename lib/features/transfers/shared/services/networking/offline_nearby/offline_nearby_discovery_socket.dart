@@ -24,6 +24,8 @@ Future<void> _offlineNearbyEnsureSocket(LocalNearbyService service) async {
       socket.broadcastEnabled = true;
       socket.listen(
         (event) => _offlineNearbyHandleSocketEvent(service, socket, event),
+        onError: (Object error) =>
+            _offlineNearbyHandleSocketError(service, socket, error),
       );
       service._socket = socket;
       service._socketInitialized = true;
@@ -126,6 +128,23 @@ void _offlineNearbyHandleSocketEvent(
   }
   service._removeExpiredPeers();
   service._refreshNearbyPeers();
+}
+
+/// A failed UDP send (for example, no network) arrives here as a stream error
+/// and Dart closes the socket. Drop it so the next broadcast binds a new one.
+void _offlineNearbyHandleSocketError(
+  LocalNearbyService service,
+  RawDatagramSocket socket,
+  Object error,
+) {
+  Zap.log('OfflineNearby: discovery socket error: $error');
+  if (service._socket != socket) return;
+  service._socket = null;
+  service._socketInitialized = false;
+  socket.close();
+  if (AppPlatform.isAndroid) {
+    unawaited(LocalNetworkPlatformService.releaseMulticastLock());
+  }
 }
 
 Map<String, dynamic>? _offlineNearbyParsePresencePayload(List<int> bytes) {
