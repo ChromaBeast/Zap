@@ -7,6 +7,7 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/transfers/shared/widgets/common/home_icon_tile.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/utils/locale_format.dart';
 
 class NotificationTile extends ConsumerWidget {
   const NotificationTile({super.key, required this.notice});
@@ -67,11 +68,7 @@ class NotificationTile extends ConsumerWidget {
               ),
               const SizedBox(width: AppTokens.space12),
               Expanded(
-                child: _NotificationText(
-                  unread: unread,
-                  notice: notice,
-                  formatTime: _formatTime,
-                ),
+                child: _NotificationText(unread: unread, notice: notice),
               ),
             ],
           ),
@@ -79,26 +76,13 @@ class NotificationTile extends ConsumerWidget {
       ),
     );
   }
-
-  String _formatTime(DateTime dt) {
-    final diff = DateTime.now().difference(dt);
-    if (diff.inMinutes < 1) return 'Just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    return '${diff.inDays}d ago';
-  }
 }
 
 class _NotificationText extends StatelessWidget {
-  const _NotificationText({
-    required this.unread,
-    required this.notice,
-    required this.formatTime,
-  });
+  const _NotificationText({required this.unread, required this.notice});
 
   final bool unread;
   final SystemNoticesTableData notice;
-  final String Function(DateTime) formatTime;
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +104,7 @@ class _NotificationText extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
-                formatTime(notice.timestamp),
+                LocaleFormat.when(notice.timestamp),
                 style: TextStyle(
                   fontFamily: AppTokens.fontFamily,
                   fontSize: 12,

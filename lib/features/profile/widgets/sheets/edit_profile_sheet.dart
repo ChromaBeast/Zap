@@ -1,6 +1,8 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/app_pressable.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -223,7 +225,8 @@ class _AvatarPicker extends StatelessWidget {
           final avatar = avatars[index];
           final isSelected = selectedAvatar == avatar;
 
-          return GestureDetector(
+          return _PickerOption(
+            selected: isSelected,
             onTap: () => onSelectedAvatarChanged(avatar),
             child: Container(
               width: 56,
@@ -284,7 +287,8 @@ class _BackgroundPicker extends StatelessWidget {
           final color = colorValue(bg);
           final isSelected = selectedBg == bg;
 
-          return GestureDetector(
+          return _PickerOption(
+            selected: isSelected,
             onTap: () => onSelectedBgChanged(bg),
             child: Container(
               width: 40,
@@ -309,6 +313,48 @@ class _BackgroundPicker extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// One avatar or colour choice: shrinks while pressed and shows a focus ring
+/// from the keyboard, like Zap's other pressables.
+class _PickerOption extends StatelessWidget {
+  const _PickerOption({
+    required this.selected,
+    required this.onTap,
+    required this.child,
+  });
+
+  final bool selected;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: AppPressable(
+        onTap: onTap,
+        builder: (context,
+                {required hovered, required pressed, required focused}) =>
+            AnimatedScale(
+          scale: pressed ? 0.9 : 1,
+          curve: AppMotion.spring,
+          duration: M3EMotion.short3,
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: focused
+                  ? Border.all(color: AppTokens.textFor(context), width: 2)
+                  : null,
+            ),
+            child: child,
+          ),
+        ),
       ),
     );
   }

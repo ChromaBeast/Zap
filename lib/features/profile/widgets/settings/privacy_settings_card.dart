@@ -30,17 +30,16 @@ class _PrivacySettingsCardState extends State<PrivacySettingsCard> {
             onTap: PrivacyDiscoverySheet.show,
           ),
           const SettingsHairlineDivider(),
-          AppSettingsTile(
+          // The whole row toggles, like the other switch rows in Settings.
+          AppSettingsTile.toggle(
             icon: Icons.analytics_outlined,
             title: AppCopy.text('uiAnalyticsTitle'),
             subtitle: AppCopy.text('uiAnalyticsSubtitle'),
-            trailing: AppToggle(
-              value: _helpImprove,
-              onChanged: (val) {
-                setState(() => _helpImprove = val);
-                TelemetryConsent.setEnabled(val);
-              },
-            ),
+            value: _helpImprove,
+            onChanged: (val) {
+              setState(() => _helpImprove = val);
+              TelemetryConsent.setEnabled(val);
+            },
           ),
         ],
       ),
