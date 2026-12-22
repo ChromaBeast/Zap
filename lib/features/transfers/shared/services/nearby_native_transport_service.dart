@@ -106,6 +106,7 @@ class NearbyNativeTransportService extends AppResource {
   // Guards against concurrent start() invocations racing through
   // _ensurePermissions and issuing duplicate Nearby Connections start calls.
   bool _starting = false;
+  bool _prompted = false;
 
   bool get isSupportedPlatform => Platform.isAndroid;
   bool get isAvailable => isSupportedPlatform && _started;

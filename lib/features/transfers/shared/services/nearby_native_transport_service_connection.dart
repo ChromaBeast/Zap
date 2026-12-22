@@ -119,7 +119,12 @@ extension NearbyNativeTransportServiceConnection
   }
 
   Future<bool> _ensurePermissions() async {
-    final blocker = await _permissions.request();
+    // start() runs again on every app resume. A permanently denied request
+    // returns at once and resumes the app, so prompting each time loops.
+    final blocker = _prompted
+        ? await _permissions.check()
+        : await _permissions.request();
+    _prompted = true;
     lastBlocker = blocker;
     if (blocker != NearbyBlocker.none) {
       Zap.log('NearbyNativeTransport: not starting, $blocker');

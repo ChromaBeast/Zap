@@ -30,8 +30,18 @@ class _Devices extends Fake implements DeviceService {
 }
 
 class _Permissions extends Fake implements NearbyPermissions {
+  _Permissions([this.blocker = NearbyBlocker.none]);
+  final NearbyBlocker blocker;
+  int prompts = 0;
+
   @override
-  Future<NearbyBlocker> request() async => NearbyBlocker.none;
+  Future<NearbyBlocker> request() async {
+    prompts++;
+    return blocker;
+  }
+
+  @override
+  Future<NearbyBlocker> check() async => blocker;
 }
 
 class _Nearby extends Fake implements Nearby {
@@ -104,12 +114,12 @@ class _Nearby extends Fake implements Nearby {
 }
 
 class _Native extends NearbyNativeTransportService {
-  _Native(_Nearby nearby, {super.strategy})
+  _Native(_Nearby nearby, {super.strategy, _Permissions? permissions})
       : super(
           authService: _Auth(),
           deviceService: _Devices(),
           nearby: nearby,
-          permissions: _Permissions(),
+          permissions: permissions ?? _Permissions(),
         );
   @override
   bool get isSupportedPlatform => true;
@@ -210,5 +220,15 @@ void main() {
     expect(nearby.disconnected, isEmpty);
     nearby.initiated('c', ConnectionInfo('c', 'Other', true));
     expect(nearby.rejected, ['c']);
+  });
+
+  test('a denied permission is prompted for only once', () async {
+    final permissions =
+        _Permissions(NearbyBlocker.permissionPermanentlyDenied);
+    final service = _Native(_Nearby(), permissions: permissions);
+    await service.start();
+    await service.start();
+    expect(permissions.prompts, 1);
+    expect(service.lastBlocker, NearbyBlocker.permissionPermanentlyDenied);
   });
 }
