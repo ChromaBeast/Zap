@@ -15,8 +15,7 @@ class FileDetailsHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = item.fileName.split('.').last.toLowerCase();
-    final (fg, bg) = historyFileTone(context, ext, ext == 'pdf');
+    final (fg, bg) = historyFileTone(context);
     final presentation =
         historyStatusPresentationForEntry(item, metadata: metadata);
     final route = metadata?.routeLabel ?? '';
