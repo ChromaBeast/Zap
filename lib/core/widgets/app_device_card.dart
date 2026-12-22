@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_pressable.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_directional_icons.dart';
 
 class AppDeviceCard extends StatelessWidget {
