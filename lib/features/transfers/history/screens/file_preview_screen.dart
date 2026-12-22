@@ -1,5 +1,7 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:zap/core/theme/app_system_bars.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/database/database.dart';
@@ -52,11 +54,14 @@ class _FilePreviewScreenState extends State<FilePreviewScreen> {
   @override
   Widget build(BuildContext context) {
     if (_items.isEmpty) {
-      return Scaffold(
-        backgroundColor: Colors.black,
-        body: Center(
-            child: Text(AppCopy.text('ui72a02209'),
-                style: TextStyle(color: Colors.white))),
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: AppSystemBars.lightIcons,
+        child: Scaffold(
+          backgroundColor: Colors.black,
+          body: Center(
+              child: Text(AppCopy.text('ui72a02209'),
+                  style: TextStyle(color: Colors.white))),
+        ),
       );
     }
 
@@ -66,6 +71,8 @@ class _FilePreviewScreenState extends State<FilePreviewScreen> {
       backgroundColor: Colors.black,
       appBar: AppBar(
         backgroundColor: Colors.black,
+        // Light icons on black; the app-wide region resets them on the way back.
+        systemOverlayStyle: AppSystemBars.lightIcons,
         elevation: 0,
         scrolledUnderElevation: 0,
         leadingWidth: 64,
