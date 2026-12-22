@@ -97,9 +97,10 @@ class _SignupFormState extends State<SignupForm> {
   void _onLastFieldSubmitted() {
     if (_agreeTerms) {
       _handleSignup();
-      return;
+    } else {
+      _formKey.currentState?.validate();
     }
-    _formKey.currentState?.validate();
+    // Either way the errors may push the actions down, so bring them back.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final actions = _actionsKey.currentContext;
       if (actions == null || !actions.mounted) return;
