@@ -2,14 +2,13 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/utils/asset_directory.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
-/// Figma "Avatar": initials sit on the soft friend tint with the text-safe
-/// friend ink, so every person reads as the same purple "friend" tone.
-Color _initialsTintFor(BuildContext context) =>
-    AppTokens.friendTintFor(context);
+/// Initials sit on the neutral raised fill in body ink, so people read in
+/// the same calm tone and colour stays for the accent and status.
+Color _initialsTintFor(BuildContext context) => AppTokens.elevatedFor(context);
 
-Color _initialsInkFor(BuildContext context) =>
-    AppTokens.isDark(context) ? AppTokens.signalPurple : AppTokens.friendStrong;
+Color _initialsInkFor(BuildContext context) => AppTokens.textFor(context);
 
 /// Up to two initials ("Sanya Joshi" → "SJ", "aditi@x" → "A"), counted in
 /// user-perceived characters so an emoji or an Indic letter stays whole.
@@ -35,7 +34,7 @@ class AppAvatar extends StatelessWidget {
   final IconData? fallbackIcon;
 
   /// When provided, used as the avatar background (initials render white).
-  /// When null and [imageUrl] is also null, the friend tint is used.
+  /// When null and [imageUrl] is also null, the neutral raised fill is used.
   final Color? bgColor;
 
   const AppAvatar({
@@ -166,7 +165,7 @@ class AppAvatar extends StatelessWidget {
   Widget _buildFallback(BuildContext context) {
     return Center(
       child: Icon(
-        fallbackIcon ?? Icons.person_rounded,
+        fallbackIcon ?? LucideIcons.user,
         size: size * 0.5,
         color: bgColor != null ? Colors.white70 : _initialsInkFor(context),
       ),

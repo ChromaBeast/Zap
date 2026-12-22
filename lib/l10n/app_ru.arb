@@ -1097,7 +1097,7 @@
   "uiSaveFolderAndroid": "Сохранение в Downloads/Zap (управляется Android)",
   "uiChooseDefaultReceiveFolder": "Выберите папку для получения по умолчанию",
   "uiSaveFolderWeb": "Загрузки сохраняет браузер.",
-  "uiAnalyticsTitle": "Помогите улучшить продукт",
+  "uiAnalyticsTitle": "Данные об использовании",
   "uiAnalyticsSubtitle": "Делиться анонимными данными о подключении и производительности",
   "uiUpdatePreferenceSaveFailed": "Не удалось сохранить настройку обновлений. Попробуйте ещё раз.",
   "uiDiscoveryOn": "Теперь вас можно найти по имени пользователя",

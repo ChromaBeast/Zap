@@ -112,7 +112,7 @@ class _HistoryFileIconState extends State<HistoryFileIcon> {
         cacheWidth: 132,
       );
     } else {
-      final (fg, bg) = historyFileTone(context, ext, ext == 'pdf');
+      final (fg, bg) = historyFileTone(context);
       iconWidget = Container(
         color: bg,
         alignment: Alignment.center,
@@ -131,17 +131,10 @@ class _HistoryFileIconState extends State<HistoryFileIcon> {
   }
 }
 
-/// Figma tones: video and images blue, documents and audio purple,
-/// archives teal.
-(Color, Color) historyFileTone(BuildContext context, String ext, bool isPdf) {
-  final tone = switch (historyFileCategory(ext)) {
-    HistoryFileKind.video || HistoryFileKind.image => HomeTone.blue,
-    HistoryFileKind.document || HistoryFileKind.audio => HomeTone.purple,
-    HistoryFileKind.archive => HomeTone.teal,
-    HistoryFileKind.other => ext == 'apk' ? HomeTone.green : HomeTone.neutral,
-  };
-  return (
-    HomeToneColors.foreground(context, tone),
-    HomeToneColors.tint(context, tone),
-  );
-}
+/// Every file type shares one neutral tile: the glyph already says the type,
+/// so colour stays free for the accent and for status.
+(Color, Color) historyFileTone(BuildContext context) =>
+    (
+      HomeToneColors.foreground(context, HomeTone.neutral),
+      HomeToneColors.tint(context, HomeTone.neutral),
+    );

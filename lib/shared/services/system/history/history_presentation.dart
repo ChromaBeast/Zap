@@ -4,6 +4,7 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/models/transfer_outcome.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class HistoryStatusPresentation {
   const HistoryStatusPresentation({
@@ -71,34 +72,34 @@ HistoryStatusPresentation historyStatusPresentationForOutcome(
     TransferOutcome.completed => HistoryStatusPresentation(
         label: AppCopy.text('uiec88aab2'),
         color: Colors.green,
-        icon: Icons.check_circle_rounded,
+        icon: LucideIcons.circle_check,
         isProblem: false,
       ),
     TransferOutcome.skipped => HistoryStatusPresentation(
         label: AppCopy.text('ui32d7a557'),
         color: Colors.blueGrey,
-        icon: Icons.skip_next_rounded,
+        icon: LucideIcons.skip_forward,
         isProblem: false,
       ),
     TransferOutcome.cancelled => HistoryStatusPresentation(
         label: AppCopy.text('uia62b09bc'),
         color: Colors.orange,
-        icon: Icons.block_rounded,
+        icon: LucideIcons.ban,
       ),
     TransferOutcome.timedOut => HistoryStatusPresentation(
         label: AppCopy.text('uif7eb6dc4'),
         color: AppTokens.signalRose,
-        icon: Icons.schedule_rounded,
+        icon: LucideIcons.clock,
       ),
     TransferOutcome.rejected => HistoryStatusPresentation(
         label: AppCopy.text('uif050c067'),
         color: AppTokens.signalRose,
-        icon: Icons.do_not_disturb_on_rounded,
+        icon: LucideIcons.circle_minus,
       ),
     TransferOutcome.failed || null => HistoryStatusPresentation(
         label: AppCopy.text('ui5579c3d4'),
         color: AppTokens.signalRose,
-        icon: Icons.error_rounded,
+        icon: LucideIcons.circle_exclamation_point,
       ),
   };
 }

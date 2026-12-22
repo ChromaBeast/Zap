@@ -8,6 +8,7 @@ import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class FilePreviewActionBar extends StatelessWidget {
   final TransferHistoryTableData item;
@@ -67,17 +68,17 @@ class FilePreviewActionBar extends StatelessWidget {
         child: Row(
           children: [
             _PreviewAction(
-              icon: Icons.share_outlined,
+              icon: LucideIcons.share_2,
               label: AppCopy.text('ui4f856dd8'),
               onTap: _handleShare,
             ),
             _PreviewAction(
-              icon: Icons.north_east_rounded,
+              icon: LucideIcons.arrow_up_right,
               label: AppCopy.text('ui3e890e04'),
               onTap: _handleOpen,
             ),
             _PreviewAction(
-              icon: Icons.info_outline_rounded,
+              icon: LucideIcons.info,
               label: AppCopy.text('uiec24245'),
               onTap: () => Zap.toNamed(AppRoutes.fileDetails, arguments: item),
             ),

@@ -80,7 +80,7 @@ void main() {
     await _pumpMenu(tester, item, history);
     expect(find.text('Open file'), findsNothing);
     expect(find.text('1 KB · Received from Pixel'), findsOneWidget);
-    await tester.tap(find.text('Select / Bulk Action'));
+    await tester.tap(find.text('Select'));
     await tester.pumpAndSettle();
     expect(history.bulkState.value.enabled, isTrue);
     expect(history.bulkState.value.ids, {item.id});
@@ -91,7 +91,7 @@ void main() {
       (tester) async {
     final item = _item('clip.mp4');
     await _pumpMenu(tester, item, history, dark: true);
-    expect(find.byIcon(Icons.play_circle_fill_rounded), findsOneWidget);
+    expect(find.byIcon(LucideIcons.circle_play), findsOneWidget);
     await tester.tap(find.text('Remove from history'));
     await tester.pumpAndSettle();
     expect(history.removed, [item.id]);
@@ -114,7 +114,7 @@ void main() {
       await tester.pump();
     }
     expect(find.text('Open file'), findsOneWidget);
-    expect(find.byIcon(Icons.audiotrack_rounded), findsOneWidget);
+    expect(find.byIcon(LucideIcons.eighth_notes), findsOneWidget);
   });
 }
 

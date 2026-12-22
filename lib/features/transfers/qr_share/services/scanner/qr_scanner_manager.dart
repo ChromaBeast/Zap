@@ -61,7 +61,7 @@ class _QRScannerScreenState extends State<_QRScannerScreen> {
               implyLeading: true,
               actions: [
                 AppPageHeaderButton(
-                  icon: Icons.flash_on,
+                  icon: LucideIcons.zap,
                   onPressed: () => _scannerController.toggleTorch(),
                 ),
               ],

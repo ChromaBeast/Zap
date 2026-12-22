@@ -50,7 +50,7 @@ void main() {
     expect(history.actions, ['remove:report.pdf:false']);
     await tester.tap(find.byTooltip('More actions'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete file and history'));
+    await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
     expect(find.text('Delete file'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
@@ -58,7 +58,7 @@ void main() {
     expect(history.actions, hasLength(1));
     await tester.tap(find.byTooltip('More actions'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete file and history'));
+    await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
@@ -73,7 +73,7 @@ void main() {
     await tester.tap(find.byTooltip('More actions'));
     await tester.pumpAndSettle();
     expect(find.text('Open'), findsNothing);
-    expect(find.text('Delete file and history'), findsNothing);
+    expect(find.text('Delete'), findsNothing);
     await tester.tap(find.text('Details'));
     await tester.pumpAndSettle();
     expect(find.text('details:failed.txt'), findsOneWidget);

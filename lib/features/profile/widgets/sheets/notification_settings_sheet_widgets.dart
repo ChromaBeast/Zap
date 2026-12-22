@@ -125,7 +125,7 @@ class _QuietHoursTimeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppListTile(
-      leading: const Icon(Icons.schedule_rounded),
+      leading: const Icon(LucideIcons.clock),
       title: label,
       trailing: Text(
         formatQuietHoursTime(context, time),

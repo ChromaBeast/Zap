@@ -1885,7 +1885,7 @@
   "uiSaveFolderAndroid": "Saving to Downloads/Zap (managed by Android)",
   "uiChooseDefaultReceiveFolder": "Choose default receive folder",
   "uiSaveFolderWeb": "Downloads are saved by your browser.",
-  "uiAnalyticsTitle": "Help us improve the product",
+  "uiAnalyticsTitle": "Usage data",
   "uiAnalyticsSubtitle": "Share anonymous connection and performance data",
   "uiUpdatePreferenceSaveFailed": "Could not save update preference. Please try again.",
   "uiDiscoveryOn": "People can now find you by username",

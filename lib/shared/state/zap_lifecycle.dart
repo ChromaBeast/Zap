@@ -99,7 +99,7 @@ class _AppSignalBuilderState extends State<AppSignalBuilder> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Icon(
-                    Icons.error_outline,
+                    LucideIcons.circle_exclamation_point,
                     color: Colors.redAccent,
                     size: 48,
                   ),

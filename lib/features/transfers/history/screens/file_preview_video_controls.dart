@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class FilePreviewVideoControls extends StatefulWidget {
   final VideoPlayerController controller;
@@ -118,8 +119,8 @@ class _FilePreviewVideoControlsState extends State<FilePreviewVideoControls> {
                   color: Colors.white,
                   backgroundColor: Colors.transparent,
                   icon: value.isPlaying
-                      ? Icons.pause_circle_filled_rounded
-                      : Icons.play_circle_filled_rounded,
+                      ? LucideIcons.circle_pause
+                      : LucideIcons.circle_play,
                   onTap: _togglePlay,
                 ),
               ),
@@ -197,7 +198,7 @@ class _VideoControlsBar extends StatelessWidget {
           const SizedBox(width: 8),
           AppIconButton(
             icon:
-                volume > 0 ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+                volume > 0 ? LucideIcons.volume_2 : LucideIcons.volume_x,
             color: Colors.white,
             backgroundColor: Colors.transparent,
             iconSize: 20,

@@ -2,6 +2,7 @@ import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/onboarding/widgets/onboarding_tone.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 /// Authentic live transfer speed & progress mockup inside the hero card.
 class OnboardingTransferPreview extends StatelessWidget {
@@ -121,7 +122,7 @@ class _PreviewHeader extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.bolt_rounded,
+            const Icon(LucideIcons.zap,
                 size: 18, color: AppTokens.signalGreen),
             const SizedBox(width: 4),
             Text(

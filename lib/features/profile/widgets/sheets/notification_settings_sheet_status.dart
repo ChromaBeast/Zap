@@ -32,24 +32,24 @@ class _StatusCard extends StatelessWidget {
     switch (state) {
       NotificationPermissionState.notRequired => (
           color: AppTokens.accentFor(context),
-          icon: Icons.notifications_active_outlined,
+          icon: LucideIcons.bell_ring,
           title: AppCopy.text('ui6a4179d8'),
         ),
       NotificationPermissionState.granted => (
           color: AppTokens.successFor(context),
-          icon: Icons.check_circle_outline_rounded,
+          icon: LucideIcons.circle_check,
           title: AppCopy.text('ui59a6ebea'),
         ),
       NotificationPermissionState.denied => (
           color: AppTokens.isDark(context)
               ? AppTokens.signalAmber
               : AppTokens.warningStrong,
-          icon: Icons.notifications_off_outlined,
+          icon: LucideIcons.bell_off,
           title: AppCopy.text('uibdb15edc'),
         ),
       NotificationPermissionState.permanentlyDenied => (
           color: AppTokens.dangerFor(context),
-          icon: Icons.settings_outlined,
+          icon: LucideIcons.settings,
           title: AppCopy.text('ui3fe0ca70'),
         ),
     };

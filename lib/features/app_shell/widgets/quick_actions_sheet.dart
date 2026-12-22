@@ -39,7 +39,6 @@ class QuickActionsSheet extends ConsumerWidget {
           children: [
             _ShareActionTile(
               icon: LucideIcons.send,
-              tone: HomeTone.blue,
               title: AppCopy.text('ui34f48578'),
               subtitle: AppCopy.text('ui4da23db0'),
               primary: true,
@@ -50,7 +49,6 @@ class QuickActionsSheet extends ConsumerWidget {
             ),
             _ShareActionTile(
               icon: LucideIcons.file_text,
-              tone: HomeTone.purple,
               title: AppCopy.text('ui8f185e21'),
               subtitle: AppCopy.text('ui6bbd49b1'),
               onTap: () {
@@ -60,7 +58,6 @@ class QuickActionsSheet extends ConsumerWidget {
             ),
             _ShareActionTile(
               icon: LucideIcons.qr_code,
-              tone: HomeTone.teal,
               title: AppCopy.text('uic4e23f84'),
               subtitle: AppCopy.text('ui2e823442'),
               onTap: () {
@@ -71,7 +68,6 @@ class QuickActionsSheet extends ConsumerWidget {
             if (CapabilityDetector.hasCameraSupport())
               _ShareActionTile(
                 icon: LucideIcons.scan_line,
-                tone: HomeTone.teal,
                 title: AppCopy.text('ui334aaf1b'),
                 subtitle: AppCopy.text('ui3bc0e3b7'),
                 onTap: () {
@@ -88,7 +84,6 @@ class QuickActionsSheet extends ConsumerWidget {
 
 class _ShareActionTile extends StatelessWidget {
   final IconData icon;
-  final HomeTone tone;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
@@ -96,7 +91,6 @@ class _ShareActionTile extends StatelessWidget {
 
   const _ShareActionTile({
     required this.icon,
-    required this.tone,
     required this.title,
     required this.subtitle,
     required this.onTap,
@@ -120,12 +114,15 @@ class _ShareActionTile extends StatelessWidget {
             padding: const EdgeInsets.all(AppTokens.space12),
             child: Row(
               children: [
+                // One accent: Send is the filled brand tile, the rest are
+                // neutral.
                 HomeIconTile(
                   icon: icon,
-                  tone: tone,
+                  tone: HomeTone.neutral,
                   size: 44,
                   background: primary ? AppTokens.brandFill : null,
-                  foreground: primary ? Colors.white : null,
+                  foreground:
+                      primary ? Colors.white : AppTokens.textFor(context),
                 ),
                 const SizedBox(width: 14),
                 Expanded(

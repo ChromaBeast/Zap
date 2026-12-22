@@ -49,12 +49,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.text("Let's Sign in"), findsOneWidget);
       expect(find.text('Email'), findsOneWidget);
       expect(find.text('Password'), findsOneWidget);
       // The apps always stay signed in; only the web offers Remember me.
       expect(find.text('Remember me'), findsNothing);
-      expect(find.text('Sign in'), findsOneWidget);
+      // The title and the button.
+      expect(find.text('Sign in'), findsNWidgets(2));
       expect(find.text('Create account'), findsOneWidget);
     });
 

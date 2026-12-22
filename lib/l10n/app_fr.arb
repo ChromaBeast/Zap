@@ -1097,7 +1097,7 @@
   "uiSaveFolderAndroid": "Enregistrement dans Downloads/Zap (géré par Android)",
   "uiChooseDefaultReceiveFolder": "Choisir le dossier de réception par défaut",
   "uiSaveFolderWeb": "Votre navigateur enregistre les téléchargements.",
-  "uiAnalyticsTitle": "Aidez-nous à améliorer le produit",
+  "uiAnalyticsTitle": "Données d’utilisation",
   "uiAnalyticsSubtitle": "Partager des données anonymes de connexion et de performance",
   "uiUpdatePreferenceSaveFailed": "Impossible d'enregistrer la préférence de mise à jour. Réessayez.",
   "uiDiscoveryOn": "On peut maintenant vous trouver par votre nom d'utilisateur",

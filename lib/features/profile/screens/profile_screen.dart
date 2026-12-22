@@ -51,7 +51,7 @@ class _LogoutButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppButton(
       label: AppCopy.text('ui88c6d8b5'),
-      icon: Icons.logout_rounded,
+      icon: LucideIcons.log_out,
       variant: AppButtonVariant.ghost,
       size: fullWidth ? AppButtonSize.md : AppButtonSize.sm,
       fullWidth: fullWidth,
@@ -166,7 +166,7 @@ class _ProfileBodyState extends State<_ProfileBody> {
                 title: AppCopy.text('uicd17328e'),
                 actions: [
                   AppPageHeaderButton(
-                    icon: Icons.settings_outlined,
+                    icon: LucideIcons.settings,
                     tooltip: AppCopy.text('ui4b058728'),
                     onPressed: () => Zap.toNamed(AppRoutes.settings),
                   ),

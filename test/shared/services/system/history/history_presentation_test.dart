@@ -4,6 +4,7 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/services/system/history/history_presentation.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 void main() {
   TransferHistoryTableData entry({
@@ -59,7 +60,7 @@ void main() {
     );
 
     expect(presentation.label, 'Skipped');
-    expect(presentation.icon, Icons.skip_next_rounded);
+    expect(presentation.icon, LucideIcons.skip_forward);
     expect(presentation.color, isNot(AppTokens.signalRose));
   });
 

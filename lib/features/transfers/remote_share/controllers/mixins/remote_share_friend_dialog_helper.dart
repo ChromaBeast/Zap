@@ -62,7 +62,7 @@ class _FriendSelectionTile extends StatelessWidget {
             .withValues(alpha: 0.1),
         child: Stack(
           children: [
-            const Center(child: Icon(Icons.person, color: Colors.blue)),
+            const Center(child: Icon(LucideIcons.user, color: Colors.blue)),
             Positioned(
               right: 2,
               bottom: 2,

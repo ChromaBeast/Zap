@@ -14,6 +14,7 @@ import 'package:zap/features/transfers/history/models/history_peer_label.dart';
 import 'package:zap/features/transfers/history/widgets/file_exists_builder.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/core/widgets/widgets.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class FilePreviewScreen extends StatefulWidget {
   const FilePreviewScreen({super.key});
@@ -83,7 +84,7 @@ class _FilePreviewScreenState extends State<FilePreviewScreen> {
           padding: const EdgeInsets.only(left: AppTokens.space16),
           child: Center(
             child: AppIconButton(
-              icon: Icons.close_rounded,
+              icon: LucideIcons.x,
               iconSize: 20,
               color: AppColorSchemes.dark.onSurface,
               backgroundColor: Colors.white.withValues(alpha: 0.12),
@@ -174,7 +175,7 @@ class _ErrorPreviewState extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppTokens.r20),
           ),
           child: Icon(
-            Icons.insert_drive_file_outlined,
+            LucideIcons.file,
             color: AppColorSchemes.dark.onSurfaceVariant,
             size: 32,
           ),

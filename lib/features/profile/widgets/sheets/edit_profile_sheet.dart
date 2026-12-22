@@ -8,6 +8,7 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/asset_directory.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class EditProfileSheet extends StatefulWidget {
   final String currentName;
@@ -246,7 +247,7 @@ class _AvatarPicker extends StatelessWidget {
                 AssetDirectory.bundledAvatar(avatar),
                 fit: BoxFit.contain,
                 errorBuilder: (context, _, __) => Icon(
-                  Icons.face_rounded,
+                  LucideIcons.user,
                   color: isDark ? Colors.white70 : Colors.black54,
                   size: 24,
                 ),
@@ -305,7 +306,7 @@ class _BackgroundPicker extends StatelessWidget {
               ),
               child: isSelected
                   ? const Icon(
-                      Icons.check_rounded,
+                      LucideIcons.check,
                       color: Colors.white,
                       size: 20,
                     )

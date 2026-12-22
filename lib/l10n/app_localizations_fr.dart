@@ -3697,7 +3697,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre navigateur enregistre les téléchargements.';
 
   @override
-  String get uiAnalyticsTitle => 'Aidez-nous à améliorer le produit';
+  String get uiAnalyticsTitle => 'Données d’utilisation';
 
   @override
   String get uiAnalyticsSubtitle =>

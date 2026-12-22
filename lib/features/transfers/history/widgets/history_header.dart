@@ -134,7 +134,7 @@ class _MoreMenu extends StatelessWidget {
       child: const IgnorePointer(
           child: AppPageHeaderButton(icon: LucideIcons.ellipsis)),
       itemBuilder: (context) => [
-        PopupMenuItem(value: onSelect, child: Text(AppCopy.text('uib26d54ce'))),
+        PopupMenuItem(value: onSelect, child: Text(AppCopy.text('uiSelect'))),
         PopupMenuItem(
           value: onClear,
           child: Text(AppCopy.text('ui3813826e'),

@@ -3653,7 +3653,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get uiSaveFolderWeb => 'Загрузки сохраняет браузер.';
 
   @override
-  String get uiAnalyticsTitle => 'Помогите улучшить продукт';
+  String get uiAnalyticsTitle => 'Данные об использовании';
 
   @override
   String get uiAnalyticsSubtitle =>

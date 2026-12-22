@@ -89,7 +89,7 @@ class _DeviceSelectionList extends StatelessWidget {
             for (final device in devices)
               AppListTile(
                 leading: _SelectionGlyph(
-                  icon: Icons.devices,
+                  icon: LucideIcons.monitor_smartphone,
                   tint: AppTokens.signalBlue,
                   iconColor: AppTokens.accentFor(context),
                   online: device.isOnline,
@@ -108,7 +108,7 @@ class _DeviceSelectionList extends StatelessWidget {
             for (final peer in peers)
               AppListTile(
                 leading: _SelectionGlyph(
-                  icon: Icons.wifi_tethering_rounded,
+                  icon: LucideIcons.radio_tower,
                   tint: AppTokens.tealSignal,
                   iconColor: AppTokens.isDark(context)
                       ? AppTokens.tealSignal

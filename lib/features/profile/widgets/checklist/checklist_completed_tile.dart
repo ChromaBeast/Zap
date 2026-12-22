@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/profile/models/setup_item.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 /// A finished step: a check and its title, nothing more.
 class ChecklistCompletedTile extends StatelessWidget {
@@ -21,7 +22,7 @@ class ChecklistCompletedTile extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            Icons.check_circle_rounded,
+            LucideIcons.circle_check,
             size: 20,
             color: AppTokens.successFor(context),
           ),

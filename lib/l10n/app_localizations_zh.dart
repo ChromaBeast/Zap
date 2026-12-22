@@ -3513,7 +3513,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get uiSaveFolderWeb => '下载内容由浏览器保存。';
 
   @override
-  String get uiAnalyticsTitle => '帮助我们改进产品';
+  String get uiAnalyticsTitle => '使用数据';
 
   @override
   String get uiAnalyticsSubtitle => '共享匿名的连接和性能数据';

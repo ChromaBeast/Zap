@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 
+/// Empty state: icon, title, subtitle and action as a left-aligned block,
+/// centred only vertically, so the copy reads from the start edge like the
+/// rest of the app.
 class AppEmptyState extends StatelessWidget {
   final Widget? icon;
   final IconData? iconData;
@@ -62,11 +65,12 @@ class AppEmptyState extends StatelessWidget {
               horizontal: AppTokens.space32,
               vertical: AppTokens.space48,
             ),
-            child: Center(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (iconWidget != null) ...[
                     iconWidget,
@@ -77,18 +81,18 @@ class AppEmptyState extends StatelessWidget {
                     style: AppTokens.titleLg.copyWith(
                       color: AppTokens.textFor(context),
                     ),
-                    textAlign: TextAlign.center,
+                    textAlign: TextAlign.start,
                   ),
                   if (resolvedSubtitle.isNotEmpty) ...[
                     const SizedBox(height: AppTokens.space8),
                     ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 300),
+                      constraints: const BoxConstraints(maxWidth: 360),
                       child: Text(
                         resolvedSubtitle,
                         style: AppTokens.body.copyWith(
                           color: AppTokens.mutedTextFor(context),
                         ),
-                        textAlign: TextAlign.center,
+                        textAlign: TextAlign.start,
                       ),
                     ),
                   ],

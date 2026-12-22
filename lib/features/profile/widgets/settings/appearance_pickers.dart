@@ -6,6 +6,7 @@ import 'package:zap/app/theme/theme_settings_state.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/shared/services/system/locale/app_language_names.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class LanguagePickerSheet extends ConsumerWidget {
   const LanguagePickerSheet({super.key});
@@ -34,7 +35,7 @@ class LanguagePickerSheet extends ConsumerWidget {
       children: [
         _PickerOption(
           selected: followsDevice,
-          icon: Icons.phone_android_rounded,
+          icon: LucideIcons.smartphone,
           title: AppCopy.text('uiLanguageMatchDevice'),
           onTap: () {
             localeService.followDevice();
@@ -46,7 +47,7 @@ class LanguagePickerSheet extends ConsumerWidget {
 
           return _PickerOption(
             selected: isSelected,
-            icon: Icons.language_rounded,
+            icon: LucideIcons.languages,
             title: lang.label,
             onTap: () {
               localeService.setLocale(Locale(lang.code));
@@ -78,17 +79,17 @@ class ThemePickerSheet extends ConsumerWidget {
     final themes = [
       (
         selection: AppThemeSelection.light,
-        icon: Icons.light_mode_rounded,
+        icon: LucideIcons.sun,
         subtitle: AppCopy.text('ui6afed25'),
       ),
       (
         selection: AppThemeSelection.dark,
-        icon: Icons.dark_mode_rounded,
+        icon: LucideIcons.moon,
         subtitle: AppCopy.text('ui55e3ba2f'),
       ),
       (
         selection: AppThemeSelection.superDark,
-        icon: Icons.brightness_2_rounded,
+        icon: LucideIcons.moon_star,
         subtitle: AppCopy.text('uif6fe6860'),
       ),
     ];
@@ -98,7 +99,7 @@ class ThemePickerSheet extends ConsumerWidget {
       children: [
         _PickerOption(
           selected: ctrl.followsDevice,
-          icon: Icons.brightness_auto_rounded,
+          icon: LucideIcons.sun_moon,
           title: AppCopy.text('uiThemeMatchDevice'),
           subtitle: AppCopy.text('uiThemeMatchDeviceHint'),
           onTap: () {
@@ -169,7 +170,7 @@ class _PickerOption extends StatelessWidget {
           title: title,
           subtitle: subtitle,
           trailing:
-              selected ? Icon(Icons.check_circle_rounded, color: accent) : null,
+              selected ? Icon(LucideIcons.circle_check, color: accent) : null,
         ),
       ),
     );

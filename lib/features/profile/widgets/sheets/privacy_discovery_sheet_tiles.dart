@@ -34,8 +34,8 @@ class _VisibilityTile extends StatelessWidget {
           children: [
             Icon(
               selected
-                  ? Icons.radio_button_checked_rounded
-                  : Icons.radio_button_off_rounded,
+                  ? LucideIcons.circle_dot
+                  : LucideIcons.circle,
               size: 22,
               color: selected ? accent : AppTokens.mutedTextFor(context),
             ),
@@ -66,14 +66,8 @@ class _BlockedUserTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AppCard(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTokens.cardFor(context),
-        borderRadius: BorderRadius.circular(AppTokens.r16),
-        border: Border.all(color: AppTokens.subtleBorderFor(context)),
-      ),
       child: Row(
         children: [
           AppAvatar(initials: avatarInitials(user.primaryLabel), size: 40),

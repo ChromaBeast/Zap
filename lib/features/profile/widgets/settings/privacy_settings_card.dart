@@ -5,6 +5,7 @@ import 'package:zap/features/profile/widgets/settings/settings_hairline_divider.
 import 'package:zap/features/profile/widgets/sheets/privacy_discovery_sheet.dart';
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/services/system/analytics/telemetry_consent.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class PrivacySettingsCard extends StatefulWidget {
   const PrivacySettingsCard({super.key});
@@ -23,7 +24,7 @@ class _PrivacySettingsCardState extends State<PrivacySettingsCard> {
       child: Column(
         children: [
           AppSettingsTile(
-            icon: Icons.shield_outlined,
+            icon: LucideIcons.shield,
             title: AppCopy.text('uida76db83'),
             subtitle: AppCopy.text('uib9d1cbf9'),
             trailing: const AppSettingsChevron(),
@@ -32,7 +33,7 @@ class _PrivacySettingsCardState extends State<PrivacySettingsCard> {
           const SettingsHairlineDivider(),
           // The whole row toggles, like the other switch rows in Settings.
           AppSettingsTile.toggle(
-            icon: Icons.analytics_outlined,
+            icon: LucideIcons.chart_bar,
             title: AppCopy.text('uiAnalyticsTitle'),
             subtitle: AppCopy.text('uiAnalyticsSubtitle'),
             value: _helpImprove,

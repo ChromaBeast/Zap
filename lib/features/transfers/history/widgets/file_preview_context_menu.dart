@@ -12,6 +12,7 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/transfers/history/widgets/file_exists_builder.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class FilePreviewContextMenu extends StatelessWidget {
   final TransferHistoryTableData item;
@@ -207,10 +208,10 @@ class _ContextMenuPreview extends StatelessWidget {
                 color: AppTokens.cardFor(context),
                 child: Icon(
                   FileTypeUtils.isVideo(item.fileName)
-                      ? Icons.play_circle_fill_rounded
+                      ? LucideIcons.circle_play
                       : FileTypeUtils.isAudio(item.fileName)
-                          ? Icons.audiotrack_rounded
-                          : Icons.insert_drive_file_outlined,
+                          ? LucideIcons.eighth_notes
+                          : LucideIcons.file,
                   size: 48,
                   color: AppTokens.accentFor(context),
                 ),
@@ -283,7 +284,7 @@ class _ContextMenuActions extends StatelessWidget {
           if (fileExists) ...[
             buildMenuAction(
               context,
-              icon: Icons.open_in_new_rounded,
+              icon: LucideIcons.external_link,
               label: AppCopy.text('ui9c85df05'),
               onTap: () {
                 Zap.back();
@@ -294,7 +295,7 @@ class _ContextMenuActions extends StatelessWidget {
           ],
           buildMenuAction(
             context,
-            icon: Icons.info_outline_rounded,
+            icon: LucideIcons.info,
             label: AppCopy.text('ui136a35ae'),
             onTap: () {
               Zap.back();
@@ -304,8 +305,8 @@ class _ContextMenuActions extends StatelessWidget {
           const Divider(height: 1),
           buildMenuAction(
             context,
-            icon: Icons.check_box_outlined,
-            label: AppCopy.text('uib26d54ce'),
+            icon: LucideIcons.square_check,
+            label: AppCopy.text('uiSelect'),
             onTap: () {
               Zap.back();
               controller.toggleBulkSelectionMode(true);
@@ -315,7 +316,7 @@ class _ContextMenuActions extends StatelessWidget {
           const Divider(height: 1),
           buildMenuAction(
             context,
-            icon: Icons.delete_outline_rounded,
+            icon: LucideIcons.trash,
             label: AppCopy.text('ui5f9ef9c3'),
             isDestructive: true,
             onTap: () {

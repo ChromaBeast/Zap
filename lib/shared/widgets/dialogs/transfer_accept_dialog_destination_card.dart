@@ -6,6 +6,7 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class TransferAcceptDestinationCard extends StatelessWidget {
   const TransferAcceptDestinationCard({
@@ -49,7 +50,7 @@ class TransferAcceptDestinationCard extends StatelessWidget {
           Text(AppCopy.text('uif1c67ab1').toUpperCase(), style: labelStyle),
           const SizedBox(height: 8),
           AppListTile(
-            leading: Icon(Icons.folder_open_outlined,
+            leading: Icon(LucideIcons.folder_open,
                 color: AppTokens.mutedTextFor(context)),
             title: kIsWeb ? 'Browser Downloads' : destinationDirectory,
             subtitle: kIsWeb

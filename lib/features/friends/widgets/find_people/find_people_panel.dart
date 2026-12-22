@@ -131,7 +131,7 @@ class _SentRequests extends StatelessWidget {
           padding: const EdgeInsets.only(top: AppTokens.space24),
           child: Text(
             message,
-            textAlign: TextAlign.center,
+            textAlign: TextAlign.start,
             style: AppTokens.body.copyWith(
               fontSize: 15,
               color: AppTokens.mutedTextFor(context),
@@ -150,17 +150,19 @@ class _StartState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
       child: Padding(
         padding: const EdgeInsets.all(AppTokens.space24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const FriendEmptyIcon(icon: LucideIcons.search),
             const SizedBox(height: AppTokens.space16),
             Text(
               message,
-              textAlign: TextAlign.center,
+              textAlign: TextAlign.start,
               style: AppTokens.body.copyWith(
                 fontSize: 15,
                 color: AppTokens.mutedTextFor(context),
@@ -213,13 +215,8 @@ class FindPeopleResultTile extends StatelessWidget {
         ),
     };
 
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
-      decoration: BoxDecoration(
-        color: AppTokens.cardFor(context),
-        borderRadius: BorderRadius.circular(AppTokens.r20),
-        border: Border.all(color: AppTokens.subtleBorderFor(context)),
-      ),
       child: Row(
         children: [
           FriendAvatar(label: name),

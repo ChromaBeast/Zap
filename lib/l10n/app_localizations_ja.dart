@@ -3529,7 +3529,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get uiSaveFolderWeb => 'ダウンロードはブラウザーが保存します。';
 
   @override
-  String get uiAnalyticsTitle => '製品の改善にご協力ください';
+  String get uiAnalyticsTitle => '使用状況データ';
 
   @override
   String get uiAnalyticsSubtitle => '匿名の接続・パフォーマンスデータを共有';

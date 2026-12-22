@@ -3679,7 +3679,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get uiSaveFolderWeb => 'Os downloads são salvos pelo seu navegador.';
 
   @override
-  String get uiAnalyticsTitle => 'Ajude-nos a melhorar o produto';
+  String get uiAnalyticsTitle => 'Dados de uso';
 
   @override
   String get uiAnalyticsSubtitle =>

@@ -17,6 +17,7 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/app_shell/widgets/desktop_drop_target.dart';
 import 'package:zap/shared/services/system/desktop/desktop_launch_selection.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
+import 'package:zap/core/theme/app_directional_icons.dart';
 
 class FileSelectionScreen extends ConsumerWidget {
   const FileSelectionScreen({super.key});
@@ -72,7 +73,7 @@ class FileSelectionScreen extends ConsumerWidget {
           appBar: AppAppBar(
             title: _HeaderTitle(controller: controller),
             leading: AppIconButton(
-              icon: Icons.arrow_back,
+              icon: AppDirectionalIcons.arrowLeft,
               tooltip: AppCopy.text('uic2954bc2'),
               onTap: () => _closeSelectionScreen(context, controller),
             ),

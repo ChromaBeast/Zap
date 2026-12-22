@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_avatar.dart';
+import 'package:zap/core/widgets/app_card.dart';
 import 'package:zap/core/widgets/app_tone_pill.dart';
 
 export 'friend_empty_icon.dart';
@@ -67,7 +68,7 @@ class FriendStatusPill extends StatelessWidget {
   }
 }
 
-/// Grouped list container: card fill, radius 20, hairline, no shadow.
+/// Grouped list container: the standard [AppCard] around its rows.
 class FriendGroupCard extends StatelessWidget {
   const FriendGroupCard({super.key, required this.children});
 
@@ -75,13 +76,8 @@ class FriendGroupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      decoration: BoxDecoration(
-        color: AppTokens.cardFor(context),
-        borderRadius: BorderRadius.circular(AppTokens.r20),
-        border: Border.all(color: AppTokens.subtleBorderFor(context)),
-      ),
       clipBehavior: Clip.antiAlias,
       child: Column(mainAxisSize: MainAxisSize.min, children: children),
     );

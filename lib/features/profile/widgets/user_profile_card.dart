@@ -2,11 +2,12 @@ import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 /// Profile hero: large avatar, Display M name, muted handle and email lines
-/// and a compact secondary "Edit" button. Stacks centred on phones and lays
-/// out as a row on wide screens, where [trailing] (e.g. log out) sits beside
-/// it.
+/// and a compact secondary "Edit" button, all start-aligned. Stacks on
+/// phones and lays out as a row on wide screens, where [trailing] (e.g. log
+/// out) sits beside it.
 class UserProfileCard extends StatelessWidget {
   final String name;
 
@@ -27,12 +28,7 @@ class UserProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppTokens.cardFor(context),
-        borderRadius: BorderRadius.circular(AppTokens.r28),
-        border: Border.all(color: AppTokens.subtleBorderFor(context)),
-      ),
+    return AppCard(
       padding: const EdgeInsets.all(AppTokens.space24),
       child: LayoutBuilder(builder: (context, constraints) {
         final wide = constraints.maxWidth >= 560;
@@ -45,17 +41,18 @@ class UserProfileCard extends StatelessWidget {
           // Phones follow Figma's "Edit profile"; the side-by-side layout
           // is too tight for the longer label at large text sizes.
           label: AppCopy.text(wide ? 'uic2c76cb1' : 'ui6c31e08c'),
-          icon: Icons.person_outline_rounded,
+          icon: LucideIcons.user,
           variant: AppButtonVariant.secondary,
           size: AppButtonSize.sm,
           onTap: onTap,
         );
         if (!wide) {
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               avatar,
               const SizedBox(height: AppTokens.space16),
-              ..._identity(context, TextAlign.center),
+              ..._identity(context, TextAlign.start),
               const SizedBox(height: AppTokens.space16),
               editButton,
             ],

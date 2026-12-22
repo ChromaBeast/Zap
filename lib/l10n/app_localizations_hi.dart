@@ -3655,7 +3655,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get uiSaveFolderWeb => 'डाउनलोड आपका ब्राउज़र सेव करता है।';
 
   @override
-  String get uiAnalyticsTitle => 'प्रोडक्ट बेहतर बनाने में हमारी मदद करें';
+  String get uiAnalyticsTitle => 'उपयोग डेटा';
 
   @override
   String get uiAnalyticsSubtitle =>

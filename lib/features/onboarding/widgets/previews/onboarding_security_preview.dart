@@ -2,6 +2,7 @@ import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/onboarding/widgets/onboarding_tone.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 /// Illustrative miniature of the "Verify nearby device" dialog.
 ///
@@ -42,7 +43,7 @@ class OnboardingSecurityPreview extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.shield_rounded, color: accentColor, size: 18),
+                    Icon(LucideIcons.shield, color: accentColor, size: 18),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
@@ -146,7 +147,7 @@ class _SecurityStatus extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.check_rounded, color: accentColor, size: 14),
+          Icon(LucideIcons.check, color: accentColor, size: 14),
           const SizedBox(width: 4),
           Text(
             AppCopy.text('uie526e4a9'),

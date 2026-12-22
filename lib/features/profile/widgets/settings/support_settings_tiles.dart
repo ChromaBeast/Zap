@@ -9,6 +9,7 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/utils/support_actions.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/profile/widgets/settings/settings_hairline_divider.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 /// Support, privacy policy, issue report and About rows.
 class SupportSettingsTiles extends StatelessWidget {
@@ -56,16 +57,16 @@ class SupportSettingsTiles extends StatelessWidget {
     return Column(
       children: [
         AppSettingsTile(
-          icon: Icons.headset_mic_outlined,
+          icon: LucideIcons.headset,
           title: AppCopy.text('uid3dc12ac'),
           subtitle: SupportActions.supportEmail,
-          trailing: Icon(Icons.copy_rounded,
+          trailing: Icon(LucideIcons.copy,
               size: 18, color: AppTokens.mutedTextFor(context)),
           onTap: SupportActions.copySupportEmail,
         ),
         const SettingsHairlineDivider(),
         AppSettingsTile(
-          icon: Icons.privacy_tip_outlined,
+          icon: LucideIcons.shield_question_mark,
           title: AppCopy.text('ui37cb16ff'),
           subtitle: AppCopy.text('ui541948d9'),
           trailing: const AppSettingsChevron(),
@@ -73,16 +74,16 @@ class SupportSettingsTiles extends StatelessWidget {
         ),
         const SettingsHairlineDivider(),
         AppSettingsTile(
-          icon: Icons.bug_report_outlined,
+          icon: LucideIcons.bug,
           title: AppCopy.text('ui51325705'),
           subtitle: AppCopy.text('uie8f636f6'),
-          trailing: Icon(Icons.open_in_new_rounded,
+          trailing: Icon(LucideIcons.external_link,
               size: 18, color: AppTokens.mutedTextFor(context)),
           onTap: () => _reportIssue(context),
         ),
         const SettingsHairlineDivider(),
         AppSettingsTile(
-          icon: Icons.info_outline_rounded,
+          icon: LucideIcons.info,
           title: AppCopy.text('uid98ffb79'),
           subtitle: AppCopy.text('uie0635379'),
           trailing: const AppSettingsChevron(),

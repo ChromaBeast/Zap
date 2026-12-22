@@ -1,6 +1,7 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 /// Row of stat cards: tone icon, Display M value, muted caption.
 class ProfileStatsRow extends StatelessWidget {
@@ -22,7 +23,7 @@ class ProfileStatsRow extends StatelessWidget {
       children: [
         Expanded(
           child: _ProfileStat(
-            icon: Icons.people_outline_rounded,
+            icon: LucideIcons.users,
             tone: dark ? AppTokens.signalPurple : AppTokens.friendStrong,
             value: '$friendCount',
             label: AppCopy.text('ui63cc7b7a'),
@@ -31,7 +32,7 @@ class ProfileStatsRow extends StatelessWidget {
         const SizedBox(width: AppTokens.space12),
         Expanded(
           child: _ProfileStat(
-            icon: Icons.desktop_windows_outlined,
+            icon: LucideIcons.monitor,
             tone: dark ? AppTokens.tealSignal : AppTokens.nearbyStrong,
             value: '$deviceCount',
             label: AppCopy.text('ui27acf320'),
@@ -40,7 +41,7 @@ class ProfileStatsRow extends StatelessWidget {
         const SizedBox(width: AppTokens.space12),
         Expanded(
           child: _ProfileStat(
-            icon: Icons.swap_horiz_rounded,
+            icon: LucideIcons.arrow_left_right,
             tone: AppTokens.accentFor(context),
             value: '$filesShared',
             label: AppCopy.text('ui58fd874f'),

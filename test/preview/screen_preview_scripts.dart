@@ -47,7 +47,7 @@ Future<void> _tapText(WidgetTester tester, String text,
 Future<void> _enterSelectMode(WidgetTester t) async {
   await t.tap(find.byIcon(LucideIcons.ellipsis).first, warnIfMissed: false);
   await _settle(t);
-  await _tapText(t, 'Select / Bulk Action');
+  await _tapText(t, 'Select');
   for (final name in ['Design review final.mp4', '12 files', 'IMG_2041.HEIC']) {
     await _tapText(t, name);
   }

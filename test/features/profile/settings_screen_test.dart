@@ -188,7 +188,7 @@ void main() {
       'Advanced connection settings',
       'Notifications',
     ],
-    'PRIVACY': ['Privacy & Discovery', 'Help us improve the product'],
+    'PRIVACY': ['Privacy & Discovery', 'Usage data'],
     'APPEARANCE': ['Theme', 'Language'],
     'ACCOUNT & HELP': [
       'Run setup checklist',

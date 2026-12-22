@@ -82,7 +82,7 @@ class FriendListTile extends StatelessWidget {
                         ),
                         if (friend.isFavorite) ...[
                           Icon(
-                            Icons.star_rounded,
+                            LucideIcons.star,
                             size: 16,
                             color: AppTokens.warningStrong,
                           ),

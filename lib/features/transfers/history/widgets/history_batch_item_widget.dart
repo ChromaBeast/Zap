@@ -9,6 +9,7 @@ import 'package:zap/features/transfers/history/widgets/history_item_widget_parts
 import 'package:zap/features/transfers/history/widgets/history_style.dart';
 import 'package:zap/features/transfers/history/widgets/transfer_proof_sheet.dart';
 import 'package:zap/shared/services/system/history/history_presentation.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class HistoryBatchItemWidget extends StatelessWidget {
   const HistoryBatchItemWidget({
@@ -45,7 +46,7 @@ class HistoryBatchItemWidget extends StatelessWidget {
           child: Row(
             children: [
               const HistoryIconTile(
-                icon: Icons.folder_outlined,
+                icon: LucideIcons.folder,
                 tone: HistoryTone.info,
               ),
               const SizedBox(width: AppTokens.space12),

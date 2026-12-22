@@ -6,6 +6,7 @@ import 'package:zap/features/transfers/shared/services/transfer/history/transfer
 import 'package:zap/shared/database/database.dart';
 import 'package:zap/shared/models/transfer_outcome.dart';
 import 'package:zap/shared/services/system/history/history_presentation.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class HistoryStatusDiagnosticCard extends StatelessWidget {
   const HistoryStatusDiagnosticCard({
@@ -103,12 +104,12 @@ class _DiagnosticIcon extends StatelessWidget {
       ),
       child: Icon(
         outcome == TransferOutcome.completed
-            ? Icons.check_circle_outline_rounded
+            ? LucideIcons.circle_check
             : (outcome == TransferOutcome.skipped
-                ? Icons.skip_next_outlined
+                ? LucideIcons.skip_forward
                 : (isCancelled
-                    ? Icons.cancel_outlined
-                    : Icons.error_outline_rounded)),
+                    ? LucideIcons.circle_x
+                    : LucideIcons.circle_exclamation_point)),
         color: fg,
         size: 22,
       ),

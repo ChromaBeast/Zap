@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
@@ -73,7 +74,7 @@ void main() {
     await mount(tester);
     await tapProfile(tester, 'Language');
     expect(find.text('Select language'), findsOneWidget);
-    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+    expect(find.byIcon(LucideIcons.circle_check), findsOneWidget);
     await tapProfile(tester, 'English');
     expect(locale.locale.value, const Locale('en'));
     expect(storage.read<String>('app.locale'), 'en');

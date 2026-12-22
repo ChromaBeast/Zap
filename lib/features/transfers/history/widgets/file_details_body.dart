@@ -23,6 +23,7 @@ import 'package:zap/shared/services/system/history/history_presentation.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 /// File details content shared by the mobile details screen and the desktop
 /// History detail pane.
@@ -146,7 +147,7 @@ class FileDetailsBody extends StatelessWidget {
       HistoryFeatureState controller, TransferHistoryMetadata? metadata) {
     final share = AppButton(
       onTap: () => _shareProof(metadata),
-      icon: Icons.ios_share_rounded,
+      icon: LucideIcons.share,
       label: AppCopy.text('ui210d68ec'),
       variant: AppButtonVariant.secondary,
     );
@@ -154,7 +155,7 @@ class FileDetailsBody extends StatelessWidget {
       onTap: () async {
         await controller.resendEntry(item);
       },
-      icon: Icons.refresh_rounded,
+      icon: LucideIcons.refresh_cw,
       label: AppCopy.text('ui2514b55c'),
       variant: AppButtonVariant.primary,
     );
