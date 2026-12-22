@@ -1,0 +1,6 @@
+• Buttons and fields stay above the keyboard
+• Long names no longer overflow
+• Clearer pressed states, status bar and dates
+• Refreshed colours and app icon
+• Fixed a crash in nearby discovery
+• Fixed repeated permission prompts after denying nearby access

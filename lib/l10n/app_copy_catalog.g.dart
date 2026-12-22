@@ -2190,7 +2190,7 @@ const _appCopySourceKeys = <String, String>{
   "Saving to Downloads/Zap (managed by Android)": 'uiSaveFolderAndroid',
   "Choose default receive folder": 'uiChooseDefaultReceiveFolder',
   "Downloads are saved by your browser.": 'uiSaveFolderWeb',
-  "Help us improve the product": 'uiAnalyticsTitle',
+  "Usage data": 'uiAnalyticsTitle',
   "Share anonymous connection and performance data": 'uiAnalyticsSubtitle',
   "Could not save update preference. Please try again.": 'uiUpdatePreferenceSaveFailed',
   "People can now find you by username": 'uiDiscoveryOn',
