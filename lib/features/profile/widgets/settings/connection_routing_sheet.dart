@@ -18,11 +18,20 @@ class ConnectionRoutingSheet extends StatefulWidget {
   const ConnectionRoutingSheet({super.key});
 
   static Future<void> show(BuildContext context) {
+    final form = GlobalKey<_ConnectionRoutingSheetState>();
     return AppBottomSheet.show<void>(
       context: context,
       title: AppCopy.text('uib66ebd5a'),
       isScrollControlled: true,
-      child: const ConnectionRoutingSheet(),
+      // Pinned under the scrolling form so the keyboard never covers it.
+      actions: [
+        AppButton(
+          label: AppCopy.text('ui61efb279'),
+          onTap: () => form.currentState?._save(),
+          fullWidth: true,
+        ),
+      ],
+      child: ConnectionRoutingSheet(key: form),
     );
   }
 
@@ -78,12 +87,6 @@ class _ConnectionRoutingSheetState extends State<ConnectionRoutingSheet> {
           label: AppCopy.text('uieaa9a274'),
           hint: AppCopy.text('ui71c0f1f0'),
           controller: _iceController,
-        ),
-        const SizedBox(height: AppTokens.space24),
-        AppButton(
-          label: AppCopy.text('ui61efb279'),
-          onTap: _save,
-          fullWidth: true,
         ),
       ],
     );

@@ -2,7 +2,9 @@ import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/widgets/app_toast.dart';
+import 'package:zap/core/widgets/keyboard_safe_target.dart';
 import 'package:zap/features/auth/services/account_handle_service.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/auth/utils/auth_feedback_messages.dart';
@@ -35,6 +37,7 @@ class _SignupFormState extends State<SignupForm> {
   final _confirmFocus = FocusNode();
   final _formKey = GlobalKey<FormState>();
   final _confirmKey = GlobalKey<FormFieldState<String>>();
+  final _actionsKey = GlobalKey();
   final _strength = ValueNotifier<double>(0);
   bool _isLoading = false,
       _agreeTerms = false,
@@ -86,6 +89,28 @@ class _SignupFormState extends State<SignupForm> {
     if (mounted && _handleAvailable != available) {
       setState(() => _handleAvailable = available);
     }
+  }
+
+  /// Done on the last field: with the terms box unticked, show the field
+  /// errors and bring the box into view instead of a toast about a box the
+  /// keyboard hides.
+  void _onLastFieldSubmitted() {
+    if (_agreeTerms) {
+      _handleSignup();
+    } else {
+      _formKey.currentState?.validate();
+    }
+    // Either way the errors may push the actions down, so bring them back.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final actions = _actionsKey.currentContext;
+      if (actions == null || !actions.mounted) return;
+      Scrollable.ensureVisible(
+        actions,
+        duration: AppMotion.moveFor(actions, AppMotion.normal),
+        curve: AppMotion.ease,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
   }
 
   Future<void> _handleSignup() async {
@@ -170,15 +195,19 @@ class _SignupFormState extends State<SignupForm> {
               confirmFocus: _confirmFocus,
               confirmKey: _confirmKey,
               strength: _strength,
-              onSubmit: _handleSignup,
+              onSubmit: _onLastFieldSubmitted,
             ),
             const SizedBox(height: 14),
-            SignupActions(
-              agreeTerms: _agreeTerms,
-              onAgreeTermsChanged: (v) => setState(() => _agreeTerms = v),
-              isLoading: _isLoading,
-              canSubmit: _handleAvailable,
-              onSubmit: _handleSignup,
+            KeyboardSafeTarget(
+              focusNode: _confirmFocus,
+              child: SignupActions(
+                key: _actionsKey,
+                agreeTerms: _agreeTerms,
+                onAgreeTermsChanged: (v) => setState(() => _agreeTerms = v),
+                isLoading: _isLoading,
+                canSubmit: _handleAvailable,
+                onSubmit: _handleSignup,
+              ),
             ),
           ],
         ),
