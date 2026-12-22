@@ -147,13 +147,7 @@ class _ProfileBodyState extends State<_ProfileBody> {
   Widget build(BuildContext context) {
     return AppSignalBuilder(() {
       final user = widget.authService.user;
-      // The stored name; "Zap user" is only shown, never saved back. Older
-      // builds could save the placeholder itself, so treat it as no name.
-      final storedName = user?.displayName?.trim() ?? '';
-      final savedName = storedName == 'Zap user' ||
-              storedName == AppCopy.text('uiZapUser')
-          ? ''
-          : storedName;
+      final savedName = _savedDisplayName(user?.displayName);
       final userEmail = user?.email ?? '';
       final handle = _handle;
       final details = [
@@ -228,4 +222,13 @@ class _ProfileBodyState extends State<_ProfileBody> {
       );
     });
   }
+}
+
+/// The stored name; "Zap user" is only shown, never saved back. Older builds
+/// could save that placeholder itself, so it counts as no name.
+String _savedDisplayName(String? raw) {
+  final name = raw?.trim() ?? '';
+  final isPlaceholder =
+      name == 'Zap user' || name == AppCopy.text('uiZapUser');
+  return isPlaceholder ? '' : name;
 }
