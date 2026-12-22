@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_list_tile.dart';
 import 'package:zap/core/widgets/app_toggle.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_directional_icons.dart';
 
 /// Settings row for grouped lists: 40px icon tile, 15/600 title, 13 muted

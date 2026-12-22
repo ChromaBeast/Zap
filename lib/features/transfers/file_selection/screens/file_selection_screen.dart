@@ -17,7 +17,6 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/app_shell/widgets/desktop_drop_target.dart';
 import 'package:zap/shared/services/system/desktop/desktop_launch_selection.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_directional_icons.dart';
 
 class FileSelectionScreen extends ConsumerWidget {
