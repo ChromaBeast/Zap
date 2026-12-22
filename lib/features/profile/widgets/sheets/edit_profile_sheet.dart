@@ -19,11 +19,15 @@ class EditProfileSheet extends StatefulWidget {
 
   static Future<void> show(
       BuildContext context, String currentName, String? currentPhotoUrl) {
+    final form = GlobalKey<_EditProfileSheetState>();
     return AppBottomSheet.show<void>(
       context: context,
       title: AppCopy.text('ui6c31e08c'),
       isScrollControlled: true,
+      // Pinned under the scrolling form so the keyboard never covers it.
+      actions: [_SaveAction(form: form)],
       child: EditProfileSheet(
+        key: form,
         currentName: currentName,
         currentPhotoUrl: currentPhotoUrl,
       ),
@@ -38,7 +42,6 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
   late final TextEditingController _nameController;
   String _selectedAvatar = 'assets/avatars/avatar_robot.png';
   String _selectedBg = 'purple';
-  bool _isLoading = false;
 
   final List<String> _avatars = const [
     'assets/avatars/avatar_robot.png',
@@ -81,7 +84,6 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
       return;
     }
 
-    setState(() => _isLoading = true);
     try {
       final authService = Zap.find<AuthService>();
       final newPhotoUrl = '$_selectedAvatar?bg=$_selectedBg';
@@ -96,8 +98,6 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     } catch (e) {
       AppToast.error(AppCopy.text('uia2efbfb7'),
           detail: ErrorFeedbackMapper.toastDetail(e));
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -156,15 +156,40 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
           selectedBg: _selectedBg,
           onSelectedBgChanged: (value) => setState(() => _selectedBg = value),
         ),
-        const SizedBox(height: AppTokens.space32),
-        AppButton(
-          label: AppCopy.text('ui61efb279'),
-          isLoading: _isLoading,
-          fullWidth: true,
-          onTap: _save,
-        ),
-        const SizedBox(height: AppTokens.space8),
       ],
+    );
+  }
+}
+
+/// Save, in the sheet's pinned actions row. It reaches the form through
+/// [form] and shows its own spinner while the save runs.
+class _SaveAction extends StatefulWidget {
+  const _SaveAction({required this.form});
+
+  final GlobalKey<_EditProfileSheetState> form;
+
+  @override
+  State<_SaveAction> createState() => _SaveActionState();
+}
+
+class _SaveActionState extends State<_SaveAction> {
+  bool _saving = false;
+
+  Future<void> _onTap() async {
+    final form = widget.form.currentState;
+    if (form == null) return;
+    setState(() => _saving = true);
+    await form._save();
+    if (mounted) setState(() => _saving = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppButton(
+      label: AppCopy.text('ui61efb279'),
+      isLoading: _saving,
+      fullWidth: true,
+      onTap: _onTap,
     );
   }
 }

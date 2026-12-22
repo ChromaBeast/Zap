@@ -15,6 +15,7 @@ import 'package:zap/features/auth/widgets/auth_or_divider.dart';
 import 'package:zap/features/auth/widgets/auth_shell.dart';
 import 'package:zap/features/auth/widgets/auth_text_field.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/widgets/keyboard_safe_target.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -111,10 +112,13 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               // The Remember me row is a 48dp target, so less gap is needed.
               const SizedBox(height: AppTokens.space16),
-              AuthButton(
-                label: AppCopy.text('ui744be623'),
-                isLoading: _isLoading,
-                onTap: _handleLogin,
+              KeyboardSafeTarget(
+                focusNode: _passwordFocus,
+                child: AuthButton(
+                  label: AppCopy.text('ui744be623'),
+                  isLoading: _isLoading,
+                  onTap: _handleLogin,
+                ),
               ),
               const SizedBox(height: AppTokens.space16),
               const AuthOrDivider(),

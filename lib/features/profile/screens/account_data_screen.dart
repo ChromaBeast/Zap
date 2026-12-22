@@ -69,59 +69,61 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
       context: context,
       title: AppCopy.text('ui76a85421'),
       isScrollControlled: true,
-      child: StatefulBuilder(
-        builder: (context, setSheetState) {
-          final phraseMatches =
-              _deletePhraseMatches(_deletePhraseController.text, deletePhrase);
-          final hasPassword = _passwordController.text.isNotEmpty;
-          final canDelete = phraseMatches && hasPassword && !_isBusy;
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                AppCopy.text('uiDeleteAccountConfirmBody', [deletePhrase]),
-                style: AppTokens.body
-                    .copyWith(color: AppTokens.mutedTextFor(context)),
-              ),
-              const SizedBox(height: AppTokens.space16),
-              AppTextField(
-                label: AppCopy.text('ui5a7b4d74'),
-                hint: AppCopy.text('uiTypePhrase', [deletePhrase]),
-                controller: _deletePhraseController,
-                onChanged: (_) => setSheetState(() {}),
-              ),
-              const SizedBox(height: AppTokens.space16),
-              AppTextField(
-                label: AppCopy.text('ui5ad9dc20'),
-                hint: AppCopy.text('ui7b5830fd'),
-                obscure: true,
-                controller: _passwordController,
-                onChanged: (_) => setSheetState(() {}),
-              ),
-              const SizedBox(height: AppTokens.space24),
-              AppButton(
-                label: AppCopy.text('uid8100383'),
-                variant: AppButtonVariant.destructive,
-                fullWidth: true,
-                isLoading: _isBusy,
-                onTap: canDelete
-                    ? () async {
-                        Navigator.pop(context);
-                        await _deleteAccount(email, _passwordController.text);
-                      }
-                    : null,
-              ),
-              const SizedBox(height: AppTokens.space8),
-              AppButton(
-                label: AppCopy.text('ui35afca3b'),
-                variant: AppButtonVariant.ghost,
-                fullWidth: true,
-                onTap: () => Navigator.pop(context),
-              ),
-            ],
-          );
-        },
+      // Pinned under the fields so the keyboard never covers the buttons.
+      actions: [
+        ListenableBuilder(
+          listenable:
+              Listenable.merge([_deletePhraseController, _passwordController]),
+          builder: (context, _) {
+            final canDelete = _deletePhraseMatches(
+                    _deletePhraseController.text, deletePhrase) &&
+                _passwordController.text.isNotEmpty &&
+                !_isBusy;
+            return AppButton(
+              label: AppCopy.text('uid8100383'),
+              variant: AppButtonVariant.destructive,
+              fullWidth: true,
+              isLoading: _isBusy,
+              onTap: canDelete
+                  ? () async {
+                      Navigator.pop(context);
+                      await _deleteAccount(email, _passwordController.text);
+                    }
+                  : null,
+            );
+          },
+        ),
+        Builder(
+          builder: (context) => AppButton(
+            label: AppCopy.text('ui35afca3b'),
+            variant: AppButtonVariant.ghost,
+            fullWidth: true,
+            onTap: () => Navigator.pop(context),
+          ),
+        ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            AppCopy.text('uiDeleteAccountConfirmBody', [deletePhrase]),
+            style:
+                AppTokens.body.copyWith(color: AppTokens.mutedTextFor(context)),
+          ),
+          const SizedBox(height: AppTokens.space16),
+          AppTextField(
+            label: AppCopy.text('ui5a7b4d74'),
+            hint: AppCopy.text('uiTypePhrase', [deletePhrase]),
+            controller: _deletePhraseController,
+          ),
+          const SizedBox(height: AppTokens.space16),
+          AppTextField(
+            label: AppCopy.text('ui5ad9dc20'),
+            hint: AppCopy.text('ui7b5830fd'),
+            obscure: true,
+            controller: _passwordController,
+          ),
+        ],
       ),
     );
   }
