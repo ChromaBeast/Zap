@@ -63,6 +63,8 @@ class AppBottomSheet extends StatelessWidget {
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: isScrollControlled,
+      // A tall sheet with the keyboard up must stop below the status bar.
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (context) => TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
