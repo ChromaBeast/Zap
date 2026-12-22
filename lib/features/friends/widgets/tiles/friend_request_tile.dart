@@ -52,7 +52,9 @@ class FriendRequestTile extends StatelessWidget {
                   titleMaxLines: 2,
                 ),
                 const SizedBox(height: AppTokens.space8),
-                Row(
+                Wrap(
+                  spacing: AppTokens.space4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     FriendTonalButton(
                       label: AppCopy.text('ui50b26149'),
