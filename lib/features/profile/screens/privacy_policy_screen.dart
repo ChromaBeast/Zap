@@ -4,6 +4,7 @@ import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/services/privacy_policy_repository.dart';
 import 'package:zap/features/profile/utils/support_actions.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class PrivacyPolicyScreen extends StatefulWidget {
   final PrivacyPolicyRepository? repository;
@@ -63,7 +64,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
             )
           else
             AppIconButton(
-              icon: Icons.refresh_rounded,
+              icon: LucideIcons.refresh_cw,
               tooltip: AppCopy.text('ui70ad7706'),
               onTap: _refreshPolicy,
             ),
@@ -132,7 +133,7 @@ class _ContactCard extends StatelessWidget {
           const SizedBox(height: AppTokens.space16),
           AppButton(
             label: AppCopy.text('uif6458364'),
-            icon: Icons.copy_rounded,
+            icon: LucideIcons.copy,
             variant: AppButtonVariant.secondary,
             onTap: SupportActions.copySupportEmail,
           ),

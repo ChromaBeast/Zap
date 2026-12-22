@@ -3650,7 +3650,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get uiSaveFolderWeb => 'İndirmeleri tarayıcınız kaydeder.';
 
   @override
-  String get uiAnalyticsTitle => 'Ürünü geliştirmemize yardım edin';
+  String get uiAnalyticsTitle => 'Kullanım verileri';
 
   @override
   String get uiAnalyticsSubtitle =>

@@ -1,16 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class DeterministicAvatarIcon {
   static const List<IconData> _icons = [
-    Icons.bolt_rounded,
-    Icons.flash_on_rounded,
-    Icons.hub_rounded,
-    Icons.wifi_tethering_rounded,
-    Icons.rocket_launch_rounded,
-    Icons.auto_awesome_rounded,
-    Icons.handyman_rounded,
-    Icons.memory_rounded,
+    LucideIcons.zap,
+    LucideIcons.sparkle,
+    LucideIcons.network,
+    LucideIcons.radio_tower,
+    LucideIcons.rocket,
+    LucideIcons.sparkles,
+    LucideIcons.wrench,
+    LucideIcons.cpu,
   ];
 
   static IconData resolve({
@@ -61,7 +62,6 @@ class DeterministicAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = AppTokens.isDark(context);
     final resolvedIcon = DeterministicAvatarIcon.resolve(
       uid: uid,
       email: email,
@@ -72,14 +72,14 @@ class DeterministicAvatar extends StatelessWidget {
       height: radius * 2,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        // Same soft friend tint as AppAvatar initials (Figma "Avatar").
-        color: AppTokens.friendTintFor(context),
+        // Same neutral fill as AppAvatar initials.
+        color: AppTokens.elevatedFor(context),
       ),
       alignment: Alignment.center,
       child: Icon(
         resolvedIcon,
         size: iconSize ?? radius * 0.78,
-        color: dark ? AppTokens.signalPurple : AppTokens.friendStrong,
+        color: AppTokens.textFor(context),
       ),
     );
 

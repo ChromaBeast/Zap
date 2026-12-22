@@ -12,6 +12,7 @@ import 'package:zap/features/profile/widgets/settings/connection_settings_tile.d
 import 'package:zap/features/profile/widgets/settings/notifications_settings_card.dart';
 import 'package:zap/features/profile/widgets/settings/settings_hairline_divider.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class TransfersSettingsCard extends ConsumerStatefulWidget {
   const TransfersSettingsCard({super.key});
@@ -85,7 +86,7 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
       child: Column(
         children: [
           AppListTile(
-            leading: const AppSettingsIconTile(icon: Icons.folder_open_rounded),
+            leading: const AppSettingsIconTile(icon: LucideIcons.folder_open),
             title: AppCopy.text('ui9ccbf986'),
             subtitle: PlatformDetector.isWeb
                 ? AppCopy.text('uiSaveFolderWeb')
@@ -113,7 +114,7 @@ class _TransfersSettingsCardState extends ConsumerState<TransfersSettingsCard> {
           ],
           const SettingsHairlineDivider(inset: false),
           AppSettingsTile.toggle(
-            icon: Icons.verified_user_outlined,
+            icon: LucideIcons.shield_check,
             title: AppCopy.text('ui509b7286'),
             subtitle: AppCopy.text('uieeb2e737'),
             value: autoAccept,
@@ -163,7 +164,7 @@ class _DuplicateHandlingTile extends StatelessWidget {
           PopupMenuItem(value: p, child: Text(p.label)),
       ],
       child: AppSettingsTile(
-        icon: Icons.file_copy_rounded,
+        icon: LucideIcons.files,
         title: AppCopy.text('uie1eb1c2f'),
         subtitle: policy.label,
         trailing: const AppSettingsChevron(),

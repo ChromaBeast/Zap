@@ -13,6 +13,7 @@ import 'package:zap/shared/services/system/history/history_presentation.dart';
 import 'package:zap/shared/utils/file_type_utils.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/features/transfers/history/widgets/file_preview_context_menu.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 enum _HistoryItemAction {
   details,
@@ -98,7 +99,7 @@ class HistoryItemWidget extends StatelessWidget {
                   padding: EdgeInsets.zero,
                   iconSize: 20,
                   constraints: const BoxConstraints(minWidth: 180),
-                  icon: Icon(Icons.more_vert_rounded, color: subtitleColor),
+                  icon: Icon(LucideIcons.ellipsis_vertical, color: subtitleColor),
                   color: AppTokens.elevatedSurfaceFor(context),
                   elevation: 2,
                   shape: RoundedRectangleBorder(
@@ -159,7 +160,7 @@ class HistoryItemWidget extends StatelessWidget {
       if (hasFile)
         PopupMenuItem(
           value: _HistoryItemAction.deleteFile,
-          child: Text(AppCopy.text('uiade3b28d')),
+          child: Text(AppCopy.text('ui5797ea6a')),
         ),
     ];
   }

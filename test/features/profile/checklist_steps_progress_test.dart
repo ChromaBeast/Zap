@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/features/profile/models/setup_item.dart';
 import 'package:zap/features/profile/widgets/checklist/checklist_steps.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 SetupItem _item(String title, {required bool complete}) => SetupItem(
       title: title,
@@ -59,7 +60,7 @@ void main() {
           ],
           theme);
       expect(find.byKey(const ValueKey('checklist-segment-0')), findsNothing);
-      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+      expect(find.byIcon(LucideIcons.circle_check), findsOneWidget);
     });
   }
 }

@@ -6,6 +6,7 @@ import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_file_grouping.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_file_tile.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_models.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 /// A collapsible folder group header with child file tiles.
 class TransferAcceptFolderGroup extends StatefulWidget {
@@ -114,7 +115,7 @@ class _FolderHeader extends StatelessWidget {
               onChanged: (_) => onToggleSelect(),
             ),
             Icon(
-              expanded ? Icons.folder_open : Icons.folder,
+              expanded ? LucideIcons.folder_open : LucideIcons.folder,
               size: 20,
               color: AppTokens.accentFor(context),
             ),
@@ -150,7 +151,7 @@ class _FolderHeader extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Icon(
-              expanded ? Icons.expand_less : Icons.expand_more,
+              expanded ? LucideIcons.chevron_up : LucideIcons.chevron_down,
               size: 18,
               color: subtitleColor,
             ),

@@ -11,6 +11,7 @@ import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/widgets/surfaces/bottom_sheet_drag_handle.dart';
 import 'package:zap/app/routes/app_routes.dart';
 import 'package:zap/core/widgets/widgets.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class TransferProofSheet extends StatelessWidget {
   const TransferProofSheet({
@@ -147,8 +148,8 @@ class TransferProofSheet extends StatelessWidget {
             ),
             child: Icon(
               isFailed
-                  ? Icons.error_outline_rounded
-                  : Icons.check_circle_outline_rounded,
+                  ? LucideIcons.circle_exclamation_point
+                  : LucideIcons.circle_check,
               color: tone.fg(context),
               size: 30,
             ),

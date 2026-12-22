@@ -13,6 +13,7 @@ import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/utils/platform_detector.dart';
 import 'package:zap/app/routes/app_routes.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class SetupChecklistScreen extends StatefulWidget {
   const SetupChecklistScreen({super.key});
@@ -82,7 +83,7 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen>
       title: AppCopy.text('uia0c93121'),
       subtitle: AppCopy.text('ui6a53f14d'),
       complete: _status.storageGranted,
-      icon: Icons.folder_open_rounded,
+      icon: LucideIcons.folder_open,
       action: () async {
         await _permissions.requestStoragePermissions();
         await _refresh();
@@ -93,7 +94,7 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen>
         title: AppCopy.text('ui1684f7fd'),
         subtitle: AppCopy.text('uibb8748ee'),
         complete: _status.cameraGranted,
-        icon: Icons.qr_code_scanner_rounded,
+        icon: LucideIcons.scan_qr_code,
         action: () async {
           if (PlatformDetector.isWeb) {
             await Zap.toNamed(AppRoutes.scanQr);
@@ -108,7 +109,7 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen>
         title: AppCopy.text('uiSetupNearbyTitle'),
         subtitle: NearbyPermissions.describe(_status.nearbyBlocker),
         complete: _status.nearbyReady,
-        icon: Icons.bluetooth_searching_rounded,
+        icon: LucideIcons.bluetooth_searching,
         action: _fixNearby,
       ),
     if (_status.showsNotifications)
@@ -116,7 +117,7 @@ class _SetupChecklistScreenState extends State<SetupChecklistScreen>
         title: AppCopy.text('uied8c0511'),
         subtitle: AppCopy.text('ui8693f92b'),
         complete: _status.notificationsGranted,
-        icon: Icons.notifications_active_rounded,
+        icon: LucideIcons.bell_ring,
         action: () async {
           await _permissions.requestNotificationPermission();
           await _refresh();

@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_list_tile.dart';
 import 'package:zap/core/widgets/app_toggle.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:zap/core/theme/app_directional_icons.dart';
 
 /// Settings row for grouped lists: 40px icon tile, 15/600 title, 13 muted
 /// subtitle and a trailing control (a chevron when tappable by default).
@@ -97,7 +99,7 @@ class AppSettingsChevron extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Icon(
-      Icons.chevron_right_rounded,
+      AppDirectionalIcons.chevronRight,
       size: 20,
       color: AppTokens.mutedTextFor(context),
     );

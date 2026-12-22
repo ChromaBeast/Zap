@@ -25,7 +25,7 @@ void main() {
 
     await tester.enterText(find.byType(EditableText).at(0), ' me@zap.test ');
     await tester.enterText(find.byType(EditableText).at(1), ' pass word ');
-    await tester.tap(find.text('Sign in'));
+    await tester.tap(find.text('Sign in').last);
     await tester.pumpAndSettle();
 
     expect(firebaseAuth.email, 'me@zap.test');

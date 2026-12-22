@@ -2,6 +2,8 @@ import 'package:zap/l10n/app_copy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/features/onboarding/widgets/onboarding_tone.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:zap/core/theme/app_directional_icons.dart';
 
 /// Authentic nearby device discovery mockup inside the hero card.
 class OnboardingDiscoveryPreview extends StatelessWidget {
@@ -65,7 +67,7 @@ class _PrimaryDeviceCard extends StatelessWidget {
               color: accentColor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(Icons.laptop_mac_rounded, color: accentColor, size: 20),
+            child: Icon(LucideIcons.laptop, color: accentColor, size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -111,7 +113,7 @@ class _PrimaryDeviceCard extends StatelessWidget {
               ],
             ),
           ),
-          Icon(Icons.chevron_right_rounded,
+          Icon(AppDirectionalIcons.chevronRight,
               size: 20, color: AppTokens.mutedTextFor(context)),
         ],
       ),
@@ -143,7 +145,7 @@ class _SecondaryDeviceCard extends StatelessWidget {
               color: AppTokens.signalPurple.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.smartphone_rounded,
+            child: const Icon(LucideIcons.smartphone,
                 color: AppTokens.signalPurple, size: 20),
           ),
           const SizedBox(width: 12),

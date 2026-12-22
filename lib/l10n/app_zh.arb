@@ -1097,7 +1097,7 @@
   "uiSaveFolderAndroid": "保存到 Downloads/Zap（由 Android 管理）",
   "uiChooseDefaultReceiveFolder": "选择默认接收文件夹",
   "uiSaveFolderWeb": "下载内容由浏览器保存。",
-  "uiAnalyticsTitle": "帮助我们改进产品",
+  "uiAnalyticsTitle": "使用数据",
   "uiAnalyticsSubtitle": "共享匿名的连接和性能数据",
   "uiUpdatePreferenceSaveFailed": "无法保存更新偏好，请重试。",
   "uiDiscoveryOn": "现在别人可以通过用户名找到你",

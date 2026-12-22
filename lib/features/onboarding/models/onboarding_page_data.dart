@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zap/shared/utils/platform_detector.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/l10n/app_localizations.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 enum OnboardingStepKind { discover, transfer, verified }
 
@@ -62,7 +63,7 @@ OnboardingPageData _discoverPage(AppLocalizations? l10n) {
     badges: [
       OnboardingBadgeInfo(
         label: AppCopy.text('uiecaa0a37'),
-        icon: Icons.flash_on_rounded,
+        icon: LucideIcons.zap,
         alignment: Alignment(-1.02, -0.82),
         floatPhase: 0.0,
       ),
@@ -70,13 +71,13 @@ OnboardingPageData _discoverPage(AppLocalizations? l10n) {
         label: PlatformDetector.isWeb
             ? AppCopy.text('uibc3b88aa')
             : AppCopy.text('ui3b47703b'),
-        icon: Icons.wifi_rounded,
+        icon: LucideIcons.wifi,
         alignment: Alignment(1.02, -0.62),
         floatPhase: 0.5,
       ),
       OnboardingBadgeInfo(
         label: AppCopy.text('ui91174e97'),
-        icon: Icons.devices_rounded,
+        icon: LucideIcons.monitor_smartphone,
         alignment: Alignment(0.92, 0.82),
         floatPhase: 0.25,
       ),
@@ -101,13 +102,13 @@ OnboardingPageData _transferPage(AppLocalizations? l10n) {
         ? [
             OnboardingBadgeInfo(
               label: AppCopy.text('ui9cc40c3b'),
-              icon: Icons.cloud_off_rounded,
+              icon: LucideIcons.cloud_off,
               alignment: Alignment(-1.02, -0.82),
               floatPhase: 0.1,
             ),
             OnboardingBadgeInfo(
               label: AppCopy.text('uibc3b88aa'),
-              icon: Icons.public_rounded,
+              icon: LucideIcons.globe,
               alignment: Alignment(0.92, 0.82),
               floatPhase: 0.3,
             ),
@@ -117,19 +118,19 @@ OnboardingPageData _transferPage(AppLocalizations? l10n) {
             // sends have no size cap; internet sends stop at 2 GB.
             OnboardingBadgeInfo(
               label: AppCopy.text('ui5f618668'),
-              icon: Icons.all_inclusive_rounded,
+              icon: LucideIcons.infinity,
               alignment: Alignment(-1.02, -0.82),
               floatPhase: 0.1,
             ),
             OnboardingBadgeInfo(
               label: AppCopy.text('uibc3af3b2'),
-              icon: Icons.wifi_off_rounded,
+              icon: LucideIcons.wifi_off,
               alignment: Alignment(1.02, -0.62),
               floatPhase: 0.6,
             ),
             OnboardingBadgeInfo(
               label: AppCopy.text('uib91101a3'),
-              icon: Icons.public_rounded,
+              icon: LucideIcons.globe,
               alignment: Alignment(0.92, 0.82),
               floatPhase: 0.3,
             ),
@@ -148,19 +149,19 @@ OnboardingPageData _verifyPage(AppLocalizations? l10n) {
     badges: [
       OnboardingBadgeInfo(
         label: AppCopy.text('uia7f835fc'),
-        icon: Icons.lock_outline_rounded,
+        icon: LucideIcons.lock,
         alignment: Alignment(-1.02, -0.82),
         floatPhase: 0.3,
       ),
       OnboardingBadgeInfo(
         label: AppCopy.text('ui15661eb9'),
-        icon: Icons.shield_outlined,
+        icon: LucideIcons.shield,
         alignment: Alignment(1.02, -0.62),
         floatPhase: 0.8,
       ),
       OnboardingBadgeInfo(
         label: AppCopy.text('ui4265a5f2'),
-        icon: Icons.link_rounded,
+        icon: LucideIcons.link,
         alignment: Alignment(0.92, 0.82),
         floatPhase: 0.1,
       ),

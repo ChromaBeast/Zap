@@ -4,6 +4,7 @@ import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_bottom_sheet.dart';
 import 'package:zap/core/widgets/app_button.dart';
+import 'package:zap/core/widgets/app_card.dart';
 import 'package:zap/features/friends/controllers/friends_feature_state.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/widgets/sheets/friend_detail_actions.dart';
@@ -50,7 +51,7 @@ class _FriendDetailSheetState extends State<FriendDetailSheet> {
     final isFavorite = _friend.isFavorite;
     return [
       FriendDetailAction(
-        icon: isFavorite ? Icons.star_rounded : LucideIcons.circle_check,
+        icon: isFavorite ? LucideIcons.star_off : LucideIcons.star,
         label: isFavorite
             ? AppCopy.text('ui95ed8147')
             : AppCopy.text('ui90dc84ec'),
@@ -101,7 +102,7 @@ class _FriendDetailSheetState extends State<FriendDetailSheet> {
         ? _friend.friendDisplayName.trim()
         : _friend.friendEmail;
     final identity = Wrap(
-      alignment: widget.pane ? WrapAlignment.start : WrapAlignment.center,
+      alignment: WrapAlignment.start,
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 8,
       runSpacing: 4,
@@ -123,7 +124,7 @@ class _FriendDetailSheetState extends State<FriendDetailSheet> {
     );
     final nameText = Text(
       name,
-      textAlign: widget.pane ? TextAlign.start : TextAlign.center,
+      textAlign: TextAlign.start,
       style: AppTokens.displayMd.copyWith(
         fontSize: widget.pane ? 24 : 22,
         fontWeight: FontWeight.w700,
@@ -143,7 +144,7 @@ class _FriendDetailSheetState extends State<FriendDetailSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(child: avatar),
+        Align(alignment: AlignmentDirectional.centerStart, child: avatar),
         const SizedBox(height: AppTokens.space16),
         nameText,
         const SizedBox(height: AppTokens.space8),
@@ -167,13 +168,8 @@ class _FriendDetailSheetState extends State<FriendDetailSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
+        AppCard(
           padding: const EdgeInsets.all(AppTokens.space24),
-          decoration: BoxDecoration(
-            color: AppTokens.cardFor(context),
-            borderRadius: BorderRadius.circular(AppTokens.r28),
-            border: Border.all(color: AppTokens.subtleBorderFor(context)),
-          ),
           child: LayoutBuilder(builder: (context, constraints) {
             final inline = constraints.maxWidth >= 560;
             final header = Row(

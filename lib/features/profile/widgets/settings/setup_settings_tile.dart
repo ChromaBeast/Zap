@@ -7,6 +7,7 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/services/setup_checklist_status.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 /// The setup-checklist row with its progress, in the Account & help group.
 class SetupSettingsTile extends StatefulWidget {
@@ -40,7 +41,7 @@ class _SetupSettingsTileState extends State<SetupSettingsTile> {
   @override
   Widget build(BuildContext context) {
     return AppSettingsTile(
-      icon: Icons.checklist_rounded,
+      icon: LucideIcons.list_checks,
       title: AppCopy.text('ui65f50b6b'),
       subtitle: AppCopy.text('uia2e83a6c'),
       // A static count reads as status; a tiny partial ring looked like a
@@ -53,7 +54,7 @@ class _SetupSettingsTileState extends State<SetupSettingsTile> {
         excludeSemantics: true,
         child: _completeSteps >= _totalSteps
             ? Icon(
-                Icons.check_circle_rounded,
+                LucideIcons.circle_check,
                 size: 20,
                 color: AppTokens.successFor(context),
               )

@@ -6,6 +6,7 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/profile/widgets/settings/settings_hairline_divider.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 /// Account data and password-reset rows.
 class AccountSettingsTiles extends StatelessWidget {
@@ -38,7 +39,7 @@ class AccountSettingsTiles extends StatelessWidget {
     return Column(
       children: [
         AppSettingsTile(
-          icon: Icons.badge_outlined,
+          icon: LucideIcons.id_card,
           title: AppCopy.text('ui54d2ca80'),
           subtitle: AppCopy.text('uia4b2c4d7'),
           trailing: const AppSettingsChevron(),
@@ -47,7 +48,7 @@ class AccountSettingsTiles extends StatelessWidget {
         if (email.isNotEmpty) ...[
           const SettingsHairlineDivider(),
           AppSettingsTile(
-            icon: Icons.lock_reset_rounded,
+            icon: LucideIcons.rotate_ccw_key,
             title: AppCopy.text('ui679a51e9'),
             subtitle: AppCopy.text('ui6d09e012', [(email).toString()]),
             onTap: () => _sendPasswordReset(context, email),

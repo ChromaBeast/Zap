@@ -11,6 +11,7 @@ import 'package:zap/shared/state/zap.dart';
 
 import '../../../shared/get_storage_test_support.dart';
 import '../profile_test_support.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 void main() {
   late GetStorage storage;
@@ -73,7 +74,7 @@ void main() {
     await mount(tester);
     await tapProfile(tester, 'Language');
     expect(find.text('Select language'), findsOneWidget);
-    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+    expect(find.byIcon(LucideIcons.circle_check), findsOneWidget);
     await tapProfile(tester, 'English');
     expect(locale.locale.value, const Locale('en'));
     expect(storage.read<String>('app.locale'), 'en');

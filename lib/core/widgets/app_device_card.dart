@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_pressable.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:zap/core/theme/app_directional_icons.dart';
 
 class AppDeviceCard extends StatelessWidget {
   final String name;
@@ -184,7 +186,7 @@ class _DeviceCardSurface extends StatelessWidget {
               name: name,
               meta: meta,
             )),
-            Icon(Icons.chevron_right,
+            Icon(AppDirectionalIcons.chevronRight,
                 size: 20, color: AppTokens.mutedTextFor(context)),
           ],
         ),

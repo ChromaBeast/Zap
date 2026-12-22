@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/transfers/shared/services/share/share_content_service.dart';
 import 'package:zap/shared/models/share_content_kind.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class ShareContentPreview extends StatefulWidget {
   const ShareContentPreview(
@@ -31,7 +32,7 @@ class _ShareContentPreviewState extends State<ShareContentPreview> {
           const SizedBox(height: 12),
           Wrap(spacing: 12, children: [
             FilledButton.icon(
-                icon: const Icon(Icons.copy),
+                icon: const Icon(LucideIcons.copy),
                 label: Text(AppCopy.text('ui658f3664')),
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: text));
@@ -40,7 +41,7 @@ class _ShareContentPreviewState extends State<ShareContentPreview> {
             if (widget.kind == ShareContentKind.link &&
                 ShareContentService.isWebLink(text))
               OutlinedButton.icon(
-                  icon: const Icon(Icons.open_in_new),
+                  icon: const Icon(LucideIcons.external_link),
                   label: Text(AppCopy.text('ui173a8def')),
                   onPressed: () async {
                     try {

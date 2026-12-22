@@ -6706,7 +6706,7 @@ abstract class AppLocalizations {
   /// No description provided for @uiAnalyticsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Help us improve the product'**
+  /// **'Usage data'**
   String get uiAnalyticsTitle;
 
   /// No description provided for @uiAnalyticsSubtitle.

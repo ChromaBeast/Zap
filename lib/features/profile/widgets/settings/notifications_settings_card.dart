@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/widgets/sheets/notification_settings_sheet.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 /// Settings row for notifications (last row of the Transfers card): one row with a short summary that opens
 /// [NotificationSettingsSheet], where every notification preference lives.
@@ -24,7 +25,7 @@ class _NotificationsSettingsTileState extends State<NotificationsSettingsTile> {
   Widget build(BuildContext context) {
     final prefs = NotificationService.to.notificationPreferences;
     return AppSettingsTile(
-      icon: Icons.notifications_none_rounded,
+      icon: LucideIcons.bell,
       title: AppCopy.text('ui381d190f'),
       subtitle: notificationsSummary(context, prefs),
       trailing: const AppSettingsChevron(),

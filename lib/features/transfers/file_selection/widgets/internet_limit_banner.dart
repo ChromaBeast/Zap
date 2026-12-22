@@ -4,6 +4,7 @@ import 'package:zap/features/transfers/file_selection/models/file_selection_summ
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/shared/models/transfer_limits.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 /// Non-blocking notice shown while picking files: the selection is over what
 /// a friend can receive on the internet route. Nothing is blocked; Wi-Fi and
@@ -36,7 +37,7 @@ class InternetLimitBanner extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.warning_amber_rounded, size: 16, color: color),
+            Icon(LucideIcons.triangle_exclamation_point, size: 16, color: color),
             const SizedBox(width: AppTokens.space8),
             Expanded(
               child: Text(

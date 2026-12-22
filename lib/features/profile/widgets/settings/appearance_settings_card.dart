@@ -9,6 +9,7 @@ import 'package:zap/shared/services/system/locale/app_language_names.dart';
 import 'package:zap/shared/services/system/locale/locale_service.dart';
 import 'package:zap/features/profile/widgets/settings/appearance_pickers.dart';
 import 'package:zap/features/profile/widgets/settings/settings_hairline_divider.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class AppearanceSettingsCard extends ConsumerWidget {
   const AppearanceSettingsCard({super.key});
@@ -35,10 +36,10 @@ class AppearanceSettingsCard extends ConsumerWidget {
         children: [
           AppSettingsTile(
             icon: ctrl.isSuperDark
-                ? Icons.brightness_2_rounded
+                ? LucideIcons.moon_star
                 : (ctrl.isDark
-                    ? Icons.dark_mode_rounded
-                    : Icons.light_mode_rounded),
+                    ? LucideIcons.moon
+                    : LucideIcons.sun),
             title: AppCopy.text('ui4eaf7c92'),
             subtitle: ctrl.followsDevice
                 ? AppCopy.text('uiThemeMatchDevice')
@@ -48,7 +49,7 @@ class AppearanceSettingsCard extends ConsumerWidget {
           ),
           const SettingsHairlineDivider(),
           AppSettingsTile(
-            icon: Icons.language_rounded,
+            icon: LucideIcons.languages,
             title: AppCopy.text('ui9a73db9b'),
             subtitle: AppCopy.text('uid238c97c', [(activeLangName).toString()]),
             trailing: const AppSettingsChevron(),

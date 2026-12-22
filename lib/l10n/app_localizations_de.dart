@@ -3691,7 +3691,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get uiSaveFolderWeb => 'Downloads speichert dein Browser.';
 
   @override
-  String get uiAnalyticsTitle => 'Hilf uns, das Produkt zu verbessern';
+  String get uiAnalyticsTitle => 'Nutzungsdaten';
 
   @override
   String get uiAnalyticsSubtitle =>

@@ -1097,7 +1097,7 @@
   "uiSaveFolderAndroid": "Se guarda en Downloads/Zap (gestionada por Android)",
   "uiChooseDefaultReceiveFolder": "Elige la carpeta de recepción predeterminada",
   "uiSaveFolderWeb": "Tu navegador guarda las descargas.",
-  "uiAnalyticsTitle": "Ayúdanos a mejorar el producto",
+  "uiAnalyticsTitle": "Datos de uso",
   "uiAnalyticsSubtitle": "Compartir datos anónimos de conexión y rendimiento",
   "uiUpdatePreferenceSaveFailed": "No se pudo guardar la preferencia de actualización. Inténtalo de nuevo.",
   "uiDiscoveryOn": "Ahora pueden encontrarte por tu nombre de usuario",

@@ -4,6 +4,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/widgets/settings/connection_routing_sheet.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/connection_preferences.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 /// The Advanced connection row, shown inside the Transfers group.
 class ConnectionSettingsTile extends StatefulWidget {
@@ -23,7 +24,7 @@ class _ConnectionSettingsTileState extends State<ConnectionSettingsTile> {
   Widget build(BuildContext context) {
     final privacyRelay = ConnectionPreferences(GetStorage()).privacyRelay;
     return AppSettingsTile(
-      icon: Icons.route_rounded,
+      icon: LucideIcons.route,
       title: AppCopy.text('uib66ebd5a'),
       subtitle: privacyRelay
           ? AppCopy.text('ui98651be4')

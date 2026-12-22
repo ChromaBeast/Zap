@@ -3630,7 +3630,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get uiSaveFolderWeb => 'ডাউনলোড আপনার ব্রাউজার সেভ করে।';
 
   @override
-  String get uiAnalyticsTitle => 'পণ্যটি উন্নত করতে আমাদের সাহায্য করুন';
+  String get uiAnalyticsTitle => 'ব্যবহারের ডেটা';
 
   @override
   String get uiAnalyticsSubtitle =>

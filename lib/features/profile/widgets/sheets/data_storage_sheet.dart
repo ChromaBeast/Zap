@@ -5,6 +5,7 @@ import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/controllers/profile_feature_state.dart';
 import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 /// Bottom sheet for clearing transfer history. Transfer totals live on the
 /// Profile screen only, so this sheet holds just the cleanup control.
@@ -39,7 +40,7 @@ class _ClearHistoryButton extends StatelessWidget {
     return AppButton(
       key: const ValueKey('clearTransferHistoryButton'),
       onTap: () => _confirm(context, controller),
-      icon: Icons.delete_sweep_outlined,
+      icon: LucideIcons.trash,
       label: AppCopy.text('uie54b24e9'),
       variant: AppButtonVariant.destructive,
       fullWidth: true,

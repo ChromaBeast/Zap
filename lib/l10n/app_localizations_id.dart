@@ -3651,7 +3651,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get uiSaveFolderWeb => 'Unduhan disimpan oleh browser Anda.';
 
   @override
-  String get uiAnalyticsTitle => 'Bantu kami meningkatkan produk';
+  String get uiAnalyticsTitle => 'Data penggunaan';
 
   @override
   String get uiAnalyticsSubtitle => 'Bagikan data koneksi dan performa anonim';

@@ -6,6 +6,7 @@ import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/shared/services/system/app_update/desktop_update_copy.dart';
 import 'package:zap/shared/services/system/app_update/desktop_update_service.dart';
 import 'package:zap/shared/state/zap.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class DesktopUpdateSettingsCard extends StatefulWidget {
   const DesktopUpdateSettingsCard({super.key, this.service});
@@ -134,7 +135,7 @@ class _UpdateActions extends StatelessWidget {
       runSpacing: AppTokens.space8,
       children: [
         OutlinedButton.icon(
-          icon: const Icon(Icons.refresh_rounded),
+          icon: const Icon(LucideIcons.refresh_cw),
           label: Text(DesktopUpdateCopy.check),
           onPressed: !service.configured ||
                   service.busy ||
@@ -148,7 +149,7 @@ class _UpdateActions extends StatelessWidget {
               child: Text(DesktopUpdateCopy.cancel))
         else if (service.release != null)
           FilledButton.icon(
-            icon: const Icon(Icons.system_update_alt_rounded),
+            icon: const Icon(LucideIcons.download),
             label: Text(DesktopUpdateCopy.install),
             onPressed: service.busy ? null : () => service.install(),
           ),

@@ -59,7 +59,7 @@ class OnboardingPageContent extends StatelessWidget {
                 header: true,
                 child: Text(
                   data.title,
-                  textAlign: TextAlign.center,
+                  textAlign: TextAlign.start,
                   style: AppTokens.displayLg.copyWith(
                     letterSpacing: AppTokens.trackingTight,
                     color: AppTokens.textFor(context),
@@ -69,7 +69,7 @@ class OnboardingPageContent extends StatelessWidget {
               const SizedBox(height: AppTokens.space12),
               Text(
                 data.description,
-                textAlign: TextAlign.center,
+                textAlign: TextAlign.start,
                 style: AppTokens.body.copyWith(
                   color: AppTokens.mutedTextFor(context),
                 ),

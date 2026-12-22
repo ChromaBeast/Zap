@@ -3608,7 +3608,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get uiSaveFolderWeb => 'يحفظ متصفحك التنزيلات.';
 
   @override
-  String get uiAnalyticsTitle => 'ساعدنا في تحسين المنتج';
+  String get uiAnalyticsTitle => 'بيانات الاستخدام';
 
   @override
   String get uiAnalyticsSubtitle => 'مشاركة بيانات اتصال وأداء مجهولة الهوية';

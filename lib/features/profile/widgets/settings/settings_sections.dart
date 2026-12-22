@@ -4,6 +4,7 @@ import 'package:zap/features/profile/widgets/settings/appearance_settings_card.d
 import 'package:zap/features/profile/widgets/settings/privacy_settings_card.dart';
 import 'package:zap/features/profile/widgets/settings/transfers_settings_card.dart';
 import 'package:zap/l10n/app_copy.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 /// One labelled group on the Settings screen.
 class SettingsSection {
@@ -22,22 +23,22 @@ class SettingsSection {
 List<SettingsSection> buildSettingsSections() => [
       SettingsSection(
         title: AppCopy.text('ui58fd874f'),
-        icon: Icons.swap_vert_rounded,
+        icon: LucideIcons.arrow_down_up,
         card: const TransfersSettingsCard(),
       ),
       SettingsSection(
         title: AppCopy.text('uiSettingsPrivacy'),
-        icon: Icons.shield_outlined,
+        icon: LucideIcons.shield,
         card: const PrivacySettingsCard(),
       ),
       SettingsSection(
         title: AppCopy.text('ui31018b9f'),
-        icon: Icons.palette_outlined,
+        icon: LucideIcons.palette,
         card: const AppearanceSettingsCard(),
       ),
       SettingsSection(
         title: AppCopy.text('uiSettingsAccountHelp'),
-        icon: Icons.help_outline_rounded,
+        icon: LucideIcons.circle_question_mark,
         card: const AccountHelpSettingsCard(),
       ),
     ];

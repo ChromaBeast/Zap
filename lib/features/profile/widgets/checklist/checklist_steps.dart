@@ -6,6 +6,7 @@ import 'package:zap/features/profile/models/setup_item.dart';
 import 'package:zap/features/profile/widgets/checklist/checklist_completed_tile.dart';
 import 'package:zap/features/profile/widgets/checklist/checklist_pending_tile.dart';
 import 'package:zap/l10n/app_copy.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 /// The whole checklist: one progress line, the steps still to do, and the
 /// finished ones folded under "Done (N)".
@@ -79,7 +80,7 @@ class _ProgressLine extends StatelessWidget {
       child: allDone
           ? Row(
               children: [
-                Icon(Icons.check_circle_rounded, size: 18, color: color),
+                Icon(LucideIcons.circle_check, size: 18, color: color),
                 const SizedBox(width: AppTokens.space8),
                 Expanded(child: label),
               ],
@@ -178,7 +179,7 @@ class _DoneSectionState extends State<_DoneSection> {
                     turns: _expanded ? 0.5 : 0,
                     duration: AppMotion.moveFor(context, AppMotion.quick),
                     child: Icon(
-                      Icons.expand_more_rounded,
+                      LucideIcons.chevron_down,
                       size: 20,
                       color: muted,
                     ),

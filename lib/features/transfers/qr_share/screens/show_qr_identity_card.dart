@@ -47,63 +47,57 @@ class _QrIdentityCard extends StatelessWidget {
         ? deviceId.substring(0, 8).toUpperCase()
         : deviceId.toUpperCase();
     final name = qrData.displayName;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppTokens.elevatedSurfaceFor(context),
-        borderRadius: BorderRadius.circular(AppTokens.r24),
-        border: Border.all(color: AppTokens.subtleBorderFor(context)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppTokens.space24),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                AppAvatar(
-                  imageUrl: qrData.photoUrl,
-                  initials: avatarInitials(name),
-                  size: 40,
-                  statusColor: AppTokens.successFor(context),
-                ),
-                const SizedBox(width: AppTokens.space12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTokens.titleMd.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: AppTokens.textFor(context),
-                        ),
+    return AppCard(
+      color: AppTokens.elevatedSurfaceFor(context),
+      padding: const EdgeInsets.all(AppTokens.space24),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              AppAvatar(
+                imageUrl: qrData.photoUrl,
+                initials: avatarInitials(name),
+                size: 40,
+                statusColor: AppTokens.successFor(context),
+              ),
+              const SizedBox(width: AppTokens.space12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTokens.titleMd.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppTokens.textFor(context),
                       ),
-                      Text(
-                        code,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTokens.bodyMd.copyWith(
-                          fontSize: 13,
-                          letterSpacing: 1.2,
-                          fontFeatures: AppTokens.tabularNums,
-                          color: AppTokens.mutedTextFor(context),
-                        ),
+                    ),
+                    Text(
+                      code,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTokens.bodyMd.copyWith(
+                        fontSize: 13,
+                        letterSpacing: 1.2,
+                        fontFeatures: AppTokens.tabularNums,
+                        color: AppTokens.mutedTextFor(context),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: AppTokens.space16),
-            Semantics(
-              label: AppCopy.text('uiQrConnectLabel'),
-              image: true,
-              child:
-                  AppQRDisplay(data: qrData.data!, size: qrSize, branded: true),
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTokens.space16),
+          Semantics(
+            label: AppCopy.text('uiQrConnectLabel'),
+            image: true,
+            child:
+                AppQRDisplay(data: qrData.data!, size: qrSize, branded: true),
+          ),
+        ],
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class FilePreviewAudioWidget extends StatefulWidget {
   final String filePath;
@@ -139,8 +140,8 @@ class _FilePreviewAudioWidgetState extends State<FilePreviewAudioWidget>
               backgroundColor: Colors.transparent,
               onTap: _playPause,
               icon: _playerState == PlayerState.playing
-                  ? Icons.pause_circle_filled_rounded
-                  : Icons.play_circle_filled_rounded,
+                  ? LucideIcons.circle_pause
+                  : LucideIcons.circle_play,
             ),
           ],
         ),
@@ -184,7 +185,7 @@ class _AudioDisc extends StatelessWidget {
         ),
         child: const Center(
           child: Icon(
-            Icons.music_note_rounded,
+            LucideIcons.eighth_notes,
             color: AppTokens.signalBlue,
             size: 72,
           ),

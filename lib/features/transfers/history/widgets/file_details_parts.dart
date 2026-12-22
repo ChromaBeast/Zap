@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/theme/desktop_platform.dart';
 import 'package:zap/features/transfers/history/widgets/history_style.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 /// Grouped detail card: section label above a neutral r20 card whose rows
 /// are separated by hairlines.
@@ -100,7 +101,7 @@ class FileDetailRow extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(2),
                       child: Icon(
-                        Icons.copy_rounded,
+                        LucideIcons.copy,
                         size: 16,
                         color: AppTokens.accentFor(context),
                       ),

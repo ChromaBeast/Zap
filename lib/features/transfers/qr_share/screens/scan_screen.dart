@@ -219,7 +219,7 @@ class _TorchButton extends StatelessWidget {
         final on = state.torchState == TorchState.on;
         final label = AppCopy.text(on ? 'uiTorchOff' : 'uiTorchOn');
         return AppIconButton(
-          icon: on ? Icons.flash_on_rounded : Icons.flash_off_rounded,
+          icon: on ? LucideIcons.zap : LucideIcons.zap_off,
           tooltip: label,
           semanticLabel: label,
           color: on ? AppTokens.signalBlue : null,

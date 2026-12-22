@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/models/user_data_export_result.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 String? exportTimeLabel(UserDataExportResult export) {
   return export.formattedTimeLabel;
@@ -27,7 +28,7 @@ class ExportCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _CardHeading(
-            icon: Icons.archive_outlined,
+            icon: LucideIcons.archive,
             title: AppCopy.text('ui819f3fe'),
             body: AppCopy.text('uib307f160'),
           ),
@@ -68,7 +69,7 @@ class DownloadCard extends StatelessWidget {
           const Spacer(),
           AppButton(
             label: AppCopy.text('ui6964bb19'),
-            icon: Icons.download_rounded,
+            icon: LucideIcons.download,
             onTap: onDownload,
           ),
         ],
@@ -89,7 +90,7 @@ class DeleteCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _CardHeading(
-            icon: Icons.delete_outline_rounded,
+            icon: LucideIcons.trash,
             destructive: true,
             title: AppCopy.text('ui76a85421'),
             body: AppCopy.text('uib10d4f4e'),

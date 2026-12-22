@@ -13,6 +13,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/shared/widgets/surfaces/responsive_content.dart';
 import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 part 'zap_lifecycle.dart';
 part 'zap_signals.dart';

@@ -151,7 +151,7 @@ class OpenInSheet extends StatelessWidget {
               ),
               _SheetAction(
                 icon: LucideIcons.trash,
-                label: AppCopy.text('uiade3b28d'),
+                label: AppCopy.text('ui5797ea6a'),
                 danger: true,
                 onTap: _confirmDelete,
               ),
@@ -251,7 +251,7 @@ class _OpenInHeader extends StatelessWidget {
     return Row(
       children: [
         const HistoryIconTile(
-          icon: Icons.insert_drive_file_outlined,
+          icon: LucideIcons.file,
           tone: HistoryTone.info,
         ),
         const SizedBox(width: AppTokens.space12),

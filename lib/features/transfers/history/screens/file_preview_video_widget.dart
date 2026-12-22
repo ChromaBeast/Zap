@@ -5,6 +5,7 @@ import 'package:video_player/video_player.dart';
 import 'package:zap/core/widgets/widgets.dart';
 
 import 'package:zap/features/transfers/history/screens/file_preview_video_controls.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class FilePreviewVideoWidget extends StatefulWidget {
   final String filePath;
@@ -64,7 +65,7 @@ class _FilePreviewVideoWidgetState extends State<FilePreviewVideoWidget> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline_rounded,
+              const Icon(LucideIcons.circle_exclamation_point,
                   color: Colors.red, size: 48),
               const SizedBox(height: 12),
               Text(

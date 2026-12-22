@@ -21,6 +21,7 @@ import 'package:zap/shared/services/system/desktop/desktop_integration_service.d
 import 'package:zap/shared/services/system/analytics/analytics_service.dart';
 import 'package:zap/shared/services/system/analytics/telemetry_consent.dart';
 import 'package:zap/shared/widgets/feedback/launch_splash.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 Future<void> bootstrapZapApp() async {
   final startupStopwatch = Stopwatch()..start();
@@ -127,7 +128,7 @@ class _ErrorScreen extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.error_outline_rounded,
+                const Icon(LucideIcons.circle_exclamation_point,
                     color: Colors.redAccent, size: 64),
                 const SizedBox(height: 16),
                 Text(

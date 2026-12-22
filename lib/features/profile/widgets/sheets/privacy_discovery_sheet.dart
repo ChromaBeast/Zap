@@ -11,6 +11,7 @@ import 'package:zap/features/friends/models/friend_discovery_models.dart';
 import 'package:zap/features/auth/services/account_handle_service.dart';
 import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
 import 'package:zap/features/profile/widgets/sheets/handle_change_dialog.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 part 'privacy_discovery_sheet_tiles.dart';
 

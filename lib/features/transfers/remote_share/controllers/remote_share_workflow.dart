@@ -60,6 +60,7 @@ import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/transfers/remote_share/widgets/send_target_picker_sheet.dart';
 import 'package:zap/features/transfers/file_selection/models/selection_models.dart';
 import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 part 'mixins/remote_share_transfer_mixin.dart';
 part 'mixins/remote_share_runtime_mixin.dart';

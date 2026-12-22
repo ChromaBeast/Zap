@@ -107,7 +107,7 @@ class IncomingRequestsList extends StatelessWidget {
       final List<FriendRequest> incoming = controller.incomingRequests;
       if (incoming.isEmpty) {
         return AppEmptyState(
-          icon: const FriendEmptyIcon(icon: Icons.inbox_outlined),
+          icon: const FriendEmptyIcon(icon: LucideIcons.inbox),
           headline: AppCopy.text('uiNoPendingRequests'),
           subtext: AppCopy.text('uiNoPendingRequestsBody'),
         );

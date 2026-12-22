@@ -5,6 +5,7 @@ import 'package:zap/features/transfers/history/models/history_filter_models.dart
 import 'package:zap/l10n/app_copy.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/theme/desktop_platform.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 class HistoryCategoryChips extends StatelessWidget {
   final HistoryFeatureState controller;
@@ -37,12 +38,12 @@ class HistoryCategoryChips extends StatelessWidget {
 
   IconData _getCategoryIcon(HistoryCategory category) {
     return switch (category) {
-      HistoryCategory.all => Icons.grid_view_rounded,
-      HistoryCategory.images => Icons.image_rounded,
-      HistoryCategory.videos => Icons.videocam_rounded,
-      HistoryCategory.audio => Icons.audiotrack_rounded,
-      HistoryCategory.documents => Icons.description_rounded,
-      HistoryCategory.archives => Icons.inventory_2_rounded,
+      HistoryCategory.all => LucideIcons.layout_grid,
+      HistoryCategory.images => LucideIcons.image,
+      HistoryCategory.videos => LucideIcons.video,
+      HistoryCategory.audio => LucideIcons.eighth_notes,
+      HistoryCategory.documents => LucideIcons.file_text,
+      HistoryCategory.archives => LucideIcons.archive,
     };
   }
 

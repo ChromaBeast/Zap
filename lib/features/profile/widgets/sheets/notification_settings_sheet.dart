@@ -11,6 +11,7 @@ import 'package:zap/shared/services/system/permission/service/permission_service
 import 'package:zap/core/widgets/widgets.dart';
 import 'package:zap/features/profile/widgets/sheets/profile_sheet_scaffold.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 
 part 'notification_settings_sheet_status.dart';
 part 'notification_settings_sheet_actions.dart';
