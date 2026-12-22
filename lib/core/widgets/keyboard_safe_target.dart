@@ -27,6 +27,7 @@ class _KeyboardSafeTargetState extends State<KeyboardSafeTarget>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     widget.focusNode.addListener(_schedule);
+    _schedule();
   }
 
   @override
@@ -36,6 +37,9 @@ class _KeyboardSafeTargetState extends State<KeyboardSafeTarget>
       oldWidget.focusNode.removeListener(_schedule);
       widget.focusNode.addListener(_schedule);
     }
+    // The form above may have grown (an error banner, say) while the field
+    // kept focus, which can push the target back under the keyboard.
+    _schedule();
   }
 
   @override
