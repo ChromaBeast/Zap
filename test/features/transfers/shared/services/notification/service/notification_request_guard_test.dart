@@ -51,6 +51,10 @@ void main() {
     expect(canAcceptInBackground(_job(fileCount: 1), photos), isFalse);
     expect(canAcceptInBackground(_job(totalSize: 10), photos), isFalse);
     expect(canAcceptInBackground(_job(senderId: 'other'), photos), isFalse);
+    expect(canAcceptInBackground(_job(), _request([('photo.jpg', 1)])), isTrue);
+    // Safe, but not the file the notification named.
+    expect(
+        canAcceptInBackground(_job(), _request([('other.jpg', 1)])), isFalse);
     expect(
         canAcceptInBackground(
             _job(), _request([('photo.jpg', 1), ('setup.apk', 1)])),
