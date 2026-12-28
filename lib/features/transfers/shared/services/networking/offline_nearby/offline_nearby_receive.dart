@@ -17,7 +17,8 @@ extension OfflineNearbyReceive on OfflineNearbyService {
       bytesNeeded: totalSize,
     );
     final admission = _evaluateNearbyAdmission(senderUid);
-    if (_nearbyFilesSafeToAutoAccept(secureSession, files, totalSize) &&
+    if (_nearbyFilesSafeToAutoAccept(
+            secureSession, files, totalSize, receivePrefs.pendingPlan) &&
         _autoAcceptsNearby(admission, secureSession, initialHealth)) {
       final liveFiles = _liveNearbyFiles(files, secureSession);
       if (liveFiles.isEmpty) return null;
@@ -78,18 +79,32 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     return acceptedRequest;
   }
 
-  /// A friend-preaccepted offer was already approved in the request dialog;
-  /// anything else skips the prompt only when the files look safe.
+  /// A friend-preaccepted offer was already approved in the request dialog, as
+  /// long as it is still the same files; anything else skips the prompt only
+  /// when the files look safe.
   bool _nearbyFilesSafeToAutoAccept(
     _OfflineNearbySecureSession session,
     List<_OfflineNearbyRequestFile> files,
     int totalSize,
-  ) =>
-      session.friendPreaccepted ||
-      AutoAcceptGuard.canAutoAccept(
-        fileNames: files.map((file) => file.fileName),
-        totalBytes: totalSize,
-      );
+    PendingReceivePlan? approvedPlan,
+  ) {
+    if (session.friendPreaccepted) {
+      final approved = [
+        for (final file in files) approvedPlan?.fileForTransfer(file.transferId)
+      ];
+      bool unchanged(int i) =>
+          approved[i]?.fileName == files[i].fileName &&
+          approved[i]?.size == files[i].fileSize;
+      final indexes = Iterable<int>.generate(files.length);
+      if (indexes.every(unchanged)) return true;
+      // Approved under another name or size: ask about what is really coming.
+      if (approved.any((file) => file != null)) return false;
+    }
+    return AutoAcceptGuard.canAutoAccept(
+      fileNames: files.map((file) => file.fileName),
+      totalBytes: totalSize,
+    );
+  }
 
   void _stageNearbyContentKinds(List<_OfflineNearbyRequestFile> files) {
     for (final file in files) {

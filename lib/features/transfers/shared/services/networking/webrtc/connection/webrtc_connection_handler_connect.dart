@@ -253,7 +253,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     final sessionId = transferSessionId ?? _activeTransferSessionId;
     final session =
         sessionId == null ? _session : _sessionStore.sessionFor(sessionId);
-    if (session?.peerConnection == null) return;
+    if (session == null || session.peerConnection == null) return;
     if (_iceRestartInProgress) {
       Zap.log('WebRTC: ICE restart already in progress');
       _logTransferState('ice_restart_skipped_in_progress');
@@ -262,7 +262,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     _iceRestartInProgress = true;
     try {
       await _sendIceRestartOffer(
-        session!,
+        session,
         transferSessionId: sessionId,
         forceRelay: forceRelay,
       );

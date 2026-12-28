@@ -163,8 +163,11 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       ),
     );
     _webRTCManager.acceptIncomingTransfer(
-        transferSessionId: incoming.transferSessionId,
-        transferId: incoming.transferId);
+      transferSessionId: incoming.transferSessionId,
+      transferId: incoming.transferId,
+      fileName: incoming.fileName,
+      size: incoming.size,
+    );
     _update(
       incoming.transferId,
       status: 'Downloading…',

@@ -32,7 +32,8 @@ class TransferStringUtils {
   /// Sanitizes a filename to prevent path traversal and remove illegal characters.
   ///
   /// Only separators, characters Windows reserves, control characters and
-  /// invisible or text-direction characters are replaced; letters in any script are kept, so `照片.jpg` survives intact.
+  /// invisible or text-direction characters are replaced; letters in any
+  /// script are kept, so `照片.jpg` survives intact.
   static String sanitizeFilename(String name) {
     var sanitized = name.replaceAll(_unsafeFilenameChars, '_');
     // Windows silently drops trailing dots and spaces, which would make

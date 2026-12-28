@@ -10,9 +10,10 @@ const Duration _idleIncomingLimit = Duration(minutes: 5);
 extension WebRTCTransferSessionState on WebRTCManager {
   /// Refuses an offer that would let one peer use up the shared session pool.
   ///
-  /// The user's own devices (same account) and senders with an accepted request are always
-  /// let through. Anyone else may hold one place less than the limit, so the
-  /// user can still start a transfer, and none once the pool is full.
+  /// The user's own devices (same account) and senders with an accepted
+  /// request are always let through. Anyone else may hold one place less than
+  /// the limit, so the user can still start a transfer, and none once the
+  /// pool is full.
   bool _refuseCrowdingOffer(WebRTCTransferSession session, String transferId) {
     final senderUid = session.remoteUserId;
     if (senderUid == null ||
@@ -26,8 +27,10 @@ extension WebRTCTransferSessionState on WebRTCManager {
         .where((live) =>
             live != null && !live.isInitiator && live.remoteUserId == senderUid)
         .length;
-    if (fromSender + 1 < maxConcurrentTransferSessions &&
-        !hasConflictingSession(transferId)) {
+    final allowance = maxConcurrentTransferSessions > 2
+        ? maxConcurrentTransferSessions - 1
+        : 1;
+    if (fromSender < allowance && !hasConflictingSession(transferId)) {
       return false;
     }
     Zap.log('WebRTC: Too many connections, refusing an incoming offer');
