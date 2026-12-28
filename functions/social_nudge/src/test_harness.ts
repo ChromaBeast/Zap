@@ -112,30 +112,53 @@ function compareRtdbValues(a: any, b: any): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+/** Key order: 32-bit integers by value, then all other keys as text. */
+function compareRtdbKeys(a: string, b: string): number {
+  const toInt = (key: string): number | null => {
+    const value = /^(0|-?[1-9]\d{0,9})$/.test(key) ? Number(key) : NaN;
+    return value >= -(2 ** 31) && value < 2 ** 31 ? value : null;
+  };
+  const [x, y] = [toInt(a), toInt(b)];
+  if (x !== null && y !== null) return x - y;
+  if (x !== null || y !== null) return x !== null ? -1 : 1;
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 type QueryStep = (rows: Array<[string, any]>) => Array<[string, any]>;
 
 class MockQuery {
   constructor(
     private readonly path: string,
     private readonly sortKey: (key: string, value: any) => any,
+    private readonly compare: (a: any, b: any) => number,
     private readonly steps: QueryStep[] = []
   ) {}
 
   private with(step: QueryStep): MockQuery {
-    return new MockQuery(this.path, this.sortKey, [...this.steps, step]);
+    return new MockQuery(this.path, this.sortKey, this.compare, [
+      ...this.steps,
+      step,
+    ]);
   }
 
   private where(accepts: (order: number) => boolean, bound: any): MockQuery {
     return this.with((rows) =>
       rows.filter(([key, value]) =>
-        accepts(compareRtdbValues(this.sortKey(key, value), bound))
+        accepts(this.compare(this.sortKey(key, value), bound))
       )
     );
   }
 
   equalTo = (bound: any) => this.where((order) => order === 0, bound);
   startAt = (bound: any) => this.where((order) => order >= 0, bound);
-  startAfter = (bound: any) => this.where((order) => order > 0, bound);
+  startAfter = (bound: any, afterKey?: string) =>
+    this.with((rows) =>
+      rows.filter(([key, value]) => {
+        const order = this.compare(this.sortKey(key, value), bound);
+        if (order !== 0 || afterKey === undefined) return order > 0;
+        return compareRtdbKeys(key, afterKey) > 0;
+      })
+    );
   endAt = (bound: any) => this.where((order) => order <= 0, bound);
   limitToFirst = (count: number) => this.with((rows) => rows.slice(0, count));
   limitToLast = (count: number) => this.with((rows) => rows.slice(-count));
@@ -148,8 +171,8 @@ class MockQuery {
       .filter(([, value]) => value !== undefined && value !== null)
       .sort(
         ([aKey, a], [bKey, b]) =>
-          compareRtdbValues(this.sortKey(aKey, a), this.sortKey(bKey, b)) ||
-          compareRtdbValues(aKey, bKey)
+          this.compare(this.sortKey(aKey, a), this.sortKey(bKey, b)) ||
+          compareRtdbKeys(aKey, bKey)
       );
     const rows = this.steps.reduce((current, step) => step(current), sorted);
     return {
@@ -231,7 +254,11 @@ class MockRef {
       };
     }
 
-    setAtPath(rtdbState, this.path, next);
+    if (next === null) {
+      removeAtPath(rtdbState, this.path);
+    } else {
+      setAtPath(rtdbState, this.path, next);
+    }
     return {
       committed: true,
       snapshot: makeSnapshot(next),
@@ -239,11 +266,15 @@ class MockRef {
   }
 
   orderByChild(child: string): MockQuery {
-    return new MockQuery(this.path, (_key, value) => childValue(value, child));
+    return new MockQuery(
+      this.path,
+      (_key, value) => childValue(value, child),
+      compareRtdbValues
+    );
   }
 
   orderByKey(): MockQuery {
-    return new MockQuery(this.path, (key) => key);
+    return new MockQuery(this.path, (key) => key, compareRtdbKeys);
   }
 
   toString(): string {

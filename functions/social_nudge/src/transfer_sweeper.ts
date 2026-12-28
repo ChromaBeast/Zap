@@ -1,7 +1,7 @@
 import * as admin from "firebase-admin";
 import { logger } from "firebase-functions/v2";
 
-import { childKeys, childPages } from "./database_walk";
+import { childBatches, childKeys, childPages } from "./database_walk";
 import {
   MAX_SESSION_LIFETIME_MS,
   PENDING_REQUEST_TTL_MS,
@@ -15,7 +15,7 @@ export const SIGNALING_MESSAGE_TTL_MS = HOUR_MS;
 export const TRANSFER_PROGRESS_TTL_MS = 24 * HOUR_MS;
 /** Longer than the longest rate window (a day), so no live counter goes. */
 export const RATE_COUNTER_TTL_MS = 25 * HOUR_MS;
-/** How long the created/accepted/rejected trail of a request is kept. */
+/** How long the trail of a request or a nearby attempt is kept. */
 export const REQUEST_AUDIT_TTL_MS = 30 * 24 * HOUR_MS;
 
 /**
@@ -25,6 +25,8 @@ export const REQUEST_AUDIT_TTL_MS = 30 * 24 * HOUR_MS;
 const ROW_PAGE = 50;
 /** Leaves the rest of a flooded node to the next run, so others get a turn. */
 const MAX_ROW_PAGES = 100;
+/** Requests or events per read in the audit trees, a few short rows each. */
+const AUDIT_PAGE = 200;
 /** Accounts per read in trees that only the functions write, in small rows. */
 const ACCOUNT_PAGE = 100;
 
@@ -67,19 +69,68 @@ async function removeUnder(path: string, keys: string[]): Promise<number> {
   return keys.length;
 }
 
-/** Deletes every direct child of [path] that a query finds, page by page. */
-async function removeMatching(
+type IsStale = (row: unknown) => boolean;
+
+/**
+ * Deletes the rows that are stale, each in a transaction that looks again:
+ * a row read a moment ago may have been renewed or answered since.
+ */
+async function removeIfStale(
   path: string,
-  queries: ReadonlyArray<(ref: admin.database.Reference) => Query>
+  rows: Array<[string, unknown]>,
+  isStale: IsStale
 ): Promise<number> {
-  const ref = admin.database().ref(path);
+  const removed = await Promise.all(
+    rows
+      .filter(([, row]) => isStale(row))
+      .map(async ([key]) => {
+        let deletes = false;
+        const result = await admin
+          .database()
+          .ref(`${path}/${key}`)
+          .transaction((current: unknown) => {
+            deletes = current !== null && isStale(current);
+            return current === null || deletes ? null : undefined;
+          });
+        return result.committed && deletes;
+      })
+  );
+  return removed.filter(Boolean).length;
+}
+
+interface FieldRange {
+  field: string;
+  from?: number;
+  to?: number;
+}
+
+/**
+ * Hands every direct child of [path] in one of [ranges] to [remove], page by
+ * page. [remove] may leave rows in place: the next page starts after them.
+ */
+async function sweepRanges(
+  path: string,
+  ranges: readonly FieldRange[],
+  remove: (rows: Array<[string, unknown]>) => Promise<number>
+): Promise<number> {
   let removed = 0;
-  for (const query of queries) {
+  for (const { field, from, to } of ranges) {
+    const ordered = admin.database().ref(path).orderByChild(field);
+    let query: Query = from === undefined ? ordered : ordered.startAt(from);
     for (let page = 0; page < MAX_ROW_PAGES; page += 1) {
-      const snapshot = await query(ref).limitToFirst(ROW_PAGE).get();
-      const count = await removeUnder(path, Object.keys(snapshot.val() ?? {}));
-      removed += count;
-      if (count < ROW_PAGE) break;
+      const bounded = to === undefined ? query : query.endAt(to);
+      const snapshot = await bounded.limitToFirst(ROW_PAGE).get();
+      const rows: Array<[string, unknown]> = [];
+      snapshot.forEach((child) => {
+        if (child.key !== null) rows.push([child.key, child.val()]);
+      });
+      removed += await remove(rows);
+      if (rows.length < ROW_PAGE) break;
+      const [lastKey, lastRow] = rows[rows.length - 1];
+      const value = (lastRow as Tree | null)?.[field] ?? null;
+      // The rules allow only numbers here; an object cannot be a cursor.
+      if (typeof value === "object" && value !== null) break;
+      query = ordered.startAfter(value as string | number | boolean | null, lastKey);
     }
   }
   return removed;
@@ -90,29 +141,34 @@ async function removeMatching(
  * far ahead of the clock (or no number at all, which sorts last) that it
  * would never get old.
  */
-function staleBy(field: string, ttlMs: number, now: number) {
+function staleRanges(field: string, ttlMs: number, now: number): FieldRange[] {
   return [
-    (ref: Query) => ref.orderByChild(field).endAt(now - ttlMs),
-    (ref: Query) => ref.orderByChild(field).startAt(now + ttlMs),
+    { field, to: now - ttlMs },
+    { field, from: now + ttlMs },
   ];
 }
 
+/** The same test on a time already read; null when the row has none. */
+function isStaleTime(time: number | null, ttlMs: number, now: number): boolean {
+  return time === null || Math.abs(now - time) >= ttlMs;
+}
+
 async function sweepSessions(now: number): Promise<number> {
-  let removed = 0;
-  for await (const [sender, byId] of childPages("transfer_sessions", ACCOUNT_PAGE)) {
-    const expired = children(byId).filter(([, session]) => {
-      const expiresAt = numberAt(session, "expiresAt");
-      const createdAt = numberAt(session, "createdAt");
-      return (
-        expiresAt === null ||
-        expiresAt <= now ||
-        (createdAt !== null && now - createdAt > MAX_SESSION_LIFETIME_MS)
-      );
-    });
-    removed += await removeUnder(
-      `transfer_sessions/${sender}`,
-      expired.map(([id]) => id)
+  const isStale: IsStale = (session) => {
+    const expiresAt = numberAt(session, "expiresAt");
+    const createdAt = numberAt(session, "createdAt");
+    return (
+      expiresAt === null ||
+      expiresAt <= now ||
+      (createdAt !== null && now - createdAt > MAX_SESSION_LIFETIME_MS)
     );
+  };
+  let removed = 0;
+  for await (const sender of childKeys("transfer_sessions")) {
+    const path = `transfer_sessions/${sender}`;
+    for await (const rows of childBatches(path, ROW_PAGE)) {
+      removed += await removeIfStale(path, rows, isStale);
+    }
   }
   return removed;
 }
@@ -121,9 +177,12 @@ async function sweepSignaling(now: number): Promise<number> {
   let removed = 0;
   for await (const uid of childKeys("signaling")) {
     for await (const device of childKeys(`signaling/${uid}`)) {
-      removed += await removeMatching(
-        `signaling/${uid}/${device}`,
-        staleBy("ts", SIGNALING_MESSAGE_TTL_MS, now)
+      const path = `signaling/${uid}/${device}`;
+      removed += await sweepRanges(
+        path,
+        staleRanges("ts", SIGNALING_MESSAGE_TTL_MS, now),
+        // The rules let nobody change a message, so none can become fresh.
+        (rows) => removeUnder(path, rows.map(([id]) => id))
       );
     }
   }
@@ -131,11 +190,19 @@ async function sweepSignaling(now: number): Promise<number> {
 }
 
 async function sweepTransfers(now: number): Promise<number> {
+  const isStale: IsStale = (row) =>
+    isStaleTime(
+      numberAt(row, "updatedAt") ?? numberAt(row, "startedAt"),
+      TRANSFER_PROGRESS_TTL_MS,
+      now
+    );
   let removed = 0;
   for await (const sender of childKeys("transfers")) {
-    removed += await removeMatching(
-      `transfers/${sender}`,
-      staleBy("updatedAt", TRANSFER_PROGRESS_TTL_MS, now)
+    const path = `transfers/${sender}`;
+    removed += await sweepRanges(
+      path,
+      staleRanges("updatedAt", TRANSFER_PROGRESS_TTL_MS, now),
+      (rows) => removeIfStale(path, rows, isStale)
     );
   }
   return removed;
@@ -143,31 +210,64 @@ async function sweepTransfers(now: number): Promise<number> {
 
 /**
  * Finished requests past their expiry and unanswered ones past their age.
- * Every request leaves an audit row under its recipient, so that tree says
- * whose inboxes to look at.
+ * Every request is written together with an audit row under its recipient, so
+ * that tree says whose inboxes to look at.
  */
 async function sweepRequestsAndAudit(
   now: number
 ): Promise<{ requests: number; audit: number }> {
+  const isStale: IsStale = (row) => {
+    // An answer sets the expiry. One too far ahead was not set by the app.
+    const expiresAt = numberAt(row, "expiresAt");
+    return expiresAt !== null && expiresAt < now + PENDING_REQUEST_TTL_MS
+      ? expiresAt <= now
+      : isStaleTime(numberAt(row, "timestamp"), PENDING_REQUEST_TTL_MS, now);
+  };
+  const isOldTrail = ([, events]: [string, unknown]) =>
+    children(events).every(
+      ([, event]) =>
+        now - (numberAt(event, "timestamp") ?? 0) > REQUEST_AUDIT_TTL_MS
+    );
   let requests = 0;
   let audit = 0;
-  for await (const [uid, byRequest] of childPages("transfer_request_audit", ACCOUNT_PAGE)) {
-    requests += await removeMatching(`users/${uid}/transfer_requests`, [
-      (ref) => ref.orderByChild("expiresAt").startAt(1).endAt(now),
-      ...staleBy("timestamp", PENDING_REQUEST_TTL_MS, now),
-    ]);
-    const old = children(byRequest).filter(([, events]) =>
-      children(events).every(
-        ([, event]) =>
-          now - (numberAt(event, "timestamp") ?? 0) > REQUEST_AUDIT_TTL_MS
-      )
+  for await (const uid of childKeys("transfer_request_audit")) {
+    const inbox = `users/${uid}/transfer_requests`;
+    requests += await sweepRanges(
+      inbox,
+      [
+        { field: "expiresAt", from: 1, to: now },
+        ...staleRanges("timestamp", PENDING_REQUEST_TTL_MS, now),
+      ],
+      (rows) => removeIfStale(inbox, rows, isStale)
     );
-    audit += await removeUnder(
-      `transfer_request_audit/${uid}`,
-      old.map(([id]) => id)
-    );
+    const trail = `transfer_request_audit/${uid}`;
+    for await (const rows of childBatches(trail, AUDIT_PAGE)) {
+      audit += await removeUnder(
+        trail,
+        rows.filter(isOldTrail).map(([id]) => id)
+      );
+    }
   }
   return { requests, audit };
+}
+
+/** Nearby attempts, oldest first: push ids sort by time. */
+async function sweepNearbyAudit(now: number): Promise<number> {
+  let removed = 0;
+  for await (const uid of childKeys("nearby_audit")) {
+    for await (const device of childKeys(`nearby_audit/${uid}`)) {
+      const path = `nearby_audit/${uid}/${device}`;
+      for await (const rows of childBatches(path, AUDIT_PAGE)) {
+        const old = rows.filter(
+          ([, event]) =>
+            now - (numberAt(event, "timestamp") ?? 0) > REQUEST_AUDIT_TTL_MS
+        );
+        removed += await removeUnder(path, old.map(([id]) => id));
+        if (old.length < rows.length) break;
+      }
+    }
+  }
+  return removed;
 }
 
 /** Counter nodes: how many keys lie between the root and `windowStart`. */
@@ -177,6 +277,8 @@ const COUNTER_ROOTS: ReadonlyArray<readonly [string, number]> = [
   ["turn_credentials_rate", 1],
   ["people_lookup_rate", 1],
   ["handle_availability_rate", 1],
+  ["nearby_rate/session", 3],
+  ["nearby_rate/nudge", 3],
 ];
 
 /** Relative paths of the counters [depth] levels below that have run out. */
@@ -251,6 +353,7 @@ export async function sweepExpiredTransferData(
     { requests: 0, audit: 0 },
     () => sweepRequestsAndAudit(now)
   );
+  const nearbyAudit = await run("nearby_audit", 0, () => sweepNearbyAudit(now));
   const counters = await run("counters", 0, () => sweepCounters(now));
   const discovery = await run("discovery", 0, () => sweepDiscovery(now));
   const signaling = await run("signaling", 0, () => sweepSignaling(now));
@@ -260,7 +363,7 @@ export async function sweepExpiredTransferData(
     signaling,
     transfers,
     requests,
-    audit,
+    audit: audit + nearbyAudit,
     counters,
     discovery,
     failed,

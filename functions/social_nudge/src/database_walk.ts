@@ -10,6 +10,9 @@ const REQUEST_TIMEOUT_MS = 60_000;
  * them. Clients write those trees, so one account can make its part larger
  * than this function's memory.
  *
+ * The key list itself comes in one answer: `shallow` cannot be combined with
+ * a limit, and at some 30 bytes a key a million accounts still fit in memory.
+ *
  * Only the REST API can list keys alone. If that call fails, this walks the
  * tree one child at a time, which still keeps a single child in memory.
  */
@@ -38,6 +41,14 @@ export async function* childPages(
   path: string,
   pageSize: number
 ): AsyncGenerator<[string, unknown]> {
+  for await (const page of childBatches(path, pageSize)) yield* page;
+}
+
+/** Like [childPages], but yields each page whole. */
+export async function* childBatches(
+  path: string,
+  pageSize: number
+): AsyncGenerator<Array<[string, unknown]>> {
   const ordered = admin.database().ref(path).orderByKey();
   let last: string | null = null;
   for (;;) {
@@ -49,7 +60,7 @@ export async function* childPages(
       if (child.key !== null) page.push([child.key, child.val()]);
     });
     if (page.length === 0) return;
-    yield* page;
+    yield page;
     last = page[page.length - 1][0];
   }
 }
