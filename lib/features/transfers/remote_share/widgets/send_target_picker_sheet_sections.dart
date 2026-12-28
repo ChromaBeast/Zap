@@ -123,20 +123,15 @@ class _PickerTargetsState extends State<_PickerTargets> {
             .toList(),
         ownerUid: currentUid,
       );
-      // Same peers as Home: native discovery in Auto, and never this device
-      // or a saved device twice.
+      // Same peers as Home: native discovery in Auto, and never this device.
       final peers = nearbyRecipientPeers(
         mode: mode,
         discovery: discovery,
         currentDeviceId: controller.deviceService.currentDeviceId,
         savedDeviceIds: devices.map((device) => device.id).toSet(),
       );
-      // A friend found on this network is listed once, under Nearby.
-      final nearbyUids = peers.map((peer) => peer.uid).toSet();
-      final friends = targetPrefs
-          .sortFriends(friendsService.friends)
-          .where((friend) => !nearbyUids.contains(friend.friendUserId))
-          .toList(growable: false);
+      // Friends stay listed whatever a nearby peer claims to be.
+      final friends = targetPrefs.sortFriends(friendsService.friends);
       final filteredDevices = _filterByQuery(devices,
           query: query, titleFor: (device) => '${device.name} ${device.os}');
       final filteredFriends = _filterByQuery(friends,

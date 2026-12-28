@@ -182,6 +182,10 @@ TransferExecutionResult _terminalLanFailure(Object error) =>
       detail: error.toString(),
     );
 
+/// Only sends to a nearby peer the user tapped. A friend or own-device send
+/// never resolves to this route: a Nearby Connections endpoint can claim any
+/// uid or device id and has no key to prove it, so those sends use the routes
+/// that authenticate the recipient.
 class NearbyNativeTransferTransport extends TransferTransport {
   const NearbyNativeTransferTransport({
     required NearbyNativeTransportService nearbyNativeTransport,
@@ -193,12 +197,9 @@ class NearbyNativeTransferTransport extends TransferTransport {
   String get id => SmartTransferConnectionSubtype.nearbyNative;
 
   @override
-  Duration get probeTimeout => const Duration(milliseconds: 2600);
-
-  @override
   Future<TransportProbeResult> probe(AutoTransferTarget target) async {
-    final peer = await _resolvePeer(target);
-    if (peer == null || peer.isExpired) return _unavailable();
+    final peer = _tappedPeer(target);
+    if (peer == null) return _unavailable();
     return TransportProbeResult.available(
       transportId: id,
       routeKind: SmartTransferRouteKind.nearby,
@@ -214,7 +215,7 @@ class NearbyNativeTransferTransport extends TransferTransport {
     TransportProbeResult? probeResult,
   }) async {
     final peer = probeResult?.metadata as LocalNearbyPeer? ??
-        await _resolvePeer(job.target);
+        _tappedPeer(job.target);
     if (peer == null || peer.isExpired) return _result(started: false);
     try {
       final sent = await _nearbyNativeTransport.sendFilesToPeer(
@@ -238,26 +239,15 @@ class NearbyNativeTransferTransport extends TransferTransport {
     }
   }
 
-  Future<LocalNearbyPeer?> _resolvePeer(AutoTransferTarget target) {
-    if (!_nearbyNativeTransport.isAvailable) {
-      return Future<LocalNearbyPeer?>.value();
-    }
+  LocalNearbyPeer? _tappedPeer(AutoTransferTarget target) {
     final peer = target.nearbyPeer;
-    if (peer != null && !peer.isExpired && peer.publicKey == 'nearby-native') {
-      return Future<LocalNearbyPeer?>.value(peer);
+    if (!_nearbyNativeTransport.isAvailable ||
+        peer == null ||
+        peer.isExpired ||
+        peer.publicKey != 'nearby-native') {
+      return null;
     }
-    final uid = target.recipientUid;
-    final deviceId = target.recipientDeviceId;
-    if (uid != null && deviceId != null) {
-      return _nearbyNativeTransport.waitForDevicePeer(
-        uid: uid,
-        deviceId: deviceId,
-      );
-    }
-    if (target.friend != null && uid != null) {
-      return _nearbyNativeTransport.waitForUserPeer(uid);
-    }
-    return Future<LocalNearbyPeer?>.value();
+    return peer;
   }
 
   TransportProbeResult _unavailable() {

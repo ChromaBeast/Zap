@@ -22,8 +22,12 @@ import 'offline_devices_fold.dart';
 
 /// Nearby devices to offer as recipients. Home and the Send sheet both use
 /// this, so a device found on the network appears in the same place in each:
-/// once, and not when it is this device or already listed as a saved device.
+/// not when it is this device or, on Wi-Fi, already listed as a saved device.
 /// Native discovery only joins in Auto; Internet lists no nearby peers.
+///
+/// A peer names its own uid and device id. Nothing here proves them, so a
+/// native peer is never merged with a Wi-Fi peer or dropped for a saved
+/// device, and callers must not hide a friend because a peer claims to be one.
 List<LocalNearbyPeer> nearbyRecipientPeers({
   required TransferSendMode mode,
   required OfflineNearbyService? discovery,
@@ -34,18 +38,14 @@ List<LocalNearbyPeer> nearbyRecipientPeers({
   final native = mode == TransferSendMode.auto
       ? Zap.maybeFind<NearbyNativeTransportService>(logOnFailure: false)
       : null;
-  final merged = <String, LocalNearbyPeer>{
-    for (final peer in [
-      ...?discovery?.nearbyPeers,
-      ...?native?.nearbyPeers,
-    ])
-      '${peer.uid}::${peer.deviceId}': peer,
-  };
-  return merged.values
-      .where((peer) =>
-          peer.deviceId != currentDeviceId &&
+  return [
+    for (final peer in discovery?.nearbyPeers ?? const <LocalNearbyPeer>[])
+      if (peer.deviceId != currentDeviceId &&
           !savedDeviceIds.contains(peer.deviceId))
-      .toList(growable: false);
+        peer,
+    for (final peer in native?.nearbyPeers ?? const <LocalNearbyPeer>[])
+      if (peer.deviceId != currentDeviceId) peer,
+  ];
 }
 
 /// Recipients Home lists inline; "See all" opens the Send sheet for the rest.
@@ -163,7 +163,7 @@ class _DevicePickerSectionState extends State<DevicePickerSection> {
             .toList(),
         ownerUid: authService.currentUser?.uid,
       );
-      final sortedFriends = targetPrefs.sortFriends(friendsService.friends);
+      final friends = targetPrefs.sortFriends(friendsService.friends);
       final deviceIds = devices.map((device) => device.id).toSet();
 
       final peers = nearbyRecipientPeers(
@@ -172,14 +172,6 @@ class _DevicePickerSectionState extends State<DevicePickerSection> {
         currentDeviceId: deviceService.currentDeviceId,
         savedDeviceIds: deviceIds,
       );
-
-      final nearbyFriendIds =
-          peers.map((p) => p.uid).whereType<String>().toSet();
-      final friends = sortedFriends
-          .where((f) =>
-              mode == TransferSendMode.remote ||
-              !nearbyFriendIds.contains(f.friendUserId))
-          .toList();
 
       final targets = _pickerTargets(
         context,

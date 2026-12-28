@@ -229,7 +229,7 @@ void main() {
     }
   });
 
-  testWidgets('merges LAN/native peers and removes own or saved devices',
+  testWidgets('a nearby peer never hides a friend or another peer',
       (tester) async {
     devices.myDevices.assignAll([
       _device('current', 'This phone'),
@@ -249,18 +249,24 @@ void main() {
     await pump(tester);
     expect(find.text('This phone'), findsNothing);
     expect(find.text('Saved discovered'), findsNothing);
-    expect(find.text('Old neighbor'), findsNothing);
-    expect(find.text('Neighbor PC'), findsOneWidget);
-    expect(find.text('Nearby phone'), findsOneWidget);
-    expect(find.text('Ava'), findsNothing);
-    // Five recipients: Bob, the fifth, waits behind See all.
-    expect(find.text('Bob'), findsNothing);
-    // Nearby chip counts the neighbor, Ava's device and the native peer.
-    expect(find.text('3'), findsOneWidget);
+    // Wi-Fi and native peers that claim the same ids stay apart.
+    expect(shownNames(tester),
+        ['Old neighbor', 'Ava nearby', 'Neighbor PC', 'Nearby phone']);
+    expect(find.text('On your Wi-Fi · Not verified'), findsNWidgets(3));
+    expect(find.text('Nearby · Not verified'), findsOneWidget);
+    expect(find.text('4'), findsOneWidget);
     await tester.tap(find.text('Neighbor PC'));
-    await tester.tap(find.text('Saved laptop'));
     expect(workflow.sentNearby, ['neighbor']);
-    expect(workflow.sentDevices, ['saved']);
+
+    // With fewer peers, Ava is listed beside the peer claiming to be Ava.
+    native.nearbyPeers.clear();
+    nearby.nearbyPeers
+        .assignAll([_peer('friend-device', 'Ava nearby', uid: 'ava')]);
+    await tester.pump();
+    expect(shownNames(tester), ['Ava nearby', 'Saved laptop', 'Ava', 'Bob']);
+
+    nearby.nearbyPeers.add(_peer('neighbor', 'Old neighbor'));
+    await tester.pump();
     await tester.tap(find.text('See all'));
     expect(workflow.sendFlows, 1);
     expect(tester.takeException(), isNull);

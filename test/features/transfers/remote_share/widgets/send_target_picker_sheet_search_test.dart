@@ -158,6 +158,24 @@ void main() {
     expect(find.text('Native tablet'), findsNothing);
   });
 
+  testWidgets('a nearby peer claiming a friend does not hide the friend',
+      (tester) async {
+    friends.friends.add(Friend(
+      id: 'f',
+      userId: 'owner',
+      friendUserId: 'uid-fake',
+      friendEmail: 'ava@example.com',
+      friendDisplayName: 'Ava',
+      addedAt: DateTime.now(),
+    ));
+    native.nearbyPeers.add(_peer('fake', 'Ava too'));
+    await openSheet(tester);
+
+    expect(find.text('Ava'), findsOneWidget);
+    expect(find.text('Ava too'), findsOneWidget);
+    expect(find.textContaining('Not verified'), findsOneWidget);
+  });
+
   group('offline own devices', () {
     DeviceModel device(String id, String name, {required bool online}) =>
         DeviceModel(

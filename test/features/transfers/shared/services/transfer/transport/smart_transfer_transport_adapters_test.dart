@@ -89,18 +89,17 @@ void main() {
       AutoTransferJob(target: target, files: [sampleFile()]);
 
   test(
-      'native probe resolves device and friend, and rejects unavailable service',
+      'native never takes a device or friend send, whatever a peer claims to be',
       () async {
     final native = _Native()..peer = peer;
     final transport =
         NearbyNativeTransferTransport(nearbyNativeTransport: native);
-    expect((await transport.probe(device)).available, isTrue);
-    expect((await transport.probe(friend)).metadata, same(peer));
-    expect(native.resolutions, ['me:device-2', 'friend-1']);
-    expect(transport.probeTimeout, const Duration(milliseconds: 2600));
-    native.available = false;
-    expect((await transport.probe(device)).available, isFalse);
-    expect((await transport.send(job(device))).started, isFalse);
+    for (final target in [device, friend]) {
+      expect((await transport.probe(target)).available, isFalse);
+      expect((await transport.send(job(target))).started, isFalse);
+    }
+    expect(native.resolutions, isEmpty);
+    expect(native.sent, isEmpty);
   });
 
   test('native peer targets require native identity; send reuses probe peer',
@@ -128,6 +127,8 @@ void main() {
     expect(result.localLane, isTrue);
     native.success = false;
     expect((await transport.send(job(target))).started, isFalse);
+    native.available = false;
+    expect((await transport.probe(target)).available, isFalse);
     await transport.cancel('a');
     expect(native.sent, [nativePeer, nativePeer]);
     expect(native.activeTransfers, isEmpty);

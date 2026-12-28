@@ -50,19 +50,23 @@ RecipientStatus recipientStatus({
 
 /// Presentation shared by the home recipient list and the send sheet.
 abstract final class DevicePickerTargets {
+  /// A nearby peer. Its name is its own claim, so the row says so.
   static PickerTarget nearby(LocalNearbyPeer peer,
       {required VoidCallback onTap}) {
+    final status = recipientStatus(
+      kind: PickerTargetKind.nearby,
+      online: true,
+      // Native links use an endpoint id, not a network address.
+      sameLocalNetwork:
+          peer.address.isNotEmpty && peer.publicKey != 'nearby-native',
+    );
     final name = peer.displayName.trim();
     return PickerTarget(
       name: name.isEmpty ? AppCopy.text('uiTargetNearbyDevice') : name,
       type: _deviceType(name),
       kind: PickerTargetKind.nearby,
       isOnline: true,
-      connectionLabel: recipientStatus(
-        kind: PickerTargetKind.nearby,
-        online: true,
-        sameLocalNetwork: peer.address.isNotEmpty,
-      ).label,
+      connectionLabel: '${status.label} · ${AppCopy.text('ui478d190e')}',
       onTap: onTap,
     );
   }
