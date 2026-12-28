@@ -128,7 +128,8 @@ class LanDirectTransportService extends AppResource {
   final Queue<Completer<void>> _incomingQueue = Queue<Completer<void>>();
   int _activeIncomingSockets = 0;
 
-  /// Every accepted connection, so sign-out can end them all.
+  /// Every connection still allowed to deliver files. Sign-out and a key
+  /// change take them out, which also stops bytes that were already buffered.
   final Set<Socket> _incomingSockets = {};
 
   /// The remote address of each connection still proving itself.
@@ -201,6 +202,10 @@ class LanDirectTransportService extends AppResource {
         unawaited(startHosting());
       }
     });
+    // The stream does not replay the devices already loaded.
+    _knownDeviceIds = {
+      for (final device in _deviceService.myDevices) device.id,
+    };
     _devicesSub = _deviceService.myDevices.stream.listen(_onDevicesChanged);
     if (_authService.currentUser != null) {
       unawaited(startHosting());
@@ -290,6 +295,8 @@ class LanDirectTransportService extends AppResource {
 
   /// A removed device can no longer read this one's record, but may remember
   /// its key: replace the key and publish the new one to the remaining ones.
+  /// Open connections proved the old key, so any of them could be the removed
+  /// device; they all end and the remaining devices connect again.
   void _onDevicesChanged(List<DeviceModel> devices) {
     final ids = {for (final device in devices) device.id};
     final removed = _knownDeviceIds.any((id) => !ids.contains(id));
@@ -297,9 +304,18 @@ class LanDirectTransportService extends AppResource {
     final port = hostingPort;
     if (!removed || port == null || _authService.currentUser == null) return;
     _localAuthKey = LanDirectAuth.newKey();
+    _endIncomingSockets();
     unawaited(_publishHosting(port).catchError((Object error) {
       Zap.log('LanDirectTransport: publishing a new key failed: $error');
     }));
+  }
+
+  void _endIncomingSockets() {
+    final sockets = _incomingSockets.toList();
+    _incomingSockets.clear();
+    for (final socket in sockets) {
+      socket.destroy();
+    }
   }
 
   /// One-shot per session: tell the user why peers won't offer direct Wi-Fi
@@ -325,9 +341,7 @@ class LanDirectTransportService extends AppResource {
     final server = _server;
     _server = null;
     // Admitted for the account that is leaving; nothing more may arrive.
-    for (final socket in _incomingSockets.toList()) {
-      socket.destroy();
-    }
+    _endIncomingSockets();
     try {
       await server?.close();
     } catch (_) {}

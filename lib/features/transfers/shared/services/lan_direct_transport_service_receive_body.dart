@@ -84,9 +84,18 @@ extension LanDirectTransportServiceReceiveBody on LanDirectTransportService {
 
   /// Verifies and moves [plan]'s temp file into place. Returns the saved path,
   /// or null after ending the card as failed (the partial is discarded: its
-  /// bytes are known to be wrong).
-  Future<String?> _verifyIncoming(_IncomingPlan plan) async {
+  /// bytes are known to be wrong). Nothing is saved once [socket] was ended by
+  /// sign-out or a key change, even when all of its bytes had arrived.
+  Future<String?> _verifyIncoming(_IncomingPlan plan, Socket socket) async {
     try {
+      // Hashed before the check below, so nothing slow follows it.
+      if (plan.expectedSha256?.isNotEmpty ?? false) {
+        plan.actualSha256 ??=
+            await TransferChecksum.sha256ForFilePath(plan.resolved!.tempPath);
+      }
+      if (!_incomingSockets.contains(socket)) {
+        throw StateError('The connection was ended on this device.');
+      }
       return await _finalizeIncoming(
         resolved: plan.resolved!,
         expectedSha256: plan.expectedSha256,

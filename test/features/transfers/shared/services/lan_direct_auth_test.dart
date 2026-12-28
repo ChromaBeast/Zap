@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/transfers/shared/services/lan_direct_secure_channel.dart';
 import 'package:zap/features/transfers/shared/services/lan_direct_transport_service.dart';
@@ -61,6 +63,40 @@ void main() {
     final peer = await lan.connectRaw();
     await lan.receiver.stopHosting();
     await expectLater(peer.read(), throwsA(isA<StateError>()));
+  });
+
+  test('removing a device changes the key and ends open connections', () async {
+    // The device list was loaded before the service started listening to it.
+    lan.receiver.onInit();
+    final before = lan.receiver.localAuthKey;
+    final peer = await lan.connectRaw();
+
+    lan.receiverDevices.clear();
+
+    await expectLater(peer.read(), throwsA(isA<StateError>()));
+    expect(lan.receiver.localAuthKey, isNot(before));
+  });
+
+  test('bytes that arrived before sign-out are not saved after it', () async {
+    final hold = lan.storage.hold = Completer<void>();
+    final peer = await lan.connectRaw();
+    final bytes = utf8.encode('for the previous account');
+    peer.send({
+      'type': 'file_offer',
+      'transferId': 'late',
+      'fileName': 'late.txt',
+      'size': bytes.length,
+      'sha256': sha256.convert(bytes).toString(),
+    });
+    peer.socket.add(bytes);
+    await peer.socket.flush();
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+
+    await lan.receiver.stopHosting();
+    hold.complete();
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+
+    expect(File('${lan.inbox}/late.txt').existsSync(), isFalse);
   });
 
   test('every hosting start uses a new key', () async {

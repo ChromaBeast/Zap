@@ -23,7 +23,7 @@ extension LanDirectTransportServiceReceiveBundle on LanDirectTransportService {
       }
       if (plan.action != 'receive') return;
       await _receiveBody(reader, plan, readTrailer: plan.trailerHash);
-      final savedPath = await _verifyIncoming(plan);
+      final savedPath = await _verifyIncoming(plan, socket);
       // Acknowledge before history, notifications and auto-open so slow
       // post-processing cannot push the sender past its result timeout.
       await _writeFrame(socket, _resultFrame(plan, savedPath));
@@ -73,7 +73,7 @@ extension LanDirectTransportServiceReceiveBundle on LanDirectTransportService {
 
       final saved = <_IncomingPlan, String?>{};
       for (final plan in receiving) {
-        saved[plan] = await _verifyIncoming(plan);
+        saved[plan] = await _verifyIncoming(plan, socket);
       }
       await _writeFrame(socket, {
         'type': 'bundle_result',

@@ -27,7 +27,6 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
 
   Future<void> _handleIncomingSocket(Socket socket) async {
     if (!_trackIncomingSocket(socket)) return;
-    final generation = _hostingGeneration;
     final reader = _SocketReader(socket);
     try {
       final hello = await reader.readFrame(
@@ -54,7 +53,7 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
 
       if (!reserved) await _acquireIncomingSlot();
       try {
-        await _receiveOffers(socket, reader, hello, generation);
+        await _receiveOffers(socket, reader, hello);
       } finally {
         _releaseIncomingSlot();
       }
@@ -124,14 +123,13 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
     Socket socket,
     _SocketReader reader,
     LanSocketFrame hello,
-    int generation,
   ) async {
     while (true) {
       final frame = await reader.readFrame(
         timeout: const Duration(minutes: 10),
       );
-      // Hosting stopped (sign-out) while this offer was on its way.
-      if (generation != _hostingGeneration) break;
+      // Ended (sign-out, key change) while this offer was on its way.
+      if (!_incomingSockets.contains(socket)) break;
       final senderDeviceId = hello['senderDeviceId'] as String?;
       if (frame.type == 'file_offer') {
         await _receiveSingle(socket, reader, frame,
