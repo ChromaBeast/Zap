@@ -1,4 +1,4 @@
-import 'dart:io' show File, Platform, Process;
+import 'dart:io' show File, Platform, Process, ProcessResult;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:zap/shared/state/zap.dart';
@@ -20,26 +20,40 @@ class ReceivedFileMarker {
   static String macQuarantineValue(DateTime now) =>
       '0081;${(now.millisecondsSinceEpoch ~/ 1000).toRadixString(16)};Zap;';
 
-  /// Marks the saved file at [path]. Best effort: a file system without
-  /// alternate streams or attributes (exFAT, network shares) must not fail a
-  /// transfer that has already been saved.
-  static Future<void> mark(String path) async {
-    if (kIsWeb) return;
+  /// Marks the saved file at [path]. False when the system supports a mark but
+  /// it could not be written, as on exFAT or some network shares; that never
+  /// fails a transfer that has already been saved.
+  ///
+  /// [operatingSystem] and [run] stand in for the platform in tests.
+  static Future<bool> mark(
+    String path, {
+    String? operatingSystem,
+    Future<ProcessResult> Function(String executable, List<String> arguments)
+        run = Process.run,
+  }) async {
+    if (kIsWeb) return true;
     try {
-      if (Platform.isWindows) {
-        await File(windowsZoneStreamPath(path))
-            .writeAsString(windowsZoneContent, flush: true);
-      } else if (Platform.isMacOS) {
-        await Process.run('/usr/bin/xattr', [
-          '-w',
-          'com.apple.quarantine',
-          macQuarantineValue(DateTime.now()),
-          path,
-        ]);
+      switch (operatingSystem ?? Platform.operatingSystem) {
+        case 'windows':
+          await File(windowsZoneStreamPath(path))
+              .writeAsString(windowsZoneContent, flush: true);
+        case 'macos':
+          final result = await run('/usr/bin/xattr', [
+            '-w',
+            'com.apple.quarantine',
+            macQuarantineValue(DateTime.now()),
+            path,
+          ]);
+          if (result.exitCode != 0) {
+            Zap.log('Received file not marked (xattr ${result.exitCode})');
+            return false;
+          }
       }
+      return true;
     } on Exception catch (error) {
       // Not the exception itself: it carries the user's file path.
       Zap.log('Received file could not be marked (${error.runtimeType})');
+      return false;
     }
   }
 }

@@ -100,6 +100,7 @@ void main() {
   test('Android still hands an APK to the system installer on a tap', () async {
     final apk = await File('${directory.path}/app.apk').writeAsString('x');
     expect(await HistoryFileActionsService().openPath(apk.path), isTrue);
-    expect(calls, hasLength(1));
+    expect(calls.single.method, 'openFile');
+    expect(calls.single.arguments, {'path': apk.path});
   });
 }

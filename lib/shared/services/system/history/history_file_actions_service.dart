@@ -38,11 +38,11 @@ class HistoryFileActionsService {
   }
 
   /// The step every transport runs on a file it has just saved: mark it as
-  /// coming from someone else, then open it when [autoOpen] is on and its type
-  /// is passive.
+  /// coming from someone else, then open it when [autoOpen] is on, its type is
+  /// passive and the mark is in place.
   Future<void> handleReceived(String path, {required bool autoOpen}) async {
-    await ReceivedFileMarker.mark(path);
-    if (autoOpen && canAutoOpen(path)) await openPath(path);
+    final marked = await ReceivedFileMarker.mark(path);
+    if (marked && autoOpen && canAutoOpen(path)) await openPath(path);
   }
 
   Future<bool> exists(String? path) async {
