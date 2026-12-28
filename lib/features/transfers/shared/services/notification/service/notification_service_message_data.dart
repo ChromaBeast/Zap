@@ -59,15 +59,23 @@ void _handleNotificationMessageData(
     'Social Nudge received for $filename from $senderName (coldStart: $coldStart)',
   );
 
+  // Every step below runs later, when this account may have signed out.
+  final generation = service._requestUiGeneration;
+  bool isCurrent() =>
+      service._requestUiGeneration == generation &&
+      !_isForAnotherAccount(payload);
+
   final startupDelay = coldStart ? const Duration(seconds: 1) : Duration.zero;
   Future.delayed(startupDelay, () {
     Future.microtask(() async {
+      if (!isCurrent()) return;
       if (restoreContext) {
         await focusMainShellTab(MainShellState.homeIndex);
+        if (!isCurrent()) return;
       }
       final shownInPlace =
           await _tryShowIncomingDialogWithRetry(service, attempts: 1);
-      if (shownInPlace) {
+      if (shownInPlace || !isCurrent()) {
         return;
       }
 
@@ -78,10 +86,14 @@ void _handleNotificationMessageData(
         }
       }
 
-      Future.microtask(() => _tryShowIncomingDialogWithRetry(service));
+      Future.microtask(() async {
+        if (isCurrent()) await _tryShowIncomingDialogWithRetry(service);
+      });
       Future.delayed(const Duration(seconds: 2), () async {
+        if (!isCurrent()) return;
         final shown = await _tryShowIncomingDialogWithRetry(service);
-        if (!shown) {
+        // Without a signed-in user the names would show on the sign-in screen.
+        if (!shown && isCurrent() && _signedInUid() != null) {
           AppToast.info(AppCopy.text(
               'ui76965f17', [(senderName).toString(), (filename).toString()]));
         }

@@ -49,6 +49,7 @@ Future<void> _handleNotificationBackgroundAction(
   }
 
   await _loadNotificationLanguage();
+  await _awaitRestoredSession();
   if (_isForAnotherAccount(payload)) return;
 
   final accept = actionId == NotificationService.acceptTransferActionId;
@@ -121,6 +122,10 @@ Future<_TransferActionResult> _executeTransferRequestAction({
     await _cancelNotificationKey(service, _transferRequestKey(payload));
   }
 
+  if (_isForAnotherAccount(payload)) {
+    return const _TransferActionResult(handled: true);
+  }
+
   if (context == _TransferActionContext.foreground) {
     await focusMainShellTab(MainShellState.homeIndex);
   }
@@ -142,6 +147,10 @@ Future<_TransferActionResult> _executeTransferRequestAction({
         ? const Duration(milliseconds: 120)
         : _transferRequestResolveRetryDelay,
   );
+  // Resolving takes a while, and the account may have changed meanwhile.
+  if (_isForAnotherAccount(payload)) {
+    return const _TransferActionResult(handled: true);
+  }
   if (request == null) {
     return const _TransferActionResult(
       handled: true,

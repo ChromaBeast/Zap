@@ -32,6 +32,20 @@ bool _isForAnotherAccount(NotificationPayload? payload) {
   return foreign;
 }
 
+/// Firebase may still be restoring the session when a push starts the app.
+/// Waits briefly for it, so the account check has a user to compare with.
+Future<void> _awaitRestoredSession() async {
+  if (_signedInUid() != null) return;
+  try {
+    await FirebaseAuth.instance
+        .authStateChanges()
+        .firstWhere((user) => user != null)
+        .timeout(const Duration(seconds: 2));
+  } catch (e) {
+    Zap.log('NotificationService: no restored session: ${e.runtimeType}');
+  }
+}
+
 String? _signedInUid() {
   try {
     return FirebaseAuth.instance.currentUser?.uid;

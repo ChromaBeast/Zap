@@ -82,6 +82,10 @@ class NotificationService extends AppResource {
   final void Function(String token)? _tokenSyncOverride;
   final bool _skipPlatformInitializationForTesting;
 
+  /// Raised by [cleanup], so request UI still waiting to show is dropped when
+  /// the session it belongs to ends.
+  int _requestUiGeneration = 0;
+
   /// Cached token to prevent redundant database writes
   String? _cachedToken;
   bool _isInitialized = false;

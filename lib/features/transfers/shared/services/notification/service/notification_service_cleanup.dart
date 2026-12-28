@@ -27,6 +27,7 @@ extension NotificationServiceCleanup on NotificationService {
   /// Cleanup method to be called on logout or service teardown
   void cleanup() {
     _cancelMessageSubscriptions();
+    _requestUiGeneration++;
     _isInitialized = false;
     _initializing = null;
     _cachedToken = null;
