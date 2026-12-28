@@ -20,10 +20,7 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
       final senderLabel =
           session.remoteDisplayName ?? session.remoteDeviceId ?? 'Unknown';
       final route = session.activeConnectionRoute;
-      final detail = session.cancelReason ??
-          (session.cancelActor != null
-              ? 'Cancelled by ${session.cancelActor}.'
-              : (status == 'cancelled' ? 'Transfer cancelled.' : null));
+      final detail = _incomingHistoryDetail(session, status);
       final transferId = incomingId ?? const Uuid().v4();
       final historyId = metadataService == null
           ? transferId
@@ -38,9 +35,8 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
         status: status,
         filePath: d.Value<String?>(savedPath),
       ));
-      final metadata = metadataService;
-      if (metadata != null) {
-        metadata.attachToHistory(
+      if (metadataService != null) {
+        metadataService.attachToHistory(
           historyId,
           transferId: incomingId,
           received: true,
@@ -51,7 +47,7 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
           fallback: TransferHistoryMetadata(
             historyId: historyId,
             transferId: incomingId,
-            routeType: metadata.routeTypeForWebRtc(route),
+            routeType: metadataService.routeTypeForWebRtc(route),
             encrypted: true,
             verificationState: checksumState,
             senderLabel: senderLabel,
@@ -84,6 +80,15 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
           });
     }
   }
+
+  String? _incomingHistoryDetail(
+    WebRTCTransferSession session,
+    String status,
+  ) =>
+      session.cancelReason ??
+      (session.cancelActor != null
+          ? 'Cancelled by ${session.cancelActor}.'
+          : (status == 'cancelled' ? 'Transfer cancelled.' : null));
 
   Future<bool> _verifyIncomingChecksum(
     String filePath, {
