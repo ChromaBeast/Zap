@@ -50,11 +50,17 @@ extension WebRTCLanSender on WebRTCManager {
         return;
       }
       final cipher = await _newLanSocketCipher(cryptoState, tokenBytes);
-      session.lanSend = WebRTCLanSendLink(
+      final link = WebRTCLanSendLink(
         socket: socket,
         cipher: cipher,
         transferId: transferId,
       );
+      // The connection ended, or got another key, while this one was dialling.
+      if (session.cryptoState != cryptoState) {
+        link.close();
+        return;
+      }
+      session.lanSend = link;
       _logTransferState('lan_upgrade_connected', transferId: transferId);
     } catch (error) {
       Zap.log('WebRTC LAN upgrade failed: $error');

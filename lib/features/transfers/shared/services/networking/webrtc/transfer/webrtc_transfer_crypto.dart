@@ -66,6 +66,22 @@ extension WebRTCTransferCrypto on WebRTCManager {
     await completer.future.timeout(const Duration(seconds: 30));
   }
 
+  /// Puts a freshly derived key in use. False, and the key is dropped, when
+  /// the connection it was agreed on has been reset since [generation].
+  bool _adoptCryptoState(
+    WebRTCTransferSession session,
+    WebRTCAppLayerCryptoState cryptoState,
+    int generation,
+  ) {
+    if (session.connectionGeneration != generation) {
+      cryptoState.cipherPool?.dispose();
+      return false;
+    }
+    session.cryptoState?.cipherPool?.dispose();
+    session.cryptoState = cryptoState;
+    return true;
+  }
+
   Future<void> _handleIncomingCryptoInit(
     WebRTCTransferSession session,
     Map<String, dynamic> data, {
@@ -83,14 +99,15 @@ extension WebRTCTransferCrypto on WebRTCManager {
       base64Url.decode(publicKeyB64),
       type: KeyPairType.x25519,
     );
+    final generation = session.connectionGeneration;
     final localKeyPair = await X25519().newKeyPair();
     final localPublicKey = await localKeyPair.extractPublicKey();
-    session.cryptoState?.cipherPool?.dispose();
-    session.cryptoState = await _deriveAppLayerCryptoState(
+    final cryptoState = await _deriveAppLayerCryptoState(
       transferId: transferId,
       localKeyPair: localKeyPair,
       remotePublicKey: remotePublicKey,
     );
+    if (!_adoptCryptoState(session, cryptoState, generation)) return;
     session.cryptoTransferId = transferId;
     session.incomingChunkIndex = 0;
     session.outgoingChunkIndex = 0;
@@ -132,12 +149,13 @@ extension WebRTCTransferCrypto on WebRTCManager {
       base64Url.decode(publicKeyB64),
       type: KeyPairType.x25519,
     );
-    session.cryptoState?.cipherPool?.dispose();
-    session.cryptoState = await _deriveAppLayerCryptoState(
+    final generation = session.connectionGeneration;
+    final cryptoState = await _deriveAppLayerCryptoState(
       transferId: transferId,
       localKeyPair: pendingKeyPair,
       remotePublicKey: remotePublicKey,
     );
+    if (!_adoptCryptoState(session, cryptoState, generation)) return;
     session.cryptoTransferId = transferId;
     session.pendingCryptoKeyPair = null;
     session.outgoingChunkIndex = 0;

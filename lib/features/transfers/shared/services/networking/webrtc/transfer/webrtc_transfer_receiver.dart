@@ -40,8 +40,10 @@ extension WebRTCTransferReceiver on WebRTCManager {
 
     if (_rejectInvalidIncomingMetadata(session)) return;
 
+    final generation = session.connectionGeneration;
     final (partialSize: partialSize, expectedSha256: expectedSha256) =
         await _resolveIncomingResume(session);
+    if (session.connectionGeneration != generation) return;
     session.receivedBytes = partialSize;
     _startIncomingDigest(
       session,

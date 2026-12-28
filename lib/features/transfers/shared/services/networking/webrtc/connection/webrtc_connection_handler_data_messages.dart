@@ -145,9 +145,11 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
       await _handleIncomingMetadata(metadata,
           transferSessionId: transferSessionId);
     } else {
+      final generation = session.connectionGeneration;
       final metadata = IncomingTransferMetadata.fromMap(
         await _decryptIncomingMetadata(session, data),
       );
+      if (session.connectionGeneration != generation) return;
       await _handleIncomingMetadata(metadata,
           transferSessionId: transferSessionId);
     }
@@ -158,7 +160,9 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
     Map<String, dynamic> data, {
     required String? transferSessionId,
   }) async {
+    final generation = session.connectionGeneration;
     await _applyIncomingEndTrailer(session, data);
+    if (session.connectionGeneration != generation) return;
     session.endSignalPending = true;
     Zap.log('WebRTC: end received, checking if finalization is ready');
     _logTransferState('receive_end_pending',
