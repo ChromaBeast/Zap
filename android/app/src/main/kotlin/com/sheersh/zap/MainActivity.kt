@@ -15,10 +15,17 @@ class MainActivity : FlutterActivity() {
     private lateinit var liveUpdateNotificationManager: LiveUpdateNotificationManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Before super: that is where the share plugin reads the intent.
+        SharedIntentGuard.secure(this, intent)
         super.onCreate(savedInstanceState)
         // Draw edge-to-edge on every API level, matching Android 15+ defaults.
         // Runs after super so it replaces Flutter's translucent status bar scrim.
         WindowCompat.enableEdgeToEdge(window)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        SharedIntentGuard.secure(this, intent)
+        super.onNewIntent(intent)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

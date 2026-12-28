@@ -7,6 +7,7 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:share_handler/share_handler.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
+import 'shared_file_name.dart';
 
 import 'dart:io';
 import 'package:flutter/widgets.dart';
@@ -64,7 +65,8 @@ class ShareService extends AppResource {
     final files = <File>[];
     for (final att in media.attachments ?? []) {
       if (att == null) continue;
-      final path = att.path;
+      final String sharedPath = att.path;
+      final path = restoreSharedFileName(sharedPath);
       if (path.isEmpty) {
         Zap.log('ShareService: Skipping attachment with empty path');
         continue;
