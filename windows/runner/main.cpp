@@ -17,6 +17,36 @@ std::wstring ProcessImagePath(HANDLE process) {
   return path;
 }
 
+// Whether both paths name one file. The same executable can be reached through
+// a junction, a mapped drive or a short name, so differing text is not enough.
+bool IsSameFile(const std::wstring& first, const std::wstring& second) {
+  if (first.empty() || second.empty()) return false;
+  if (CompareStringOrdinal(first.c_str(), -1, second.c_str(), -1, TRUE) ==
+      CSTR_EQUAL) {
+    return true;
+  }
+  const std::wstring* paths[2] = {&first, &second};
+  HANDLE files[2] = {INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE};
+  BY_HANDLE_FILE_INFORMATION info[2] = {};
+  bool known = true;
+  // Both stay open until compared, because an ID can be reused after a delete.
+  for (int i = 0; i < 2 && known; ++i) {
+    files[i] = CreateFileW(
+        paths[i]->c_str(), FILE_READ_ATTRIBUTES,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    known = files[i] != INVALID_HANDLE_VALUE &&
+            GetFileInformationByHandle(files[i], &info[i]);
+  }
+  for (HANDLE file : files) {
+    if (file != INVALID_HANDLE_VALUE) CloseHandle(file);
+  }
+  return known &&
+         info[0].dwVolumeSerialNumber == info[1].dwVolumeSerialNumber &&
+         info[0].nFileIndexHigh == info[1].nFileIndexHigh &&
+         info[0].nFileIndexLow == info[1].nFileIndexLow;
+}
+
 // Finds the window of the Zap that is already running. Any program can title a
 // window "zap", so the window must belong to this same executable before it is
 // sent the command line, which holds the paths of the files to send.
@@ -36,12 +66,37 @@ HWND FindRunningZap() {
     if (!process) continue;
     const std::wstring path = ProcessImagePath(process);
     CloseHandle(process);
-    if (CompareStringOrdinal(path.c_str(), -1, own.c_str(), -1, TRUE) ==
-        CSTR_EQUAL) {
-      return window;
-    }
+    if (IsSameFile(path, own)) return window;
   }
   return nullptr;
+}
+
+// Sends this command line to the running Zap. Returns whether one was found.
+bool HandOverCommandLine() {
+  wchar_t* raw = GetCommandLineW();
+  COPYDATASTRUCT data{0x5a4150,
+      static_cast<DWORD>((wcslen(raw) + 1) * sizeof(wchar_t)), raw};
+  bool found = false;
+  int waits = 0;
+  int sends = 0;
+  while (waits < 100 && sends < 50) {
+    // Looked up again before every attempt: if Zap has quit since the last
+    // one, its window handle may belong to another program now.
+    HWND existing = FindRunningZap();
+    if (!existing) {
+      ++waits;
+      Sleep(50);
+      continue;
+    }
+    found = true;
+    ++sends;
+    DWORD_PTR response = FALSE;
+    SendMessageTimeoutW(existing, WM_COPYDATA, 0,
+        reinterpret_cast<LPARAM>(&data), SMTO_ABORTIFHUNG, 1000, &response);
+    if (response == TRUE) break;
+    Sleep(100);
+  }
+  return found;
 }
 
 }  // namespace
@@ -54,24 +109,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   HANDLE instance_mutex = CreateMutexW(nullptr, FALSE, mutex_name.c_str());
   if (!instance_mutex) return EXIT_FAILURE;
   if (GetLastError() == ERROR_ALREADY_EXISTS) {
-    HWND existing = nullptr;
-    for (int retry = 0; retry < 100 && !existing; ++retry) {
-      existing = FindRunningZap();
-      if (!existing) Sleep(50);
-    }
-    if (existing) {
-      auto raw = GetCommandLineW();
-      COPYDATASTRUCT data{0x5a4150,
-        static_cast<DWORD>((wcslen(raw) + 1) * sizeof(wchar_t)), raw};
-      DWORD_PTR response = FALSE;
-      for (int retry = 0; retry < 50 && response != TRUE; ++retry) {
-        SendMessageTimeoutW(existing, WM_COPYDATA, 0,
-            reinterpret_cast<LPARAM>(&data), SMTO_ABORTIFHUNG, 1000, &response);
-        if (response != TRUE) Sleep(100);
-      }
-    }
+    const bool found = HandOverCommandLine();
     CloseHandle(instance_mutex);
-    return existing ? EXIT_SUCCESS : EXIT_FAILURE;
+    return found ? EXIT_SUCCESS : EXIT_FAILURE;
   }
   // Attach to console when present (e.g., 'flutter run') or create a
   // new console when running with a debugger.
