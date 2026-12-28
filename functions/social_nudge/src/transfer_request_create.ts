@@ -13,7 +13,7 @@ import {
   TRANSFER_REQUEST_CREATE_WINDOWS,
 } from "./callable_rate_limit";
 import { requireDatabaseKey } from "./database_key";
-import { PENDING_REQUEST_TTL_MS } from "./transfer_session_cleanup";
+import { reservePendingRequest } from "./pending_requests";
 
 interface TransferRequestCreate {
   recipientUid: string;
@@ -33,8 +33,6 @@ interface TransferRequestCreate {
 
 const MAX_REQUESTS_PER_MINUTE = 3;
 const RATE_WINDOW_MS = 60 * 1000;
-/** Unanswered requests one sender may have waiting with one person. */
-export const MAX_PENDING_PER_RECIPIENT = 30;
 export const MAX_FILES_PER_REQUEST = 50;
 const MAX_TOTAL_BYTES = 2 * 1024 * 1024 * 1024;
 // Keep in step with the length caps in database.rules.json.
@@ -99,7 +97,6 @@ export const CreateTransferRequest = onCall(
       bucket: "transfer_request_create",
       windows: TRANSFER_REQUEST_CREATE_WINDOWS,
     });
-    await enforcePendingLimit(db, senderId, recipientUid);
 
     const senderName = (
       (typeof request.auth?.token.name === "string" &&
@@ -111,7 +108,8 @@ export const CreateTransferRequest = onCall(
     if (!requestId) {
       throw new HttpsError("internal", "Failed to create request");
     }
-    await requestRef.set({
+    await reservePendingRequest({ db, senderId, recipientUid, requestId });
+    const stored = {
       senderId,
       senderDeviceId: senderDeviceId ?? null,
       senderName,
@@ -133,30 +131,30 @@ export const CreateTransferRequest = onCall(
       claimedByDeviceId: null,
       claimedAt: null,
       notificationGroupId: requestId,
+    };
+    // One write for both: the sweeper finds inboxes through the audit tree, so
+    // a request without its audit row would never expire.
+    const auditPath = `transfer_request_audit/${recipientUid}/${requestId}`;
+    await db.ref("/").update({
+      [`users/${recipientUid}/transfer_requests/${requestId}`]: stored,
+      [`${auditPath}/${db.ref(auditPath).push().key}`]: {
+        event: "created",
+        actorUid: senderId,
+        timestamp: admin.database.ServerValue.TIMESTAMP,
+      },
     });
 
-    // The audit write and the recipient push are independent, so run them
-    // together. The push is best-effort and never fails the request.
-    const [, push] = await Promise.all([
-      db
-        .ref(`transfer_request_audit/${recipientUid}/${requestId}`)
-        .push()
-        .set({
-          event: "created",
-          actorUid: senderId,
-          timestamp: admin.database.ServerValue.TIMESTAMP,
-        }),
-      sendTransferRequestPush(db, {
-        senderId,
-        senderName,
-        senderDeviceId,
-        recipientUid,
-        recipientDeviceId:
-          senderId === recipientUid ? recipientDeviceId : undefined,
-        requestId,
-        filename: summary.name,
-      }),
-    ]);
+    // The push is best-effort and never fails the request.
+    const push = await sendTransferRequestPush(db, {
+      senderId,
+      senderName,
+      senderDeviceId,
+      recipientUid,
+      recipientDeviceId:
+        senderId === recipientUid ? recipientDeviceId : undefined,
+      requestId,
+      filename: summary.name,
+    });
 
     return {
       requestId,
@@ -291,39 +289,6 @@ function isValidFileSize(size: unknown): size is number {
   );
 }
 
-/**
- * Requests past PENDING_REQUEST_TTL_MS are ignored: the sweeper removes them,
- * so an unanswered pile cannot lock a sender out for longer than that.
- */
-async function enforcePendingLimit(
-  db: admin.database.Database,
-  senderId: string,
-  recipientUid: string,
-): Promise<void> {
-  const pending = await db
-    .ref(`users/${recipientUid}/transfer_requests`)
-    .orderByChild("status")
-    .equalTo("pending")
-    .get();
-  const cutoff = Date.now() - PENDING_REQUEST_TTL_MS;
-  const requests = (pending.val() ?? {}) as Record<
-    string,
-    { senderId?: unknown; timestamp?: unknown } | null
-  >;
-  const waiting = Object.values(requests).filter(
-    (item) =>
-      item?.senderId === senderId &&
-      typeof item.timestamp === "number" &&
-      item.timestamp > cutoff,
-  ).length;
-  if (waiting >= MAX_PENDING_PER_RECIPIENT) {
-    throw new HttpsError(
-      "resource-exhausted",
-      "This person has many requests from you waiting. Please try again later.",
-    );
-  }
-}
-
 async function enforceRateLimit(
   db: admin.database.Database,
   senderId: string,
@@ -339,14 +304,18 @@ async function enforceRateLimit(
         windowStart?: number;
         count?: number;
         lastSentAt?: number;
+        pending?: Record<string, number>;
       } | null,
     ) => {
       const windowStart =
         typeof current?.windowStart === "number" ? current.windowStart : 0;
       const count = typeof current?.count === "number" ? current.count : 0;
+      // Kept by pending_requests.ts.
+      const pending = current?.pending ? { pending: current.pending } : {};
 
       if (!windowStart || now - windowStart > RATE_WINDOW_MS) {
         return {
+          ...pending,
           windowStart: now,
           count: 1,
           lastSentAt: now,
@@ -359,6 +328,7 @@ async function enforceRateLimit(
       }
 
       return {
+        ...pending,
         windowStart,
         count: count + 1,
         lastSentAt: now,
