@@ -8,6 +8,7 @@ import 'package:share_handler/share_handler.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
 import 'shared_files_channel.dart';
+import 'package:zap/features/transfers/shared/services/share/shared_path_guard.dart';
 
 import 'dart:io';
 import 'package:flutter/widgets.dart';
@@ -28,7 +29,7 @@ class ShareService extends AppResource {
     if (AppPlatform.isAndroid) {
       unawaited(_sharedFiles.listen((paths, {required outOfSpace}) {
         if (outOfSpace) AppToast.error(AppCopy.text('ui708f6d67'));
-        if (paths.isNotEmpty) _handleSharedPaths(paths);
+        if (paths.isNotEmpty) unawaited(_handleSharedPaths(paths));
       }));
     }
 
@@ -37,7 +38,7 @@ class ShareService extends AppResource {
     _intentSub = handler.sharedMediaStream.listen(
       (SharedMedia value) {
         Zap.log("ShareService: Received shared media from stream");
-        _handleSharedPaths(_attachmentPaths(value));
+        unawaited(_handleSharedPaths(_attachmentPaths(value)));
       },
       onError: (err) {
         Zap.log("ShareService: sharedMediaStream error: $err");
@@ -50,7 +51,7 @@ class ShareService extends AppResource {
     ) {
       if (value != null) {
         Zap.log("ShareService: Received initial shared media");
-        _handleSharedPaths(_attachmentPaths(value));
+        unawaited(_handleSharedPaths(_attachmentPaths(value)));
       } else {
         Zap.log("ShareService: No initial shared media found");
       }
@@ -60,7 +61,7 @@ class ShareService extends AppResource {
   List<String> _attachmentPaths(SharedMedia media) =>
       [for (final att in media.attachments ?? []) if (att != null) att.path];
 
-  void _handleSharedPaths(List<String> paths) {
+  Future<void> _handleSharedPaths(List<String> paths) async {
     Zap.log("ShareService: Received shared media");
 
     final auth = Zap.maybeFind<AuthService>();
@@ -74,6 +75,15 @@ class ShareService extends AppResource {
 
     // Convert attachments to File objects, with intake validation.
     // RemoteShareWorkflow expects objects with a .path property.
+    final SharedPathGuard? guard;
+    try {
+      guard = await SharedPathGuard.forPlatform();
+    } catch (e) {
+      // Without the app's own directories nothing can be ruled out.
+      Zap.log('ShareService: cannot check shared files: $e');
+      AppToast.info(AppCopy.text('uicc29904e'));
+      return;
+    }
     final files = <File>[];
     for (final path in paths) {
       if (path.isEmpty) {
@@ -83,6 +93,10 @@ class ShareService extends AppResource {
       final file = File(path);
       if (!file.existsSync()) {
         Zap.log('ShareService: Skipping non-existent file at path: $path');
+        continue;
+      }
+      if (guard != null && !guard.allows(path)) {
+        Zap.log("ShareService: Skipping a file from Zap's private storage");
         continue;
       }
       files.add(file);
