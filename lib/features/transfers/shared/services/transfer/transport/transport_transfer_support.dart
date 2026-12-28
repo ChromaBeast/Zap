@@ -28,10 +28,13 @@ class TransportTransferSupport {
   }
 
   static void stageContent(String transferId, Object? kind) {
-    Zap.maybeFind<TransferHistoryMetadataService>()?.stageContentKind(
+    _metadata()?.stageContentKind(
         transferId,
         kind is ShareContentKind ? kind : parseShareContentKind(kind));
   }
+
+  static TransferHistoryMetadataService? _metadata() =>
+      Zap.maybeFind<TransferHistoryMetadataService>();
 
   static NotificationService? _notificationService() =>
       Zap.isRegistered<NotificationService>()
@@ -51,7 +54,7 @@ class TransportTransferSupport {
       AppSignalList<ActiveTransfer> transfers, ActiveTransfer transfer,
       {void Function(String)? onInterrupted}) {
     if (!transfer.isDownload) {
-      Zap.maybeFind<TransferHistoryMetadataService>()?.markOwnSend(transfer.id);
+      _metadata()?.markOwnSend(transfer.id);
     }
     final lease = 'transport:${transfer.id}';
     if (transfer.phase.isTerminal ||
@@ -80,7 +83,7 @@ class TransportTransferSupport {
   }) async {
     final history = _historyService();
     if (history == null) return;
-    final metadata = Zap.maybeFind<TransferHistoryMetadataService>();
+    final metadata = _metadata();
     final historyId = isSender || metadata == null
         ? transferId
         : await metadata.historyIdForReceived(transferId);
