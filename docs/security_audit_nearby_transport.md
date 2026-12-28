@@ -203,6 +203,8 @@ Status: **no-go for whole-database encryption for now.**
   `encrypted_local_storage_service.dart`.
 - Cached friend requests (names and emails) in GetStorage are encrypted with the
   same cipher (`friends_service_requests.dart`), and not cached without it.
+  Plaintext lists from older builds are encrypted, or removed without secure
+  storage, when the friends service first reads them.
 - Still plaintext: history ids, sizes, timestamps, status, direction; friend
   uids and `isFavorite`; all `SystemNoticesTable` columns.
 - Android sets `allowBackup=false` / `fullBackupContent=false`, so the DB is not

@@ -1,7 +1,8 @@
 part of 'lan_discovery_service.dart';
 
 /// The stored endpoint map after adding [endpoints]: entries past the cache
-/// lifetime, and any that do not parse, are dropped so it cannot grow.
+/// lifetime, any that do not parse, and any past the size limit are dropped
+/// so it cannot grow.
 @visibleForTesting
 Map<String, dynamic> mergeLanEndpointCache(
   Map<dynamic, dynamic>? stored,
@@ -10,12 +11,20 @@ Map<String, dynamic> mergeLanEndpointCache(
 ) {
   final merged = <String, dynamic>{};
   for (final entry in (stored ?? const <dynamic, dynamic>{}).entries) {
+    final total = merged.length + endpoints.length;
+    if (total >= LanDiscoveryService.maxOwnEndpoints) break;
     final value = entry.value;
-    final seenAt = value is Map ? value['discoveredAt'] : null;
-    if (seenAt is! int) continue;
-    final age = now.difference(DateTime.fromMillisecondsSinceEpoch(seenAt));
-    if (age <= LanDiscoveryService.endpointCacheTtl) {
-      merged['${entry.key}'] = value;
+    if (value is! Map) continue;
+    try {
+      final endpoint =
+          LanDiscoveredEndpoint.fromJson(Map<dynamic, dynamic>.from(value));
+      if (endpoint.host.isEmpty || endpoint.port <= 0) continue;
+      final age = now.difference(endpoint.discoveredAt);
+      if (age <= LanDiscoveryService.endpointCacheTtl) {
+        merged['${entry.key}'] = value;
+      }
+    } catch (error) {
+      Zap.log('LanDiscovery: dropped a cache entry: ${error.runtimeType}');
     }
   }
   for (final entry in endpoints.entries) {

@@ -174,6 +174,21 @@ void main() {
         ['incoming']);
   });
 
+  testWidgets('accept all leaves out a request sent again meanwhile',
+      (tester) async {
+    final request = _request('incoming');
+    service.incomingRequests.add(request);
+    await pump(tester, IncomingRequestsList(controller: controller));
+    await tester.tap(find.text('Accept all'));
+    await tester.pumpAndSettle();
+    service.incomingRequests
+        .assignAll([request.copyWith(createdAt: DateTime(2027))]);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+    expect(functions.calls, isEmpty);
+  });
+
   testWidgets('decline all does nothing when the dialog is cancelled',
       (tester) async {
     service.incomingRequests.add(_request('incoming'));

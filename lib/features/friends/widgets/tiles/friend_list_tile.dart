@@ -66,6 +66,9 @@ class FriendListTile extends StatelessWidget {
                     label: [
                       label,
                       statusText,
+                      // Shown instead of the status, so announce it as well.
+                      if (!online && !showOfflineStatus && email.isNotEmpty)
+                        email,
                       if (friend.isFavorite) AppCopy.text('ui7c6c19ed'),
                     ].join(', '),
                     excludeSemantics: true,

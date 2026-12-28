@@ -77,7 +77,10 @@ extension FriendsServiceFirestoreSync on FriendsService {
     }
 
     final newFriends = _friendsByUserId();
-    if (_friendsLiveForUserId != userId || snapshot.docChanges.isNotEmpty) {
+    // After a restart an empty server list arrives without any changes.
+    if (_friendsLiveForUserId != userId ||
+        snapshot.docChanges.isNotEmpty ||
+        (!fromCache && newFriends.length != _friends.length)) {
       _friends.value = newFriends;
     }
     _friendsLiveForUserId = userId;
@@ -133,7 +136,7 @@ extension FriendsServiceFirestoreSync on FriendsService {
 
 /// The friend document [docId] describes, or null when it is empty, has no
 /// user, or points back at this account (by uid or email). Keeps the online
-/// state of the matching friend in [previousByUserId].
+/// state and photo of the matching friend in [previousByUserId].
 @visibleForTesting
 Friend? friendFromDocumentData(
   String docId,
@@ -159,7 +162,10 @@ Friend? friendFromDocumentData(
     friendUserId: friendUserId,
     friendEmail: friendEmail,
     friendDisplayName: data['displayName'] as String? ?? '',
-    photoUrl: data['photoURL'] as String? ?? data['photoUrl'] as String?,
+    // Friend documents seldom hold a photo; keep the one from their profile.
+    photoUrl: data['photoURL'] as String? ??
+        data['photoUrl'] as String? ??
+        existing?.photoUrl,
     isFavorite: data['isFavorite'] as bool? ?? false,
     addedAt: (data['addedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
     isOnline: existing?.isOnline.value ?? false,

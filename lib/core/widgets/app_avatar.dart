@@ -26,7 +26,7 @@ String avatarInitials(String label) {
   return (words[0].characters.first + words[1].characters.first).toUpperCase();
 }
 
-final _photoHost = RegExp(r'^lh\d+\.googleusercontent\.com$');
+final _photoUrl = RegExp(r'^https://lh\d+\.googleusercontent\.com/');
 
 /// [url] when it is safe to load, else null: a bundled asset, or an account
 /// photo on Google's image servers. Friends choose their own photo link, and
@@ -37,11 +37,7 @@ final _photoHost = RegExp(r'^lh\d+\.googleusercontent\.com$');
 String? trustedAvatarUrl(String? url) {
   if (url == null || url.isEmpty) return null;
   if (url.startsWith('assets/')) return url;
-  final uri = Uri.tryParse(url);
-  if (uri == null || uri.scheme != 'https' || uri.userInfo.isNotEmpty) {
-    return null;
-  }
-  return _photoHost.hasMatch(uri.host.toLowerCase()) ? url : null;
+  return _photoUrl.hasMatch(url) && Uri.tryParse(url) != null ? url : null;
 }
 
 class AppAvatar extends StatelessWidget {

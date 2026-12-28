@@ -130,6 +130,10 @@ class FriendsService extends AppResource {
   CollectionReference<Map<String, dynamic>> _inviteCol(String uid) =>
       _firestore.collection('users').doc(uid).collection('inviteRecords');
 
+  /// Completes once every friend snapshot received so far has been applied.
+  @visibleForTesting
+  Future<void> get friendSnapshotsApplied => _friendSnapshotQueue;
+
   @override
   void onClose() {
     _friendListenerGeneration++;

@@ -105,8 +105,12 @@ extension FriendsServiceRequests on FriendsService {
     final userId = _auth.currentUser?.uid;
     if (userId == null) return;
     try {
-      final incoming = await _readCachedRequests('zap_friend_reqs_in_$userId');
-      final outgoing = await _readCachedRequests('zap_friend_reqs_out_$userId');
+      final inKey = 'zap_friend_reqs_in_$userId';
+      final outKey = 'zap_friend_reqs_out_$userId';
+      final incoming = await _readCachedRequests(inKey);
+      final outgoing = await _readCachedRequests(outKey);
+      _protectLegacyRequests(userId, inKey, incoming);
+      _protectLegacyRequests(userId, outKey, outgoing);
       // Decrypting takes a moment: the account may have changed, or the live
       // lists may have arrived, and those win.
       if (_auth.currentUser?.uid != userId) return;
@@ -121,8 +125,22 @@ extension FriendsServiceRequests on FriendsService {
     }
   }
 
-  /// Reads one cached list. Older builds stored it as plain JSON; the next
-  /// snapshot replaces that copy with an encrypted one.
+  /// Older builds stored the lists as plain JSON: encrypts such a copy, or
+  /// removes it when there is no secure storage. Queued, so it never lands on
+  /// top of a newer snapshot.
+  void _protectLegacyRequests(
+    String userId,
+    String key,
+    List<FriendRequest> requests,
+  ) {
+    if (GetStorage().read<dynamic>(key) is! List) return;
+    _requestCacheQueue = _requestCacheQueue.then((_) async {
+      if (GetStorage().read<dynamic>(key) is! List) return;
+      await _writeCachedRequests(userId, key, requests);
+    });
+  }
+
+  /// Reads one cached list, encrypted or from an older build.
   Future<List<FriendRequest>> _readCachedRequests(String key) async {
     Object? raw = GetStorage().read<dynamic>(key);
     if (raw is String) raw = jsonDecode(await _cipher.decryptString(raw));

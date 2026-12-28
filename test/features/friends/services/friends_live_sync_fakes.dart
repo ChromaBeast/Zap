@@ -19,7 +19,7 @@ class SyncAuth extends Fake implements FirebaseAuth {
 
 /// Serves `users/me/friends` from [friends] and everything else as empty.
 class SyncFirestore extends Fake implements FirebaseFirestore {
-  final friends = StreamController<QuerySnapshot<Map<String, dynamic>>>();
+  var friends = StreamController<QuerySnapshot<Map<String, dynamic>>>();
   final documents = <String, Map<String, dynamic>>{};
 
   /// Whether a read that must reach the server fails.

@@ -77,6 +77,17 @@ void main() {
       );
     });
 
+    test('keeps the known photo when the document has none', () {
+      final previous = {
+        'ana': _friend('ana', 'ana').copyWith(photoUrl: 'known'),
+      };
+      expect(_parse({'userId': 'ana'}, previous: previous)!.photoUrl, 'known');
+      expect(
+          _parse({'userId': 'ana', 'photoURL': 'new'}, previous: previous)!
+              .photoUrl,
+          'new');
+    });
+
     test('keeps whether a known friend is online', () {
       final previous = {'ana': _friend('ana', 'ana', isOnline: true)};
       expect(

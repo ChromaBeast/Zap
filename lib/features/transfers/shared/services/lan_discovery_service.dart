@@ -27,6 +27,11 @@ class LanDiscoveryService extends AppResource {
   /// Other people's devices kept in memory. Anyone on the network can
   /// advertise any number of services.
   static const int _maxForeignEndpoints = 200;
+
+  /// This account's own devices kept in memory and in the stored cache. The
+  /// owner tag is public, so a stranger can advertise under it too.
+  @visibleForTesting
+  static const int maxOwnEndpoints = 50;
   // Debounce must be long enough that a re-probe can't be triggered before
   // the previous NSD start has had time to surface peers (~500-1500 ms).
   static const Duration _probeDebounce = Duration(seconds: 5);
@@ -216,13 +221,20 @@ class LanDiscoveryService extends AppResource {
     if (discovery == null) return;
     final uid = _authService.currentUser?.uid;
     final ownTag = uid == null ? null : LanDirectAuth.ownerTag(uid);
+    final ownDeviceIds = {
+      for (final device in _deviceService.myDevices) device.id,
+    };
     final own = <String, LanDiscoveredEndpoint>{};
     final foreign = <String, LanDiscoveredEndpoint>{};
     for (final service in discovery.services) {
       final endpoint = _endpointFromService(service);
       if (endpoint == null) continue;
       if (endpoint.ownerUid == ownTag) {
-        own[endpoint.cacheKey] = endpoint;
+        // Known devices always fit, however many strangers use the tag.
+        if (own.length < maxOwnEndpoints ||
+            ownDeviceIds.contains(endpoint.deviceId)) {
+          own[endpoint.cacheKey] = endpoint;
+        }
       } else if (foreign.length < _maxForeignEndpoints) {
         foreign[endpoint.cacheKey] = endpoint;
       }

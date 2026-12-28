@@ -36,14 +36,7 @@ void main() {
       cipher: _PlainCipher(),
     );
     for (final id in ['ana', 'bob']) {
-      await db.into(db.friendsTable).insert(Friend(
-            id: id,
-            userId: 'me',
-            friendUserId: id,
-            friendEmail: '$id@example.com',
-            friendDisplayName: id,
-            addedAt: DateTime(2026),
-          ).toDriftCompanion());
+      await db.into(db.friendsTable).insert(_cached(id, 'me'));
     }
   });
 
@@ -57,7 +50,9 @@ void main() {
 
   Future<void> emit(SyncSnapshot snapshot) async {
     firestore.friends.add(snapshot);
-    await Future<void>.delayed(const Duration(milliseconds: 60));
+    // One turn for the stream to deliver it, then until it is applied.
+    await Future<void>.delayed(Duration.zero);
+    await service.friendSnapshotsApplied;
   }
 
   List<String> friendIds() =>
@@ -103,6 +98,43 @@ void main() {
     await emit(SyncSnapshot([SyncChange(DocumentChangeType.removed, 'bob')]));
     expect(rtdb.writes.single.$1, 'users/me/friends');
     expect(rtdb.writes.single.$2, {'ana': true});
+  });
+
+  test('an empty list the server confirms after a restart clears friends',
+      () async {
+    service.ensureListening();
+    await emit(SyncSnapshot([SyncChange(DocumentChangeType.added, 'ana')]));
+    expect(friendIds(), ['ana']);
+
+    service.stopListening();
+    unawaited(firestore.friends.close());
+    firestore.friends = StreamController();
+    service.ensureListening();
+    await emit(SyncSnapshot(const [], docs: 0));
+    expect(friendIds(), isEmpty);
+  });
+
+  test('a large stale cache is pruned, but only for this account', () async {
+    await db.batch((batch) => batch.insertAll(db.friendsTable, [
+          for (var i = 0; i < 1200; i++) _cached('old$i', 'me'),
+          _cached('theirs', 'someone-else'),
+        ]));
+    service.ensureListening();
+    await emit(SyncSnapshot([SyncChange(DocumentChangeType.added, 'ana')]));
+    final rows = await db.select(db.friendsTable).get();
+    expect(rows.map((row) => row.friendUserId),
+        unorderedEquals(['ana', 'theirs']));
+  });
+
+  test('friend requests an older build cached as text are encrypted', () async {
+    const key = 'zap_friend_reqs_in_me';
+    await GetStorage().write(key, [
+      {'id': 'cy', 'fromUserId': 'cy', 'fromEmail': 'cy@example.com'},
+    ]);
+    await service.loadCachedFriends();
+    await Future<void>.delayed(Duration.zero);
+    expect(service.incomingRequests.single.id, 'cy');
+    expect(GetStorage().read<dynamic>(key), isA<String>());
   });
 
   test('a slow visibility read never overrides a newer one', () async {
@@ -154,6 +186,15 @@ void main() {
     expect(service.cachedDiscoveryPreferences()!.shareOnlineStatus, isFalse);
   });
 }
+
+FriendsTableCompanion _cached(String id, String userId) => Friend(
+      id: id,
+      userId: userId,
+      friendUserId: id,
+      friendEmail: '$id@example.com',
+      friendDisplayName: id,
+      addedAt: DateTime(2026),
+    ).toDriftCompanion();
 
 class _Device extends DeviceService {
   _Device(SyncDatabase db)

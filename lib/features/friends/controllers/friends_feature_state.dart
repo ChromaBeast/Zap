@@ -146,11 +146,16 @@ class FriendsFeatureState extends AppFeatureState {
     }
   }
 
+  /// A request withdrawn and sent again has a new time, so it counts as one
+  /// the user has not seen.
   List<FriendRequest> _stillPending(List<FriendRequest> reviewed) {
-    final liveIds = {for (final request in incomingRequests) request.id};
+    final liveTimes = {
+      for (final request in incomingRequests) request.id: request.createdAt,
+    };
     return [
       for (final request in reviewed)
-        if (liveIds.contains(request.id)) request,
+        if (liveTimes[request.id]?.isAtSameMomentAs(request.createdAt) ?? false)
+          request,
     ];
   }
 }

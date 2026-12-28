@@ -33,10 +33,27 @@ void main() {
         fresh.cacheKey: fresh.toJson(),
         stale.cacheKey: stale.toJson(),
         'junk': 'text',
+        'bad time': {...fresh.toJson(), 'discoveredAt': 1 << 62},
+        'no host': {'discoveredAt': now.millisecondsSinceEpoch},
       },
       {added.cacheKey: added},
       now,
     );
     expect(merged.keys, [fresh.cacheKey, added.cacheKey]);
+  });
+
+  test('stored endpoints stay within the limit, newest first', () {
+    final now = DateTime(2026, 12, 28, 12);
+    Map<String, LanDiscoveredEndpoint> many(String prefix) => {
+          for (var i = 0; i < LanDiscoveryService.maxOwnEndpoints; i++)
+            _endpoint('$prefix$i', now).cacheKey: _endpoint('$prefix$i', now),
+        };
+    final added = many('new');
+    final merged = mergeLanEndpointCache(
+      many('old').map((key, value) => MapEntry(key, value.toJson())),
+      added,
+      now,
+    );
+    expect(merged.keys, added.keys);
   });
 }

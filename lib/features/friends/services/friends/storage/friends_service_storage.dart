@@ -49,10 +49,14 @@ extension FriendsServiceStorage on FriendsService {
       for (final row in rows)
         if (!keepIds.contains(row.friendUserId)) row.id,
     ];
-    if (staleIds.isEmpty) return;
-    await (_localDb.delete(_localDb.friendsTable)
-          ..where((tbl) => tbl.id.isIn(staleIds)))
-        .go();
+    // In chunks: SQLite limits how many values one statement may bind.
+    const chunk = 500;
+    for (var i = 0; i < staleIds.length; i += chunk) {
+      final ids = staleIds.skip(i).take(chunk);
+      await (_localDb.delete(_localDb.friendsTable)
+            ..where((tbl) => tbl.userId.equals(userId) & tbl.id.isIn(ids)))
+          .go();
+    }
   }
 
   Future<FriendsTableData> _decryptCachedFriendRow(FriendsTableData row) async {
