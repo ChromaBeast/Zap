@@ -48,6 +48,27 @@ describe("a session from an accepted request", () => {
     expect(Object.keys(getRtdbValue("transfer_sessions/alice"))).toHaveLength(1);
   });
 
+  test("can be tried again when the session could not be written", async () => {
+    setRtdbValue(requestPath, accepted());
+    let failures = 1;
+    interceptRef((ref) => {
+      if (ref.path !== "transfer_sessions/alice") return ref;
+      const session = ref.push();
+      const set = session.set.bind(session);
+      session.set = async (value: unknown) => {
+        // The write lands although its answer is lost.
+        await set(value);
+        if (failures-- > 0) throw new Error("connection lost");
+      };
+      ref.push = () => session;
+      return ref;
+    });
+    await expect(create({ friendRequestId: "r1" })).rejects.toThrow("connection lost");
+    expect(getRtdbValue("transfer_sessions/alice")).toEqual({});
+    const session = await create({ friendRequestId: "r1" });
+    expect(getRtdbValue(requestPath).sessionId).toBe(session.transferId);
+  });
+
   test("needs an acceptance that has not expired", async () => {
     for (const expiresAt of [Date.now() - 1, null]) {
       setRtdbValue(requestPath, accepted({ expiresAt }));

@@ -1,4 +1,5 @@
 import * as admin from "firebase-admin";
+import { logger } from "firebase-functions/v2";
 import { HttpsError } from "firebase-functions/v2/https";
 
 interface AcceptedRequest {
@@ -33,13 +34,12 @@ export async function claimAcceptedRequest(
   const ref = db.ref(
     `users/${recipientUid}/transfer_requests/${friendRequestId}`,
   );
-  const now = Date.now();
   let refusal: HttpsError | null = null;
   const result = await ref.transaction((current: AcceptedRequest | null) => {
     refusal = null;
     // The first run may see null before the server's value has arrived.
     if (current === null) return current;
-    refusal = refusalFor(current, options, now);
+    refusal = refusalFor(current, options, Date.now());
     return refusal ? undefined : { ...current, sessionId };
   });
   if (refusal) throw refusal;
@@ -48,6 +48,34 @@ export async function claimAcceptedRequest(
     throw new HttpsError("permission-denied", "Friend request not accepted");
   }
   return acceptedTransferIds(accepted);
+}
+
+/**
+ * Lets the sender try again when the session of a claimed request could not be
+ * written. The write may still have landed, so the session goes first: if that
+ * fails too, the request stays used rather than opening a second session.
+ */
+export async function releaseAcceptedRequest(options: {
+  db: admin.database.Database;
+  recipientUid: string;
+  friendRequestId: string;
+  sessionId: string;
+  sessionRef: admin.database.Reference;
+}): Promise<void> {
+  const { db, recipientUid, friendRequestId, sessionId, sessionRef } = options;
+  try {
+    await sessionRef.remove();
+    await db
+      .ref(`users/${recipientUid}/transfer_requests/${friendRequestId}/sessionId`)
+      .transaction((current: unknown) =>
+        current === null || current === sessionId ? null : undefined,
+      );
+  } catch (error) {
+    logger.warn("accepted_request_release_failed", {
+      friendRequestId,
+      error: String(error),
+    });
+  }
 }
 
 function refusalFor(

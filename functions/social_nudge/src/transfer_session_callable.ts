@@ -15,7 +15,7 @@ import { resolveTransferAuthorization } from "./transfer_access";
 import { NETWORK_HINT_SECRET, clientNetworkScope } from "./network_hint";
 import { areMutualFriends, isBlockedEitherWay } from "./friend_access";
 import { MAX_SESSION_LIFETIME_MS } from "./transfer_session_cleanup";
-import { claimAcceptedRequest } from "./accepted_request";
+import { claimAcceptedRequest, releaseAcceptedRequest } from "./accepted_request";
 import {
   enforceCallableRateLimit,
   TRANSFER_SESSION_CREATE_WINDOWS,
@@ -120,7 +120,7 @@ export const CreateTransferSession = onCall(
     const lanSecret = authorization.authorizationMode === "friends"
       ? randomBytes(32).toString("base64url")
       : null;
-    await transferRef.set({
+    const session = {
       senderUid: senderId,
       recipientUid,
       recipientDeviceId: recipientDeviceId ?? null,
@@ -134,7 +134,21 @@ export const CreateTransferSession = onCall(
       lanSecret,
       friendRequestId: friendRequestId ?? null,
       lanAcceptedTransferIds: acceptedTransferIds,
-    });
+    };
+    try {
+      await transferRef.set(session);
+    } catch (error) {
+      if (friendRequestId) {
+        await releaseAcceptedRequest({
+          db,
+          recipientUid,
+          friendRequestId,
+          sessionId,
+          sessionRef: transferRef,
+        });
+      }
+      throw error;
+    }
     // A block or unfriend that landed since the check above has already swept
     // this pair's sessions and would have missed the one just written.
     await endSessionIfRelationshipLost(
