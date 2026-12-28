@@ -44,6 +44,9 @@ export const ReportConnectionTiming = onCall(
   async (request: CallableRequest<Record<string, unknown>>) => {
     requireAppCheckWhenEnforced(request);
     const uid = requireVerifiedUser(request);
+    // Analytics must not leave the machine during local emulator runs, and
+    // `npm run serve` starts no database for the limit below.
+    if (isFunctionsEmulator()) return { accepted: false };
     await enforceCallableRateLimit({
       uid,
       bucket: "connection_timing",
@@ -51,10 +54,7 @@ export const ReportConnectionTiming = onCall(
     });
 
     const apiKey = POSTHOG_API_KEY.value();
-    // Analytics must not leave the machine during local emulator runs.
-    if (!apiKey || isFunctionsEmulator()) {
-      return { accepted: false };
-    }
+    if (!apiKey) return { accepted: false };
 
     const properties = sanitizeReport(request.data);
     if (!properties) {

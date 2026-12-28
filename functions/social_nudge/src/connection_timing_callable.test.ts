@@ -1,4 +1,4 @@
-import { resetHarness, setRtdbValue, setSecretValue } from "./test_harness";
+import { getRtdbValue, resetHarness, setRtdbValue, setSecretValue } from "./test_harness";
 import * as timingModule from "./connection_timing_callable";
 
 const ReportConnectionTiming = (timingModule.ReportConnectionTiming as any)
@@ -67,6 +67,19 @@ describe("ReportConnectionTiming callable", () => {
     await expect(
       ReportConnectionTiming(report, verifiedAuth)
     ).resolves.toEqual({ accepted: false });
+  });
+
+  test("touches neither database nor PostHog in the emulator", async () => {
+    process.env.FUNCTIONS_EMULATOR = "true";
+    try {
+      await expect(
+        ReportConnectionTiming(report, verifiedAuth)
+      ).resolves.toEqual({ accepted: false });
+    } finally {
+      delete process.env.FUNCTIONS_EMULATOR;
+    }
+    expect(getRtdbValue("callable_rate")).toBeUndefined();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   test("rate limits a single user", async () => {
