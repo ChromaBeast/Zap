@@ -7,6 +7,45 @@
 #include <shellapi.h>
 #include <string>
 
+namespace {
+
+std::wstring ProcessImagePath(HANDLE process) {
+  std::wstring path(32768, L'\0');
+  DWORD size = static_cast<DWORD>(path.size());
+  if (!QueryFullProcessImageNameW(process, 0, path.data(), &size)) return L"";
+  path.resize(size);
+  return path;
+}
+
+// Finds the window of the Zap that is already running. Any program can title a
+// window "zap", so the window must belong to this same executable before it is
+// sent the command line, which holds the paths of the files to send.
+HWND FindRunningZap() {
+  const std::wstring own = ProcessImagePath(GetCurrentProcess());
+  if (own.empty()) return nullptr;
+  HWND window = nullptr;
+  for (int checked = 0; checked < 1000; ++checked) {
+    // The class name is kWindowClassName in win32_window.cpp.
+    window = FindWindowExW(nullptr, window, L"FLUTTER_RUNNER_WIN32_WINDOW",
+                           L"zap");
+    if (!window) return nullptr;
+    DWORD process_id = 0;
+    GetWindowThreadProcessId(window, &process_id);
+    HANDLE process =
+        OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, process_id);
+    if (!process) continue;
+    const std::wstring path = ProcessImagePath(process);
+    CloseHandle(process);
+    if (CompareStringOrdinal(path.c_str(), -1, own.c_str(), -1, TRUE) ==
+        CSTR_EQUAL) {
+      return window;
+    }
+  }
+  return nullptr;
+}
+
+}  // namespace
+
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
   wchar_t user[256]; DWORD length = 256;
@@ -17,7 +56,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   if (GetLastError() == ERROR_ALREADY_EXISTS) {
     HWND existing = nullptr;
     for (int retry = 0; retry < 100 && !existing; ++retry) {
-      existing = FindWindowW(nullptr, L"zap");
+      existing = FindRunningZap();
       if (!existing) Sleep(50);
     }
     if (existing) {
