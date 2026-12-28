@@ -260,7 +260,8 @@ class BackgroundTransferRunner {
 
 /// Whether [request] may be accepted without showing its file list: it comes
 /// from the sender of the notification, starts with the file named there,
-/// matches the count and size shown (when known), and holds nothing [AutoAcceptGuard] wants a person to see.
+/// matches the count and size shown (when known), and holds nothing
+/// [AutoAcceptGuard] wants a person to see.
 @visibleForTesting
 bool canAcceptInBackground(BackgroundAcceptJob job, TransferRequest request) {
   if (request.senderId != job.senderId) return false;

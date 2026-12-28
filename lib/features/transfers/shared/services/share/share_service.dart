@@ -17,6 +17,10 @@ class ShareService extends AppResource {
   StreamSubscription? _intentSub;
   final _sharedFiles = SharedFilesChannel();
 
+  /// Shares are handled one at a time, in the order they arrived.
+  Future<void> _shareQueue = Future<void>.value();
+  bool _closed = false;
+
   @override
   void onInit() {
     super.onInit();
@@ -29,7 +33,7 @@ class ShareService extends AppResource {
     if (AppPlatform.isAndroid) {
       unawaited(_sharedFiles.listen((paths, {required outOfSpace}) {
         if (outOfSpace) AppToast.error(AppCopy.text('ui708f6d67'));
-        if (paths.isNotEmpty) unawaited(_handleSharedPaths(paths));
+        if (paths.isNotEmpty) _enqueue(paths);
       }));
     }
 
@@ -38,7 +42,7 @@ class ShareService extends AppResource {
     _intentSub = handler.sharedMediaStream.listen(
       (SharedMedia value) {
         Zap.log("ShareService: Received shared media from stream");
-        unawaited(_handleSharedPaths(_attachmentPaths(value)));
+        _enqueue(_attachmentPaths(value));
       },
       onError: (err) {
         Zap.log("ShareService: sharedMediaStream error: $err");
@@ -51,7 +55,7 @@ class ShareService extends AppResource {
     ) {
       if (value != null) {
         Zap.log("ShareService: Received initial shared media");
-        unawaited(_handleSharedPaths(_attachmentPaths(value)));
+        _enqueue(_attachmentPaths(value));
       } else {
         Zap.log("ShareService: No initial shared media found");
       }
@@ -61,10 +65,27 @@ class ShareService extends AppResource {
   List<String> _attachmentPaths(SharedMedia media) =>
       [for (final att in media.attachments ?? []) if (att != null) att.path];
 
-  Future<void> _handleSharedPaths(List<String> paths) async {
-    Zap.log("ShareService: Received shared media");
+  AuthService? get _auth => Zap.maybeFind<AuthService>();
 
-    final auth = Zap.maybeFind<AuthService>();
+  void _enqueue(List<String> paths) {
+    final uid = _auth?.currentUserId;
+    _shareQueue = _shareQueue
+        .then((_) => _handleSharedPaths(paths, uid))
+        .catchError((Object error) {
+      Zap.log('ShareService: could not handle a share: ${error.runtimeType}');
+    });
+  }
+
+  /// Whether files shared while [uid] was signed in may still be used: not
+  /// after a sign-out, and not by the next account. A share that arrived
+  /// before the session was restored has no uid and goes to that session.
+  bool _isCurrent(String? uid) =>
+      !_closed && (uid == null || _auth?.currentUserId == uid);
+
+  Future<void> _handleSharedPaths(List<String> paths, String? uid) async {
+    if (!_isCurrent(uid)) return;
+    Zap.log("ShareService: Received shared media");
+    final auth = _auth;
     if (auth != null && auth.hasVerifiedSession) {
       if (Zap.currentRoute != AppRoutes.navigation) {
         unawaited(Zap.offAllNamed(AppRoutes.navigation));
@@ -84,6 +105,7 @@ class ShareService extends AppResource {
       AppToast.info(AppCopy.text('uicc29904e'));
       return;
     }
+    if (!_isCurrent(uid)) return;
     final files = <File>[];
     for (final path in paths) {
       if (path.isEmpty) {
@@ -110,33 +132,35 @@ class ShareService extends AppResource {
     Zap.log(
         "ShareService: Passing ${files.length} files to RemoteShareWorkflow");
 
-    // Fix #6: retry with exponential backoff instead of silently dropping
-    _dispatchFiles(files, attempt: 0);
+    await _dispatchFiles(files, uid);
   }
 
-  void _dispatchFiles(List<File> files, {required int attempt}) {
-    if (Zap.isRegistered<RemoteShareWorkflow>()) {
-      final controller = Zap.find<RemoteShareWorkflow>();
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        controller.onFilesShared(files);
-      });
-      // The files can arrive while nothing on screen changes.
-      WidgetsBinding.instance.ensureVisualUpdate();
-    } else if (attempt < 10) {
-      // Check every 100ms for up to 1 second
-      const delay = Duration(milliseconds: 100);
+  Future<void> _dispatchFiles(List<File> files, String? uid) async {
+    // Check every 100ms for up to 1 second
+    const delay = Duration(milliseconds: 100);
+    for (var attempt = 0; attempt < 10; attempt++) {
+      if (Zap.isRegistered<RemoteShareWorkflow>()) break;
       Zap.log(
           'ShareService: controller not ready, retrying in ${delay.inMilliseconds}ms (attempt $attempt)');
-      Future.delayed(delay, () => _dispatchFiles(files, attempt: attempt + 1));
-    } else {
-      Zap.log(
-          'ShareService: gave up waiting for RemoteShareWorkflow after $attempt retries');
-      AppToast.info(AppCopy.text('uicc29904e'));
+      await Future<void>.delayed(delay);
+      if (!_isCurrent(uid)) return;
     }
+    if (!Zap.isRegistered<RemoteShareWorkflow>()) {
+      Zap.log('ShareService: gave up waiting for RemoteShareWorkflow');
+      AppToast.info(AppCopy.text('uicc29904e'));
+      return;
+    }
+    final controller = Zap.find<RemoteShareWorkflow>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_isCurrent(uid)) controller.onFilesShared(files);
+    });
+    // The files can arrive while nothing on screen changes.
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   @override
   void onClose() {
+    _closed = true;
     _intentSub?.cancel();
     if (AppPlatform.isAndroid) _sharedFiles.close();
     super.onClose();
