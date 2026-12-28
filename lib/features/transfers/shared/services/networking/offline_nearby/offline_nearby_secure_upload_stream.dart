@@ -34,21 +34,22 @@ extension OfflineNearbyStreamUpload on OfflineNearbyService {
     OfflineNearbyPeer peer,
   ) async {
     final client = HttpClient();
-    Future<HttpClientResponse> query() async {
+    // The reply text, or null when the peer refused.
+    Future<String?> query() async {
       final request = await client.getUrl(
         Uri.http('${peer.address}:${peer.port}', '/nearby/capabilities'),
       );
-      return request.close();
+      final response = await request.close();
+      if (response.statusCode != HttpStatus.ok) return null;
+      return readNearbyReply(response);
     }
 
     try {
-      final response =
+      // One deadline for the answer and its body together.
+      final body =
           await query().timeout(OfflineNearbyService._capabilitiesTimeout);
-      if (response.statusCode != HttpStatus.ok) {
-        return const _OfflineNearbyPeerCapabilities();
-      }
-      final data = jsonDecode(await readNearbyReply(response)
-          .timeout(OfflineNearbyService._capabilitiesTimeout)) as Map;
+      if (body == null) return const _OfflineNearbyPeerCapabilities();
+      final data = jsonDecode(body) as Map;
       final version = data['protocolVersion'];
       return _OfflineNearbyPeerCapabilities(
         deferredSha256: data['deferredSha256'] == true,
