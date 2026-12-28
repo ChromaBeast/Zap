@@ -53,6 +53,20 @@ void _handleNotificationMessageData(
     return;
   }
 
+  _queueTransferRequestUi(
+    service,
+    payload,
+    coldStart: coldStart,
+    restoreContext: restoreContext,
+  );
+}
+
+void _queueTransferRequestUi(
+  NotificationService service,
+  TransferRequestNotificationPayload payload, {
+  required bool coldStart,
+  required bool restoreContext,
+}) {
   final senderName = payload.senderName;
   final filename = payload.filename;
   Zap.log(
