@@ -29,7 +29,8 @@ class NearbyOfferedFile {
 /// The files the user agreed to receive in [request], read from this
 /// account's own copy of it. Its files cannot change once the request exists,
 /// so they are what the accept dialog showed. Empty unless [deviceId]
-/// accepted the request from [senderUid].
+/// accepted the request from [senderUid]. A batch without a recorded choice
+/// approves nothing, so the user is asked.
 List<NearbyOfferedFile> approvedFriendFiles(
   TransferRequest request, {
   required String senderUid,
@@ -51,7 +52,7 @@ List<NearbyOfferedFile> approvedFriendFiles(
   return [
     for (final file in request.files)
       if (file.senderTransferId case final String id
-          when accepted.isEmpty || accepted.contains(id))
+          when accepted.contains(id))
         NearbyOfferedFile(
           transferId: id,
           fileName: file.fileName,

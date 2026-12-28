@@ -112,7 +112,7 @@ extension OfflineNearbyServer on OfflineNearbyService {
       session.senderCommitment = commitment;
     }
     session.requiresRequestMac = decrypted['requestMac'] == true;
-    _markRequestHandled(requestId, friend: authorized);
+    await _markRequestHandled(requestId, friend: authorized);
     return decrypted;
   }
 
@@ -233,7 +233,7 @@ extension OfflineNearbyServer on OfflineNearbyService {
             {'accepted': false, 'error': 'invalid-integrity-mode'});
         return;
       }
-      session.offerApproved = _takeFriendApproval(session, files);
+      session.offerApproved = await _takeFriendApproval(session, files);
       await _answerIncomingRequest(
         request,
         session,

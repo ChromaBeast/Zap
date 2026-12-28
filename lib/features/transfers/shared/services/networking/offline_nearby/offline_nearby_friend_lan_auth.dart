@@ -149,10 +149,10 @@ extension OfflineNearbyFriendLanAuth on OfflineNearbyService {
 
   /// Uses up the user's approval for [files]: true once, and only when every
   /// file is exactly one they approved. Otherwise the offer gets the prompt.
-  bool _takeFriendApproval(
+  Future<bool> _takeFriendApproval(
     _OfflineNearbySecureSession session,
     List<_OfflineNearbyRequestFile> files,
-  ) {
+  ) async {
     final authorization = session.friendAuthorization;
     final friendRequestId = authorization?.friendRequestId;
     if (authorization == null || friendRequestId == null) return false;
@@ -179,16 +179,22 @@ extension OfflineNearbyFriendLanAuth on OfflineNearbyService {
       _loadedFriendUsedIds ??= NearbyUsedIds.fromJson(
           _storage.read<dynamic>(OfflineNearbyService._friendUsedIdsKey));
 
-  bool _markFriendIdsUsed(Iterable<String> ids) {
+  /// Completes only once the ids are saved, so an app that dies right after
+  /// still knows them. Throws when they cannot be, which refuses the request.
+  Future<bool> _markFriendIdsUsed(Iterable<String> ids) async {
     if (!_friendUsedIds.addAll(ids)) return false;
-    unawaited(_storage.write(
-        OfflineNearbyService._friendUsedIdsKey, _friendUsedIds.toJson()));
+    await writeAndWaitForStorage(_storage,
+        OfflineNearbyService._friendUsedIdsKey, _friendUsedIds.toJson());
     return true;
   }
 
   /// Refuses a [requestId] handled before. Its keys are fixed by the id, so a
   /// second request with it can only be a recording of the first.
   void _refuseRepeatedRequest(String requestId, {required bool friend}) {
+    // Every id is remembered for a day, so its length has to be bounded.
+    if (requestId.length > maxNearbyTransferIdLength) {
+      throw const _OfflineNearbyRequestRefused('invalid-request');
+    }
     if (_secureSessions.containsKey(requestId) ||
         _usedRequestIds.contains(requestId) ||
         (friend && _friendUsedIds.contains('request:$requestId'))) {
@@ -198,9 +204,12 @@ extension OfflineNearbyFriendLanAuth on OfflineNearbyService {
 
   /// Remembers a request that decrypted, before its user is asked. Refuses it
   /// when another copy got there first.
-  void _markRequestHandled(String requestId, {required bool friend}) {
+  Future<void> _markRequestHandled(
+    String requestId, {
+    required bool friend,
+  }) async {
     if (!_usedRequestIds.addAll([requestId]) ||
-        (friend && !_markFriendIdsUsed(['request:$requestId']))) {
+        (friend && !await _markFriendIdsUsed(['request:$requestId']))) {
       throw const _OfflineNearbyRequestRefused('duplicate-request');
     }
   }

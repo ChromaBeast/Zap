@@ -140,6 +140,13 @@ void main() {
       expect(repeat.error, 'duplicate-request');
     });
 
+    test('an overlong request id is refused and not remembered', () async {
+      final result = await h.sender.debugPostRequest(
+          peer: h.peer, requestId: 'r' * 257, file: file('tx_long'));
+      expect(result.accepted, isEmpty);
+      expect(result.error, 'invalid-request');
+    });
+
     test('a negative file size is refused unasked', () async {
       final result = await h.sender.debugPostRequest(
           peer: h.peer,

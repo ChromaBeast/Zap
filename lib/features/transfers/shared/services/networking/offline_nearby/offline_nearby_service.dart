@@ -76,6 +76,7 @@ import 'offline_nearby_pairing.dart';
 import 'offline_nearby_dialog_gate.dart';
 import 'offline_nearby_presence_limits.dart';
 import 'offline_nearby_request_limiter.dart';
+import 'offline_nearby_saved_write.dart';
 import 'offline_nearby_stream_frames.dart';
 part 'offline_nearby_internal_models.dart';
 part 'offline_nearby_security_identity.dart';

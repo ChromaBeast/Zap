@@ -48,6 +48,11 @@ void main() {
     expect(approved(request(batch: false)).single.fileName, 'photo.jpg');
   });
 
+  test('a batch without a recorded choice approves nothing', () {
+    expect(approved(request(acceptedIds: const [])), isEmpty);
+    expect(approved(request(acceptedIds: null)), isEmpty);
+  });
+
   test('another sender, device or an unaccepted request approves nothing', () {
     expect(approved(request(), sender: 'mallory'), isEmpty);
     expect(approved(request(), device: 'phone'), isEmpty);
@@ -91,13 +96,21 @@ void main() {
       expect(restored.contains('b'), isFalse);
     });
 
-    test('malformed storage is ignored and the size is capped', () {
+    test('malformed storage is ignored', () {
       expect(NearbyUsedIds.fromJson('x').contains('x'), isFalse);
-      final used = NearbyUsedIds(maxEntries: 2, clock: () => now);
-      for (final id in ['a', 'b', 'c']) {
-        used.addAll([id]);
+      expect(NearbyUsedIds.fromJson({'x': 'soon'}).contains('x'), isFalse);
+    });
+
+    test('many later ids never push out one that has not expired', () {
+      final used = NearbyUsedIds(clock: () => now);
+      used.addAll(['first']);
+      for (var i = 0; i < 2000; i++) {
+        used.addAll(['later$i']);
       }
-      expect(used.toJson().keys, ['b', 'c']);
+      expect(used.addAll(['first']), isFalse);
+      now = now.add(const Duration(hours: 25));
+      expect(used.addAll(['first']), isTrue);
+      expect(used.toJson().keys, ['first']);
     });
   });
 
@@ -110,5 +123,10 @@ void main() {
     expect(valid([(id: '', size: 1)]), isFalse);
     expect(valid([(id: 'a', size: 1), (id: 'a', size: 1)]), isFalse);
     expect(valid([(id: 'a', size: maxNearbyFileBytes + 1)]), isFalse);
+    expect(valid([(id: 'a', size: maxNearbyFileBytes), (id: 'b', size: 1)]),
+        isFalse);
+    expect(valid([(id: 'a' * maxNearbyTransferIdLength, size: 1)]), isTrue);
+    expect(valid([(id: 'a' * (maxNearbyTransferIdLength + 1), size: 1)]),
+        isFalse);
   });
 }
