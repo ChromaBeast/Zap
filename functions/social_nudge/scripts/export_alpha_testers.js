@@ -23,7 +23,7 @@ admin.initializeApp({ projectId: "zap-by-sheersh" });
     console.error(`Skipped ${skipped.length} unusual addresses, check these documents:`);
     skipped.forEach((d) => console.error(`  alpha_testers/${encodeURIComponent(d.id)}`));
   }
-  if (plain.length === 0) return console.log("No pending testers.");
+  if (plain.length === 0) return console.log("No pending testers with a plain address.");
   console.log(plain.map((d) => d.get("email")).join(", "));
   // A batch takes at most 500 writes.
   for (let i = 0; i < plain.length; i += 500) {
