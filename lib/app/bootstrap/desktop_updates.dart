@@ -42,6 +42,9 @@ Future<DesktopUpdateService?> configureDesktopUpdates() async {
         ? const String.fromEnvironment('MACOS_UPDATE_PUBLIC_KEY')
         : const String.fromEnvironment('WINDOWS_UPDATE_PUBLIC_KEY'),
     launchInstaller: launchDesktopInstaller,
+    readNewestSeen: () => storage.read<String>('desktop.newestUpdateSeen'),
+    saveNewestSeen: (version) =>
+        storage.write('desktop.newestUpdateSeen', version),
   );
   return Zap.put(
       DesktopUpdateService(
