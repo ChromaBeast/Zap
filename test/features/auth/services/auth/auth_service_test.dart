@@ -13,6 +13,8 @@ void main() {
     await initTestStorage('auth_service');
     await GetStorage.init();
     await GetStorage().erase();
+    // Already claimed, so auth events need no disk write to get through.
+    await GetStorage().write('auth.local_data_owner_uid', 'alice');
   });
   tearDown(() => GetStorage().save());
 
@@ -32,6 +34,44 @@ void main() {
         expect(call.data.containsKey('visibility'), isFalse);
         expect(call.data.containsKey('acceptsInvites'), isFalse);
       }
+    });
+
+    test('a cached copy without privacy fields restores no defaults', () async {
+      for (final fromCache in [true, false]) {
+        final batch = _FakeWriteBatch();
+        final service = _service(
+            batch, _FakeDocumentSnapshot(const {}, fromCache));
+        service.onInit();
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+
+        expect(batch.setCalls, hasLength(2));
+        for (final call in batch.setCalls) {
+          expect(call.data.containsKey('visibility'), !fromCache);
+          expect(call.data.containsKey('acceptsInvites'), !fromCache);
+        }
+      }
+    });
+
+    test('data without a recorded owner is judged by its account caches', () {
+      expect(localDataLooksForeign(['theme', 'history'], 'alice'), isFalse);
+      expect(localDataLooksForeign(['zap_friend_reqs_in_bob'], 'alice'), isTrue);
+      expect(
+          localDataLooksForeign(
+              ['zap_friend_reqs_in_bob', 'zap_discovery_prefs_alice'],
+              'alice'),
+          isFalse);
+    });
+
+    test('a first claim keeps the data and records the owner', () async {
+      final storage = GetStorage();
+      await storage.remove('auth.local_data_owner_uid');
+      await storage.write('history', 'kept');
+      await _service(_FakeWriteBatch(), _FakeDocumentSnapshot())
+          .userChanges
+          .first;
+      expect(storage.read<String>('history'), 'kept');
+      expect(storage.read<String>('auth.local_data_owner_uid'), 'alice');
     });
 
     test('a different account does not inherit local data', () async {
@@ -256,15 +296,26 @@ class _FakeDocumentReference extends Fake
 // ignore: subtype_of_sealed_class
 class _FakeDocumentSnapshot extends Fake
     implements DocumentSnapshot<Map<String, dynamic>> {
-  _FakeDocumentSnapshot([this.values]);
+  _FakeDocumentSnapshot([this.values, this.fromCache = false]);
 
   final Map<String, dynamic>? values;
+  final bool fromCache;
+
+  @override
+  SnapshotMetadata get metadata => _FakeMetadata(fromCache);
 
   @override
   bool get exists => values != null;
 
   @override
   Map<String, dynamic>? data() => values;
+}
+
+class _FakeMetadata extends Fake implements SnapshotMetadata {
+  _FakeMetadata(this.isFromCache);
+
+  @override
+  final bool isFromCache;
 }
 
 class _FakeFirebaseAuth extends Fake implements FirebaseAuth {

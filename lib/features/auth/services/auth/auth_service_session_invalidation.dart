@@ -59,6 +59,25 @@ extension AuthServiceSessionInvalidation on AuthService {
   }
 }
 
+/// Whether [storageKeys] show that the local data belongs to someone other
+/// than [uid]: there are caches kept per account, and none is for [uid].
+/// Installs from before the owner was recorded have only these to go by.
+@visibleForTesting
+bool localDataLooksForeign(Iterable<String> storageKeys, String uid) {
+  const prefixes = [
+    'zap_friend_reqs_in_',
+    'zap_friend_reqs_out_',
+    'zap_discovery_prefs_',
+    'presence.shareOnlineStatus.',
+  ];
+  final owners = <String>{
+    for (final key in storageKeys)
+      for (final prefix in prefixes)
+        if (key.startsWith(prefix)) key.substring(prefix.length),
+  };
+  return owners.isNotEmpty && !owners.contains(uid);
+}
+
 /// Keeps local data (history, notices, preferences, secrets) with the account
 /// it belongs to. Sign-out wipes it, but a session can also end without
 /// sign-out, for example a browser session that expires or an account that is
@@ -80,17 +99,26 @@ extension AuthServiceLocalData on AuthService {
   Future<void> _claimLocalDataFor(String uid) async {
     if (_auth.currentUser?.uid != uid) return;
     try {
-      final owner = GetStorage().read<String>(_ownerKey);
+      final storage = GetStorage();
+      final owner = storage.read<String>(_ownerKey);
       if (owner == uid) return;
-      if (owner != null) {
+      final foreign = owner != null ||
+          localDataLooksForeign(
+            (storage.getKeys() as Iterable).map((key) => '$key'),
+            uid,
+          );
+      if (foreign) {
         Zap.log('Auth lifecycle: clearing data of the previous account');
         clearCurrentAccountHandleCache();
         await _wipeLocalSession();
         // That session never gave up its push token; replace it.
         await NotificationService.queueTokenRevocation();
       }
-      // In memory at once; the disk write must not hold up the session.
-      unawaited(GetStorage().write(_ownerKey, uid));
+      // On disk before the session starts, so a kill cannot lose the owner;
+      // bounded, so a stuck disk cannot keep the user out.
+      await storage
+          .write(_ownerKey, uid)
+          .timeout(const Duration(seconds: 2), onTimeout: () {});
     } catch (e) {
       Zap.log('Error claiming local data: $e');
     }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -301,7 +302,8 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
   /// invalidates it with Firebase. Returns false when the token may still be
   /// live, so the caller can queue another attempt.
   Future<bool> _revokePush() async {
-    if (!Zap.isRegistered<NotificationService>()) return true;
+    // Nothing here can invalidate the token, so queue that for the next run.
+    if (!Zap.isRegistered<NotificationService>()) return false;
     final notifications = Zap.find<NotificationService>();
     try {
       await notifications.clearFcmToken().timeout(_signOutCleanupTimeout);
