@@ -3,7 +3,7 @@ part of '../local_share_workflow.dart';
 mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
   Future<void> _showAcceptDialog(
       String fileName, String deviceId, int size, String transferId,
-      {String? transferSessionId}) async {
+      {String? transferSessionId, String? relativePath}) async {
     final receivePrefs = Zap.find<ReceivePreferencesService>();
     final automation = Zap.find<TransferAutomationService>();
     final storageHealth = Zap.find<StorageHealthService>();
@@ -41,6 +41,7 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       size,
       transferId,
       transferSessionId,
+      relativePath,
     );
     final roomForAutoAccept =
         initialHealth.writable && initialHealth.enoughSpace;
@@ -53,8 +54,10 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       roomForAutoAccept: roomForAutoAccept,
     );
     if (route == LocalIncomingRoute.autoPlan) {
-      _startAcceptedDownload(receivePrefs, effectiveInitialDirectory,
-          receivePrefs.duplicatePolicy, incoming);
+      if (!_startAcceptedDownload(receivePrefs, effectiveInitialDirectory,
+          receivePrefs.duplicatePolicy, incoming)) {
+        return;
+      }
       AppToast.success(
         AppCopy.text('ui5d8d5261'),
         detail: AppCopy.text(
@@ -63,8 +66,10 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       return;
     }
     if (route == LocalIncomingRoute.autoSameAccount) {
-      _startAcceptedDownload(receivePrefs, initialDirectory,
-          receivePrefs.duplicatePolicy, incoming);
+      if (!_startAcceptedDownload(receivePrefs, initialDirectory,
+          receivePrefs.duplicatePolicy, incoming)) {
+        return;
+      }
       AppToast.success(
         AppCopy.text('ui8abd0241', [senderLabel.toString()]),
         detail: AppCopy.text('ui38a50b10'),
@@ -94,12 +99,9 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
     final transferId = incoming.transferId;
     final (:decision, :senderGone) = await _decideLocalIncoming(
       receivePrefs,
-      incoming.senderLabel,
       effectiveInitialDirectory,
       initialHealth,
-      fileName,
-      size,
-      transferId,
+      incoming,
     );
     if (decision == null && senderGone) {
       // The sender's cancel already finalized this row; nothing to reject.
@@ -121,12 +123,15 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
         detail: storageResult.errorMessage ?? AppCopy.text('ui9a8f1dc1'),
       );
       unawaited(_showAcceptDialog(fileName, incoming.deviceId, size, transferId,
-          transferSessionId: incoming.transferSessionId));
+          transferSessionId: incoming.transferSessionId,
+          relativePath: incoming.relativePath));
       return;
     }
 
-    _startAcceptedDownload(receivePrefs, decision.destinationDirectory,
-        decision.duplicatePolicy, incoming);
+    if (!_startAcceptedDownload(receivePrefs, decision.destinationDirectory,
+        decision.duplicatePolicy, incoming)) {
+      return;
+    }
     AppToast.loading(AppCopy.text('uiddec938b', [(fileName).toString()]));
   }
 
@@ -142,13 +147,24 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
   }
 
   /// Records where the file is saved, tells the sender to start and shows the
-  /// transfer as downloading.
-  void _startAcceptedDownload(
+  /// transfer as downloading. False when the sender has meanwhile withdrawn
+  /// the file or replaced it with another one.
+  bool _startAcceptedDownload(
     ReceivePreferencesService receivePrefs,
     String destinationDirectory,
     DuplicateNamePolicy duplicatePolicy,
     _LocalIncomingFile incoming,
   ) {
+    if (!_webRTCManager.isIncomingOfferCurrent(
+      transferSessionId: incoming.transferSessionId,
+      transferId: incoming.transferId,
+      fileName: incoming.fileName,
+      size: incoming.size,
+      relativePath: incoming.relativePath ?? '',
+    )) {
+      _dropReplacedOffer(incoming);
+      return false;
+    }
     receivePrefs.setPendingPlan(
       PendingReceivePlan(
         destinationDirectory: destinationDirectory,
@@ -158,6 +174,7 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
             fileName: incoming.fileName,
             size: incoming.size,
             transferId: incoming.transferId,
+            relativePath: incoming.relativePath,
           ),
         ],
       ),
@@ -167,6 +184,7 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       transferId: incoming.transferId,
       fileName: incoming.fileName,
       size: incoming.size,
+      relativePath: incoming.relativePath ?? '',
     );
     _update(
       incoming.transferId,
@@ -174,6 +192,24 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       phase: TransferUiPhase.transferring,
     );
     _setLiveCancelAction(incoming.transferId);
+    return true;
+  }
+
+  /// Ends the row of a file that is no longer on offer. When the new offer
+  /// reuses the id, the row is already its own and stays.
+  void _dropReplacedOffer(_LocalIncomingFile incoming) {
+    if (_webRTCManager.isIncomingOfferCurrent(
+      transferSessionId: incoming.transferSessionId,
+      transferId: incoming.transferId,
+    )) {
+      return;
+    }
+    _update(
+      incoming.transferId,
+      status: 'Cancelled',
+      phase: TransferUiPhase.cancelled,
+    );
+    _scheduleCleanup(incoming.transferId);
   }
 
   /// Quick-accept builds the decision from the defaults; otherwise the dialog
@@ -181,13 +217,13 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
   Future<({TransferAcceptDecision? decision, bool senderGone})>
       _decideLocalIncoming(
     ReceivePreferencesService receivePrefs,
-    String senderName,
     String initialDirectory,
     StorageHealthResult initialHealth,
-    String fileName,
-    int size,
-    String transferId,
+    _LocalIncomingFile incoming,
   ) async {
+    final fileName = incoming.fileName;
+    final size = incoming.size;
+    final transferId = incoming.transferId;
     final quick = LocalShareAcceptPolicy.route(
           fileName: fileName,
           size: size,
@@ -218,7 +254,7 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       );
     final decision = await TransferAcceptDialog.show(
       titleText: AppCopy.text('uiaf565765'),
-      senderLabel: 'Device: $senderName',
+      senderLabel: 'Device: ${incoming.senderLabel}',
       summaryName: fileName,
       sizeLabel: sizeLabel,
       fileOptions: [
@@ -226,6 +262,7 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
           id: transferId,
           name: fileName,
           size: size,
+          relativePath: incoming.relativePath,
         ),
       ],
       initialDirectory: initialDirectory,
@@ -248,6 +285,7 @@ class _LocalIncomingFile {
     this.size,
     this.transferId,
     this.transferSessionId,
+    this.relativePath,
   );
 
   final String fileName;
@@ -256,4 +294,5 @@ class _LocalIncomingFile {
   final int size;
   final String transferId;
   final String? transferSessionId;
+  final String? relativePath;
 }

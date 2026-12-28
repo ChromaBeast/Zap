@@ -50,6 +50,7 @@ class FriendShareWorkflow extends AppFeatureState {
   // Incoming request dialogs.
   final Set<String> _handledRequestIds = {};
   final Set<String> _requestActionsInFlight = {};
+  final Set<String> _requestPromptsInFlight = {};
   StreamSubscription<List<TransferRequest>>? _incomingRequestsSub;
 
   // Social nudge debounce

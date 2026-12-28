@@ -45,7 +45,11 @@ Future<void> _handleRemoteShareAcceptDialog(
       initialHealth.writable &&
       initialHealth.enoughSpace &&
       offer.withinAutoAcceptAllowance(receivePrefs)) {
-    offer.accept(receivePrefs, initialDirectory, receivePrefs.duplicatePolicy);
+    if (!offer.accept(
+        receivePrefs, initialDirectory, receivePrefs.duplicatePolicy)) {
+      offer.returnAllowance(receivePrefs);
+      return;
+    }
     _announceTrustedAutoAccept(fileName, offer.senderLabel);
     offer.trackDownload();
     return;
@@ -71,8 +75,11 @@ Future<void> _handleRemoteShareAcceptDialog(
     return;
   }
 
-  offer.accept(
-      receivePrefs, decision.destinationDirectory, decision.duplicatePolicy);
+  if (!offer.accept(receivePrefs, decision.destinationDirectory,
+      decision.duplicatePolicy)) {
+    offer.showGone();
+    return;
+  }
   AppToast.loading(AppCopy.text('uiddec938b', [(fileName).toString()]));
   final effectiveId = offer.trackDownload();
   _notifyRemoteReceiving(effectiveId, fileName);
@@ -137,14 +144,25 @@ class _RemoteIncomingOffer {
   /// Files arrive one offer at a time here, so a running total per sender
   /// stands in for the batch limits. The user's own devices have none.
   bool withinAutoAcceptAllowance(ReceivePreferencesService receivePrefs) {
-    final senderUid = remoteUserId;
-    if (senderUid == null ||
-        senderUid == controller._authService.currentUser?.uid) {
-      return true;
-    }
-    return receivePrefs.autoAcceptLedger
-        .tryReserve(senderUid, fileCount: 1, totalBytes: size);
+    final senderUid = _countedSender;
+    return senderUid == null ||
+        receivePrefs.autoAcceptLedger
+            .tryReserve(senderUid, fileCount: 1, totalBytes: size);
   }
+
+  /// Gives back what [withinAutoAcceptAllowance] counted, when nothing was
+  /// accepted after all.
+  void returnAllowance(ReceivePreferencesService receivePrefs) {
+    final senderUid = _countedSender;
+    if (senderUid == null) return;
+    receivePrefs.autoAcceptLedger
+        .release(senderUid, fileCount: 1, totalBytes: size);
+  }
+
+  String? get _countedSender =>
+      remoteUserId == controller._authService.currentUser?.uid
+          ? null
+          : remoteUserId;
 
   void setPlan(
     ReceivePreferencesService receivePrefs,
@@ -168,19 +186,53 @@ class _RemoteIncomingOffer {
     );
   }
 
-  /// Records where the file is saved, then tells the sender to start.
-  void accept(
+  /// Records where the file is saved, then tells the sender to start. False
+  /// when the sender has meanwhile withdrawn the file or replaced it with
+  /// another one, which is asked about by itself.
+  bool accept(
     ReceivePreferencesService receivePrefs,
     String destinationDirectory,
     DuplicateNamePolicy duplicatePolicy,
   ) {
+    if (!controller._webRTCManager.isIncomingOfferCurrent(
+      transferSessionId: transferSessionId,
+      transferId: transferId,
+      fileName: fileName,
+      size: size,
+      relativePath: relativePath ?? '',
+    )) {
+      return false;
+    }
     setPlan(receivePrefs, destinationDirectory, duplicatePolicy);
     controller._webRTCManager.acceptIncomingTransfer(
       transferSessionId: transferSessionId,
       transferId: transferId,
       fileName: fileName,
       size: size,
+      relativePath: relativePath ?? '',
     );
+    return true;
+  }
+
+  /// Ends a waiting card (see [keepPending]) whose file is gone.
+  void showGone() {
+    final hasCard = controller._activeRemoteTransfers
+        .any((transfer) => transfer.id == transferId);
+    // A new offer that reuses the id owns the card now.
+    if (!hasCard ||
+        controller._webRTCManager.isIncomingOfferCurrent(
+          transferSessionId: transferSessionId,
+          transferId: transferId,
+        )) {
+      return;
+    }
+    controller._updateTransfer(
+      transferId,
+      status: 'Cancelled',
+      phase: TransferUiPhase.cancelled,
+    );
+    controller._setTransferActions(transferId);
+    controller._scheduleTransferCleanup(transferId);
   }
 
   /// Asks again, e.g. after the chosen folder turned out to be too small.

@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/auto_accept_guard.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/sender_label.dart';
 
+import '../../../../../../shared/get_storage_test_support.dart';
+
 void main() {
   group('AutoAcceptGuard', () {
     test('flags risky extensions case-insensitively, including double ones',
@@ -89,6 +91,29 @@ void main() {
       expect(ledger.tryReserve('b', fileCount: 1, totalBytes: 1), isTrue);
       now = now.add(AutoAcceptLedger.window);
       expect(ledger.tryReserve('a', fileCount: 1, totalBytes: 1), isTrue);
+    });
+
+    test('an offer that was not accepted is not counted', () {
+      final ledger = AutoAcceptLedger();
+      const all = AutoAcceptGuard.maxAutoAcceptBytes;
+      expect(ledger.tryReserve('a', fileCount: 1, totalBytes: all), isTrue);
+      ledger.release('a', fileCount: 1, totalBytes: all);
+      expect(ledger.tryReserve('a', fileCount: 1, totalBytes: all), isTrue);
+      ledger.release('a', fileCount: 2, totalBytes: all);
+      ledger.release('b', fileCount: 1, totalBytes: all);
+      expect(ledger.tryReserve('a', fileCount: 1, totalBytes: 1), isFalse);
+    });
+
+    test('a restart does not start a new hour', () async {
+      final storage = await initTestStorage('auto_accept_ledger');
+      var now = DateTime(2026);
+      AutoAcceptLedger open() =>
+          AutoAcceptLedger(storage: storage, clock: () => now);
+      const all = AutoAcceptGuard.maxAutoAcceptBytes;
+      expect(open().tryReserve('a', fileCount: 1, totalBytes: all), isTrue);
+      expect(open().tryReserve('a', fileCount: 1, totalBytes: 1), isFalse);
+      now = now.add(AutoAcceptLedger.window);
+      expect(open().tryReserve('a', fileCount: 1, totalBytes: 1), isTrue);
     });
 
     test('the file count is limited too', () {

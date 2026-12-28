@@ -35,7 +35,7 @@ class ReceivePreferencesService extends AppResource {
   PendingReceivePlan? _pendingPlan;
 
   /// Shared by every receive path, so they draw on one allowance per sender.
-  final autoAcceptLedger = AutoAcceptLedger();
+  late final autoAcceptLedger = AutoAcceptLedger(storage: _storage);
 
   String? get lastDirectory => _storage.read<String>(_lastDirectoryKey);
   String? get defaultDirectory =>

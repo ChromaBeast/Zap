@@ -1,8 +1,14 @@
 part of '../friend_share_workflow.dart';
 
 extension FriendShareReceiverPrompt on FriendShareWorkflow {
-  Future<void> _promptRequestAcceptance(TransferRequest request) {
-    return _promptFriendShareRequestAcceptance(this, request);
+  /// One prompt per request at a time, however often it is tapped.
+  Future<void> _promptRequestAcceptance(TransferRequest request) async {
+    if (!_requestPromptsInFlight.add(request.id)) return;
+    try {
+      await _promptFriendShareRequestAcceptance(this, request);
+    } finally {
+      _requestPromptsInFlight.remove(request.id);
+    }
   }
 }
 
@@ -38,10 +44,13 @@ Future<void> _promptFriendShareRequestAcceptance(
       ]),
       detail: AppCopy.text('ui38a50b10'),
     );
-    await controller._acceptRequest(request, acceptedFiles: files);
+    if (!await controller._acceptRequest(request, acceptedFiles: files)) {
+      _returnAutoAcceptAllowance(receivePrefs, request, files);
+    }
     return;
   }
-  final (:decision, :senderGone, :declined) = await _decideFriendShareRequest(
+  final (:decision, :senderGone, :declined, :counted) =
+      await _decideFriendShareRequest(
     controller,
     request,
     receivePrefs,
@@ -65,7 +74,7 @@ Future<void> _promptFriendShareRequestAcceptance(
     return;
   }
 
-  await _acceptFriendShareDecision(
+  final accepted = await _acceptFriendShareDecision(
     controller,
     request,
     decision,
@@ -73,9 +82,17 @@ Future<void> _promptFriendShareRequestAcceptance(
     receivePrefs,
     storageHealth,
   );
+  if (accepted != true && counted) {
+    _returnAutoAcceptAllowance(receivePrefs, request, files);
+  }
+  if (accepted == null) {
+    await _promptFriendShareRequestAcceptance(controller, request);
+  }
 }
 
-Future<void> _acceptFriendShareDecision(
+/// Whether the request was accepted; null when the chosen folder has no room
+/// and the user has to choose again.
+Future<bool?> _acceptFriendShareDecision(
   FriendShareWorkflow controller,
   TransferRequest request,
   TransferAcceptDecision decision,
@@ -109,8 +126,7 @@ Future<void> _acceptFriendShareDecision(
         writable: storageResult.writable,
       ),
     );
-    unawaited(_promptFriendShareRequestAcceptance(controller, request));
-    return;
+    return null;
   }
 
   _setFriendReceivePlan(
@@ -120,7 +136,7 @@ Future<void> _acceptFriendShareDecision(
     selectedFiles,
   );
   _markFriendRequestAccepting(controller, request, requestTransferId);
-  await controller._acceptRequest(request, acceptedFiles: selectedFiles);
+  return controller._acceptRequest(request, acceptedFiles: selectedFiles);
 }
 
 void _setFriendReceivePlan(
@@ -186,6 +202,17 @@ bool _withinAutoAcceptAllowance(
       totalBytes: files.fold<int>(0, (sum, file) => sum + file.fileSize),
     );
 
+void _returnAutoAcceptAllowance(
+  ReceivePreferencesService receivePrefs,
+  TransferRequest request,
+  List<TransferRequestFile> files,
+) =>
+    receivePrefs.autoAcceptLedger.release(
+      request.senderId ?? '',
+      fileCount: files.length,
+      totalBytes: files.fold<int>(0, (sum, file) => sum + file.fileSize),
+    );
+
 bool _friendFilesSafeToAutoAccept(List<TransferRequestFile> files) =>
     AutoAcceptGuard.canAutoAccept(
       fileNames: files.map((file) => file.fileName),
@@ -196,8 +223,14 @@ bool _friendFilesSafeToAutoAccept(List<TransferRequestFile> files) =>
 /// defaults (unless the files look risky or large), otherwise the dialog
 /// asks. A null decision with [senderGone] means the sender withdrew first;
 /// with [declined] the receiver tapped Decline; otherwise it was dismissed.
-Future<({TransferAcceptDecision? decision, bool senderGone, bool declined})>
-    _decideFriendShareRequest(
+/// [counted] means the files were counted against the sender's allowance.
+Future<
+    ({
+      TransferAcceptDecision? decision,
+      bool senderGone,
+      bool declined,
+      bool counted,
+    })> _decideFriendShareRequest(
   FriendShareWorkflow controller,
   TransferRequest request,
   ReceivePreferencesService receivePrefs,
@@ -207,6 +240,8 @@ Future<({TransferAcceptDecision? decision, bool senderGone, bool declined})>
 ) async {
   if (receivePrefs.quickAccept &&
       _friendFilesSafeToAutoAccept(files) &&
+      initialHealth.writable &&
+      initialHealth.enoughSpace &&
       _withinAutoAcceptAllowance(receivePrefs, request, files)) {
     return (
       decision: TransferAcceptDecision(
@@ -219,6 +254,7 @@ Future<({TransferAcceptDecision? decision, bool senderGone, bool declined})>
       ),
       senderGone: false,
       declined: false,
+      counted: true,
     );
   }
   final totalSize = files.fold<int>(0, (sum, file) => sum + file.fileSize);
@@ -265,7 +301,12 @@ Future<({TransferAcceptDecision? decision, bool senderGone, bool declined})>
   );
   final senderGone = offer.isGone;
   offer.dispose();
-  return (decision: decision, senderGone: senderGone, declined: declined);
+  return (
+    decision: decision,
+    senderGone: senderGone,
+    declined: declined,
+    counted: false,
+  );
 }
 
 Future<void> _declineFriendShareRequest(

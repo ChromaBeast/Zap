@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:get_storage/get_storage.dart';
+
 /// Decides whether an incoming offer is safe to accept without asking.
 ///
 /// Pure and side-effect free. Offers with executable-looking files, or that are
@@ -135,13 +139,19 @@ class AutoAcceptGuard {
 /// What each sender has had accepted without a prompt lately.
 ///
 /// [AutoAcceptGuard] limits one offer. Without a running total a sender could
-/// split any amount into offers that each stay below the limit.
+/// split any amount into offers that each stay below the limit. Kept in
+/// [storage], so restarting the app does not start a new hour.
 class AutoAcceptLedger {
-  AutoAcceptLedger({DateTime Function()? clock})
-      : _clock = clock ?? DateTime.now;
+  AutoAcceptLedger({GetStorage? storage, DateTime Function()? clock})
+      : _storage = storage,
+        _clock = clock ?? DateTime.now {
+    _load();
+  }
 
   static const window = Duration(hours: 1);
+  static const _storageKey = 'receive.autoAccepted.v1';
 
+  final GetStorage? _storage;
   final DateTime Function() _clock;
   final Map<String, List<_AutoAccepted>> _accepted = {};
 
@@ -152,16 +162,70 @@ class AutoAcceptLedger {
     required int fileCount,
     required int totalBytes,
   }) {
-    final now = _clock();
-    final recent = _accepted.putIfAbsent(senderUid, () => [])
-      ..removeWhere((entry) => now.difference(entry.at) >= window);
+    _dropExpired();
+    final recent = _accepted[senderUid] ?? const <_AutoAccepted>[];
     final files = recent.fold<int>(fileCount, (sum, e) => sum + e.files);
     final bytes = recent.fold<int>(totalBytes, (sum, e) => sum + e.bytes);
     if (AutoAcceptGuard.exceedsLimits(fileCount: files, totalBytes: bytes)) {
       return false;
     }
-    recent.add(_AutoAccepted(now, fileCount, totalBytes));
+    _accepted
+        .putIfAbsent(senderUid, () => [])
+        .add(_AutoAccepted(_clock(), fileCount, totalBytes));
+    _save();
     return true;
+  }
+
+  /// Takes back one [tryReserve] whose offer was not accepted in the end.
+  void release(
+    String senderUid, {
+    required int fileCount,
+    required int totalBytes,
+  }) {
+    final entries = _accepted[senderUid];
+    if (entries == null) return;
+    final index = entries.lastIndexWhere(
+        (entry) => entry.files == fileCount && entry.bytes == totalBytes);
+    if (index < 0) return;
+    entries.removeAt(index);
+    _save();
+  }
+
+  void _dropExpired() {
+    final now = _clock();
+    // Either direction: a clock set back must not keep an entry for ever.
+    for (final entries in _accepted.values) {
+      entries.removeWhere((entry) => now.difference(entry.at).abs() >= window);
+    }
+    _accepted.removeWhere((_, entries) => entries.isEmpty);
+  }
+
+  void _load() {
+    final raw = _storage?.read<Map<dynamic, dynamic>>(_storageKey);
+    raw?.forEach((senderUid, entries) {
+      if (senderUid is! String || entries is! List) return;
+      _accepted[senderUid] = [
+        for (final entry in entries)
+          if (entry is List && entry.length == 3 && entry.every((e) => e is int))
+            _AutoAccepted(
+              DateTime.fromMillisecondsSinceEpoch(entry[0] as int),
+              entry[1] as int,
+              entry[2] as int,
+            ),
+      ];
+    });
+  }
+
+  void _save() {
+    final storage = _storage;
+    if (storage == null) return;
+    unawaited(storage.write(_storageKey, {
+      for (final MapEntry(key: senderUid, value: entries) in _accepted.entries)
+        senderUid: [
+          for (final entry in entries)
+            [entry.at.millisecondsSinceEpoch, entry.files, entry.bytes],
+        ],
+    }));
   }
 }
 
