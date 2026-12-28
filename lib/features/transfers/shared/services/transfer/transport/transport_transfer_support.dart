@@ -240,4 +240,25 @@ class TransportTransferSupport {
     }
     return candidate;
   }
+
+  /// Creates [file] empty, so that no other file saved at the same moment can
+  /// take its name. False when a file with that name is already there.
+  static Future<bool> claimFile(File file) async {
+    await file.parent.create(recursive: true);
+    try {
+      await file.create(exclusive: true);
+      return true;
+    } on FileSystemException {
+      if (await file.exists()) return false;
+      rethrow;
+    }
+  }
+
+  /// [resolveAvailablePath], with the path claimed; see [claimFile].
+  static Future<String> claimAvailablePath(String basePath) async {
+    while (true) {
+      final candidate = await resolveAvailablePath(basePath);
+      if (await claimFile(File(candidate))) return candidate;
+    }
+  }
 }

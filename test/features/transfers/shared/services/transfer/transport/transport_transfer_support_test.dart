@@ -34,4 +34,18 @@ void main() {
     expect(available, p.join(directory.path, 'report (2).txt'));
     expect(await File(base).readAsString(), 'original');
   });
+
+  test('files saved at the same moment never claim the same path', () async {
+    final directory = await Directory.systemTemp.createTemp('zap_claims_');
+    addTearDown(() => directory.delete(recursive: true));
+    final base = p.join(directory.path, 'new', 'report.txt');
+
+    final claimed = await Future.wait([
+      for (var i = 0; i < 5; i++)
+        TransportTransferSupport.claimAvailablePath(base),
+    ]);
+
+    expect(claimed.toSet(), hasLength(5));
+    expect(await TransportTransferSupport.claimFile(File(base)), isFalse);
+  });
 }
