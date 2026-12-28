@@ -28,6 +28,7 @@ import 'package:zap/shared/services/system/history/history_file_actions_service.
 import 'package:zap/shared/services/system/permission/service/nearby_permissions.dart';
 import 'package:zap/shared/services/system/storage/storage_health_service.dart';
 import 'package:zap/shared/utils/transfer_checksum.dart';
+import 'package:zap/shared/utils/transfer_string_utils.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 

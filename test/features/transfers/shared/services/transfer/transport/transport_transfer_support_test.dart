@@ -7,7 +7,7 @@ import 'package:zap/features/transfers/shared/services/transfer/transport/transp
 void main() {
   test('relative paths neutralize traversal and retain safe nested names', () {
     final path = TransportTransferSupport.buildSafeRelativePath(
-      fileName: 'fallback.txt',
+      fileName: 'summary.txt',
       relativePath: '../../Reports/summary.txt',
     );
     final segments = p.split(path);

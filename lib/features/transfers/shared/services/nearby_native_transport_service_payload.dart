@@ -36,7 +36,8 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       _incomingMetas[payloadId] = _IncomingNearbyMeta(
         payloadId: payloadId,
         transferId: message.transferId ?? const Uuid().v4(),
-        fileName: message.fileName ?? 'Incoming file',
+        fileName: TransferStringUtils.sanitizeFilename(
+            message.fileName ?? 'Incoming file'),
         relativePath: message.relativePath,
         size: message.size ?? 0,
         sha256: message.sha256,
@@ -260,9 +261,10 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       detail: AppCopy.text('ui5e6f1bf1'),
     );
     await _completeIncoming(meta, resolved.finalPath, status: 'completed');
-    if (receivePrefs.autoOpenOnReceive) {
-      await HistoryFileActionsService().openPath(resolved.finalPath);
-    }
+    await HistoryFileActionsService().handleReceived(
+      resolved.finalPath,
+      autoOpen: receivePrefs.autoOpenOnReceive,
+    );
   }
 
   Future<void> _failIncomingPayload(

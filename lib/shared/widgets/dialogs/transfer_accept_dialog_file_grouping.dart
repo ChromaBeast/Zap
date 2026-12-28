@@ -1,6 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
-import 'package:path/path.dart' as p;
 
+import 'package:zap/shared/utils/transfer_string_utils.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_models.dart';
 
 /// Groups files by their directory structure for the accept dialog.
@@ -27,7 +27,7 @@ List<AcceptDialogFileGroup> buildAcceptDialogFileGroups(
   }
 
   final hasRelativePaths = files.any(
-    (f) => f.relativePath != null && f.relativePath!.contains('/'),
+    (f) => TransferStringUtils.safeFolderSegments(f.relativePath).isNotEmpty,
   );
   if (!hasRelativePaths) {
     return [AcceptDialogFileGroup(label: '', files: files, isFolder: false)];
@@ -36,11 +36,9 @@ List<AcceptDialogFileGroup> buildAcceptDialogFileGroups(
   final grouped = <String, List<TransferAcceptFileOption>>{};
   final ungrouped = <TransferAcceptFileOption>[];
   for (final file in files) {
-    final rel = file.relativePath;
-    if (rel != null && rel.contains('/')) {
-      final dir = p.posix.dirname(rel);
-      final topLevel = dir.split('/').first;
-      grouped.putIfAbsent(topLevel, () => []).add(file);
+    final folders = TransferStringUtils.safeFolderSegments(file.relativePath);
+    if (folders.isNotEmpty) {
+      grouped.putIfAbsent(folders.first, () => []).add(file);
     } else {
       ungrouped.add(file);
     }

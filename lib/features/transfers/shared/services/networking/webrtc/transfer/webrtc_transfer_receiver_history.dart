@@ -53,18 +53,11 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
           ),
         );
       }
-      if (status == 'completed' &&
-          savedPath != null &&
-          receivePrefs.autoOpenOnReceive &&
-          Zap.maybeFind<TransferHistoryMetadataService>()
-                  ?.metadataForHistory(historyId)
-                  ?.contentKind !=
-              ShareContentKind.text &&
-          Zap.maybeFind<TransferHistoryMetadataService>()
-                  ?.metadataForHistory(historyId)
-                  ?.contentKind !=
-              ShareContentKind.link) {
-        await HistoryFileActionsService().openPath(savedPath);
+      if (status == 'completed' && savedPath != null) {
+        await HistoryFileActionsService().handleReceived(
+          savedPath,
+          autoOpen: receivePrefs.autoOpenOnReceive,
+        );
       }
       _logTransferState('receive_history_written',
           transferId: session.incomingTransferId,

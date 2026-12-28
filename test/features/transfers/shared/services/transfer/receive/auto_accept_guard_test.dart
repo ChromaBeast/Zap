@@ -18,6 +18,11 @@ void main() {
         'Z.Jar',
         'x.dll',
         'x.lnk',
+        'setup.msixbundle',
+        'tool.msc',
+        'disk.iso',
+        'link.url',
+        'x.settingcontent-ms',
       ]) {
         expect(AutoAcceptGuard.isRiskyFileName(name), isTrue, reason: name);
       }

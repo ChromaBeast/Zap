@@ -18,7 +18,12 @@ class TransferStringUtils {
     return path;
   }
 
-  static final _unsafeFilenameChars = RegExp(r'[/\\<>:"|?*\x00-\x1F\x7F]');
+  // The last ranges are bidi controls and invisible characters, which can make
+  // `invoice<U+202E>fdp.exe` read as a PDF. U+200C and U+200D stay: some
+  // scripts and emoji need them.
+  static final _unsafeFilenameChars =
+      RegExp(r'[/\\<>:"|?*\x00-\x1F\x7F-\x9F\u061C\u200B\u200E\u200F'
+          r'\u202A-\u202E\u2060-\u206F\uFEFF]');
   static final _trailingDotsAndSpaces = RegExp(r'[. ]+$');
   static final _windowsReservedName = RegExp(
       r'^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$',
@@ -26,8 +31,8 @@ class TransferStringUtils {
 
   /// Sanitizes a filename to prevent path traversal and remove illegal characters.
   ///
-  /// Only separators, characters Windows reserves and control characters are
-  /// replaced; letters in any script are kept, so `照片.jpg` survives intact.
+  /// Only separators, characters Windows reserves, control characters and
+  /// invisible or text-direction characters are replaced; letters in any script are kept, so `照片.jpg` survives intact.
   static String sanitizeFilename(String name) {
     var sanitized = name.replaceAll(_unsafeFilenameChars, '_');
     // Windows silently drops trailing dots and spaces, which would make
@@ -42,22 +47,33 @@ class TransferStringUtils {
     return sanitized;
   }
 
-  /// Turns a sender-supplied relative path into a safe one under the receive
-  /// directory. Traversal segments are dropped before sanitizing, so `..`
-  /// never becomes a junk folder, and both separators are honoured so a path
-  /// built on Windows keeps its folders.
-  static String sanitizeRelativePath(
-    String? relativePath, {
-    required String fallbackFileName,
-  }) {
-    final segments = (relativePath ?? '')
-        .split(RegExp(r'[/\\]'))
+  /// The safe folders of a sender-supplied relative path, without its last
+  /// segment. Traversal segments are dropped before sanitizing, so `..` never
+  /// becomes a junk folder, and both separators are honoured so a path built
+  /// on Windows keeps its folders.
+  static List<String> safeFolderSegments(String? relativePath) {
+    final parts = (relativePath ?? '').split(RegExp(r'[/\\]'));
+    return parts
+        .take(parts.length - 1)
         .where((part) => part.trim().isNotEmpty && part != '.' && part != '..')
         .map(sanitizeFilename)
         .toList(growable: false);
-    if (segments.isEmpty) return sanitizeFilename(fallbackFileName);
-    return p.joinAll(segments);
   }
+
+  /// Where a received file is saved under the receive directory: the folders
+  /// of [relativePath], and always [fileName] itself.
+  ///
+  /// [fileName] is the name the user was shown and the risky-file guard
+  /// checked. The last segment of [relativePath] comes from the sender
+  /// separately and may differ, so it is never used.
+  static String sanitizeRelativePath(
+    String? relativePath, {
+    required String fileName,
+  }) =>
+      p.joinAll([
+        ...safeFolderSegments(relativePath),
+        sanitizeFilename(fileName),
+      ]);
 
   /// Determines if a file transfer status indicates a terminal state.
   ///

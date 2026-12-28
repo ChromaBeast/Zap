@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/core/widgets/app_file_glyph.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
+import 'package:zap/shared/utils/transfer_string_utils.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog_models.dart';
 
 /// Compact checklist row: checkbox, type glyph, name (+ path) and size.
@@ -23,6 +24,11 @@ class TransferAcceptFileTile extends StatelessWidget {
     final muted = AppTokens.mutedTextFor(context);
     final hasPath = file.relativePath?.isNotEmpty == true;
     final size = FileSizeFormatter.format(file.size);
+    // The path the file is saved under, not the one the sender announced.
+    final savedPath = [
+      ...TransferStringUtils.safeFolderSegments(file.relativePath),
+      file.name,
+    ].join('/');
 
     return InkWell(
       onTap: onChanged,
@@ -49,7 +55,7 @@ class TransferAcceptFileTile extends StatelessWidget {
                   ),
                   if (hasPath)
                     Text(
-                      '${file.relativePath} | $size',
+                      '$savedPath | $size',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style:

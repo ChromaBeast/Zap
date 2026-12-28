@@ -205,7 +205,7 @@ class TransportTransferSupport {
   }) {
     return TransferStringUtils.sanitizeRelativePath(
       relativePath,
-      fallbackFileName: fileName,
+      fileName: fileName,
     );
   }
 

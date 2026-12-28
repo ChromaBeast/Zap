@@ -35,7 +35,8 @@ class _OfflineNearbyRequestFile {
     return _OfflineNearbyRequestFile(
       contentKind: parseShareContentKind(json['contentKind']),
       transferId: json['transferId'] as String? ?? '',
-      fileName: json['fileName'] as String? ?? 'Incoming file',
+      fileName: TransferStringUtils.sanitizeFilename(
+          json['fileName'] as String? ?? 'Incoming file'),
       fileSize: (json['fileSize'] as num?)?.toInt() ?? 0,
       relativePath: json['relativePath'] as String?,
       sha256: json['sha256'] as String?,

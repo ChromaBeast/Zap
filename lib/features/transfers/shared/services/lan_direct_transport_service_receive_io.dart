@@ -246,9 +246,11 @@ extension LanDirectTransportServiceReceiveIo on LanDirectTransportService {
         detail: savedPath,
       );
     }
-    if (status == 'completed' &&
-        Zap.find<ReceivePreferencesService>().autoOpenOnReceive) {
-      await HistoryFileActionsService().openPath(savedPath);
+    if (status == 'completed') {
+      await HistoryFileActionsService().handleReceived(
+        savedPath,
+        autoOpen: Zap.find<ReceivePreferencesService>().autoOpenOnReceive,
+      );
     }
   }
 

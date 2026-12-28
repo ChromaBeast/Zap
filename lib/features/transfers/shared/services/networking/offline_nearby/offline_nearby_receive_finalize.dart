@@ -47,9 +47,10 @@ extension OfflineNearbyReceiveFinalize on OfflineNearbyService {
     _scheduleTransferCleanup(transferId);
     Zap.find<ReceivePreferencesService>().completeTransfer(transferId);
     final receivePrefs = Zap.find<ReceivePreferencesService>();
-    if (receivePrefs.autoOpenOnReceive) {
-      await HistoryFileActionsService().openPath(savedPath);
-    }
+    await HistoryFileActionsService().handleReceived(
+      savedPath,
+      autoOpen: receivePrefs.autoOpenOnReceive,
+    );
     accepted.completeTransfer(transferId);
     if (accepted.isEmpty) {
       _acceptedRequests.remove(requestId);

@@ -20,9 +20,9 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
   static String? _commonFolderPrefix(List<TransferRequestFile> files) {
     final topDirs = <String>{};
     for (final file in files) {
-      final rel = file.relativePath;
-      if (rel == null || !rel.contains('/')) return null;
-      topDirs.add(rel.split('/').first);
+      final folders = TransferStringUtils.safeFolderSegments(file.relativePath);
+      if (folders.isEmpty) return null;
+      topDirs.add(folders.first);
     }
     if (topDirs.length == 1) return topDirs.first;
     return null;
