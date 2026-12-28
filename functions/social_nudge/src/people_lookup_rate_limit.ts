@@ -1,6 +1,11 @@
 import * as admin from "firebase-admin";
 import { HttpsError } from "firebase-functions/v2/https";
 
+import {
+  enforceCallableRateLimit,
+  PEOPLE_LOOKUP_DAILY_WINDOWS,
+} from "./callable_rate_limit";
+
 const LOOKUP_RATE_WINDOW_MS = 60 * 1000;
 const LOOKUP_RATE_MAX = 30;
 
@@ -47,11 +52,12 @@ export async function enforcePeopleLookupRateLimit(options: {
       "Too many lookups. Please wait and try again."
     );
   }
-}
-
-/** Key of the lookup counter for a uid; account deletion removes it. */
-export function peopleLookupRateBucket(uid: string): string {
-  return normalizeBucket(uid);
+  // Without a longer window, 30 a minute adds up to 43,200 addresses a day.
+  await enforceCallableRateLimit({
+    uid: options.requesterUid,
+    bucket: "people_lookup",
+    windows: PEOPLE_LOOKUP_DAILY_WINDOWS,
+  });
 }
 
 function normalizeBucket(value: string): string {

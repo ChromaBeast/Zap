@@ -8,6 +8,12 @@ import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
 import { assertMutualFriends } from "./friend_access";
 import { sendTransferRequestPush } from "./transfer_request_push";
 import { isWarmupRequest, WARMUP_RESPONSE } from "./warmup";
+import {
+  enforceCallableRateLimit,
+  TRANSFER_REQUEST_CREATE_WINDOWS,
+} from "./callable_rate_limit";
+import { requireDatabaseKey } from "./database_key";
+import { PENDING_REQUEST_TTL_MS } from "./transfer_session_cleanup";
 
 interface TransferRequestCreate {
   recipientUid: string;
@@ -27,7 +33,9 @@ interface TransferRequestCreate {
 
 const MAX_REQUESTS_PER_MINUTE = 3;
 const RATE_WINDOW_MS = 60 * 1000;
-const MAX_FILES_PER_REQUEST = 50;
+/** Unanswered requests one sender may have waiting with one person. */
+export const MAX_PENDING_PER_RECIPIENT = 30;
+export const MAX_FILES_PER_REQUEST = 50;
 const MAX_TOTAL_BYTES = 2 * 1024 * 1024 * 1024;
 // Keep in step with the length caps in database.rules.json.
 export const MAX_NAME_LENGTH = 255;
@@ -70,6 +78,7 @@ export const CreateTransferRequest = onCall(
         throw new HttpsError("invalid-argument", `Invalid ${label}`);
       }
     }
+    requireDatabaseKey(recipientUid, "recipientUid");
     const summary = summarizeFiles(fileName, fileSize, fileList, hasFiles);
     const storedFiles = fileList.map(pickStoredFileFields);
     if (senderId === recipientUid) {
@@ -85,6 +94,12 @@ export const CreateTransferRequest = onCall(
 
     const db = admin.database();
     await enforceRateLimit(db, senderId, recipientUid);
+    await enforceCallableRateLimit({
+      uid: senderId,
+      bucket: "transfer_request_create",
+      windows: TRANSFER_REQUEST_CREATE_WINDOWS,
+    });
+    await enforcePendingLimit(db, senderId, recipientUid);
 
     const senderName = (
       (typeof request.auth?.token.name === "string" &&
@@ -274,6 +289,39 @@ function isValidFileSize(size: unknown): size is number {
     size >= 0 &&
     size <= MAX_TOTAL_BYTES
   );
+}
+
+/**
+ * Requests past PENDING_REQUEST_TTL_MS are ignored: the sweeper removes them,
+ * so an unanswered pile cannot lock a sender out for longer than that.
+ */
+async function enforcePendingLimit(
+  db: admin.database.Database,
+  senderId: string,
+  recipientUid: string,
+): Promise<void> {
+  const pending = await db
+    .ref(`users/${recipientUid}/transfer_requests`)
+    .orderByChild("status")
+    .equalTo("pending")
+    .get();
+  const cutoff = Date.now() - PENDING_REQUEST_TTL_MS;
+  const requests = (pending.val() ?? {}) as Record<
+    string,
+    { senderId?: unknown; timestamp?: unknown } | null
+  >;
+  const waiting = Object.values(requests).filter(
+    (item) =>
+      item?.senderId === senderId &&
+      typeof item.timestamp === "number" &&
+      item.timestamp > cutoff,
+  ).length;
+  if (waiting >= MAX_PENDING_PER_RECIPIENT) {
+    throw new HttpsError(
+      "resource-exhausted",
+      "This person has many requests from you waiting. Please try again later.",
+    );
+  }
 }
 
 async function enforceRateLimit(

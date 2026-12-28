@@ -2,8 +2,20 @@ import * as admin from "firebase-admin";
 import { onCall } from "firebase-functions/v2/https";
 
 import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
+import { DATA_EXPORT_WINDOWS, enforceCallableRateLimit } from "./callable_rate_limit";
 
 const LIST_LIMIT = 500;
+
+/** The newest rows of a node (push ids sort by time), never the whole node. */
+async function readRows(path: string): Promise<unknown> {
+  const rows = await admin
+    .database()
+    .ref(path)
+    .orderByKey()
+    .limitToLast(LIST_LIMIT)
+    .get();
+  return rows.val();
+}
 
 /** Device fields that are delivery addresses, not the user's own data. */
 const DEVICE_SECRET_FIELDS = new Set(["fcmToken"]);
@@ -11,8 +23,12 @@ const DEVICE_SECRET_FIELDS = new Set(["fcmToken"]);
 export const user_data_export_v1 = onCall(async (request) => {
   requireAppCheckWhenEnforced(request);
   const uid = requireVerifiedUser(request);
+  await enforceCallableRateLimit({
+    uid,
+    bucket: "data_export",
+    windows: DATA_EXPORT_WINDOWS,
+  });
   const firestore = admin.firestore();
-  const database = admin.database();
   const userRef = firestore.collection("users").doc(uid);
   const list = (name: string) => userRef.collection(name).limit(LIST_LIMIT).get();
 
@@ -24,7 +40,8 @@ export const user_data_export_v1 = onCall(async (request) => {
     outgoing,
     blocked,
     invites,
-    rtdbUser,
+    devices,
+    transferRequests,
     sentTransfers,
   ] = await Promise.all([
     userRef.get(),
@@ -34,12 +51,12 @@ export const user_data_export_v1 = onCall(async (request) => {
     list("outgoingRequests"),
     list("blockedUsers"),
     list("inviteRecords"),
-    database.ref(`users/${uid}`).get(),
-    database.ref(`transfers/${uid}`).get(),
+    readRows(`users/${uid}/devices`),
+    readRows(`users/${uid}/transfer_requests`),
+    readRows(`transfers/${uid}`),
   ]);
 
   const user = userDoc.data() ?? {};
-  const realtime = (rtdbUser.val() ?? {}) as Record<string, any>;
   const rows = (snapshot: FirebaseFirestore.QuerySnapshot) =>
     snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
 
@@ -54,9 +71,9 @@ export const user_data_export_v1 = onCall(async (request) => {
     outgoingRequests: rows(outgoing),
     blockedUsers: rows(blocked),
     inviteRecords: rows(invites),
-    devices: exportDevices(realtime.devices),
-    transferRequests: entries(realtime.transfer_requests),
-    sentTransfers: entries(sentTransfers.val()),
+    devices: exportDevices(devices),
+    transferRequests: entries(transferRequests),
+    sentTransfers: entries(sentTransfers),
   };
 });
 

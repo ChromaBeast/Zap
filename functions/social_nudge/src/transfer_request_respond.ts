@@ -1,6 +1,15 @@
 import * as admin from "firebase-admin";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
+import {
+  enforceCallableRateLimit,
+  TRANSFER_REQUEST_RESPOND_WINDOWS,
+} from "./callable_rate_limit";
+import { requireDatabaseKey } from "./database_key";
+import {
+  MAX_FILES_PER_REQUEST,
+  MAX_TRANSFER_ID_LENGTH,
+} from "./transfer_request_create";
 import { transitionTransferRequest } from "./transfer_request_transition";
 
 interface TransferRequestRespond {
@@ -31,6 +40,14 @@ export const RespondTransferRequest = onCall(
     }
 
     const targetRecipient = recipientUid ?? actorUid;
+    requireDatabaseKey(requestId, "requestId");
+    requireDatabaseKey(targetRecipient, "recipientUid");
+    if (acceptedDeviceId) requireDatabaseKey(acceptedDeviceId, "acceptedDeviceId");
+    await enforceCallableRateLimit({
+      uid: actorUid,
+      bucket: "transfer_request_respond",
+      windows: TRANSFER_REQUEST_RESPOND_WINDOWS,
+    });
     const db = admin.database();
     const requestRef = db.ref(`users/${targetRecipient}/transfer_requests/${requestId}`);
     const requestSnap = await requestRef.get();
@@ -56,8 +73,12 @@ export const RespondTransferRequest = onCall(
     if (
       acceptedSenderTransferIds !== undefined &&
       (!Array.isArray(acceptedSenderTransferIds) ||
+        acceptedSenderTransferIds.length > MAX_FILES_PER_REQUEST ||
         acceptedSenderTransferIds.some(
-          (value) => typeof value !== "string" || value.length === 0
+          (value) =>
+            typeof value !== "string" ||
+            value.length === 0 ||
+            value.length > MAX_TRANSFER_ID_LENGTH
         ))
     ) {
       throw new HttpsError(
@@ -66,17 +87,20 @@ export const RespondTransferRequest = onCall(
       );
     }
 
-    await transitionTransferRequest({
+    const { changed } = await transitionTransferRequest({
       requestRef,
       action,
       acceptedDeviceId,
       acceptedSenderTransferIds,
     });
-    await db.ref(`transfer_request_audit/${targetRecipient}/${requestId}`).push().set({
-      event: action,
-      actorUid,
-      timestamp: admin.database.ServerValue.TIMESTAMP,
-    });
+    // A repeated call changes nothing, so it leaves no trace either.
+    if (changed) {
+      await db.ref(`transfer_request_audit/${targetRecipient}/${requestId}`).push().set({
+        event: action,
+        actorUid,
+        timestamp: admin.database.ServerValue.TIMESTAMP,
+      });
+    }
 
     return { success: true };
   }

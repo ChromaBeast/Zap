@@ -9,8 +9,13 @@ interface AcceptFriendRequestRequest {
   requesterUid?: string;
 }
 
-function readTrimmedString(source: Record<string, unknown>, key: string): string {
-  const value = source[key];
+const BLOCKED_MESSAGE = "You cannot accept a friend request from this user.";
+
+function readTrimmedString(
+  source: Record<string, unknown> | undefined,
+  key: string
+): string {
+  const value = source?.[key];
   return typeof value === "string" ? value.trim() : "";
 }
 
@@ -42,7 +47,7 @@ export const AcceptFriendRequest = onCall(
     await assertNotBlockedEitherWay(
       recipientUid,
       requesterUid,
-      "You cannot accept a friend request from this user."
+      BLOCKED_MESSAGE
     );
 
     const firestore = admin.firestore();
@@ -53,112 +58,148 @@ export const AcceptFriendRequest = onCall(
     const recipientFriendRef = recipientRef.collection("friends").doc(requesterUid);
     const requesterFriendRef = requesterRef.collection("friends").doc(recipientUid);
 
-    const [
-      recipientRecord,
-      requesterRecord,
-      recipientDoc,
-      requesterDoc,
-      incomingDoc,
-      outgoingDoc,
-      recipientFriendDoc,
-      requesterFriendDoc,
-    ] = await Promise.all([
+    const blockRefs = [
+      recipientRef.collection("blockedUsers").doc(requesterUid),
+      requesterRef.collection("blockedUsers").doc(recipientUid),
+    ];
+
+    const [recipientRecord, requesterRecord] = await Promise.all([
       admin.auth().getUser(recipientUid),
       admin.auth().getUser(requesterUid),
-      recipientRef.get(),
-      requesterRef.get(),
-      incomingRef.get(),
-      outgoingRef.get(),
-      recipientFriendRef.get(),
-      requesterFriendRef.get(),
     ]);
 
-    if (!requesterDoc.exists) {
-      throw new HttpsError(
-        "not-found",
-        "This person could not be found."
+    // One transaction for the checks and the writes, so a block or a cancel
+    // that lands in between makes this run again and be refused.
+    return firestore.runTransaction(async (transaction) => {
+      const [
+        recipientDoc,
+        requesterDoc,
+        incomingDoc,
+        outgoingDoc,
+        recipientFriendDoc,
+        requesterFriendDoc,
+        ...blockDocs
+      ] = await Promise.all(
+        [
+          recipientRef,
+          requesterRef,
+          incomingRef,
+          outgoingRef,
+          recipientFriendRef,
+          requesterFriendRef,
+          ...blockRefs,
+        ].map((ref) => transaction.get(ref))
       );
-    }
 
-    const incomingData = (incomingDoc.data() ?? {}) as Record<string, unknown>;
-    const outgoingData = (outgoingDoc.data() ?? {}) as Record<string, unknown>;
-
-    if (!incomingDoc.exists || !outgoingDoc.exists) {
-      if (recipientFriendDoc.exists && requesterFriendDoc.exists) {
-        const cleanupBatch = firestore.batch();
-        cleanupBatch.delete(incomingRef);
-        cleanupBatch.delete(outgoingRef);
-        await cleanupBatch.commit();
-
-        return {
-          requesterUid,
-          alreadyFriends: true,
-        };
+      if (blockDocs.some((doc) => doc.exists)) {
+        throw new HttpsError("permission-denied", BLOCKED_MESSAGE);
+      }
+      if (!requesterDoc.exists) {
+        throw new HttpsError(
+          "not-found",
+          "This person could not be found."
+        );
       }
 
-      throw new HttpsError(
-        "failed-precondition",
-        "This friend request is no longer available."
+      if (!incomingDoc.exists || !outgoingDoc.exists) {
+        if (recipientFriendDoc.exists && requesterFriendDoc.exists) {
+          transaction.delete(incomingRef);
+          transaction.delete(outgoingRef);
+          return { requesterUid, alreadyFriends: true };
+        }
+
+        throw new HttpsError(
+          "failed-precondition",
+          "This friend request is no longer available."
+        );
+      }
+
+      const requester = requesterContact(
+        requesterRecord,
+        requesterDoc.data(),
+        incomingDoc.data(),
+        outgoingDoc.data()
       );
-    }
-
-    const requesterData = (requesterDoc.data() ?? {}) as Record<string, unknown>;
-    const recipientData = (recipientDoc.data() ?? {}) as Record<string, unknown>;
-
-    // Only the Auth record is trusted: the profile doc and request edges were
-    // client-writable, so a requester could have planted another address there.
-    const requesterEmail = requesterRecord.email?.trim();
-    if (!requesterEmail) {
-      throw new HttpsError(
-        "failed-precondition",
-        "This person is missing a contact email."
+      const recipient = recipientContact(
+        recipientRecord,
+        recipientDoc.data(),
+        incomingDoc.data(),
+        outgoingDoc.data()
       );
-    }
 
-    const recipientEmail =
-      recipientRecord.email?.trim() ||
-      readTrimmedString(recipientData, "email") ||
-      readTrimmedString(incomingData, "toEmail") ||
-      readTrimmedString(outgoingData, "toEmail");
-    if (!recipientEmail) {
-      throw new HttpsError(
-        "failed-precondition",
-        "Your account needs an email address before you can accept friend requests."
-      );
-    }
+      transaction.delete(incomingRef);
+      transaction.delete(outgoingRef);
+      transaction.set(recipientFriendRef, {
+        userId: requesterUid,
+        ...requester,
+        isFavorite: false,
+        addedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+      transaction.set(requesterFriendRef, {
+        userId: recipientUid,
+        ...recipient,
+        isFavorite: false,
+        addedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
 
-    const requesterDisplayName =
-      readTrimmedString(requesterData, "displayName") ||
-      readTrimmedString(incomingData, "fromDisplayName") ||
-      readTrimmedString(outgoingData, "fromDisplayName");
-    const recipientDisplayName =
-      readTrimmedString(recipientData, "displayName") ||
-      recipientRecord.displayName?.trim() ||
-      "";
-
-    const batch = firestore.batch();
-    batch.delete(incomingRef);
-    batch.delete(outgoingRef);
-    batch.set(recipientFriendRef, {
-      userId: requesterUid,
-      email: requesterEmail,
-      displayName: requesterDisplayName,
-      isFavorite: false,
-      addedAt: admin.firestore.FieldValue.serverTimestamp(),
+      return { requesterUid, ...requester };
     });
-    batch.set(requesterFriendRef, {
-      userId: recipientUid,
-      email: recipientEmail,
-      displayName: recipientDisplayName,
-      isFavorite: false,
-      addedAt: admin.firestore.FieldValue.serverTimestamp(),
-    });
-    await batch.commit();
-
-    return {
-      requesterUid,
-      email: requesterEmail,
-      displayName: requesterDisplayName,
-    };
   }
 );
+
+type DocData = Record<string, unknown> | undefined;
+
+interface FriendContact {
+  email: string;
+  displayName: string;
+}
+
+function requesterContact(
+  record: admin.auth.UserRecord,
+  profile: DocData,
+  incoming: DocData,
+  outgoing: DocData
+): FriendContact {
+  // Only the Auth record is trusted: the profile doc and request edges were
+  // client-writable, so a requester could have planted another address there.
+  const email = record.email?.trim();
+  if (!email) {
+    throw new HttpsError(
+      "failed-precondition",
+      "This person is missing a contact email."
+    );
+  }
+  return {
+    email,
+    displayName:
+      readTrimmedString(profile, "displayName") ||
+      readTrimmedString(incoming, "fromDisplayName") ||
+      readTrimmedString(outgoing, "fromDisplayName"),
+  };
+}
+
+function recipientContact(
+  record: admin.auth.UserRecord,
+  profile: DocData,
+  incoming: DocData,
+  outgoing: DocData
+): FriendContact {
+  const email =
+    record.email?.trim() ||
+    readTrimmedString(profile, "email") ||
+    readTrimmedString(incoming, "toEmail") ||
+    readTrimmedString(outgoing, "toEmail");
+  if (!email) {
+    throw new HttpsError(
+      "failed-precondition",
+      "Your account needs an email address before you can accept friend requests."
+    );
+  }
+  return {
+    email,
+    displayName:
+      readTrimmedString(profile, "displayName") ||
+      record.displayName?.trim() ||
+      "",
+  };
+}

@@ -2,6 +2,10 @@ import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/
 import { isFunctionsEmulator } from "./emulator";
 import { defineSecret } from "firebase-functions/params";
 import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
+import {
+  CONNECTION_TIMING_WINDOWS,
+  enforceCallableRateLimit,
+} from "./callable_rate_limit";
 
 /**
  * Relays anonymous WebRTC connection-timing reports to PostHog so every
@@ -14,8 +18,6 @@ const DEFAULT_POSTHOG_HOST = "https://us.i.posthog.com";
 const EVENT_NAME = "connect_timing";
 const MAX_MS = 120_000;
 const MAX_RESTARTS = 20;
-const RATE_LIMIT_PER_MINUTE = 60;
-const RATE_WINDOW_MS = 60_000;
 const POST_TIMEOUT_MS = 5_000;
 
 const ENUMS: Record<string, readonly string[]> = {
@@ -37,14 +39,16 @@ const MS_FIELDS = [
 ] as const;
 const BOOL_FIELDS = ["turn_deadline_missed", "watchdog_fired"] as const;
 
-const recentCalls = new Map<string, number[]>();
-
 export const ReportConnectionTiming = onCall(
   { secrets: [POSTHOG_API_KEY] },
   async (request: CallableRequest<Record<string, unknown>>) => {
     requireAppCheckWhenEnforced(request);
     const uid = requireVerifiedUser(request);
-    enforceRateLimit(uid);
+    await enforceCallableRateLimit({
+      uid,
+      bucket: "connection_timing",
+      windows: CONNECTION_TIMING_WINDOWS,
+    });
 
     const apiKey = POSTHOG_API_KEY.value();
     // Analytics must not leave the machine during local emulator runs.
@@ -117,20 +121,4 @@ export function sanitizeReport(
   }
 
   return out;
-}
-
-function enforceRateLimit(uid: string): void {
-  const now = Date.now();
-  const calls = (recentCalls.get(uid) ?? []).filter(
-    (at) => now - at < RATE_WINDOW_MS
-  );
-  if (calls.length >= RATE_LIMIT_PER_MINUTE) {
-    throw new HttpsError("resource-exhausted", "Too many timing reports");
-  }
-  calls.push(now);
-  recentCalls.set(uid, calls);
-}
-
-export function resetConnectionTimingRateLimit(): void {
-  recentCalls.clear();
 }

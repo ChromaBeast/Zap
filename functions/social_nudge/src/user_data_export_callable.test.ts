@@ -63,6 +63,22 @@ describe("user data export callable", () => {
     expect(result.generatedAt).toBeDefined();
   });
 
+  test("limits exports and caps each list at its newest rows", async () => {
+    for (let i = 0; i < 510; i += 1) {
+      setRtdbValue(`transfers/alice/t${String(i).padStart(3, "0")}`, { i });
+    }
+    const result = await user_data_export_v1({}, { auth: { uid: "alice" } });
+    expect(result.sentTransfers).toHaveLength(500);
+    expect(result.sentTransfers[0]).toEqual({ id: "t010", i: 10 });
+
+    for (let i = 1; i < 5; i += 1) {
+      await user_data_export_v1({}, { auth: { uid: "alice" } });
+    }
+    await expect(
+      user_data_export_v1({}, { auth: { uid: "alice" } })
+    ).rejects.toMatchObject({ code: "resource-exhausted" });
+  });
+
   test("exports the handle, public profile, devices and transfer records", async () => {
     addUserProfile("alice", {
       displayName: "Alice",

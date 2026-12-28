@@ -1,10 +1,12 @@
-import { createHash } from "crypto";
 import * as admin from "firebase-admin";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 
 import { alphaSignupDocId, normalizeAlphaEmail } from "./alpha_signup_logic";
 import { requireAppCheckWhenEnforced } from "./auth_guard";
-import { peopleLookupRateBucket } from "./people_lookup_rate_limit";
+import {
+  ACCOUNT_DELETE_WINDOWS,
+  enforceCallableRateLimit,
+} from "./callable_rate_limit";
 
 /**
  * Edges kept under another user's doc that point back at this account:
@@ -16,7 +18,12 @@ const MIRRORED_EDGES: ReadonlyArray<readonly [string, string]> = [
   ["outgoingRequests", "incomingRequests"],
 ];
 
-/** Realtime Database nodes keyed by the account's uid. */
+/**
+ * Realtime Database nodes keyed by the account's uid. The rate counters are
+ * left out: the caller's ID token outlives the account by up to an hour, so
+ * clearing them would reset every limit. They hold only a time and a count,
+ * and the sweeper removes them about a day later.
+ */
 const RTDB_ROOTS = [
   "users",
   "presence",
@@ -24,25 +31,12 @@ const RTDB_ROOTS = [
   "transfers",
   "transfer_sessions",
   "transfer_request_audit",
-  "transfer_request_rate",
   "nearby_audit",
-  "turn_credentials_rate",
-  "callable_rate",
 ];
 
-/**
- * Rate buckets keyed by a transform of the uid rather than the uid itself,
- * so they cannot live in [RTDB_ROOTS].
- */
-function hashedRateBuckets(uid: string): string[] {
-  return [
-    // people_lookup_rate is keyed by the uid's base64url form.
-    `people_lookup_rate/${peopleLookupRateBucket(uid)}`,
-    `handle_availability_rate/${createHash("sha256").update(uid).digest("hex")}`,
-  ];
-}
-
 const BATCH_LIMIT = 400;
+/** The app asks for the password right before it calls. */
+export const RECENT_SIGN_IN_MS = 10 * 60 * 1000;
 
 export const account_delete_v1 = onCall(async (request) => {
   requireAppCheckWhenEnforced(request);
@@ -51,6 +45,12 @@ export const account_delete_v1 = onCall(async (request) => {
     throw new HttpsError("unauthenticated", "User must be authenticated");
   }
   const uid = request.auth.uid;
+  requireRecentSignIn(request.auth.token?.auth_time);
+  await enforceCallableRateLimit({
+    uid,
+    bucket: "account_delete",
+    windows: ACCOUNT_DELETE_WINDOWS,
+  });
   const firestore = admin.firestore();
   const userRef = firestore.collection("users").doc(uid);
 
@@ -69,10 +69,9 @@ export const account_delete_v1 = onCall(async (request) => {
     await deleteBlocksHeldByOthers(firestore, uid);
     // Removes the user doc and everything under it, however many docs.
     await firestore.recursiveDelete(userRef);
-    await Promise.all([
-      ...RTDB_ROOTS.map((root) => database.ref(`${root}/${uid}`).remove()),
-      ...hashedRateBuckets(uid).map((path) => database.ref(path).remove()),
-    ]);
+    await Promise.all(
+      RTDB_ROOTS.map((root) => database.ref(`${root}/${uid}`).remove())
+    );
     await deleteAlphaTester(firestore, email);
     await deleteAuthUser(uid);
   } catch (error) {
@@ -86,10 +85,21 @@ export const account_delete_v1 = onCall(async (request) => {
   return { ok: true };
 });
 
+/** A stolen or borrowed session alone must not be enough to delete. */
+function requireRecentSignIn(authTimeSeconds: number | undefined): void {
+  const signedInAt = (authTimeSeconds ?? 0) * 1000;
+  if (Date.now() - signedInAt <= RECENT_SIGN_IN_MS) return;
+  throw new HttpsError(
+    "failed-precondition",
+    "Please confirm your password again to delete your account."
+  );
+}
+
+/** Null unless verified: the signup entry it selects may be someone else's. */
 async function readAuthEmail(uid: string): Promise<string | null> {
   try {
     const record = await admin.auth().getUser(uid);
-    return normalizeAlphaEmail(record?.email);
+    return record?.emailVerified ? normalizeAlphaEmail(record.email) : null;
   } catch (error) {
     // Already deleted on an earlier attempt; nothing to look up.
     if ((error as { code?: string }).code === "auth/user-not-found") return null;

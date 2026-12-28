@@ -1,5 +1,5 @@
 import { createHmac } from "crypto";
-import { resetHarness, setSecretValue } from "./test_harness";
+import { resetHarness, setRtdbValue, setSecretValue } from "./test_harness";
 import * as turnCredentialsModule from "./turn_credentials_callable";
 
 const GetTurnCredentials = (turnCredentialsModule.GetTurnCredentials as any)
@@ -70,5 +70,15 @@ describe("GetTurnCredentials callable", () => {
     await expect(
       GetTurnCredentials({}, { auth: { uid: "bob" } })
     ).resolves.toMatchObject({ username: expect.stringMatching(/:bob$/) });
+  });
+
+  test("limits credentials per day as well", async () => {
+    setRtdbValue("callable_rate/alice/turn_credentials/day", {
+      windowStart: Date.now() - 60 * 60 * 1000,
+      count: 200,
+    });
+    await expect(
+      GetTurnCredentials({}, { auth: { uid: "alice" } })
+    ).rejects.toMatchObject({ code: "resource-exhausted" });
   });
 });

@@ -25,9 +25,16 @@ interface TransitionParams {
 
 interface TransitionResult {
   finalStatus: string | null;
+  /** False when the request was already in the asked-for state. */
+  changed: boolean;
 }
 
 const TERMINAL_REQUEST_RETENTION_MS = 2 * 60 * 1000;
+/**
+ * How long an acceptance can open its session. Longer than the retention
+ * above: a sender whose app was in the background only sees it on resume.
+ */
+export const ACCEPTED_REQUEST_TTL_MS = 10 * 60 * 1000;
 
 export async function transitionTransferRequest(
   params: TransitionParams,
@@ -35,9 +42,12 @@ export async function transitionTransferRequest(
   const { requestRef, action, acceptedDeviceId, acceptedSenderTransferIds } =
     params;
   const now = Date.now();
+  let changed = false;
 
   const result = await requestRef.transaction(
     (current: TransferRequestRecord | null) => {
+      // Runs again when another write got in between, so start over.
+      changed = false;
       if (current === null) {
         return current;
       }
@@ -45,6 +55,7 @@ export async function transitionTransferRequest(
       const status = current.status ?? "pending";
 
       if (action === "delete") {
+        changed = true;
         return null;
       }
 
@@ -58,6 +69,7 @@ export async function transitionTransferRequest(
         if (status !== "pending") {
           return;
         }
+        changed = true;
         return {
           ...current,
           status: "accepted",
@@ -66,7 +78,7 @@ export async function transitionTransferRequest(
           acceptedSenderTransferIds: acceptedSenderTransferIds ?? null,
           acceptedTimestamp: now,
           claimedAt: now,
-          expiresAt: now + TERMINAL_REQUEST_RETENTION_MS,
+          expiresAt: now + ACCEPTED_REQUEST_TTL_MS,
         };
       }
 
@@ -77,6 +89,7 @@ export async function transitionTransferRequest(
         if (status !== "pending") {
           return;
         }
+        changed = true;
         return {
           ...current,
           status: "rejected",
@@ -92,6 +105,7 @@ export async function transitionTransferRequest(
         if (status !== "pending") {
           return;
         }
+        changed = true;
         return {
           ...current,
           status: "cancelled",
@@ -121,5 +135,5 @@ export async function transitionTransferRequest(
       ? null
       : ((result.snapshot.child("status").val() as string | null) ?? action);
 
-  return { finalStatus };
+  return { finalStatus, changed };
 }

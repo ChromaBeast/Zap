@@ -2,6 +2,9 @@ import * as admin from "firebase-admin";
 import { logger } from "firebase-functions/v2";
 import { HttpsError } from "firebase-functions/v2/https";
 
+/** The most recently seen ones; an account can register any number. */
+const MAX_DEVICES = 50;
+
 export async function loadDevices(
   db: admin.database.Database,
   recipientUid: string,
@@ -20,7 +23,11 @@ export async function loadDevices(
     return { [recipientDeviceId]: deviceSnap.val() as Record<string, unknown> };
   }
 
-  const devicesSnap = await db.ref(`users/${recipientUid}/devices`).once("value");
+  const devicesSnap = await db
+    .ref(`users/${recipientUid}/devices`)
+    .orderByChild("lastSeen")
+    .limitToLast(MAX_DEVICES)
+    .get();
   if (!devicesSnap.exists()) {
     logger.warn(`No devices found for recipient ${recipientUid}`);
     return {};

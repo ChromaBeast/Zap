@@ -1,4 +1,4 @@
-import { resetHarness, setSecretValue } from "./test_harness";
+import { resetHarness, setRtdbValue, setSecretValue } from "./test_harness";
 import * as timingModule from "./connection_timing_callable";
 
 const ReportConnectionTiming = (timingModule.ReportConnectionTiming as any)
@@ -23,7 +23,6 @@ describe("ReportConnectionTiming callable", () => {
 
   beforeEach(() => {
     resetHarness();
-    timingModule.resetConnectionTimingRateLimit();
     setSecretValue("POST_HOG_API_KEY", "phc_test");
     fetchMock = jest.fn().mockResolvedValue({ ok: true });
     (global as any).fetch = fetchMock;
@@ -77,5 +76,16 @@ describe("ReportConnectionTiming callable", () => {
     await expect(
       ReportConnectionTiming(report, verifiedAuth)
     ).rejects.toMatchObject({ code: "resource-exhausted" });
+  });
+
+  test("counts in the database, so every instance shares the daily limit", async () => {
+    setRtdbValue("callable_rate/alice/connection_timing/day", {
+      windowStart: Date.now() - 60 * 60 * 1000,
+      count: 1000,
+    });
+    await expect(
+      ReportConnectionTiming(report, verifiedAuth)
+    ).rejects.toMatchObject({ code: "resource-exhausted" });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

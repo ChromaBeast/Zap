@@ -6,6 +6,7 @@ import {
   getFirestoreValue,
   mockGetUser,
   resetHarness,
+  setFirestoreValue,
 } from "./test_harness";
 import * as friendRequestAcceptModule from "./friend_request_accept_callable";
 
@@ -139,6 +140,31 @@ describe("accept friend request callable", () => {
     ).rejects.toMatchObject({
       code: "permission-denied",
     });
+  });
+
+  test.each([
+    ["a block", () => addBlockedEdge("alice", "bob"), "permission-denied"],
+    [
+      "a cancel",
+      () => setFirestoreValue("users/alice/outgoingRequests/bob", undefined),
+      "failed-precondition",
+    ],
+  ])("%s that lands during the call stops it", async (_name, change, code) => {
+    addUserProfile("alice", { email: "alice@example.com", displayName: "Alice" });
+    addUserProfile("bob", { email: "bob@example.com", displayName: "Bob" });
+    addIncomingRequestEdge("bob", "alice");
+    addOutgoingRequestEdge("alice", "bob");
+    // The Auth lookups come after the first block check.
+    mockGetUser.mockImplementation(async (uid: string) => {
+      change();
+      return { email: `${uid}@example.com` };
+    });
+
+    await expect(
+      AcceptFriendRequest({ requesterUid: "alice" }, { auth: { uid: "bob" } })
+    ).rejects.toMatchObject({ code });
+    expect(getFirestoreValue("users/bob/friends/alice")).toBeUndefined();
+    expect(getFirestoreValue("users/alice/friends/bob")).toBeUndefined();
   });
 
   test("rejects missing requests when users are not already friends", async () => {

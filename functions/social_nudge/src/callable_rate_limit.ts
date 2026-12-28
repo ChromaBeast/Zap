@@ -2,6 +2,7 @@ import * as admin from "firebase-admin";
 import { HttpsError } from "firebase-functions/v2/https";
 
 const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface RateWindow {
@@ -97,4 +98,66 @@ export const HANDLE_CLAIM_WINDOWS: readonly RateWindow[] = [
     max: 20,
     message: "You've changed your handle too many times today. Try again tomorrow.",
   },
+];
+
+const TRY_LATER = "Too many requests. Please wait a moment and try again.";
+const TRY_TOMORROW = "You've reached today's limit. Please try again tomorrow.";
+
+function minuteWindow(max: number, message = TRY_LATER): RateWindow {
+  return { id: "minute", windowMs: MINUTE_MS, max, message };
+}
+
+function hourWindow(max: number, message = TRY_LATER): RateWindow {
+  return { id: "hour", windowMs: HOUR_MS, max, message };
+}
+
+function dayWindow(max: number, message = TRY_TOMORROW): RateWindow {
+  return { id: "day", windowMs: DAY_MS, max, message };
+}
+
+/** Every new session, whatever authorizes it. */
+export const TRANSFER_SESSION_CREATE_WINDOWS: readonly RateWindow[] = [
+  minuteWindow(60),
+  dayWindow(1000),
+];
+
+/**
+ * Keepalive and cancel. The app keeps every file of a batch alive on its own,
+ * so a large batch makes many calls at once; this only stops a runaway loop.
+ */
+export const TRANSFER_SESSION_TOUCH_WINDOWS: readonly RateWindow[] = [
+  minuteWindow(600),
+];
+
+/** On top of the per-recipient limit in transfer_request_create.ts. */
+export const TRANSFER_REQUEST_CREATE_WINDOWS: readonly RateWindow[] = [
+  dayWindow(300),
+];
+
+export const TRANSFER_REQUEST_RESPOND_WINDOWS: readonly RateWindow[] = [
+  minuteWindow(120),
+];
+
+/** On top of the 30 per minute in people_lookup_rate_limit.ts. */
+export const PEOPLE_LOOKUP_DAILY_WINDOWS: readonly RateWindow[] = [
+  dayWindow(500),
+];
+
+/** On top of the ten-minute limit in turn_credentials_callable.ts. */
+export const TURN_CREDENTIALS_DAILY_WINDOWS: readonly RateWindow[] = [
+  dayWindow(200),
+];
+
+export const CONNECTION_TIMING_WINDOWS: readonly RateWindow[] = [
+  minuteWindow(60),
+  dayWindow(1000),
+];
+
+export const DATA_EXPORT_WINDOWS: readonly RateWindow[] = [
+  hourWindow(5),
+  dayWindow(10),
+];
+
+export const ACCOUNT_DELETE_WINDOWS: readonly RateWindow[] = [
+  hourWindow(10),
 ];
