@@ -5,7 +5,8 @@
  * 
  * Automates whitelisting and sending Brevo invitation emails:
  * 1. Fetches pending signups from Firestore (or accepts CLI args)
- *    and asks you about each signup, since nobody has confirmed those addresses
+ *    and asks you about each address, wherever it came from, since nobody has
+ *    confirmed them
  * 2. Copies approved emails to macOS clipboard (pbcopy)
  * 3. Opens zap-alpha Google Group members page in your browser
  * 4. You paste (Cmd+V) and click "Add" in Google Groups
@@ -67,21 +68,27 @@ async function markDocsInvited(docs) {
   } catch {}
 }
 
-/** Drops unsafe addresses, then has the operator approve the rest one by one. */
+/**
+ * Drops unsafe addresses, then has the operator approve the rest one by one.
+ * Entries from Firestore carry their `doc`; typed ones do not.
+ */
 async function chooseSignups(entries) {
   const { safe, rejected } = splitSignups(entries);
   if (rejected.length > 0) {
     // The address itself may hold terminal control codes, so print only the ID.
-    console.log(`\n⚠️ Skipped ${rejected.length} signup(s) with an unsafe address. alpha_testers documents:`);
-    for (const { doc } of rejected) console.log(`   ${doc.id}`);
+    console.log(`\n⚠️ Skipped ${rejected.length} invalid or unsafe address(es).`);
+    for (const { doc } of rejected) if (doc) console.log(`   alpha_testers/${doc.id}`);
   }
   if (safe.length === 0) return [];
 
-  console.log(`\n${safe.length} pending signup(s). These addresses are NOT confirmed by their owners.`);
+  console.log(`\n${safe.length} address(es) to review. They are NOT confirmed by their owners.`);
   console.log(`Approve only the ones you expect (at most ${MAX_SIGNUP_BATCH} per run; q stops).\n`);
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   const approved = await approveSignups(safe, (question) => new Promise((resolve) => rl.question(question, resolve)));
   rl.close();
+  if (approved.length === MAX_SIGNUP_BATCH && safe.length > MAX_SIGNUP_BATCH) {
+    console.log(`\nReached the limit of ${MAX_SIGNUP_BATCH}. Run this again for any addresses not asked about.`);
+  }
   return approved;
 }
 
@@ -164,33 +171,32 @@ async function sendBrevoInvite(email) {
 async function main() {
   console.log("\n⚡ Zap Alpha Tester Whitelist & Invite Tool\n");
 
-  let emails = process.argv.slice(2).filter(isSafeEmail);
-  const docsByEmail = new Map();
+  let entries = process.argv.slice(2).map((email) => ({ email }));
 
-  if (emails.length === 0) {
+  if (entries.length === 0) {
     console.log("Checking Firestore for pending signups...");
-    const pending = await fetchPendingFromFirestore();
-    if (pending.length > 0) {
-      for (const { email, doc } of await chooseSignups(pending)) docsByEmail.set(email, doc);
-      emails = [...docsByEmail.keys()];
-      if (emails.length === 0) {
-        console.log("No signups approved. Exiting.");
-        process.exit(0);
-      }
-    }
+    entries = await fetchPendingFromFirestore();
   }
 
-  if (emails.length === 0) {
+  if (entries.length === 0) {
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
     const answer = await new Promise((resolve) => {
       rl.question("No pending testers found automatically. Enter email(s) separated by commas (or press Enter to exit): ", resolve);
     });
     rl.close();
-    emails = answer.split(",").map((s) => s.trim()).filter(isSafeEmail);
+    entries = answer.split(",").map((s) => ({ email: s.trim() })).filter(({ email }) => email);
   }
 
-  if (emails.length === 0) {
+  if (entries.length === 0) {
     console.log("No emails to process. Exiting.");
+    process.exit(0);
+  }
+
+  const docsByEmail = new Map();
+  for (const { email, doc } of await chooseSignups(entries)) docsByEmail.set(email, doc);
+  const emails = [...docsByEmail.keys()];
+  if (emails.length === 0) {
+    console.log("No addresses approved. Exiting.");
     process.exit(0);
   }
 
@@ -234,7 +240,7 @@ async function main() {
       console.log("Done ✓");
       sentCount++;
       // A dry run sends nothing, so its signups stay pending.
-      if (apiKey && docsByEmail.has(email)) invitedDocs.push(docsByEmail.get(email));
+      if (apiKey && docsByEmail.get(email)) invitedDocs.push(docsByEmail.get(email));
     } else {
       console.log("Failed ✗");
     }

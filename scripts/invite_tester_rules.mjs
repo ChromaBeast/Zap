@@ -1,6 +1,6 @@
 /** Address checks and batching for scripts/invite_testers.mjs. No I/O here, so they can be tested. */
 
-/** Most invitations one run may send to signups that came from the public form. */
+/** Most invitations one run may send. */
 export const MAX_SIGNUP_BATCH = 25;
 
 const STRICT_EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;

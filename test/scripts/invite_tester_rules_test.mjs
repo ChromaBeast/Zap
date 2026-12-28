@@ -1,6 +1,8 @@
 // Run: node --test test/scripts/invite_tester_rules_test.mjs
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { approveSignups, escapeHtml, isSafeEmail, splitSignups } from "../../scripts/invite_tester_rules.mjs";
 
@@ -42,4 +44,25 @@ test("only an explicit yes approves a signup", async () => {
 test("q stops and the cap bounds the batch", async () => {
   assert.deepEqual(await approveSignups(entries, answering(["y", "q"])), [entries[0]]);
   assert.deepEqual(await approveSignups(entries, async () => "y", 2), entries.slice(0, 2));
+});
+
+test("one run approves at most 25 signups by default", async () => {
+  const many = Array.from({ length: 26 }, (_, i) => ({ email: `t${i}@example.com` }));
+  assert.deepEqual(await approveSignups(many, async () => "y"), many.slice(0, 25));
+});
+
+test("addresses given as arguments need approval too", () => {
+  const script = fileURLToPath(new URL("../../scripts/invite_testers.mjs", import.meta.url));
+  const { stdout, status } = spawnSync(process.execPath, [script, "a@example.com", "<i>@example.com"], {
+    input: "n\n",
+    encoding: "utf8",
+    timeout: 20000,
+    // No API key and no PATH: a regression could not mail anyone or open a browser.
+    env: { PATH: "" },
+  });
+  assert.equal(status, 0);
+  assert.match(stdout, /Skipped 1 invalid/);
+  assert.match(stdout, /Invite a@example\.com\?/);
+  assert.match(stdout, /No addresses approved/);
+  assert.doesNotMatch(stdout, /Google Groups/);
 });
