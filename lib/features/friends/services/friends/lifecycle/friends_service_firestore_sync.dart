@@ -45,6 +45,7 @@ extension FriendsServiceFirestoreSync on FriendsService {
     final previousByUserId = {
       for (final friend in _friends) friend.friendUserId: friend,
     };
+    final droppedUserIds = <String>{};
     for (final change in snapshot.docChanges) {
       final friend = change.type == DocumentChangeType.removed
           ? null
@@ -55,7 +56,8 @@ extension FriendsServiceFirestoreSync on FriendsService {
               previousByUserId: previousByUserId,
             );
       if (friend == null) {
-        _friendsByDocumentId.remove(change.doc.id);
+        final dropped = _friendsByDocumentId.remove(change.doc.id);
+        if (dropped != null) droppedUserIds.add(dropped.friendUserId);
       } else {
         _friendsByDocumentId[change.doc.id] = friend;
       }
@@ -63,6 +65,10 @@ extension FriendsServiceFirestoreSync on FriendsService {
 
     final newFriends = _friendsByUserId();
     _friends.value = newFriends;
+    // Also when the other person ended the friendship, or another device did.
+    droppedUserIds
+        .difference({for (final friend in newFriends) friend.friendUserId})
+        .forEach(_revokeReceiveTrust);
     // Presence rules depend on the mirror, so publish membership first.
     await _syncRealtimeFriendMirror(userId, newFriends);
     if (_auth.currentUser?.uid != userId ||
