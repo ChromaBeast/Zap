@@ -37,6 +37,9 @@ class TransferHistoryMetadataService extends AppResource {
   final Map<String, TransferHistoryMetadata> _entryMetadata = {};
   final Map<String, TransferHistoryMetadata> _stagedMetadata = {};
 
+  /// Ids handed to received files whose entry is not attached yet.
+  final Set<String> _idsBeingReceived = {};
+
   /// Keys with a write queued that has not started yet.
   final Set<String> _queuedWrites = {};
 
@@ -61,14 +64,17 @@ class TransferHistoryMetadataService extends AppResource {
   ///
   /// Normally the same id. The sender chooses it, though, so when a finished
   /// transfer or one of this device's own sends already uses it, the new file
-  /// gets an id of its own instead of overwriting that record.
+  /// gets an id of its own instead of overwriting that record. The id is then
+  /// held until [attachToHistory], so files arriving together never share it.
   Future<String> historyIdForReceived(String transferId) async {
     if (_hydrating) await _hydration;
     final earlier = _entryMetadata[transferId];
     final taken = _isOwnSend(transferId) ||
         earlier?.sourcePath != null ||
         (parseTransferOutcome(earlier?.status)?.isSuccess ?? false);
-    return taken ? const Uuid().v4() : transferId;
+    // Adding it fails when another file that is being saved holds it.
+    if (taken || !_idsBeingReceived.add(transferId)) return const Uuid().v4();
+    return transferId;
   }
 
   /// Whether [transferId] is a send of this device that is still going on.
@@ -153,6 +159,7 @@ class TransferHistoryMetadataService extends AppResource {
     String? status,
     String? detail,
   }) {
+    if (received) _idsBeingReceived.remove(historyId);
     final staged = transferId == null || received && _isOwnSend(transferId)
         ? null
         : _stagedMetadata.remove(transferId);

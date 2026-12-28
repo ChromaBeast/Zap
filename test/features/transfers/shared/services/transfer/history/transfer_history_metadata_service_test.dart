@@ -271,10 +271,14 @@ void main() {
   test('a reused id does not overwrite a finished transfer', () async {
     final service = _service(storage);
     expect(await service.historyIdForReceived('tx-1'), 'tx-1');
-    service.attachToHistory('tx-1', fallback: _meta('tx-1'), status: 'failed');
+    // Another file with that id that arrives before the first is recorded.
+    expect(await service.historyIdForReceived('tx-1'), isNot('tx-1'));
+    service.attachToHistory('tx-1',
+        received: true, fallback: _meta('tx-1'), status: 'failed');
     expect(await service.historyIdForReceived('tx-1'), 'tx-1');
     for (final status in ['completed', 'skipped', 'done']) {
-      service.attachToHistory('tx-1', fallback: _meta('tx-1'), status: status);
+      service.attachToHistory('tx-1',
+          received: true, fallback: _meta('tx-1'), status: status);
       expect(await service.historyIdForReceived('tx-1'), isNot('tx-1'),
           reason: status);
     }
