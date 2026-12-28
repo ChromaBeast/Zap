@@ -132,7 +132,6 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
   Widget build(BuildContext context) {
     final exportService = Zap.find<UserDataExportService>();
     final auth = Zap.find<AuthService>();
-    final email = auth.currentUser?.email ?? '';
 
     return AppScaffold(
       ambient: AmbientMode.none,
@@ -144,6 +143,9 @@ class _AccountDataScreenState extends State<AccountDataScreen> {
       body: SafeArea(
         top: false,
         child: AppSignalBuilder(() {
+          // Reading the signed-in user here rebuilds this when the account
+          // changes, which hides the previous account's export.
+          final email = (auth.user ?? auth.currentUser)?.email ?? '';
           final export = exportService.lastExport;
           final exportReady = export != null;
 
