@@ -43,15 +43,13 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       transferSessionId,
       relativePath,
     );
-    final roomForAutoAccept =
-        initialHealth.writable && initialHealth.enoughSpace;
     final route = LocalShareAcceptPolicy.route(
       fileName: fileName,
       size: size,
       autoPlanAccepts: autoPlan?.autoAccept == true,
       autoAcceptSameAccount: receivePrefs.autoAcceptSameAccount,
       quickAccept: false,
-      roomForAutoAccept: roomForAutoAccept,
+      roomForAutoAccept: initialHealth.writable && initialHealth.enoughSpace,
       relativePath: relativePath,
     );
     if (route == LocalIncomingRoute.autoPlan) {
