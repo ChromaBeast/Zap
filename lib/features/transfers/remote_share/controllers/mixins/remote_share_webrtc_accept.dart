@@ -43,7 +43,8 @@ Future<void> _handleRemoteShareAcceptDialog(
   if (admission.shouldAutoAccept &&
       AutoAcceptGuard.canAutoAccept(fileNames: [fileName], totalBytes: size) &&
       initialHealth.writable &&
-      initialHealth.enoughSpace) {
+      initialHealth.enoughSpace &&
+      offer.withinAutoAcceptAllowance(receivePrefs)) {
     offer.accept(receivePrefs, initialDirectory, receivePrefs.duplicatePolicy);
     _announceTrustedAutoAccept(fileName, offer.senderLabel);
     offer.trackDownload();
@@ -133,6 +134,18 @@ class _RemoteIncomingOffer {
   final String? transferSessionId;
   final String senderLabel;
 
+  /// Files arrive one offer at a time here, so a running total per sender
+  /// stands in for the batch limits. The user's own devices have none.
+  bool withinAutoAcceptAllowance(ReceivePreferencesService receivePrefs) {
+    final senderUid = remoteUserId;
+    if (senderUid == null ||
+        senderUid == controller._authService.currentUser?.uid) {
+      return true;
+    }
+    return receivePrefs.autoAcceptLedger
+        .tryReserve(senderUid, fileCount: 1, totalBytes: size);
+  }
+
   void setPlan(
     ReceivePreferencesService receivePrefs,
     String destinationDirectory,
@@ -163,7 +176,11 @@ class _RemoteIncomingOffer {
   ) {
     setPlan(receivePrefs, destinationDirectory, duplicatePolicy);
     controller._webRTCManager.acceptIncomingTransfer(
-        transferSessionId: transferSessionId, transferId: transferId);
+      transferSessionId: transferSessionId,
+      transferId: transferId,
+      fileName: fileName,
+      size: size,
+    );
   }
 
   /// Asks again, e.g. after the chosen folder turned out to be too small.
@@ -307,11 +324,16 @@ String _remoteSenderLabel(
   String deviceId, {
   String? remoteUserId,
 }) {
-  if (remoteUserId != null && remoteUserId.isNotEmpty) {
+  final myUid = controller._authService.currentUser?.uid;
+  if (remoteUserId != null &&
+      remoteUserId.isNotEmpty &&
+      remoteUserId != myUid) {
+    // Another account: its name is its own choice, and its device id must not
+    // be looked up among this user's devices.
     final friend = controller._friendsService.friends
         .firstWhereOrNull((f) => f.friendUserId == remoteUserId);
-    final displayName = friend?.friendDisplayName.trim() ?? '';
-    if (displayName.isNotEmpty) return displayName;
+    return sanitizeSenderLabel(friend?.friendDisplayName,
+        senderId: remoteUserId);
   }
   final device = controller._deviceService.myDevices
       .firstWhereOrNull((d) => d.id == deviceId);

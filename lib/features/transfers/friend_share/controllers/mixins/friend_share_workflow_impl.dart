@@ -148,6 +148,14 @@ class FriendShareWorkflow extends AppFeatureState {
       await Future<void>.delayed(const Duration(milliseconds: 16));
     }
 
+    if (accept && !_friendFilesSafeToAutoAccept(_filesOfRequest(request))) {
+      // The notification shows one name chosen by the sender. Risky, large or
+      // many files need the dialog that lists them all.
+      _handledRequestIds.remove(request.id);
+      if (!allowUiFeedback) return false;
+      unawaited(_promptRequestAcceptance(request));
+      return true;
+    }
     if (accept) {
       return _acceptRequest(request, allowUiFeedback: allowUiFeedback);
     } else {

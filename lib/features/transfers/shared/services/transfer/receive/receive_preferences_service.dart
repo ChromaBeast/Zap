@@ -4,6 +4,7 @@ import 'package:zap/shared/state/zap.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
+import 'package:zap/features/transfers/shared/services/transfer/receive/auto_accept_guard.dart';
 import 'package:zap/shared/utils/download_directory.dart';
 
 part 'receive_preferences_models.dart';
@@ -32,6 +33,9 @@ class ReceivePreferencesService extends AppResource {
 
   final GetStorage _storage;
   PendingReceivePlan? _pendingPlan;
+
+  /// Shared by every receive path, so they draw on one allowance per sender.
+  final autoAcceptLedger = AutoAcceptLedger();
 
   String? get lastDirectory => _storage.read<String>(_lastDirectoryKey);
   String? get defaultDirectory =>

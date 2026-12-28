@@ -24,6 +24,8 @@ extension QRModuleManagerUI on QRModuleManager {
               AppCopy.text('ui7d564449', [target.displayName])
             ),
             (LucideIcons.user, AppCopy.text('ui58007d04', [target.shortUid])),
+            if (!target.isKnown)
+              (LucideIcons.triangle_exclamation_point, AppCopy.text('ui478d190e')),
           ],
         ),
         secondaryLabel: AppCopy.text('ui35afca3b'),

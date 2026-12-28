@@ -1,7 +1,27 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zap/features/friends/models/friend_model.dart';
+import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/shared/state/zap.dart';
+
+class _Friends extends Fake implements FriendsService {
+  @override
+  void onInit() {}
+  @override
+  void onClose() {}
+  @override
+  final AppSignalList<Friend> friends = [
+    Friend(
+      id: 'friend-1',
+      userId: 'me',
+      friendUserId: 'friend-1',
+      friendEmail: '',
+      friendDisplayName: 'Asha',
+      addedAt: DateTime(2026),
+    ),
+  ].signal;
+}
 
 void main() {
   setUp(() {
@@ -27,6 +47,26 @@ void main() {
       expect(target.uid, 'user-xyz-987');
       expect(target.shortDeviceId, 'dev-ab…');
       expect(target.shortUid, 'user-x…');
+    });
+
+    test('a name only the code vouches for is cleaned and marked unknown', () {
+      final target = QRModuleManager.to.parseConnectionTarget(
+          'zap://connect?id=dev-1&uid=uid-1&name=Mum%E2%80%AE%0Aphone${'x' * 80}');
+
+      expect(target!.isKnown, isFalse);
+      expect(target.displayName, startsWith('Mum phone'));
+      expect(target.displayName.runes.length, lessThanOrEqualTo(41));
+    });
+
+    test('a friend is shown under the name the app knows, not the code\'s', () {
+      Zap.put<FriendsService>(_Friends());
+
+      final target = QRModuleManager.to.parseConnectionTarget(
+          'zap://connect?id=dev-1&uid=friend-1&name=Somebody%20Else');
+
+      expect(target!.isKnown, isTrue);
+      expect(target.displayName, startsWith('Asha'));
+      expect(target.uid, 'friend-1');
     });
 
     test('handles lowercase scheme zap://connect', () {

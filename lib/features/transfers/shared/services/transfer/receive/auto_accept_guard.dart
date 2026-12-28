@@ -130,3 +130,44 @@ class AutoAcceptGuard {
         !exceedsLimits(fileCount: names.length, totalBytes: totalBytes);
   }
 }
+
+/// What each sender has had accepted without a prompt lately.
+///
+/// [AutoAcceptGuard] limits one offer. Without a running total a sender could
+/// split any amount into offers that each stay below the limit.
+class AutoAcceptLedger {
+  AutoAcceptLedger({DateTime Function()? clock})
+      : _clock = clock ?? DateTime.now;
+
+  static const window = Duration(hours: 1);
+
+  final DateTime Function() _clock;
+  final Map<String, List<_AutoAccepted>> _accepted = {};
+
+  /// Counts an offer against [senderUid]'s hourly allowance. False, and
+  /// nothing is counted, when it would go over; the user is asked instead.
+  bool tryReserve(
+    String senderUid, {
+    required int fileCount,
+    required int totalBytes,
+  }) {
+    final now = _clock();
+    final recent = _accepted.putIfAbsent(senderUid, () => [])
+      ..removeWhere((entry) => now.difference(entry.at) >= window);
+    final files = recent.fold<int>(fileCount, (sum, e) => sum + e.files);
+    final bytes = recent.fold<int>(totalBytes, (sum, e) => sum + e.bytes);
+    if (AutoAcceptGuard.exceedsLimits(fileCount: files, totalBytes: bytes)) {
+      return false;
+    }
+    recent.add(_AutoAccepted(now, fileCount, totalBytes));
+    return true;
+  }
+}
+
+class _AutoAccepted {
+  const _AutoAccepted(this.at, this.files, this.bytes);
+
+  final DateTime at;
+  final int files;
+  final int bytes;
+}

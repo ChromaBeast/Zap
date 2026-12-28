@@ -30,7 +30,7 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
 
   String _requestDetail(TransferRequest request) {
     final sender = sanitizeSenderLabel(request.senderName,
-        fallback: AppCopy.text('uiSomeone'));
+        senderId: request.senderId, fallback: AppCopy.text('uiSomeone'));
     final totalSize = request.totalSize ?? request.fileSize ?? 0;
     return '$sender wants to send ${FileSizeFormatter.format(totalSize)}';
   }
@@ -56,7 +56,8 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
 
   void _upsertPendingRequestCard(TransferRequest req) {
     final transferId = _requestTransferId(req.id);
-    final senderLabel = req.senderName ?? req.senderId;
+    final senderLabel =
+        sanitizeSenderLabel(req.senderName, senderId: req.senderId);
     final batchCount = req.files.isNotEmpty ? req.files.length : 1;
     final idx = _activeRemoteTransfers.indexWhere((t) => t.id == transferId);
     final transfer = ActiveTransfer(

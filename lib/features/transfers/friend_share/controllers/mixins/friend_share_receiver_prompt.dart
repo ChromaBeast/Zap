@@ -13,15 +13,7 @@ Future<void> _promptFriendShareRequestAcceptance(
   final requestTransferId = controller._requestTransferId(request.id);
   final receivePrefs = Zap.find<ReceivePreferencesService>();
   final storageHealth = Zap.find<StorageHealthService>();
-  final files = request.files.isNotEmpty
-      ? request.files
-      : [
-          TransferRequestFile(
-            fileName: request.fileName ?? AppCopy.text('uiaf565765'),
-            fileSize: request.fileSize ?? 0,
-            senderTransferId: request.senderTransferId,
-          ),
-        ];
+  final files = _filesOfRequest(request);
   final totalSize = files.fold<int>(0, (sum, file) => sum + file.fileSize);
   final initialDirectory = await receivePrefs.initialDirectory();
   final initialHealth = await storageHealth.checkIncomingCapacity(
@@ -31,7 +23,8 @@ Future<void> _promptFriendShareRequestAcceptance(
   if (receivePrefs.shouldAutoAcceptFriend(request.senderId) &&
       _friendFilesSafeToAutoAccept(files) &&
       initialHealth.writable &&
-      initialHealth.enoughSpace) {
+      initialHealth.enoughSpace &&
+      _withinAutoAcceptAllowance(receivePrefs, request, files)) {
     _setFriendReceivePlan(
       receivePrefs,
       initialDirectory,
@@ -170,6 +163,29 @@ void _markFriendRequestAccepting(
   controller._setActions(requestTransferId);
 }
 
+List<TransferRequestFile> _filesOfRequest(TransferRequest request) =>
+    request.files.isNotEmpty
+        ? request.files
+        : [
+            TransferRequestFile(
+              fileName: request.fileName ?? AppCopy.text('uiaf565765'),
+              fileSize: request.fileSize ?? 0,
+              senderTransferId: request.senderTransferId,
+            ),
+          ];
+
+/// Counts [files] against what the sender may send unasked in an hour.
+bool _withinAutoAcceptAllowance(
+  ReceivePreferencesService receivePrefs,
+  TransferRequest request,
+  List<TransferRequestFile> files,
+) =>
+    receivePrefs.autoAcceptLedger.tryReserve(
+      request.senderId ?? '',
+      fileCount: files.length,
+      totalBytes: files.fold<int>(0, (sum, file) => sum + file.fileSize),
+    );
+
 bool _friendFilesSafeToAutoAccept(List<TransferRequestFile> files) =>
     AutoAcceptGuard.canAutoAccept(
       fileNames: files.map((file) => file.fileName),
@@ -189,7 +205,9 @@ Future<({TransferAcceptDecision? decision, bool senderGone, bool declined})>
   String initialDirectory,
   StorageHealthResult initialHealth,
 ) async {
-  if (receivePrefs.quickAccept && _friendFilesSafeToAutoAccept(files)) {
+  if (receivePrefs.quickAccept &&
+      _friendFilesSafeToAutoAccept(files) &&
+      _withinAutoAcceptAllowance(receivePrefs, request, files)) {
     return (
       decision: TransferAcceptDecision(
         acceptedFileIds: files

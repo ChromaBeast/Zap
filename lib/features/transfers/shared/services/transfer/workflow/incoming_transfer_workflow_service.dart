@@ -122,8 +122,12 @@ TransferRequest? _matchPendingRequest(
         return request;
       }
     }
+    // The named request is gone. Another one from the same sender may carry
+    // the same first file name but is not what the user tapped on.
+    return null;
   }
 
+  // Older notifications carry no request id.
   for (final request in requests) {
     if (!request.isPending) continue;
     final senderMatches =

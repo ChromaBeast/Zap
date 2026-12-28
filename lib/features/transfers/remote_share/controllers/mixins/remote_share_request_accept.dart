@@ -26,9 +26,16 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
       'fileCount': files.isNotEmpty ? files.length : 1,
     });
 
-    if (!await _sendRequestAcceptance(request, deviceId)) return;
+    if (!await _sendRequestAcceptance(request, deviceId)) {
+      _webRTCManager.revokeIncomingFiles(
+        approvedIncomingFiles(request),
+        senderUid: request.senderId,
+      );
+      return;
+    }
 
-    final senderLabel = request.senderName ?? request.senderId;
+    final senderLabel =
+        sanitizeSenderLabel(request.senderName, senderId: request.senderId);
     _activeRemoteTransfers
         .removeWhere((t) => t.id == _requestTransferId(request.id));
 

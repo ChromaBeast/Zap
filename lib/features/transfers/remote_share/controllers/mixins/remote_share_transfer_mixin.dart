@@ -47,31 +47,17 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
       });
       return;
     }
+    // Only finished cards make room. A transfer that is still going is never
+    // cancelled for a new card: an incoming one would let a sender end the
+    // user's other transfers. The list is then longer for a while.
     while (_activeRemoteTransfers.length >= _maxTransfers) {
-      final oldest = _activeRemoteTransfers.first;
-      final id = oldest.id;
-      _transferCleanupTimers[id]?.cancel();
-      _transferCleanupTimers.remove(id);
+      final finished =
+          _activeRemoteTransfers.indexWhere((item) => item.phase.isTerminal);
+      if (finished == -1) break;
+      final id = _activeRemoteTransfers.removeAt(finished).id;
+      _transferCleanupTimers.remove(id)?.cancel();
+      _transferSessionIds.remove(id);
       startedAt.remove(id);
-
-      // Cancel the evicted transfer and log to history.
-      unawaited((this as SmartTransferRemoteGateway).cancelTransfer(id));
-      if (Zap.isRegistered<TransferHistoryMetadataService>()) {
-        Zap.find<TransferHistoryMetadataService>().attachToHistory(
-          id,
-          transferId: id,
-          completedAt: DateTime.now(),
-          workflowStatus: TransferWorkflowStatus.failed,
-          status: 'failed',
-          detail: AppCopy.text('uic66ecba3'),
-        );
-      }
-      AppToast.error(
-        AppCopy.text('ui9710b1e6'),
-        detail: AppCopy.text('ui222d636a', [(_maxTransfers).toString()]),
-      );
-
-      _activeRemoteTransfers.removeAt(0);
     }
     startedAt.putIfAbsent(transfer.id, DateTime.now);
     _activeRemoteTransfers.add(transfer);
@@ -192,17 +178,6 @@ mixin _RemoteShareTransferMixin on _RemoteShareStateMixin {
         _telemetry.event(transferId, 'ui_transfer_removed');
       },
     );
-  }
-
-  @override
-  String? _firstActiveDownloadId() {
-    for (final transfer in _activeRemoteTransfers) {
-      if (!transfer.isDownload) continue;
-      if (!TransferStringUtils.isTerminalStatus(transfer.status)) {
-        return transfer.id;
-      }
-    }
-    return null;
   }
 
   @override

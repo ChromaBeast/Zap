@@ -11,6 +11,7 @@ import 'package:zap/shared/utils/capability_detector.dart';
 import 'package:zap/shared/utils/platform_detector.dart';
 import 'package:zap/shared/services/system/permission/service/permission_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/sender_label.dart';
 import 'package:zap/features/transfers/shared/services/transfer/session/transfer_session_service.dart';
 import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
@@ -102,48 +103,67 @@ class QRModuleManager extends AppResource {
     }
 
     final id = uri.queryParameters['id'];
-    var name = uri.queryParameters['name'];
-    var uid = uri.queryParameters['uid'];
+    final claimedUid = uri.queryParameters['uid'];
 
     if (id == null || id.isEmpty) {
       fail(AppCopy.text('uid1dcc966'));
       return null;
     }
 
-    if (uid == null || uid.isEmpty) {
-      if (Zap.isRegistered<DeviceService>()) {
-        final device = Zap.find<DeviceService>()
-            .myDevices
-            .where((d) => d.id == id)
-            .firstOrNull;
-        if (device != null) {
-          uid = Zap.isRegistered<AuthService>()
-              ? Zap.find<AuthService>().currentUser?.uid
-              : null;
-          name ??= device.name;
-        }
-      }
-      if ((uid == null || uid.isEmpty) && Zap.isRegistered<FriendsService>()) {
-        final friend = Zap.find<FriendsService>()
-            .friends
-            .where((f) => f.friendUserId == id)
-            .firstOrNull;
-        if (friend != null) {
-          uid = friend.friendUserId;
-          name ??= friend.friendDisplayName;
-        }
-      }
-    }
+    final known = _knownTarget(id, claimedUid);
+    if (known != null) return known;
 
-    if (uid == null || uid.isEmpty) {
+    if (claimedUid == null || claimedUid.isEmpty) {
       fail(AppCopy.text('ui1db070cf'));
       return null;
     }
 
     return QRConnectionTarget(
-      uid: uid,
+      uid: claimedUid,
       deviceId: id,
-      displayName: name ?? 'Scanned Device',
+      displayName: sanitizeSenderLabel(
+        uri.queryParameters['name'],
+        fallback: 'Scanned Device',
+      ),
+      isKnown: false,
+    );
+  }
+
+  /// The user's own device or friend that a code points at, under the name
+  /// this app knows them by. The name in the code is whatever its maker typed,
+  /// so it never stands in for a contact's.
+  QRConnectionTarget? _knownTarget(String id, String? claimedUid) {
+    final claimed = claimedUid ?? '';
+    final myUid = Zap.isRegistered<AuthService>()
+        ? Zap.find<AuthService>().currentUser?.uid
+        : null;
+    if (myUid != null &&
+        (claimed.isEmpty || claimed == myUid) &&
+        Zap.isRegistered<DeviceService>()) {
+      final device = Zap.find<DeviceService>()
+          .myDevices
+          .where((d) => d.id == id)
+          .firstOrNull;
+      if (device != null) {
+        return QRConnectionTarget(
+          uid: myUid,
+          deviceId: id,
+          displayName: sanitizeSenderLabel(device.name, fallback: 'Device'),
+        );
+      }
+    }
+    if (!Zap.isRegistered<FriendsService>()) return null;
+    final friendUid = claimed.isEmpty ? id : claimed;
+    final friend = Zap.find<FriendsService>()
+        .friends
+        .where((f) => f.friendUserId == friendUid)
+        .firstOrNull;
+    if (friend == null) return null;
+    return QRConnectionTarget(
+      uid: friendUid,
+      deviceId: id,
+      displayName:
+          sanitizeSenderLabel(friend.friendDisplayName, senderId: friendUid),
     );
   }
 
@@ -202,10 +222,15 @@ class QRConnectionTarget {
   final String deviceId;
   final String displayName;
 
+  /// False when neither the user's devices nor friends contain this target:
+  /// [displayName] is then only what the code itself claims.
+  final bool isKnown;
+
   const QRConnectionTarget({
     required this.uid,
     required this.deviceId,
     required this.displayName,
+    this.isKnown = true,
   });
 
   /// Short, log-safe preview (first 6 chars). Never log the full id.

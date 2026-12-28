@@ -47,7 +47,7 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
       allowUiFeedback: allowUiFeedback,
     );
     if (!ready) {
-      _webRTCManager.clearAutoAccept();
+      _withdrawApproval(request, files);
       _releaseIncomingRequestAdmission(
         requestId,
         reason: 'friend_receive_not_ready',
@@ -64,6 +64,7 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
       allowUiFeedback: allowUiFeedback,
     );
     if (!accepted) {
+      _withdrawApproval(request, files);
       return false;
     }
 
@@ -79,6 +80,16 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
     return true;
   }
 
+  /// Nothing was accepted, so the sender must not be let in unasked later.
+  void _withdrawApproval(
+    TransferRequest request,
+    List<TransferRequestFile> files,
+  ) =>
+      _webRTCManager.revokeIncomingFiles(
+        approvedIncomingFiles(request, files),
+        senderUid: request.senderId,
+      );
+
   void _forgetAcceptAttempt(TransferRequest request) {
     _handledRequestIds.remove(request.id);
     _transfers.remove(_requestTransferId(request.id));
@@ -89,12 +100,13 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
     TransferRequest request,
     List<TransferRequestFile> files,
   ) {
+    final senderLabel = _requestSenderLabel(request);
     if (files.isNotEmpty) {
       _watchFriendShareAcceptedFiles(
         this,
         requestId: request.id,
         senderUid: request.senderId,
-        senderLabel: request.senderName ?? request.senderId,
+        senderLabel: senderLabel,
         files: files,
       );
     } else {
@@ -102,7 +114,7 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
         this,
         request: request,
         senderUid: request.senderId,
-        senderLabel: request.senderName ?? request.senderId,
+        senderLabel: senderLabel,
       );
     }
   }
