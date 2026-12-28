@@ -77,6 +77,7 @@ extension OfflineNearbyReceivePaths on OfflineNearbyService {
       if (await tempFile.exists()) await tempFile.delete();
       return (path: finalFile.path, saved: false);
     }
+    await quarantineReceivedFile(tempFile.path);
     await finalFile.parent.create(recursive: true);
     if (resolution.duplicatePolicy == DuplicateNamePolicy.replace &&
         await finalFile.exists()) {

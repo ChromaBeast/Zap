@@ -29,6 +29,7 @@ extension WebRTCTransferReceiverDisk on WebRTCManager {
         precomputedSha256: precomputedSha256,
       );
       if (!verified) return false;
+      await quarantineReceivedFile(preparedFile.path);
 
       if (await finalFile.exists()) {
         if (duplicatePolicy != DuplicateNamePolicy.replace) {
