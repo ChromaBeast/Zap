@@ -39,6 +39,22 @@ extension FriendsServiceStorage on FriendsService {
         );
   }
 
+  /// Deletes cached rows for people who are no longer friends, so a later
+  /// start cannot bring back someone who was removed or blocked elsewhere.
+  Future<void> _pruneLocalFriends(String userId, Set<String> keepIds) async {
+    final rows = await (_localDb.select(_localDb.friendsTable)
+          ..where((tbl) => tbl.userId.equals(userId)))
+        .get();
+    final staleIds = [
+      for (final row in rows)
+        if (!keepIds.contains(row.friendUserId)) row.id,
+    ];
+    if (staleIds.isEmpty) return;
+    await (_localDb.delete(_localDb.friendsTable)
+          ..where((tbl) => tbl.id.isIn(staleIds)))
+        .go();
+  }
+
   Future<FriendsTableData> _decryptCachedFriendRow(FriendsTableData row) async {
     return row.copyWith(
       friendEmail: await _cipher.decryptString(row.friendEmail),

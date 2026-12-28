@@ -38,43 +38,57 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
   FriendDiscoveryPreferences? _preferences;
   List<BlockedUser> _blockedUsers = const [];
   bool _isSaving = false;
+
+  /// False while only the copy cached on this device is on screen.
+  bool _isCurrent = false;
+  bool _loadFailed = false;
   String? _currentHandle;
   late final _handleService = widget.handleService ?? AccountHandleService();
 
   @override
   void initState() {
     super.initState();
+    _preferences = _friendsService.cachedDiscoveryPreferences();
     unawaited(_load());
   }
 
   @override
   Widget build(BuildContext context) {
     final prefs = _preferences;
+    final isLocked = _isSaving || !_isCurrent;
     return ProfileSheetScaffold(
       title: AppCopy.text('uida76db83'),
       subtitle: AppCopy.text('uiPrivacySheetSummary'),
       child: prefs == null
-          ? const Center(child: AppProgressIndicator())
+          ? Center(
+              child: _loadFailed
+                  ? AppButton(
+                      onTap: _load,
+                      label: AppCopy.text('ui213e90fa'),
+                      variant: AppButtonVariant.ghost,
+                    )
+                  : const AppProgressIndicator(),
+            )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _HandleSection(
                   prefs: prefs,
                   currentHandle: _currentHandle,
-                  isSaving: _isSaving,
+                  isSaving: isLocked,
                   changeHandle: _changeHandle,
                   updateHandleSearch: _updateHandleSearch,
                 ),
                 _VisibilitySection(
                   prefs: prefs,
-                  isSaving: _isSaving,
+                  isSaving: isLocked,
                   updateVisibility: _updateVisibility,
                   updateAcceptsInvites: _updateAcceptsInvites,
                   updateShareOnlineStatus: _updateShareOnlineStatus,
                 ),
                 _BlockedUsersSection(
                   blockedUsers: _blockedUsers,
-                  isSaving: _isSaving,
+                  isSaving: isLocked,
                   unblock: _unblock,
                 ),
               ],
@@ -83,15 +97,28 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
   }
 
   Future<void> _load() async {
-    final prefs = await _friendsService.loadDiscoveryPreferences();
-    final blockedUsers = await _friendsService.getBlockedUsers();
-    final currentHandle = await _handleService.currentHandle();
-    if (!mounted) return;
-    setState(() {
-      _preferences = prefs;
-      _blockedUsers = blockedUsers;
-      _currentHandle = currentHandle;
-    });
+    if (_loadFailed) setState(() => _loadFailed = false);
+    try {
+      final prefs = await _friendsService.loadDiscoveryPreferences();
+      final blockedUsers = await _friendsService.getBlockedUsers();
+      final currentHandle = await _handleService.currentHandle();
+      if (!mounted) return;
+      setState(() {
+        _preferences = prefs;
+        _blockedUsers = blockedUsers;
+        _currentHandle = currentHandle;
+        _isCurrent = true;
+      });
+    } catch (e) {
+      Zap.log('Privacy sheet: load failed: ${e.runtimeType}');
+      // Drop the cached copy, so the retry button shows instead of controls
+      // that never unlock.
+      if (!mounted) return;
+      setState(() {
+        _preferences = null;
+        _loadFailed = true;
+      });
+    }
   }
 
   Future<void> _changeHandle() async {
@@ -109,6 +136,8 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
     if (prefs == null) return;
     await _savePreferences(
       prefs.copyWith(handleSearchEnabled: value),
+      write: () => _friendsService.updateDiscoveryPreferences(
+          handleSearchEnabled: value),
       successMessage: value
           ? AppCopy.text('uiDiscoveryOn')
           : AppCopy.text('uiDiscoveryOff'),
@@ -120,6 +149,8 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
     if (prefs == null) return;
     await _savePreferences(
       prefs.copyWith(visibility: value),
+      write: () =>
+          _friendsService.updateDiscoveryPreferences(visibility: value),
       successMessage: AppCopy.text('uiVisibilityUpdated'),
     );
   }
@@ -129,6 +160,8 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
     if (prefs == null) return;
     await _savePreferences(
       prefs.copyWith(acceptsInvites: value),
+      write: () =>
+          _friendsService.updateDiscoveryPreferences(acceptsInvites: value),
       successMessage:
           AppCopy.text(value ? 'uiFriendRequestsOn' : 'uiFriendRequestsOff'),
     );
@@ -150,15 +183,11 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
   Future<void> _savePreferences(
     FriendDiscoveryPreferences next, {
     required String successMessage,
-    Future<void> Function()? write,
+    required Future<void> Function() write,
   }) async {
     setState(() => _isSaving = true);
     try {
-      if (write != null) {
-        await write();
-      } else {
-        await _friendsService.updateDiscoveryPreferences(next);
-      }
+      await write();
       if (!mounted) return;
       setState(() => _preferences = next);
       AppToast.success(successMessage);

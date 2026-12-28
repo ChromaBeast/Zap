@@ -7,6 +7,7 @@ extension FriendsServiceFirestoreSync on FriendsService {
 
     _friendsSub?.cancel();
     _friendsByDocumentId.clear();
+    _friendsConfirmedByServer = false;
     final generation = ++_friendListenerGeneration;
     final currentEmail = _auth.currentUser?.email;
     _friendsSub = _firestore
@@ -17,7 +18,9 @@ extension FriendsServiceFirestoreSync on FriendsService {
           fromFirestore: (snapshot, _) => snapshot.data() ?? const {},
           toFirestore: (value, _) => value,
         )
-        .snapshots()
+        // Metadata events say when the server has confirmed a cached list that
+        // did not change; only a confirmed list may write the RTDB mirror.
+        .snapshots(includeMetadataChanges: true)
         .listen((snapshot) {
       _friendSnapshotQueue = _friendSnapshotQueue
           .then((_) => _applyFriendChanges(
@@ -42,6 +45,16 @@ extension FriendsServiceFirestoreSync on FriendsService {
         generation != _friendListenerGeneration) {
       return;
     }
+    final fromCache = snapshot.metadata.isFromCache;
+    // An empty offline cache says nothing about the account's friends.
+    if (fromCache && snapshot.docs.isEmpty && snapshot.docChanges.isEmpty) {
+      return;
+    }
+    if (!fromCache) {
+      _friendsConfirmedByServer = true;
+      // Reached the server: retry the visibility read if it failed offline.
+      unawaited(hydrateOnlineStatusSharing(userId));
+    }
     final previousByUserId = {
       for (final friend in _friends) friend.friendUserId: friend,
     };
@@ -64,19 +77,26 @@ extension FriendsServiceFirestoreSync on FriendsService {
     }
 
     final newFriends = _friendsByUserId();
-    _friends.value = newFriends;
+    if (_friendsLiveForUserId != userId || snapshot.docChanges.isNotEmpty) {
+      _friends.value = newFriends;
+    }
+    _friendsLiveForUserId = userId;
     // Also when the other person ended the friendship, or another device did.
     droppedUserIds
         .difference({for (final friend in newFriends) friend.friendUserId})
         .forEach(_revokeReceiveTrust);
     // Presence rules depend on the mirror, so publish membership first.
-    await _syncRealtimeFriendMirror(userId, newFriends);
+    await _syncRealtimeFriendMirror(userId);
     if (_auth.currentUser?.uid != userId ||
         generation != _friendListenerGeneration) {
       return;
     }
     _updateProfileListeners(newFriends);
     _updatePresenceListeners(newFriends);
+    await _pruneLocalFriends(
+      userId,
+      {for (final friend in newFriends) friend.friendUserId},
+    );
 
     for (final change in snapshot.docChanges) {
       if (change.type == DocumentChangeType.removed) continue;
@@ -163,12 +183,14 @@ List<Friend> oneFriendPerUser(Iterable<Friend> friends) {
 }
 
 extension FriendsServiceRealtimeSync on FriendsService {
-  Future<void> _syncRealtimeFriendMirror(
-    String userId,
-    List<Friend> friends,
-  ) async {
+  /// The mirror grants presence access, so it is written only from a friend
+  /// list the server confirmed, never from cached rows.
+  Future<void> _syncRealtimeFriendMirror(String userId) async {
+    if (!_friendsConfirmedByServer) return;
     final ref = _rtdb.ref('users/$userId/friends');
-    final nextIds = friends.map((friend) => friend.friendUserId).toSet();
+    final nextIds = {
+      for (final friend in _friendsByDocumentId.values) friend.friendUserId,
+    };
     final previousIds = _realtimeFriendMirrorIds[userId];
     if (previousIds != null &&
         previousIds.length == nextIds.length &&

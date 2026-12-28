@@ -15,7 +15,8 @@ class FriendListTile extends StatelessWidget {
   final VoidCallback? onSend;
   final bool selected;
 
-  /// False inside an "Offline" section, whose header already says so.
+  /// False inside an "Offline" section, whose header already says so. The row
+  /// then shows the email: a friend can change their name to look like another.
   final bool showOfflineStatus;
 
   const FriendListTile({
@@ -37,9 +38,9 @@ class FriendListTile extends StatelessWidget {
       final email = friend.friendEmail.trim();
       final statusText =
           online ? AppCopy.text('uibc3b88aa') : AppCopy.text('uif42ffecf');
-      final subtitle = online
+      final subtitle = online || !showOfflineStatus
           ? (email == label ? null : email)
-          : (showOfflineStatus ? statusText : null);
+          : statusText;
       final visibleText = online ? (subtitle ?? statusText) : subtitle;
       final radius = BorderRadius.circular(AppTokens.r16);
 

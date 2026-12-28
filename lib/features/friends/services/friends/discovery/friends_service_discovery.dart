@@ -1,18 +1,14 @@
 part of '../friends_service.dart';
 
 extension FriendsServiceDiscovery on FriendsService {
-  static final Map<String,
-          ({List<FriendSearchResult> results, DateTime expiresAt})>
-      _searchCache = {};
-  static final Map<String, Future<List<FriendSearchResult>>> _searchInFlight =
-      {};
-
-  static final Map<String, ({FriendSearchResult result, DateTime expiresAt})>
-      _emailSearchCache = {};
-  static final Map<String, Future<FriendSearchResult>> _emailSearchInFlight =
-      {};
-
   static const Duration _searchTtl = Duration(minutes: 5);
+
+  void _clearSearchCaches() {
+    _searchCache.clear();
+    _searchInFlight.clear();
+    _emailSearchCache.clear();
+    _emailSearchInFlight.clear();
+  }
 
   Future<List<FriendSearchResult>> searchPeople(String query) async {
     final currentUser = _auth.currentUser;
@@ -21,23 +17,25 @@ extension FriendsServiceDiscovery on FriendsService {
     if (normalized.isEmpty) return const [];
 
     final now = DateTime.now();
-    final cached = _searchCache[normalized];
+    // Results depend on who asks, so another account never reads them.
+    final cacheKey = '${currentUser.uid}|$normalized';
+    final cached = _searchCache[cacheKey];
     if (cached != null && cached.expiresAt.isAfter(now)) {
       return cached.results;
     }
 
-    final inFlight = _searchInFlight[normalized];
+    final inFlight = _searchInFlight[cacheKey];
     if (inFlight != null) return inFlight;
 
     final future = _executeSearchPeople(query.trim());
-    _searchInFlight[normalized] = future;
+    _searchInFlight[cacheKey] = future;
     try {
       final results = await future;
-      _searchCache[normalized] =
+      _searchCache[cacheKey] =
           (results: results, expiresAt: DateTime.now().add(_searchTtl));
       return results;
     } finally {
-      _searchInFlight.remove(normalized);
+      _searchInFlight.remove(cacheKey);
     }
   }
 
@@ -69,23 +67,24 @@ extension FriendsServiceDiscovery on FriendsService {
     }
 
     final now = DateTime.now();
-    final cached = _emailSearchCache[normalizedEmail];
+    final cacheKey = '${currentUser.uid}|$normalizedEmail';
+    final cached = _emailSearchCache[cacheKey];
     if (cached != null && cached.expiresAt.isAfter(now)) {
       return cached.result;
     }
 
-    final inFlight = _emailSearchInFlight[normalizedEmail];
+    final inFlight = _emailSearchInFlight[cacheKey];
     if (inFlight != null) return inFlight;
 
     final future = _executeFindPersonByEmail(normalizedEmail);
-    _emailSearchInFlight[normalizedEmail] = future;
+    _emailSearchInFlight[cacheKey] = future;
     try {
       final result = await future;
-      _emailSearchCache[normalizedEmail] =
+      _emailSearchCache[cacheKey] =
           (result: result, expiresAt: DateTime.now().add(_searchTtl));
       return result;
     } finally {
-      _emailSearchInFlight.remove(normalizedEmail);
+      _emailSearchInFlight.remove(cacheKey);
     }
   }
 

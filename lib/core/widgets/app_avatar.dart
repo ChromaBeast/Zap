@@ -26,18 +26,22 @@ String avatarInitials(String label) {
   return (words[0].characters.first + words[1].characters.first).toUpperCase();
 }
 
-final RegExp _googlePhotoHost = RegExp(r'^lh\d+\.googleusercontent\.com$');
+final _photoHost = RegExp(r'^lh\d+\.googleusercontent\.com$');
 
-/// Whether [url] may be loaded as a picture: a bundled asset or a Google
-/// account photo. A friend's profile carries a link the friend chose, and
-/// loading any host would tell its owner this device's address. Keep in step
-/// with `photoAllowed` in firestore.rules.
-bool isTrustedAvatarUrl(String url) {
-  if (url.startsWith('assets/')) return true;
+/// [url] when it is safe to load, else null: a bundled asset, or an account
+/// photo on Google's image servers. Friends choose their own photo link, and
+/// loading one from any other host would tell its owner this device's address.
+/// Only the numbered hosts qualify; other googleusercontent.com names can
+/// point at machines that customers rent. Keep in step with `photoAllowed`
+/// in firestore.rules.
+String? trustedAvatarUrl(String? url) {
+  if (url == null || url.isEmpty) return null;
+  if (url.startsWith('assets/')) return url;
   final uri = Uri.tryParse(url);
-  return uri != null &&
-      uri.scheme == 'https' &&
-      _googlePhotoHost.hasMatch(uri.host);
+  if (uri == null || uri.scheme != 'https' || uri.userInfo.isNotEmpty) {
+    return null;
+  }
+  return _photoHost.hasMatch(uri.host.toLowerCase()) ? url : null;
 }
 
 class AppAvatar extends StatelessWidget {
@@ -77,6 +81,7 @@ class AppAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final imageUrl = trustedAvatarUrl(this.imageUrl);
     final isAsset = imageUrl?.startsWith('assets/') == true;
 
     Color resolvedBg;
@@ -86,7 +91,7 @@ class AppAvatar extends StatelessWidget {
       final uri = Uri.tryParse(imageUrl!);
       final bgParam = uri?.queryParameters['bg'];
       resolvedBg = _getBgColor(context, bgParam);
-    } else if (imageUrl == null || imageUrl!.isEmpty) {
+    } else if (imageUrl == null) {
       resolvedBg = _initialsTintFor(context);
     } else {
       resolvedBg = AppTokens.elevatedFor(context);
@@ -99,7 +104,7 @@ class AppAvatar extends StatelessWidget {
         color: resolvedBg,
         shape: BoxShape.circle,
       ),
-      child: _avatarChild(context, resolvedBg),
+      child: _avatarChild(context, imageUrl),
     );
 
     if (statusColor == null) return avatarContainer;
@@ -129,12 +134,12 @@ class AppAvatar extends StatelessWidget {
     );
   }
 
-  Widget _avatarChild(BuildContext context, Color bg) {
-    if (imageUrl != null && isTrustedAvatarUrl(imageUrl!)) {
-      final isAsset = imageUrl!.startsWith('assets/');
+  Widget _avatarChild(BuildContext context, String? imageUrl) {
+    if (imageUrl != null) {
+      final isAsset = imageUrl.startsWith('assets/');
       if (isAsset) {
-        final uri = Uri.tryParse(imageUrl!);
-        final path = uri?.path ?? imageUrl!;
+        final uri = Uri.tryParse(imageUrl);
+        final path = uri?.path ?? imageUrl;
         return Padding(
           padding: EdgeInsets.all(size * 0.12),
           child: Image.asset(
@@ -150,7 +155,7 @@ class AppAvatar extends StatelessWidget {
 
       return ClipOval(
         child: CachedNetworkImage(
-          imageUrl: imageUrl!,
+          imageUrl: imageUrl,
           width: size,
           height: size,
           fit: BoxFit.cover,

@@ -63,6 +63,19 @@ class DeviceService extends AppResource
   /// `presence/{uid}/{deviceId}`.
   final shareOnlineStatus = true.signal;
 
+  /// The account whose preference [shareOnlineStatus] holds. Null or another
+  /// uid means the preference is not known yet.
+  String? _visibilityKnownForUid;
+
+  /// Whether friends may see this device online: the user shares their status
+  /// and that choice is known, not assumed.
+  bool get publishesPresence {
+    final uid = _auth.currentUser?.uid;
+    return uid != null &&
+        _visibilityKnownForUid == uid &&
+        shareOnlineStatus.value;
+  }
+
   @override
   AppSignalList<DeviceModel> get myDevices => _myDevices;
   bool get isLoading => _isLoading.value;

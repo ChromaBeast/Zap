@@ -1,5 +1,6 @@
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
+import 'dart:convert';
 import 'package:drift/drift.dart' as d;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:cloud_functions/cloud_functions.dart';
@@ -94,7 +95,24 @@ class FriendsService extends AppResource {
   String? _currentUserId;
   String? _protectedCacheUserId;
   String? _visibilityHydratedForUserId;
-  bool _cacheLoaded = false;
+  String? _cacheLoadedForUserId;
+
+  /// The account whose Firestore friend list is in [_friends].
+  String? _friendsLiveForUserId;
+
+  /// True once the server, not the offline cache, confirmed the current list.
+  bool _friendsConfirmedByServer = false;
+  bool _incomingRequestsLive = false;
+  bool _outgoingRequestsLive = false;
+  Future<void> _requestCacheQueue = Future<void>.value();
+
+  // Search results, keyed by account and query.
+  final Map<String, ({List<FriendSearchResult> results, DateTime expiresAt})>
+      _searchCache = {};
+  final Map<String, Future<List<FriendSearchResult>>> _searchInFlight = {};
+  final Map<String, ({FriendSearchResult result, DateTime expiresAt})>
+      _emailSearchCache = {};
+  final Map<String, Future<FriendSearchResult>> _emailSearchInFlight = {};
 
   CollectionReference<Map<String, dynamic>> _incomingCol(String uid) =>
       _firestore.collection('users').doc(uid).collection('incomingRequests');
@@ -133,7 +151,7 @@ class FriendsService extends AppResource {
     final userId = _auth.currentUser?.uid;
     if (userId == null) return;
 
-    _hydrateFriendRequestsFromCache();
+    unawaited(_hydrateFriendRequestsFromCache());
 
     for (final sub in _requestSubs) {
       sub.cancel();
@@ -145,9 +163,10 @@ class FriendsService extends AppResource {
         final reqs = snapshot.docs
             .map((doc) => FriendRequest.fromFirestore(doc.data(), doc.id))
             .toList();
+        _incomingRequestsLive = true;
         _incomingRequests.value = reqs
           ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
-        _persistFriendRequests(userId);
+        unawaited(_persistFriendRequests(userId));
 
         if (Zap.isRegistered<SystemNoticeService>()) {
           final noticeService = Zap.find<SystemNoticeService>();
@@ -168,11 +187,12 @@ class FriendsService extends AppResource {
 
     _requestSubs.add(
       _outgoingCol(userId).snapshots().listen((snapshot) {
+        _outgoingRequestsLive = true;
         _outgoingRequests.value = snapshot.docs
             .map((doc) => FriendRequest.fromFirestore(doc.data(), doc.id))
             .toList()
           ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
-        _persistFriendRequests(userId);
+        unawaited(_persistFriendRequests(userId));
       }),
     );
   }

@@ -20,12 +20,21 @@ extension FriendsServiceLifecycle on FriendsService {
       _presenceSnapshots.clear();
       _friendsByDocumentId.clear();
       _clearProfileListeners();
-      _friends.clear();
+      // A warm-up load may already have filled the list for this account;
+      // loading it again later would replace live friends with cached rows.
+      if (_cacheLoadedForUserId != userId) {
+        _friends.clear();
+        _cacheLoadedForUserId = null;
+      }
       _incomingRequests.clear();
       _outgoingRequests.clear();
+      _incomingRequestsLive = false;
+      _outgoingRequestsLive = false;
+      _friendsLiveForUserId = null;
+      _friendsConfirmedByServer = false;
+      _clearSearchCaches();
       _protectedCacheUserId = null;
       _visibilityHydratedForUserId = null;
-      _cacheLoaded = false;
     }
 
     if (_friendsSub == null) {
@@ -41,9 +50,8 @@ extension FriendsServiceLifecycle on FriendsService {
   }
 
   Future<void> loadCachedFriends() async {
-    if (_cacheLoaded) return;
     final userId = _auth.currentUser?.uid;
-    if (userId == null) return;
+    if (userId == null || _cacheLoadedForUserId == userId) return;
     await _ensureLocalCacheProtected(userId);
 
     final rows = await (_localDb.select(_localDb.friendsTable)
@@ -57,9 +65,11 @@ extension FriendsServiceLifecycle on FriendsService {
       return Friend.fromDrift(row, isOnline: existing?.isOnline.value ?? false);
     }).toList();
 
-    _friends.value = newFriends;
-    _hydrateFriendRequestsFromCache();
-    _cacheLoaded = true;
+    if (_auth.currentUser?.uid != userId) return;
+    // The live list wins: a cached row may be a friend removed elsewhere.
+    if (_friendsLiveForUserId != userId) _friends.value = newFriends;
+    _cacheLoadedForUserId = userId;
+    await _hydrateFriendRequestsFromCache();
   }
 
   void stopListening() {
@@ -76,6 +86,7 @@ extension FriendsServiceLifecycle on FriendsService {
     _presenceSubs.clear();
     _presenceSnapshots.clear();
     _friendsByDocumentId.clear();
+    _friendsConfirmedByServer = false;
     _clearProfileListeners();
   }
 }

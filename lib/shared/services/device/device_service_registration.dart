@@ -43,11 +43,12 @@ extension DeviceServiceRegistration on DeviceService {
     });
 
     // Minimal public presence (used for friends online status). Stays false
-    // when the user has turned off online-status sharing, and lastSeen is
-    // not advanced while hidden so friends cannot track activity.
+    // when the user has turned off online-status sharing or the choice is not
+    // known yet, and lastSeen is not advanced then so friends cannot track
+    // activity. FriendsService applies the Firestore choice once it loads.
     await presenceRef.update({
-      'isOnline': shareOnlineStatus.value,
-      if (shareOnlineStatus.value) 'lastSeen': ServerValue.timestamp,
+      'isOnline': publishesPresence,
+      if (publishesPresence) 'lastSeen': ServerValue.timestamp,
     });
 
     // Initialize WebRTC signaling
@@ -64,10 +65,9 @@ extension DeviceServiceRegistration on DeviceService {
       'isOnline': false,
       'lastSeen': ServerValue.timestamp,
     });
-    presenceRef.onDisconnect().update({
-      'isOnline': false,
-      if (shareOnlineStatus.value) 'lastSeen': ServerValue.timestamp,
-    });
+    // No lastSeen here: the server runs this later, when the user may have
+    // gone hidden. Friends read lastSeen only for a device that is online.
+    presenceRef.onDisconnect().update({'isOnline': false});
   }
 
   /// This installation's device id (unsanitised), display name and OS tag.

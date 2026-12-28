@@ -8,7 +8,7 @@ extension FriendsServicePresence on FriendsService {
 
     // Ensure the RTDB friend mirror exists before starting any listeners.
     // The presence rules depend on users/{currentUserId}/friends/{friendId}.
-    await _syncRealtimeFriendMirror(userId, _friends);
+    await _syncRealtimeFriendMirror(userId);
     _updatePresenceListeners(_friends);
     for (final friend in _friends) {
       friend.isOnline.value = _isPresenceOnline(

@@ -24,19 +24,41 @@ extension FriendsServiceVisibility on FriendsService {
     await Zap.maybeFind<DeviceService>()?.setShareOnlineStatus(value);
   }
 
-  /// Pulls the preference from Firestore so a change made on another device
-  /// converges here. Runs once per signed-in user.
+  /// Applies the preference stored in Firestore, so a change made on another
+  /// device converges here. Runs once per signed-in user; see
+  /// [refreshOnlineStatusSharing] for later reads.
   Future<void> hydrateOnlineStatusSharing(String userId) async {
     if (_visibilityHydratedForUserId == userId) return;
     _visibilityHydratedForUserId = userId;
-    try {
-      final preferences = await loadDiscoveryPreferences();
-      await Zap.maybeFind<DeviceService>()
-          ?.setShareOnlineStatus(preferences.shareOnlineStatus);
-    } catch (e) {
+    if (!await _applyServerOnlineStatusSharing(userId) &&
+        _visibilityHydratedForUserId == userId) {
       // Allow a later ensureListening() to retry.
       _visibilityHydratedForUserId = null;
-      Zap.log('FriendsService: online-status hydration failed: $e');
+    }
+  }
+
+  /// Reads the preference again before this device publishes presence, since
+  /// the user may have gone hidden on another device meanwhile. Bounded, and
+  /// keeps the current state when the server cannot be reached.
+  Future<void> refreshOnlineStatusSharing({
+    Duration timeout = const Duration(seconds: 3),
+  }) async {
+    final userId = _auth.currentUser?.uid;
+    if (userId == null) return;
+    await _applyServerOnlineStatusSharing(userId)
+        .timeout(timeout, onTimeout: () => false);
+  }
+
+  Future<bool> _applyServerOnlineStatusSharing(String userId) async {
+    try {
+      final preferences = await loadDiscoveryPreferences(fromServer: true);
+      if (_auth.currentUser?.uid != userId) return false;
+      await Zap.maybeFind<DeviceService>()
+          ?.setShareOnlineStatus(preferences.shareOnlineStatus);
+      return true;
+    } catch (e) {
+      Zap.log('FriendsService: online-status read failed: $e');
+      return false;
     }
   }
 }

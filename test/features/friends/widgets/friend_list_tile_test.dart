@@ -87,6 +87,8 @@ void main() {
           expect(find.text('Quiet Friend'), findsOneWidget);
           expect(find.text('Offline or hidden'),
               showStatus ? findsOneWidget : findsNothing);
+          expect(find.text('quiet@example.com'),
+              showStatus ? findsNothing : findsOneWidget);
         }
       });
     }

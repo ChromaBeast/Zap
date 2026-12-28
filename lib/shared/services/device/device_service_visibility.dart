@@ -17,8 +17,9 @@ extension DeviceServiceVisibility on DeviceService {
       '${DeviceService._shareOnlineStatusKey}.$uid';
 
   /// Loads the cached preference for [uid], defaulting to the signed-in
-  /// account. Safe to call before Firebase is ready; an absent cache leaves
-  /// the default (visible) in place.
+  /// account. Safe to call before Firebase is ready. Without a cached value
+  /// the preference is unknown, and nothing is published until
+  /// [setShareOnlineStatus] brings the Firestore one.
   void hydrateOnlineStatusVisibility({String? uid}) {
     uid ??= _auth.currentUser?.uid;
     if (uid == null) return;
@@ -35,21 +36,25 @@ extension DeviceServiceVisibility on DeviceService {
         unawaited(_prefsStorage.remove(DeviceService._shareOnlineStatusKey));
       }
     }
-    if (cached != null) {
-      shareOnlineStatus.value = cached;
-    }
+    // Never keep the previous account's value.
+    shareOnlineStatus.value = cached ?? true;
+    _visibilityKnownForUid = cached == null ? null : uid;
   }
 
   /// Applies [value] to the cache and to RTDB, so friends see the change
   /// immediately instead of on the next lifecycle event.
   Future<void> setShareOnlineStatus(bool value) async {
-    if (shareOnlineStatus.value == value) return;
-    shareOnlineStatus.value = value;
     final uid = _auth.currentUser?.uid;
+    if (shareOnlineStatus.value == value && _visibilityKnownForUid == uid) {
+      return;
+    }
+    shareOnlineStatus.value = value;
+    _visibilityKnownForUid = uid;
     if (uid != null) {
       await _prefsStorage.write(_shareOnlineStatusKeyFor(uid), value);
     }
     await applyPresenceVisibility();
+    if (!value) await _hideOtherDevices();
   }
 
   /// Rewrites the presence node to match the current preference.
@@ -59,13 +64,35 @@ extension DeviceServiceVisibility on DeviceService {
     if (user == null || deviceId == null) return;
     try {
       await _db.ref('presence/${user.uid}/$deviceId').update({
-        'isOnline': shareOnlineStatus.value,
+        'isOnline': publishesPresence,
         // Friends can read this node: while hidden, never advance lastSeen,
         // or they could watch activity timestamps move.
-        if (shareOnlineStatus.value) 'lastSeen': ServerValue.timestamp,
+        if (publishesPresence) 'lastSeen': ServerValue.timestamp,
       });
     } catch (e) {
       Zap.log('DeviceService: applyPresenceVisibility failed: $e');
+    }
+  }
+
+  /// Marks the user's other devices offline too: any one of them left online
+  /// keeps the whole account online for friends.
+  Future<void> _hideOtherDevices() async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return;
+    try {
+      final ref = _db.ref('presence/$uid');
+      final devices = (await ref.get()).value;
+      if (devices is! Map) return;
+      final updates = <String, Object?>{
+        for (final entry in devices.entries)
+          if (entry.key != _currentDeviceId &&
+              entry.value is Map &&
+              (entry.value as Map)['isOnline'] == true)
+            '${entry.key}/isOnline': false,
+      };
+      if (updates.isNotEmpty) await ref.update(updates);
+    } catch (e) {
+      Zap.log('DeviceService: hiding other devices failed: $e');
     }
   }
 }

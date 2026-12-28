@@ -1,67 +1,73 @@
 part of '../friends_service.dart';
 
 extension FriendsServiceDiscoveryPreferences on FriendsService {
-  Future<FriendDiscoveryPreferences> loadDiscoveryPreferences() async {
+  String _discoveryPrefsKey(String uid) => 'zap_discovery_prefs_$uid';
+
+  /// The last known preferences on this device. They may be stale: show them
+  /// while the current ones load, but never apply them.
+  FriendDiscoveryPreferences? cachedDiscoveryPreferences() {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return null;
+    final cached = GetStorage().read<Map>(_discoveryPrefsKey(uid));
+    if (cached == null) return null;
+    return FriendDiscoveryPreferences.fromFirestore(
+      Map<String, dynamic>.from(cached),
+    );
+  }
+
+  /// Reads the preferences from Firestore and refreshes the cache. Throws when
+  /// they cannot be read, so callers keep what they have instead of taking
+  /// permissive defaults for an answer. [fromServer] also refuses Firestore's
+  /// own offline copy.
+  Future<FriendDiscoveryPreferences> loadDiscoveryPreferences({
+    bool fromServer = false,
+  }) async {
     final currentUser = _auth.currentUser;
-    if (currentUser == null) {
-      return const FriendDiscoveryPreferences(
-        visibility: FriendDiscoveryVisibility.discoverableByExactEmail,
-        acceptsInvites: true,
-      );
-    }
-
-    final box = GetStorage();
-    final cacheKey = 'zap_discovery_prefs_${currentUser.uid}';
-    final cached = box.read<Map>(cacheKey);
-    if (cached != null) {
-      unawaited(_fetchAndCacheDiscoveryPreferences(currentUser.uid, cacheKey));
-      return FriendDiscoveryPreferences.fromFirestore(
-        Map<String, dynamic>.from(cached),
-      );
-    }
-
-    return _fetchAndCacheDiscoveryPreferences(currentUser.uid, cacheKey);
+    if (currentUser == null) throw Exception('Not authenticated');
+    final snapshot = await _firestore
+        .collection('users')
+        .doc(currentUser.uid)
+        .get(GetOptions(
+          source: fromServer ? Source.server : Source.serverAndCache,
+        ));
+    final preferences =
+        FriendDiscoveryPreferences.fromFirestore(snapshot.data());
+    unawaited(GetStorage()
+        .write(_discoveryPrefsKey(currentUser.uid), preferences.toMap()));
+    return preferences;
   }
 
-  Future<FriendDiscoveryPreferences> _fetchAndCacheDiscoveryPreferences(
-    String uid,
-    String cacheKey,
-  ) async {
-    try {
-      final snapshot = await _firestore.collection('users').doc(uid).get();
-      final prefs = FriendDiscoveryPreferences.fromFirestore(snapshot.data());
-      GetStorage().write(cacheKey, prefs.toMap());
-      return prefs;
-    } catch (_) {
-      return const FriendDiscoveryPreferences(
-        visibility: FriendDiscoveryVisibility.discoverableByExactEmail,
-        acceptsInvites: true,
-      );
-    }
-  }
-
-  Future<void> updateDiscoveryPreferences(
-    FriendDiscoveryPreferences preferences,
-  ) async {
-    final currentUser = _auth.currentUser;
-    if (currentUser != null) {
-      GetStorage().write(
-        'zap_discovery_prefs_${currentUser.uid}',
-        preferences.toMap(),
-      );
-    }
-    await _mergeDiscoveryPrefs({
-      'visibility': preferences.visibility.firestoreValue,
-      'acceptsInvites': preferences.acceptsInvites,
-      'shareOnlineStatus': preferences.shareOnlineStatus,
-      'handleSearchEnabled': preferences.handleSearchEnabled,
-    });
-  }
+  /// Saves only the settings passed in, so a stale copy on this device cannot
+  /// undo a choice made on another one.
+  Future<void> updateDiscoveryPreferences({
+    FriendDiscoveryVisibility? visibility,
+    bool? acceptsInvites,
+    bool? handleSearchEnabled,
+  }) =>
+      _saveDiscoveryPrefs({
+        if (visibility != null) 'visibility': visibility.firestoreValue,
+        if (acceptsInvites != null) 'acceptsInvites': acceptsInvites,
+        if (handleSearchEnabled != null)
+          'handleSearchEnabled': handleSearchEnabled,
+      });
 
   /// Persists only the online-status preference, so callers that do not hold a
   /// full [FriendDiscoveryPreferences] cannot clobber visibility or invites.
   Future<void> updateOnlineStatusSharing(bool shareOnlineStatus) async {
-    await _mergeDiscoveryPrefs({'shareOnlineStatus': shareOnlineStatus});
+    await _saveDiscoveryPrefs({'shareOnlineStatus': shareOnlineStatus});
+  }
+
+  Future<void> _saveDiscoveryPrefs(Map<String, dynamic> values) async {
+    await _mergeDiscoveryPrefs(values);
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return;
+    final key = _discoveryPrefsKey(uid);
+    final cached = GetStorage().read<Map>(key);
+    if (cached == null) return;
+    unawaited(GetStorage().write(key, <String, dynamic>{
+      ...Map<String, dynamic>.from(cached),
+      ...values,
+    }));
   }
 
   /// Merge-writes [values] to `users/{uid}` and its mirrored public profile.

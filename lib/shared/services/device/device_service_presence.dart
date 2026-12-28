@@ -13,8 +13,8 @@ extension DeviceServicePresence on DeviceService {
     // than the actual connection state, and lastSeen never advances while
     // hidden.
     await _db.ref('presence/${user.uid}/$_currentDeviceId').update({
-      'isOnline': shareOnlineStatus.value,
-      if (shareOnlineStatus.value) 'lastSeen': ServerValue.timestamp,
+      'isOnline': publishesPresence,
+      if (publishesPresence) 'lastSeen': ServerValue.timestamp,
     });
   }
 
@@ -31,7 +31,7 @@ extension DeviceServicePresence on DeviceService {
     await _db.ref('presence/${user.uid}/$_currentDeviceId').update({
       'isOnline': false,
       // While hidden, leave lastSeen untouched so friends cannot observe it.
-      if (shareOnlineStatus.value) 'lastSeen': ServerValue.timestamp,
+      if (publishesPresence) 'lastSeen': ServerValue.timestamp,
     });
   }
 
