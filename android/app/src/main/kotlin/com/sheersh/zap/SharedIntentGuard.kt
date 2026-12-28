@@ -14,14 +14,18 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.util.UUID
 
+/** What became of one share: the copied files, and whether space ran out. */
+class SharedCopies(val paths: List<String>, val outOfSpace: Boolean)
+
 /**
- * Makes incoming share intents safe before the share plugin reads them.
+ * Takes the files out of incoming share intents before the share plugin reads
+ * them.
  *
  * Any app can send Zap a share intent. The plugin writes each shared stream to
  * a path built from the name the sending app reports, and takes `file:` paths
  * as they are, so a hostile app could overwrite or send Zap's own files. Each
- * stream is copied here instead, under a cleaned name in a new folder, and the
- * intent is rewritten to point at that copy. Anything else is dropped.
+ * stream is copied here instead, under a cleaned name in a new folder, and
+ * reaches Dart through [SharedFilesInbox]. Anything else is dropped.
  */
 object SharedIntentGuard {
     private const val TAG = "SharedIntentGuard"
@@ -29,43 +33,64 @@ object SharedIntentGuard {
     private const val MAX_NAME_BYTES = 200
     private const val MAX_EXTENSION_CHARS = 16
     private const val KEEP_MILLIS = 7L * 24 * 60 * 60 * 1000
+    private const val COPY_BUFFER_BYTES = 256 * 1024
 
     /**
-     * The plugin renames files without an extension. They carry this ending
-     * until Dart removes it (`shared_file_name.dart`, keep both the same).
+     * Copying stops when it would leave less than this free. Zap shares files
+     * of any size, so there is no fixed limit, but a stream that never ends
+     * must not fill the device.
      */
-    private const val NO_EXTENSION_MARKER = ".zapnoext"
+    private const val MIN_FREE_BYTES = 256L * 1024 * 1024
 
-    /** Rewrites [intent] in place. Call before `super` passes it to plugins. */
-    fun secure(context: Context, intent: Intent?) {
-        if (intent == null) return
+    private class OutOfSpaceException : IOException()
+
+    /**
+     * Removes the shared streams from [intent] and returns them. Quick enough
+     * for the main thread. Call before `super` passes the intent to plugins.
+     */
+    fun takeStreams(intent: Intent?): List<Uri> {
+        if (intent == null) return emptyList()
         val multiple = intent.action == Intent.ACTION_SEND_MULTIPLE
-        if (!multiple && intent.action != Intent.ACTION_SEND) return
-        try {
+        if (!multiple && intent.action != Intent.ACTION_SEND) return emptyList()
+        return try {
             val sources = streams(intent, multiple)
             intent.removeExtra(Intent.EXTRA_STREAM)
             // Reopened from Recents: these files were already handled.
-            if ((intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return
-            if (sources.isEmpty()) return
-
-            val root = File(context.cacheDir, SHARE_DIR)
-            deleteOldCopies(root)
-            val copies = ArrayList<Uri>()
-            for (source in sources) {
-                copyToCache(context, source, root)?.let { copies.add(Uri.fromFile(it)) }
-            }
-            if (copies.isEmpty()) return
-            if (multiple) {
-                intent.putParcelableArrayListExtra(Intent.EXTRA_STREAM, copies)
-            } else {
-                intent.putExtra(Intent.EXTRA_STREAM, copies.first())
-            }
+            val reopened = (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+            if (reopened) emptyList() else sources
         } catch (error: RuntimeException) {
             // Malformed extras from another app must neither crash Zap nor
             // reach the plugin.
             Log.w(TAG, "Dropped an unreadable share: ${error.javaClass.simpleName}")
             intent.replaceExtras(Bundle())
+            emptyList()
         }
+    }
+
+    /**
+     * Copies [sources] into the cache. The sending app decides how much data
+     * arrives and how slowly, so never call this on the main thread. Stops
+     * when [cancelled] turns true.
+     */
+    fun copyToCache(
+        context: Context, sources: List<Uri>, cancelled: () -> Boolean
+    ): SharedCopies {
+        val root = File(context.cacheDir, SHARE_DIR)
+        deleteOldCopies(root)
+        val paths = ArrayList<String>()
+        var outOfSpace = false
+        for (source in sources) {
+            if (cancelled()) break
+            val folder = File(root, UUID.randomUUID().toString())
+            try {
+                paths.add(copyOne(context, source, folder, cancelled).path)
+            } catch (error: Exception) {
+                Log.w(TAG, "Could not read a shared item: ${error.javaClass.simpleName}")
+                folder.deleteRecursively()
+                if (error is OutOfSpaceException) outOfSpace = true
+            }
+        }
+        return SharedCopies(paths, outOfSpace)
     }
 
     private fun streams(intent: Intent, multiple: Boolean): List<Uri> {
@@ -80,27 +105,32 @@ object SharedIntentGuard {
         return if (single == null) emptyList() else listOf(single)
     }
 
-    private fun copyToCache(context: Context, source: Uri, root: File): File? {
+    private fun copyOne(
+        context: Context, source: Uri, folder: File, cancelled: () -> Boolean
+    ): File {
         if (!isFromAnotherApp(context, source)) {
-            Log.w(TAG, "Dropped a shared item that is not another app's content")
-            return null
+            throw IOException("Not another app's content")
         }
-        val folder = File(root, UUID.randomUUID().toString())
-        return try {
-            val resolver = context.contentResolver
-            val target = File(folder, safeName(resolver, source))
-            if (!folder.mkdirs()) throw IOException("Cannot create the share folder")
-            val input = resolver.openInputStream(source)
-                ?: throw IOException("Cannot open the shared item")
-            input.use { stream ->
-                FileOutputStream(target).use { stream.copyTo(it) }
+        val resolver = context.contentResolver
+        val target = File(folder, safeName(resolver, source))
+        if (!folder.mkdirs()) throw IOException("Cannot create the share folder")
+        val input = resolver.openInputStream(source)
+            ?: throw IOException("Cannot open the shared item")
+        input.use { from ->
+            FileOutputStream(target).use { to ->
+                val buffer = ByteArray(COPY_BUFFER_BYTES)
+                while (true) {
+                    val count = from.read(buffer)
+                    if (count < 0) break
+                    if (cancelled()) throw IOException("Zap was closed")
+                    if (folder.usableSpace - count < MIN_FREE_BYTES) {
+                        throw OutOfSpaceException()
+                    }
+                    to.write(buffer, 0, count)
+                }
             }
-            target
-        } catch (error: Exception) {
-            Log.w(TAG, "Could not read a shared item: ${error.javaClass.simpleName}")
-            folder.deleteRecursively()
-            null
         }
+        return target
     }
 
     private fun isFromAnotherApp(context: Context, uri: Uri): Boolean {
@@ -108,10 +138,11 @@ object SharedIntentGuard {
         // Android accepts a "user@" prefix in front of the authority.
         val authority = uri.authority?.substringAfterLast('@')
         if (authority.isNullOrEmpty()) return false
-        val own = context.packageName
-        if (authority == own || authority.startsWith("$own.")) return false
+        // Ask who owns the provider: another app may use Zap's package name as
+        // a prefix, and Zap's own providers do not all have to. Android always
+        // lets an app see its own providers, so an unknown one is not Zap's.
         val provider = context.packageManager.resolveContentProvider(authority, 0)
-        return provider?.packageName != own
+        return provider?.packageName != context.packageName
     }
 
     private fun safeName(resolver: ContentResolver, uri: Uri): String {
@@ -120,12 +151,11 @@ object SharedIntentGuard {
             .substringAfterLast('\\')
             .filterNot { it.isISOControl() }
             .trim()
-        val name = if (reported.isEmpty() || reported == "." || reported == "..") {
+        return if (reported.isEmpty() || reported == "." || reported == "..") {
             generatedName(resolver.getType(uri))
         } else {
             shorten(reported)
         }
-        return if (File(name).extension.isEmpty()) name + NO_EXTENSION_MARKER else name
     }
 
     private fun displayName(resolver: ContentResolver, uri: Uri): String? = try {

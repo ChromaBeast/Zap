@@ -12,11 +12,12 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private var multicastLock: WifiManager.MulticastLock? = null
+    private val sharedFiles = SharedFilesInbox(this)
     private lateinit var liveUpdateNotificationManager: LiveUpdateNotificationManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Before super: that is where the share plugin reads the intent.
-        SharedIntentGuard.secure(this, intent)
+        sharedFiles.accept(intent)
         super.onCreate(savedInstanceState)
         // Draw edge-to-edge on every API level, matching Android 15+ defaults.
         // Runs after super so it replaces Flutter's translucent status bar scrim.
@@ -24,12 +25,13 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onNewIntent(intent: Intent) {
-        SharedIntentGuard.secure(this, intent)
+        sharedFiles.accept(intent)
         super.onNewIntent(intent)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        sharedFiles.attach(flutterEngine.dartExecutor.binaryMessenger)
         liveUpdateNotificationManager = LiveUpdateNotificationManager(applicationContext)
 
         MethodChannel(
@@ -144,6 +146,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         ZapForegroundService.onTimeout = null
+        sharedFiles.close()
         releaseMulticastLock()
         super.onDestroy()
     }

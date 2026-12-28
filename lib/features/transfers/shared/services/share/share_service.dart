@@ -7,13 +7,14 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:share_handler/share_handler.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/transfers/remote_share/controllers/remote_share_workflow.dart';
-import 'shared_file_name.dart';
+import 'shared_files_channel.dart';
 
 import 'dart:io';
 import 'package:flutter/widgets.dart';
 
 class ShareService extends AppResource {
   StreamSubscription? _intentSub;
+  final _sharedFiles = SharedFilesChannel();
 
   @override
   void onInit() {
@@ -23,12 +24,20 @@ class ShareService extends AppResource {
     // kIsWeb-aware: raw dart:io Platform throws under dart2js.
     if (!AppPlatform.isAndroid && !AppPlatform.isIOS) return;
 
+    // Android takes the files out of the intent before the plugin sees it.
+    if (AppPlatform.isAndroid) {
+      unawaited(_sharedFiles.listen((paths, {required outOfSpace}) {
+        if (outOfSpace) AppToast.error(AppCopy.text('ui708f6d67'));
+        if (paths.isNotEmpty) _handleSharedPaths(paths);
+      }));
+    }
+
     // Listen for shared files while app is running
     final handler = ShareHandler.instance;
     _intentSub = handler.sharedMediaStream.listen(
       (SharedMedia value) {
         Zap.log("ShareService: Received shared media from stream");
-        _handleSharedFiles(value);
+        _handleSharedPaths(_attachmentPaths(value));
       },
       onError: (err) {
         Zap.log("ShareService: sharedMediaStream error: $err");
@@ -41,14 +50,17 @@ class ShareService extends AppResource {
     ) {
       if (value != null) {
         Zap.log("ShareService: Received initial shared media");
-        _handleSharedFiles(value);
+        _handleSharedPaths(_attachmentPaths(value));
       } else {
         Zap.log("ShareService: No initial shared media found");
       }
     });
   }
 
-  void _handleSharedFiles(SharedMedia media) {
+  List<String> _attachmentPaths(SharedMedia media) =>
+      [for (final att in media.attachments ?? []) if (att != null) att.path];
+
+  void _handleSharedPaths(List<String> paths) {
     Zap.log("ShareService: Received shared media");
 
     final auth = Zap.maybeFind<AuthService>();
@@ -63,10 +75,7 @@ class ShareService extends AppResource {
     // Convert attachments to File objects, with intake validation.
     // RemoteShareWorkflow expects objects with a .path property.
     final files = <File>[];
-    for (final att in media.attachments ?? []) {
-      if (att == null) continue;
-      final String sharedPath = att.path;
-      final path = restoreSharedFileName(sharedPath);
+    for (final path in paths) {
       if (path.isEmpty) {
         Zap.log('ShareService: Skipping attachment with empty path');
         continue;
@@ -97,6 +106,8 @@ class ShareService extends AppResource {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         controller.onFilesShared(files);
       });
+      // The files can arrive while nothing on screen changes.
+      WidgetsBinding.instance.ensureVisualUpdate();
     } else if (attempt < 10) {
       // Check every 100ms for up to 1 second
       const delay = Duration(milliseconds: 100);
@@ -113,6 +124,7 @@ class ShareService extends AppResource {
   @override
   void onClose() {
     _intentSub?.cancel();
+    if (AppPlatform.isAndroid) _sharedFiles.close();
     super.onClose();
   }
 }
