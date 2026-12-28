@@ -115,10 +115,12 @@ denied-peer-ip=::1
 denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
 denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
 
-# Limits. Starting values: size them to the host's bandwidth.
+# Limits. Starting values: size them to the host, see below.
 user-quota=12
 total-quota=300
 max-bps=3000000
+# All sessions together, bytes per second. This one is for a 1 Gbit/s host.
+bps-capacity=90000000
 ```
 
 - Do not deny the relay's own public address: when both devices can only use
@@ -129,6 +131,13 @@ max-bps=3000000
   the expiry from the username first. One connection can hold several
   allocations (one per relay URL and transport). `max-bps` is bytes per second
   per session.
+- `bps-capacity` is what protects the host: without it, 300 allocations at
+  `max-bps` may ask for about 7.2 Gbit/s. Set it to roughly 70% of the uplink
+  the provider guarantees, in bytes per second (1 Gbit/s is 125000000). Coturn
+  reserves `max-bps` per allocation and refuses new ones (error 486) when the
+  capacity is taken, so capacity divided by `max-bps` is how many allocations
+  fit at once (30 here, and a connection can hold several). Lower `max-bps` if
+  that is too few.
 - Credentials are not tied to a transfer session. The app fetches them before
   it opens one, so requiring a session would break released versions; the
   quotas above are what bound relay use.
@@ -167,15 +176,16 @@ a single point of failure.
   expire through the sweeper; `nearby_rate/{kind}/{uid}/...` ages out.
 - **Hourly sweeper** (`transfer_sweeper.ts`): expired sessions; signaling
   after 1 h; progress rows and unanswered requests after 24 h; finished requests
-  past `expiresAt`; request audit rows after 30 days; rate counters after 25 h.
+  past `expiresAt`; request and nearby audit rows after 30 days; rate counters after 25 h.
   Its queries use `.indexOn` in `database.rules.json`, so deploy the rules
   before the functions. Logs: `transfer_sweep_failed` names a tree that could
   not be swept; `database_shallow_read_failed` means it fell back to a slower
   read.
 - **Alpha signup:** the website checks consent, the function cannot. Once
   `ALPHA_SIGNUP_PROXY_SECRET` is set both in Vercel and for the functions, set
-  `ALPHA_SIGNUP_REQUIRE_PROXY=true` in `functions/social_nudge/.env` so that
-  only the website can enrol an address.
+  `ALPHA_SIGNUP_REQUIRE_PROXY=true` in `functions/social_nudge/.env` and
+  redeploy it (`firebase deploy --only functions:alphaSignup`), so that only the
+  website can enrol an address. The secret and flag have no effect until then.
 - **Production gate:** watch 48 h of a staged rollout (5-10%) before widening:
   crash-free users >= 99%, ANR < 0.47%, crash rate < 1.09%; halt on regression.
 
