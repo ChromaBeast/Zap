@@ -30,12 +30,19 @@ export function normalizeNetworkScope(address: string): string | null {
   if (candidate.startsWith("[") && candidate.includes("]")) {
     candidate = candidate.slice(1, candidate.indexOf("]"));
   }
-  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(candidate);
-  if (mapped) candidate = mapped[1];
   if (isIPv4(candidate)) return `4:${candidate}`;
   const withoutZone = candidate.split("%")[0];
   if (!isIPv6(withoutZone)) return null;
-  return `6:${ipv6Hextets(withoutZone).slice(0, 4).join(":")}`;
+  const hextets = ipv6Hextets(withoutZone);
+  // An IPv4 address in IPv6 form, in any of its spellings.
+  if (hextets.slice(0, 6).join(":") === "0:0:0:0:0:ffff") {
+    const octets = hextets.slice(6).flatMap((group) => {
+      const value = parseInt(group, 16);
+      return [value >> 8, value & 0xff];
+    });
+    return `4:${octets.join(".")}`;
+  }
+  return `6:${hextets.slice(0, 4).join(":")}`;
 }
 
 function ipv6Hextets(address: string): string[] {

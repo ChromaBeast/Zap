@@ -21,6 +21,19 @@ describe("network hint", () => {
     );
   });
 
+  test("reads every spelling of an IPv4-mapped address alike", () => {
+    for (const ip of [
+      "::ffff:198.51.100.2",
+      "::FFFF:c633:6402",
+      "0:0:0:0:0:ffff:c633:6402",
+      "0000:0000:0000:0000:0000:ffff:198.51.100.2",
+      "[::ffff:c633:6402]:443",
+    ]) {
+      expect(clientNetworkScope({ ip })).toBe("4:198.51.100.2");
+    }
+    expect(clientNetworkScope({ ip: "::fffe:c633:6402" })).toBe("6:0:0:0:0");
+  });
+
   test("groups IPv6 callers by /64", () => {
     const a = clientNetworkScope({ ip: "2001:db8:abcd:12::1" });
     const b = clientNetworkScope({ ip: "2001:0db8:abcd:0012:ffff::9" });
