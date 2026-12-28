@@ -135,16 +135,16 @@ extension NearbyNativeTransportServiceIncomingOffers
   }
 
   /// The sender names its own account, so this only turns away devices that do
-  /// not even claim to be this account or a trusted friend. It proves nothing;
-  /// the user is always asked.
+  /// not even claim to be this account or a friend. It proves nothing; the
+  /// user is always asked.
   bool _admitsSender(Object? senderUid) {
     final admission = TransferAdmissionService.resolve().evaluateIncoming(
       senderUid: senderUid is String ? senderUid : null,
       recipientUid: _authService.currentUser?.uid,
       currentDeviceId: _deviceService.currentDeviceId,
-      allowTrustedFriendAutoAccept: true,
+      allowFriendClaim: true,
     );
-    return !admission.shouldReject && !admission.shouldNotifyForClaim;
+    return !admission.shouldReject;
   }
 
   String _localTransferId(String endpointId, String remoteId) =>
