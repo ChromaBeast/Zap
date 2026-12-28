@@ -26,11 +26,10 @@ Future<void> _promptFriendShareRequestAcceptance(
     directoryPath: initialDirectory,
     bytesNeeded: totalSize,
   );
-  if (receivePrefs.shouldAutoAcceptFriend(request.senderId) &&
-      _friendFilesSafeToAutoAccept(files) &&
-      initialHealth.writable &&
-      initialHealth.enoughSpace &&
-      _withinAutoAcceptAllowance(receivePrefs, request, files)) {
+  final allowance = receivePrefs.shouldAutoAcceptFriend(request.senderId)
+      ? _reserveAutoAccept(receivePrefs, request, files, initialHealth)
+      : null;
+  if (allowance != null) {
     _setFriendReceivePlan(
       receivePrefs,
       initialDirectory,
@@ -45,7 +44,7 @@ Future<void> _promptFriendShareRequestAcceptance(
       detail: AppCopy.text('ui38a50b10'),
     );
     if (!await controller._acceptRequest(request, acceptedFiles: files)) {
-      _returnAutoAcceptAllowance(receivePrefs, request, files);
+      receivePrefs.autoAcceptLedger.release(allowance);
     }
     return;
   }
@@ -82,8 +81,8 @@ Future<void> _promptFriendShareRequestAcceptance(
     receivePrefs,
     storageHealth,
   );
-  if (accepted != true && counted) {
-    _returnAutoAcceptAllowance(receivePrefs, request, files);
+  if (accepted != true && counted != null) {
+    receivePrefs.autoAcceptLedger.release(counted);
   }
   if (accepted == null) {
     await _promptFriendShareRequestAcceptance(controller, request);
@@ -190,28 +189,25 @@ List<TransferRequestFile> _filesOfRequest(TransferRequest request) =>
             ),
           ];
 
-/// Counts [files] against what the sender may send unasked in an hour.
-bool _withinAutoAcceptAllowance(
+/// Counts [files] against what the sender may send unasked in an hour, to be
+/// released again if they are not accepted. Null when the user must be asked.
+Object? _reserveAutoAccept(
   ReceivePreferencesService receivePrefs,
   TransferRequest request,
   List<TransferRequestFile> files,
-) =>
-    receivePrefs.autoAcceptLedger.tryReserve(
-      request.senderId ?? '',
-      fileCount: files.length,
-      totalBytes: files.fold<int>(0, (sum, file) => sum + file.fileSize),
-    );
-
-void _returnAutoAcceptAllowance(
-  ReceivePreferencesService receivePrefs,
-  TransferRequest request,
-  List<TransferRequestFile> files,
-) =>
-    receivePrefs.autoAcceptLedger.release(
-      request.senderId ?? '',
-      fileCount: files.length,
-      totalBytes: files.fold<int>(0, (sum, file) => sum + file.fileSize),
-    );
+  StorageHealthResult health,
+) {
+  if (!_friendFilesSafeToAutoAccept(files) ||
+      !health.writable ||
+      !health.enoughSpace) {
+    return null;
+  }
+  return receivePrefs.autoAcceptLedger.tryReserve(
+    request.senderId ?? '',
+    fileCount: files.length,
+    totalBytes: files.fold<int>(0, (sum, file) => sum + file.fileSize),
+  );
+}
 
 bool _friendFilesSafeToAutoAccept(List<TransferRequestFile> files) =>
     AutoAcceptGuard.canAutoAccept(
@@ -238,13 +234,13 @@ TransferAcceptDecision _quickFriendDecision(
 /// defaults (unless the files look risky or large), otherwise the dialog
 /// asks. A null decision with [senderGone] means the sender withdrew first;
 /// with [declined] the receiver tapped Decline; otherwise it was dismissed.
-/// [counted] means the files were counted against the sender's allowance.
+/// [counted] is what was counted against the sender's allowance, if anything.
 Future<
     ({
       TransferAcceptDecision? decision,
       bool senderGone,
       bool declined,
-      bool counted,
+      Object? counted,
     })> _decideFriendShareRequest(
   FriendShareWorkflow controller,
   TransferRequest request,
@@ -253,17 +249,16 @@ Future<
   String initialDirectory,
   StorageHealthResult initialHealth,
 ) async {
-  if (receivePrefs.quickAccept &&
-      _friendFilesSafeToAutoAccept(files) &&
-      initialHealth.writable &&
-      initialHealth.enoughSpace &&
-      _withinAutoAcceptAllowance(receivePrefs, request, files)) {
+  final counted = receivePrefs.quickAccept
+      ? _reserveAutoAccept(receivePrefs, request, files, initialHealth)
+      : null;
+  if (counted != null) {
     return (
       decision: _quickFriendDecision(
           files, initialDirectory, receivePrefs.duplicatePolicy),
       senderGone: false,
       declined: false,
-      counted: true,
+      counted: counted,
     );
   }
   final totalSize = files.fold<int>(0, (sum, file) => sum + file.fileSize);
@@ -314,7 +309,7 @@ Future<
     decision: decision,
     senderGone: senderGone,
     declined: declined,
-    counted: false,
+    counted: null,
   );
 }
 

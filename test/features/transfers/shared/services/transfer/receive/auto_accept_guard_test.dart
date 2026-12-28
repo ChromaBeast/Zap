@@ -83,25 +83,41 @@ void main() {
       final ledger = AutoAcceptLedger(clock: () => now);
       const half = AutoAcceptGuard.maxAutoAcceptBytes ~/ 2;
       expect(
-          ledger.tryReserve('a', fileCount: 1, totalBytes: half), isTrue);
+          ledger.tryReserve('a', fileCount: 1, totalBytes: half), isNotNull);
       expect(
-          ledger.tryReserve('a', fileCount: 1, totalBytes: half), isTrue);
-      expect(ledger.tryReserve('a', fileCount: 1, totalBytes: 1), isFalse);
+          ledger.tryReserve('a', fileCount: 1, totalBytes: half), isNotNull);
+      expect(ledger.tryReserve('a', fileCount: 1, totalBytes: 1), isNull);
       // Another sender has an allowance of their own.
-      expect(ledger.tryReserve('b', fileCount: 1, totalBytes: 1), isTrue);
+      expect(ledger.tryReserve('b', fileCount: 1, totalBytes: 1), isNotNull);
       now = now.add(AutoAcceptLedger.window);
-      expect(ledger.tryReserve('a', fileCount: 1, totalBytes: 1), isTrue);
+      expect(ledger.tryReserve('a', fileCount: 1, totalBytes: 1), isNotNull);
     });
 
     test('an offer that was not accepted is not counted', () {
       final ledger = AutoAcceptLedger();
       const all = AutoAcceptGuard.maxAutoAcceptBytes;
-      expect(ledger.tryReserve('a', fileCount: 1, totalBytes: all), isTrue);
-      ledger.release('a', fileCount: 1, totalBytes: all);
-      expect(ledger.tryReserve('a', fileCount: 1, totalBytes: all), isTrue);
-      ledger.release('a', fileCount: 2, totalBytes: all);
-      ledger.release('b', fileCount: 1, totalBytes: all);
-      expect(ledger.tryReserve('a', fileCount: 1, totalBytes: 1), isFalse);
+      final first = ledger.tryReserve('a', fileCount: 1, totalBytes: all);
+      ledger.release(first!);
+      expect(ledger.tryReserve('a', fileCount: 1, totalBytes: all), isNotNull);
+      // Already taken back.
+      ledger.release(first);
+      expect(ledger.tryReserve('a', fileCount: 1, totalBytes: 1), isNull);
+    });
+
+    test('of two equal offers only the one not accepted is taken back', () {
+      var now = DateTime(2026);
+      final ledger = AutoAcceptLedger(clock: () => now);
+      const half = AutoAcceptGuard.maxAutoAcceptBytes ~/ 2;
+      final older = ledger.tryReserve('a', fileCount: 1, totalBytes: half);
+      now = now.add(const Duration(minutes: 30));
+      expect(ledger.tryReserve('a', fileCount: 1, totalBytes: half), isNotNull);
+      ledger.release(older!);
+      // The newer one still counts after the older would have expired.
+      now = now.add(const Duration(minutes: 40));
+      expect(
+          ledger.tryReserve('a',
+              fileCount: 1, totalBytes: AutoAcceptGuard.maxAutoAcceptBytes),
+          isNull);
     });
 
     test('a restart does not start a new hour', () async {
@@ -110,18 +126,18 @@ void main() {
       AutoAcceptLedger open() =>
           AutoAcceptLedger(storage: storage, clock: () => now);
       const all = AutoAcceptGuard.maxAutoAcceptBytes;
-      expect(open().tryReserve('a', fileCount: 1, totalBytes: all), isTrue);
-      expect(open().tryReserve('a', fileCount: 1, totalBytes: 1), isFalse);
+      expect(open().tryReserve('a', fileCount: 1, totalBytes: all), isNotNull);
+      expect(open().tryReserve('a', fileCount: 1, totalBytes: 1), isNull);
       now = now.add(AutoAcceptLedger.window);
-      expect(open().tryReserve('a', fileCount: 1, totalBytes: 1), isTrue);
+      expect(open().tryReserve('a', fileCount: 1, totalBytes: 1), isNotNull);
     });
 
     test('the file count is limited too', () {
       final ledger = AutoAcceptLedger();
       for (var i = 0; i < AutoAcceptGuard.maxAutoAcceptFiles; i++) {
-        expect(ledger.tryReserve('a', fileCount: 1, totalBytes: 1), isTrue);
+        expect(ledger.tryReserve('a', fileCount: 1, totalBytes: 1), isNotNull);
       }
-      expect(ledger.tryReserve('a', fileCount: 1, totalBytes: 1), isFalse);
+      expect(ledger.tryReserve('a', fileCount: 1, totalBytes: 1), isNull);
     });
   });
 

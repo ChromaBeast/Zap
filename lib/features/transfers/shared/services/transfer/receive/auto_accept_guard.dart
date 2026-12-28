@@ -155,9 +155,10 @@ class AutoAcceptLedger {
   final DateTime Function() _clock;
   final Map<String, List<_AutoAccepted>> _accepted = {};
 
-  /// Counts an offer against [senderUid]'s hourly allowance. False, and
-  /// nothing is counted, when it would go over; the user is asked instead.
-  bool tryReserve(
+  /// Counts an offer against [senderUid]'s hourly allowance and returns what
+  /// [release] needs to take it back. Null, and nothing is counted, when it
+  /// would go over; the user is asked instead.
+  Object? tryReserve(
     String senderUid, {
     required int fileCount,
     required int totalBytes,
@@ -167,28 +168,25 @@ class AutoAcceptLedger {
     final files = recent.fold<int>(fileCount, (sum, e) => sum + e.files);
     final bytes = recent.fold<int>(totalBytes, (sum, e) => sum + e.bytes);
     if (AutoAcceptGuard.exceedsLimits(fileCount: files, totalBytes: bytes)) {
-      return false;
+      return null;
     }
-    _accepted
-        .putIfAbsent(senderUid, () => [])
-        .add(_AutoAccepted(_clock(), fileCount, totalBytes));
+    final entry = _AutoAccepted(_clock(), fileCount, totalBytes);
+    _accepted.putIfAbsent(senderUid, () => []).add(entry);
     _save();
-    return true;
+    return entry;
   }
 
-  /// Takes back one [tryReserve] whose offer was not accepted in the end.
-  void release(
-    String senderUid, {
-    required int fileCount,
-    required int totalBytes,
-  }) {
-    final entries = _accepted[senderUid];
-    if (entries == null) return;
-    final index = entries.lastIndexWhere(
-        (entry) => entry.files == fileCount && entry.bytes == totalBytes);
-    if (index < 0) return;
-    entries.removeAt(index);
-    _save();
+  /// Takes back exactly the [reservation] that [tryReserve] returned, when its
+  /// offer was not accepted in the end.
+  void release(Object reservation) {
+    for (final entries in _accepted.values) {
+      final index =
+          entries.indexWhere((entry) => identical(entry, reservation));
+      if (index < 0) continue;
+      entries.removeAt(index);
+      _save();
+      return;
+    }
   }
 
   void _dropExpired() {

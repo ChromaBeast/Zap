@@ -135,13 +135,17 @@ class _RemoteIncomingOffer {
   final String? transferSessionId;
   final String senderLabel;
 
+  /// What [withinAutoAcceptAllowance] counted, to give back if need be.
+  Object? _allowance;
+
   /// Files arrive one offer at a time here, so a running total per sender
   /// stands in for the batch limits. The user's own devices have none.
   bool withinAutoAcceptAllowance(ReceivePreferencesService receivePrefs) {
     final senderUid = _countedSender;
-    return senderUid == null ||
-        receivePrefs.autoAcceptLedger
-            .tryReserve(senderUid, fileCount: 1, totalBytes: size);
+    if (senderUid == null) return true;
+    _allowance = receivePrefs.autoAcceptLedger
+        .tryReserve(senderUid, fileCount: 1, totalBytes: size);
+    return _allowance != null;
   }
 
   /// Accepts what [withinAutoAcceptAllowance] let through, or gives the
@@ -152,10 +156,8 @@ class _RemoteIncomingOffer {
       trackDownload();
       return;
     }
-    final senderUid = _countedSender;
-    if (senderUid == null) return;
-    receivePrefs.autoAcceptLedger
-        .release(senderUid, fileCount: 1, totalBytes: size);
+    final allowance = _allowance;
+    if (allowance != null) receivePrefs.autoAcceptLedger.release(allowance);
   }
 
   String? get _countedSender =>
