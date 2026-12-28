@@ -66,6 +66,48 @@ describe("presence", () => {
   });
 });
 
+describe("devices", () => {
+  const device = "users/alice/devices/d1";
+  const base = { name: "Pixel", os: "android", lastSeen: now, isOnline: true };
+  // Everything the app writes under private, at realistic sizes.
+  const priv = {
+    ipAddress: "192.168.1.5",
+    localNetworkPrefix: "192.168.1",
+    fcmToken: "t".repeat(1000),
+    sharingPort: 8080,
+    sharedFileName: "f".repeat(255),
+    lanDirectEnabled: true,
+    lanDirectPort: 9000,
+    lanDirectVersion: 1,
+    lanDirectKey: "k".repeat(64),
+  };
+
+  it("accepts what the app writes, including clearing fields", async () => {
+    await assertSucceeds(db("alice").ref(device).update(base));
+    const ref = db("alice").ref(`${device}/private`);
+    await assertSucceeds(ref.update({ ...priv, appRemovedAt: null }));
+    await assertSucceeds(ref.update({ fcmToken: null, sharingPort: null,
+      sharedFileName: null }));
+    await assertSucceeds(ref.update({ lanDirectEnabled: false,
+      lanDirectPort: null, lanDirectVersion: null, lanDirectKey: null }));
+    await assertSucceeds(db("alice").ref(device)
+      .update({ isOnline: false, lastSeen: now }));
+    await assertSucceeds(db("alice").ref(device).remove());
+  });
+
+  it("rejects unknown, mistyped and oversized values", async () => {
+    await db("alice").ref(device).update(base);
+    const ref = db("alice").ref(`${device}/private`);
+    await assertFails(ref.update({ junk: "x" }));
+    await assertFails(ref.child("more").set("x"));
+    await assertFails(ref.set("x".repeat(1000)));
+    await assertFails(ref.update({ fcmToken: "x".repeat(4097) }));
+    await assertFails(ref.update({ ipAddress: { a: 1 } }));
+    await assertFails(ref.update({ lanDirectPort: "9000" }));
+    await assertFails(db("alice").ref(device).update({ name: "n".repeat(513) }));
+  });
+});
+
 describe("transfer_requests", () => {
   const path = "users/bob/transfer_requests/r1";
 
@@ -199,6 +241,18 @@ describe("transfer_requests", () => {
     });
   });
 
+  it("accepts only numbers as claim and expiry times", async () => {
+    await seed(path, request());
+    for (const key of ["claimedAt", "expiresAt"]) {
+      for (const value of ["x".repeat(1000), { big: "x" }]) {
+        await assertFails(db("alice").ref(path)
+          .update({ status: "cancelled", [key]: value }));
+      }
+    }
+    await assertSucceeds(db("alice").ref(path)
+      .update({ status: "cancelled", expiresAt: now }));
+  });
+
   it("forbids transitions out of a non-pending status", async () => {
     await seed(path, request({ status: "rejected" }));
     await assertFails(db("bob").ref(path).update({
@@ -284,6 +338,62 @@ describe("transfer_sessions and signaling", () => {
       .set(offer({ padding: "x".repeat(1000) })));
   });
 
+  const candidate = (over: Record<string, unknown> = {}) => ({
+    type: "candidate",
+    candidate: "candidate:1 1 udp 1 10.0.0.1 9 typ host",
+    sdpMid: "0",
+    sdpMLineIndex: 0,
+    senderId: "alice",
+    senderDeviceId: "d1",
+    transferId: "t1",
+    ts: now,
+    ...over,
+  });
+
+  it("accepts the offer and candidate the app sends", async () => {
+    await seed("transfer_sessions/alice/t1", session);
+    await assertSucceeds(db("alice").ref("signaling/bob/dev1/m1").set(offer({
+      sdp: "v=0\r\n".repeat(2000),
+      supportsCandidateBatching: true,
+      supportsNegotiatedDc: true,
+      transferFeatures: "trailerHash,gzipStream,lanFastPath",
+    })));
+    await assertSucceeds(db("alice").ref("signaling/bob/dev1/m2")
+      .set(candidate()));
+    await assertSucceeds(db("alice").ref("signaling/bob/dev1/m3")
+      .set(candidate({ sdpMid: null, sdpMLineIndex: null })));
+  });
+
+  it("caps fields that a message type does not use", async () => {
+    await seed("transfer_sessions/alice/t1", session);
+    for (const over of [
+      { sdp: "x".repeat(200001) },
+      { sdp: { nested: "x" } },
+      { sdpType: "x".repeat(33) },
+      { candidates: "x".repeat(1000) },
+      { sdpMid: { nested: "x" } },
+    ]) {
+      await assertFails(db("alice").ref("signaling/bob/dev1/m1")
+        .set(candidate(over)));
+    }
+    await assertFails(db("alice").ref("signaling/bob/dev1/m1")
+      .set(offer({ candidate: "x".repeat(4097) })));
+  });
+
+  it("allows a clock that is hours off but not a far-future ts", async () => {
+    await seed("transfer_sessions/alice/t1", session);
+    await assertSucceeds(db("alice").ref("signaling/bob/dev1/m1")
+      .set(offer({ ts: Date.now() + 12 * 60 * 60 * 1000 })));
+    await assertFails(db("alice").ref("signaling/bob/dev1/m2")
+      .set(offer({ ts: Date.now() + 48 * 60 * 60 * 1000 })));
+  });
+
+  it("does not follow a slash in transferId into a nested session", async () => {
+    await seed("transfer_sessions/alice/a/b", session);
+    await assertFails(db("alice").ref("signaling/bob/dev1/m1")
+      .set(offer({ transferId: "a/b" })));
+  });
+
   it("caps the number of candidates in one batch", async () => {
     await seed("transfer_sessions/alice/t1", session);
     const batch = (count: number) => ({
@@ -360,6 +470,94 @@ describe("transfers", () => {
     await assertSucceeds(db("alice").ref("transfers/alice/t1")
       .update({ terminalDetail: "x".repeat(600) }));
     await assertSucceeds(db("alice").ref("transfers/alice/t1").remove());
+  });
+});
+
+describe("transfers record shape", () => {
+  const path = "transfers/alice/t1";
+  const stamp = { ".sv": "timestamp" };
+  // createProgressNode: TransferRuntimeSnapshot.toJson plus the timestamps.
+  const node = {
+    fileName: "a.txt",
+    fileSize: 10,
+    recipientUid: "bob",
+    progress: 0,
+    status: "pending",
+    stage: "pending",
+    startedAt: stamp,
+    updatedAt: stamp,
+    bytesTransferred: 0,
+    totalBytes: 10,
+    senderState: "pending",
+    receiverState: "pending",
+    routeKind: "unknown",
+    connectionSubtype: "unknown",
+    fallbackUsed: false,
+    fallbackChain: ["webrtc_direct", "webrtc_relay"],
+    setupLatencyMs: 12,
+    authorizationMode: "unknown",
+    identityVerificationState: "unknown",
+    encryptionMode: "unknown",
+    tuningProfile: "unknown",
+  };
+
+  it("accepts every write the sender's app makes", async () => {
+    const ref = db("alice").ref(path);
+    await assertSucceeds(ref.set(node));
+    await assertSucceeds(ref.update({
+      stage: "connecting", status: "pending", senderState: "connecting",
+      routeKind: "remote", connectionSubtype: "webrtc_direct",
+      fallbackUsed: true, fallbackChain: ["webrtc_direct"],
+      setupLatencyMs: 40, authorizationMode: "friends",
+      identityVerificationState: "verified", verificationDetail: "ok",
+      encryptionMode: "app_layer", tuningProfile: "balanced", updatedAt: stamp,
+    }));
+    await assertSucceeds(ref.update({
+      progress: 0.5, status: "transferring", stage: "transferring",
+      bytesTransferred: 5, totalBytes: 10, currentSpeedBps: 1.5,
+      averageSpeedBps: 1.5, estimatedSecondsRemaining: 3, percentComplete: 50,
+      averageThroughputKbps: 0.1, senderState: "transferring", updatedAt: stamp,
+    }));
+    await assertSucceeds(ref.update({
+      progress: 1, status: "done", stage: "completed",
+      receiverState: "completed", senderState: "completed", completedAt: stamp,
+      completionReason: "skipped", terminalDetail: "x".repeat(2000),
+      updatedAt: stamp, retentionUntil: Date.now() + 60000,
+    }));
+    await assertSucceeds(ref.update({
+      status: "failed", stage: "failed", senderState: "failed",
+      receiverState: "failed", failureReason: "x".repeat(5000),
+      cancelledBy: "sender", updatedAt: stamp,
+      retentionUntil: Date.now() + 60000,
+    }));
+  });
+
+  it("rejects unknown, mistyped and oversized fields from the sender", async () => {
+    const ref = db("alice").ref(path);
+    for (const over of [
+      { junk: "x" },
+      { fileName: "x".repeat(1025) },
+      { status: "x".repeat(65) },
+      { status: { nested: "x" } },
+      { failureReason: "x".repeat(10001) },
+      { totalBytes: "10" },
+      { fallbackChain: "x".repeat(1000) },
+      { fallbackChain: Array.from({ length: 21 }, () => "a") },
+      { routeKind: "x".repeat(65) },
+      { updatedAt: Date.now() + 24 * 60 * 60 * 1000 },
+      { startedAt: Date.now() + 24 * 60 * 60 * 1000 },
+    ]) {
+      await assertFails(ref.set({ ...node, ...over }));
+    }
+    await assertFails(db("alice").ref(`transfers/alice/${"i".repeat(257)}`)
+      .set(node));
+  });
+
+  it("keeps the recipient from dating a record into the future", async () => {
+    await seed(path, { recipientUid: "bob" });
+    await assertSucceeds(db("bob").ref(path).update({ updatedAt: stamp }));
+    await assertFails(db("bob").ref(path)
+      .update({ updatedAt: Date.now() + 24 * 60 * 60 * 1000 }));
   });
 });
 
