@@ -56,6 +56,7 @@ void main() {
       timings: const NearbyNativeTimings(
         promptGather: Duration(milliseconds: 20),
         fileMeta: Duration(milliseconds: 60),
+        payloadStart: Duration(milliseconds: 200),
       ),
     );
     prompts = [];
@@ -218,6 +219,23 @@ void main() {
       expect(saved('trip/update.apk').existsSync(), isFalse);
     });
 
+    test('fewer bytes than announced are not saved', () async {
+      final sent = await receive(7, 'short.bin', size: content.length + 1);
+      expect(sent['status'], 'failed');
+      expect(saved('short.bin').existsSync(), isFalse);
+    });
+
+    test('that never comes is given up on', () async {
+      await nearby.deliver(meta(7, 'ghost.bin'));
+      final sent = await result(7);
+      expect(sent['status'], 'failed');
+      expect(sent['detail'], contains('never sent'));
+      await waitFor(() => native.activeTransfers.any(
+              (t) => t.id == localId('tid-7') && t.status == 'Failed')
+          ? true
+          : null);
+    });
+
     test('more bytes than announced are refused', () async {
       final sent = await receive(7, 'big.bin', size: 100);
       expect(sent['status'], 'failed');
@@ -317,6 +335,19 @@ void main() {
       expect(prompts, hasLength(3));
     });
 
+    test('whose last part never comes is declined', () async {
+      await nearby.deliver({
+        ...NearbyNativeProtocol.offerMessages(
+            'offer-1', [offered(7, 'a.bin')],
+            senderUid: 'me').single,
+        'last': false,
+      });
+      final answer = await waitFor(() =>
+          nearby.sentOfType(NearbyNativeProtocol.offerAnswer).firstOrNull);
+      expect(answer['accepted'], isEmpty);
+      expect(prompts, isEmpty);
+    });
+
     test('that is declined takes nothing', () async {
       decline();
       final answer = await offer([offered(7, 'a.bin')]);
@@ -365,7 +396,7 @@ void main() {
     expect(nearby.advertisedName, endsWith('|Me'));
     final parts = nearby.advertisedName.split('|');
     expect(parts, hasLength(3));
-    expect(parts.take(2), isNot(contains('me')));
-    expect(parts.take(2), isNot(contains('this-device')));
+    expect(parts[0], matches(RegExp(r'^[a-z0-9]{12}$')));
+    expect(parts[1], parts[0]);
   });
 }

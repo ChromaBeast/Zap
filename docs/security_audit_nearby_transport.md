@@ -69,9 +69,10 @@ devices, and closes when idle.
 **Nearby Connections route** (Android radio, `nearby_native_*`, separate from
 the LAN route above). Any endpoint can advertise any name, uid or device id and
 has no key to prove them, so:
-1. It only sends to a nearby peer the user tapped. Friend and own-device sends
-   never use it (`NearbyNativeTransferTransport`), pickers never hide a friend
-   because of a peer, and nearby rows say "Not verified".
+1. It only sends to a nearby peer the user tapped. Choosing a friend or an own
+   device never picks it (`NearbyNativeTransferTransport`); that person's
+   device is reached this way only through its nearby row. Pickers never hide a
+   friend because of a peer, and nearby rows say "Not verified".
 2. The link's authentication token from `ConnectionInfo` is the code. The
    sender's `offer` lists the files; the receiver's accept prompt and the
    sender's dialog show the same code. No file payload is sent before the
@@ -79,11 +80,13 @@ has no key to prove them, so:
    (`nearby_native_transport_service_outgoing_offers.dart`,
    `..._incoming_offers.dart`). As on the LAN route, the file names in the offer
    reach the peer before the code is compared.
-3. An approval covers exactly the listed files, once, on that connection. A file
-   without one is asked about in its own prompt (without a code).
+3. An approval covers exactly the listed files, once, on that connection, until
+   the sender withdraws the offer. Files without one are asked about in a
+   separate prompt (without a code).
 4. Payloads nobody announces, refused ones and ones larger than announced are
    cancelled and deleted (`..._incoming_drop.dart`). Nearby itself stores bytes
-   as they arrive, so a hostile sender can still use storage for a moment.
+   as they arrive, so a hostile sender can still use storage for a moment: at
+   most 128 MiB unannounced and 2 GiB not yet accepted per device.
 5. The public endpoint name holds a random tag per start and the display name,
    not the uid, device id or email.
 

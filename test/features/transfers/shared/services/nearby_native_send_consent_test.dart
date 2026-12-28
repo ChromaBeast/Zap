@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -56,6 +57,12 @@ void main() {
     return ShareableFile(name: name, size: 3, path: source.path);
   }
 
+  void expectNothingSent() {
+    for (final type in ['file', 'file_meta', 'file_digest']) {
+      expect(nearby.events, isNot(contains(type)));
+    }
+  }
+
   Matcher failsWith(NearbySendStatus status) =>
       throwsA(isA<NearbySendFailure>()
           .having((e) => e.result.status, 'status', status));
@@ -80,7 +87,7 @@ void main() {
     answer = false;
     await expectLater(native.sendFilesToPeer(peer, [file('a')]),
         failsWith(NearbySendStatus.cancelled));
-    expect(nearby.events, isNot(contains('file')));
+    expectNothingSent();
     expect(nearby.sentOfType(NearbyNativeProtocol.offerCancel), hasLength(1));
     expect(nearby.disconnected, [peerId]);
   });
@@ -89,14 +96,21 @@ void main() {
     nearby.answerOffer = (_) => const [];
     await expectLater(native.sendFilesToPeer(peer, [file('a')]),
         failsWith(NearbySendStatus.rejected));
-    expect(nearby.events, isNot(contains('file')));
+    expectNothingSent();
+  });
+
+  test('an answer that names only other files counts as declined', () async {
+    nearby.answerOffer = (_) => const ['not-offered'];
+    await expectLater(native.sendFilesToPeer(peer, [file('a')]),
+        failsWith(NearbySendStatus.rejected));
+    expectNothingSent();
   });
 
   test('a receiver that never answers gets nothing', () async {
     nearby.answerOffer = (_) => null;
     await expectLater(native.sendFilesToPeer(peer, [file('a')]),
         failsWith(NearbySendStatus.rejected));
-    expect(nearby.events, isNot(contains('file')));
+    expectNothingSent();
   });
 
   test('an older receiver shows no code, so the sender is warned', () async {
@@ -109,7 +123,7 @@ void main() {
     nearby.events.clear();
     await expectLater(native.sendFilesToPeer(peer, [file('b')]),
         failsWith(NearbySendStatus.cancelled));
-    expect(nearby.events, isNot(contains('file')));
+    expectNothingSent();
   });
 
   test('a hello that arrives during the warning changes nothing', () async {
@@ -137,5 +151,17 @@ void main() {
     expect(messages.map((m) => m['last']),
         [...List.filled(messages.length - 1, false), true]);
     expect(messages.expand((m) => m['files'] as List), hasLength(400));
+    for (final message in messages) {
+      expect(utf8.encode(jsonEncode(message)).length, lessThan(32 * 1024));
+    }
+  });
+
+  test('a file entry too long for one message is not sent', () {
+    final files = [
+      {'transferId': 'id', 'fileName': 'n' * (32 * 1024), 'size': 1},
+    ];
+    expect(
+        () => NearbyNativeProtocol.offerMessages('o', files, senderUid: 'me'),
+        throwsArgumentError);
   });
 }

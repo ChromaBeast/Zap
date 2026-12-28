@@ -254,12 +254,8 @@ class _RiskyFilesWarning extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // A sender names the file and its path separately; either can carry the
-    // extension it is saved under.
-    final names = [
-      for (final file in fileOptions) ...[file.name, file.relativePath ?? ''],
-    ];
-    if (!AutoAcceptGuard.hasRiskyFile(names)) {
+    // Files are saved under this name; the relative path only gives folders.
+    if (!AutoAcceptGuard.hasRiskyFile(fileOptions.map((file) => file.name))) {
       return const SizedBox.shrink();
     }
     return Padding(

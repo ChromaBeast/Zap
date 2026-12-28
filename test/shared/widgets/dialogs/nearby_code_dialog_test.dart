@@ -53,6 +53,19 @@ void main() {
     expect(results, [true]);
   });
 
+  testWidgets('confirming closes at once when the receiver accepted first',
+      (tester) async {
+    final answer = Completer<bool>();
+    final results =
+        await open(tester, code: 'A1B2C', receiverAnswer: answer.future);
+    answer.complete(true);
+    await settle(tester);
+    expect(results, isEmpty);
+    await tester.tap(find.text('Code matches'));
+    await settle(tester);
+    expect(results, [true]);
+  });
+
   testWidgets('closes when the receiver declines', (tester) async {
     final answer = Completer<bool>();
     final results =
@@ -70,5 +83,12 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await settle(tester);
     expect(results, [false]);
+  });
+
+  testWidgets('without a code the sender can still send', (tester) async {
+    final results = await open(tester);
+    await tester.tap(find.text('Send anyway'));
+    await settle(tester);
+    expect(results, [true]);
   });
 }
