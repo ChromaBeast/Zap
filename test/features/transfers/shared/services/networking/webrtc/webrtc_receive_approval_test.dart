@@ -87,6 +87,38 @@ void main() {
     expect(accepted(), isFalse);
   });
 
+  test('Accept does not cover a folder the user was not shown', () async {
+    harness.channel.receive({
+      'type': 'metadata',
+      'id': 'file',
+      'name': 'file.txt',
+      'relativePath': 'elsewhere/file.txt',
+      'size': 3,
+    });
+    await waitForPrompt();
+    void accept(String path) => harness.manager.acceptIncomingTransfer(
+        transferSessionId: 'session',
+        transferId: 'file',
+        fileName: 'file.txt',
+        size: 3,
+        relativePath: path);
+    accept('');
+    await flushPeerCallbacks();
+    expect(accepted(), isFalse);
+    accept(r'elsewhere\file.txt');
+    await harness.waitForMessage('accept');
+  });
+
+  test('a peer that sends an oversized control message is disconnected',
+      () async {
+    harness.metadata();
+    await waitForPrompt();
+    harness.channel.receive(
+        {'type': 'pause_transfer', 'padding': 'x' * (256 * 1024)});
+    expect((await harness.waitForMessage('cancel'))['reason'],
+        'control_message_oversized');
+  });
+
   test('cancelling before the sender connects withdraws the approval',
       () async {
     harness.manager.approveIncomingFiles(const [

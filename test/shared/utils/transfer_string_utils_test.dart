@@ -21,10 +21,18 @@ void main() {
 
     test('never returns a traversal or empty name', () {
       for (final name in ['.', '..', '...', '  ', '']) {
-        final sanitized = TransferStringUtils.sanitizeFilename(name);
-        expect(sanitized, startsWith('unnamed_file_'));
+        expect(TransferStringUtils.sanitizeFilename(name), 'unnamed_file');
       }
       expect(TransferStringUtils.sanitizeFilename('report. '), 'report');
+    });
+
+    test('folders are compared the way they are saved', () {
+      expect(TransferStringUtils.sameFolder(null, 'a.txt'), isTrue);
+      expect(TransferStringUtils.sameFolder(r'trip\a.txt', 'trip/a.txt'),
+          isTrue);
+      expect(TransferStringUtils.sameFolder('trip/a.txt', 'work/a.txt'),
+          isFalse);
+      expect(TransferStringUtils.sameFolder('trip/a.txt', null), isFalse);
     });
 
     test('defuses Windows device names', () {

@@ -18,6 +18,7 @@ extension WebRTCTransferSessionState on WebRTCManager {
     final senderUid = session.remoteUserId;
     if (senderUid == null ||
         _sessionHasLiveArtifacts(session) ||
+        session.offerSetupsInProgress > 0 ||
         _incomingApprovals.hasSender(senderUid) ||
         !_shouldUseAppLayerEncryption(session)) {
       return false;
@@ -47,8 +48,12 @@ extension WebRTCTransferSessionState on WebRTCManager {
     WebRTCTransferSession session,
     String transferId,
   ) {
-    session.idleIncomingTimer?.cancel();
-    if (session.isInitiator) return;
+    if (session.isInitiator) {
+      session.idleIncomingTimer?.cancel();
+      return;
+    }
+    // Repeating the offer does not buy more time.
+    if (session.idleIncomingTimer?.isActive ?? false) return;
     session.idleIncomingTimer = Timer(_idleIncomingLimit, () {
       session.idleIncomingTimer = null;
       if (!identical(_sessionStore.sessionFor(transferId), session) ||
@@ -72,6 +77,7 @@ extension WebRTCTransferSessionState on WebRTCManager {
     final session = _sessionStore.sessionFor(transferId);
     if (session == null ||
         _sessionHasLiveArtifacts(session) ||
+        session.offerSetupsInProgress > 0 ||
         session.pendingOfferTransferIds.isNotEmpty ||
         session.outgoingTransferId != null ||
         _sessionStore.currentSessionKey == transferId ||

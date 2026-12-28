@@ -22,6 +22,10 @@ class WebRTCTransferSession {
   RTCPeerConnection? peerConnection;
   RTCDataChannel? dataChannel;
   bool isInitiator = false;
+
+  /// Offers let in whose connection is still being built. Such a session
+  /// already takes a place in the pool.
+  int offerSetupsInProgress = 0;
   bool allowPrivateHostCandidates = true;
   bool remoteSupportsCandidateBatching = false;
   bool remoteSupportsNegotiatedDataChannel = false;
@@ -47,6 +51,13 @@ class WebRTCTransferSession {
   /// session, so a second failure falls through to teardown instead of
   /// looping on setConfiguration + ICE restart.
   bool relayEscalationAttempted = false;
+
+  /// An ICE restart offer for this session is being built.
+  bool iceRestartInProgress = false;
+
+  /// Goes up each time the connection is torn down, so work started on an
+  /// earlier connection can tell that it is out of date.
+  int connectionGeneration = 0;
 
   dynamic fileSink;
 
@@ -79,8 +90,9 @@ class WebRTCTransferSession {
   final List<Uint8List> bufferedIncomingChunks = [];
   String? outgoingTransferId;
 
-  /// The transfer whose `receive_finalized` this session may confirm.
-  String? awaitingAckTransferId;
+  /// The wait that a `receive_finalized` on this session may complete. Bound
+  /// to the wait itself: another session may be sending under the same id.
+  Completer<WebRTCTransferFinalization>? awaitingAck;
   String? outgoingFileName;
   int outgoingFileSize = 0;
   String? outgoingRelativePath;

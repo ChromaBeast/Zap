@@ -93,7 +93,7 @@ extension WebRTCTransferSenderHelper on WebRTCManager {
     if (transferId != null) {
       _pendingTransferFinalizationAcks.remove(transferId);
       _pendingTransferFinalizationAcks[transferId] = finalizationCompleter!;
-      session.awaitingAckTransferId = transferId;
+      session.awaitingAck = finalizationCompleter;
     }
     _logTransferState('send_started', transferId: transferId, data: {
       'fileName': name,
@@ -204,6 +204,9 @@ extension WebRTCTransferSenderHelper on WebRTCManager {
       final pending = _pendingTransferFinalizationAcks[transferId];
       if (identical(pending, finalizationCompleter)) {
         _pendingTransferFinalizationAcks.remove(transferId);
+      }
+      if (identical(session.awaitingAck, finalizationCompleter)) {
+        session.awaitingAck = null;
       }
     }
     await _writeOutgoingTransferHistory(

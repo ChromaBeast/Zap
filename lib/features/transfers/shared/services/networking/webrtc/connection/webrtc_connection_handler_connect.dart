@@ -227,7 +227,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
               RTCIceConnectionState.RTCIceConnectionStateDisconnected ||
           connectionState ==
               RTCIceConnectionState.RTCIceConnectionStateFailed) {
-        if (_iceRestartInProgress) {
+        if (_session.iceRestartInProgress) {
           Zap.log('WebRTC: ICE restart already in progress, skipping retry');
           _logTransferState('ice_restart_skipped_in_progress');
           return;
@@ -254,12 +254,12 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
     final session =
         sessionId == null ? _session : _sessionStore.sessionFor(sessionId);
     if (session == null || session.peerConnection == null) return;
-    if (_iceRestartInProgress) {
+    if (session.iceRestartInProgress) {
       Zap.log('WebRTC: ICE restart already in progress');
       _logTransferState('ice_restart_skipped_in_progress');
       return;
     }
-    _iceRestartInProgress = true;
+    session.iceRestartInProgress = true;
     try {
       await _sendIceRestartOffer(
         session,
@@ -273,7 +273,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
         'forceRelay': forceRelay,
       });
     } finally {
-      _iceRestartInProgress = false;
+      session.iceRestartInProgress = false;
     }
   }
 

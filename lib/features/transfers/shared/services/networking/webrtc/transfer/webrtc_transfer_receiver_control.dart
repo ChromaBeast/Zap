@@ -68,6 +68,8 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
         session.dataChannel!
             .send(RTCDataChannelMessage(jsonEncode({'type': 'reject'})));
       }
+      // No file is waiting any more, so the idle limit applies again.
+      session.incomingTransferId = null;
       session.incomingFileName = null;
       session.expectedSize = 0;
       session.bufferedIncomingChunks.clear();
@@ -120,11 +122,14 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
   }
 
   /// Opens the temp file for the accepted transfer. When it cannot be opened
-  /// the transfer is declined and this returns false.
+  /// the transfer is declined and this returns false; also when the connection
+  /// was replaced meanwhile, since the accept was not for the new one.
   Future<bool> _openIncomingFile(
     WebRTCTransferSession session, {
     required String? transferSessionId,
   }) async {
+    final generation = session.connectionGeneration;
+    bool replaced() => session.connectionGeneration != generation;
     session.incomingAcceptInProgress = true;
     try {
       final resolution = await _resolveIncomingReceiveResolution(
@@ -133,11 +138,18 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
       );
       final file = File(resolution.tempPath);
       await file.parent.create(recursive: true);
-      session.fileSink = await file.open(
+      if (replaced()) return false;
+      final opened = await file.open(
           mode: session.receivedBytes > 0 ? FileMode.append : FileMode.write);
+      if (replaced()) {
+        await _closeIncomingSink(opened);
+        return false;
+      }
+      session.fileSink = opened;
       session.incomingTempPath = resolution.tempPath;
       return true;
     } on FileSystemException catch (error) {
+      if (replaced()) return false;
       // Accepting is fire-and-forget; an escaped error would leave the
       // sender waiting for an accept that never comes. Decline instead.
       Zap.log('Incoming temp file unavailable (${error.osError})');
@@ -146,33 +158,59 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
       rejectIncomingTransfer(transferSessionId: transferSessionId);
       return false;
     } finally {
-      session.incomingAcceptInProgress = false;
+      if (!replaced()) session.incomingAcceptInProgress = false;
     }
   }
 
-  /// Accepts the file waiting on [transferSessionId]. With [transferId],
-  /// [fileName] and [size] (what the user was asked about), a newer offer that
-  /// has since replaced it on that connection is left alone, also when it
-  /// reuses the id.
+  /// Whether the file waiting on [transferSessionId] is still the one with
+  /// these details (what the user was asked about). A newer offer may have
+  /// replaced it, also under the same id. Pass [relativePath] as an empty
+  /// string when the user was shown no folder.
+  bool isIncomingOfferCurrent({
+    String? transferSessionId,
+    String? transferId,
+    String? fileName,
+    int? size,
+    String? relativePath,
+  }) {
+    final session = transferSessionId == null
+        ? _session
+        : _existingSessionForTransfer(transferSessionId);
+    if (session == null || session.incomingFileName == null) return false;
+    return (transferId == null || session.incomingTransferId == transferId) &&
+        (fileName == null || session.incomingFileName == fileName) &&
+        (size == null || session.expectedSize == size) &&
+        (relativePath == null ||
+            TransferStringUtils.sameFolder(
+                session.incomingRelativePath, relativePath));
+  }
+
+  /// Accepts the file waiting on [transferSessionId], unless it is no longer
+  /// the one described; see [isIncomingOfferCurrent].
   void acceptIncomingTransfer({
     String? transferSessionId,
     String? transferId,
     String? fileName,
     int? size,
+    String? relativePath,
   }) async {
     final session = transferSessionId == null
         ? _session
         : _existingSessionForTransfer(transferSessionId);
     if (session == null || session.incomingFileName == null) return;
-    if (transferId != null && session.incomingTransferId != transferId ||
-        fileName != null && session.incomingFileName != fileName ||
-        size != null && session.expectedSize != size) {
+    if (!isIncomingOfferCurrent(
+      transferSessionId: transferSessionId,
+      transferId: transferId,
+      fileName: fileName,
+      size: size,
+      relativePath: relativePath,
+    )) {
       _logTransferState('receive_accept_stale', transferId: transferId);
       return;
     }
     if (session.incomingAcceptInProgress) return;
     session.undecidedOffers = 0;
-    _stageIncomingContentKind(session);
+    final generation = session.connectionGeneration;
 
     Zap.log('Accepting incoming transfer');
     _logTransferState('receive_accept_sent',
@@ -193,8 +231,10 @@ extension WebRTCTransferReceiverControl on WebRTCManager {
         return;
       }
     }
+    _stageIncomingContentKind(session);
 
     await _offerLanUpgrade(session, transferSessionId: transferSessionId);
+    if (session.connectionGeneration != generation) return;
 
     if (session.dataChannel?.state == RTCDataChannelState.RTCDataChannelOpen) {
       session.dataChannel!.send(RTCDataChannelMessage(jsonEncode({

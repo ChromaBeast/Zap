@@ -15,7 +15,11 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
     }
     session.pendingControlMessages += 1;
     session.pendingControlChars += messageChars;
+    // A reset zeroes the counters, so a message of the earlier connection
+    // neither runs nor gives its share back afterwards.
+    final generation = session.connectionGeneration;
     session.controlQueue = session.controlQueue.then((_) async {
+      if (session.connectionGeneration != generation) return;
       try {
         await _processControlMessage(
           message,
@@ -27,8 +31,10 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
         _logTransferState('data_channel_message_malformed',
             transferId: transferSessionId, data: {'error': e.toString()});
       } finally {
-        session.pendingControlMessages -= 1;
-        session.pendingControlChars -= messageChars;
+        if (session.connectionGeneration == generation) {
+          session.pendingControlMessages -= 1;
+          session.pendingControlChars -= messageChars;
+        }
       }
     }).catchError((e) {
       Zap.log('Error in controlQueue sequence: $e');
@@ -172,14 +178,15 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
     final finalization = WebRTCTransferFinalization.fromMap(data);
     // The waiting acks are shared by all sessions; a peer may only confirm
     // the file that was sent to it.
-    if (finalization.transferId != session.awaitingAckTransferId) {
+    final waiter = _pendingTransferFinalizationAcks[finalization.transferId];
+    if (waiter == null || !identical(waiter, session.awaitingAck)) {
       _logTransferState('receive_finalized_ignored_foreign',
           transferId: finalization.transferId);
       return;
     }
-    _pendingTransferFinalizationAcks
-        .remove(finalization.transferId)
-        ?.complete(finalization);
+    _pendingTransferFinalizationAcks.remove(finalization.transferId);
+    session.awaitingAck = null;
+    waiter.complete(finalization);
     _logTransferState('receive_finalized_ack',
         transferId: finalization.transferId,
         data: {

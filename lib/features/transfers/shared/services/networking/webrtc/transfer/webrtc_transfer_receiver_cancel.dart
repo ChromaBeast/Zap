@@ -200,11 +200,15 @@ extension WebRTCTransferReceiverCancel on WebRTCManager {
         WebRTCTransferCancelledException(finalization),
       );
     }
-    final pendingFinalization =
-        _pendingTransferFinalizationAcks.remove(finalization.transferId);
-    if (pendingFinalization != null && !pendingFinalization.isCompleted) {
-      pendingFinalization.complete(finalization);
+    final waiter = _pendingTransferFinalizationAcks[finalization.transferId];
+    // Another session may be sending under the same id; its wait goes on.
+    final ownWait = session.awaitingAck;
+    if (waiter == null || ownWait != null && !identical(waiter, ownWait)) {
+      return;
     }
+    _pendingTransferFinalizationAcks.remove(finalization.transferId);
+    session.awaitingAck = null;
+    if (!waiter.isCompleted) waiter.complete(finalization);
   }
 
   /// Which of [session]'s own transfers a peer's cancel is about. An id that

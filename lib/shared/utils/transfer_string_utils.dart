@@ -40,7 +40,9 @@ class TransferStringUtils {
     // `a.` and `a` the same file. Stripping them also turns `.` and `..` empty.
     sanitized = sanitized.replaceAll(_trailingDotsAndSpaces, '');
     if (sanitized.trim().isEmpty) {
-      return 'unnamed_file_${DateTime.now().millisecondsSinceEpoch}';
+      // Always the same: the name is cleaned again at each step, and the one
+      // that was approved must be the one that is saved.
+      return 'unnamed_file';
     }
     if (_windowsReservedName.hasMatch(sanitized)) {
       sanitized = '_$sanitized';
@@ -60,6 +62,10 @@ class TransferStringUtils {
         .map(sanitizeFilename)
         .toList(growable: false);
   }
+
+  /// Whether two sender-supplied relative paths lead to the same folder.
+  static bool sameFolder(String? a, String? b) =>
+      safeFolderSegments(a).join('/') == safeFolderSegments(b).join('/');
 
   /// Where a received file is saved under the receive directory: the folders
   /// of [relativePath], and always [fileName] itself.

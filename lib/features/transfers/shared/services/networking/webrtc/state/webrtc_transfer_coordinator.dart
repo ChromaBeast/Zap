@@ -82,15 +82,22 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     // has not been validated must never get this far.
     if (!await validationFuture) return;
     if (_refuseCrowdingOffer(session, transferId)) return;
-    _activateTransferSession(transferId);
-    _watchIdleIncomingSession(session, transferId);
-    session.lastReceivedOfferSdp = data.sdp;
-    final offer = RTCSessionDescription(data.sdp, data.sdpType);
-    await _handleOffer(
-      offer,
-      transferSessionId: transferId,
-      validationFuture: validationFuture,
-    );
+    // Taken before anything is awaited, so offers handled at the same time
+    // are counted against each other.
+    session.offerSetupsInProgress += 1;
+    try {
+      _activateTransferSession(transferId);
+      _watchIdleIncomingSession(session, transferId);
+      session.lastReceivedOfferSdp = data.sdp;
+      final offer = RTCSessionDescription(data.sdp, data.sdpType);
+      await _handleOffer(
+        offer,
+        transferSessionId: transferId,
+        validationFuture: validationFuture,
+      );
+    } finally {
+      session.offerSetupsInProgress -= 1;
+    }
   }
 
   void _preferLanProfileForDiscoveredSender(

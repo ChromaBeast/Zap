@@ -197,6 +197,9 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     required String reason,
   }) {
     _abandonInterruptedReceive(session, reason: reason);
+    session.idleIncomingTimer?.cancel();
+    session.idleIncomingTimer = null;
+    session.lanOfferTriedTransferId = null;
     session.activeTransferSessionId = null;
     session.remoteDeviceId = null;
     session.remoteUserId = null;
@@ -232,15 +235,20 @@ extension WebRTCConnectionCleanup on WebRTCManager {
 
   /// Fails waiters, disposes crypto and digest state, releases flow control
   /// and clears buffers and queued candidates.
+  ///
+  /// The idle limit and the one LAN dial per transfer are not reset here: they
+  /// last as long as the peer and transfer do (see [_clearTransferContext]),
+  /// or repeating an offer would renew them.
   void _resetSessionRuntimeState(
     WebRTCTransferSession session, {
     required String reason,
   }) {
     session.bufferedIncomingRequest = null;
-    session.awaitingAckTransferId = null;
-    session.lanOfferTriedTransferId = null;
-    session.idleIncomingTimer?.cancel();
-    session.idleIncomingTimer = null;
+    session.awaitingAck = null;
+    session.connectionGeneration += 1;
+    session.pendingControlMessages = 0;
+    session.pendingControlChars = 0;
+    session.incomingAcceptInProgress = false;
     // Fail anyone still waiting, rather than leaving a sender on its 5-minute
     // acceptance timeout after the connection is gone.
     final acceptance = session.transferAcceptanceCompleter;

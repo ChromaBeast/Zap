@@ -119,33 +119,32 @@ extension WebRTCTransferReceiverInterrupt on WebRTCManager {
     return true;
   }
 
-  /// Drops a control message that is too large, and ends the session of a
-  /// peer that sends them faster than they can be handled.
+  /// Ends the session of a peer that sends a control message that is too
+  /// large, or sends them faster than they can be handled.
   bool _rejectControlOverrun(
     WebRTCTransferSession session, {
     required int messageChars,
     required String? transferSessionId,
   }) {
-    if (messageChars > webRtcMaxControlMessageChars) {
-      _logTransferState('control_message_oversized',
-          transferId: transferSessionId, data: {'chars': messageChars});
-      return true;
-    }
-    if (session.pendingControlMessages < webRtcMaxPendingControlMessages &&
+    final oversized = messageChars > webRtcMaxControlMessageChars;
+    if (!oversized &&
+        session.pendingControlMessages < webRtcMaxPendingControlMessages &&
         session.pendingControlChars + messageChars <=
             webRtcMaxPendingControlChars) {
       return false;
     }
     if (session.cancelRequested) return true;
-    _logTransferState('control_message_overrun',
-        transferId: transferSessionId,
-        data: {'pendingMessages': session.pendingControlMessages});
+    final reason = oversized ? 'control_message_oversized' : 'control_overrun';
+    _logTransferState(reason, transferId: transferSessionId, data: {
+      'chars': messageChars,
+      'pendingMessages': session.pendingControlMessages,
+    });
     final receiving = session.incomingTransferId != null;
     unawaited(cancelActiveTransfer(
       transferId: session.incomingTransferId ?? session.outgoingTransferId,
       transferSessionId: transferSessionId,
       actor: receiving ? 'receiver' : 'sender',
-      reason: 'control_overrun',
+      reason: reason,
     ));
     return true;
   }
