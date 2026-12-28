@@ -112,6 +112,20 @@ void main() {
     expect(nearby.events, isNot(contains('file')));
   });
 
+  test('a hello that arrives during the warning changes nothing', () async {
+    nearby.peerSendsHello = false;
+    NearbyNativeTransportServiceOutgoingOffers.debugConfirmCode = (code) async {
+      codes.add(code);
+      await nearby.deliver(NearbyNativeProtocol.helloMessage());
+      return true;
+    };
+    expect(await native.sendFilesToPeer(peer, [file('a')]), isTrue);
+    expect(codes, [null]);
+    final meta = nearby.sentOfType('file_meta').single;
+    expect(meta['sha256'], isNotNull);
+    expect(meta.containsKey('hash'), isFalse);
+  });
+
   test('long offers are split below the Nearby payload limit', () {
     final files = [
       for (var i = 0; i < 400; i += 1)

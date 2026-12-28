@@ -295,12 +295,10 @@ class NearbyNativeTransportService extends AppResource {
         }
         return false;
       }
-      final accepted = await _clearToSend(peer, planned, myUid: myUid);
+      final clearance = await _clearToSend(peer, planned, myUid: myUid);
       attempt.receiverAccepted();
-      final deferHash = (await _peerCapabilities(peer.address))
-          .contains(NearbyNativeProtocol.deferredHashCap);
       for (final file in planned) {
-        if (!accepted.contains(file.transferId)) {
+        if (!clearance.accepted.contains(file.transferId)) {
           await _recordSkippedByReceiver(peer, file);
           continue;
         }
@@ -308,7 +306,7 @@ class NearbyNativeTransportService extends AppResource {
           peer,
           file,
           total: files.length,
-          deferHash: deferHash,
+          deferHash: clearance.deferHash,
           myUid: myUid,
           attempt: attempt,
         );

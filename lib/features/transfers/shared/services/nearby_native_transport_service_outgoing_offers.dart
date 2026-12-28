@@ -25,6 +25,11 @@ class _NearbyOfferState {
   final Map<int, String> refused = {};
 }
 
+/// What the receiver takes, and whether it gets checksums after the payloads.
+/// Both follow from one reading of its capabilities: a `hello` that arrives
+/// while the sender is being asked changes neither.
+typedef _NearbyClearance = ({Set<String> accepted, bool deferHash});
+
 class _OutgoingNearbyOffer {
   _OutgoingNearbyOffer(this.id, this.endpointId);
 
@@ -62,10 +67,10 @@ extension NearbyNativeTransportServiceOutgoingOffers
     ];
   }
 
-  /// Returns the transfer ids that may be sent to [peer], once the user has
+  /// Returns what may be sent to [peer], once the user has
   /// confirmed the link's code here and the receiver has accepted. Throws a
   /// [NearbySendFailure] otherwise; no file payload has been sent then.
-  Future<Set<String>> _clearToSend(
+  Future<_NearbyClearance> _clearToSend(
     LocalNearbyPeer peer,
     List<_PlannedNearbyFile> files, {
     required String myUid,
@@ -108,7 +113,10 @@ extension NearbyNativeTransportServiceOutgoingOffers
         throw const NearbySendFailure(NearbySendResult(NearbySendStatus.failed,
             detail: 'The connection to the other device was lost.'));
       }
-      return accepted;
+      return (
+        accepted: accepted,
+        deferHash: capabilities.contains(NearbyNativeProtocol.deferredHashCap),
+      );
     } finally {
       expiry?.cancel();
       if (offer != null) _offers.outgoing.remove(offer.id);
