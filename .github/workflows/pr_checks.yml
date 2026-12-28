@@ -41,6 +41,7 @@ jobs:
       android: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.android == 'true' }}
       browser: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.browser == 'true' }}
       functions: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.functions == 'true' }}
+      node_scripts: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.node_scripts == 'true' }}
       macos: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.macos == 'true' }}
     steps:
       # Push events are compared with git history, which needs a checkout;
@@ -103,6 +104,12 @@ jobs:
               - 'firestore.rules'
               - 'firestore.indexes.json'
               - 'database.rules.json'
+            node_scripts:
+              - '.github/workflows/pr_checks.yml'
+              - 'package.json'
+              - 'scripts/*.mjs'
+              - 'test/scripts/*.mjs'
+              - 'website/lib/signup-limit.ts'
 
   verify:
     name: Analyze, Test, and Guardrails
@@ -339,6 +346,27 @@ jobs:
 
       - name: Compile Flutter web app
         run: flutter build web --no-pub
+
+  # Plain Node tests with no dependencies, so nothing is installed.
+  node_scripts:
+    name: Invite tool and signup limit tests
+    needs: changes
+    if: needs.changes.outputs.node_scripts == 'true'
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Node 22.18+ runs the TypeScript import without a build step.
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Test Node scripts
+        run: npm run test:scripts
 
   functions:
     name: Cloud Functions and Security Rules

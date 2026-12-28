@@ -1,8 +1,12 @@
 import { siteUrl } from "@/lib/seo";
+import { createVisitorLimit } from "@/lib/signup-limit";
 
 const UPSTREAM = process.env.ALPHA_SIGNUP_URL ?? "https://us-central1-zap-by-sheersh.cloudfunctions.net/alphaSignup";
 const MAX_BODY_BYTES = 2048;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** Well below the function's 10 an hour, which all visitors share when the secret is missing. */
+const allowUnvouchedVisitor = createVisitorLimit(3);
 
 let warnedMissingSecret = false;
 
@@ -58,17 +62,19 @@ export async function POST(request: Request) {
 
   // The hosting platform sets these from the connection, so they name the
   // real visitor. The function only trusts them alongside the shared secret;
-  // without it, the function rate-limits by this server's own address.
+  // without it, the function rate-limits by this server's own address,
+  // so one visitor is limited here before they can use up that shared count.
   const visitor =
     request.headers.get("x-real-ip") ??
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const secret = process.env.ALPHA_SIGNUP_PROXY_SECRET;
   if (!secret && process.env.NODE_ENV === "production" && !warnedMissingSecret) {
     warnedMissingSecret = true;
-    console.warn(
+    console.error(
       "alpha-signup: ALPHA_SIGNUP_PROXY_SECRET is not set; the upstream function will rate-limit all visitors by this server's address.",
     );
   }
+  if (!secret && visitor && !allowUnvouchedVisitor(visitor)) return fail("rate-limited", 429);
 
   try {
     const res = await fetch(UPSTREAM, {
