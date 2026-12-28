@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:zap/shared/models/share_content_kind.dart';
+import 'package:zap/shared/models/transfer_outcome.dart';
 
 import 'package:zap/shared/state/zap.dart';
 import 'package:get_storage/get_storage.dart';
@@ -39,10 +40,17 @@ class TransferHistoryMetadataService extends AppResource {
   /// Keys with a write queued that has not started yet.
   final Set<String> _queuedWrites = {};
 
+  /// The saved entries are being read. Until that ends, [_hydration] is what
+  /// to wait for, and what was removed meanwhile must not come back with them.
+  bool _hydrating = false;
+  Future<void> _hydration = Future<void>.value();
+  final Set<String> _removedWhileHydrating = {};
+  bool _clearedWhileHydrating = false;
+
   @override
   void onInit() {
     super.onInit();
-    _hydrate();
+    _hydration = _hydrate();
   }
 
   TransferHistoryMetadata? metadataForHistory(String historyId) {
@@ -52,12 +60,24 @@ class TransferHistoryMetadataService extends AppResource {
   /// The history id for a received file that its sender calls [transferId].
   ///
   /// Normally the same id. The sender chooses it, though, so when a finished
-  /// transfer already uses it the new file gets an id of its own instead of
-  /// overwriting that record.
-  String historyIdForReceived(String transferId) =>
-      _entryMetadata[transferId]?.status == 'completed'
-          ? const Uuid().v4()
-          : transferId;
+  /// transfer or one of this device's own sends already uses it, the new file
+  /// gets an id of its own instead of overwriting that record.
+  Future<String> historyIdForReceived(String transferId) async {
+    if (_hydrating) await _hydration;
+    final earlier = _entryMetadata[transferId];
+    final taken = _isOwnSend(transferId) ||
+        earlier?.sourcePath != null ||
+        (parseTransferOutcome(earlier?.status)?.isSuccess ?? false);
+    return taken ? const Uuid().v4() : transferId;
+  }
+
+  /// Whether [transferId] is a send of this device that is still going on.
+  bool _isOwnSend(String transferId) {
+    final staged = _stagedMetadata[transferId];
+    return staged != null &&
+        (staged.sourcePath != null ||
+            staged.targetKind != TransferTargetKind.unknown);
+  }
 
   List<TransferHistoryMetadata> metadataForBatch(String? batchId) {
     if (batchId == null || batchId.isEmpty) return const [];
@@ -118,9 +138,13 @@ class TransferHistoryMetadataService extends AppResource {
     _persist(_stagedKey, _stagedMetadata);
   }
 
+  /// Saves the metadata staged for [transferId], completed from [fallback],
+  /// under [historyId]. Pass [received] for an incoming file: its sender chose
+  /// the id, so it must not take what is staged for a send of this device.
   void attachToHistory(
     String historyId, {
     String? transferId,
+    bool received = false,
     TransferHistoryMetadata? fallback,
     String? savedPath,
     String? sourcePath,
@@ -129,8 +153,9 @@ class TransferHistoryMetadataService extends AppResource {
     String? status,
     String? detail,
   }) {
-    final staged =
-        transferId == null ? null : _stagedMetadata.remove(transferId);
+    final staged = transferId == null || received && _isOwnSend(transferId)
+        ? null
+        : _stagedMetadata.remove(transferId);
     final base = staged == null
         ? fallback
         : fallback == null
@@ -180,10 +205,12 @@ class TransferHistoryMetadataService extends AppResource {
 
   void removeHistory(String historyId) {
     _entryMetadata.remove(historyId);
+    if (_hydrating) _removedWhileHydrating.add(historyId);
     _persist(_entriesKey, _entryMetadata);
   }
 
   void clearAll() {
+    _clearedWhileHydrating = _hydrating;
     _entryMetadata.clear();
     _stagedMetadata.clear();
     unawaited(_encryptedStorage.remove(_entriesKey));
@@ -226,6 +253,8 @@ class TransferHistoryMetadataService extends AppResource {
     // turn comes. Copying it on every change made a long list quadratic.
     if (!_queuedWrites.add(key)) return;
     _pendingContentWrite = _pendingContentWrite.then((_) async {
+      // Writing before the saved entries are in would drop them.
+      if (_hydrating) await _hydration;
       _queuedWrites.remove(key);
       try {
         await _encryptedStorage.writeJson(
@@ -239,57 +268,55 @@ class TransferHistoryMetadataService extends AppResource {
   }
 
   Future<void> _hydrate() async {
+    _hydrating = true;
     try {
-      final encryptedEntries = await _encryptedStorage.readJson(_entriesKey);
-      if (encryptedEntries is Map) {
-        _entryMetadata
-          ..clear()
-          ..addAll(_mapFromRaw(encryptedEntries));
-        await _storage.remove(_entriesKey);
-      } else {
-        _entryMetadata
-          ..clear()
-          ..addAll(_readMap(_entriesKey));
-        if (_entryMetadata.isNotEmpty) {
-          await _encryptedStorage.writeJson(
-            _entriesKey,
-            _entryMetadata.map(
-              (entryKey, value) => MapEntry(entryKey, value.toJson()),
-            ),
-          );
-          await _storage.remove(_entriesKey);
-        }
-      }
-
-      final encryptedStaged = await _encryptedStorage.readJson(_stagedKey);
-      if (encryptedStaged is Map) {
-        _stagedMetadata
-          ..clear()
-          ..addAll(_mapFromRaw(encryptedStaged));
-        await _storage.remove(_stagedKey);
-      } else {
-        _stagedMetadata
-          ..clear()
-          ..addAll(_readMap(_stagedKey));
-        if (_stagedMetadata.isNotEmpty) {
-          await _encryptedStorage.writeJson(
-            _stagedKey,
-            _stagedMetadata.map(
-              (entryKey, value) => MapEntry(entryKey, value.toJson()),
-            ),
-          );
-          await _storage.remove(_stagedKey);
-        }
-      }
+      await _hydrateMap(_entriesKey, _entryMetadata);
+      await _hydrateMap(_stagedKey, _stagedMetadata);
     } catch (error) {
       Zap.log(
           'TransferHistoryMetadataService: secure hydration failed: $error');
-      _entryMetadata
-        ..clear()
-        ..addAll(_readMap(_entriesKey));
-      _stagedMetadata
-        ..clear()
-        ..addAll(_readMap(_stagedKey));
+      _mergeSaved(_entryMetadata, _readMap(_entriesKey));
+      _mergeSaved(_stagedMetadata, _readMap(_stagedKey));
+    } finally {
+      _hydrating = false;
+      _removedWhileHydrating.clear();
+      _clearedWhileHydrating = false;
     }
+  }
+
+  /// Reads [key] into [target], moving a plaintext copy from an older version
+  /// into encrypted storage.
+  Future<void> _hydrateMap(
+    String key,
+    Map<String, TransferHistoryMetadata> target,
+  ) async {
+    final encrypted = await _encryptedStorage.readJson(key);
+    if (encrypted is Map) {
+      _mergeSaved(target, _mapFromRaw(encrypted));
+    } else {
+      _mergeSaved(target, _readMap(key));
+      if (target.isEmpty) return;
+      await _encryptedStorage.writeJson(
+        key,
+        target.map((entryKey, value) => MapEntry(entryKey, value.toJson())),
+      );
+    }
+    // Only a plaintext copy goes. Both storages normally share one container,
+    // where this key now holds the encrypted entries themselves.
+    if (_readMap(key).isNotEmpty) await _storage.remove(key);
+  }
+
+  /// Puts [saved] behind what was already changed since the app started.
+  void _mergeSaved(
+    Map<String, TransferHistoryMetadata> target,
+    Map<String, TransferHistoryMetadata> saved,
+  ) {
+    if (_clearedWhileHydrating) return;
+    final newer = Map.of(target);
+    target
+      ..clear()
+      ..addAll(saved)
+      ..removeWhere((id, _) => _removedWhileHydrating.contains(id))
+      ..addAll(newer);
   }
 }

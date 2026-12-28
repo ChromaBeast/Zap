@@ -85,7 +85,7 @@ extension WebRTCTransferReceiver on WebRTCManager {
     final transferId = session.incomingTransferId;
     if (transferId == null || session.expectedSize > 65536) return;
     Zap.maybeFind<TransferHistoryMetadataService>()
-        ?.stageContentKind(transferId, session.incomingContentKind);
+        ?.stageReceivedContentKind(transferId, session.incomingContentKind);
   }
 
   /// How much of the file a partial temp file already holds, and the checksum

@@ -109,7 +109,7 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     for (final file in files) {
       if (file.fileSize <= 65536) {
         Zap.maybeFind<TransferHistoryMetadataService>()
-            ?.stageContentKind(file.transferId, file.contentKind);
+            ?.stageReceivedContentKind(file.transferId, file.contentKind);
       }
     }
   }

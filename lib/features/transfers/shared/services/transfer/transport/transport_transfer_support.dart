@@ -78,9 +78,9 @@ class TransportTransferSupport {
     final history = _historyService();
     if (history == null) return;
     final metadata = Zap.maybeFind<TransferHistoryMetadataService>();
-    final historyId = isSender
+    final historyId = isSender || metadata == null
         ? transferId
-        : metadata?.historyIdForReceived(transferId) ?? transferId;
+        : await metadata.historyIdForReceived(transferId);
     await history.addEntry(
       TransferHistoryTableCompanion.insert(
         id: historyId,
@@ -95,8 +95,23 @@ class TransportTransferSupport {
     );
     metadata?.attachToHistory(historyId,
         transferId: transferId,
+        received: !isSender,
+        // Without this an ordinary received file leaves no metadata, and the
+        // next file under the same id would replace its history row.
+        fallback: isSender
+            ? null
+            : TransferHistoryMetadata(
+                historyId: historyId,
+                transferId: transferId,
+                routeType: TransferRouteType.nearby,
+                encrypted: true,
+                senderLabel: userOrDeviceName,
+                receiverLabel: 'This device',
+                targetKind: TransferTargetKind.nearby,
+              ),
         savedPath: isSender ? null : filePath,
         sourcePath: isSender ? filePath : null,
+        completedAt: isSender ? null : DateTime.now(),
         status: status);
 
     // Skipped (file already present) is a success: no failure notice.

@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/history/transfer_history_metadata_service.dart';
+import 'package:zap/shared/models/share_content_kind.dart';
 import 'package:zap/shared/state/zap.dart';
 
 import '../../../../../../shared/get_storage_test_support.dart';
@@ -265,14 +268,71 @@ void main() {
     expect(restored.status, 'completed');
   });
 
-  test('a reused id does not overwrite a finished transfer', () {
+  test('a reused id does not overwrite a finished transfer', () async {
     final service = _service(storage);
-    expect(service.historyIdForReceived('tx-1'), 'tx-1');
+    expect(await service.historyIdForReceived('tx-1'), 'tx-1');
     service.attachToHistory('tx-1', fallback: _meta('tx-1'), status: 'failed');
-    expect(service.historyIdForReceived('tx-1'), 'tx-1');
-    service.attachToHistory('tx-1',
-        fallback: _meta('tx-1'), status: 'completed');
-    expect(service.historyIdForReceived('tx-1'), isNot('tx-1'));
+    expect(await service.historyIdForReceived('tx-1'), 'tx-1');
+    for (final status in ['completed', 'skipped', 'done']) {
+      service.attachToHistory('tx-1', fallback: _meta('tx-1'), status: status);
+      expect(await service.historyIdForReceived('tx-1'), isNot('tx-1'),
+          reason: status);
+    }
+  });
+
+  test('a received file leaves a send with the same id alone', () async {
+    final service = _service(storage);
+    service.stageTransfer(_meta('tx-1').copyWith(
+      transferId: 'tx-1',
+      sourcePath: '/mine/a.txt',
+      targetKind: TransferTargetKind.nearby,
+    ));
+    service.stageReceivedContentKind('tx-1', ShareContentKind.link);
+    final receivedId = await service.historyIdForReceived('tx-1');
+    expect(receivedId, isNot('tx-1'));
+    service.attachToHistory(receivedId,
+        transferId: 'tx-1', received: true, fallback: _meta(receivedId));
+    expect(service.metadataForHistory(receivedId)!.sourcePath, isNull);
+
+    service.attachToHistory('tx-1', transferId: 'tx-1', status: 'completed');
+    final sent = service.metadataForHistory('tx-1')!;
+    expect(sent.sourcePath, '/mine/a.txt');
+    expect(sent.contentKind, ShareContentKind.file);
+  });
+
+  test('changes made while the saved entries load are merged with them',
+      () async {
+    final encrypted = FakeEncryptedLocalStorage();
+    encrypted.store['history.metadata.entries'] = {
+      for (final id in ['old', 'gone'])
+        id: _meta(id).copyWith(status: 'completed').toJson(),
+    };
+    final service = _service(storage, encrypted);
+    service.onInit();
+    service.attachToHistory('new', fallback: _meta('new'));
+    service.removeHistory('gone');
+    // The id is taken, which only the entries still loading know.
+    expect(await service.historyIdForReceived('old'), isNot('old'));
+    await service.flush();
+    final saved = encrypted.store['history.metadata.entries']! as Map;
+    expect(saved.keys, unorderedEquals(['old', 'new']));
+  });
+
+  test('loading does not delete entries kept in the same storage', () async {
+    final shared = _SharedContainerStorage(storage);
+    final first = TransferHistoryMetadataService(
+        storage: storage, encryptedStorage: shared);
+    first.onInit();
+    await settle();
+    first.attachToHistory('h1', fallback: _meta('h1'));
+    await first.flush();
+    for (var restart = 0; restart < 2; restart++) {
+      final next = TransferHistoryMetadataService(
+          storage: storage, encryptedStorage: shared);
+      next.onInit();
+      await settle();
+      expect(next.metadataForHistory('h1'), isNotNull, reason: '$restart');
+    }
   });
 
   test('staged transfers are bounded, and the oldest go first', () async {
@@ -283,9 +343,9 @@ void main() {
       service.stageTransfer(_meta('h$i').copyWith(transferId: 'tx-$i'));
     }
     await service.flush();
-    final saved = encrypted.store['history.metadata.staged'].toString();
-    expect(saved, contains('tx-${limit + 4}'));
-    expect(saved, isNot(contains('tx-4,')));
+    final saved = encrypted.store['history.metadata.staged']! as Map;
+    expect(saved.keys, contains('tx-${limit + 4}'));
+    expect(saved.keys, isNot(contains('tx-4')));
     // Evicted, so nothing is left to attach.
     service.attachToHistory('h0', transferId: 'tx-0');
     expect(service.metadataForHistory('h0'), isNull);
@@ -312,6 +372,28 @@ TransferHistoryMetadataService _service(GetStorage storage,
       storage: storage,
       encryptedStorage: encrypted ?? FakeEncryptedLocalStorage(),
     );
+
+/// Keeps its payload under the same key of the same container, as the real
+/// service does by default.
+class _SharedContainerStorage extends FakeEncryptedLocalStorage {
+  _SharedContainerStorage(this._container);
+
+  final GetStorage _container;
+
+  @override
+  Future<void> writeJson(String key, Object value) =>
+      _container.write(key, {'v': '1', 'c': jsonEncode(value)});
+
+  @override
+  Future<dynamic> readJson(String key) async {
+    final raw = _container.read<Map<dynamic, dynamic>>(key);
+    final payload = raw?['c'];
+    return payload is String ? jsonDecode(payload) : null;
+  }
+
+  @override
+  Future<void> remove(String key) => _container.remove(key);
+}
 
 TransferHistoryMetadata _meta(String historyId) =>
     TransferHistoryMetadata(historyId: historyId);

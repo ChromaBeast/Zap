@@ -14,8 +14,9 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
           ? Zap.find<TransferHistoryMetadataService>()
           : null;
       final transferId = session.incomingTransferId ?? const Uuid().v4();
-      final historyId =
-          metadataService?.historyIdForReceived(transferId) ?? transferId;
+      final historyId = metadataService == null
+          ? transferId
+          : await metadataService.historyIdForReceived(transferId);
       await historyService.addEntry(TransferHistoryTableCompanion.insert(
         id: historyId,
         fileName: session.incomingFileName ?? 'unknown',
@@ -36,6 +37,7 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
         metadata.attachToHistory(
           historyId,
           transferId: session.incomingTransferId,
+          received: true,
           savedPath: savedPath,
           completedAt: DateTime.now(),
           status: status,
