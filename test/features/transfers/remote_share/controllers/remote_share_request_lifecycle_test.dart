@@ -246,6 +246,26 @@ void main() {
     await tester.pump(TransferProgressService.defaultTerminalRetention);
     await finish(tester);
   });
+  testWidgets('waiting requests are shown ten at a time, oldest first',
+      (tester) async {
+    TransferRequest request(int i) => TransferRequest.fromMap('r$i', {
+          'status': 'pending',
+          'senderName': 'Ann',
+          'fileName': 'file $i',
+          'fileSize': 10,
+        });
+    List<String> cards() =>
+        controller.activeRemoteTransfers.map((t) => t.id).toList();
+    requests.incomingRequests.addAll([for (var i = 0; i < 12; i++) request(i)]);
+    controller.promptIncomingRequestDialog();
+    expect(cards(), [for (var i = 0; i < 10; i++) 'remote_request:r$i']);
+    requests.incomingRequests.removeAt(0);
+    controller.promptIncomingRequestDialog();
+    expect(cards(), hasLength(10));
+    expect(cards().last, 'remote_request:r10');
+    await finish(tester);
+  });
+
   testWidgets(
       'incoming request cards accept a batch and decline another request',
       (tester) async {

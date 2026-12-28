@@ -63,4 +63,44 @@ void main() {
     messenger.setMockMethodCallHandler(channel, null);
     expect(await HistoryFileActionsService().openPath(file.path), isFalse);
   });
+
+  test('auto-open is limited to passive types by the name on disk', () {
+    for (final name in ['a.jpg', 'B.PNG', 'c.mp3', 'd.mp4', 'e.pdf', 'f.txt']) {
+      expect(HistoryFileActionsService.canAutoOpen('/x/$name'), isTrue,
+          reason: name);
+    }
+    for (final name in [
+      'a.exe',
+      'photo.jpg.bat',
+      'a.apk',
+      'a.html',
+      'a.svg',
+      'a.docm',
+      'a.zip',
+      'a.url',
+      'noextension',
+      'jpg',
+    ]) {
+      expect(HistoryFileActionsService.canAutoOpen('/x/$name'), isFalse,
+          reason: name);
+    }
+  });
+
+  test('a received file opens by itself only when asked and passive', () async {
+    final service = HistoryFileActionsService();
+    await service.handleReceived(file.path, autoOpen: false);
+    final script =
+        await File('${directory.path}/received.sh').writeAsString('echo');
+    await service.handleReceived(script.path, autoOpen: true);
+    expect(calls, isEmpty);
+    await service.handleReceived(file.path, autoOpen: true);
+    expect(calls.single.arguments, {'path': file.path});
+  });
+
+  test('Android still hands an APK to the system installer on a tap', () async {
+    final apk = await File('${directory.path}/app.apk').writeAsString('x');
+    expect(await HistoryFileActionsService().openPath(apk.path), isTrue);
+    expect(calls.single.method, 'openFile');
+    expect(calls.single.arguments, {'path': apk.path});
+  });
 }

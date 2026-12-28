@@ -71,7 +71,12 @@ extension WebRTCManagerListeners on WebRTCManager {
   }) =>
       _incomingApprovals.approve(files, senderUid: senderUid);
 
-  void clearAutoAccept() => _incomingApprovals.clear();
+  /// Takes those approvals back when the accept did not go through.
+  void revokeIncomingFiles(
+    Iterable<ApprovedIncomingFile> files, {
+    String? senderUid,
+  }) =>
+      _incomingApprovals.revoke(files, senderUid: senderUid);
 
   void setHostedFile(PlatformFile? file) => _hostedFile = file;
 

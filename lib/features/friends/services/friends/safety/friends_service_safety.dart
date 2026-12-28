@@ -27,6 +27,7 @@ extension FriendsServiceSafety on FriendsService {
         'email': email.trim(),
         'displayName': displayName.trim(),
       });
+      _revokeReceiveTrust(targetUserId);
 
       _friends.removeWhere((friend) => friend.friendUserId == targetUserId);
       _incomingRequests.removeWhere((req) => req.fromUserId == targetUserId);

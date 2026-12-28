@@ -7,6 +7,7 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/shared/services/firebase/functions_auth_guard.dart';
 import 'package:zap/shared/services/system/cloud_functions/zap_function_calls.dart';
+import 'package:zap/shared/utils/transfer_string_utils.dart';
 
 part 'transfer_request_service_requests.dart';
 part 'transfer_request_models.dart';

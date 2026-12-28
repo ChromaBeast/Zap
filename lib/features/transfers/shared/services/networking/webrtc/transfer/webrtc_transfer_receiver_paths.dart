@@ -55,10 +55,12 @@ Future<_IncomingReceiveResolution> _resolveIncomingReceiveResolution(
           : defaultDir.path;
   final duplicatePolicy =
       pendingPlan?.duplicatePolicy ?? receivePrefs.duplicatePolicy;
-  final fallbackFileName = targetSession.incomingFileName ?? 'incoming_file';
+  final incomingFileName = targetSession.incomingFileName ?? 'incoming_file';
+  // Only the folders come from the relative path; the file keeps the name that
+  // was approved.
   final relativePath = TransferStringUtils.sanitizeRelativePath(
     plannedFile?.relativePath ?? targetSession.incomingRelativePath,
-    fallbackFileName: fallbackFileName,
+    fileName: incomingFileName,
   );
   var tempDir = Directory(p.join(destinationDirectory, '.zap-temp'));
   try {
@@ -77,7 +79,7 @@ Future<_IncomingReceiveResolution> _resolveIncomingReceiveResolution(
     }
   }
   final tempName = TransferStringUtils.sanitizeFilename(
-    '${targetSession.incomingTransferId ?? fallbackFileName}.part',
+    '${targetSession.incomingTransferId ?? incomingFileName}.part',
   );
 
   return _IncomingReceiveResolution(

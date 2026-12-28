@@ -49,6 +49,7 @@ Future<_Pair> _connect({bool lan = true}) async {
   receiver.channel.respond = peer.channel.onMessage;
   receiver.manager.lanHostResolver = () async => '127.0.0.1';
   sender.manager.lanConnectTimeout = const Duration(milliseconds: 400);
+  sender.manager.lanAllowLoopback = true;
   if (lan) {
     receiver.manager.debugEnableLanFastPath('session');
     sender.manager.debugEnableLanFastPath('session');
@@ -97,6 +98,27 @@ void main() {
         contains('lan_upgrade_connected'));
     expect(pair.receiver.manager.debugEvents.map((e) => e.stage),
         isNot(contains('lan_upgrade_dropped')));
+  });
+
+  test('an offer is not dialed once ICE has settled on an internet route',
+      () async {
+    final pair = await _connect();
+    pair.sender.peers.single.reports = [
+      StatsReport('pair', 'candidate-pair', 0, {
+        'localCandidateId': 'local',
+        'remoteCandidateId': 'remote',
+        'state': 'succeeded',
+        'selected': true,
+      }),
+      for (final side in ['local', 'remote'])
+        StatsReport(side, '$side-candidate', 0,
+            {'candidateType': 'srflx', 'address': '203.0.113.7'}),
+    ];
+    await _send(pair);
+    expect(pair.receiverControl, contains('lan_upgrade_offer'));
+    expect(pair.channelBinaryFrames, greaterThan(0));
+    expect(pair.sender.manager.debugEvents.map((e) => e.stage),
+        isNot(contains('lan_upgrade_connected')));
   });
 
   test('an unreachable offer falls back to the data channel', () async {

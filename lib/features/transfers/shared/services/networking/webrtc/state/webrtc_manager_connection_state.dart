@@ -32,7 +32,6 @@ mixin _WebRTCManagerConnectionState {
   RTCPeerConnection? _preparedPeerConnection;
   String? _preparedPeerConfiguration;
   Timer? _preparedPeerExpiry;
-  bool _iceRestartInProgress = false;
 
   String? _myDeviceId;
   final _incomingApprovals = WebRTCIncomingApprovals();

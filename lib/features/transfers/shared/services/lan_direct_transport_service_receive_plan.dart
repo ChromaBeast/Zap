@@ -58,9 +58,10 @@ extension LanDirectTransportServiceReceivePlan on LanDirectTransportService {
         0;
     final plan = _IncomingPlan(
       transferId: transferId,
-      fileName: offer['fileName'] as String? ??
-          offer['name'] as String? ??
-          'Incoming file',
+      fileName: TransferStringUtils.sanitizeFilename(
+          offer['fileName'] as String? ??
+              offer['name'] as String? ??
+              'Incoming file'),
       size: size,
       senderLabel: senderLabel,
       // v2+ senders hash while sending and deliver the digest after the bytes.

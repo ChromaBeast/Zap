@@ -14,6 +14,8 @@ class TransferProofExportV1 {
   final List<TransferHistoryTableData> entries;
   final TransferHistoryMetadata? metadata;
 
+  /// Shared with other people, so it leaves out where the files are on this
+  /// device: paths carry the user's account and folder names.
   Map<String, dynamic> toJson() {
     return {
       'version': 1,
@@ -25,7 +27,6 @@ class TransferProofExportV1 {
               'routeLabel': metadata!.routeLabel,
               'senderLabel': metadata!.senderLabel,
               'receiverLabel': metadata!.receiverLabel,
-              'savedPath': metadata!.savedPath,
             },
       'entries': entries
           .map((entry) => {
@@ -36,7 +37,6 @@ class TransferProofExportV1 {
                 'timestamp': entry.timestamp.toIso8601String(),
                 'isSender': entry.isSender,
                 'peer': entry.userOrDeviceName,
-                'path': entry.filePath,
               })
           .toList(growable: false),
     };

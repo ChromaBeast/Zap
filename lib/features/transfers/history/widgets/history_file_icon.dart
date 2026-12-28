@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:zap/features/transfers/history/widgets/bounded_file_image.dart';
 import 'package:zap/features/transfers/shared/widgets/common/home_icon_tile.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/database/database.dart';
@@ -101,24 +102,27 @@ class _HistoryFileIconState extends State<HistoryFileIcon> {
 
     final isImage = ['jpg', 'jpeg', 'png', 'webp', 'gif'].contains(ext);
 
-    Widget iconWidget;
-
-    if (isImage && fileExists) {
-      iconWidget = Image.file(
-        File(path!),
-        fit: BoxFit.cover,
-        width: 44,
-        height: 44,
-        cacheWidth: 132,
-      );
-    } else {
-      final (fg, bg) = historyFileTone(context);
-      iconWidget = Container(
-        color: bg,
-        alignment: Alignment.center,
-        child: Icon(historyFileTypeIcon(item.fileName), color: fg, size: 22),
-      );
-    }
+    final (fg, bg) = historyFileTone(context);
+    final typeIcon = Container(
+      color: bg,
+      alignment: Alignment.center,
+      child: Icon(historyFileTypeIcon(item.fileName), color: fg, size: 22),
+    );
+    final iconWidget = isImage && fileExists
+        ? Image(
+            // Both sides are bounded, so a very long picture stays small too.
+            image: ResizeImage(
+              BoundedFileImage(File(path!)),
+              width: 200,
+              height: 200,
+              policy: ResizeImagePolicy.fit,
+            ),
+            fit: BoxFit.cover,
+            width: 44,
+            height: 44,
+            errorBuilder: (_, __, ___) => typeIcon,
+          )
+        : typeIcon;
 
     // Direction is already in the subtitle ("Sent to" / "Received from").
     return Hero(

@@ -28,10 +28,13 @@ extension WebRTCConnectionDiagnosticsHelpers on WebRTCManager {
       return WebRTCConnectionRoute.relayed;
     }
 
-    final hostOnly = localType == 'host' && remoteType == 'host';
-    if (hostOnly &&
-        _isPrivateAddress(localAddress) &&
-        _isPrivateAddress(remoteAddress)) {
+    // A peer on the same network can also show up as `prflx`, when its check
+    // arrives before its candidate, or on its public IPv6 address.
+    const onLink = {'host', 'prflx'};
+    if (onLink.contains(localType) &&
+        onLink.contains(remoteType) &&
+        (_isPrivateAddress(localAddress) && _isPrivateAddress(remoteAddress) ||
+            _sameIpv6Network(localAddress, remoteAddress))) {
       return WebRTCConnectionRoute.localNetwork;
     }
 
@@ -40,6 +43,23 @@ extension WebRTCConnectionDiagnosticsHelpers on WebRTCManager {
     }
 
     return WebRTCConnectionRoute.unknown;
+  }
+
+  /// Whether both are IPv6 addresses with the same /64 network prefix.
+  bool _sameIpv6Network(String? local, String? remote) {
+    List<int>? prefix(String? address) {
+      final bare = (address ?? '').replaceAll(RegExp(r'[\[\]]|%.*$'), '');
+      if (!bare.contains(':')) return null;
+      try {
+        return Uri.parseIPv6Address(bare).sublist(0, 8);
+      } on FormatException {
+        return null;
+      }
+    }
+
+    final a = prefix(local);
+    final b = prefix(remote);
+    return a != null && b != null && listEquals(a, b);
   }
 
   bool _isPrivateAddress(String? address) {

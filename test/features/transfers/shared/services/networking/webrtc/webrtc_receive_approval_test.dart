@@ -75,6 +75,77 @@ void main() {
     expect((await harness.waitForMessage('accept'))['offset'], 0);
   });
 
+  test('Accept does not cover a file that changed behind the prompt', () async {
+    harness.metadata(size: 4);
+    await waitForPrompt();
+    harness.manager.acceptIncomingTransfer(
+        transferSessionId: 'session',
+        transferId: 'file',
+        fileName: 'file.txt',
+        size: 3);
+    await flushPeerCallbacks();
+    expect(accepted(), isFalse);
+  });
+
+  test('Accept does not cover a folder the user was not shown', () async {
+    harness.channel.receive({
+      'type': 'metadata',
+      'id': 'file',
+      'name': 'file.txt',
+      'relativePath': 'elsewhere/file.txt',
+      'size': 3,
+    });
+    await waitForPrompt();
+    void accept(String path) => harness.manager.acceptIncomingTransfer(
+        transferSessionId: 'session',
+        transferId: 'file',
+        fileName: 'file.txt',
+        size: 3,
+        relativePath: path);
+    accept('');
+    await flushPeerCallbacks();
+    expect(accepted(), isFalse);
+    accept(r'elsewhere\file.txt');
+    await harness.waitForMessage('accept');
+  });
+
+  test('a peer that sends an oversized control message is disconnected',
+      () async {
+    harness.metadata();
+    await waitForPrompt();
+    harness.channel.receive(
+        {'type': 'pause_transfer', 'padding': 'x' * (256 * 1024)});
+    expect((await harness.waitForMessage('cancel'))['reason'],
+        'control_message_oversized');
+  });
+
+  test('cancelling before the sender connects withdraws the approval',
+      () async {
+    harness.manager.approveIncomingFiles(const [
+      ApprovedIncomingFile(fileName: 'file.txt', size: 3, transferId: 'file'),
+    ]);
+    expect(
+        await harness.manager
+            .cancelActiveTransfer(transferId: 'file', actor: 'receiver'),
+        isNull);
+    harness.metadata();
+    await waitForPrompt();
+    expect(accepted(), isFalse);
+  });
+
+  test('a peer that keeps raising prompts is disconnected', () async {
+    for (var i = 0; i < 12; i++) {
+      harness.channel.receive({
+        'type': 'metadata',
+        'id': 'file-$i',
+        'name': 'file-$i.txt',
+        'size': 3,
+      });
+    }
+    expect((await harness.waitForMessage('cancel'))['reason'], 'offer_flood');
+    expect(prompts, hasLength(8));
+  });
+
   test('Reject for a file that has since been replaced does nothing', () async {
     harness.metadata();
     await waitForPrompt();

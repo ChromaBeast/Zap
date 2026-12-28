@@ -43,7 +43,8 @@ extension WebRTCTransferSlot on WebRTCManager {
 
   Iterable<String> _liveTransferSessionIds() sync* {
     for (final entry in _sessionStore.entries) {
-      if (_sessionHasLiveArtifacts(entry.value)) {
+      if (_sessionHasLiveArtifacts(entry.value) ||
+          entry.value.offerSetupsInProgress > 0) {
         yield entry.key;
       }
     }
@@ -212,7 +213,8 @@ extension WebRTCTransferSlot on WebRTCManager {
     final maxSessions = maxConcurrentTransferSessions;
     if (maxSessions <= 0) return false;
     final requestedSession = _sessionStore.sessionFor(transferId);
-    if (_sessionHasLiveArtifacts(requestedSession)) {
+    if (_sessionHasLiveArtifacts(requestedSession) ||
+        (requestedSession?.offerSetupsInProgress ?? 0) > 0) {
       return false;
     }
     return _liveTransferSessionIds().length >= maxSessions;

@@ -23,7 +23,8 @@ class TransferRequestFile {
       throw FormatException('Invalid transfer request file payload');
     }
     return TransferRequestFile(
-      fileName: fileName,
+      // Cleaned here so the name shown, checked and saved are the same one.
+      fileName: TransferStringUtils.sanitizeFilename(fileName),
       fileSize: fileSize,
       senderTransferId: data['senderTransferId'] as String?,
       relativePath: data['relativePath'] as String?,
@@ -99,7 +100,7 @@ class TransferRequest {
       senderName: data['senderName'] as String?,
       recipientUid: data['recipientUid'] as String?,
       recipientDeviceId: data['recipientDeviceId'] as String?,
-      fileName: data['fileName'] as String?,
+      fileName: _safeName(data['fileName'] as String?),
       fileSize: (data['fileSize'] as num?)?.toInt(),
       totalSize: (data['totalSize'] as num?)?.toInt(),
       timestamp: (data['timestamp'] as num?)?.toInt(),
@@ -115,6 +116,10 @@ class TransferRequest {
       raw: data,
     );
   }
+
+  static String? _safeName(String? name) => name == null || name.isEmpty
+      ? name
+      : TransferStringUtils.sanitizeFilename(name);
 
   static List<TransferRequestFile> _filesFromRaw(dynamic raw) {
     if (raw == null) return const [];

@@ -5,6 +5,9 @@ extension WebRTCLanSender on WebRTCManager {
   /// `accept` that follows the offer is only processed once the dial has
   /// either succeeded or timed out; the transfer then starts on whichever
   /// transport won. Every failure path leaves `lanSend` unset.
+  ///
+  /// Only for a transfer that is on the local network, and once per transfer:
+  /// otherwise the peer could have this device probe hosts and ports for it.
   Future<void> _handleLanUpgradeOffer(
     WebRTCTransferSession session,
     Map<String, dynamic> data,
@@ -16,9 +19,20 @@ extension WebRTCLanSender on WebRTCManager {
         session.lanSend != null ||
         cryptoState == null ||
         cryptoState.transferId != transferId ||
+        session.lanOfferTriedTransferId == transferId ||
+        !_isLanSession(session) ||
         !_lanFastPathEligible(session)) {
       return;
     }
+    session.lanOfferTriedTransferId = transferId;
+    // The route is read when the connection opens, which may still be under
+    // way; ask again rather than go by the profile alone.
+    await _logSelectedCandidatePair(
+      trigger: 'lan_upgrade_offer',
+      transferSessionId:
+          _sessionStore.findSessionKey((other) => identical(other, session)),
+    ).timeout(const Duration(seconds: 1), onTimeout: () {});
+    if (!_isLanSession(session) || session.cryptoState != cryptoState) return;
     try {
       final token = base64Url.decode(data['token']?.toString() ?? '');
       if (token.length != webRtcLanTokenBytes) return;
@@ -29,22 +43,36 @@ extension WebRTCLanSender on WebRTCManager {
         token: tokenBytes,
         transferId: transferId,
         timeout: lanConnectTimeout,
+        allowLoopback: lanAllowLoopback,
       );
       if (socket == null) {
         _logTransferState('lan_upgrade_connect_failed', transferId: transferId);
         return;
       }
       final cipher = await _newLanSocketCipher(cryptoState, tokenBytes);
-      session.lanSend = WebRTCLanSendLink(
+      final link = WebRTCLanSendLink(
         socket: socket,
         cipher: cipher,
         transferId: transferId,
       );
+      // The connection ended, or got another key, while this one was dialling.
+      if (session.cryptoState != cryptoState) {
+        link.close();
+        return;
+      }
+      session.lanSend = link;
       _logTransferState('lan_upgrade_connected', transferId: transferId);
     } catch (error) {
       Zap.log('WebRTC LAN upgrade failed: $error');
     }
   }
+
+  /// The route ICE selected decides. Until it is known, the profile stands in:
+  /// it is set by this device's own discovery, never by the peer.
+  bool _isLanSession(WebRTCTransferSession session) =>
+      session.activeConnectionRoute == WebRTCConnectionRoute.localNetwork ||
+      session.activeConnectionRoute == WebRTCConnectionRoute.unknown &&
+          session.connectionProfile == WebRTCConnectionProfile.lanOptimized;
 
   bool _lanLinkActive(WebRTCTransferSession session) {
     final link = session.lanSend;

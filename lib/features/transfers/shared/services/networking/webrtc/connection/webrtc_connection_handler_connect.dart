@@ -227,7 +227,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
               RTCIceConnectionState.RTCIceConnectionStateDisconnected ||
           connectionState ==
               RTCIceConnectionState.RTCIceConnectionStateFailed) {
-        if (_iceRestartInProgress) {
+        if (_session.iceRestartInProgress) {
           Zap.log('WebRTC: ICE restart already in progress, skipping retry');
           _logTransferState('ice_restart_skipped_in_progress');
           return;
@@ -242,16 +242,30 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
   /// Restarts the ICE gathering process.
   /// Pass [forceRelay] = true to switch to relay-only candidates (e.g. when
   /// direct/srflx paths are confirmed to be stalled).
-  Future<void> _restartIce({bool forceRelay = false}) async {
-    if (_peerConnection == null) return;
-    if (_iceRestartInProgress) {
+  ///
+  /// [transferSessionId] is the session to restart. The active session can
+  /// change under a caller whenever another peer's offer arrives, so anything
+  /// that watches one session must name it.
+  Future<void> _restartIce({
+    bool forceRelay = false,
+    String? transferSessionId,
+  }) async {
+    final sessionId = transferSessionId ?? _activeTransferSessionId;
+    final session =
+        sessionId == null ? _session : _sessionStore.sessionFor(sessionId);
+    if (session == null || session.peerConnection == null) return;
+    if (session.iceRestartInProgress) {
       Zap.log('WebRTC: ICE restart already in progress');
       _logTransferState('ice_restart_skipped_in_progress');
       return;
     }
-    _iceRestartInProgress = true;
+    session.iceRestartInProgress = true;
     try {
-      await _sendIceRestartOffer(forceRelay: forceRelay);
+      await _sendIceRestartOffer(
+        session,
+        transferSessionId: sessionId,
+        forceRelay: forceRelay,
+      );
     } catch (e) {
       Zap.log('WebRTC: Error restarting ICE: $e');
       _logTransferState('ice_restart_failed', data: {
@@ -259,7 +273,7 @@ extension WebRTCConnectionHandlerConnect on WebRTCManager {
         'forceRelay': forceRelay,
       });
     } finally {
-      _iceRestartInProgress = false;
+      session.iceRestartInProgress = false;
     }
   }
 

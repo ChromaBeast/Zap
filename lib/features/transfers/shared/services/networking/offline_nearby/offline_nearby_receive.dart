@@ -8,7 +8,6 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     String? senderUid,
     required _OfflineNearbySecureSession secureSession,
   }) async {
-    _stageNearbyContentKinds(files);
     final receivePrefs = Zap.find<ReceivePreferencesService>();
     final storageHealth = Zap.find<StorageHealthService>();
     final totalSize = files.fold<int>(0, (sum, file) => sum + file.fileSize);
@@ -18,7 +17,8 @@ extension OfflineNearbyReceive on OfflineNearbyService {
       bytesNeeded: totalSize,
     );
     final admission = _evaluateNearbyAdmission(senderUid);
-    if (_nearbyFilesSafeToAutoAccept(secureSession, files, totalSize) &&
+    if (_nearbyFilesSafeToAutoAccept(
+            secureSession, files, totalSize, receivePrefs.pendingPlan) &&
         _autoAcceptsNearby(admission, secureSession, initialHealth)) {
       final liveFiles = _liveNearbyFiles(files, secureSession);
       if (liveFiles.isEmpty) return null;
@@ -79,24 +79,37 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     return acceptedRequest;
   }
 
-  /// A friend-preaccepted offer was already approved in the request dialog;
-  /// anything else skips the prompt only when the files look safe.
+  /// A friend-preaccepted offer was already approved (and counted, when that
+  /// was automatic) with its request. It goes through while every file still
+  /// has the approved name, size and folder, and is asked about otherwise.
+  /// Any other offer skips the prompt only when the files look safe.
   bool _nearbyFilesSafeToAutoAccept(
     _OfflineNearbySecureSession session,
     List<_OfflineNearbyRequestFile> files,
     int totalSize,
-  ) =>
-      session.friendPreaccepted ||
-      AutoAcceptGuard.canAutoAccept(
-        fileNames: files.map((file) => file.fileName),
-        totalBytes: totalSize,
-      );
+    PendingReceivePlan? approvedPlan,
+  ) {
+    if (session.friendPreaccepted) {
+      return files.every((file) {
+        final approved = approvedPlan?.fileForTransfer(file.transferId);
+        return approved != null &&
+            approved.fileName == file.fileName &&
+            approved.size == file.fileSize &&
+            TransferStringUtils.sameFolder(
+                approved.relativePath, file.relativePath);
+      });
+    }
+    return AutoAcceptGuard.canAutoAccept(
+      fileNames: files.map((file) => file.fileName),
+      totalBytes: totalSize,
+    );
+  }
 
   void _stageNearbyContentKinds(List<_OfflineNearbyRequestFile> files) {
     for (final file in files) {
       if (file.fileSize <= 65536) {
         Zap.maybeFind<TransferHistoryMetadataService>()
-            ?.stageContentKind(file.transferId, file.contentKind);
+            ?.stageReceivedContentKind(file.transferId, file.contentKind);
       }
     }
   }
@@ -214,7 +227,9 @@ extension OfflineNearbyReceive on OfflineNearbyService {
       files: {for (final file in liveFiles) file.transferId: file},
     );
 
-    receivePrefs.setPendingPlan(
+    // Only now, so an offer nobody accepted leaves nothing in storage.
+    _stageNearbyContentKinds(liveFiles);
+    receivePrefs.addPendingPlan(
       PendingReceivePlan(
         destinationDirectory: destinationDirectory,
         duplicatePolicy: duplicatePolicy,

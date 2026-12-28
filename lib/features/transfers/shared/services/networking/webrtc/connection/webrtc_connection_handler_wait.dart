@@ -154,7 +154,9 @@ class _ConnectWait {
     });
     Zap.log('WebRTC: ICE stalled after ${delay.inMilliseconds}ms — '
         'triggering relay-only restart');
-    unawaited(_manager._restartIce(forceRelay: true).catchError((e) {
+    unawaited(_manager
+        ._restartIce(forceRelay: true, transferSessionId: transferSessionId)
+        .catchError((e) {
       Zap.log('WebRTC: Stalled-ICE relay restart failed: $e');
     }));
   }

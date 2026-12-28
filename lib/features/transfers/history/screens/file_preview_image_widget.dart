@@ -1,5 +1,7 @@
 import 'dart:io';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:zap/features/transfers/history/widgets/bounded_file_image.dart';
 
 class FilePreviewImageWidget extends StatefulWidget {
   final String filePath;
@@ -22,6 +24,10 @@ class _FilePreviewImageWidgetState extends State<FilePreviewImageWidget> {
   /// screen-sized one.
   static const double fullResolutionScale = 1.5;
 
+  /// Longest side decoded when zoomed in. Sharp at the maximum zoom, and small
+  /// enough (64 MB) for a low-memory phone.
+  static const int maxDecodedSide = 4096;
+
   @override
   void initState() {
     super.initState();
@@ -43,8 +49,15 @@ class _FilePreviewImageWidgetState extends State<FilePreviewImageWidget> {
   }
 
   ImageProvider _provider(BuildContext context) {
-    final file = FileImage(File(widget.filePath));
-    if (_fullResolution) return file;
+    final file = BoundedFileImage(File(widget.filePath));
+    if (_fullResolution) {
+      return ResizeImage(
+        file,
+        width: maxDecodedSide,
+        height: maxDecodedSide,
+        policy: ResizeImagePolicy.fit,
+      );
+    }
     final mq = MediaQuery.of(context);
     return ResizeImage(
       file,
@@ -82,6 +95,8 @@ class _FilePreviewImageWidgetState extends State<FilePreviewImageWidget> {
           fit: BoxFit.contain,
           // Keep the low-res frame on screen while the full one decodes.
           gaplessPlayback: true,
+          errorBuilder: (_, __, ___) =>
+              const Center(child: Icon(LucideIcons.image, size: 48)),
         ),
       ),
     );

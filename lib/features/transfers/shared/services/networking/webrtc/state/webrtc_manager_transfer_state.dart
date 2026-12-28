@@ -5,6 +5,8 @@ mixin _WebRTCManagerTransferState {
   /// long the sender waits to dial it. Fields so tests can use loopback.
   Future<String?> Function() lanHostResolver = webRtcLocalLanHost;
   Duration lanConnectTimeout = webRtcLanConnectTimeout;
+  @visibleForTesting
+  bool lanAllowLoopback = false;
 
   final WebRTCTransferSessionStore _sessionStore = WebRTCTransferSessionStore();
 

@@ -7,10 +7,13 @@ import 'package:zap/shared/services/device/device_installation_identity.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_approvals.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/auto_accept_guard.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_incoming_approvals.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/background/background_transfer_job_store.dart';
+import 'package:zap/shared/utils/transfer_string_utils.dart';
 
 class BackgroundTransferRunner {
   final ServiceInstance service;
@@ -45,16 +48,7 @@ class BackgroundTransferRunner {
 
   Future<void> _processJob(BackgroundAcceptJob job) async {
     // 1. Gate: is background receive enabled & is sender trusted?
-    final receivePrefs = Zap.find<ReceivePreferencesService>();
-    if (!receivePrefs.backgroundReceiveEnabled) {
-      Zap.log('BackgroundTransferRunner: Background receive disabled.');
-      await _postLiveFailed(job);
-      return;
-    }
-    final isTrusted = receivePrefs.trustedFriendIds.contains(job.senderId);
-    if (!isTrusted) {
-      Zap.log(
-          'BackgroundTransferRunner: Sender ${job.senderId} not in trusted friend list.');
+    if (!_mayReceiveFrom(job.senderId)) {
       await _postLiveFailed(job);
       return;
     }
@@ -84,6 +78,13 @@ class BackgroundTransferRunner {
       return;
     }
 
+    final offered = approvedIncomingFiles(request);
+    if (!_safeWithoutReview(offered)) {
+      Zap.log('BackgroundTransferRunner: Request needs a review in the app.');
+      await _postLiveFailed(job);
+      return;
+    }
+
     // 4. Get device ID
     final myDeviceId =
         await DeviceInstallationIdentity.android.requireExisting();
@@ -91,8 +92,7 @@ class BackgroundTransferRunner {
     // 5. Setup WebRTC auto-accept
     final webrtc = Zap.find<WebRTCManager>();
     await webrtc.init(myDeviceId);
-    webrtc.approveIncomingFiles(approvedIncomingFiles(request),
-        senderUid: request.senderId);
+    webrtc.approveIncomingFiles(offered, senderUid: request.senderId);
 
     // Listen before accepting: the sender may complete a small transfer quickly.
     final watch = _BackgroundReceiveWatch(
@@ -122,6 +122,26 @@ class BackgroundTransferRunner {
     }
   }
 
+  bool _mayReceiveFrom(String? senderId) {
+    final receivePrefs = Zap.find<ReceivePreferencesService>();
+    if (!receivePrefs.backgroundReceiveEnabled) {
+      Zap.log('BackgroundTransferRunner: Background receive disabled.');
+      return false;
+    }
+    if (receivePrefs.trustedFriendIds.contains(senderId)) return true;
+    Zap.log(
+        'BackgroundTransferRunner: Sender $senderId not in trusted friend list.');
+    return false;
+  }
+
+  /// The notification showed one name chosen by the sender. Risky, large or
+  /// many files need the in-app dialog, which lists them.
+  bool _safeWithoutReview(List<ApprovedIncomingFile> files) =>
+      AutoAcceptGuard.canAutoAccept(
+        fileNames: files.map((file) => file.fileName),
+        totalBytes: files.fold<int>(0, (sum, file) => sum + file.size),
+      );
+
   Future<void> _cancelStalledReceive(
     WebRTCManager webrtc,
     TransferRequest request,
@@ -141,11 +161,17 @@ class BackgroundTransferRunner {
 
   TransferRequest? _matchRequest(
       BackgroundAcceptJob job, List<TransferRequest> requests) {
-    for (final req in requests) {
-      if (req.id == job.requestId) return req;
+    final requestId = job.requestId.trim();
+    if (requestId.isNotEmpty) {
+      for (final req in requests) {
+        if (req.id == requestId) return req;
+      }
+      // Another request may carry the same name but is not the accepted one.
+      return null;
     }
+    final jobName = TransferStringUtils.sanitizeFilename(job.filename);
     for (final req in requests) {
-      if (req.senderId == job.senderId && req.fileName == job.filename) {
+      if (req.senderId == job.senderId && req.fileName == jobName) {
         return req;
       }
     }

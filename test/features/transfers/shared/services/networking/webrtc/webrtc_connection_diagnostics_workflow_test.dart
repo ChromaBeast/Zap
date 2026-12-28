@@ -80,6 +80,31 @@ void main() {
     });
   }
 
+  for (final (remote, expected) in [
+    ('2001:db8:1:2::9', WebRTCConnectionRoute.localNetwork),
+    ('2001:db8:1:3::9', WebRTCConnectionRoute.directInternet),
+  ]) {
+    test('a peer at $remote is ${expected.name}', () async {
+      final peer = await harness.connect();
+      peer.reports = [
+        StatsReport('pair', 'candidate-pair', 0, {
+          'localCandidateId': 'local',
+          'remoteCandidateId': 'remote',
+          'state': 'succeeded',
+          'selected': true,
+        }),
+        StatsReport('local', 'local-candidate', 0,
+            {'candidateType': 'host', 'address': '2001:db8:1:2::5'}),
+        StatsReport('remote', 'remote-candidate', 0,
+            {'candidateType': 'prflx', 'address': remote}),
+      ];
+      peer.onConnectionState!(
+          RTCPeerConnectionState.RTCPeerConnectionStateConnected);
+      await flushPeerCallbacks();
+      expect(harness.manager.currentConnectionRoute, expected);
+    });
+  }
+
   test('missing selected pair emits diagnostic while gathering state updates',
       () async {
     final peer = await harness.connect();

@@ -43,23 +43,26 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
     return session != null && identical(session.peerConnection, peerConnection);
   }
 
-  /// Applies a TURN-including configuration to the active peer connection
+  /// Applies a TURN-including configuration to [session]'s peer connection
   /// in place. Best-effort: if setConfiguration throws on a platform, the
   /// caller proceeds with the existing (non-relay) configuration.
-  Future<void> _applyRelayConfigurationToActiveSession() async {
-    final peerConnection = _peerConnection;
+  Future<void> _applyRelayConfiguration(
+    WebRTCTransferSession session,
+    String? transferSessionId,
+  ) async {
+    final peerConnection = session.peerConnection;
     if (peerConnection == null) return;
     try {
       await _refreshTurnConfiguration();
       final config = _buildRtcConfiguration(
-        connectionProfile: _session.connectionProfile,
+        connectionProfile: session.connectionProfile,
         forceRelay: true,
         includeTurnServers: true,
       );
       await peerConnection.setConfiguration(config);
-      _session.usingRelayCandidates = true;
+      session.usingRelayCandidates = true;
       _logTransferState('relay_configuration_applied',
-          transferId: _activeTransferSessionId);
+          transferId: transferSessionId);
     } catch (e) {
       Zap.log('WebRTC: relay setConfiguration failed, continuing: $e');
     }
@@ -84,7 +87,7 @@ extension WebRTCConnectionLifecycle on WebRTCManager {
     session.relayEscalationAttempted = true;
     _resolveSessionForTransfer(sessionId, activate: true);
     _logTransferState('ice_escalating_to_relay', transferId: sessionId);
-    await _restartIce(forceRelay: true);
+    await _restartIce(forceRelay: true, transferSessionId: sessionId);
   }
 
   void _handlePeerConnectionStateChanged(

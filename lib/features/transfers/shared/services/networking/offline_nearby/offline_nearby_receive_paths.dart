@@ -40,6 +40,8 @@ extension OfflineNearbyReceivePaths on OfflineNearbyService {
     );
   }
 
+  /// Where the file goes. Under the rename policy the path is claimed: an empty
+  /// file of ours is there, for the received one to replace.
   Future<String> _resolveFinalPath(
       _OfflineNearbyReceiveResolution resolution) async {
     final basePath = p.join(
@@ -49,17 +51,17 @@ extension OfflineNearbyReceivePaths on OfflineNearbyService {
     if (resolution.duplicatePolicy != DuplicateNamePolicy.rename) {
       return basePath;
     }
-    return TransportTransferSupport.resolveAvailablePath(basePath);
+    return TransportTransferSupport.claimAvailablePath(basePath);
   }
 
-  Future<String> _finalizeIncomingUpload(
+  /// Checks the received file and moves it into place. `saved` is false when a
+  /// file with that name was already there and stays, so `path` is not ours.
+  Future<({String path, bool saved})> _finalizeIncomingUpload(
     _OfflineNearbyAcceptedRequest accepted,
     _OfflineNearbyRequestFile file,
     _OfflineNearbyReceiveResolution resolution,
   ) async {
     final tempFile = File(resolution.tempPath);
-    final finalPath = await _resolveFinalPath(resolution);
-    final finalFile = File(finalPath);
     if (resolution.expectedSha256 != null) {
       final actualSha256 = resolution.streamedSha256 ??
           await TransferChecksum.sha256ForFilePath(tempFile.path);
@@ -68,10 +70,12 @@ extension OfflineNearbyReceivePaths on OfflineNearbyService {
         throw StateError('Integrity verification failed for ${file.fileName}.');
       }
     }
+    // Resolved after the slow hash, so a file saved meanwhile is not replaced.
+    final finalFile = File(await _resolveFinalPath(resolution));
     if (resolution.duplicatePolicy == DuplicateNamePolicy.skip &&
-        await finalFile.exists()) {
+        !await TransportTransferSupport.claimFile(finalFile)) {
       if (await tempFile.exists()) await tempFile.delete();
-      return finalFile.path;
+      return (path: finalFile.path, saved: false);
     }
     await finalFile.parent.create(recursive: true);
     if (resolution.duplicatePolicy == DuplicateNamePolicy.replace &&
@@ -81,9 +85,15 @@ extension OfflineNearbyReceivePaths on OfflineNearbyService {
     try {
       await tempFile.rename(finalFile.path);
     } catch (_) {
-      await tempFile.copy(finalFile.path);
+      try {
+        await tempFile.copy(finalFile.path);
+      } catch (_) {
+        // Leave no empty or partial file under the claimed name.
+        await _deleteIfPresent(finalFile);
+        rethrow;
+      }
       if (await tempFile.exists()) await tempFile.delete();
     }
-    return finalFile.path;
+    return (path: finalFile.path, saved: true);
   }
 }

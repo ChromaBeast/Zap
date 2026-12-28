@@ -1,22 +1,16 @@
 part of '../friend_share_workflow.dart';
 
 extension FriendShareWebRtcTerminal on FriendShareWorkflow {
-  String? _firstDownloadInProgress() {
-    for (final entry in _transfers.entries) {
-      final t = entry.value;
-      if (t.isDownload &&
-          !t.phase.isTerminal &&
-          !TransferStringUtils.isTerminalStatus(t.status)) {
-        return entry.key;
-      }
-    }
-    return null;
-  }
+  /// The row an event is about: by transfer id, or by the session that
+  /// carries it. An id nobody knows belongs to no row; guessing would let one
+  /// peer end another peer's transfer.
+  String? _rowFor(String transferId) => _transfers.containsKey(transferId)
+      ? transferId
+      : _transferSessionIds.keys.firstWhereOrNull((id) =>
+          _transferSessionIds[id] == transferId && _transfers.containsKey(id));
 
   void _handleTransferFinalized(WebRTCTransferFinalization finalization) {
-    final activeId = _transfers.containsKey(finalization.transferId)
-        ? finalization.transferId
-        : _firstDownloadInProgress();
+    final activeId = _rowFor(finalization.transferId);
     if (activeId == null) {
       if (finalization.isCompleted &&
           finalization.path != null &&

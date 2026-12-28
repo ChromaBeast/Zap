@@ -13,9 +13,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
     _webRTCManager.addResumeListener(_resumeListener!);
 
     _senderResumeListener = (transferId, offset, totalBytes) {
-      final id = _activeRemoteTransfers.any((t) => t.id == transferId)
-          ? transferId
-          : _currentTransferId;
+      final id = _cardFor(transferId);
       if (id == null || totalBytes <= 0) return;
       final pct = ((offset / totalBytes) * 100).clamp(0, 100);
       _updateTransfer(
@@ -55,9 +53,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
   }
 
   void _handleTransferProgress(String transferId, double progress) {
-    final id = _activeRemoteTransfers.any((t) => t.id == transferId)
-        ? transferId
-        : _currentTransferId;
+    final id = _cardFor(transferId);
     if (id == null) return;
     final idx = _activeRemoteTransfers.indexWhere((t) => t.id == id);
     if (idx == -1) return;
@@ -137,9 +133,7 @@ mixin _RemoteShareWebRTCMixin on _RemoteShareStateMixin {
 
   void _handleResumeStatus(
       String transferId, int receivedBytes, int totalBytes) {
-    final id = _activeRemoteTransfers.any((t) => t.id == transferId)
-        ? transferId
-        : _currentTransferId;
+    final id = _cardFor(transferId);
     if (id == null || totalBytes <= 0) return;
     final pct = ((receivedBytes / totalBytes) * 100).clamp(0, 100);
     _updateTransfer(

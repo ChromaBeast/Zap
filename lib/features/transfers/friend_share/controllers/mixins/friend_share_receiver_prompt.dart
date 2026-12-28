@@ -1,8 +1,14 @@
 part of '../friend_share_workflow.dart';
 
 extension FriendShareReceiverPrompt on FriendShareWorkflow {
-  Future<void> _promptRequestAcceptance(TransferRequest request) {
-    return _promptFriendShareRequestAcceptance(this, request);
+  /// One prompt per request at a time, however often it is tapped.
+  Future<void> _promptRequestAcceptance(TransferRequest request) async {
+    if (!_requestPromptsInFlight.add(request.id)) return;
+    try {
+      await _promptFriendShareRequestAcceptance(this, request);
+    } finally {
+      _requestPromptsInFlight.remove(request.id);
+    }
   }
 }
 
@@ -13,25 +19,17 @@ Future<void> _promptFriendShareRequestAcceptance(
   final requestTransferId = controller._requestTransferId(request.id);
   final receivePrefs = Zap.find<ReceivePreferencesService>();
   final storageHealth = Zap.find<StorageHealthService>();
-  final files = request.files.isNotEmpty
-      ? request.files
-      : [
-          TransferRequestFile(
-            fileName: request.fileName ?? AppCopy.text('uiaf565765'),
-            fileSize: request.fileSize ?? 0,
-            senderTransferId: request.senderTransferId,
-          ),
-        ];
+  final files = _filesOfRequest(request);
   final totalSize = files.fold<int>(0, (sum, file) => sum + file.fileSize);
   final initialDirectory = await receivePrefs.initialDirectory();
   final initialHealth = await storageHealth.checkIncomingCapacity(
     directoryPath: initialDirectory,
     bytesNeeded: totalSize,
   );
-  if (receivePrefs.shouldAutoAcceptFriend(request.senderId) &&
-      _friendFilesSafeToAutoAccept(files) &&
-      initialHealth.writable &&
-      initialHealth.enoughSpace) {
+  final allowance = receivePrefs.shouldAutoAcceptFriend(request.senderId)
+      ? _reserveAutoAccept(receivePrefs, request, files, initialHealth)
+      : null;
+  if (allowance != null) {
     _setFriendReceivePlan(
       receivePrefs,
       initialDirectory,
@@ -45,10 +43,13 @@ Future<void> _promptFriendShareRequestAcceptance(
       ]),
       detail: AppCopy.text('ui38a50b10'),
     );
-    await controller._acceptRequest(request, acceptedFiles: files);
+    if (!await controller._acceptRequest(request, acceptedFiles: files)) {
+      receivePrefs.autoAcceptLedger.release(allowance);
+    }
     return;
   }
-  final (:decision, :senderGone, :declined) = await _decideFriendShareRequest(
+  final (:decision, :senderGone, :declined, :counted) =
+      await _decideFriendShareRequest(
     controller,
     request,
     receivePrefs,
@@ -72,7 +73,7 @@ Future<void> _promptFriendShareRequestAcceptance(
     return;
   }
 
-  await _acceptFriendShareDecision(
+  final accepted = await _acceptFriendShareDecision(
     controller,
     request,
     decision,
@@ -80,9 +81,17 @@ Future<void> _promptFriendShareRequestAcceptance(
     receivePrefs,
     storageHealth,
   );
+  if (accepted != true && counted != null) {
+    receivePrefs.autoAcceptLedger.release(counted);
+  }
+  if (accepted == null) {
+    await _promptFriendShareRequestAcceptance(controller, request);
+  }
 }
 
-Future<void> _acceptFriendShareDecision(
+/// Whether the request was accepted; null when the chosen folder has no room
+/// and the user has to choose again.
+Future<bool?> _acceptFriendShareDecision(
   FriendShareWorkflow controller,
   TransferRequest request,
   TransferAcceptDecision decision,
@@ -116,8 +125,7 @@ Future<void> _acceptFriendShareDecision(
         writable: storageResult.writable,
       ),
     );
-    unawaited(_promptFriendShareRequestAcceptance(controller, request));
-    return;
+    return null;
   }
 
   _setFriendReceivePlan(
@@ -127,7 +135,7 @@ Future<void> _acceptFriendShareDecision(
     selectedFiles,
   );
   _markFriendRequestAccepting(controller, request, requestTransferId);
-  await controller._acceptRequest(request, acceptedFiles: selectedFiles);
+  return controller._acceptRequest(request, acceptedFiles: selectedFiles);
 }
 
 void _setFriendReceivePlan(
@@ -136,7 +144,7 @@ void _setFriendReceivePlan(
   DuplicateNamePolicy duplicatePolicy,
   List<TransferRequestFile> files,
 ) {
-  receivePrefs.setPendingPlan(
+  receivePrefs.addPendingPlan(
     PendingReceivePlan(
       destinationDirectory: destinationDirectory,
       duplicatePolicy: duplicatePolicy,
@@ -170,18 +178,70 @@ void _markFriendRequestAccepting(
   controller._setActions(requestTransferId);
 }
 
+List<TransferRequestFile> _filesOfRequest(TransferRequest request) =>
+    request.files.isNotEmpty
+        ? request.files
+        : [
+            TransferRequestFile(
+              fileName: request.fileName ?? AppCopy.text('uiaf565765'),
+              fileSize: request.fileSize ?? 0,
+              senderTransferId: request.senderTransferId,
+            ),
+          ];
+
+/// Counts [files] against what the sender may send unasked in an hour, to be
+/// released again if they are not accepted. Null when the user must be asked.
+Object? _reserveAutoAccept(
+  ReceivePreferencesService receivePrefs,
+  TransferRequest request,
+  List<TransferRequestFile> files,
+  StorageHealthResult health,
+) {
+  if (!_friendFilesSafeToAutoAccept(files) ||
+      !health.writable ||
+      !health.enoughSpace) {
+    return null;
+  }
+  return receivePrefs.autoAcceptLedger.tryReserve(
+    request.senderId ?? '',
+    fileCount: files.length,
+    totalBytes: files.fold<int>(0, (sum, file) => sum + file.fileSize),
+  );
+}
+
 bool _friendFilesSafeToAutoAccept(List<TransferRequestFile> files) =>
     AutoAcceptGuard.canAutoAccept(
       fileNames: files.map((file) => file.fileName),
       totalBytes: files.fold<int>(0, (sum, file) => sum + file.fileSize),
     );
 
+/// What quick-accept picks: every file, into the default folder.
+TransferAcceptDecision _quickFriendDecision(
+  List<TransferRequestFile> files,
+  String directory,
+  DuplicateNamePolicy duplicatePolicy,
+) =>
+    TransferAcceptDecision(
+      acceptedFileIds: files
+          .map((file) => file.senderTransferId ?? file.fileName)
+          .toList(growable: false),
+      destinationDirectory: directory,
+      duplicatePolicy: duplicatePolicy,
+      rememberSenderTrust: false,
+    );
+
 /// The receiver's choice for the request: quick-accept builds it from the
 /// defaults (unless the files look risky or large), otherwise the dialog
 /// asks. A null decision with [senderGone] means the sender withdrew first;
 /// with [declined] the receiver tapped Decline; otherwise it was dismissed.
-Future<({TransferAcceptDecision? decision, bool senderGone, bool declined})>
-    _decideFriendShareRequest(
+/// [counted] is what was counted against the sender's allowance, if anything.
+Future<
+    ({
+      TransferAcceptDecision? decision,
+      bool senderGone,
+      bool declined,
+      Object? counted,
+    })> _decideFriendShareRequest(
   FriendShareWorkflow controller,
   TransferRequest request,
   ReceivePreferencesService receivePrefs,
@@ -189,18 +249,16 @@ Future<({TransferAcceptDecision? decision, bool senderGone, bool declined})>
   String initialDirectory,
   StorageHealthResult initialHealth,
 ) async {
-  if (receivePrefs.quickAccept && _friendFilesSafeToAutoAccept(files)) {
+  final counted = receivePrefs.quickAccept
+      ? _reserveAutoAccept(receivePrefs, request, files, initialHealth)
+      : null;
+  if (counted != null) {
     return (
-      decision: TransferAcceptDecision(
-        acceptedFileIds: files
-            .map((file) => file.senderTransferId ?? file.fileName)
-            .toList(growable: false),
-        destinationDirectory: initialDirectory,
-        duplicatePolicy: receivePrefs.duplicatePolicy,
-        rememberSenderTrust: false,
-      ),
+      decision: _quickFriendDecision(
+          files, initialDirectory, receivePrefs.duplicatePolicy),
       senderGone: false,
       declined: false,
+      counted: counted,
     );
   }
   final totalSize = files.fold<int>(0, (sum, file) => sum + file.fileSize);
@@ -247,7 +305,12 @@ Future<({TransferAcceptDecision? decision, bool senderGone, bool declined})>
   );
   final senderGone = offer.isGone;
   offer.dispose();
-  return (decision: decision, senderGone: senderGone, declined: declined);
+  return (
+    decision: decision,
+    senderGone: senderGone,
+    declined: declined,
+    counted: null,
+  );
 }
 
 Future<void> _declineFriendShareRequest(

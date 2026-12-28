@@ -47,7 +47,7 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
       allowUiFeedback: allowUiFeedback,
     );
     if (!ready) {
-      _webRTCManager.clearAutoAccept();
+      _withdrawApproval(request, files);
       _releaseIncomingRequestAdmission(
         requestId,
         reason: 'friend_receive_not_ready',
@@ -64,6 +64,7 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
       allowUiFeedback: allowUiFeedback,
     );
     if (!accepted) {
+      _withdrawApproval(request, files);
       return false;
     }
 
@@ -79,6 +80,16 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
     return true;
   }
 
+  /// Nothing was accepted, so the sender must not be let in unasked later.
+  void _withdrawApproval(
+    TransferRequest request,
+    List<TransferRequestFile> files,
+  ) =>
+      _webRTCManager.revokeIncomingFiles(
+        approvedIncomingFiles(request, files),
+        senderUid: request.senderId,
+      );
+
   void _forgetAcceptAttempt(TransferRequest request) {
     _handledRequestIds.remove(request.id);
     _transfers.remove(_requestTransferId(request.id));
@@ -89,12 +100,13 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
     TransferRequest request,
     List<TransferRequestFile> files,
   ) {
+    final senderLabel = _requestSenderLabel(request);
     if (files.isNotEmpty) {
       _watchFriendShareAcceptedFiles(
         this,
-        requestId: request.id,
+        request: request,
         senderUid: request.senderId,
-        senderLabel: request.senderName ?? request.senderId,
+        senderLabel: senderLabel,
         files: files,
       );
     } else {
@@ -102,7 +114,7 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
         this,
         request: request,
         senderUid: request.senderId,
-        senderLabel: request.senderName ?? request.senderId,
+        senderLabel: senderLabel,
       );
     }
   }
@@ -114,56 +126,50 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
     required List<TransferRequestFile> files,
     required bool allowUiFeedback,
   }) async {
+    final acceptedIds =
+        files.map((file) => file.senderTransferId).whereType<String>().toList();
     try {
       _telemetry.event(request.id, 'accepting');
       await _requestService.acceptRequest(
         request.id,
         deviceId,
-        acceptedSenderTransferIds: files
-            .map((file) => file.senderTransferId)
-            .whereType<String>()
-            .toList(),
+        acceptedSenderTransferIds: acceptedIds,
       );
-      _telemetry.event(request.id, 'request_accepted', data: {
-        'deviceId': deviceId,
-      });
-      return true;
-    } on ZapCallableException catch (e) {
-      _releaseIncomingRequestAdmission(
-        requestId,
-        reason: 'friend_receive_accept_failed',
-      );
-      if (e.code == 'failed-precondition' ||
-          e.code == 'not-found' ||
-          e.code == 'permission-denied') {
-        if (allowUiFeedback) {
-          AppToast.info(
-            AppCopy.text('ui6c1f346c'),
-            detail: AppCopy.text('ui4896335f'),
-          );
-        }
-      } else {
-        if (allowUiFeedback) {
-          AppToast.error(AppCopy.text('ui14d643a6'), detail: e.message);
-        }
-        Zap.log('FriendShare: acceptRequest failed: ${e.code} ${e.message}');
-      }
-    } catch (e) {
-      _releaseIncomingRequestAdmission(
-        requestId,
-        reason: 'friend_receive_accept_failed',
-      );
-      if (allowUiFeedback) {
-        ErrorFeedbackMapper.showToast(
-          e,
-          fallbackTitle: AppCopy.text('ui14d643a6'),
-          fallbackDetail: AppCopy.text('ui433d7a46'),
+    } catch (error) {
+      Zap.log('FriendShare: acceptRequest failed: $error');
+      if (!await _requestService.acceptTookEffect(request.id, deviceId, error,
+          acceptedSenderTransferIds: acceptedIds)) {
+        _releaseIncomingRequestAdmission(
+          requestId,
+          reason: 'friend_receive_accept_failed',
         );
+        if (allowUiFeedback) _reportAcceptFailure(error);
+        _forgetAcceptAttempt(request);
+        return false;
       }
-      Zap.log('FriendShare: acceptRequest failed: $e');
     }
+    _telemetry.event(request.id, 'request_accepted', data: {
+      'deviceId': deviceId,
+    });
+    return true;
+  }
 
-    _forgetAcceptAttempt(request);
-    return false;
+  void _reportAcceptFailure(Object error) {
+    if (error is! ZapCallableException) {
+      ErrorFeedbackMapper.showToast(
+        error,
+        fallbackTitle: AppCopy.text('ui14d643a6'),
+        fallbackDetail: AppCopy.text('ui433d7a46'),
+      );
+    } else if (error.code == 'failed-precondition' ||
+        error.code == 'not-found' ||
+        error.code == 'permission-denied') {
+      AppToast.info(
+        AppCopy.text('ui6c1f346c'),
+        detail: AppCopy.text('ui4896335f'),
+      );
+    } else {
+      AppToast.error(AppCopy.text('ui14d643a6'), detail: error.message);
+    }
   }
 }

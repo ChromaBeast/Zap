@@ -63,9 +63,11 @@ extension WebRTCTransferTrailer on WebRTCManager {
     Map<String, dynamic> data,
   ) async {
     if (!session.incomingHashInEnd && session.incomingInflater == null) return;
+    final generation = session.connectionGeneration;
     String? digest;
     try {
       final trailer = await _readIncomingTrailer(session, data);
+      if (session.connectionGeneration != generation) return;
       final value = trailer['sha256'];
       if (value is String && _sha256HexPattern.hasMatch(value)) {
         digest = value.toLowerCase();
@@ -77,7 +79,10 @@ extension WebRTCTransferTrailer on WebRTCManager {
     } catch (e) {
       Zap.log('WebRTC: unreadable end trailer: $e');
     }
-    if (!session.incomingHashInEnd) return;
+    if (session.connectionGeneration != generation ||
+        !session.incomingHashInEnd) {
+      return;
+    }
     if (digest == null) {
       _logTransferState('receive_trailer_digest_missing',
           transferId: session.incomingTransferId);

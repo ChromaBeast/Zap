@@ -50,11 +50,46 @@ void main() {
     expect(take(id: 'any', name: 'doc.pdf', size: 5), isTrue);
   });
 
-  test('approvals expire and can be cleared', () {
+  test('approvals expire', () {
     now = now.add(WebRTCIncomingApprovals.lifetime);
     expect(take(), isFalse);
-    approvals.approve(const [ApprovedIncomingFile(fileName: 'x', size: 1)]);
-    approvals.clear();
     expect(approvals.isEmpty, isTrue);
+  });
+
+  test('a cancelled transfer has to be approved again', () {
+    approvals.revokeTransfer('other');
+    approvals.revokeFromSender('t1', senderUid: 'stranger');
+    approvals.revokeFromSender('t1', senderUid: null);
+    expect(approvals.covers(senderUid: 'friend', transferId: 't1'), isTrue);
+    expect(approvals.covers(senderUid: 'stranger', transferId: 't1'), isFalse);
+    approvals.revokeTransfer('t1');
+    expect(take(), isFalse);
+  });
+
+  test('a sender can cancel an approval that names no sender', () {
+    approvals.approve(const [
+      ApprovedIncomingFile(fileName: 'b.txt', size: 2, transferId: 't2'),
+    ]);
+    approvals.revokeFromSender('t2', senderUid: 'friend');
+    expect(take(id: 't2', name: 'b.txt', size: 2), isFalse);
+    expect(take(), isTrue);
+  });
+
+  test('cancelling the row withdraws an approval without a sender id', () {
+    approvals.approve(const [
+      ApprovedIncomingFile(fileName: 'b.txt', size: 2, rowId: 'recv_r_0'),
+    ], senderUid: 'friend');
+    approvals.revokeTransfer('recv_r_0');
+    expect(take(id: 'any', name: 'b.txt', size: 2), isFalse);
+  });
+
+  test('a failed accept takes back only its own files', () {
+    const second = [ApprovedIncomingFile(fileName: 'b.txt', size: 2)];
+    approvals.approve(second, senderUid: 'friend');
+    approvals.revoke(second, senderUid: 'friend');
+    expect(take(id: null, name: 'b.txt', size: 2), isFalse);
+    expect(approvals.hasSender('friend'), isTrue);
+    expect(take(), isTrue);
+    expect(approvals.hasSender('friend'), isFalse);
   });
 }

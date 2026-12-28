@@ -21,10 +21,18 @@ void main() {
 
     test('never returns a traversal or empty name', () {
       for (final name in ['.', '..', '...', '  ', '']) {
-        final sanitized = TransferStringUtils.sanitizeFilename(name);
-        expect(sanitized, startsWith('unnamed_file_'));
+        expect(TransferStringUtils.sanitizeFilename(name), 'unnamed_file');
       }
       expect(TransferStringUtils.sanitizeFilename('report. '), 'report');
+    });
+
+    test('folders are compared the way they are saved', () {
+      expect(TransferStringUtils.sameFolder(null, 'a.txt'), isTrue);
+      expect(TransferStringUtils.sameFolder(r'trip\a.txt', 'trip/a.txt'),
+          isTrue);
+      expect(TransferStringUtils.sameFolder('trip/a.txt', 'work/a.txt'),
+          isFalse);
+      expect(TransferStringUtils.sameFolder('trip/a.txt', null), isFalse);
     });
 
     test('defuses Windows device names', () {
@@ -32,13 +40,22 @@ void main() {
       expect(TransferStringUtils.sanitizeFilename('nul.txt'), '_nul.txt');
       expect(TransferStringUtils.sanitizeFilename('console.txt'), 'console.txt');
     });
+
+    test('replaces invisible and text-direction characters', () {
+      expect(TransferStringUtils.sanitizeFilename('invoice\u202Efdp.exe'),
+          'invoice_fdp.exe');
+      expect(TransferStringUtils.sanitizeFilename('a.ex\u200Be'), 'a.ex_e');
+      // Joiners are part of some scripts and of family emoji.
+      expect(TransferStringUtils.sanitizeFilename('क्\u200Dष.txt'),
+          'क्\u200Dष.txt');
+    });
   });
 
   group('sanitizeRelativePath', () {
     test('drops traversal segments instead of renaming them', () {
       final path = TransferStringUtils.sanitizeRelativePath(
         '../../Reports/summary.txt',
-        fallbackFileName: 'fallback.txt',
+        fileName: 'summary.txt',
       );
       expect(p.split(path), ['Reports', 'summary.txt']);
     });
@@ -46,16 +63,31 @@ void main() {
     test('splits Windows separators into folders', () {
       final path = TransferStringUtils.sanitizeRelativePath(
         r'Фото\..\отпуск\a.jpg',
-        fallbackFileName: 'fallback.txt',
+        fileName: 'a.jpg',
       );
       expect(p.split(path), ['Фото', 'отпуск', 'a.jpg']);
     });
 
-    test('falls back when nothing safe remains', () {
+    test('is just the file name when no folder remains', () {
+      for (final relative in [null, '', '../..', 'photo.jpg']) {
+        expect(
+          TransferStringUtils.sanitizeRelativePath(relative,
+              fileName: 'photo.jpg'),
+          'photo.jpg',
+        );
+      }
+    });
+
+    test('never saves under the last segment the sender put in the path', () {
       expect(
-        TransferStringUtils.sanitizeRelativePath('../..',
-            fallbackFileName: 'fallback.txt'),
-        'fallback.txt',
+        TransferStringUtils.sanitizeRelativePath('setup.exe',
+            fileName: 'photo.jpg'),
+        'photo.jpg',
+      );
+      expect(
+        p.split(TransferStringUtils.sanitizeRelativePath(r'Trip\run.bat',
+            fileName: 'photo.jpg')),
+        ['Trip', 'photo.jpg'],
       );
     });
   });

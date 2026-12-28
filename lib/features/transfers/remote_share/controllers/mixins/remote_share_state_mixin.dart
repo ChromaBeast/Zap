@@ -84,7 +84,6 @@ mixin _RemoteShareStateMixin on AppFeatureState {
   void _setLiveCancelAction(String transferId);
   void _handleTransferFinalized(WebRTCTransferFinalization finalization);
   void _scheduleTransferCleanup(String id);
-  String? _firstActiveDownloadId();
   String _formatRateLimitWait(Duration wait);
   void _applyRateLimitToTransfer(
     String id,

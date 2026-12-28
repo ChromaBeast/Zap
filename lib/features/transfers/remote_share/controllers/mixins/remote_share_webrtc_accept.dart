@@ -43,10 +43,9 @@ Future<void> _handleRemoteShareAcceptDialog(
   if (admission.shouldAutoAccept &&
       AutoAcceptGuard.canAutoAccept(fileNames: [fileName], totalBytes: size) &&
       initialHealth.writable &&
-      initialHealth.enoughSpace) {
-    offer.accept(receivePrefs, initialDirectory, receivePrefs.duplicatePolicy);
-    _announceTrustedAutoAccept(fileName, offer.senderLabel);
-    offer.trackDownload();
+      initialHealth.enoughSpace &&
+      offer.withinAutoAcceptAllowance(receivePrefs)) {
+    offer.acceptUnasked(receivePrefs, initialDirectory);
     return;
   }
   if (remoteUserId != null &&
@@ -70,8 +69,11 @@ Future<void> _handleRemoteShareAcceptDialog(
     return;
   }
 
-  offer.accept(
-      receivePrefs, decision.destinationDirectory, decision.duplicatePolicy);
+  if (!offer.accept(receivePrefs, decision.destinationDirectory,
+      decision.duplicatePolicy)) {
+    offer.showGone();
+    return;
+  }
   AppToast.loading(AppCopy.text('uiddec938b', [(fileName).toString()]));
   final effectiveId = offer.trackDownload();
   _notifyRemoteReceiving(effectiveId, fileName);
@@ -133,6 +135,36 @@ class _RemoteIncomingOffer {
   final String? transferSessionId;
   final String senderLabel;
 
+  /// What [withinAutoAcceptAllowance] counted, to give back if need be.
+  Object? _allowance;
+
+  /// Files arrive one offer at a time here, so a running total per sender
+  /// stands in for the batch limits. The user's own devices have none.
+  bool withinAutoAcceptAllowance(ReceivePreferencesService receivePrefs) {
+    final senderUid = _countedSender;
+    if (senderUid == null) return true;
+    _allowance = receivePrefs.autoAcceptLedger
+        .tryReserve(senderUid, fileCount: 1, totalBytes: size);
+    return _allowance != null;
+  }
+
+  /// Accepts what [withinAutoAcceptAllowance] let through, or gives the
+  /// allowance back when the file is no longer on offer.
+  void acceptUnasked(ReceivePreferencesService receivePrefs, String directory) {
+    if (accept(receivePrefs, directory, receivePrefs.duplicatePolicy)) {
+      _announceTrustedAutoAccept(fileName, senderLabel);
+      trackDownload();
+      return;
+    }
+    final allowance = _allowance;
+    if (allowance != null) receivePrefs.autoAcceptLedger.release(allowance);
+  }
+
+  String? get _countedSender =>
+      remoteUserId == controller._authService.currentUser?.uid
+          ? null
+          : remoteUserId;
+
   void setPlan(
     ReceivePreferencesService receivePrefs,
     String destinationDirectory,
@@ -155,15 +187,53 @@ class _RemoteIncomingOffer {
     );
   }
 
-  /// Records where the file is saved, then tells the sender to start.
-  void accept(
+  /// Records where the file is saved, then tells the sender to start. False
+  /// when the sender has meanwhile withdrawn the file or replaced it with
+  /// another one, which is asked about by itself.
+  bool accept(
     ReceivePreferencesService receivePrefs,
     String destinationDirectory,
     DuplicateNamePolicy duplicatePolicy,
   ) {
+    if (!controller._webRTCManager.isIncomingOfferCurrent(
+      transferSessionId: transferSessionId,
+      transferId: transferId,
+      fileName: fileName,
+      size: size,
+      relativePath: relativePath ?? '',
+    )) {
+      return false;
+    }
     setPlan(receivePrefs, destinationDirectory, duplicatePolicy);
     controller._webRTCManager.acceptIncomingTransfer(
-        transferSessionId: transferSessionId, transferId: transferId);
+      transferSessionId: transferSessionId,
+      transferId: transferId,
+      fileName: fileName,
+      size: size,
+      relativePath: relativePath ?? '',
+    );
+    return true;
+  }
+
+  /// Ends a waiting card (see [keepPending]) whose file is gone.
+  void showGone() {
+    final hasCard = controller._activeRemoteTransfers
+        .any((transfer) => transfer.id == transferId);
+    // A new offer that reuses the id owns the card now.
+    if (!hasCard ||
+        controller._webRTCManager.isIncomingOfferCurrent(
+          transferSessionId: transferSessionId,
+          transferId: transferId,
+        )) {
+      return;
+    }
+    controller._updateTransfer(
+      transferId,
+      status: 'Cancelled',
+      phase: TransferUiPhase.cancelled,
+    );
+    controller._setTransferActions(transferId);
+    controller._scheduleTransferCleanup(transferId);
   }
 
   /// Asks again, e.g. after the chosen folder turned out to be too small.
@@ -307,11 +377,16 @@ String _remoteSenderLabel(
   String deviceId, {
   String? remoteUserId,
 }) {
-  if (remoteUserId != null && remoteUserId.isNotEmpty) {
+  final myUid = controller._authService.currentUser?.uid;
+  if (remoteUserId != null &&
+      remoteUserId.isNotEmpty &&
+      remoteUserId != myUid) {
+    // Another account: its name is its own choice, and its device id must not
+    // be looked up among this user's devices.
     final friend = controller._friendsService.friends
         .firstWhereOrNull((f) => f.friendUserId == remoteUserId);
-    final displayName = friend?.friendDisplayName.trim() ?? '';
-    if (displayName.isNotEmpty) return displayName;
+    return sanitizeSenderLabel(friend?.friendDisplayName,
+        senderId: remoteUserId);
   }
   final device = controller._deviceService.myDevices
       .firstWhereOrNull((d) => d.id == deviceId);

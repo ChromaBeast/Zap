@@ -48,13 +48,15 @@ bool _constantTimeEquals(List<int> a, List<int> b) {
 const String _helloLabel = 'zap-lan-hello';
 const String _readyLabel = 'zap-lan-ready';
 
-/// Only private, link-local or loopback IPv4 hosts are dialed, so a peer
-/// cannot steer this device at an arbitrary internet host.
-bool isWebRtcLanHostAllowed(String host) {
+/// Only private or link-local IPv4 hosts are dialed, so a peer cannot steer
+/// this device at an arbitrary internet host. Loopback would reach services on
+/// this very device, so only tests set [allowLoopback].
+bool isWebRtcLanHostAllowed(String host, {bool allowLoopback = false}) {
   final address = InternetAddress.tryParse(host);
   if (address == null || address.type != InternetAddressType.IPv4) return false;
   final b = address.rawAddress;
-  if (b[0] == 10 || b[0] == 127) return true;
+  if (b[0] == 10) return true;
+  if (b[0] == 127) return allowLoopback;
   if (b[0] == 192 && b[1] == 168) return true;
   if (b[0] == 172 && b[1] >= 16 && b[1] <= 31) return true;
   if (b[0] == 169 && b[1] == 254) return true;
@@ -152,8 +154,13 @@ Future<WebRTCLanFrameSocket?> connectWebRtcLan({
   required Uint8List token,
   required String transferId,
   Duration timeout = webRtcLanConnectTimeout,
+  bool allowLoopback = false,
 }) async {
-  if (!isWebRtcLanHostAllowed(host) || port <= 0 || port > 65535) return null;
+  if (!isWebRtcLanHostAllowed(host, allowLoopback: allowLoopback) ||
+      port <= 0 ||
+      port > 65535) {
+    return null;
+  }
   final stopwatch = Stopwatch()..start();
   WebRTCLanFrameSocket? framed;
   try {

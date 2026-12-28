@@ -1,5 +1,9 @@
 part of '../remote_share_workflow.dart';
 
+/// Requests shown at once; nobody answers more than these at a time, and
+/// senders could otherwise fill the list.
+const int _maxPendingRequestCards = 10;
+
 mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
   void _clearPendingRequestCards() {
     _activeRemoteTransfers
@@ -20,9 +24,9 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
   static String? _commonFolderPrefix(List<TransferRequestFile> files) {
     final topDirs = <String>{};
     for (final file in files) {
-      final rel = file.relativePath;
-      if (rel == null || !rel.contains('/')) return null;
-      topDirs.add(rel.split('/').first);
+      final folders = TransferStringUtils.safeFolderSegments(file.relativePath);
+      if (folders.isEmpty) return null;
+      topDirs.add(folders.first);
     }
     if (topDirs.length == 1) return topDirs.first;
     return null;
@@ -30,7 +34,7 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
 
   String _requestDetail(TransferRequest request) {
     final sender = sanitizeSenderLabel(request.senderName,
-        fallback: AppCopy.text('uiSomeone'));
+        senderId: request.senderId, fallback: AppCopy.text('uiSomeone'));
     final totalSize = request.totalSize ?? request.fileSize ?? 0;
     return '$sender wants to send ${FileSizeFormatter.format(totalSize)}';
   }
@@ -43,6 +47,9 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
     final pendingIds = <String>{};
     for (final req in requests) {
       if (!req.isPending || _requestActionsInFlight.contains(req.id)) continue;
+      // Oldest first. Answering one changes [requests], which runs this again
+      // and brings in the next.
+      if (pendingIds.length >= _maxPendingRequestCards) break;
       pendingIds.add(_requestTransferId(req.id));
       _upsertPendingRequestCard(req);
     }
@@ -56,7 +63,8 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
 
   void _upsertPendingRequestCard(TransferRequest req) {
     final transferId = _requestTransferId(req.id);
-    final senderLabel = req.senderName ?? req.senderId;
+    final senderLabel =
+        sanitizeSenderLabel(req.senderName, senderId: req.senderId);
     final batchCount = req.files.isNotEmpty ? req.files.length : 1;
     final idx = _activeRemoteTransfers.indexWhere((t) => t.id == transferId);
     final transfer = ActiveTransfer(

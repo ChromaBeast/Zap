@@ -206,6 +206,11 @@ extension TransferHistoryContent on TransferHistoryMetadataService {
     stageTransfer(current.copyWith(contentKind: kind));
   }
 
+  /// [stageContentKind] for an incoming file, whose sender chose [transferId].
+  void stageReceivedContentKind(String transferId, ShareContentKind kind) {
+    if (!_isOwnSend(transferId)) stageContentKind(transferId, kind);
+  }
+
   ShareContentKind contentKindForPath(String path) {
     for (final entry in [..._entryMetadata.values, ..._stagedMetadata.values]) {
       if (entry.savedPath == path || entry.sourcePath == path) {

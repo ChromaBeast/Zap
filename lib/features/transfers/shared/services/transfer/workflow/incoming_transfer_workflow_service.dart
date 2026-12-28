@@ -1,6 +1,7 @@
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_payload.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
+import 'package:zap/shared/utils/transfer_string_utils.dart';
 
 abstract class IncomingTransferRequestStore {
   List<TransferRequest> get incomingRequests;
@@ -122,8 +123,14 @@ TransferRequest? _matchPendingRequest(
         return request;
       }
     }
+    // The named request is gone. Another one from the same sender may carry
+    // the same first file name but is not what the user tapped on.
+    return null;
   }
 
+  // Older notifications carry no request id. Requests hold the cleaned name,
+  // the notification the one the sender wrote.
+  final notifiedName = TransferStringUtils.sanitizeFilename(payload.filename);
   for (final request in requests) {
     if (!request.isPending) continue;
     final senderMatches =
@@ -131,7 +138,7 @@ TransferRequest? _matchPendingRequest(
     final fileName = request.files.isNotEmpty
         ? request.files.first.fileName
         : request.fileName;
-    if (senderMatches && fileName == payload.filename) {
+    if (senderMatches && fileName == notifiedName) {
       if (payload.fileCount != null &&
           request.files.length != payload.fileCount) {
         continue;

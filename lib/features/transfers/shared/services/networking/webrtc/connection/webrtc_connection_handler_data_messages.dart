@@ -8,7 +8,18 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
     required String? transferSessionId,
     required WebRTCTransferSession? Function() existingSession,
   }) {
+    final messageChars = message.text.length;
+    if (_rejectControlOverrun(session,
+        messageChars: messageChars, transferSessionId: transferSessionId)) {
+      return;
+    }
+    session.pendingControlMessages += 1;
+    session.pendingControlChars += messageChars;
+    // A reset zeroes the counters, so a message of the earlier connection
+    // neither runs nor gives its share back afterwards.
+    final generation = session.connectionGeneration;
     session.controlQueue = session.controlQueue.then((_) async {
+      if (session.connectionGeneration != generation) return;
       try {
         await _processControlMessage(
           message,
@@ -19,6 +30,11 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
         Zap.log('Ignoring malformed data channel message: $e');
         _logTransferState('data_channel_message_malformed',
             transferId: transferSessionId, data: {'error': e.toString()});
+      } finally {
+        if (session.connectionGeneration == generation) {
+          session.pendingControlMessages -= 1;
+          session.pendingControlChars -= messageChars;
+        }
       }
     }).catchError((e) {
       Zap.log('Error in controlQueue sequence: $e');
@@ -73,7 +89,7 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
         await _handleEndMessage(session, data,
             transferSessionId: transferSessionId);
       case 'receive_finalized':
-        _handleReceiveFinalizedMessage(data);
+        _handleReceiveFinalizedMessage(session, data);
       case 'accept':
         session.transferAcceptanceCompleter?.complete(
           (data['offset'] as num?)?.toInt() ?? 0,
@@ -86,15 +102,9 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
       case 'lan_flush':
         await _handleLanControlMessage(session, data, messageType!);
       case 'cancel':
-        final actor = data['actor']?.toString() ?? 'remote';
-        final reason = data['reason']?.toString() ?? 'user_cancelled';
-        await cancelActiveTransfer(
-          transferId: messageTransferId,
-          transferSessionId: transferSessionId,
-          actor: actor,
-          reason: reason,
-          notifyRemote: false,
-        );
+        await _handleRemoteCancel(session, data,
+            messageTransferId: messageTransferId,
+            transferSessionId: transferSessionId);
       case 'pause_transfer':
       case 'resume_transfer':
         _applyRemoteFlowControl(session,
@@ -135,9 +145,11 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
       await _handleIncomingMetadata(metadata,
           transferSessionId: transferSessionId);
     } else {
+      final generation = session.connectionGeneration;
       final metadata = IncomingTransferMetadata.fromMap(
         await _decryptIncomingMetadata(session, data),
       );
+      if (session.connectionGeneration != generation) return;
       await _handleIncomingMetadata(metadata,
           transferSessionId: transferSessionId);
     }
@@ -148,7 +160,9 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
     Map<String, dynamic> data, {
     required String? transferSessionId,
   }) async {
+    final generation = session.connectionGeneration;
     await _applyIncomingEndTrailer(session, data);
+    if (session.connectionGeneration != generation) return;
     session.endSignalPending = true;
     Zap.log('WebRTC: end received, checking if finalization is ready');
     _logTransferState('receive_end_pending',
@@ -161,11 +175,22 @@ extension WebRTCConnectionHandlerDataMessages on WebRTCManager {
         transferSessionId: transferSessionId);
   }
 
-  void _handleReceiveFinalizedMessage(Map<String, dynamic> data) {
+  void _handleReceiveFinalizedMessage(
+    WebRTCTransferSession session,
+    Map<String, dynamic> data,
+  ) {
     final finalization = WebRTCTransferFinalization.fromMap(data);
-    _pendingTransferFinalizationAcks
-        .remove(finalization.transferId)
-        ?.complete(finalization);
+    // The waiting acks are shared by all sessions; a peer may only confirm
+    // the file that was sent to it.
+    final waiter = _pendingTransferFinalizationAcks[finalization.transferId];
+    if (waiter == null || !identical(waiter, session.awaitingAck)) {
+      _logTransferState('receive_finalized_ignored_foreign',
+          transferId: finalization.transferId);
+      return;
+    }
+    _pendingTransferFinalizationAcks.remove(finalization.transferId);
+    session.awaitingAck = null;
+    waiter.complete(finalization);
     _logTransferState('receive_finalized_ack',
         transferId: finalization.transferId,
         data: {

@@ -1,6 +1,12 @@
 part of '../friends_service.dart';
 
 extension FriendsServiceManagement on FriendsService {
+  /// "Always accept" ends with the friendship, so befriending the same person
+  /// again later does not bring it back unasked. The list lives in storage,
+  /// which every instance of the service reads.
+  void _revokeReceiveTrust(String friendUserId) =>
+      ReceivePreferencesService().setFriendAutoAccept(friendUserId, false);
+
   /// Remove a friend from both users' friends subcollections.
   Future<void> removeFriend(Friend friend) async {
     final currentUser = _auth.currentUser;
@@ -11,6 +17,7 @@ extension FriendsServiceManagement on FriendsService {
     try {
       await zapInvokeFunction(
           _functions, 'RemoveFriend', {'friendUid': friend.friendUserId});
+      _revokeReceiveTrust(friend.friendUserId);
 
       await (_localDb.delete(_localDb.friendsTable)
             ..where((tbl) => tbl.userId.equals(currentUser.uid))

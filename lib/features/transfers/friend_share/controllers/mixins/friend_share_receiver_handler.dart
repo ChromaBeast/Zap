@@ -17,17 +17,24 @@ extension FriendShareReceiverHandler on FriendShareWorkflow {
   static String? _commonFolderPrefix(List<TransferRequestFile> files) {
     final topDirs = <String>{};
     for (final file in files) {
-      final rel = file.relativePath;
-      if (rel == null || !rel.contains('/')) return null;
-      topDirs.add(rel.split('/').first);
+      final folders = TransferStringUtils.safeFolderSegments(file.relativePath);
+      if (folders.isEmpty) return null;
+      topDirs.add(folders.first);
     }
     if (topDirs.length == 1) return topDirs.first;
     return null;
   }
 
+  /// The sender picks their own display name, so it is cleaned and carries a
+  /// short id, as in the accept dialog.
+  String _requestSenderLabel(TransferRequest request) => sanitizeSenderLabel(
+        request.senderName,
+        senderId: request.senderId,
+        fallback: AppCopy.text('uiSomeone'),
+      );
+
   String _requestDetail(TransferRequest request) {
-    final sender = sanitizeSenderLabel(request.senderName,
-        fallback: AppCopy.text('uiSomeone'));
+    final sender = _requestSenderLabel(request);
     final totalSize = request.totalSize ?? request.fileSize ?? 0;
     return '$sender wants to send ${FileSizeFormatter.format(totalSize)}';
   }
@@ -48,7 +55,7 @@ extension FriendShareReceiverHandler on FriendShareWorkflow {
 
   void _upsertPendingRequestCard(TransferRequest req) {
     final transferId = _requestTransferId(req.id);
-    final senderLabel = req.senderName ?? req.senderId;
+    final senderLabel = _requestSenderLabel(req);
     final batchCount = req.files.isNotEmpty ? req.files.length : 1;
     _transfers[transferId] = (_transfers[transferId] ??
             ActiveTransfer(

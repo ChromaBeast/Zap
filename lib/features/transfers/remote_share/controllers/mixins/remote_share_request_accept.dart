@@ -26,17 +26,23 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
       'fileCount': files.isNotEmpty ? files.length : 1,
     });
 
-    if (!await _sendRequestAcceptance(request, deviceId)) return;
+    if (!await _sendRequestAcceptance(request, deviceId)) {
+      _webRTCManager.revokeIncomingFiles(
+        approvedIncomingFiles(request),
+        senderUid: request.senderId,
+      );
+      return;
+    }
 
-    final senderLabel = request.senderName ?? request.senderId;
+    final senderLabel =
+        sanitizeSenderLabel(request.senderName, senderId: request.senderId);
     _activeRemoteTransfers
         .removeWhere((t) => t.id == _requestTransferId(request.id));
 
     if (files.isNotEmpty) {
       for (var i = 0; i < files.length; i += 1) {
         final file = files[i];
-        final transferId = file.senderTransferId ??
-            '${DateTime.now().millisecondsSinceEpoch}_recv_$i';
+        final transferId = receiveRowId(request, file.senderTransferId, i);
         _currentTransferId ??= transferId;
         _trackWaitingForSender(
           transferId: transferId,
@@ -47,8 +53,7 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
         );
       }
     } else {
-      final transferId = request.senderTransferId ??
-          DateTime.now().millisecondsSinceEpoch.toString();
+      final transferId = receiveRowId(request, request.senderTransferId, 0);
       _currentTransferId = transferId;
       _trackWaitingForSender(
         transferId: transferId,
@@ -73,30 +78,28 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
     try {
       await _requestService.acceptRequest(request.id, deviceId);
       return true;
-    } on ZapCallableException catch (e) {
+    } catch (error) {
+      Zap.log('acceptRequest failed: $error');
+      if (await _requestService.acceptTookEffect(
+          request.id, deviceId, error)) {
+        return true;
+      }
       _activeRemoteTransfers
           .removeWhere((t) => t.id == _requestTransferId(request.id));
-      if (e.code == 'failed-precondition' ||
-          e.code == 'not-found' ||
-          e.code == 'permission-denied') {
+      _requestActionsInFlight.remove(request.id);
+      if (error is! ZapCallableException) {
+        AppToast.error(AppCopy.text('ui14d643a6'),
+            detail: ErrorFeedbackMapper.toastDetail(error));
+      } else if (error.code == 'failed-precondition' ||
+          error.code == 'not-found' ||
+          error.code == 'permission-denied') {
         AppToast.info(
           AppCopy.text('ui6c1f346c'),
           detail: AppCopy.text('ui4896335f'),
         );
-        _requestActionsInFlight.remove(request.id);
-        return false;
+      } else {
+        AppToast.error(AppCopy.text('ui14d643a6'), detail: error.message);
       }
-      AppToast.error(AppCopy.text('ui14d643a6'), detail: e.message);
-      Zap.log('acceptRequest failed: ${e.code} ${e.message}');
-      _requestActionsInFlight.remove(request.id);
-      return false;
-    } catch (e) {
-      _activeRemoteTransfers
-          .removeWhere((t) => t.id == _requestTransferId(request.id));
-      AppToast.error(AppCopy.text('ui14d643a6'),
-          detail: ErrorFeedbackMapper.toastDetail(e));
-      Zap.log('acceptRequest failed: $e');
-      _requestActionsInFlight.remove(request.id);
       return false;
     }
   }

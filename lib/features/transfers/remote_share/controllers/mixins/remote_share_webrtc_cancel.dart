@@ -65,11 +65,20 @@ mixin _RemoteShareWebRTCCancel on _RemoteShareStateMixin {
       phase: TransferUiPhase.cancelled,
     );
     try {
-      await _webRTCManager.cancelActiveTransfer(
+      final cancelled = await _webRTCManager.cancelActiveTransfer(
         transferId: transferId,
         transferSessionId: _transferSessionIds[transferId],
         actor: transfer.isDownload ? 'receiver' : 'sender',
       );
+      if (cancelled == null && transfer.isDownload) {
+        // The sender has not connected yet, so no session reports the end.
+        _handleTransferFinalized(WebRTCTransferFinalization(
+          transferId: transferId,
+          status: 'cancelled',
+          actor: 'receiver',
+          reason: 'user_cancelled',
+        ));
+      }
     } catch (e) {
       _updateTransfer(
         transferId,

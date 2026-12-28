@@ -28,10 +28,13 @@ class TransportTransferSupport {
   }
 
   static void stageContent(String transferId, Object? kind) {
-    Zap.maybeFind<TransferHistoryMetadataService>()?.stageContentKind(
+    _metadata()?.stageContentKind(
         transferId,
         kind is ShareContentKind ? kind : parseShareContentKind(kind));
   }
+
+  static TransferHistoryMetadataService? _metadata() =>
+      Zap.maybeFind<TransferHistoryMetadataService>();
 
   static NotificationService? _notificationService() =>
       Zap.isRegistered<NotificationService>()
@@ -50,6 +53,9 @@ class TransportTransferSupport {
   static void upsertTransfer(
       AppSignalList<ActiveTransfer> transfers, ActiveTransfer transfer,
       {void Function(String)? onInterrupted}) {
+    if (!transfer.isDownload) {
+      _metadata()?.markOwnSend(transfer.id);
+    }
     final lease = 'transport:${transfer.id}';
     if (transfer.phase.isTerminal ||
         transfer.phase == TransferUiPhase.waiting) {
@@ -77,9 +83,13 @@ class TransportTransferSupport {
   }) async {
     final history = _historyService();
     if (history == null) return;
+    final metadata = _metadata();
+    final historyId = isSender || metadata == null
+        ? transferId
+        : await metadata.historyIdForReceived(transferId);
     await history.addEntry(
       TransferHistoryTableCompanion.insert(
-        id: transferId,
+        id: historyId,
         fileName: fileName,
         fileSize: fileSize,
         userOrDeviceName: userOrDeviceName,
@@ -89,10 +99,25 @@ class TransportTransferSupport {
         filePath: d.Value<String?>(filePath),
       ),
     );
-    Zap.maybeFind<TransferHistoryMetadataService>()?.attachToHistory(transferId,
+    metadata?.attachToHistory(historyId,
         transferId: transferId,
+        received: !isSender,
+        // Without this an ordinary received file leaves no metadata, and the
+        // next file under the same id would replace its history row.
+        fallback: isSender
+            ? null
+            : TransferHistoryMetadata(
+                historyId: historyId,
+                transferId: transferId,
+                routeType: TransferRouteType.nearby,
+                encrypted: true,
+                senderLabel: userOrDeviceName,
+                receiverLabel: 'This device',
+                targetKind: TransferTargetKind.nearby,
+              ),
         savedPath: isSender ? null : filePath,
         sourcePath: isSender ? filePath : null,
+        completedAt: isSender ? null : DateTime.now(),
         status: status);
 
     // Skipped (file already present) is a success: no failure notice.
@@ -205,7 +230,7 @@ class TransportTransferSupport {
   }) {
     return TransferStringUtils.sanitizeRelativePath(
       relativePath,
-      fallbackFileName: fileName,
+      fileName: fileName,
     );
   }
 
@@ -220,5 +245,26 @@ class TransportTransferSupport {
       suffix += 1;
     }
     return candidate;
+  }
+
+  /// Creates [file] empty, so that no other file saved at the same moment can
+  /// take its name. False when a file with that name is already there.
+  static Future<bool> claimFile(File file) async {
+    await file.parent.create(recursive: true);
+    try {
+      await file.create(exclusive: true);
+      return true;
+    } on FileSystemException {
+      if (await file.exists()) return false;
+      rethrow;
+    }
+  }
+
+  /// [resolveAvailablePath], with the path claimed; see [claimFile].
+  static Future<String> claimAvailablePath(String basePath) async {
+    while (true) {
+      final candidate = await resolveAvailablePath(basePath);
+      if (await claimFile(File(candidate))) return candidate;
+    }
   }
 }

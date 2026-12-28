@@ -50,6 +50,7 @@ class FriendShareWorkflow extends AppFeatureState {
   // Incoming request dialogs.
   final Set<String> _handledRequestIds = {};
   final Set<String> _requestActionsInFlight = {};
+  final Set<String> _requestPromptsInFlight = {};
   StreamSubscription<List<TransferRequest>>? _incomingRequestsSub;
 
   // Social nudge debounce
@@ -148,6 +149,14 @@ class FriendShareWorkflow extends AppFeatureState {
       await Future<void>.delayed(const Duration(milliseconds: 16));
     }
 
+    if (accept && !_friendFilesSafeToAutoAccept(_filesOfRequest(request))) {
+      // The notification shows one name chosen by the sender. Risky, large or
+      // many files need the dialog that lists them all.
+      _handledRequestIds.remove(request.id);
+      if (!allowUiFeedback) return false;
+      unawaited(_promptRequestAcceptance(request));
+      return true;
+    }
     if (accept) {
       return _acceptRequest(request, allowUiFeedback: allowUiFeedback);
     } else {

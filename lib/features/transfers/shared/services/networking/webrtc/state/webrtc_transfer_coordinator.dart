@@ -81,14 +81,23 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     // Activating a session drops every other inactive one, so a sender that
     // has not been validated must never get this far.
     if (!await validationFuture) return;
-    _activateTransferSession(transferId);
-    session.lastReceivedOfferSdp = data.sdp;
-    final offer = RTCSessionDescription(data.sdp, data.sdpType);
-    await _handleOffer(
-      offer,
-      transferSessionId: transferId,
-      validationFuture: validationFuture,
-    );
+    if (_refuseCrowdingOffer(session, transferId)) return;
+    // Taken before anything is awaited, so offers handled at the same time
+    // are counted against each other.
+    session.offerSetupsInProgress += 1;
+    try {
+      _activateTransferSession(transferId);
+      _watchIdleIncomingSession(session, transferId);
+      session.lastReceivedOfferSdp = data.sdp;
+      final offer = RTCSessionDescription(data.sdp, data.sdpType);
+      await _handleOffer(
+        offer,
+        transferSessionId: transferId,
+        validationFuture: validationFuture,
+      );
+    } finally {
+      session.offerSetupsInProgress -= 1;
+    }
   }
 
   void _preferLanProfileForDiscoveredSender(
@@ -129,6 +138,7 @@ extension WebRTCTransferCoordinator on WebRTCManager {
     Zap.log('WebRTC: Invalid session for offer after retries, ignoring');
     _clearPendingOfferTransfer(transferId, reason: 'invalid_session_rejected');
     _logTransferState('offer_rejected_invalid_session', transferId: transferId);
+    _forgetUnusedSession(transferId);
     return false;
   }
 

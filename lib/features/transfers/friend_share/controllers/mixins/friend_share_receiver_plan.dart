@@ -45,8 +45,17 @@ extension FriendShareReceiverPlan on FriendShareWorkflow {
   }) async {
     if (!Zap.isRegistered<ReceivePreferencesService>()) return;
     final receivePrefs = Zap.find<ReceivePreferencesService>();
-    if (receivePrefs.pendingPlan != null) return;
-    final initialDirectory = await receivePrefs.initialDirectory();
+    final waiting = receivePrefs.pendingPlan;
+    if (waiting != null &&
+        files.isNotEmpty &&
+        files.every(
+            (file) => waiting.fileForTransfer(file.senderTransferId) != null)) {
+      return;
+    }
+    final waitingDirectory = waiting?.destinationDirectory ?? '';
+    final initialDirectory = waitingDirectory.isNotEmpty
+        ? waitingDirectory
+        : await receivePrefs.initialDirectory();
     final effectiveFiles = files.isNotEmpty
         ? files
         : [
@@ -56,10 +65,11 @@ extension FriendShareReceiverPlan on FriendShareWorkflow {
               senderTransferId: request.senderTransferId,
             ),
           ];
-    receivePrefs.setPendingPlan(
+    receivePrefs.addPendingPlan(
       PendingReceivePlan(
         destinationDirectory: initialDirectory,
-        duplicatePolicy: receivePrefs.duplicatePolicy,
+        duplicatePolicy:
+            waiting?.duplicatePolicy ?? receivePrefs.duplicatePolicy,
         files: effectiveFiles
             .map(
               (file) => ReceiveFilePlan(

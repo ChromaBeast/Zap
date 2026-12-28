@@ -1,12 +1,19 @@
 part of '../remote_share_workflow.dart';
 
 extension _RemoteShareWebRtcTerminal on _RemoteShareWebRTCMixin {
+  /// The card an event is about: by transfer id, or by the session that
+  /// carries it. An id nobody knows belongs to no card; guessing would let one
+  /// peer change another peer's transfer.
+  String? _cardFor(String transferId) {
+    bool shown(String id) => _activeRemoteTransfers.any((t) => t.id == id);
+    if (shown(transferId)) return transferId;
+    return _transferSessionIds.keys.firstWhereOrNull(
+        (id) => _transferSessionIds[id] == transferId && shown(id));
+  }
+
   void _handleTransferFinalizedInternal(
       WebRTCTransferFinalization finalization) {
-    final id =
-        _activeRemoteTransfers.any((t) => t.id == finalization.transferId)
-            ? finalization.transferId
-            : (_currentTransferId ?? _firstActiveDownloadId());
+    final id = _cardFor(finalization.transferId);
     if (id == null) {
       if (finalization.isCompleted &&
           finalization.path != null &&
