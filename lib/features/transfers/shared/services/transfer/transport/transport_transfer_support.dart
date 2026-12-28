@@ -50,6 +50,9 @@ class TransportTransferSupport {
   static void upsertTransfer(
       AppSignalList<ActiveTransfer> transfers, ActiveTransfer transfer,
       {void Function(String)? onInterrupted}) {
+    if (!transfer.isDownload) {
+      Zap.maybeFind<TransferHistoryMetadataService>()?.markOwnSend(transfer.id);
+    }
     final lease = 'transport:${transfer.id}';
     if (transfer.phase.isTerminal ||
         transfer.phase == TransferUiPhase.waiting) {

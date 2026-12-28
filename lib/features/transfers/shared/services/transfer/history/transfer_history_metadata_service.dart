@@ -37,6 +37,9 @@ class TransferHistoryMetadataService extends AppResource {
   final Map<String, TransferHistoryMetadata> _entryMetadata = {};
   final Map<String, TransferHistoryMetadata> _stagedMetadata = {};
 
+  /// Sends of this run that are not staged in full, by [markOwnSend].
+  final Set<String> _ownSends = {};
+
   /// Ids handed to received files whose entry is not attached yet.
   final Set<String> _idsBeingReceived = {};
 
@@ -77,8 +80,16 @@ class TransferHistoryMetadataService extends AppResource {
     return transferId;
   }
 
-  /// Whether [transferId] is a send of this device that is still going on.
+  /// Remembers that this device sends under [transferId], for transports that
+  /// stage nothing (or only the content kind) for a send.
+  void markOwnSend(String transferId) {
+    if (!_ownSends.add(transferId)) return;
+    if (_ownSends.length > maxStagedTransfers) _ownSends.remove(_ownSends.first);
+  }
+
+  /// Whether [transferId] is a send of this device.
   bool _isOwnSend(String transferId) {
+    if (_ownSends.contains(transferId)) return true;
     final staged = _stagedMetadata[transferId];
     return staged != null &&
         (staged.sourcePath != null ||

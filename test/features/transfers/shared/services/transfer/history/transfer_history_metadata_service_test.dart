@@ -304,6 +304,19 @@ void main() {
     expect(sent.contentKind, ShareContentKind.file);
   });
 
+  test('a received file cannot take the id of a send that staged nothing',
+      () async {
+    final service = _service(storage);
+    service.markOwnSend('tx-1');
+    service.stageContentKind('tx-1', ShareContentKind.link);
+    final receivedId = await service.historyIdForReceived('tx-1');
+    expect(receivedId, isNot('tx-1'));
+    service.attachToHistory(receivedId,
+        transferId: 'tx-1', received: true, fallback: _meta(receivedId));
+    expect(service.metadataForHistory(receivedId)!.contentKind,
+        ShareContentKind.file);
+  });
+
   test('changes made while the saved entries load are merged with them',
       () async {
     final encrypted = FakeEncryptedLocalStorage();
