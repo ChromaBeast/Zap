@@ -1,12 +1,12 @@
 part of 'nearby_native_transport_service.dart';
 
 extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
+  ReceivePreferencesService get _receivePrefs =>
+      Zap.find<ReceivePreferencesService>();
+
   void _onPayloadReceived(String endpointId, Payload payload) {
     if (payload.type == PayloadType.FILE) {
-      if (payload.uri != null) {
-        _incomingUris[payload.id] = payload.uri!;
-      }
-      unawaited(_tryFinalizeIncoming(payload.id));
+      _onFilePayload(endpointId, payload);
       return;
     }
     if (payload.type != PayloadType.BYTES || payload.bytes == null) return;
@@ -26,34 +26,23 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
     if (type == NearbyNativeProtocol.fileDigest) {
       return _onFileDigest(endpointId, message);
     }
+    if (type == NearbyNativeProtocol.offer) {
+      return _onOffer(endpointId, message);
+    }
+    if (type == NearbyNativeProtocol.offerAnswer) {
+      return _onOfferAnswer(endpointId, message);
+    }
+    if (type == NearbyNativeProtocol.offerCancel) {
+      return _onOfferCancel(endpointId, message);
+    }
     if (type == 'file_meta') {
-      if ((message.size ?? 0) <= 65536 && message.transferId != null) {
-        TransportTransferSupport.stageContent(
-            message.transferId!, message.raw['contentKind']);
-      }
-      final payloadId = message.payloadId;
-      if (payloadId == null) return;
-      _incomingMetas[payloadId] = _IncomingNearbyMeta(
-        payloadId: payloadId,
-        transferId: message.transferId ?? const Uuid().v4(),
-        fileName: TransferStringUtils.sanitizeFilename(
-            message.fileName ?? 'Incoming file'),
-        relativePath: message.relativePath,
-        size: message.size ?? 0,
-        sha256: message.sha256,
-        senderUid: message.raw['senderUid'] as String?,
-        senderDeviceId: message.raw['senderDeviceId'] as String?,
-        endpointId: endpointId,
-        deferredHash: message.hasDeferredHash,
-      );
-      unawaited(_tryFinalizeIncoming(payloadId));
-      return;
+      return _onFileMeta(endpointId, message);
     }
     if (type == 'file_result') {
       final payloadId = (message['payloadId'] as num?)?.toInt();
-      if (payloadId == null) return;
-      final outgoing = _outgoingTransfers.remove(payloadId);
-      if (outgoing == null) return;
+      final outgoing = _outgoingTransfers[payloadId];
+      if (outgoing == null || outgoing.endpointId != endpointId) return;
+      _outgoingTransfers.remove(payloadId);
       final status = message['status'] as String? ?? 'failed';
       final detail = message['detail'] as String? ??
           (status == 'completed'
@@ -71,11 +60,81 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
     }
   }
 
+  /// Nearby has begun storing a file payload.
+  void _onFilePayload(String endpointId, Payload payload) {
+    final uri = payload.uri;
+    if (uri == null || _incomingFiles.containsKey(payload.id)) return;
+    final file = _IncomingNearbyFile(endpointId: endpointId, uri: uri);
+    _incomingFiles[payload.id] = file;
+    _noteFileActivity(endpointId);
+    final meta = _incomingMetas[payload.id];
+    if (_offers.refused.containsKey(payload.id) ||
+        (meta != null && meta.endpointId != endpointId)) {
+      unawaited(_dropPayload(payload.id, endpointId));
+    } else if (meta == null) {
+      _holdUnannounced(payload.id, file);
+    } else {
+      meta.fileTimer?.cancel();
+      final early = meta.earlyUpdate;
+      meta.earlyUpdate = null;
+      if (early != null) _onIncomingUpdate(endpointId, early);
+    }
+  }
+
+  void _onFileMeta(String endpointId, NearbyNativePayloadMessage message) {
+    final payloadId = message.payloadId;
+    if (payloadId == null ||
+        _incomingMetas.containsKey(payloadId) ||
+        _outgoingTransfers.containsKey(payloadId) ||
+        _offers.refused.containsKey(payloadId)) {
+      return;
+    }
+    final file = _incomingFiles[payloadId];
+    if (file != null && file.endpointId != endpointId) return;
+    final announced = _AnnouncedNearbyFile.tryParse({
+      ...message.raw,
+      'transferId': message.transferId ?? const Uuid().v4(),
+      'size': message.size ?? 0,
+    });
+    final transferId =
+        _localTransferId(endpointId, announced?.remoteId ?? '');
+    // Two files under one id would share one line in the prompt.
+    if (announced == null ||
+        _incomingMetas.values.any((meta) => meta.transferId == transferId)) {
+      unawaited(_dropPayload(payloadId, endpointId));
+      return;
+    }
+    final meta = _IncomingNearbyMeta(
+      payloadId: payloadId,
+      transferId: transferId,
+      announced: announced,
+      sha256: message.sha256,
+      senderLabel: _senderLabel(endpointId),
+      endpointId: endpointId,
+      contentKind: message.raw['contentKind'],
+      deferredHash: message.hasDeferredHash,
+    );
+    _incomingMetas[payloadId] = meta;
+    file?.metaTimer?.cancel();
+    if (!_admitsSender(message.raw['senderUid'])) {
+      unawaited(_refuseIncoming(meta));
+      return;
+    }
+    if (file == null) _awaitPayload(meta);
+    final approval = _takeApproval(meta);
+    if (approval != null) {
+      _markAccepted(meta, approval);
+    } else {
+      _queueForPrompt(meta);
+    }
+  }
+
   void _onPayloadTransferUpdate(
       String endpointId, PayloadTransferUpdate update) {
     _trackPayloadSpeed(update);
     final outgoing = _outgoingTransfers[update.id];
     if (outgoing != null) {
+      if (outgoing.endpointId != endpointId) return;
       if (update.status == PayloadStatus.IN_PROGRESS) {
         unawaited(_updateTransferProgress(
           transferId: outgoing.transferId,
@@ -88,45 +147,77 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
         _outgoingTransfers.remove(update.id);
         unawaited(_failOutgoing(outgoing, 'Nearby native transfer failed.'));
       }
+      return;
     }
+    _onIncomingUpdate(endpointId, update);
+  }
 
-    final incoming = _incomingMetas[update.id];
-    if (incoming != null && update.status == PayloadStatus.IN_PROGRESS) {
+  void _onIncomingUpdate(String endpointId, PayloadTransferUpdate update) {
+    final meta = _incomingMetas[update.id];
+    final file = _incomingFiles[update.id];
+    // Control messages are payloads too; only files are tracked.
+    if ((file?.endpointId ?? meta?.endpointId) != endpointId) return;
+    if (_payloadEnded(update.status)) {
+      unawaited(_abandonIncoming(
+          update.id, 'The transfer was interrupted before it finished.'));
+      return;
+    }
+    if (file == null) {
+      // Replayed once the payload itself is known.
+      meta?.earlyUpdate = update;
+      return;
+    }
+    _noteFileActivity(endpointId);
+    file.bytes = update.bytesTransferred;
+    if (update.status == PayloadStatus.SUCCESS) file.completed = true;
+    if (_offers.refused.containsKey(update.id)) {
+      if (!file.completed) return;
+      _offers.refused.remove(update.id);
+      unawaited(_dropPayload(update.id, endpointId));
+      return;
+    }
+    if (meta == null) {
+      if (_heldBytes(endpointId, (meta) => meta == null) >
+          _maxUnannouncedBytes) {
+        unawaited(_dropPayload(update.id, endpointId));
+      }
+      return;
+    }
+    if (max(update.bytesTransferred, update.totalBytes) > meta.size) {
+      unawaited(_refuseMidway(
+          meta, 'The file is larger than the sender announced.'));
+      return;
+    }
+    if (meta.accepted == null &&
+        _heldBytes(endpointId,
+                (meta) => meta != null && meta.accepted == null) >
+            _maxUnacceptedBytes) {
+      unawaited(_refuseMidway(meta, 'Too much arrived before it was accepted.'));
+      return;
+    }
+    if (file.completed) {
+      unawaited(_tryFinalizeIncoming(update.id));
+    } else if (meta.accepted != null) {
       unawaited(_updateTransferProgress(
-        transferId: incoming.transferId,
-        fileName: incoming.fileName,
+        transferId: meta.transferId,
+        fileName: meta.fileName,
         isDownload: true,
         bytesDone: update.bytesTransferred,
         totalBytes: update.totalBytes,
       ));
-    }
-    if (_payloadEnded(update.status) && outgoing == null) {
-      unawaited(_abandonIncoming(
-          update.id, 'The transfer was interrupted before it finished.'));
-    }
-    if (update.status == PayloadStatus.SUCCESS) {
-      _incomingCompletedPayloads.add(update.id);
-      unawaited(_tryFinalizeIncoming(update.id));
     }
   }
 
   bool _payloadEnded(PayloadStatus status) =>
       status == PayloadStatus.FAILURE || status == PayloadStatus.CANCELED;
 
-  /// Drops everything held for an incoming payload that will never finish.
-  Future<void> _abandonIncoming(int payloadId, String detail) async {
-    _pendingAcceptOffers.remove(payloadId)?.markGone();
-    final meta = _incomingMetas.remove(payloadId);
-    final uri = _incomingUris.remove(payloadId);
-    _incomingCompletedPayloads.remove(payloadId);
-    _digest.digests.remove(payloadId);
-    if (uri != null) await _discardIncomingUri(uri);
-    if (meta != null) await _failIncoming(meta, detail);
-  }
-
   /// Events for one payload arrive separately; only one may finalize it.
   Future<void> _tryFinalizeIncoming(int payloadId) async {
-    if (!_finalizingPayloads.add(payloadId)) return;
+    if (_incomingMetas[payloadId]?.accepted == null ||
+        _incomingFiles[payloadId]?.completed != true ||
+        !_finalizingPayloads.add(payloadId)) {
+      return;
+    }
     try {
       await _finalizeIncoming(payloadId);
     } finally {
@@ -136,61 +227,35 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
 
   Future<void> _finalizeIncoming(int payloadId) async {
     final meta = _incomingMetas[payloadId];
-    final uri = _incomingUris[payloadId];
-    if (meta == null ||
-        uri == null ||
-        !_incomingCompletedPayloads.contains(payloadId)) {
-      return;
-    }
-    final receivePrefs = Zap.find<ReceivePreferencesService>();
-    final accepted = await _acceptIncomingTransfer(
-      meta,
-      receivePrefs: receivePrefs,
-    );
-    // Abandoned or cancelled while the dialog was open. Abandoning already
-    // discarded the payload; a cancel did not, so release it here.
-    if (!identical(_incomingMetas[payloadId], meta)) {
-      await _discardIncomingUri(uri);
-      _incomingUris.remove(payloadId);
-      _incomingCompletedPayloads.remove(payloadId);
-      return;
-    }
-    if (accepted == null) {
-      await _sendResult(
-        meta.endpointId,
-        payloadId,
-        status: 'failed',
-        detail: AppCopy.text('ui48eddaf4'),
-      );
-      await _discardIncomingUri(uri);
-      _forgetIncomingPayload(payloadId);
-      return;
-    }
-
-    final resolved = await _resolveIncomingPath(
-      destinationDirectory: accepted.destinationDirectory,
-      duplicatePolicy: accepted.duplicatePolicy,
-      fileName: meta.fileName,
-      relativePath: meta.relativePath,
-    );
-    if (resolved.skipped) {
-      await _sendResult(
-        meta.endpointId,
-        payloadId,
-        status: 'skipped',
-        detail: AppCopy.text('uif9663874'),
-      );
-      await _discardIncomingUri(uri);
-      await _completeIncoming(meta, resolved.finalPath, status: 'skipped');
-      return;
-    }
-
-    await _showSavingIncoming(meta);
-    // A file being replaced is written beside it, then swapped in once verified.
-    final writePath = resolved.replacesExisting
-        ? '${resolved.finalPath}.zap-part'
-        : resolved.finalPath;
+    final accepted = meta?.accepted;
+    final uri = _incomingFiles[payloadId]?.uri;
+    if (meta == null || accepted == null || uri == null) return;
+    final receivePrefs = _receivePrefs;
+    String? writePath;
     try {
+      // The answer is only remembered as the next default. A pending plan
+      // would outlive this transfer and steer an unrelated one.
+      receivePrefs.remember(
+        destinationDirectory: accepted.destinationDirectory,
+        duplicatePolicy: accepted.duplicatePolicy,
+      );
+      final resolved = await _resolveIncomingPath(
+        destinationDirectory: accepted.destinationDirectory,
+        duplicatePolicy: accepted.duplicatePolicy,
+        fileName: meta.fileName,
+        relativePath: meta.relativePath,
+      );
+      if (resolved.skipped) {
+        await _skipIncoming(meta, uri, resolved.finalPath);
+        return;
+      }
+
+      await _showSavingIncoming(meta);
+      // A file being replaced is written beside it, then swapped in once
+      // verified.
+      writePath = resolved.replacesExisting
+          ? '${resolved.finalPath}.zap-part'
+          : resolved.finalPath;
       await _saveVerifiedPayload(
         meta,
         payloadId,
@@ -205,6 +270,19 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
     } finally {
       _forgetIncomingPayload(payloadId);
     }
+  }
+
+  Future<void> _skipIncoming(
+      _IncomingNearbyMeta meta, String uri, String existingPath) async {
+    await _discardIncomingUri(uri);
+    _throwIfCancelled(meta);
+    await _sendResult(
+      meta.endpointId,
+      meta.payloadId,
+      status: 'skipped',
+      detail: AppCopy.text('uif9663874'),
+    );
+    await _completeIncoming(meta, existingPath, status: 'skipped');
   }
 
   Future<void> _showSavingIncoming(_IncomingNearbyMeta meta) async {
@@ -227,9 +305,8 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
   }
 
   void _forgetIncomingPayload(int payloadId) {
-    _incomingMetas.remove(payloadId);
-    _incomingUris.remove(payloadId);
-    _incomingCompletedPayloads.remove(payloadId);
+    _incomingMetas.remove(payloadId)?.fileTimer?.cancel();
+    _incomingFiles.remove(payloadId);
     _digest.digests.remove(payloadId);
   }
 
@@ -246,6 +323,9 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
     _throwIfCancelled(meta);
     // One pass copies and hashes; the source URI is gone afterwards.
     final actual = await _fileCopier.copyAndHash(uri, writePath);
+    if (await File(writePath).length() != meta.size) {
+      throw StateError('The file does not have the size the sender announced.');
+    }
     final expected = await _expectedDigest(meta);
     if (expected != null && expected.isNotEmpty && actual != expected) {
       throw StateError('Checksum verification failed after saving.');
@@ -272,9 +352,11 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
     int payloadId,
     String uri,
     Object error, {
-    required String writePath,
+    required String? writePath,
   }) async {
-    if (await File(writePath).exists()) await File(writePath).delete();
+    if (writePath != null && await File(writePath).exists()) {
+      await File(writePath).delete();
+    }
     // Any error after a cancel (not just the cancel check itself) belongs
     // to a transfer the cancel already released; don't mark it failed.
     final cancelled = error is _ReceiveCancelled ||

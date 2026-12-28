@@ -49,9 +49,18 @@ class _Nearby extends Fake implements Nearby {
     required void Function(String) onDisconnected,
   }) async {
     if (connectFailure) throw StateError('Unavailable endpoint');
+    onConnectionInitiated(endpointId, ConnectionInfo('Peer', 'tok', false));
     onConnectionResult(endpointId, Status.CONNECTED);
     return true;
   }
+
+  @override
+  Future<bool> acceptConnection(String endpointId,
+          {required OnPayloadReceived onPayLoadRecieved,
+          OnPayloadTransferUpdate? onPayloadTransferUpdate}) async =>
+      true;
+  @override
+  Future<void> disconnectFromEndpoint(String endpointId) async {}
 
   @override
   Future<int> sendFilePayload(String endpointId, String filePath) async {
@@ -111,8 +120,11 @@ void main() {
     nearby = _Nearby();
     native = _Native(nearby);
     remote = FakeRemoteGateway();
+    NearbyNativeTransportServiceOutgoingOffers.debugConfirmCode =
+        (code) async => true;
   });
   tearDown(() async {
+    NearbyNativeTransportServiceOutgoingOffers.debugConfirmCode = null;
     for (final transfer in native.activeTransfers.toList()) {
       await native.cancelTransfer(transfer.id);
     }
@@ -129,6 +141,16 @@ void main() {
     expect(result.execution.localLane, isFalse);
     expect(nearby.fileCalls, 0);
     expect(remote.deviceBatchCalls, 1);
+  });
+
+  test('a code the sender does not confirm sends nothing on any route',
+      () async {
+    NearbyNativeTransportServiceOutgoingOffers.debugConfirmCode =
+        (code) async => false;
+    final result = await send();
+    expect(result.execution.terminalFailure, isTrue);
+    expect(nearby.fileCalls, 0);
+    expect(remote.deviceBatchCalls, 0);
   });
 
   test('native second file throws after first was sent; no remote resend',

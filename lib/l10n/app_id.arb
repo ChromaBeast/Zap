@@ -928,6 +928,7 @@
   "ui5c29b1fb": "Teman tidak ditemukan",
   "ui1cae4d3b": "Diterima otomatis dari {p0} — transfer dimulai",
   "ui6199fa64": "Cocokkan kode ini dengan {p0} sebelum mengirim.",
+  "uiNearbyNoCode": "{p0} memakai versi Zap lama yang tidak dapat menampilkan kode, jadi Zap tidak dapat memeriksa apakah ini perangkat yang benar. Kirim hanya jika Anda yakin.",
   "ui5455f616": "Minta {p0} mengonfirmasi kode ini sebelum menerima file.",
   "ui4289de6b": "Hentikan {p0} sekarang? Data sebagian akan dihapus dan transfer tidak akan dilanjutkan.",
   "uif174705b": "Aktifkan pembaruan bilah status",

@@ -34,6 +34,7 @@ class TransferAcceptContent extends StatelessWidget {
     required this.onToggleRememberSender,
     this.rememberSenderLabel,
     this.onToggleGroup,
+    this.notice,
   });
 
   final String titleText;
@@ -55,6 +56,7 @@ class TransferAcceptContent extends StatelessWidget {
   final ValueChanged<bool> onToggleRememberSender;
   final String? rememberSenderLabel;
   final ValueChanged<AcceptDialogFileGroup>? onToggleGroup;
+  final Widget? notice;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +68,10 @@ class TransferAcceptContent extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (notice != null) ...[
+              notice!,
+              const SizedBox(height: AppTokens.space20),
+            ],
             TransferAcceptSummaryCard(
               senderLabel: senderLabel,
               summaryName: summaryName,
@@ -105,31 +111,10 @@ class TransferAcceptContent extends StatelessWidget {
             if (rememberSenderLabel != null &&
                 rememberSenderLabel!.trim().isNotEmpty) ...[
               const SizedBox(height: 14),
-              Material(
-                color: Colors.transparent,
-                child: CheckboxListTile.adaptive(
-                  value: rememberSender,
-                  onChanged: (value) => onToggleRememberSender(value ?? false),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-                  tileColor: AppTokens.cardFor(context),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppTokens.r16),
-                  ),
-                  title: Text(
-                    rememberSenderLabel!,
-                    style: AppTokens.bodyMd.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppTokens.textFor(context),
-                    ),
-                  ),
-                  subtitle: Text(
-                    AppCopy.text('uic6e4fcbf'),
-                    style: AppTokens.bodyMd
-                        .copyWith(fontSize: 12, color: subtitleColor),
-                  ),
-                ),
+              _RememberSenderTile(
+                label: rememberSenderLabel!,
+                value: rememberSender,
+                onChanged: onToggleRememberSender,
               ),
             ],
           ],
@@ -174,6 +159,50 @@ class TransferAcceptContent extends StatelessWidget {
                 onChanged: () => onToggleFile(file),
               ),
       ],
+    );
+  }
+}
+
+/// Lets later requests from this sender skip the prompt.
+class _RememberSenderTile extends StatelessWidget {
+  const _RememberSenderTile({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: CheckboxListTile.adaptive(
+        value: value,
+        onChanged: (value) => onChanged(value ?? false),
+        controlAffinity: ListTileControlAffinity.leading,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+        tileColor: AppTokens.cardFor(context),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTokens.r16),
+        ),
+        title: Text(
+          label,
+          style: AppTokens.bodyMd.copyWith(
+            fontWeight: FontWeight.w600,
+            color: AppTokens.textFor(context),
+          ),
+        ),
+        subtitle: Text(
+          AppCopy.text('uic6e4fcbf'),
+          style: AppTokens.bodyMd.copyWith(
+            fontSize: 12,
+            color: AppTokens.mutedTextFor(context),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -225,7 +254,8 @@ class _RiskyFilesWarning extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!AutoAcceptGuard.hasRiskyFile(fileOptions.map((f) => f.name))) {
+    // Files are saved under this name; the relative path only gives folders.
+    if (!AutoAcceptGuard.hasRiskyFile(fileOptions.map((file) => file.name))) {
       return const SizedBox.shrink();
     }
     return Padding(

@@ -28,7 +28,7 @@ extension NearbyNativeTransportServiceCompletion
       transferId: meta.transferId,
       fileName: meta.fileName,
       fileSize: meta.size,
-      userOrDeviceName: meta.senderDeviceId ?? 'My Device',
+      userOrDeviceName: meta.senderLabel,
       isSender: false,
       status: status,
       filePath: savedPath,
@@ -69,7 +69,7 @@ extension NearbyNativeTransportServiceCompletion
       transferId: meta.transferId,
       fileName: meta.fileName,
       fileSize: meta.size,
-      userOrDeviceName: meta.senderDeviceId ?? 'My Device',
+      userOrDeviceName: meta.senderLabel,
       isSender: false,
       status: 'failed',
     );

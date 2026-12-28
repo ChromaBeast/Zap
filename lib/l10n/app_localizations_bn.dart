@@ -3044,6 +3044,11 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String uiNearbyNoCode(String p0) {
+    return '$p0-এ Zap-এর পুরোনো সংস্করণ আছে যা কোড দেখাতে পারে না, তাই এটি সঠিক ডিভাইস কি না Zap যাচাই করতে পারছে না। নিশ্চিত হলে তবেই পাঠান।';
+  }
+
+  @override
   String ui5455f616(String p0) {
     return 'ফাইল গ্রহণের আগে $p0-কে এই কোডটি নিশ্চিত করতে বলুন।';
   }

@@ -928,6 +928,7 @@
   "ui5c29b1fb": "No se encontraron amigos",
   "ui1cae4d3b": "Aceptado automáticamente de {p0}: la transferencia está empezando",
   "ui6199fa64": "Compara este código con {p0} antes de enviar.",
+  "uiNearbyNoCode": "{p0} tiene una versión anterior de Zap que no puede mostrar un código, así que Zap no puede comprobar que sea el dispositivo correcto. Envía solo si tienes la certeza de que lo es.",
   "ui5455f616": "Pide a {p0} que confirme este código antes de recibir archivos.",
   "ui4289de6b": "¿Detener {p0} ahora? Se eliminarán los datos parciales y la transferencia no se reanudará.",
   "uif174705b": "Activar actualizaciones en la barra de estado",

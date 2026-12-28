@@ -928,6 +928,7 @@
   "ui5c29b1fb": "Arkadaş bulunamadı",
   "ui1cae4d3b": "{p0} kişisinden otomatik kabul edildi — aktarım başlıyor",
   "ui6199fa64": "Göndermeden önce bu kodu {p0} ile karşılaştırın.",
+  "uiNearbyNoCode": "{p0} kod gösteremeyen eski bir Zap sürümü kullanıyor, bu yüzden Zap bunun doğru cihaz olduğunu denetleyemiyor. Yalnızca eminseniz gönderin.",
   "ui5455f616": "Dosya almadan önce {p0} kişisinden bu kodu onaylamasını isteyin.",
   "ui4289de6b": "{p0} şimdi durdurulsun mu? Kısmi veriler silinecek ve aktarım sürdürülmeyecek.",
   "uif174705b": "Durum çubuğu güncellemelerini etkinleştir",

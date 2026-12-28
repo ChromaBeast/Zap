@@ -20,6 +20,8 @@ enum LocalIncomingRoute {
 class LocalShareAcceptPolicy {
   const LocalShareAcceptPolicy._();
 
+  /// [relativePath] is announced apart from [fileName] and can name a
+  /// different file, so both have to be safe.
   static LocalIncomingRoute route({
     required String fileName,
     required int size,
@@ -27,11 +29,13 @@ class LocalShareAcceptPolicy {
     required bool autoAcceptSameAccount,
     required bool quickAccept,
     required bool roomForAutoAccept,
+    String? relativePath,
   }) {
     final safe = AutoAcceptGuard.canAutoAccept(
-      fileNames: [fileName],
-      totalBytes: size,
-    );
+          fileNames: [fileName],
+          totalBytes: size,
+        ) &&
+        !AutoAcceptGuard.isRiskyFileName(relativePath ?? '');
     if (!safe) return LocalIncomingRoute.prompt;
     if (roomForAutoAccept && autoPlanAccepts) {
       return LocalIncomingRoute.autoPlan;

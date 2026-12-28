@@ -50,6 +50,7 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       autoAcceptSameAccount: receivePrefs.autoAcceptSameAccount,
       quickAccept: false,
       roomForAutoAccept: initialHealth.writable && initialHealth.enoughSpace,
+      relativePath: relativePath,
     );
     if (route == LocalIncomingRoute.autoPlan) {
       if (_startAcceptedDownload(receivePrefs, effectiveInitialDirectory,
@@ -226,6 +227,7 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
           autoAcceptSameAccount: false,
           quickAccept: receivePrefs.quickAccept,
           roomForAutoAccept: false,
+          relativePath: incoming.relativePath,
         ) ==
         LocalIncomingRoute.quick;
     if (quick) {
@@ -289,5 +291,7 @@ class _LocalIncomingFile {
   final int size;
   final String transferId;
   final String? transferSessionId;
+
+  /// Where the sender wants the file, which may name it differently.
   final String? relativePath;
 }

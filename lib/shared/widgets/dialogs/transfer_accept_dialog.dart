@@ -33,6 +33,7 @@ class TransferAcceptDialog extends StatefulWidget {
     this.dismissWhen,
     this.dismissedMessage,
     this.onDeclined,
+    this.notice,
   });
 
   final String titleText;
@@ -57,6 +58,9 @@ class TransferAcceptDialog extends StatefulWidget {
   /// explicit decline from a dismissal (both resolve to a null decision).
   final VoidCallback? onDeclined;
 
+  /// Shown above the offer, e.g. the code to compare with the sender.
+  final Widget? notice;
+
   /// Shows the [dismissWhen] toast; replaceable so tests can observe it.
   @visibleForTesting
   static void Function(String message) showDismissedToast = AppToast.info;
@@ -75,6 +79,7 @@ class TransferAcceptDialog extends StatefulWidget {
     Future<void>? dismissWhen,
     String? dismissedMessage,
     VoidCallback? onDeclined,
+    Widget? notice,
   }) {
     return Zap.dialog<TransferAcceptDecision>(
       TransferAcceptDialog(
@@ -91,6 +96,7 @@ class TransferAcceptDialog extends StatefulWidget {
         dismissWhen: dismissWhen,
         dismissedMessage: dismissedMessage,
         onDeclined: onDeclined,
+        notice: notice,
       ),
       barrierDismissible: false,
     );
@@ -213,6 +219,7 @@ class _TransferAcceptDialogState extends State<TransferAcceptDialog> {
     return AppConfirmDialog(
       titleText: widget.titleText,
       content: TransferAcceptContent(
+        notice: widget.notice,
         titleText: widget.titleText,
         senderLabel: widget.senderLabel,
         summaryName: widget.summaryName,

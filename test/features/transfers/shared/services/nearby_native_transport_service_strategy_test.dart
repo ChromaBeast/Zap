@@ -101,9 +101,16 @@ class _Nearby extends Fake implements Nearby {
     required void Function(String, Status) onConnectionResult,
     required void Function(String) onDisconnected,
   }) async {
+    onConnectionInitiated(endpointId, ConnectionInfo('Peer', 'tok', false));
     onConnectionResult(endpointId, Status.CONNECTED);
     return true;
   }
+
+  @override
+  Future<bool> acceptConnection(String endpointId,
+          {required OnPayloadReceived onPayLoadRecieved,
+          OnPayloadTransferUpdate? onPayloadTransferUpdate}) async =>
+      true;
 
   @override
   Future<int> sendFilePayload(String endpointId, String filePath) async => 1;
@@ -140,8 +147,15 @@ Future<void> _pump() => Future<void>.delayed(Duration.zero);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUp(Zap.reset);
-  tearDown(Zap.reset);
+  setUp(() async {
+    await Zap.reset();
+    NearbyNativeTransportServiceOutgoingOffers.debugConfirmCode =
+        (code) async => true;
+  });
+  tearDown(() async {
+    NearbyNativeTransportServiceOutgoingOffers.debugConfirmCode = null;
+    await Zap.reset();
+  });
 
   group('resolveNearbyStrategy', () {
     test('default is unchanged and ignores empty or unknown names', () {

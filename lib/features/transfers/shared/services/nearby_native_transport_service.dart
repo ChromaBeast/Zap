@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' show Random, max;
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -14,10 +15,12 @@ import 'package:zap/features/auth/services/auth/auth_service.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_file_copier.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_payload_message.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_strategy.dart';
+import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_presence_limits.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/cancel/transfer_cancel_router.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/receive/sender_label.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transport_transfer_support.dart';
 import 'package:zap/shared/models/active_transfer.dart';
 import 'package:zap/shared/models/device_model.dart';
@@ -27,8 +30,9 @@ import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/services/system/history/history_file_actions_service.dart';
 import 'package:zap/shared/services/system/permission/service/nearby_permissions.dart';
 import 'package:zap/shared/services/system/storage/storage_health_service.dart';
+import 'package:zap/shared/utils/file_size_formatter.dart';
 import 'package:zap/shared/utils/transfer_checksum.dart';
-import 'package:zap/shared/utils/transfer_string_utils.dart';
+import 'package:zap/shared/widgets/dialogs/nearby_code_dialog.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 
@@ -38,6 +42,9 @@ part 'nearby_native_transport_service_connection.dart';
 part 'nearby_native_transport_service_payload.dart';
 part 'nearby_native_transport_service_peers.dart';
 part 'nearby_native_transport_service_incoming_accept.dart';
+part 'nearby_native_transport_service_incoming_offers.dart';
+part 'nearby_native_transport_service_incoming_drop.dart';
+part 'nearby_native_transport_service_outgoing_offers.dart';
 part 'nearby_native_transport_service_transfer_updates.dart';
 part 'nearby_native_transport_service_completion.dart';
 part 'nearby_native_transport_service_persistence.dart';
@@ -91,13 +98,9 @@ class NearbyNativeTransportService extends AppResource {
   final Map<String, Completer<bool>> _connectionWaiters = {};
   final Map<int, _OutgoingNearbyTransfer> _outgoingTransfers = {};
   final Map<int, _IncomingNearbyMeta> _incomingMetas = {};
-  final Map<String, _AcceptedIncomingNearbyTransfer> _approvedEndpoints = {};
-
-  /// Open accept dialogs by payload id, closed when the payload is abandoned.
-  final Map<int, TransferOfferWatch> _pendingAcceptOffers = {};
-  final Map<int, String> _incomingUris = {};
-  final Set<int> _incomingCompletedPayloads = <int>{};
+  final Map<int, _IncomingNearbyFile> _incomingFiles = {};
   final Set<int> _finalizingPayloads = <int>{};
+  final _offers = _NearbyOfferState();
 
   StreamSubscription<User?>? _authSub;
   bool _started = false;
@@ -144,10 +147,9 @@ class NearbyNativeTransportService extends AppResource {
       final deviceId = _deviceService.currentDeviceId;
       if (user == null || deviceId == null || deviceId.isEmpty) return;
       if (!await _ensurePermissions()) return;
+      _radio.tag = null;
       final endpointName = _endpointNameFor(
-        uid: user.uid,
-        deviceId: deviceId,
-        displayName: user.displayName ?? user.email?.split('@').first ?? 'Zap',
+        displayName: user.displayName,
       );
       try {
         await _startRadios(endpointName);
@@ -172,13 +174,17 @@ class NearbyNativeTransportService extends AppResource {
     try {
       await _nearby.stopDiscovery();
     } catch (_) {}
+    _dropAllIncoming();
+    _connectedEndpoints.toList().forEach(_forgetLink);
+    _offers.linkCodes.clear();
     _peerCache.clear();
     _connectedEndpoints.clear();
     _radio.payloadClocks.clear();
     nearbyPeers.clear();
   }
 
-  /// Resolves a discovered peer for [deviceId], waiting up to [timeout].
+  /// Resolves a discovered peer that claims [deviceId], waiting up to
+  /// [timeout]. The claim is unproven: never send to the result unasked.
   /// Without an explicit [timeout] this only peeks briefly (300 ms), so a
   /// send to a peer that is not in range falls through to the next transport
   /// without stalling.
@@ -202,23 +208,21 @@ class NearbyNativeTransportService extends AppResource {
 
   Future<void> _sendNativeFile(
     LocalNearbyPeer peer,
-    ShareableFile file, {
-    required String filePath,
-    required int index,
+    _PlannedNearbyFile planned, {
     required int total,
     required bool deferHash,
     required String myUid,
     required NearbySendAttempt attempt,
   }) async {
+    final file = planned.file;
+    final transferId = planned.transferId;
     // Peers that take a deferred checksum get it after the payload has
     // started; older peers still need it in file_meta, so hash first.
     final checksum =
         deferHash ? null : await TransferChecksum.sha256ForShareableFile(file);
     // Submission may send bytes even if the platform call later throws.
     attempt.payloadAttempted();
-    final payloadId = await _nearby.sendFilePayload(peer.address, filePath);
-    final transferId =
-        'nearby_native_${DateTime.now().microsecondsSinceEpoch}_$index';
+    final payloadId = await _nearby.sendFilePayload(peer.address, planned.path);
     _outgoingTransfers[payloadId] = _OutgoingNearbyTransfer(
       transferId: transferId,
       payloadId: payloadId,
@@ -236,7 +240,7 @@ class NearbyNativeTransportService extends AppResource {
       isDownload: false,
       phase: TransferUiPhase.transferring,
       targetLabel: peer.displayName,
-      batchIndex: index + 1,
+      batchIndex: planned.index + 1,
       batchCount: total,
       detail: AppCopy.text('ui9dadb872'),
     ));
@@ -267,6 +271,9 @@ class NearbyNativeTransportService extends AppResource {
     if (deferHash) _queueDigest(peer.address, payloadId, file);
   }
 
+  /// Connects to [peer] and sends [files] once the sender has confirmed the
+  /// link's code and the receiver has accepted them. The peer's uid and name
+  /// are only claims, so the confirmation is never skipped.
   Future<bool> sendFilesToPeer(
     LocalNearbyPeer peer,
     List<ShareableFile> files, {
@@ -281,39 +288,39 @@ class NearbyNativeTransportService extends AppResource {
       if (!await _ensureConnected(peer)) {
         return false;
       }
-      final deferHash =
-          files.isNotEmpty && await _peerTakesDeferredHash(peer.address);
-      var started = false;
-      var unreadable = 0;
-      for (var index = 0; index < files.length; index += 1) {
-        final file = files[index];
-        final filePath = file.path;
-        if (filePath == null || filePath.isEmpty) {
-          unreadable += 1;
+      final planned = _planFiles(files);
+      if (planned.isEmpty) {
+        if (!silentFailure) {
+          Zap.log('NearbyNativeTransport: no readable files to send');
+        }
+        return false;
+      }
+      final clearance = await _clearToSend(peer, planned, myUid: myUid);
+      attempt.receiverAccepted();
+      for (final file in planned) {
+        if (!clearance.accepted.contains(file.transferId)) {
+          await _recordSkippedByReceiver(peer, file);
           continue;
         }
         await _sendNativeFile(
           peer,
           file,
-          filePath: filePath,
-          index: index,
           total: files.length,
-          deferHash: deferHash,
+          deferHash: clearance.deferHash,
           myUid: myUid,
           attempt: attempt,
         );
-        started = true;
       }
-      if (started && unreadable > 0) {
+      final unreadable = files.length - planned.length;
+      if (unreadable > 0) {
         AppToast.error(
           'Some files were not sent',
           detail: '$unreadable file(s) could not be read from this device.',
         );
       }
-      if (!started && !silentFailure) {
-        Zap.log('NearbyNativeTransport: no readable files to send');
-      }
-      return started;
+      return true;
+    } on NearbySendFailure {
+      rethrow;
     } catch (error) {
       throw NearbySendFailure(attempt.failure(error));
     }

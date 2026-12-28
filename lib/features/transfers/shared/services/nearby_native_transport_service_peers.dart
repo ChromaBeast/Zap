@@ -44,10 +44,18 @@ extension NearbyNativeTransportServicePeers on NearbyNativeTransportService {
   LocalNearbyPeer? _peerFromEndpoint(String endpointId, String endpointName) {
     final parts = endpointName.split('|');
     if (parts.length < 3) return null;
+    // Older versions put their account and device ids here. Anyone can copy
+    // them, so they never prove who the peer is.
+    final uid = OfflineNearbyPresenceLimits.boundedString(
+        parts[0], OfflineNearbyPresenceLimits.maxIdLength);
+    final deviceId = OfflineNearbyPresenceLimits.boundedString(
+        parts[1], OfflineNearbyPresenceLimits.maxIdLength);
+    if (uid == null || deviceId == null) return null;
     return LocalNearbyPeer(
-      uid: parts[0],
-      deviceId: parts[1],
-      displayName: parts.sublist(2).join('|'),
+      uid: uid,
+      deviceId: deviceId,
+      displayName: sanitizeSenderLabel(parts.sublist(2).join('|'),
+          senderId: endpointId),
       publicKey: 'nearby-native',
       expiresAt: DateTime.now().add(const Duration(minutes: 5)),
       address: endpointId,
@@ -56,13 +64,17 @@ extension NearbyNativeTransportServicePeers on NearbyNativeTransportService {
     );
   }
 
-  String _endpointNameFor({
-    required String uid,
-    required String deviceId,
-    required String displayName,
-  }) {
-    final safeName = displayName.replaceAll('|', '/').trim();
-    return '$uid|$deviceId|${safeName.isEmpty ? 'Zap' : safeName}';
+  /// Every device in radio range reads this name, so it carries a random tag
+  /// where older versions put the account and device ids, and never the email.
+  String _endpointNameFor({required String? displayName}) {
+    const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    final random = Random.secure();
+    final tag = _radio.tag ??= List.generate(
+        12, (_) => alphabet[random.nextInt(alphabet.length)]).join();
+    // Nearby allows about 130 bytes for the whole name.
+    final name = sanitizeSenderLabel(displayName?.replaceAll('|', '/'),
+        maxLength: 24, fallback: 'Zap');
+    return '$tag|$tag|$name';
   }
 
   void _refreshPeers() {
