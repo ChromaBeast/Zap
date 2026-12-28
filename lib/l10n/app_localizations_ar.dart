@@ -3025,6 +3025,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String uiNearbyNoCode(String p0) {
+    return 'يستخدم $p0 إصدارًا أقدم من Zap لا يمكنه عرض رمز، لذلك لا يستطيع Zap التحقق من أنه الجهاز الصحيح. لا ترسل إلا إذا كنت متأكدًا.';
+  }
+
+  @override
   String ui5455f616(String p0) {
     return 'اطلب من $p0 تأكيد هذا الرمز قبل استلام الملفات.';
   }

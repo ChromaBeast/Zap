@@ -5689,6 +5689,12 @@ abstract class AppLocalizations {
   /// **'Compare this code with {p0} before sending.'**
   String ui6199fa64(String p0);
 
+  /// No description provided for @uiNearbyNoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'{p0} has an older version of Zap that cannot show a code, so Zap cannot check that it is the right device. Send only if you are sure.'**
+  String uiNearbyNoCode(String p0);
+
   /// No description provided for @ui5455f616.
   ///
   /// In en, this message translates to:

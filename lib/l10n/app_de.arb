@@ -928,6 +928,7 @@
   "ui5c29b1fb": "Keine Freunde gefunden",
   "ui1cae4d3b": "Automatisch von {p0} angenommen – Übertragung startet",
   "ui6199fa64": "Vergleiche diesen Code vor dem Senden mit {p0}.",
+  "uiNearbyNoCode": "{p0} nutzt eine ältere Zap-Version, die keinen Code anzeigen kann. Zap kann daher nicht prüfen, ob es das richtige Gerät ist. Sende nur, wenn du sicher bist.",
   "ui5455f616": "Bitte {p0}, diesen Code zu bestätigen, bevor du Dateien empfängst.",
   "ui4289de6b": "{p0} jetzt stoppen? Teildaten werden entfernt und die Übertragung wird nicht fortgesetzt.",
   "uif174705b": "Statusleisten-Updates aktivieren",

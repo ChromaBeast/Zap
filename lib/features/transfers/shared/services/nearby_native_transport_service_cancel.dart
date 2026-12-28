@@ -36,13 +36,12 @@ extension NearbyNativeTransportCancel on NearbyNativeTransportService {
         final payloadId = entry.key;
         Zap.log(
             'NearbyNativeTransport: cancelling incoming payloadId=$payloadId');
-        try {
-          await _nearby.cancelPayload(payloadId);
-        } catch (e) {
-          Zap.log('NearbyNativeTransport: cancelPayload failed: $e');
+        final endpointId = entry.value.endpointId;
+        _forgetMeta(payloadId);
+        // A save in progress notices the cancel and cleans up itself.
+        if (!_finalizingPayloads.contains(payloadId)) {
+          await _dropPayload(payloadId, endpointId);
         }
-        _incomingMetas.remove(payloadId);
-        _releaseDigestWait(payloadId);
         TransportTransferSupport.releaseTransfers(
             activeTransfers.where((item) => item.id == transferId));
         return;

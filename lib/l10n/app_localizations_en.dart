@@ -3032,6 +3032,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String uiNearbyNoCode(String p0) {
+    return '$p0 has an older version of Zap that cannot show a code, so Zap cannot check that it is the right device. Send only if you are sure.';
+  }
+
+  @override
   String ui5455f616(String p0) {
     return 'Ask $p0 to confirm this code before receiving files.';
   }

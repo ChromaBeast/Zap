@@ -30,8 +30,9 @@ extension NearbyNativeTransportServiceDigest on NearbyNativeTransportService {
     if (waiter != null && !waiter.isCompleted) waiter.complete();
   }
 
-  /// Waits briefly for the peer's hello; builds without it never send one.
-  Future<bool> _peerTakesDeferredHash(String endpointId) async {
+  /// What the peer's hello lists. Waits briefly for it; builds without it
+  /// never send one and list nothing.
+  Future<Set<String>> _peerCapabilities(String endpointId) async {
     if (!_digest.peerCaps.containsKey(endpointId)) {
       final waiter =
           _digest.helloWaiters.putIfAbsent(endpointId, Completer<void>.new);
@@ -40,8 +41,7 @@ extension NearbyNativeTransportServiceDigest on NearbyNativeTransportService {
       // A hello that arrives later still replaces this empty set.
       _digest.peerCaps.putIfAbsent(endpointId, () => <String>{});
     }
-    return _digest.peerCaps[endpointId]!
-        .contains(NearbyNativeProtocol.deferredHashCap);
+    return _digest.peerCaps[endpointId] ?? const <String>{};
   }
 
   /// Hashes [file] alongside its payload, then sends the digest. Hashes are

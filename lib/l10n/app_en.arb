@@ -1512,6 +1512,14 @@
       }
     }
   },
+  "uiNearbyNoCode": "{p0} has an older version of Zap that cannot show a code, so Zap cannot check that it is the right device. Send only if you are sure.",
+  "@uiNearbyNoCode": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
   "ui5455f616": "Ask {p0} to confirm this code before receiving files.",
   "@ui5455f616": {
     "placeholders": {

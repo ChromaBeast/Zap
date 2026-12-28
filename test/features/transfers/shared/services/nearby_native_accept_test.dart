@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nearby_connections/nearby_connections.dart';
+import 'package:zap/features/transfers/shared/services/nearby_native_payload_message.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_transport_service.dart';
-import 'package:zap/shared/state/zap.dart';
+import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
 
 import 'nearby_native_hash_harness.dart';
 
@@ -13,92 +15,257 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory dir;
   late FakeNearby nearby;
+  late FakeCopier copier;
   late TestNative native;
-  late List<String> prompts;
+  late List<List<String>> prompts;
+  late List<String?> codes;
   final content = List<int>.generate(2048, (i) => i % 251);
+
+  void connect() =>
+      nearby.initiated(peerId, ConnectionInfo('Peer', 'A1B2C', true));
 
   setUp(() async {
     dir = await setUpReceiver();
     nearby = FakeNearby();
-    native = TestNative(nearby, fileCopier: FakeCopier());
-    prompts = <String>[];
+    copier = FakeCopier();
+    native = TestNative(
+      nearby,
+      fileCopier: copier,
+      timings: const NearbyNativeTimings(
+        promptGather: Duration(milliseconds: 20),
+        fileMeta: Duration(milliseconds: 60),
+      ),
+    );
+    prompts = [];
+    codes = [];
     final accept =
         NearbyNativeTransportServiceIncomingAccept.debugAcceptPrompt!;
-    NearbyNativeTransportServiceIncomingAccept.debugAcceptPrompt = (file) {
-      prompts.add(file.name);
-      return accept(file);
+    NearbyNativeTransportServiceIncomingAccept.debugAcceptPrompt =
+        (files, code) {
+      prompts.add([for (final file in files) file.name]);
+      codes.add(code);
+      return accept(files, code);
     };
     await native.start();
-    nearby.initiated(peerId, ConnectionInfo('Peer', 'tok', true));
+    connect();
   });
-  tearDown(() async {
-    NearbyNativeTransportServiceIncomingAccept.debugAcceptPrompt = null;
-    await Zap.reset();
-    if (await dir.exists()) await dir.delete(recursive: true);
-  });
+  tearDown(() => tearDownReceiver(dir));
+
+  void decline() {
+    NearbyNativeTransportServiceIncomingAccept.debugAcceptPrompt =
+        (files, code) async {
+      prompts.add([for (final file in files) file.name]);
+      return null;
+    };
+  }
+
+  String payload(String name) =>
+      (File('${dir.path}/$name.tmp')..writeAsBytesSync(content)).path;
+
+  Map<String, dynamic> meta(int payloadId, String name,
+          {String senderUid = 'me', String? relativePath, int? size}) =>
+      {
+        'type': 'file_meta',
+        'payloadId': payloadId,
+        'transferId': 'tid-$payloadId',
+        'fileName': name,
+        if (relativePath != null) 'relativePath': relativePath,
+        'size': size ?? content.length,
+        'sha256': sha256Hex(content),
+        'senderUid': senderUid,
+      };
+
+  Future<Map<String, dynamic>> result(int payloadId) =>
+      waitFor(() => nearby
+          .sentOfType('file_result')
+          .where((m) => m['payloadId'] == payloadId)
+          .firstOrNull);
 
   Future<Map<String, dynamic>> receive(int payloadId, String name,
-      {String senderUid = 'me'}) async {
-    final uri = (File('${dir.path}/$name.tmp')..writeAsBytesSync(content)).path;
-    await nearby.deliver({
-      'type': 'file_meta',
-      'payloadId': payloadId,
-      'transferId': 'tid-$payloadId',
-      'fileName': name,
-      'size': content.length,
-      'sha256': sha256Hex(content),
-      'senderUid': senderUid,
-      'senderDeviceId': 'peer-device',
-    });
-    await nearby.deliverFile(payloadId, uri, content.length);
-    return waitFor(() => nearby
-        .sentOfType('file_result')
-        .where((m) => m['payloadId'] == payloadId)
-        .firstOrNull);
+      {String senderUid = 'me', String? relativePath, int? size}) async {
+    await nearby.deliver(meta(payloadId, name,
+        senderUid: senderUid, relativePath: relativePath, size: size));
+    await nearby.deliverFile(payloadId, payload(name), content.length);
+    return result(payloadId);
   }
 
   File saved(String name) => File('${dir.path}/inbox/$name');
 
-  test('claiming this account still asks before saving', () async {
-    final result = await receive(7, 'first.bin');
+  Future<Map<String, dynamic>> offer(List<Map<String, dynamic>> files,
+      {String senderUid = 'me'}) async {
+    for (final message in NearbyNativeProtocol.offerMessages('offer-1', files,
+        senderUid: senderUid)) {
+      await nearby.deliver(message);
+    }
+    return waitFor(
+        () => nearby.sentOfType(NearbyNativeProtocol.offerAnswer).firstOrNull);
+  }
 
-    expect(prompts, ['first.bin']);
-    expect(result['status'], 'completed');
-    expect(saved('first.bin').existsSync(), isTrue);
+  Map<String, dynamic> offered(int payloadId, String name) => {
+        'transferId': 'tid-$payloadId',
+        'fileName': name,
+        'size': content.length,
+      };
+
+  group('a file without an offer', () {
+    test('claiming this account still asks before saving', () async {
+      final sent = await receive(7, 'first.bin');
+
+      expect(prompts, [
+        ['first.bin']
+      ]);
+      expect(codes, [null]);
+      expect(sent['status'], 'completed');
+      expect(saved('first.bin').existsSync(), isTrue);
+    });
+
+    test('a declined prompt keeps nothing and shows no transfer', () async {
+      decline();
+      final sent = await receive(7, 'unwanted.bin');
+
+      expect(prompts, [
+        ['unwanted.bin']
+      ]);
+      expect(sent['status'], 'failed');
+      await waitFor(() => copier.discarded.isNotEmpty ? true : null);
+      expect(saved('unwanted.bin').existsSync(), isFalse);
+      expect(native.activeTransfers, isEmpty);
+    });
+
+    test('declining while it is still arriving cancels the payload', () async {
+      decline();
+      await nearby.deliver(meta(7, 'slow.bin'));
+      nearby.received!(peerId,
+          Payload(id: 7, type: PayloadType.FILE, uri: payload('slow.bin')));
+      expect((await result(7))['status'], 'failed');
+      await waitFor(() => nearby.cancelled.contains(7) ? true : null);
+      nearby.updates!(
+          peerId,
+          PayloadTransferUpdate(
+              id: 7,
+              bytesTransferred: 10,
+              totalBytes: content.length,
+              status: PayloadStatus.CANCELED));
+      await waitFor(() => copier.discarded.isNotEmpty ? true : null);
+      expect(native.activeTransfers, isEmpty);
+    });
+
+    test('a sender that is not this account or a friend is refused unasked',
+        () async {
+      final sent = await receive(7, 'stranger.bin', senderUid: 'stranger');
+
+      expect(prompts, isEmpty);
+      expect(sent['status'], 'failed');
+      expect(saved('stranger.bin').existsSync(), isFalse);
+      expect(native.activeTransfers, isEmpty);
+    });
+
+    test('files that arrive together share a prompt, later ones ask again',
+        () async {
+      await nearby.deliver(meta(7, 'a.bin'));
+      await nearby.deliver(meta(8, 'b.bin'));
+      await nearby.deliverFile(7, payload('a.bin'), content.length);
+      await nearby.deliverFile(8, payload('b.bin'), content.length);
+      expect((await result(7))['status'], 'completed');
+      expect((await result(8))['status'], 'completed');
+      expect(prompts, [
+        ['a.bin', 'b.bin']
+      ]);
+
+      await receive(9, 'c.bin');
+      expect(prompts.last, ['c.bin']);
+    });
+
+    test('the prompt names the file as it will be saved', () async {
+      await receive(7, 'photo.jpg', relativePath: 'trip/update.apk');
+      expect(prompts, [
+        ['update.apk']
+      ]);
+      expect(saved('trip/update.apk').existsSync(), isTrue);
+    });
+
+    test('more bytes than announced are refused', () async {
+      final sent = await receive(7, 'big.bin', size: 100);
+      expect(sent['status'], 'failed');
+      expect(saved('big.bin').existsSync(), isFalse);
+    });
   });
 
-  test('a declined prompt keeps nothing', () async {
-    NearbyNativeTransportServiceIncomingAccept.debugAcceptPrompt =
-        (file) async {
-      prompts.add(file.name);
-      return null;
-    };
-
-    final result = await receive(7, 'unwanted.bin');
-
-    expect(prompts, ['unwanted.bin']);
-    expect(result['status'], isNot('completed'));
-    expect(saved('unwanted.bin').existsSync(), isFalse);
-  });
-
-  test('a sender that is not this account or a friend is refused unasked',
-      () async {
-    final result = await receive(7, 'stranger.bin', senderUid: 'stranger');
-
-    expect(prompts, isEmpty);
-    expect(result['status'], isNot('completed'));
-    expect(saved('stranger.bin').existsSync(), isFalse);
-  });
-
-  test('one approval covers the rest of that connection only', () async {
-    await receive(7, 'a.bin');
-    await receive(8, 'b.bin');
-    expect(prompts, ['a.bin']);
-    expect(saved('b.bin').existsSync(), isTrue);
-
+  test('a payload nobody announces is cancelled and deleted', () async {
+    nearby.received!(peerId,
+        Payload(id: 5, type: PayloadType.FILE, uri: payload('orphan')));
+    await waitFor(() => nearby.cancelled.contains(5) ? true : null);
     nearby.disconnect(peerId);
-    nearby.initiated(peerId, ConnectionInfo('Peer', 'tok', true));
-    await receive(9, 'c.bin');
-    expect(prompts, ['a.bin', 'c.bin']);
+    await waitFor(() => copier.discarded.isNotEmpty ? true : null);
+    expect(prompts, isEmpty);
+  });
+
+  group('an offer', () {
+    test('asks once with the code, before any file arrives', () async {
+      final answer = await offer([offered(7, 'a.bin'), offered(8, 'b.bin')]);
+      expect(answer['accepted'], ['tid-7', 'tid-8']);
+      expect(prompts, [
+        ['a.bin', 'b.bin']
+      ]);
+      expect(codes, ['A1B2C']);
+
+      expect((await receive(7, 'a.bin'))['status'], 'completed');
+      expect((await receive(8, 'b.bin'))['status'], 'completed');
+      expect(prompts, hasLength(1));
+    });
+
+    test('covers only the files it listed', () async {
+      await offer([offered(7, 'a.bin')]);
+      await receive(7, 'other.bin');
+      expect(prompts, [
+        ['a.bin'],
+        ['other.bin']
+      ]);
+      // The approval was for the listed file and only for one use of it.
+      await receive(9, 'late.bin');
+      expect(prompts, hasLength(3));
+    });
+
+    test('that is declined takes nothing', () async {
+      decline();
+      final answer = await offer([offered(7, 'a.bin')]);
+      expect(answer['accepted'], isEmpty);
+    });
+
+    test('from a stranger is declined unasked', () async {
+      final answer =
+          await offer([offered(7, 'a.bin')], senderUid: 'stranger');
+      expect(answer['accepted'], isEmpty);
+      expect(prompts, isEmpty);
+    });
+
+    test('approved files do not outlive the connection', () async {
+      await offer([offered(7, 'a.bin')]);
+      nearby.disconnect(peerId);
+      connect();
+      await receive(7, 'a.bin');
+      expect(prompts, hasLength(2));
+    });
+
+    test('withdrawn while the prompt is open approves nothing', () async {
+      final answer = Completer<TransferAcceptDecision?>();
+      NearbyNativeTransportServiceIncomingAccept.debugAcceptPrompt =
+          (files, code) => answer.future;
+      await nearby.deliver(NearbyNativeProtocol.offerMessages(
+          'offer-1', [offered(7, 'a.bin')],
+          senderUid: 'me').single);
+      await nearby.deliver(NearbyNativeProtocol.offerCancelMessage('offer-1'));
+      answer.complete(null);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(nearby.sentOfType(NearbyNativeProtocol.offerAnswer), isEmpty);
+    });
+  });
+
+  test('the public name carries no account or device id', () {
+    expect(nearby.advertisedName, endsWith('|Me'));
+    final parts = nearby.advertisedName.split('|');
+    expect(parts, hasLength(3));
+    expect(parts.take(2), isNot(contains('me')));
+    expect(parts.take(2), isNot(contains('this-device')));
   });
 }

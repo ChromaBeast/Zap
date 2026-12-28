@@ -7,7 +7,7 @@ extension NearbyNativeTransportServiceConnection
     if (peer == null) {
       return;
     }
-    _peerCache[id] = peer;
+    OfflineNearbyPresenceLimits.insertCapped(_peerCache, id, peer);
     _refreshPeers();
   }
 
@@ -24,16 +24,26 @@ extension NearbyNativeTransportServiceConnection
       unawaited(_nearby.rejectConnection(id));
       return;
     }
-    _peerCache[id] ??= LocalNearbyPeer(
-      uid: '',
-      displayName: 'Nearby Device',
-      deviceId: '',
-      publicKey: 'nearby-native',
-      expiresAt: DateTime.now().add(const Duration(minutes: 5)),
-      address: id,
-      port: 0,
-      visibility: 'nearby',
-    );
+    final code = info.authenticationToken.trim();
+    // The plugin reports a missing token as '-1'.
+    if (code.isEmpty || code == '-1') {
+      _offers.linkCodes.remove(id);
+    } else {
+      _offers.linkCodes[id] = code;
+    }
+    _peerCache[id] ??= _peerFromEndpoint(id, info.endpointName) ??
+        LocalNearbyPeer(
+          uid: '',
+          displayName: sanitizeSenderLabel(
+              AppCopy.text('uiTargetNearbyDevice'),
+              senderId: id),
+          deviceId: '',
+          publicKey: 'nearby-native',
+          expiresAt: DateTime.now().add(const Duration(minutes: 5)),
+          address: id,
+          port: 0,
+          visibility: 'nearby',
+        );
     _nearby.acceptConnection(
       id,
       onPayLoadRecieved: _onPayloadReceived,
@@ -51,14 +61,14 @@ extension NearbyNativeTransportServiceConnection
       return;
     }
     _connectedEndpoints.remove(id);
+    _offers.linkCodes.remove(id);
     _connectionWaiters.remove(id)?.complete(false);
     unawaited(_resumeRadios());
   }
 
   void _onDisconnected(String id) {
     _connectedEndpoints.remove(id);
-    _approvedEndpoints.remove(id);
-    _forgetEndpointDigests(id);
+    _forgetLink(id);
     unawaited(_resumeRadios());
     // Transfers that were still in flight on this endpoint can no longer finish.
     for (final entry in _outgoingTransfers.entries
@@ -68,15 +78,7 @@ extension NearbyNativeTransportServiceConnection
       unawaited(_failOutgoing(
           entry.value, 'The connection to the other device was lost.'));
     }
-    // A fully received file may still be waiting for the user to accept it.
-    for (final meta in _incomingMetas.values
-        .where((meta) =>
-            meta.endpointId == id &&
-            !_incomingCompletedPayloads.contains(meta.payloadId))
-        .toList()) {
-      unawaited(_abandonIncoming(
-          meta.payloadId, 'The connection to the other device was lost.'));
-    }
+    _dropIncomingFrom(id);
   }
 
   Future<bool> _ensureConnected(LocalNearbyPeer peer) async {
@@ -93,12 +95,7 @@ extension NearbyNativeTransportServiceConnection
       try {
         await _nearby.requestConnection(
           _endpointNameFor(
-            uid: _authService.currentUser!.uid,
-            deviceId: _deviceService.currentDeviceId ?? 'unknown',
-            displayName: _authService.currentUser!.displayName ??
-                _authService.currentUser!.email?.split('@').first ??
-                'Zap',
-          ),
+              displayName: _authService.currentUser?.displayName),
           peer.address,
           onConnectionInitiated: _onConnectionInitiated,
           onConnectionResult: _onConnectionResult,

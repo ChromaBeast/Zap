@@ -2951,6 +2951,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String uiNearbyNoCode(String p0) {
+    return '$p0 使用的 Zap 版本较旧，无法显示验证码，因此 Zap 无法确认它是否是正确的设备。请仅在确定时发送。';
+  }
+
+  @override
   String ui5455f616(String p0) {
     return '接收文件前请让 $p0 确认此码。';
   }

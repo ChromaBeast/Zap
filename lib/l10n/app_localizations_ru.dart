@@ -3063,6 +3063,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String uiNearbyNoCode(String p0) {
+    return 'На устройстве $p0 установлена старая версия Zap, которая не может показать код, поэтому Zap не может проверить, то ли это устройство. Отправляйте, только если уверены.';
+  }
+
+  @override
   String ui5455f616(String p0) {
     return 'Попросите $p0 подтвердить этот код, прежде чем получать файлы.';
   }

@@ -29,6 +29,7 @@ final _peer = LocalNearbyPeer(
 const _fast = NearbyNativeTimings(
   hello: Duration(milliseconds: 30),
   digestFloor: Duration(milliseconds: 200),
+  promptGather: Duration(milliseconds: 20),
 );
 
 void main() {
@@ -46,10 +47,7 @@ void main() {
     copier = FakeCopier();
     native = TestNative(nearby, fileCopier: copier, timings: _fast);
   });
-  tearDown(() async {
-    await Zap.reset();
-    if (await dir.exists()) await dir.delete(recursive: true);
-  });
+  tearDown(() => tearDownReceiver(dir));
 
   Future<ShareableFile> outgoingFile() async {
     final file = File('${dir.path}/out.bin')..writeAsBytesSync(content);
@@ -70,7 +68,7 @@ void main() {
       expect(sentDigest,
           {'type': 'file_digest', 'payloadId': 7, 'sha256': digest});
       expect(nearby.events.where((e) => e != 'hello'),
-          ['file', 'file_meta', 'file_digest']);
+          ['offer', 'file', 'file_meta', 'file_digest']);
     });
 
     test('keeps sha256 in file_meta for a peer without the hello', () async {
@@ -180,7 +178,7 @@ void main() {
       await nearby.deliver(meta(deferred: true));
       await nearby.deliverFile(7, uri, content.length);
       await waitFor(() => copier.calls == 1 ? true : null);
-      await native.cancelTransfer('tid-7');
+      await native.cancelTransfer(localId('tid-7'));
       await nearby.deliver(NearbyNativeProtocol.digestMessage(7, digest));
       final sent = await result();
       expect(sent['status'], 'failed');
@@ -188,7 +186,7 @@ void main() {
       expect(saved().existsSync(), isFalse);
       expect(
           native.activeTransfers
-              .where((t) => t.id == 'tid-7')
+              .where((t) => t.id == localId('tid-7'))
               .map((t) => t.phase),
           isNot(contains(TransferUiPhase.failed)));
     });
@@ -200,14 +198,14 @@ void main() {
       await nearby.deliver(meta(sha: digest));
       await nearby.deliverFile(7, uri, content.length);
       await waitFor(() => copier.calls == 1 ? true : null);
-      await native.cancelTransfer('tid-7');
+      await native.cancelTransfer(localId('tid-7'));
       copier.gate!.complete();
       final sent = await result();
       expect(sent['status'], 'failed');
       expect(sent['detail'], contains('cancelled'));
       expect(
           native.activeTransfers
-              .where((t) => t.id == 'tid-7')
+              .where((t) => t.id == localId('tid-7'))
               .map((t) => t.phase),
           isNot(contains(TransferUiPhase.failed)));
     });
@@ -217,7 +215,7 @@ void main() {
       storage.hold = Completer<void>();
       await nearby.deliver(meta(sha: digest));
       await nearby.deliverFile(7, uri, content.length);
-      await native.cancelTransfer('tid-7');
+      await native.cancelTransfer(localId('tid-7'));
       storage.hold!.complete();
       await waitFor(() => copier.discarded.contains(uri) ? true : null);
       expect(copier.calls, 0);

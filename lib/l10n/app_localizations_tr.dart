@@ -3060,6 +3060,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String uiNearbyNoCode(String p0) {
+    return '$p0 kod gösteremeyen eski bir Zap sürümü kullanıyor, bu yüzden Zap bunun doğru cihaz olduğunu denetleyemiyor. Yalnızca eminseniz gönderin.';
+  }
+
+  @override
   String ui5455f616(String p0) {
     return 'Dosya almadan önce $p0 kişisinden bu kodu onaylamasını isteyin.';
   }

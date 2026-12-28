@@ -930,6 +930,7 @@ String _appCopy(String key, List<String> arguments, AppLocalizations locale) => 
   'ui5c29b1fb' => locale.ui5c29b1fb,
   'ui1cae4d3b' => locale.ui1cae4d3b(arguments.length > 0 ? arguments[0] : ''),
   'ui6199fa64' => locale.ui6199fa64(arguments.length > 0 ? arguments[0] : ''),
+  'uiNearbyNoCode' => locale.uiNearbyNoCode(arguments.length > 0 ? arguments[0] : ''),
   'ui5455f616' => locale.ui5455f616(arguments.length > 0 ? arguments[0] : ''),
   'ui4289de6b' => locale.ui4289de6b(arguments.length > 0 ? arguments[0] : ''),
   'uif174705b' => locale.uif174705b,

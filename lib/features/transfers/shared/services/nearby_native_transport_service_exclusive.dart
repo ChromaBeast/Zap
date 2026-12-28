@@ -4,6 +4,10 @@ part of 'nearby_native_transport_service.dart';
 class _NearbyRadioState {
   String? endpointName;
 
+  /// Stands in for the account and device ids in the public endpoint name.
+  /// New on every start, so it cannot be used to follow this device.
+  String? tag;
+
   /// True while advertising/discovery are stopped for a live exclusive link.
   bool paused = false;
   final Map<int, Stopwatch> payloadClocks = {};
@@ -66,7 +70,9 @@ extension NearbyNativeTransportServiceExclusive
 
   bool _endpointBusy(String id) =>
       _outgoingTransfers.values.any((t) => t.endpointId == id) ||
-      _incomingMetas.values.any((m) => m.endpointId == id);
+      _incomingMetas.values.any((m) => m.endpointId == id) ||
+      _offers.outgoing.values.any((o) => o.endpointId == id) ||
+      _offers.incoming.containsKey(id);
 
   /// Admits an incoming connection from [id]. Returns false when a different
   /// endpoint is mid-transfer; idle ones are dropped to make room.

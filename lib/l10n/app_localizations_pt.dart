@@ -3087,6 +3087,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String uiNearbyNoCode(String p0) {
+    return '$p0 usa uma versão mais antiga do Zap que não consegue mostrar um código, então o Zap não pode verificar se é o dispositivo certo. Envie somente se tiver certeza.';
+  }
+
+  @override
   String ui5455f616(String p0) {
     return 'Peça para $p0 confirmar este código antes de receber arquivos.';
   }
