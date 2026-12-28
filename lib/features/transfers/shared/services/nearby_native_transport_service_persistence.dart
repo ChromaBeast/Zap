@@ -3,21 +3,25 @@ part of 'nearby_native_transport_service.dart';
 extension NearbyNativeTransportServicePersistence
     on NearbyNativeTransportService {
   bool canAttemptDevice(DeviceModel device) => isSupportedPlatform && _started;
+
+  /// Reports the outcome if the sender can still be reached; what happened to
+  /// the file here never depends on it.
   Future<void> _sendResult(
     String endpointId,
     int payloadId, {
     required String status,
     required String detail,
   }) async {
-    await _nearby.sendBytesPayload(
-      endpointId,
-      utf8.encode(jsonEncode({
+    try {
+      await _sendControl(endpointId, {
         'type': 'file_result',
         'payloadId': payloadId,
         'status': status,
         'detail': detail,
-      })),
-    );
+      });
+    } catch (error) {
+      Zap.log('NearbyNativeTransport: reporting $payloadId failed: $error');
+    }
   }
 
   Future<void> _discardIncomingUri(String uri) async {

@@ -111,6 +111,10 @@ abstract final class NearbyNativeProtocol {
     var bytes = 0;
     for (final file in files) {
       final size = utf8.encode(jsonEncode(file)).length + 1;
+      if (size > offerChunkBytes) {
+        throw ArgumentError.value(
+            size, 'files', 'One file does not fit in an offer message');
+      }
       if (chunks.last.isNotEmpty && bytes + size > offerChunkBytes) {
         chunks.add([]);
         bytes = 0;
@@ -160,6 +164,7 @@ class NearbyNativeTimings {
     this.digestFloor = const Duration(seconds: 30),
     this.offerAnswer = const Duration(minutes: 2),
     this.fileMeta = const Duration(seconds: 30),
+    this.payloadStart = const Duration(minutes: 2),
     this.promptGather = const Duration(milliseconds: 300),
   });
 
@@ -172,8 +177,12 @@ class NearbyNativeTimings {
   /// How long a sender waits for the receiver to answer an offer.
   final Duration offerAnswer;
 
-  /// How long a file payload may go without the `file_meta` that names it.
+  /// How long a file payload may go without the `file_meta` that names it, and
+  /// an offer without its last part.
   final Duration fileMeta;
+
+  /// How long an announced file may take to begin while no other file arrives.
+  final Duration payloadStart;
 
   /// Files that arrive without an offer this close together share one prompt.
   final Duration promptGather;

@@ -31,10 +31,13 @@ class _NearbyOfferState {
 typedef _NearbyClearance = ({Set<String> accepted, bool deferHash});
 
 class _OutgoingNearbyOffer {
-  _OutgoingNearbyOffer(this.id, this.endpointId);
+  _OutgoingNearbyOffer(this.id, this.endpointId, this.fileIds);
 
   final String id;
   final String endpointId;
+
+  /// The transfer ids it lists; an answer can only name these.
+  final Set<String> fileIds;
   final _answer = Completer<Set<String>>();
 
   /// The transfer ids the receiver takes; empty when it declined or left.
@@ -86,7 +89,8 @@ extension NearbyNativeTransportServiceOutgoingOffers
     // Versions without offers show no code and take the file unasked, so the
     // sender is warned instead. A device can also only pretend to be one.
     final offer = capabilities.contains(NearbyNativeProtocol.offerCap)
-        ? _OutgoingNearbyOffer(const Uuid().v4(), endpointId)
+        ? _OutgoingNearbyOffer(const Uuid().v4(), endpointId,
+            {for (final file in files) file.transferId})
         : null;
     Timer? expiry;
     try {
@@ -192,7 +196,7 @@ extension NearbyNativeTransportServiceOutgoingOffers
     if (offer == null || offer.endpointId != endpointId) return;
     final accepted = message['accepted'];
     offer.resolve(accepted is List
-        ? accepted.whereType<String>().toSet()
+        ? offer.fileIds.intersection(accepted.toSet())
         : const <String>{});
   }
 
@@ -200,7 +204,9 @@ extension NearbyNativeTransportServiceOutgoingOffers
   void _forgetLink(String endpointId) {
     _offers.linkCodes.remove(endpointId);
     _offers.approved.remove(endpointId);
-    _offers.incoming.remove(endpointId)?.prompt.watch.markGone();
+    _offers.incoming.remove(endpointId)
+      ?..expiry?.cancel()
+      ..prompt.watch.markGone();
     for (final offer in _offers.outgoing.values.toList()) {
       if (offer.endpointId == endpointId) offer.resolve(const {});
     }

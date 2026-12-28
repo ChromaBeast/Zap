@@ -52,7 +52,7 @@ extension NearbyNativeTransportServiceIncomingDrop
       return;
     }
     // Deleted once Nearby reports the end, or when the link closes.
-    _offers.refused[payloadId] = endpointId;
+    _rememberRefused(payloadId, endpointId);
     try {
       await _nearby.cancelPayload(payloadId);
     } catch (error) {
@@ -60,20 +60,53 @@ extension NearbyNativeTransportServiceIncomingDrop
     }
   }
 
+  /// Nearby never reports the end of a payload that does not exist, so ids
+  /// without one are kept only up to a limit, oldest out first.
+  void _rememberRefused(int payloadId, String endpointId) {
+    _offers.refused[payloadId] = endpointId;
+    final withoutFile = [
+      for (final entry in _offers.refused.entries)
+        if (entry.value == endpointId && !_incomingFiles.containsKey(entry.key))
+          entry.key,
+    ];
+    if (withoutFile.length > _IncomingNearbyOffer.maxFiles) {
+      _offers.refused.remove(withoutFile.first);
+    }
+  }
+
+  void _noteFileActivity(String endpointId) {
+    (_radio.fileClocks[endpointId] ??= Stopwatch())
+      ..start()
+      ..reset();
+  }
+
+  /// Gives up on an announced file that never comes. Files are sent one after
+  /// another, so the wait counts from the last sign of any file.
+  void _awaitPayload(_IncomingNearbyMeta meta, [Duration? wait]) {
+    final limit = _timings.payloadStart;
+    meta.fileTimer = Timer(wait ?? limit, () {
+      if (!_isCurrent(meta) || _incomingFiles.containsKey(meta.payloadId)) {
+        return;
+      }
+      final idle = _radio.fileClocks[meta.endpointId]?.elapsed;
+      if (idle != null && idle < limit) {
+        _awaitPayload(meta, limit - idle);
+        return;
+      }
+      unawaited(_refuseMidway(meta, 'The sender never sent the file.'));
+    });
+  }
+
   /// Tells the sender no and keeps nothing of [meta].
   Future<void> _refuseIncoming(_IncomingNearbyMeta meta,
       {String? detail}) async {
     _forgetMeta(meta.payloadId);
-    try {
-      await _sendResult(
-        meta.endpointId,
-        meta.payloadId,
-        status: 'failed',
-        detail: detail ?? AppCopy.text('ui48eddaf4'),
-      );
-    } catch (error) {
-      Zap.log('NearbyNativeTransport: refusing a file failed: $error');
-    }
+    await _sendResult(
+      meta.endpointId,
+      meta.payloadId,
+      status: 'failed',
+      detail: detail ?? AppCopy.text('ui48eddaf4'),
+    );
     await _dropPayload(meta.payloadId, meta.endpointId);
   }
 
@@ -84,7 +117,7 @@ extension NearbyNativeTransportServiceIncomingDrop
   }
 
   void _forgetMeta(int payloadId) {
-    _incomingMetas.remove(payloadId);
+    _incomingMetas.remove(payloadId)?.fileTimer?.cancel();
     _releaseDigestWait(payloadId);
     _closePromptFor(payloadId);
   }
@@ -127,6 +160,7 @@ extension NearbyNativeTransportServiceIncomingDrop
           payloadId, 'The connection to the other device was lost.'));
     }
     _offers.refused.removeWhere((_, endpoint) => endpoint == endpointId);
+    _radio.fileClocks.remove(endpointId);
   }
 
   /// Sign-out or shutdown: nothing half-received or unanswered stays behind.
@@ -151,5 +185,6 @@ extension NearbyNativeTransportServiceIncomingDrop
       unawaited(_discardIncomingUri(file.uri));
     }
     _offers.refused.clear();
+    _radio.fileClocks.clear();
   }
 }

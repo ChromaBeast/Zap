@@ -66,6 +66,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
     if (uri == null || _incomingFiles.containsKey(payload.id)) return;
     final file = _IncomingNearbyFile(endpointId: endpointId, uri: uri);
     _incomingFiles[payload.id] = file;
+    _noteFileActivity(endpointId);
     final meta = _incomingMetas[payload.id];
     if (_offers.refused.containsKey(payload.id) ||
         (meta != null && meta.endpointId != endpointId)) {
@@ -119,6 +120,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       unawaited(_refuseIncoming(meta));
       return;
     }
+    if (file == null) _awaitPayload(meta);
     final approval = _takeApproval(meta);
     if (approval != null) {
       _markAccepted(meta, approval);
@@ -165,6 +167,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       meta?.earlyUpdate = update;
       return;
     }
+    _noteFileActivity(endpointId);
     file.bytes = update.bytesTransferred;
     if (update.status == PayloadStatus.SUCCESS) file.completed = true;
     if (_offers.refused.containsKey(update.id)) {
@@ -228,33 +231,31 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
     final uri = _incomingFiles[payloadId]?.uri;
     if (meta == null || accepted == null || uri == null) return;
     final receivePrefs = _receivePrefs;
-    receivePrefs.setPendingPlan(_planFor(meta, accepted));
-
-    final resolved = await _resolveIncomingPath(
-      destinationDirectory: accepted.destinationDirectory,
-      duplicatePolicy: accepted.duplicatePolicy,
-      fileName: meta.fileName,
-      relativePath: meta.relativePath,
-    );
-    if (resolved.skipped) {
-      await _sendResult(
-        meta.endpointId,
-        payloadId,
-        status: 'skipped',
-        detail: AppCopy.text('uif9663874'),
-      );
-      await _discardIncomingUri(uri);
-      await _completeIncoming(meta, resolved.finalPath, status: 'skipped');
-      _forgetIncomingPayload(payloadId);
-      return;
-    }
-
-    await _showSavingIncoming(meta);
-    // A file being replaced is written beside it, then swapped in once verified.
-    final writePath = resolved.replacesExisting
-        ? '${resolved.finalPath}.zap-part'
-        : resolved.finalPath;
+    String? writePath;
     try {
+      // The answer is only remembered as the next default. A pending plan
+      // would outlive this transfer and steer an unrelated one.
+      receivePrefs.remember(
+        destinationDirectory: accepted.destinationDirectory,
+        duplicatePolicy: accepted.duplicatePolicy,
+      );
+      final resolved = await _resolveIncomingPath(
+        destinationDirectory: accepted.destinationDirectory,
+        duplicatePolicy: accepted.duplicatePolicy,
+        fileName: meta.fileName,
+        relativePath: meta.relativePath,
+      );
+      if (resolved.skipped) {
+        await _skipIncoming(meta, uri, resolved.finalPath);
+        return;
+      }
+
+      await _showSavingIncoming(meta);
+      // A file being replaced is written beside it, then swapped in once
+      // verified.
+      writePath = resolved.replacesExisting
+          ? '${resolved.finalPath}.zap-part'
+          : resolved.finalPath;
       await _saveVerifiedPayload(
         meta,
         payloadId,
@@ -269,6 +270,19 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
     } finally {
       _forgetIncomingPayload(payloadId);
     }
+  }
+
+  Future<void> _skipIncoming(
+      _IncomingNearbyMeta meta, String uri, String existingPath) async {
+    await _discardIncomingUri(uri);
+    _throwIfCancelled(meta);
+    await _sendResult(
+      meta.endpointId,
+      meta.payloadId,
+      status: 'skipped',
+      detail: AppCopy.text('uif9663874'),
+    );
+    await _completeIncoming(meta, existingPath, status: 'skipped');
   }
 
   Future<void> _showSavingIncoming(_IncomingNearbyMeta meta) async {
@@ -291,7 +305,7 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
   }
 
   void _forgetIncomingPayload(int payloadId) {
-    _incomingMetas.remove(payloadId);
+    _incomingMetas.remove(payloadId)?.fileTimer?.cancel();
     _incomingFiles.remove(payloadId);
     _digest.digests.remove(payloadId);
   }
@@ -309,8 +323,8 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
     _throwIfCancelled(meta);
     // One pass copies and hashes; the source URI is gone afterwards.
     final actual = await _fileCopier.copyAndHash(uri, writePath);
-    if (await File(writePath).length() > meta.size) {
-      throw StateError('The file is larger than the sender announced.');
+    if (await File(writePath).length() != meta.size) {
+      throw StateError('The file does not have the size the sender announced.');
     }
     final expected = await _expectedDigest(meta);
     if (expected != null && expected.isNotEmpty && actual != expected) {
@@ -338,9 +352,11 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
     int payloadId,
     String uri,
     Object error, {
-    required String writePath,
+    required String? writePath,
   }) async {
-    if (await File(writePath).exists()) await File(writePath).delete();
+    if (writePath != null && await File(writePath).exists()) {
+      await File(writePath).delete();
+    }
     // Any error after a cancel (not just the cancel check itself) belongs
     // to a transfer the cancel already released; don't mark it failed.
     final cancelled = error is _ReceiveCancelled ||

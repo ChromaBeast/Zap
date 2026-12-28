@@ -186,22 +186,4 @@ extension NearbyNativeTransportServiceIncomingAccept
             ),
     );
   }
-
-  PendingReceivePlan _planFor(
-    _IncomingNearbyMeta meta,
-    _AcceptedIncomingNearbyTransfer accepted,
-  ) =>
-      PendingReceivePlan(
-        destinationDirectory: accepted.destinationDirectory,
-        duplicatePolicy: accepted.duplicatePolicy,
-        files: [
-          ReceiveFilePlan(
-            fileName: meta.fileName,
-            size: meta.size,
-            transferId: meta.transferId,
-            relativePath: meta.relativePath,
-            sha256: meta.sha256,
-          ),
-        ],
-      );
 }

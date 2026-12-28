@@ -12,6 +12,9 @@ class _NearbyRadioState {
   bool paused = false;
   final Map<int, Stopwatch> payloadClocks = {};
   final Map<String, Stopwatch> connectClocks = {};
+
+  /// Time since an endpoint last delivered any part of a file.
+  final Map<String, Stopwatch> fileClocks = {};
 }
 
 /// Strategy-dependent behaviour. `P2P_POINT_TO_POINT` allows a single
@@ -72,7 +75,8 @@ extension NearbyNativeTransportServiceExclusive
       _outgoingTransfers.values.any((t) => t.endpointId == id) ||
       _incomingMetas.values.any((m) => m.endpointId == id) ||
       _offers.outgoing.values.any((o) => o.endpointId == id) ||
-      _offers.incoming.containsKey(id);
+      _offers.incoming.containsKey(id) ||
+      _offers.approved[id]?.isNotEmpty == true;
 
   /// Admits an incoming connection from [id]. Returns false when a different
   /// endpoint is mid-transfer; idle ones are dropped to make room.

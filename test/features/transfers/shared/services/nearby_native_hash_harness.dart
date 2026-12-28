@@ -57,7 +57,9 @@ class _Permissions extends Fake implements NearbyPermissions {
 class _Prefs extends LoopbackPrefs {
   _Prefs(super.directory);
   @override
-  void setPendingPlan(PendingReceivePlan? plan) {}
+  void remember(
+      {required String destinationDirectory,
+      required DuplicateNamePolicy duplicatePolicy}) {}
 }
 
 /// Copies the "content URI" (a plain path here) and hashes the copy, like the
@@ -89,7 +91,10 @@ class FakeNearby extends Fake implements Nearby {
   /// Whether the peer answers a connection with a deferred-hash `hello`.
   bool peerSendsHello = false;
 
-  /// How a peer that said hello answers an offer: the ids it takes out of
+  /// The ids of an offer whose last part is not sent yet.
+  final _offered = <String>[];
+
+  /// How a peer that said hello answers a whole offer: the ids it takes out of
   /// those offered, or null to stay silent.
   List<String>? Function(List<String> offered) answerOffer = (ids) => ids;
   final cancelled = <int>[];
@@ -192,10 +197,13 @@ class FakeNearby extends Fake implements Nearby {
     events.add(message['type'] as String);
     sent.add(message);
     if (message['type'] == NearbyNativeProtocol.offer) {
-      final ids = [
+      _offered.addAll([
         for (final file in message['files'] as List)
           (file as Map)['transferId'] as String,
-      ];
+      ]);
+      if (message['last'] != true) return;
+      final ids = [..._offered];
+      _offered.clear();
       final accepted = answerOffer(ids);
       if (accepted == null) return;
       unawaited(deliver(NearbyNativeProtocol.offerAnswerMessage(

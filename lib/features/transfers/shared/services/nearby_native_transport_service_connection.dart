@@ -31,7 +31,8 @@ extension NearbyNativeTransportServiceConnection
     } else {
       _offers.linkCodes[id] = code;
     }
-    _peerCache[id] ??= _peerFromEndpoint(id, info.endpointName) ??
+    final peer = _peerCache[id] ??
+        _peerFromEndpoint(id, info.endpointName) ??
         LocalNearbyPeer(
           uid: '',
           displayName: sanitizeSenderLabel(
@@ -44,6 +45,7 @@ extension NearbyNativeTransportServiceConnection
           port: 0,
           visibility: 'nearby',
         );
+    OfflineNearbyPresenceLimits.insertCapped(_peerCache, id, peer);
     _nearby.acceptConnection(
       id,
       onPayLoadRecieved: _onPayloadReceived,

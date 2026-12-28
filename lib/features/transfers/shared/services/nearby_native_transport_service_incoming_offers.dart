@@ -11,6 +11,9 @@ class _IncomingNearbyOffer {
   final files = <String, _AnnouncedNearbyFile>{};
   final prompt = _NearbyPrompt();
   bool valid = true;
+
+  /// Runs until the last part is here.
+  Timer? expiry;
   bool complete = false;
 
   void add(Object? rawFiles) {
@@ -57,11 +60,11 @@ extension NearbyNativeTransportServiceIncomingOffers
       if (open.id != id) unawaited(_answerOffer(endpointId, id, const []));
       return;
     }
-    final offer =
-        open ?? (_offers.incoming[endpointId] = _IncomingNearbyOffer(id));
+    final offer = open ?? _openOffer(endpointId, id);
     offer.add(message['files']);
     if (message['last'] != true && offer.valid) return;
     offer.complete = true;
+    offer.expiry?.cancel();
     if (!offer.valid ||
         offer.files.isEmpty ||
         !_admitsSender(message['senderUid'])) {
@@ -70,6 +73,16 @@ extension NearbyNativeTransportServiceIncomingOffers
       return;
     }
     unawaited(_promptOffer(endpointId, offer));
+  }
+
+  _IncomingNearbyOffer _openOffer(String endpointId, String id) {
+    final offer = _offers.incoming[endpointId] = _IncomingNearbyOffer(id);
+    offer.expiry = Timer(_timings.fileMeta, () {
+      if (!identical(_offers.incoming[endpointId], offer)) return;
+      _offers.incoming.remove(endpointId);
+      unawaited(_answerOffer(endpointId, id, const []));
+    });
+    return offer;
   }
 
   Future<void> _promptOffer(
@@ -122,6 +135,7 @@ extension NearbyNativeTransportServiceIncomingOffers
     final offer = _offers.incoming[endpointId];
     if (offer == null || offer.id != offerId) return;
     _offers.incoming.remove(endpointId);
+    offer.expiry?.cancel();
     offer.prompt.watch.markGone();
   }
 
