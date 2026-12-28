@@ -106,6 +106,7 @@ describe("profile pictures and dates", () => {
         "https://1.2.3.4.bc.googleusercontent.com/x",
         "http://lh3.googleusercontent.com/x",
         "assets/../x",
+        `https://lh3.googleusercontent.com/${"x".repeat(2048)}`,
       ]) {
         await assertFails(fs("alice").doc(path).set({ photoURL }));
       }
