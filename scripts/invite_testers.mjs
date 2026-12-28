@@ -5,7 +5,8 @@
  * 
  * Automates whitelisting and sending Brevo invitation emails:
  * 1. Fetches pending signups from Firestore (or accepts CLI args)
- * 2. Copies pending emails to macOS clipboard (pbcopy)
+ *    and asks you about each signup, since nobody has confirmed those addresses
+ * 2. Copies approved emails to macOS clipboard (pbcopy)
  * 3. Opens zap-alpha Google Group members page in your browser
  * 4. You paste (Cmd+V) and click "Add" in Google Groups
  * 5. Hit Enter here -> Brevo sends the branded invitation email with steps!
@@ -18,6 +19,13 @@
 
 import { execSync } from "child_process";
 import readline from "readline";
+import {
+  MAX_SIGNUP_BATCH,
+  approveSignups,
+  escapeHtml,
+  isSafeEmail,
+  splitSignups,
+} from "./invite_tester_rules.mjs";
 
 const GOOGLE_GROUP_URL = "https://groups.google.com/g/zap-alpha/members";
 const BREVO_API_URL = "https://api.brevo.com/v3";
@@ -36,13 +44,9 @@ async function fetchPendingFromFirestore() {
     }
     const db = admin.firestore();
     const snap = await db.collection("alpha_testers").where("status", "==", "pending").get();
-    if (snap.empty) return { emails: [], docs: [] };
-    return {
-      emails: snap.docs.map((d) => d.get("email")).filter(Boolean),
-      docs: snap.docs,
-    };
+    return snap.docs.map((doc) => ({ email: doc.get("email"), doc }));
   } catch (err) {
-    return { emails: [], docs: [] };
+    return [];
   }
 }
 
@@ -63,6 +67,24 @@ async function markDocsInvited(docs) {
   } catch {}
 }
 
+/** Drops unsafe addresses, then has the operator approve the rest one by one. */
+async function chooseSignups(entries) {
+  const { safe, rejected } = splitSignups(entries);
+  if (rejected.length > 0) {
+    // The address itself may hold terminal control codes, so print only the ID.
+    console.log(`\n⚠️ Skipped ${rejected.length} signup(s) with an unsafe address. alpha_testers documents:`);
+    for (const { doc } of rejected) console.log(`   ${doc.id}`);
+  }
+  if (safe.length === 0) return [];
+
+  console.log(`\n${safe.length} pending signup(s). These addresses are NOT confirmed by their owners.`);
+  console.log(`Approve only the ones you expect (at most ${MAX_SIGNUP_BATCH} per run; q stops).\n`);
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  const approved = await approveSignups(safe, (question) => new Promise((resolve) => rl.question(question, resolve)));
+  rl.close();
+  return approved;
+}
+
 async function sendBrevoInvite(email) {
   if (!apiKey) {
     console.log(`[DRY RUN] Would send Brevo invite to: ${email}`);
@@ -72,6 +94,7 @@ async function sendBrevoInvite(email) {
   const optInUrl = "https://play.google.com/apps/testing/com.sheersh.zap";
   const playStoreUrl = "https://play.google.com/store/apps/details?id=com.sheersh.zap";
 
+  const safeEmail = escapeHtml(email);
   const htmlContent = `
 <!DOCTYPE html>
 <html>
@@ -96,7 +119,7 @@ async function sendBrevoInvite(email) {
   <div class="card">
     <div class="tag">Early Access Approved</div>
     <h1>You're invited to test Zap on Android</h1>
-    <p>Your Google account (<strong>${email}</strong>) is now whitelisted for the Zap Closed Testing track on Google Play.</p>
+    <p>Your Google account (<strong>${safeEmail}</strong>) is now whitelisted for the Zap Closed Testing track on Google Play.</p>
     
     <div class="steps">
       <div class="step-item">
@@ -112,7 +135,7 @@ async function sendBrevoInvite(email) {
     </div>
 
     <p style="font-size: 12px; color: #64748b;">
-      <strong>Note:</strong> Make sure you are signed into Google Play in your browser with <code>${email}</code>. If you run into any issues, reply directly to this email.
+      <strong>Note:</strong> Make sure you are signed into Google Play in your browser with <code>${safeEmail}</code>. If you run into any issues, reply directly to this email.
     </p>
     <div class="footer">Zap &middot; High-Speed P2P & Remote File Sharing</div>
   </div>
@@ -141,14 +164,20 @@ async function sendBrevoInvite(email) {
 async function main() {
   console.log("\n⚡ Zap Alpha Tester Whitelist & Invite Tool\n");
 
-  let emails = process.argv.slice(2).filter((arg) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(arg));
-  let pendingDocs = [];
+  let emails = process.argv.slice(2).filter(isSafeEmail);
+  const docsByEmail = new Map();
 
   if (emails.length === 0) {
     console.log("Checking Firestore for pending signups...");
-    const result = await fetchPendingFromFirestore();
-    emails = result.emails;
-    pendingDocs = result.docs;
+    const pending = await fetchPendingFromFirestore();
+    if (pending.length > 0) {
+      for (const { email, doc } of await chooseSignups(pending)) docsByEmail.set(email, doc);
+      emails = [...docsByEmail.keys()];
+      if (emails.length === 0) {
+        console.log("No signups approved. Exiting.");
+        process.exit(0);
+      }
+    }
   }
 
   if (emails.length === 0) {
@@ -157,7 +186,7 @@ async function main() {
       rl.question("No pending testers found automatically. Enter email(s) separated by commas (or press Enter to exit): ", resolve);
     });
     rl.close();
-    emails = answer.split(",").map((s) => s.trim()).filter((s) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s));
+    emails = answer.split(",").map((s) => s.trim()).filter(isSafeEmail);
   }
 
   if (emails.length === 0) {
@@ -197,20 +226,21 @@ async function main() {
 
   console.log("\nSending Brevo invitations...");
   let sentCount = 0;
+  const invitedDocs = [];
   for (const email of emails) {
     process.stdout.write(`  Sending to ${email}... `);
     const ok = await sendBrevoInvite(email);
     if (ok) {
       console.log("Done ✓");
       sentCount++;
+      // A dry run sends nothing, so its signups stay pending.
+      if (apiKey && docsByEmail.has(email)) invitedDocs.push(docsByEmail.get(email));
     } else {
       console.log("Failed ✗");
     }
   }
 
-  if (pendingDocs.length > 0) {
-    await markDocsInvited(pendingDocs);
-  }
+  await markDocsInvited(invitedDocs);
 
   console.log(`\n🎉 Successfully dispatched ${sentCount}/${emails.length} invite emails!\n`);
 }
