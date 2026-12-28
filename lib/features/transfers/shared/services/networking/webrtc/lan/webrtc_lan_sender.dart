@@ -25,6 +25,14 @@ extension WebRTCLanSender on WebRTCManager {
       return;
     }
     session.lanOfferTriedTransferId = transferId;
+    // The route is read when the connection opens, which may still be under
+    // way; ask again rather than go by the profile alone.
+    await _logSelectedCandidatePair(
+      trigger: 'lan_upgrade_offer',
+      transferSessionId:
+          _sessionStore.findSessionKey((other) => identical(other, session)),
+    ).timeout(const Duration(seconds: 1), onTimeout: () {});
+    if (!_isLanSession(session) || session.cryptoState != cryptoState) return;
     try {
       final token = base64Url.decode(data['token']?.toString() ?? '');
       if (token.length != webRtcLanTokenBytes) return;
@@ -53,9 +61,12 @@ extension WebRTCLanSender on WebRTCManager {
     }
   }
 
+  /// The route ICE selected decides. Until it is known, the profile stands in:
+  /// it is set by this device's own discovery, never by the peer.
   bool _isLanSession(WebRTCTransferSession session) =>
-      session.connectionProfile == WebRTCConnectionProfile.lanOptimized ||
-      session.activeConnectionRoute == WebRTCConnectionRoute.localNetwork;
+      session.activeConnectionRoute == WebRTCConnectionRoute.localNetwork ||
+      session.activeConnectionRoute == WebRTCConnectionRoute.unknown &&
+          session.connectionProfile == WebRTCConnectionProfile.lanOptimized;
 
   bool _lanLinkActive(WebRTCTransferSession session) {
     final link = session.lanSend;
