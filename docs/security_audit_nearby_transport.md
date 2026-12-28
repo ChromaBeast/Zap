@@ -26,8 +26,7 @@ bytes are the AES-256-GCM key; the last 32 are an HMAC auth key. JSON bodies
 and file chunks use a fresh random 12-byte nonce each, with the request context
 or `transferId|chunkIndex|length|fileSize` as AAD. A remote key that
 is not 32 bytes, or one that forces an all-zero shared secret (a low-order
-point), is refused with `invalid-public-key` on both sides
-(`OfflineNearbyPairing`).
+point), is refused on both sides (`OfflineNearbyPairing`).
 
 **Request authorization.** Resume, upload and cancel requests carry
 `x-zap-auth` (HMAC of the request id, the same for the whole session) and
@@ -80,7 +79,7 @@ difference, a used approval or an unreadable record means the accept prompt; an
 id the user did not pick is refused (`offline_nearby_friend_approval.dart`).
 
 **Replay.** A request id is handled once: ids are remembered for 24 hours (the
-longest life of a friend session), friend ones across restarts, and a repeat
+longest life of a friend session), friend ones across restarts (saved before the request goes on), and a repeat
 gets `duplicate-request` (`offline_nearby_request_guard.dart`).
 
 **Presence** (`offline_nearby_discovery_presence.dart`, `..._socket.dart`).
@@ -277,8 +276,10 @@ receiver's `lanDirectKey` from the account's device record, then the stream is
 encrypted (`lan_direct_secure_channel.dart`).
 
 - The key is replaced on every hosting start and whenever a device disappears
-  from the account's device list, then published again. A sender that still has
+  from the account's device list, then published again. Open connections end
+  with the old key, transfers from the remaining devices included. A sender that still has
   the old key fails the handshake and falls back until the record reaches it.
 - Sign-out (`stopHosting`) closes every accepted connection, not only the
-  listener, and an offer already on its way is not handled.
+  listener. After that, or after a key change, nothing already received on them
+  is saved.
 - Connections that have not proved the key: at most 32, and 8 per address.
