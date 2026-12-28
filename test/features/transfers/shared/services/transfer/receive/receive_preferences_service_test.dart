@@ -78,6 +78,27 @@ void main() {
         isTrue);
   });
 
+  test('accepting a second request keeps the first one planned', () {
+    PendingReceivePlan plan(String id, {String directory = '/downloads/Zap'}) =>
+        PendingReceivePlan(
+          destinationDirectory: directory,
+          duplicatePolicy: DuplicateNamePolicy.rename,
+          files: [
+            ReceiveFilePlan(fileName: '$id.jpg', size: 1, transferId: id)
+          ],
+        );
+    List<String?> ids() =>
+        service.pendingPlan!.files.map((file) => file.transferId).toList();
+
+    service.addPendingPlan(plan('a'));
+    service.addPendingPlan(plan('b'));
+    service.addPendingPlan(plan('a'));
+    expect(ids(), ['b', 'a']);
+    // One plan has one folder, so a different one starts over.
+    service.addPendingPlan(plan('c', directory: '/elsewhere'));
+    expect(ids(), ['c']);
+  });
+
   test('tracks pending receive plans and completes them one transfer at a time',
       () {
     service.setPendingPlan(

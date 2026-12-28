@@ -145,7 +145,7 @@ void _setFriendReceivePlan(
   DuplicateNamePolicy duplicatePolicy,
   List<TransferRequestFile> files,
 ) {
-  receivePrefs.setPendingPlan(
+  receivePrefs.addPendingPlan(
     PendingReceivePlan(
       destinationDirectory: destinationDirectory,
       duplicatePolicy: duplicatePolicy,

@@ -18,7 +18,8 @@ extension OfflineNearbyReceiveFinalize on OfflineNearbyService {
       );
       return null;
     }
-    final savedPath = await _finalizeIncomingUpload(accepted, file, resolution);
+    final (path: savedPath, :saved) =
+        await _finalizeIncomingUpload(accepted, file, resolution);
     if (accepted.secureSession.isTransferCancelled(transferId)) {
       await _handleNearbyCancelledReceive(
         requestId: requestId,
@@ -26,7 +27,8 @@ extension OfflineNearbyReceiveFinalize on OfflineNearbyService {
         accepted: accepted,
         file: file,
         resolution: resolution,
-        savedPath: savedPath,
+        // A cancel must never delete a file that was there before.
+        savedPath: saved ? savedPath : null,
       );
       return null;
     }
@@ -46,11 +48,13 @@ extension OfflineNearbyReceiveFinalize on OfflineNearbyService {
     _updateTransfer(transferId, status: 'Completed', progress: 1.0);
     _scheduleTransferCleanup(transferId);
     Zap.find<ReceivePreferencesService>().completeTransfer(transferId);
-    final receivePrefs = Zap.find<ReceivePreferencesService>();
-    await HistoryFileActionsService().handleReceived(
-      savedPath,
-      autoOpen: receivePrefs.autoOpenOnReceive,
-    );
+    if (saved) {
+      final receivePrefs = Zap.find<ReceivePreferencesService>();
+      await HistoryFileActionsService().handleReceived(
+        savedPath,
+        autoOpen: receivePrefs.autoOpenOnReceive,
+      );
+    }
     accepted.completeTransfer(transferId);
     if (accepted.isEmpty) {
       _acceptedRequests.remove(requestId);

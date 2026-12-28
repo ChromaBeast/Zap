@@ -52,7 +52,9 @@ extension OfflineNearbyReceivePaths on OfflineNearbyService {
     return TransportTransferSupport.resolveAvailablePath(basePath);
   }
 
-  Future<String> _finalizeIncomingUpload(
+  /// Checks the received file and moves it into place. `saved` is false when a
+  /// file with that name was already there and stays, so `path` is not ours.
+  Future<({String path, bool saved})> _finalizeIncomingUpload(
     _OfflineNearbyAcceptedRequest accepted,
     _OfflineNearbyRequestFile file,
     _OfflineNearbyReceiveResolution resolution,
@@ -71,7 +73,7 @@ extension OfflineNearbyReceivePaths on OfflineNearbyService {
     if (resolution.duplicatePolicy == DuplicateNamePolicy.skip &&
         await finalFile.exists()) {
       if (await tempFile.exists()) await tempFile.delete();
-      return finalFile.path;
+      return (path: finalFile.path, saved: false);
     }
     await finalFile.parent.create(recursive: true);
     if (resolution.duplicatePolicy == DuplicateNamePolicy.replace &&
@@ -84,6 +86,6 @@ extension OfflineNearbyReceivePaths on OfflineNearbyService {
       await tempFile.copy(finalFile.path);
       if (await tempFile.exists()) await tempFile.delete();
     }
-    return finalFile.path;
+    return (path: finalFile.path, saved: true);
   }
 }

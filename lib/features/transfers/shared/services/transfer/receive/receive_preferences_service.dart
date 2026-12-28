@@ -30,6 +30,7 @@ class ReceivePreferencesService extends AppResource {
   static const _backgroundReceiveEnabledKey = 'receive.backgroundReceive.v1';
   static const _quickAcceptKey = 'receive.quickAccept';
   static const defaultDesktopFallbackDirectory = 'Zap';
+  static const _maxOtherPlannedFiles = 200;
 
   final GetStorage _storage;
   PendingReceivePlan? _pendingPlan;
@@ -186,6 +187,29 @@ class ReceivePreferencesService extends AppResource {
     } else {
       _storage.remove(_pendingPlanKey);
     }
+  }
+
+  /// Sets [plan] without dropping the files of another request that is still
+  /// waiting, as long as both go to the same folder under the same rule.
+  void addPendingPlan(PendingReceivePlan plan) {
+    final waiting = pendingPlan;
+    final sameTarget = waiting != null &&
+        waiting.destinationDirectory == plan.destinationDirectory &&
+        waiting.duplicatePolicy == plan.duplicatePolicy;
+    final others = [
+      if (sameTarget)
+        for (final file in waiting.files)
+          if (file.transferId != null &&
+              plan.fileForTransfer(file.transferId) == null)
+            file,
+    ];
+    // Bounded: a request whose sender never came leaves its files behind.
+    final surplus = others.length - _maxOtherPlannedFiles;
+    setPendingPlan(PendingReceivePlan(
+      destinationDirectory: plan.destinationDirectory,
+      duplicatePolicy: plan.duplicatePolicy,
+      files: [...others.skip(surplus > 0 ? surplus : 0), ...plan.files],
+    ));
   }
 
   PendingReceivePlan? get pendingPlan => _pendingPlan ??= _readPendingPlan();

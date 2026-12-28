@@ -79,9 +79,10 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     return acceptedRequest;
   }
 
-  /// A friend-preaccepted offer was already approved in the request dialog, as
-  /// long as it is still the same files; anything else skips the prompt only
-  /// when the files look safe.
+  /// A friend-preaccepted offer was already approved (and counted, when that
+  /// was automatic) with its request. It goes through while every file still
+  /// has the approved name, size and folder, and is asked about otherwise.
+  /// Any other offer skips the prompt only when the files look safe.
   bool _nearbyFilesSafeToAutoAccept(
     _OfflineNearbySecureSession session,
     List<_OfflineNearbyRequestFile> files,
@@ -89,16 +90,14 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     PendingReceivePlan? approvedPlan,
   ) {
     if (session.friendPreaccepted) {
-      final approved = [
-        for (final file in files) approvedPlan?.fileForTransfer(file.transferId)
-      ];
-      bool unchanged(int i) =>
-          approved[i]?.fileName == files[i].fileName &&
-          approved[i]?.size == files[i].fileSize;
-      final indexes = Iterable<int>.generate(files.length);
-      if (indexes.every(unchanged)) return true;
-      // Approved under another name or size: ask about what is really coming.
-      if (approved.any((file) => file != null)) return false;
+      return files.every((file) {
+        final approved = approvedPlan?.fileForTransfer(file.transferId);
+        return approved != null &&
+            approved.fileName == file.fileName &&
+            approved.size == file.fileSize &&
+            TransferStringUtils.sameFolder(
+                approved.relativePath, file.relativePath);
+      });
     }
     return AutoAcceptGuard.canAutoAccept(
       fileNames: files.map((file) => file.fileName),
@@ -230,7 +229,7 @@ extension OfflineNearbyReceive on OfflineNearbyService {
 
     // Only now, so an offer nobody accepted leaves nothing in storage.
     _stageNearbyContentKinds(liveFiles);
-    receivePrefs.setPendingPlan(
+    receivePrefs.addPendingPlan(
       PendingReceivePlan(
         destinationDirectory: destinationDirectory,
         duplicatePolicy: duplicatePolicy,
