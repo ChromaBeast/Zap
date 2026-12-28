@@ -55,6 +55,24 @@ void main() {
     );
   });
 
+  test('body length of a huge declared size is computed, not looped', () {
+    const chunk = 1024 * 1024;
+    const size = 16 * 1024 * 1024 * chunk + 1; // 16 TiB and a byte
+    expect(
+      NearbyStreamFraming.bodyLength(
+          fileSize: size, chunkSize: chunk, startChunk: 0, digestTrailer: true),
+      size +
+          (16 * 1024 * 1024 + 1) * NearbyStreamFraming.frameLength(0) +
+          NearbyStreamFraming.digestTrailerLength,
+    );
+  });
+
+  test('a sealed digest frame is as long as the plain trailer', () {
+    expect(
+        NearbyStreamFraming.frameLength(NearbyStreamFraming.sealedDigestLength),
+        NearbyStreamFraming.digestTrailerLength);
+  });
+
   test('frame round trips nonce, cipher text and mac', () {
     final frame = NearbyStreamFraming.encodeFrame(
         List.filled(12, 1), [9, 8, 7], List.filled(16, 2));

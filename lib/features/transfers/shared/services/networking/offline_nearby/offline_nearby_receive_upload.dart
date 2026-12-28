@@ -277,7 +277,7 @@ extension OfflineNearbyReceiveUpload on OfflineNearbyService {
       await _writeJson(
         request.response,
         HttpStatus.ok,
-        {'ok': true, 'complete': true, 'savedPath': savedPath},
+        {'ok': true, 'complete': true},
       );
     } catch (e) {
       final activeRaf = _activeReceiveFiles.remove(transferId);

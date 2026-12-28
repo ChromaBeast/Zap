@@ -32,13 +32,18 @@ class _OfflineNearbyRequestFile {
   }
 
   factory _OfflineNearbyRequestFile.fromJson(Map<String, dynamic> json) {
+    final relativePath = json['relativePath'] as String?;
     return _OfflineNearbyRequestFile(
       contentKind: parseShareContentKind(json['contentKind']),
       transferId: json['transferId'] as String? ?? '',
-      fileName: TransferStringUtils.sanitizeFilename(
-          json['fileName'] as String? ?? 'Incoming file'),
+      // The name it will be saved under, so the prompt, the risky-file check
+      // and history never judge a name the path then replaces.
+      fileName: p.basename(TransportTransferSupport.buildSafeRelativePath(
+        fileName: json['fileName'] as String? ?? 'Incoming file',
+        relativePath: relativePath,
+      )),
       fileSize: (json['fileSize'] as num?)?.toInt() ?? 0,
-      relativePath: json['relativePath'] as String?,
+      relativePath: relativePath,
       sha256: json['sha256'] as String?,
       deferredSha256: json['deferredSha256'] == true,
     );
@@ -121,8 +126,7 @@ class _OfflineNearbySecureSession {
     required this.encryptionKeyBytes,
     required this.authKey,
     this.friendAuthenticated = false,
-    this.friendPreaccepted = false,
-    this.friendAcceptedTransferIds,
+    this.friendAuthorization,
   });
 
   final String requestId;
@@ -148,8 +152,24 @@ class _OfflineNearbySecureSession {
   final Uint8List encryptionKeyBytes;
   final List<int> authKey;
   final bool friendAuthenticated;
-  final bool friendPreaccepted;
-  final Set<String>? friendAcceptedTransferIds;
+
+  /// What the friend's cloud session allows; null without one.
+  final _FriendLanAuthorization? friendAuthorization;
+
+  /// The user already approved exactly these files in the request dialog.
+  bool offerApproved = false;
+
+  /// The sender announced per-request MACs, so its bare token is not enough.
+  bool requiresRequestMac = false;
+
+  /// Requests sent so far; each one's MAC covers its own number.
+  int sentRequests = 0;
+
+  /// Numbers of the peer's requests already accepted, each good once.
+  final Set<int> usedRequestCounters = <int>{};
+
+  /// The receiver can read an encrypted digest trailer.
+  bool peerOpensSealedDigest = false;
   bool receiverReady = false;
   bool verified = false;
   final Map<String, _OfflineNearbyTransferCancellation> cancelledTransfers = {};

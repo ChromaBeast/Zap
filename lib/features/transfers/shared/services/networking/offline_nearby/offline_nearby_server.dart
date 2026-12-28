@@ -111,6 +111,8 @@ extension OfflineNearbyServer on OfflineNearbyService {
       }
       session.senderCommitment = commitment;
     }
+    session.requiresRequestMac = decrypted['requestMac'] == true;
+    _markRequestHandled(requestId, friend: authorized);
     return decrypted;
   }
 
@@ -124,12 +126,17 @@ extension OfflineNearbyServer on OfflineNearbyService {
               Map<String, dynamic>.from(item),
             ))
         .toList(growable: false);
-    if (session.friendPreaccepted &&
-        (session.friendAcceptedTransferIds == null ||
-            files.isEmpty ||
-            files.any((file) => !session.friendAcceptedTransferIds!
-                .contains(file.transferId)))) {
-      throw const _OfflineNearbyRequestRefused('file-not-accepted');
+    if (!areNearbyOfferFilesValid(
+        files.map((file) => (id: file.transferId, size: file.fileSize)))) {
+      throw const _OfflineNearbyRequestRefused('invalid-files');
+    }
+    final authorization = session.friendAuthorization;
+    if (authorization?.friendRequestId != null) {
+      final acceptedIds =
+          authorization?.acceptedTransferIds ?? const <String>{};
+      if (files.any((file) => !acceptedIds.contains(file.transferId))) {
+        throw const _OfflineNearbyRequestRefused('file-not-accepted');
+      }
     }
     return files;
   }
@@ -198,13 +205,14 @@ extension OfflineNearbyServer on OfflineNearbyService {
       );
       final requestId = data['requestId'] as String? ?? '';
       final claimedSenderUid = data['senderUid'] as String? ?? '';
+      _refuseRepeatedRequest(requestId,
+          friend: data['friendSessionId'] != null);
       final authorization = await _authorizeFriendSession(data);
       final session = await _createSecureSession(
         requestId,
         data['senderPublicKey'] as String? ?? '',
         friendSecret: authorization?.secret,
-        friendPreaccepted: authorization?.preaccepted ?? false,
-        friendAcceptedTransferIds: authorization?.acceptedTransferIds,
+        friendAuthorization: authorization,
       );
       final decrypted = await _decryptIncomingRequest(
         data,
@@ -225,6 +233,7 @@ extension OfflineNearbyServer on OfflineNearbyService {
             {'accepted': false, 'error': 'invalid-integrity-mode'});
         return;
       }
+      session.offerApproved = _takeFriendApproval(session, files);
       await _answerIncomingRequest(
         request,
         session,
@@ -257,7 +266,7 @@ extension OfflineNearbyServer on OfflineNearbyService {
       await _writeJson(request.response, HttpStatus.badRequest,
           {'accepted': false, 'error': 'invalid-request'});
     } finally {
-      _requestLimiter.release();
+      _requestLimiter.release(source);
     }
   }
 
@@ -276,7 +285,8 @@ extension OfflineNearbyServer on OfflineNearbyService {
       // endpoint cannot be used to probe which request ids exist.
       if (session == null ||
           transferId.isEmpty ||
-          !_isAuthorizedRequest(request, session)) {
+          !_isAuthorizedRequest(request, session,
+              transferId: transferId, detail: '$actor|$reason')) {
         await _writeJson(
           request.response,
           HttpStatus.ok,

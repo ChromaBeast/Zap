@@ -54,7 +54,8 @@ extension OfflineNearbyReceiveSecure on OfflineNearbyService {
       );
       return null;
     }
-    if (!session.verified || !_isAuthorizedRequest(request, session)) {
+    if (!session.verified || !_isAuthorizedRequest(request, session,
+            transferId: request.uri.queryParameters['transferId'] ?? '')) {
       await _writeJson(
         request.response,
         HttpStatus.forbidden,

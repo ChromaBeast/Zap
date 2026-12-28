@@ -12,16 +12,21 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
     final client = HttpClient();
     try {
       // requestId/transferId in the URL are routing hints only — the real
-      // auth is the x-zap-auth header checked by _verifiedSecureSession.
+      // auth is in the headers checked by _verifiedSecureSession.
       final request = await client.getUrl(
         Uri.http('${peer.address}:${peer.port}', '/nearby/resume', {
           'requestId': session.requestId,
           'transferId': transferId,
         }),
       );
-      request.headers.set('x-zap-auth', _sessionToken(session));
+      _requestAuthHeaders(
+        session,
+        method: 'GET',
+        path: '/nearby/resume',
+        transferId: transferId,
+      ).forEach(request.headers.set);
       final response = await request.close();
-      final body = await utf8.decoder.bind(response).join();
+      final body = await readNearbyReply(response);
       if (response.statusCode == HttpStatus.conflict &&
           body.contains('cancelled')) {
         throw _OfflineNearbyTransferCancelledException(
@@ -276,7 +281,7 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
     String? finalSha256,
   }) async {
     try {
-      // Same as above: IDs route the request, x-zap-auth authorizes it.
+      // Same as above: IDs route the request, the headers authorize it.
       final request = await client.putUrl(
         Uri.http('${peer.address}:${peer.port}', '/nearby/upload', {
           'requestId': session.requestId,
@@ -284,8 +289,13 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
         }),
       );
       request.headers.set(HttpHeaders.contentTypeHeader, 'application/json');
-      request.headers.set('x-zap-auth', _sessionToken(session));
-      request.headers.set('x-zap-chunk-index', chunkIndex.toString());
+      _requestAuthHeaders(
+        session,
+        method: 'PUT',
+        path: '/nearby/upload',
+        transferId: transferId,
+        chunkIndex: chunkIndex,
+      ).forEach(request.headers.set);
       request.headers.set('x-zap-file-size', fileSize.toString());
       request.headers.set('x-zap-plain-size', plainSize.toString());
       if (finalSha256 != null) {
@@ -303,7 +313,7 @@ extension OfflineNearbySecureUpload on OfflineNearbyService {
       request.contentLength = body.length;
       request.add(body);
       final response = await request.close();
-      final responseBody = await utf8.decoder.bind(response).join();
+      final responseBody = await readNearbyReply(response);
       if (response.statusCode == HttpStatus.conflict &&
           responseBody.contains('cancelled')) {
         throw _OfflineNearbyTransferCancelledException(

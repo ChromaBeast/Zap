@@ -1,4 +1,5 @@
 import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/shared/state/zap.dart';
@@ -117,6 +118,14 @@ class TransferAdmissionService extends AppResource {
     }
 
     return TransferAdmissionDecision.unauthorized;
+  }
+
+  /// What this account calls the friend [uid], or null when it is not one.
+  String? friendName(String uid) {
+    for (final friend in _friendsService?.friends ?? const <Friend>[]) {
+      if (friend.friendUserId == uid) return friend.friendDisplayName;
+    }
+    return null;
   }
 
   bool _isAcceptedFriend(String uid) {

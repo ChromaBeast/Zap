@@ -60,15 +60,23 @@ extension OfflineNearbySend on OfflineNearbyService {
     );
     if (blocked != null) return blocked;
     final requestId = 'nearby_req_${DateTime.now().microsecondsSinceEpoch}';
+    final _OfflineNearbySecureSession session;
+    try {
+      session = await _createSecureSession(
+        requestId,
+        peer.publicKey,
+        friendSecret: friendMode ? base64Url.decode(friendSecret) : null,
+      );
+    } on _OfflineNearbySecurityException catch (error) {
+      // Nothing was sent, so another transport may still take the batch.
+      Zap.log('OfflineNearby: peer key refused (${error.errorCode})');
+      if (!silentFailure) AppToast.error(AppCopy.text('ui55c5943a'));
+      return const NearbySendResult(NearbySendStatus.safeFailure);
+    }
     final descriptors = _buildOutgoingFiles(
       files,
       transferIds,
       peer.displayName,
-    );
-    final session = await _createSecureSession(
-      requestId,
-      peer.publicKey,
-      friendSecret: friendMode ? base64Url.decode(friendSecret) : null,
     );
     final senderUid = _auth.currentUser?.uid;
     final senderName = _auth.currentUser?.displayName ??
@@ -143,6 +151,10 @@ extension OfflineNearbySend on OfflineNearbyService {
     final requestFiles = await _buildNearbyRequestFiles(
       run.descriptors,
       deferredSha256: deferredSha256,
+      // The peer's key is unproven until the codes are compared, and it alone
+      // decides [deferredSha256], so it is never sent a hash up front.
+      // Every chunk is authenticated either way.
+      hashUpFront: !deferredSha256 && run.friendMode,
     );
 
     final response = await _requestNearbyAcceptance(
@@ -204,10 +216,11 @@ extension OfflineNearbySend on OfflineNearbyService {
   Future<List<Map<String, dynamic>>> _buildNearbyRequestFiles(
     List<_OfflineNearbyOutgoingFile> descriptors, {
     required bool deferredSha256,
+    required bool hashUpFront,
   }) async {
     final requestFiles = <Map<String, dynamic>>[];
     for (final desc in descriptors) {
-      if (!deferredSha256) {
+      if (hashUpFront) {
         _updateTransfer(desc.transferId, status: 'Calculating integrity…');
         desc.sha256 = await TransferChecksum.sha256ForShareableFile(desc.file);
       }

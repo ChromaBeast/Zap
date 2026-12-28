@@ -17,8 +17,7 @@ extension OfflineNearbyReceive on OfflineNearbyService {
       bytesNeeded: totalSize,
     );
     final admission = _evaluateNearbyAdmission(senderUid);
-    if (_nearbyFilesSafeToAutoAccept(
-            secureSession, files, totalSize, receivePrefs.pendingPlan) &&
+    if (_nearbyFilesSafeToAutoAccept(secureSession, files, totalSize) &&
         _autoAcceptsNearby(admission, secureSession, initialHealth)) {
       final liveFiles = _liveNearbyFiles(files, secureSession);
       if (liveFiles.isEmpty) return null;
@@ -79,31 +78,18 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     return acceptedRequest;
   }
 
-  /// A friend-preaccepted offer was already approved (and counted, when that
-  /// was automatic) with its request. It goes through while every file still
-  /// has the approved name, size and folder, and is asked about otherwise.
-  /// Any other offer skips the prompt only when the files look safe.
+  /// An approved offer is exactly what the user accepted in the request dialog;
+  /// anything else skips the prompt only when the files look safe.
   bool _nearbyFilesSafeToAutoAccept(
     _OfflineNearbySecureSession session,
     List<_OfflineNearbyRequestFile> files,
     int totalSize,
-    PendingReceivePlan? approvedPlan,
-  ) {
-    if (session.friendPreaccepted) {
-      return files.every((file) {
-        final approved = approvedPlan?.fileForTransfer(file.transferId);
-        return approved != null &&
-            approved.fileName == file.fileName &&
-            approved.size == file.fileSize &&
-            TransferStringUtils.sameFolder(
-                approved.relativePath, file.relativePath);
-      });
-    }
-    return AutoAcceptGuard.canAutoAccept(
-      fileNames: files.map((file) => file.fileName),
-      totalBytes: totalSize,
-    );
-  }
+  ) =>
+      session.offerApproved ||
+      AutoAcceptGuard.canAutoAccept(
+        fileNames: files.map((file) => file.fileName),
+        totalBytes: totalSize,
+      );
 
   void _stageNearbyContentKinds(List<_OfflineNearbyRequestFile> files) {
     for (final file in files) {
@@ -135,7 +121,7 @@ extension OfflineNearbyReceive on OfflineNearbyService {
   ) {
     return secureSession.friendAuthenticated &&
         (admission.shouldAutoAccept ||
-            (secureSession.friendPreaccepted &&
+            (secureSession.offerApproved &&
                 admission.shouldNotifyForClaim)) &&
         initialHealth.writable &&
         initialHealth.enoughSpace;
@@ -177,12 +163,19 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     StorageHealthResult initialHealth,
   ) async {
     final totalSize = files.fold<int>(0, (sum, file) => sum + file.fileSize);
-    final offer = _watchOfflineNearbyOffer(secureSession, files);
+    // An unanswered prompt would keep other senders waiting for its slot.
+    final offer = _watchOfflineNearbyOffer(secureSession, files)
+      ..expireAt(DateTime.now()
+          .add(OfflineNearbyService._promptTimeout)
+          .millisecondsSinceEpoch);
     final decision = await TransferAcceptDialog.show(
       titleText: files.length > 1
           ? AppCopy.text('ui1aeb17a2')
           : AppCopy.text('uiaf565765'),
-      senderLabel: senderLabel,
+      // Without a friend session the name and uid are only the sender's word.
+      senderLabel: secureSession.friendAuthenticated
+          ? senderLabel
+          : '$senderLabel · ${AppCopy.text('ui478d190e')}',
       summaryName:
           files.length > 1 ? '${files.length} files' : files.first.fileName,
       sizeLabel: FileSizeFormatter.format(totalSize),

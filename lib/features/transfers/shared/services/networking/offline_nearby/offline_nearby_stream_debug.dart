@@ -59,8 +59,10 @@ extension OfflineNearbyStreamDebug on OfflineNearbyService {
     required String destinationDirectory,
     String? sha256,
     bool deferredSha256 = true,
+    bool requiresRequestMac = true,
   }) async {
     final session = await _createSecureSession(requestId, senderPublicKey);
+    session.requiresRequestMac = requiresRequestMac;
     session.verified = true;
     session.receiverReady = true;
     final file = _OfflineNearbyRequestFile(
@@ -101,6 +103,7 @@ extension OfflineNearbyStreamDebug on OfflineNearbyService {
     required String transferId,
     bool forceLegacy = false,
     bool deferredSha256 = true,
+    bool sealDigest = true,
   }) async {
     final desc =
         _buildOutgoingFiles([file], [transferId], peer.displayName).single;
@@ -111,9 +114,21 @@ extension OfflineNearbyStreamDebug on OfflineNearbyService {
     capabilities = _OfflineNearbyPeerCapabilities(
       deferredSha256: capabilities.deferredSha256 && deferredSha256,
       streamUpload: capabilities.streamUpload && !forceLegacy,
+      sealedDigest: capabilities.sealedDigest && sealDigest,
     );
     await _transferAcceptedFile(peer, session, desc, capabilities);
   }
+
+  /// What the sender of [requestId] would put on its next request.
+  @visibleForTesting
+  Map<String, String> debugAuthHeaders(
+    String requestId, {
+    required String method,
+    required String path,
+    required String transferId,
+  }) =>
+      _requestAuthHeaders(_secureSessions[requestId]!,
+          method: method, path: path, transferId: transferId);
 
   /// Posts a request the way a sender does, for receiver admission tests.
   @visibleForTesting

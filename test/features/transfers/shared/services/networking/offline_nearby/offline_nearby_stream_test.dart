@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -205,6 +206,60 @@ void main() {
           h.send(offer, deferredSha256: false), throwsA(anything));
       expect(await h.received(), isEmpty);
       expectIntegrityFailure(offer.transferId);
+    });
+
+    test('the file hash is encrypted for a receiver that can read it',
+        () async {
+      final wire = h.proxy.recorded = <int>[];
+      final source = await h.makeFile(2 * _mb + 9);
+      final digest = sha256.convert(await source.readAsBytes()).toString();
+      await h.send(await h.offer(source));
+      expect(await h.received(), hasLength(1));
+      expect(latin1.decode(wire), isNot(contains(digest)));
+    });
+
+    test('a sender without sealed digests is still accepted', () async {
+      final source = await h.makeFile(2 * _mb + 9);
+      await h.send(await h.offer(source), sealDigest: false);
+      await expectReceived(source);
+    });
+
+    test('a recorded request is worth nothing a second time', () async {
+      final source = await h.makeFile(10);
+      final offer = await h.offer(source);
+      Future<int> call(
+          String method, String path, Map<String, String> headers) async {
+        final client = HttpClient();
+        try {
+          final request = await client.openUrl(
+              method,
+              Uri.http('127.0.0.1:${h.proxy.port}', path, {
+                'requestId': offer.requestId,
+                'transferId': offer.transferId,
+              }));
+          headers.forEach(request.headers.set);
+          final response = await request.close();
+          await response.drain<void>();
+          return response.statusCode;
+        } finally {
+          client.close(force: true);
+        }
+      }
+
+      Map<String, String> auth() => h.receiver.debugAuthHeaders(offer.requestId,
+          method: 'GET', path: '/nearby/resume', transferId: offer.transferId);
+
+      final headers = auth();
+      expect(await call('GET', '/nearby/resume', headers), HttpStatus.ok);
+      expect(
+          await call('GET', '/nearby/resume', headers), HttpStatus.forbidden);
+      // Nor does it authorize anything but what it was made for.
+      expect(await call('PUT', _streamPath, auth()), HttpStatus.forbidden);
+      // The session token alone, which older senders use, is not enough.
+      expect(
+          await call('GET', '/nearby/resume',
+              {'x-zap-auth': headers['x-zap-auth']!}),
+          HttpStatus.forbidden);
     });
 
     // A finished receiver cancel drops the secure session; the resume query

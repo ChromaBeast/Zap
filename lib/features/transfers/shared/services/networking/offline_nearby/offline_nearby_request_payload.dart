@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 class OfflineNearbyJsonRequestException implements Exception {
   const OfflineNearbyJsonRequestException(this.statusCode, this.errorCode);
@@ -56,6 +57,26 @@ class OfflineNearbyRequestPayload {
       );
     }
   }
+}
+
+/// Longest reply a nearby peer may send. The largest real one lists the
+/// accepted ids of a request, which itself may not exceed 64 KiB.
+const int maxNearbyReplyBytes = 128 * 1024;
+
+/// Reads a peer's reply as text. The peer is not trusted, so a reply longer
+/// than [maxBytes] fails with a [FormatException] instead of filling memory.
+Future<String> readNearbyReply(
+  Stream<List<int>> body, {
+  int maxBytes = maxNearbyReplyBytes,
+}) async {
+  final bytes = BytesBuilder(copy: false);
+  await for (final data in body) {
+    if (bytes.length + data.length > maxBytes) {
+      throw const FormatException('nearby-reply-too-large');
+    }
+    bytes.add(data);
+  }
+  return utf8.decode(bytes.takeBytes());
 }
 
 /// Writes [body] as a JSON request with its length set, because receivers

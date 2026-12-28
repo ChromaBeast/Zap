@@ -1,5 +1,8 @@
 # Nearby transport (LAN/hotspot): security model
 
+Updated 2026-12-28 for the audit fixes (friend approvals, key checks, replay,
+per-request MACs, sealed digest, presence names, LAN Direct in section 8).
+
 Reviewed against the code on 2026-12-12 (v1.0.91+102). This replaces an earlier
 audit that described a "nonce challenge" and a "visual and numeric safety
 fingerprint". Neither exists. Everything below is what the code does.
@@ -21,8 +24,23 @@ request id as salt and `offline-nearby-secure-v2` as info
 (`offline_nearby_security_crypto.dart`, `_createSecureSession`). The first 32
 bytes are the AES-256-GCM key; the last 32 are an HMAC auth key. JSON bodies
 and file chunks use a fresh random 12-byte nonce each, with the request context
-or `transferId|chunkIndex|length|fileSize` as AAD. Cancel requests carry an
-`x-zap-auth` token (HMAC of the request id) compared in constant time.
+or `transferId|chunkIndex|length|fileSize` as AAD. A remote key that
+is not 32 bytes, or one that forces an all-zero shared secret (a low-order
+point), is refused with `invalid-public-key` on both sides
+(`OfflineNearbyPairing`).
+
+**Request authorization.** Resume, upload and cancel requests carry
+`x-zap-auth` (HMAC of the request id, the same for the whole session) and
+`x-zap-counter` + `x-zap-mac`, an HMAC over method, path, request id, transfer
+id, chunk index, cancel actor and reason, and the counter. A sender announces
+the MAC with `requestMac: true` inside its encrypted request, so it cannot be
+stripped on the way; the receiver then requires it and takes each counter once.
+Senders from before this announce nothing and are held to the token only.
+
+**File hash.** The v3 stream ends with the SHA-256 as one more AES-GCM frame
+(`x-zap-digest: sealed`) when the receiver's capabilities say `sealedDigest`.
+Capabilities are not authenticated: an active attacker can remove the flag and
+see the hash, and older receivers still get it in clear with an HMAC.
 
 **Code verification between non-friends** (`offline_nearby_pairing.dart`,
 commit-then-reveal):
@@ -50,11 +68,24 @@ code is only as strong as the users actually comparing it: 6 digits give a 1 in
 `transfer_sessions/{senderUid}/{sessionId}` from RTDB and checks sender and
 recipient uid and device, `friends` mode, expiry and `pending` status
 (`offline_nearby_friend_lan_auth.dart`). A uid claim without that secret is
-only a claim and always gets the accept prompt
+only a claim and always gets the accept prompt, labelled "Not verified"
 (`_autoAcceptsNearby` in `offline_nearby_receive.dart`).
 
+**Files approved in a friend request** are saved without a second prompt only
+when every offered file matches, by transfer id, size and save path (name plus
+relative path), a file in the receiver's own copy of the accepted request
+(`users/{uid}/transfer_requests/{requestId}`, whose files cannot change after
+creation). Each approval works once and is remembered across restarts. Any
+difference, a used approval or an unreadable record means the accept prompt; an
+id the user did not pick is refused (`offline_nearby_friend_approval.dart`).
+
+**Replay.** A request id is handled once: ids are remembered for 24 hours (the
+longest life of a friend session), friend ones across restarts, and a repeat
+gets `duplicate-request` (`offline_nearby_request_guard.dart`).
+
 **Presence** (`offline_nearby_discovery_presence.dart`, `..._socket.dart`).
-Each discoverable device broadcasts a JSON UDP datagram on port 41541 to
+Each device that is discoverable or reachable for its own devices and friends
+broadcasts a JSON UDP datagram on port 41541 to
 `255.255.255.255` and `<localNetworkPrefix>.255` every 2 seconds. It is
 cleartext and unsigned and contains `uid`, `displayName`, `deviceId`, the
 X25519 `publicKey`, the HTTP `port`, `expiresAt` and `visibility`
@@ -103,14 +134,19 @@ device can pretend to be such a version, which is why the warning stays.
   a peer's `publicKey` is whatever its datagram says. For non-friends the only
   defense against substitution is the 6-digit code comparison. Without a friend
   `lanSecret`, `senderUid` and `displayName` inside the request are unverified.
-- **Presence is cleartext.** Anyone on the LAN can read uid, device id, display
-  name and public key, and can forge datagrams.
+- **Presence is cleartext.** Anyone on the LAN can read uid, device id and
+  public key, also when nearby visibility is off, and can forge datagrams. The
+  display name is sent only while discoverable, and never taken from the email
+  address. Hiding the uid needs a rotating id that older apps would not
+  recognize.
+- **File names go out before the code is compared.** The sender's list of names
+  and sizes is encrypted to a key the code check has not confirmed yet. Hashes
+  are no longer sent up front to non-friends. Closing the rest needs the code
+  exchange before the file list, a protocol change.
+- **An unverified uid can still raise a prompt.** Someone who claims a friend's
+  or this account's uid gets as far as the accept prompt and the code.
 - **Server reachable from every interface.** `anyIPv4` includes any VPN or
   tethering interface the OS exposes, not just the Wi-Fi/hotspot network.
-- **Replay handling is in-memory only.** The request id is bound into the HKDF
-  salt and AAD, and sessions live in the in-memory `_secureSessions` map. No
-  persistent seen-id store exists. Whether a replayed request after an app
-  restart is exploitable was not analyzed.
 - **Sender-authenticated key exchange** (pinning a peer's key after a first
   verified transfer) is deferred pending a crypto design review.
 
@@ -118,12 +154,15 @@ device can pretend to be such a version, which is why the warning stays.
 
 | Threat | Control | File |
 |---|---|---|
-| Prompt flooding by an unauthenticated LAN peer | At most 3 pending prompts, 10 requests per minute per source IP, 30 per minute globally; extra requests get HTTP 429 `busy` | `offline_nearby_request_limiter.dart`, `_handleIncomingRequest` in `offline_nearby_server.dart` |
+| Prompt flooding by an unauthenticated LAN peer | At most 3 pending prompts (2 per source IP), closed after a minute without an answer; 10 requests per minute per source IP, 30 per minute globally; extra requests get HTTP 429 `busy` | `offline_nearby_request_limiter.dart`, `_handleIncomingRequest` in `offline_nearby_server.dart` |
 | Forged presence datagrams | Presence expiry capped to 2 minutes ahead (past or non-numeric values dropped), peer cache capped at 64 entries (oldest evicted), id/key/name lengths bounded, ports validated | `offline_nearby_presence_limits.dart` |
 | Missed verification code | Receiver waits up to 4 seconds for another dialog to close, then shows the code on top | `offline_nearby_dialog_gate.dart` |
 | Spoofed or hostile sender names | Control and bidi characters stripped, whitespace collapsed, 40 characters (64 for presence), plus a `(#xxxxx)` id suffix | `lib/features/transfers/shared/services/transfer/receive/sender_label.dart` |
 | Silent acceptance of risky files | Never skips the prompt for executable-type extensions (apk, exe, msi, bat, ps1, js, sh, dmg and others), more than 50 files or more than 1 GiB | `lib/features/transfers/shared/services/transfer/receive/auto_accept_guard.dart` |
 | Auto-accept defaults | `quickAccept` defaults to `false`; auto-accept for friends needs per-friend trust (`trustedFriendIds`) | `receive_preferences_service.dart` |
+| Impossible or colliding file lists | Negative or >16 TiB sizes and empty, long or repeated ids refused with `invalid-files` | `areNearbyOfferFilesValid` in `offline_nearby_request_guard.dart` |
+| Name shown differs from name saved | The name is replaced by the last part of the save path when the request is parsed, before the prompt and the risky-file check | `_OfflineNearbyRequestFile.fromJson` |
+| Hostile replies to a sender | Replies capped at 128 KiB, capabilities query limited to 5 seconds | `readNearbyReply` in `offline_nearby_request_payload.dart` |
 | Oversized or slow request bodies | JSON size and content-type checks, 5-second body read timeout | `_readJsonRequest` in `offline_nearby_server.dart` |
 | Probing request ids through cancel | Unknown id, empty transfer and bad token return the same response | `_handleCancelRequest` |
 | Key-grinding for a matching code | Commit-then-reveal, one reveal per request | `offline_nearby_pairing.dart` |
@@ -131,7 +170,10 @@ device can pretend to be such a version, which is why the warning stays.
 ## 4. Open items
 
 - Per-request ephemeral X25519 keys (forward secrecy).
-- Authenticated or signed presence, or at least a minimal presence payload.
+- Authenticated presence with a rotating id instead of the uid.
+- Bind both public keys into the session keys or the code (new protocol
+  version); today only low-order keys are ruled out.
+- Compare codes before sending the file list.
 - Bind the HTTP server to the active Wi-Fi/hotspot interface.
 - Key pinning after a first verified transfer.
 
@@ -142,7 +184,8 @@ flutter test test/features/transfers/shared/services/networking/offline_nearby/
 ```
 
 Relevant files: `offline_nearby_pairing_test.dart`, `offline_nearby_hardening_test.dart`,
-`offline_nearby_security_crypto_test.dart`, `friend_lan_auth_test.dart`.
+`offline_nearby_security_crypto_test.dart`, `friend_lan_auth_test.dart`,
+`offline_nearby_friend_approval_test.dart`, `offline_nearby_stream_test.dart`.
 
 ## 6. Local data at rest (no SQLCipher; decided 2026-11-05, reviewed 2026-12-12)
 
@@ -226,3 +269,16 @@ Benchmark: `webrtc_chunk_cipher_benchmark_test.dart`.
   `_decodeIncomingBinaryChunk`; assigning after an `await` would reorder frames.
 - Frames decrypt only in arrival order; anything buffering incoming frames must
   buffer them decrypted.
+
+## 8. LAN Direct (own devices)
+
+`lan_direct_transport_service*.dart`: the sender proves it can read the
+receiver's `lanDirectKey` from the account's device record, then the stream is
+encrypted (`lan_direct_secure_channel.dart`).
+
+- The key is replaced on every hosting start and whenever a device disappears
+  from the account's device list, then published again. A sender that still has
+  the old key fails the handshake and falls back until the record reaches it.
+- Sign-out (`stopHosting`) closes every accepted connection, not only the
+  listener, and an offer already on its way is not handled.
+- Connections that have not proved the key: at most 32, and 8 per address.

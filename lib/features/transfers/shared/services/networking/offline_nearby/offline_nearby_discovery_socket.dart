@@ -188,11 +188,16 @@ LocalNearbyPeer? _offlineNearbyPeerFromPayload(
     return null;
   }
   final rawName = payload['displayName'];
-  final displayName = rawName is String && rawName.trim().isNotEmpty
-      ? sanitizeSenderLabel(rawName,
-          maxLength: OfflineNearbyPresenceLimits.maxDisplayNameLength,
-          fallback: 'Nearby device')
-      : 'Nearby device';
+  // Devices that are not openly visible leave the name out; look it up here.
+  final ownUser = service._auth.currentUser;
+  final knownName = rawName is String && rawName.trim().isNotEmpty
+      ? rawName
+      : uid == ownUser?.uid
+          ? ownUser?.displayName
+          : TransferAdmissionService.resolve().friendName(uid);
+  final displayName = sanitizeSenderLabel(knownName,
+      maxLength: OfflineNearbyPresenceLimits.maxDisplayNameLength,
+      fallback: 'Nearby device');
   if (uid == service._auth.currentUser?.uid &&
       deviceId == service._deviceService.currentDeviceId) {
     return null;

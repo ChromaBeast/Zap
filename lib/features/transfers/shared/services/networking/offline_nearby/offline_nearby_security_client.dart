@@ -23,6 +23,8 @@ extension OfflineNearbySecurityClient on OfflineNearbyService {
         'senderName': senderName,
         'senderUid': senderUid,
         if (codeCommitment != null) 'codeCommitment': codeCommitment,
+        // Later requests carry a MAC each; the bare token must not suffice.
+        'requestMac': true,
         'files': files,
       },
       context: 'request:$requestId',
@@ -37,7 +39,7 @@ extension OfflineNearbySecurityClient on OfflineNearbyService {
       'payload': payload.toJson(),
     });
     final response = await request.close();
-    final body = await utf8.decoder.bind(response).join();
+    final body = await readNearbyReply(response);
     client.close(force: true);
     if (response.statusCode != HttpStatus.ok || body.isEmpty) {
       return _OfflineNearbyRequestResponse(
@@ -107,7 +109,7 @@ extension OfflineNearbySecurityClient on OfflineNearbyService {
         'proof': _confirmProof(session),
       });
       final response = await request.close();
-      final body = await utf8.decoder.bind(response).join();
+      final body = await readNearbyReply(response);
       if (response.statusCode == HttpStatus.ok) {
         client.close(force: true);
         return;

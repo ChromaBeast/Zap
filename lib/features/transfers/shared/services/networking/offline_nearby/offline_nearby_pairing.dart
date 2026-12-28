@@ -69,6 +69,28 @@ abstract final class OfflineNearbyPairing {
     return value.toString().padLeft(6, '0');
   }
 
+  static const int publicKeyBytes = 32;
+
+  /// The peer's X25519 public key, or null when [value] is not one.
+  static Uint8List? decodePublicKey(String value) {
+    try {
+      final bytes = base64Url.decode(value);
+      return bytes.length == publicKeyBytes ? bytes : null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// False for the all-zero secret that a low-order public key forces. Anyone
+  /// in the middle knows that secret, so both sides would show the same code.
+  static bool isUsableSharedSecret(List<int> secret) {
+    var bits = 0;
+    for (final byte in secret) {
+      bits |= byte;
+    }
+    return secret.length == publicKeyBytes && bits != 0;
+  }
+
   /// Compares two tokens without leaking where they first differ.
   static bool constantTimeEquals(String a, String b) {
     final left = utf8.encode(a);

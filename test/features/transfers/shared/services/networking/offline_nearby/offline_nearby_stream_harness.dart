@@ -48,6 +48,9 @@ class UploadProxy {
   void Function()? onTrigger;
   int uploadBytes = 0;
 
+  /// Everything the sender uploaded, once a test sets it.
+  List<int>? recorded;
+
   int get port => _server.port;
 
   static Future<UploadProxy> start(int targetPort) async {
@@ -80,6 +83,7 @@ class UploadProxy {
           }
           seen += bytes.length;
           uploadBytes += bytes.length;
+          recorded?.addAll(bytes);
           final trigger = triggerAtByte;
           if (trigger != null && seen >= trigger) {
             triggerAtByte = null;
@@ -195,6 +199,7 @@ class StreamHarness {
     ({String requestId, String transferId, ShareableFile file}) offer, {
     bool forceLegacy = false,
     bool deferredSha256 = true,
+    bool sealDigest = true,
   }) =>
       sender.debugSendFile(
         peer: peer,
@@ -203,6 +208,7 @@ class StreamHarness {
         transferId: offer.transferId,
         forceLegacy: forceLegacy,
         deferredSha256: deferredSha256,
+        sealDigest: sealDigest,
       );
 
   /// The received file, whatever name the duplicate policy gave it.

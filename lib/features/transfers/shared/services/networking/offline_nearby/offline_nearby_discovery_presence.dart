@@ -20,8 +20,11 @@ extension OfflineNearbyDiscoveryPresence on OfflineNearbyService {
     } catch (_) {
       return;
     }
-    final displayName =
-        user.displayName ?? user.email?.split('@').first ?? 'Someone';
+    // Anyone on the network can read this. The name goes out only while the
+    // user chose to be visible; friends already know whose uid it is.
+    final displayName = isDiscoverable.value
+        ? user.displayName ?? 'Nearby device'
+        : null;
     final expiresAt = DateTime.now()
         .add(isDiscoverable.value
             ? OfflineNearbyService._windowDuration +
@@ -40,7 +43,7 @@ extension OfflineNearbyDiscoveryPresence on OfflineNearbyService {
           'type': 'presence',
           'v': _nearbyPresenceWireVersion,
           'uid': user.uid,
-          'displayName': displayName,
+          if (displayName != null) 'displayName': displayName,
           'deviceId': deviceId,
           'publicKey': publicKey,
           'port': port,

@@ -47,13 +47,21 @@ String? friendLanSessionRejection(
 class _FriendLanAuthorization {
   const _FriendLanAuthorization({
     required this.secret,
-    required this.preaccepted,
-    required this.acceptedTransferIds,
+    this.friendRequestId,
+    this.acceptedTransferIds,
+    this.approvedFiles = const [],
   });
 
   final List<int> secret;
-  final bool preaccepted;
+
+  /// The accepted transfer request the session was created for, if any.
+  final String? friendRequestId;
+
+  /// Ids the server recorded as accepted for [friendRequestId].
   final Set<String>? acceptedTransferIds;
+
+  /// What the user saw and approved, from this account's own request record.
+  final List<NearbyOfferedFile> approvedFiles;
 }
 
 extension OfflineNearbyFriendLanAuth on OfflineNearbyService {
@@ -93,13 +101,107 @@ extension OfflineNearbyFriendLanAuth on OfflineNearbyService {
     try {
       final secret = base64Url.decode(record.lanSecret ?? '');
       if (secret.length != 32) return _refuseFriendLan('bad-lan-secret');
+      final requestId = record.friendRequestId;
+      if (requestId == null || requestId.isEmpty) {
+        return _FriendLanAuthorization(secret: secret);
+      }
       return _FriendLanAuthorization(
         secret: secret,
-        preaccepted: record.friendRequestId?.isNotEmpty == true,
+        friendRequestId: requestId,
         acceptedTransferIds: record.lanAcceptedTransferIds?.toSet(),
+        approvedFiles: await _loadApprovedFriendFiles(
+          requestId,
+          senderUid: senderUid,
+          currentUid: currentUid,
+          currentDeviceId: currentDeviceId,
+        ),
       );
     } on FormatException {
       return _refuseFriendLan('bad-lan-secret');
+    }
+  }
+
+  /// Reads the files the user approved from their own copy of the request.
+  /// Nothing found (it is removed soon after) just means the user is asked.
+  Future<List<NearbyOfferedFile>> _loadApprovedFriendFiles(
+    String friendRequestId, {
+    required String senderUid,
+    required String currentUid,
+    required String currentDeviceId,
+  }) async {
+    try {
+      final snapshot = await FirebaseDatabase.instance
+          .ref('users/$currentUid/transfer_requests/$friendRequestId')
+          .get();
+      final value = snapshot.value;
+      if (value is! Map) return const [];
+      return approvedFriendFiles(
+        TransferRequest.fromMap(friendRequestId, value),
+        senderUid: senderUid,
+        deviceId: currentDeviceId,
+      );
+    } on Object catch (error) {
+      Zap.log('OfflineNearby: approved files unavailable '
+          '(${error.runtimeType})');
+      return const [];
+    }
+  }
+
+  /// Uses up the user's approval for [files]: true once, and only when every
+  /// file is exactly one they approved. Otherwise the offer gets the prompt.
+  bool _takeFriendApproval(
+    _OfflineNearbySecureSession session,
+    List<_OfflineNearbyRequestFile> files,
+  ) {
+    final authorization = session.friendAuthorization;
+    final friendRequestId = authorization?.friendRequestId;
+    if (authorization == null || friendRequestId == null) return false;
+    final offered = [
+      for (final file in files)
+        NearbyOfferedFile(
+          transferId: file.transferId,
+          fileName: file.fileName,
+          size: file.fileSize,
+          relativePath: file.relativePath,
+        ),
+    ];
+    if (!matchesFriendApproval(offered, authorization.approvedFiles)) {
+      Zap.log('OfflineNearby: offer differs from the approved files, asking');
+      return false;
+    }
+    return _markFriendIdsUsed([
+      for (final file in files) 'approval:$friendRequestId:${file.transferId}',
+    ]);
+  }
+
+  /// Friend sessions outlive an app restart, so what they used does too.
+  NearbyUsedIds get _friendUsedIds =>
+      _loadedFriendUsedIds ??= NearbyUsedIds.fromJson(
+          _storage.read<dynamic>(OfflineNearbyService._friendUsedIdsKey));
+
+  bool _markFriendIdsUsed(Iterable<String> ids) {
+    if (!_friendUsedIds.addAll(ids)) return false;
+    unawaited(_storage.write(
+        OfflineNearbyService._friendUsedIdsKey, _friendUsedIds.toJson()));
+    return true;
+  }
+
+  /// Refuses a [requestId] handled before. Its keys are fixed by the id, so a
+  /// second request with it can only be a recording of the first.
+  void _refuseRepeatedRequest(String requestId, {required bool friend}) {
+    if (_secureSessions.containsKey(requestId) ||
+        _usedRequestIds.contains(requestId) ||
+        (friend && _friendUsedIds.contains('request:$requestId'))) {
+      throw const _OfflineNearbyRequestRefused('duplicate-request');
+    }
+  }
+
+  /// Remembers a request that decrypted, before its user is asked. Refuses it
+  /// when another copy got there first.
+  void _markRequestHandled(String requestId, {required bool friend}) {
+    if (!_usedRequestIds.addAll([requestId]) ||
+        (friend && !_markFriendIdsUsed(['request:$requestId']))) {
+      throw const _OfflineNearbyRequestRefused('duplicate-request');
     }
   }
 
