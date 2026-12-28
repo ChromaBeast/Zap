@@ -60,8 +60,11 @@ void main() {
     expect(matchesFriendApproval([], files), isFalse);
     expect(matchesFriendApproval([offer(id: 'b')], files), isFalse);
     expect(matchesFriendApproval([offer(size: 11)], files), isFalse);
-    expect(matchesFriendApproval([offer(path: 'trip/setup.exe')], files),
+    expect(matchesFriendApproval([offer(path: 'other/photo.jpg')], files),
         isFalse);
+    // Only folders come from the path, so this still saves as trip/photo.jpg.
+    expect(matchesFriendApproval([offer(path: 'trip/setup.exe')], files),
+        isTrue);
     expect(matchesFriendApproval([offer(), offer(id: 'c')], files), isFalse);
   });
 
