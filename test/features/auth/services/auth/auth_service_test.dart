@@ -1,10 +1,54 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/auth/services/auth/auth_service.dart';
+import 'package:zap/shared/state/zap.dart';
+
+import '../../../../shared/get_storage_test_support.dart';
 
 void main() {
+  setUp(() async {
+    await Zap.reset();
+    await initTestStorage('auth_service');
+    await GetStorage.init();
+    await GetStorage().erase();
+  });
+  tearDown(() => GetStorage().save());
+
   group('AuthService', () {
+    test('a sync never writes back stored privacy choices', () async {
+      final batch = _FakeWriteBatch();
+      final service = _service(batch, _FakeDocumentSnapshot({
+        'visibility': 'hidden',
+        'acceptsInvites': false,
+      }));
+      service.onInit();
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(batch.setCalls, hasLength(2));
+      for (final call in batch.setCalls) {
+        expect(call.data.containsKey('visibility'), isFalse);
+        expect(call.data.containsKey('acceptsInvites'), isFalse);
+      }
+    });
+
+    test('a different account does not inherit local data', () async {
+      final storage = GetStorage();
+      final service = _service(_FakeWriteBatch(), _FakeDocumentSnapshot());
+      // The same account keeps its data.
+      await storage.write('auth.local_data_owner_uid', 'alice');
+      await storage.write('history', 'kept');
+      await service.userChanges.first;
+      expect(storage.read<String>('history'), 'kept');
+
+      await storage.write('auth.local_data_owner_uid', 'bob');
+      await service.userChanges.first;
+      expect(storage.read<String>('history'), isNull);
+      expect(storage.read<String>('auth.local_data_owner_uid'), 'alice');
+    });
+
     test('backfills the signed-in user directory record on startup', () async {
       final user = _FakeUser(
         uid: 'alice',
@@ -92,6 +136,20 @@ void main() {
       expect(publicSet.data['displayName'], 'Alice');
     });
   });
+}
+
+AuthService _service(_FakeWriteBatch batch, _FakeDocumentSnapshot snapshot) {
+  final user = _FakeUser(
+    uid: 'alice',
+    email: 'alice@example.com',
+    displayName: 'Alice',
+  );
+  final userDoc = _FakeUserDocument(
+      _FakePublicCollection(_FakeDocumentReference()), snapshot);
+  return AuthService(
+    auth: _FakeFirebaseAuth(user),
+    firestore: _FakeFirebaseFirestore(_FakeUsersCollection(userDoc), batch),
+  );
 }
 
 class _FakeFirebaseFirestore extends Fake implements FirebaseFirestore {
@@ -198,11 +256,15 @@ class _FakeDocumentReference extends Fake
 // ignore: subtype_of_sealed_class
 class _FakeDocumentSnapshot extends Fake
     implements DocumentSnapshot<Map<String, dynamic>> {
-  @override
-  bool get exists => false;
+  _FakeDocumentSnapshot([this.values]);
+
+  final Map<String, dynamic>? values;
 
   @override
-  Map<String, dynamic>? data() => null;
+  bool get exists => values != null;
+
+  @override
+  Map<String, dynamic>? data() => values;
 }
 
 class _FakeFirebaseAuth extends Fake implements FirebaseAuth {

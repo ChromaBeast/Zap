@@ -6,11 +6,17 @@ class BackgroundAcceptJob {
   final String filename;
   final int timestampMs;
 
+  /// What the notification showed, when the push carried it.
+  final int? fileCount;
+  final int? totalSize;
+
   BackgroundAcceptJob({
     required this.requestId,
     this.senderId,
     required this.filename,
     required this.timestampMs,
+    this.fileCount,
+    this.totalSize,
   });
 
   Map<String, dynamic> toJson() => {
@@ -18,6 +24,8 @@ class BackgroundAcceptJob {
         'senderId': senderId,
         'filename': filename,
         'timestampMs': timestampMs,
+        if (fileCount != null) 'fileCount': fileCount,
+        if (totalSize != null) 'totalSize': totalSize,
       };
 
   factory BackgroundAcceptJob.fromJson(Map<String, dynamic> json) =>
@@ -26,6 +34,8 @@ class BackgroundAcceptJob {
         senderId: json['senderId'] as String?,
         filename: json['filename'] as String,
         timestampMs: json['timestampMs'] as int,
+        fileCount: json['fileCount'] as int?,
+        totalSize: json['totalSize'] as int?,
       );
 }
 

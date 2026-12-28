@@ -43,6 +43,9 @@ void _handleNotificationMessageData(
   if (payload is! TransferRequestNotificationPayload) {
     return;
   }
+  if (_isForAnotherAccount(payload)) {
+    return;
+  }
   if (_isTransferRequestUiSuppressed(service, payload)) {
     return;
   }

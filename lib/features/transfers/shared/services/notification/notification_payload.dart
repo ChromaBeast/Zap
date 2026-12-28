@@ -112,8 +112,9 @@ class TransferRequestNotificationPayload extends NotificationPayload {
       filename: data['filename'] as String? ?? 'a file',
       recipientUid: data['recipientUid'] as String?,
       recipientDeviceId: data['recipientDeviceId'] as String?,
-      fileCount: (data['fileCount'] as num?)?.toInt(),
-      totalSize: (data['totalSize'] as num?)?.toInt(),
+      // Push data values are strings; notifications Zap posts keep numbers.
+      fileCount: _readInt(data['fileCount']),
+      totalSize: _readInt(data['totalSize']),
     );
   }
 

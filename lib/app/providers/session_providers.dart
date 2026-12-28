@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:zap/app/bindings/authenticated_session_binding.dart';
 import 'package:zap/app/bindings/authenticated_transfer_workflow_adapters.dart';
 import 'package:zap/app/providers/core_providers.dart';
 import 'package:zap/features/transfers/qr_share/services/qr_module_manager.dart';
@@ -41,9 +42,16 @@ import 'package:zap/shared/utils/capability_detector.dart';
 part 'session_providers.g.dart';
 part 'session_providers_session_bootstrap.dart';
 
+/// One router for [NotificationService] and every transport, so Cancel on a
+/// progress notification reaches the transport that owns the transfer.
+final _cancelRouter = AuthenticatedSessionBinding.transferCancelRouter;
+
 @Riverpod(keepAlive: true)
 WebRTCManager webRtcManager(Ref ref) {
-  final service = registeredAppResource<WebRTCManager>(ref, WebRTCManager.new);
+  final service = registeredAppResource<WebRTCManager>(
+    ref,
+    () => WebRTCManager(cancelRouter: _cancelRouter),
+  );
   return service;
 }
 
@@ -182,7 +190,7 @@ DirectTransferService directTransferService(Ref ref) {
 LanDirectTransportService lanDirectTransportService(Ref ref) {
   final service = registeredAppResource<LanDirectTransportService>(
     ref,
-    LanDirectTransportService.new,
+    () => LanDirectTransportService(cancelRouter: _cancelRouter),
   );
   return service;
 }
@@ -198,7 +206,7 @@ LanDiscoveryService lanDiscoveryService(Ref ref) {
 NearbyNativeTransportService nearbyNativeTransportService(Ref ref) {
   final service = registeredAppResource<NearbyNativeTransportService>(
     ref,
-    NearbyNativeTransportService.new,
+    () => NearbyNativeTransportService(cancelRouter: _cancelRouter),
   );
   return service;
 }
@@ -272,8 +280,10 @@ QRModuleManager qrModuleManager(Ref ref) {
 
 @Riverpod(keepAlive: true)
 NotificationService notificationService(Ref ref) {
-  final service =
-      registeredAppResource<NotificationService>(ref, NotificationService.new);
+  final service = registeredAppResource<NotificationService>(
+    ref,
+    () => NotificationService(cancelRouter: _cancelRouter),
+  );
   return service;
 }
 

@@ -1,5 +1,20 @@
 part of '../notification_service.dart';
 
+/// Whether the notification showed all that accepting [request] would take:
+/// one file, under the name the sender put on the notification. Anything more
+/// needs the in-app dialog, which lists every file.
+@visibleForTesting
+bool notificationShowsWholeRequest(
+  TransferRequestNotificationPayload shown,
+  TransferRequest request,
+) {
+  if (request.files.length > 1) return false;
+  final name = request.files.isEmpty
+      ? request.fileName
+      : request.files.single.fileName;
+  return name == shown.filename;
+}
+
 enum _TransferActionContext {
   foreground,
   background,
@@ -34,6 +49,7 @@ Future<void> _handleNotificationBackgroundAction(
   }
 
   await _loadNotificationLanguage();
+  if (_isForAnotherAccount(payload)) return;
 
   final accept = actionId == NotificationService.acceptTransferActionId;
   final result = await _executeTransferRequestAction(
@@ -67,6 +83,8 @@ Future<void> _scheduleBackgroundAccept(
     requestId: payload.requestId ?? '',
     senderId: payload.senderId,
     filename: payload.filename,
+    fileCount: payload.fileCount,
+    totalSize: payload.totalSize,
     timestampMs: DateTime.now().millisecondsSinceEpoch,
   );
   BackgroundTransferJobStore().addPendingAccept(job);
@@ -130,7 +148,30 @@ Future<_TransferActionResult> _executeTransferRequestAction({
       requiresFallback: true,
     );
   }
+  if (accept && !notificationShowsWholeRequest(payload, request)) {
+    if (service != null) await _tryShowIncomingDialogWithRetry(service);
+    return _TransferActionResult(
+      handled: true,
+      requiresFallback: service == null,
+    );
+  }
 
+  return _applyTransferRequestAction(
+    workflow: workflow,
+    request: request,
+    payload: payload,
+    accept: accept,
+    context: context,
+  );
+}
+
+Future<_TransferActionResult> _applyTransferRequestAction({
+  required IncomingTransferWorkflowService workflow,
+  required TransferRequest request,
+  required TransferRequestNotificationPayload payload,
+  required bool accept,
+  required _TransferActionContext context,
+}) async {
   try {
     final actionApplied = await workflow.handleIncomingRequestAction(
       request,
@@ -192,6 +233,23 @@ Future<void> _postBackgroundPreparingLiveUpdate(
         'NotificationService: Unable to post background live update: $error');
   }
 }
+
+/// Replaces a request's notification with one that asks to open Zap, for an
+/// offer that must not be accepted without the in-app dialog.
+Future<void> showOpenAppToAcceptNotification({
+  required String requestId,
+  required String? senderId,
+  required String filename,
+}) =>
+    _showTransferActionFallbackNotification(
+      payload: TransferRequestNotificationPayload(
+        requestId: requestId,
+        senderId: senderId,
+        senderName: '',
+        filename: filename,
+      ),
+      accept: true,
+    );
 
 Future<void> _showTransferActionFallbackNotification({
   required NotificationPayload payload,

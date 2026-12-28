@@ -20,6 +20,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await registerZapNotificationChannels(localNotifications);
 
   final payload = NotificationPayload.tryParse(message.data);
+  if (_isForAnotherAccount(payload)) return;
   final preferences = _readNotificationPreferencesSafely();
   if (!_shouldDisplayNotificationPayload(payload, preferences)) {
     return;

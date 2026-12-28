@@ -58,3 +58,41 @@ extension AuthServiceSessionInvalidation on AuthService {
     container.invalidate(qrModuleManagerProvider);
   }
 }
+
+/// Keeps local data (history, notices, preferences, secrets) with the account
+/// it belongs to. Sign-out wipes it, but a session can also end without
+/// sign-out, for example a browser session that expires or an account that is
+/// disabled, so the next sign-in checks who owns what is stored.
+extension AuthServiceLocalData on AuthService {
+  static const _ownerKey = 'auth.local_data_owner_uid';
+
+  /// Makes [user] the owner of the local data, wiping what another account
+  /// left first. One at a time: several listeners see each auth event.
+  Future<void> _claimLocalData(User? user) {
+    if (!_ownsLocalData || user == null || user.isAnonymous) {
+      return Future<void>.value();
+    }
+    final uid = user.uid;
+    return _localDataClaim =
+        _localDataClaim.then((_) => _claimLocalDataFor(uid));
+  }
+
+  Future<void> _claimLocalDataFor(String uid) async {
+    if (_auth.currentUser?.uid != uid) return;
+    try {
+      final owner = GetStorage().read<String>(_ownerKey);
+      if (owner == uid) return;
+      if (owner != null) {
+        Zap.log('Auth lifecycle: clearing data of the previous account');
+        clearCurrentAccountHandleCache();
+        await _wipeLocalSession();
+        // That session never gave up its push token; replace it.
+        await NotificationService.queueTokenRevocation();
+      }
+      // In memory at once; the disk write must not hold up the session.
+      unawaited(GetStorage().write(_ownerKey, uid));
+    } catch (e) {
+      Zap.log('Error claiming local data: $e');
+    }
+  }
+}

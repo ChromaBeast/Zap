@@ -11,6 +11,13 @@ extension NotificationServiceTransferRequestActions on NotificationService {
       final actionId = details.actionId;
       if (actionId == NotificationService.acceptTransferActionId ||
           actionId == NotificationService.declineTransferActionId) {
+        if (defaultTargetPlatform == TargetPlatform.android) {
+          // On Android both buttons run in the background handler. One that
+          // arrives here came through the exported activity, where any app can
+          // send it, so it only opens the request for the user to decide.
+          _handleNotificationMessageData(this, payload, restoreContext: true);
+          return;
+        }
         await _executeTransferRequestAction(
           payload: payload,
           accept: actionId == NotificationService.acceptTransferActionId,

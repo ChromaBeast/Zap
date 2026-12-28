@@ -43,7 +43,8 @@ void backgroundTransferMain(ServiceInstance service) async {
   }
 
   // 4. Register minimal services in our custom dependency manager (Zap)
-  final authService = AuthService(auth: FirebaseAuth.instance);
+  final authService =
+      AuthService(auth: FirebaseAuth.instance, ownsLocalData: false);
   Zap.put<AuthService>(authService, permanent: true);
 
   final firebaseDb = FirebaseDatabase.instance;

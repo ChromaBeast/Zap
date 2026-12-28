@@ -1,19 +1,20 @@
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zap/l10n/app_copy.dart';
 import 'dart:async';
+import 'dart:math' as math;
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:zap/shared/services/device/device_installation_identity.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_approvals.dart';
+import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/auto_accept_guard.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_manager.dart';
-import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_incoming_approvals.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/background/background_transfer_job_store.dart';
-import 'package:zap/shared/utils/transfer_string_utils.dart';
 
 class BackgroundTransferRunner {
   final ServiceInstance service;
@@ -48,7 +49,7 @@ class BackgroundTransferRunner {
 
   Future<void> _processJob(BackgroundAcceptJob job) async {
     // 1. Gate: is background receive enabled & is sender trusted?
-    if (!_mayReceiveFrom(job.senderId)) {
+    if (!_isAllowed(job)) {
       await _postLiveFailed(job);
       return;
     }
@@ -78,10 +79,9 @@ class BackgroundTransferRunner {
       return;
     }
 
-    final offered = approvedIncomingFiles(request);
-    if (!_safeWithoutReview(offered)) {
-      Zap.log('BackgroundTransferRunner: Request needs a review in the app.');
-      await _postLiveFailed(job);
+    if (!canAcceptInBackground(job, request)) {
+      Zap.log('BackgroundTransferRunner: Request needs the in-app dialog.');
+      await _askToOpenApp(job, liveTransferId);
       return;
     }
 
@@ -92,7 +92,8 @@ class BackgroundTransferRunner {
     // 5. Setup WebRTC auto-accept
     final webrtc = Zap.find<WebRTCManager>();
     await webrtc.init(myDeviceId);
-    webrtc.approveIncomingFiles(offered, senderUid: request.senderId);
+    webrtc.approveIncomingFiles(approvedIncomingFiles(request),
+        senderUid: request.senderId);
 
     // Listen before accepting: the sender may complete a small transfer quickly.
     final watch = _BackgroundReceiveWatch(
@@ -122,25 +123,35 @@ class BackgroundTransferRunner {
     }
   }
 
-  bool _mayReceiveFrom(String? senderId) {
+  bool _isAllowed(BackgroundAcceptJob job) {
     final receivePrefs = Zap.find<ReceivePreferencesService>();
     if (!receivePrefs.backgroundReceiveEnabled) {
       Zap.log('BackgroundTransferRunner: Background receive disabled.');
       return false;
     }
-    if (receivePrefs.trustedFriendIds.contains(senderId)) return true;
-    Zap.log(
-        'BackgroundTransferRunner: Sender $senderId not in trusted friend list.');
-    return false;
+    if (!receivePrefs.trustedFriendIds.contains(job.senderId)) {
+      Zap.log(
+          'BackgroundTransferRunner: Sender ${job.senderId} not in trusted friend list.');
+      return false;
+    }
+    return true;
   }
 
-  /// The notification showed one name chosen by the sender. Risky, large or
-  /// many files need the in-app dialog, which lists them.
-  bool _safeWithoutReview(List<ApprovedIncomingFile> files) =>
-      AutoAcceptGuard.canAutoAccept(
-        fileNames: files.map((file) => file.fileName),
-        totalBytes: files.fold<int>(0, (sum, file) => sum + file.size),
+  /// Swaps the live "Connecting" update for a notification that opens the app.
+  Future<void> _askToOpenApp(
+      BackgroundAcceptJob job, String liveTransferId) async {
+    try {
+      await _liveChannel.invokeMethod<void>(
+          'cancelLiveTransfer', liveTransferId);
+      await showOpenAppToAcceptNotification(
+        requestId: job.requestId,
+        senderId: job.senderId,
+        filename: job.filename,
       );
+    } catch (e) {
+      Zap.log('BackgroundTransferRunner: Could not ask to open the app: $e');
+    }
+  }
 
   Future<void> _cancelStalledReceive(
     WebRTCManager webrtc,
@@ -161,19 +172,12 @@ class BackgroundTransferRunner {
 
   TransferRequest? _matchRequest(
       BackgroundAcceptJob job, List<TransferRequest> requests) {
+    // Only the request the user tapped; another one from the same sender with
+    // the same file name may hold other files.
     final requestId = job.requestId.trim();
-    if (requestId.isNotEmpty) {
-      for (final req in requests) {
-        if (req.id == requestId) return req;
-      }
-      // Another request may carry the same name but is not the accepted one.
-      return null;
-    }
-    final jobName = TransferStringUtils.sanitizeFilename(job.filename);
+    if (requestId.isEmpty) return null;
     for (final req in requests) {
-      if (req.senderId == job.senderId && req.fileName == jobName) {
-        return req;
-      }
+      if (req.id == requestId) return req;
     }
     return null;
   }
@@ -248,6 +252,28 @@ class BackgroundTransferRunner {
       return '$value%';
     }
   }
+}
+
+/// Whether [request] may be accepted without showing its file list: it comes
+/// from the sender of the notification, matches the count and size shown there
+/// (when known), and holds nothing [AutoAcceptGuard] wants a person to see.
+@visibleForTesting
+bool canAcceptInBackground(BackgroundAcceptJob job, TransferRequest request) {
+  if (request.senderId != job.senderId) return false;
+  final files = request.files;
+  final names = files.isEmpty
+      ? [request.fileName ?? '']
+      : [for (final file in files) file.fileName];
+  final listedBytes = files.isEmpty
+      ? request.fileSize ?? 0
+      : files.fold<int>(0, (total, file) => total + file.fileSize);
+  final totalBytes = math.max(listedBytes, request.totalSize ?? 0);
+  if (job.fileCount != null && job.fileCount != names.length) return false;
+  if (job.totalSize != null && job.totalSize != totalBytes) return false;
+  return AutoAcceptGuard.canAutoAccept(
+    fileNames: names,
+    totalBytes: totalBytes,
+  );
 }
 
 /// Follows one background receive: resolves [completer] with the outcome,

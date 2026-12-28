@@ -29,6 +29,7 @@ extension NotificationServiceToken on NotificationService {
     }
     final fcm = _fcm;
     if (fcm == null) return null;
+    await _finishQueuedRevocation(fcm);
     // TODO: migrate to register()/onRegistered with the token-sending backend.
     // ignore: deprecated_member_use
     return await fcm.getToken();
@@ -38,6 +39,37 @@ extension NotificationServiceToken on NotificationService {
     final token = await getToken();
     if (token != null) {
       _syncTokenToDatabase(token);
+    }
+  }
+
+  Future<void> _finishQueuedRevocation(FirebaseMessaging fcm) async {
+    const key = NotificationService._tokenRevocationKey;
+    if (_storage.read<bool>(key) != true) return;
+    try {
+      // ignore: deprecated_member_use
+      await fcm.deleteToken().timeout(const Duration(seconds: 5));
+      await _storage.remove(key);
+    } catch (e) {
+      // Stays queued. Until then pushes for the old account are dropped here.
+      Zap.log('FCM: queued token revocation failed: $e');
+    }
+  }
+
+  /// Invalidates this device's push token with Firebase, so pushes to it fail
+  /// even if the database still lists it. Returns false when that failed.
+  Future<bool> revokeToken() async {
+    final hasToken = !kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS);
+    final fcm = _fcm;
+    if (!hasToken || fcm == null) return true;
+    try {
+      // ignore: deprecated_member_use
+      await fcm.deleteToken();
+      return true;
+    } catch (e) {
+      Zap.log('FCM: token revocation failed: $e');
+      return false;
     }
   }
 

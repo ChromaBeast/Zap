@@ -6,8 +6,10 @@ LocalNearbyService localNearbyService(Ref ref) {
     ..watch(authServiceProvider)
     ..watch(deviceServiceProvider)
     ..watch(secureStorageServiceProvider);
-  final service =
-      registeredAppResource<LocalNearbyService>(ref, LocalNearbyService.new);
+  final service = registeredAppResource<LocalNearbyService>(
+    ref,
+    () => LocalNearbyService(cancelRouter: _cancelRouter),
+  );
   return service;
 }
 

@@ -29,9 +29,18 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
   String? _cachedHandle;
   bool _handleCacheReady = false;
 
-  AuthService({FirebaseAuth? auth, FirebaseFirestore? firestore})
-      : _auth = auth ?? FirebaseAuth.instance,
-        _firestore = firestore ?? FirebaseFirestore.instance;
+  /// Whether this instance wipes local data left by another account. Off in
+  /// the background isolate, whose view of the stored owner can be out of date.
+  final bool _ownsLocalData;
+  Future<void> _localDataClaim = Future<void>.value();
+
+  AuthService({
+    FirebaseAuth? auth,
+    FirebaseFirestore? firestore,
+    bool ownsLocalData = true,
+  })  : _auth = auth ?? FirebaseAuth.instance,
+        _firestore = firestore ?? FirebaseFirestore.instance,
+        _ownsLocalData = ownsLocalData;
 
   final _user = NullableAppSignal<User>();
   final _isReady = false.signal;
@@ -43,7 +52,12 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
     return current != null && !current.isAnonymous && current.emailVerified;
   }
 
-  Stream<User?> get _sessionChanges => _auth.idTokenChanges();
+  /// Auth events, held back until local data belongs to the signed-in user.
+  Stream<User?> get _sessionChanges =>
+      _auth.idTokenChanges().asyncMap((user) async {
+        await _claimLocalData(user);
+        return user;
+      });
 
   @override
   void onInit() {
@@ -101,6 +115,7 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
 
       // Sync user to Firestore on explicit sign in
       if (credential.user != null) {
+        await _claimLocalData(credential.user);
         _user.value = credential.user;
         Zap.log('Auth lifecycle: sign-in succeeded');
         unawaited(_createOrUpdateUserDocument(credential.user!).catchError((e) {
@@ -123,6 +138,7 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
 
       // Create user document in Firestore
       if (credential.user != null) {
+        await _claimLocalData(credential.user);
         _user.value = credential.user;
         unawaited(_createOrUpdateUserDocument(credential.user!).catchError((e) {
           Zap.log('Error syncing user directory after signup: $e');
@@ -240,48 +256,65 @@ class AuthService extends AppResource implements SmartTransferAuthGateway {
       Zap.log('Error setting offline status: $e');
     }
 
-    // Clear FCM token from database before signing out
-    if (Zap.isRegistered<NotificationService>()) {
-      try {
-        await Zap.find<NotificationService>()
-            .clearFcmToken()
-            .timeout(_signOutCleanupTimeout);
-        Zap.find<NotificationService>().cleanup();
-      } catch (e) {
-        Zap.log('Error clearing FCM token on logout: $e');
-      }
-    }
+    final pushRevoked = await _revokePush();
 
     await _auth.signOut();
     clearCurrentAccountHandleCache();
     _user.value = null;
-    // Clear local state so the next user on a shared device inherits
-    // nothing: prefs/caches, secrets, then in-memory singletons.
+    // The next user on a shared device inherits nothing.
+    await _wipeLocalSession();
+    // Written after the wipe, or the wipe would erase it.
+    if (!pushRevoked) await NotificationService.queueTokenRevocation();
+    Zap.log('Auth lifecycle: sign-out completed');
+  }
+
+  /// Clears prefs and caches, secrets, the database, then in-memory services.
+  Future<void> _wipeLocalSession() async {
     try {
       await GetStorage().erase();
       // erase() resets consent to unset (= off); Firebase persists its own
       // collection flags natively, so push the reset value to the SDKs too.
       await TelemetryConsent.apply();
     } catch (e) {
-      Zap.log('Error clearing local prefs on logout: $e');
+      Zap.log('Error clearing local prefs: $e');
     }
     try {
       if (Zap.isRegistered<SecureStorageService>()) {
         await Zap.find<SecureStorageService>().deleteAll();
       }
     } catch (e) {
-      Zap.log('Error clearing secrets on logout: $e');
+      Zap.log('Error clearing secrets: $e');
     }
     try {
       if (Zap.isRegistered<AppDatabase>()) {
         await Zap.find<AppDatabase>().clearAll();
       }
     } catch (e) {
-      Zap.log('Error clearing local database on logout: $e');
+      Zap.log('Error clearing local database: $e');
     }
     await AppShellBinding.disposeDependencies();
     await AuthenticatedSessionBinding.disposeDependencies();
     _invalidateSessionProviders();
-    Zap.log('Auth lifecycle: sign-out completed');
+  }
+
+  /// Stops push for this account on this device: removes the stored token and
+  /// invalidates it with Firebase. Returns false when the token may still be
+  /// live, so the caller can queue another attempt.
+  Future<bool> _revokePush() async {
+    if (!Zap.isRegistered<NotificationService>()) return true;
+    final notifications = Zap.find<NotificationService>();
+    try {
+      await notifications.clearFcmToken().timeout(_signOutCleanupTimeout);
+    } catch (e) {
+      Zap.log('Error clearing FCM token on logout: $e');
+    }
+    try {
+      return await notifications.revokeToken().timeout(_signOutCleanupTimeout);
+    } catch (e) {
+      Zap.log('Error revoking FCM token on logout: $e');
+      return false;
+    } finally {
+      notifications.cleanup();
+    }
   }
 }
