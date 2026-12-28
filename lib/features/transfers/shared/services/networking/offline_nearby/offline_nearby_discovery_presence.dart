@@ -20,32 +20,33 @@ extension OfflineNearbyDiscoveryPresence on OfflineNearbyService {
     } catch (_) {
       return;
     }
-    final displayName =
-        user.displayName ?? user.email?.split('@').first ?? 'Someone';
-    final expiresAt = DateTime.now()
-        .add(isDiscoverable.value
-            ? OfflineNearbyService._windowDuration +
-                OfflineNearbyService._peerGracePeriod
-            : OfflineNearbyService._broadcastInterval * 2 +
-                OfflineNearbyService._peerGracePeriod)
-        .millisecondsSinceEpoch;
-    final visibility = isDiscoverable.value ? 'nearby' : 'friend';
     unawaited(Future<void>(() async {
       try {
         final publicKey = await _identityPublicKeyB64();
         if (!_shouldBroadcastPresence || _server == null || _socket == null) {
           return;
         }
+        // Read only now: visibility may have been turned off meanwhile.
+        final visible = isDiscoverable.value;
+        final expiresAt = DateTime.now()
+            .add(visible
+                ? OfflineNearbyService._windowDuration +
+                    OfflineNearbyService._peerGracePeriod
+                : OfflineNearbyService._broadcastInterval * 2 +
+                    OfflineNearbyService._peerGracePeriod)
+            .millisecondsSinceEpoch;
         final payload = utf8.encode(jsonEncode({
           'type': 'presence',
           'v': _nearbyPresenceWireVersion,
           'uid': user.uid,
-          'displayName': displayName,
+          // Anyone on the network can read this. The name goes out only while
+          // the user chose to be visible; friends know whose uid it is.
+          if (visible) 'displayName': user.displayName ?? 'Nearby device',
           'deviceId': deviceId,
           'publicKey': publicKey,
           'port': port,
           'expiresAt': expiresAt,
-          'visibility': visibility,
+          'visibility': visible ? 'nearby' : 'friend',
         }));
         final addresses = <InternetAddress>{
           InternetAddress('255.255.255.255'),

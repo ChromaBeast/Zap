@@ -11,28 +11,33 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
     String requestId,
     String remotePublicKeyB64, {
     List<int>? friendSecret,
-    bool friendPreaccepted = false,
-    Set<String>? friendAcceptedTransferIds,
+    _FriendLanAuthorization? friendAuthorization,
   }) async {
     if (requestId.isEmpty || remotePublicKeyB64.isEmpty) {
       throw const _OfflineNearbySecurityException('invalid-handshake-input');
     }
+    final remoteKeyBytes =
+        OfflineNearbyPairing.decodePublicKey(remotePublicKeyB64);
+    if (remoteKeyBytes == null) {
+      throw const _OfflineNearbySecurityException('invalid-public-key');
+    }
     await _ensureSecurityIdentity();
     try {
       final remotePublicKey = SimplePublicKey(
-        base64Url.decode(remotePublicKeyB64),
+        remoteKeyBytes,
         type: KeyPairType.x25519,
       );
       final sharedSecret = await X25519().sharedSecretKey(
         keyPair: _identityKeyPair!,
         remotePublicKey: remotePublicKey,
       );
+      final sharedBytes = await sharedSecret.extractBytes();
+      if (!OfflineNearbyPairing.isUsableSharedSecret(sharedBytes)) {
+        throw const _OfflineNearbySecurityException('invalid-public-key');
+      }
       final keyMaterial = friendSecret == null
           ? sharedSecret
-          : SecretKey([
-              ...await sharedSecret.extractBytes(),
-              ...friendSecret,
-            ]);
+          : SecretKey([...sharedBytes, ...friendSecret]);
       final derived = await Hkdf(
         hmac: Hmac.sha256(),
         outputLength: 64,
@@ -50,11 +55,10 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
         encryptionKeyBytes: rawKeyBytes,
         authKey: authKey,
         friendAuthenticated: friendSecret != null,
-        friendPreaccepted: friendPreaccepted,
-        friendAcceptedTransferIds: friendAcceptedTransferIds,
+        friendAuthorization: friendAuthorization,
       );
-    } on FormatException {
-      throw const _OfflineNearbySecurityException('invalid-public-key');
+    } on _OfflineNearbySecurityException {
+      rethrow;
     } on ArgumentError {
       throw const _OfflineNearbySecurityException('invalid-public-key');
     } on Object {
@@ -73,11 +77,122 @@ extension OfflineNearbySecurityCrypto on OfflineNearbyService {
     );
   }
 
+  /// Headers that authorize one request of [session]. `x-zap-auth` is the
+  /// session-wide token that receivers before per-request MACs check; the MAC
+  /// covers this request alone, so a recorded one is worth nothing.
+  Map<String, String> _requestAuthHeaders(
+    _OfflineNearbySecureSession session, {
+    required String method,
+    required String path,
+    required String transferId,
+    int? chunkIndex,
+    String detail = '',
+  }) {
+    final counter = ++session.sentRequests;
+    return {
+      'x-zap-auth': _sessionToken(session),
+      'x-zap-counter': counter.toString(),
+      'x-zap-mac': _requestMac(session,
+          method: method,
+          path: path,
+          transferId: transferId,
+          chunkIndex: chunkIndex?.toString() ?? '',
+          detail: detail,
+          counter: counter),
+      if (chunkIndex != null) 'x-zap-chunk-index': chunkIndex.toString(),
+    };
+  }
+
+  String _requestMac(
+    _OfflineNearbySecureSession session, {
+    required String method,
+    required String path,
+    required String transferId,
+    required String chunkIndex,
+    required String detail,
+    required int counter,
+  }) {
+    final fields = jsonEncode([
+      method,
+      path,
+      session.requestId,
+      transferId,
+      chunkIndex,
+      detail,
+      counter,
+    ]);
+    return base64UrlEncode(_digest(session.authKey, 'request-v1:$fields'));
+  }
+
+  /// Checks the session token and, for a sender that announced them inside
+  /// its encrypted request, the per-request MAC and its unused counter.
+  /// [detail] is whatever else of the request the MAC must cover.
   bool _isAuthorizedRequest(
-      HttpRequest request, _OfflineNearbySecureSession session) {
-    final token = request.headers.value('x-zap-auth') ?? '';
-    return token.isNotEmpty &&
-        OfflineNearbyPairing.constantTimeEquals(token, _sessionToken(session));
+    HttpRequest request,
+    _OfflineNearbySecureSession session, {
+    required String transferId,
+    String detail = '',
+  }) {
+    final headers = request.headers;
+    final token = headers.value('x-zap-auth') ?? '';
+    if (token.isEmpty ||
+        !OfflineNearbyPairing.constantTimeEquals(
+            token, _sessionToken(session))) {
+      return false;
+    }
+    if (!session.requiresRequestMac) return true;
+    final counter = int.tryParse(headers.value('x-zap-counter') ?? '') ?? 0;
+    if (counter <= 0) return false;
+    final expected = _requestMac(session,
+        method: request.method,
+        path: request.uri.path,
+        transferId: transferId,
+        chunkIndex: headers.value('x-zap-chunk-index') ?? '',
+        detail: detail,
+        counter: counter);
+    return OfflineNearbyPairing.constantTimeEquals(
+            headers.value('x-zap-mac') ?? '', expected) &&
+        session.usedRequestCounters.add(counter);
+  }
+
+  /// The digest trailer as one more AES-GCM frame, so the file's hash is not
+  /// readable on the network. Padded to the length of the plain trailer.
+  Future<Uint8List> _sealDigestTrailer(
+    _OfflineNearbySecureSession session,
+    String transferId,
+    String digest,
+  ) async {
+    final box = await _encryptBytes(
+      session,
+      utf8.encode(digest.padRight(NearbyStreamFraming.sealedDigestLength)),
+      nonce: _randomNonce(),
+      aad: 'digest-v1:$transferId',
+    );
+    return NearbyStreamFraming.encodeFrame(box.nonce, box.cipherText, box.mac);
+  }
+
+  Future<String> _openDigestTrailer(
+    _OfflineNearbySecureSession session,
+    String transferId,
+    Uint8List frame,
+  ) async {
+    try {
+      final parts = NearbyStreamFraming.decodeFrame(frame);
+      final plain = await _decryptBytes(
+        session,
+        _OfflineNearbyEncryptedPayload(
+          nonce: parts.nonce,
+          cipherText: parts.cipherText,
+          mac: parts.mac,
+        ),
+        aad: 'digest-v1:$transferId',
+      );
+      final digest = utf8.decode(plain).trimRight();
+      if (RegExp(r'^[0-9a-f]{64}$').hasMatch(digest)) return digest;
+    } on Object catch (error) {
+      Zap.log('OfflineNearby: digest trailer refused (${error.runtimeType})');
+    }
+    throw const _OfflineNearbySecurityException('missing-integrity-proof');
   }
 
   Future<_OfflineNearbyEncryptedPayload> _encryptJson(

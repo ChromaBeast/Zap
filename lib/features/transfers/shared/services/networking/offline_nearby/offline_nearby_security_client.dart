@@ -13,36 +13,44 @@ extension OfflineNearbySecurityClient on OfflineNearbyService {
     String? codeCommitment,
     required List<Map<String, dynamic>> files,
   }) async {
-    final client = HttpClient();
-    final request = await client.postUrl(
-      Uri.http('${peer.address}:${peer.port}', '/nearby/request'),
-    );
     final payload = await _encryptJson(
       session,
       {
         'senderName': senderName,
         'senderUid': senderUid,
         if (codeCommitment != null) 'codeCommitment': codeCommitment,
+        // Later requests carry a MAC each; the bare token must not suffice.
+        'requestMac': true,
         'files': files,
       },
       context: 'request:$requestId',
     );
-    writeNearbyJson(request, {
-      'requestId': requestId,
-      'senderPublicKey': await _identityPublicKeyB64(),
-      if (friendSessionId != null) 'friendSessionId': friendSessionId,
-      if (friendSessionId != null) 'senderUid': senderUid,
-      if (friendSessionId != null) 'senderDeviceId': senderDeviceId,
-      if (friendSessionId != null) 'targetDeviceId': targetDeviceId,
-      'payload': payload.toJson(),
-    });
-    final response = await request.close();
-    final body = await utf8.decoder.bind(response).join();
-    client.close(force: true);
-    if (response.statusCode != HttpStatus.ok || body.isEmpty) {
+    final client = HttpClient();
+    final int statusCode;
+    final String body;
+    try {
+      final request = await client.postUrl(
+        Uri.http('${peer.address}:${peer.port}', '/nearby/request'),
+      );
+      writeNearbyJson(request, {
+        'requestId': requestId,
+        'senderPublicKey': await _identityPublicKeyB64(),
+        if (friendSessionId != null) 'friendSessionId': friendSessionId,
+        if (friendSessionId != null) 'senderUid': senderUid,
+        if (friendSessionId != null) 'senderDeviceId': senderDeviceId,
+        if (friendSessionId != null) 'targetDeviceId': targetDeviceId,
+        'payload': payload.toJson(),
+      });
+      final response = await request.close();
+      statusCode = response.statusCode;
+      body = await readNearbyReply(response);
+    } finally {
+      client.close(force: true);
+    }
+    if (statusCode != HttpStatus.ok || body.isEmpty) {
       return _OfflineNearbyRequestResponse(
         acceptedIds: const <String>{},
-        error: nearbyRefusalCode(response.statusCode, body),
+        error: nearbyRefusalCode(statusCode, body),
       );
     }
     final data = Map<String, dynamic>.from(jsonDecode(body) as Map);
@@ -98,29 +106,28 @@ extension OfflineNearbySecurityClient on OfflineNearbyService {
     _OfflineNearbySecureSession session,
   ) async {
     final client = HttpClient();
-    for (var attempt = 0; attempt < 20; attempt += 1) {
-      final request = await client.postUrl(
-        Uri.http('${peer.address}:${peer.port}', '/nearby/confirm'),
-      );
-      writeNearbyJson(request, {
-        'requestId': session.requestId,
-        'proof': _confirmProof(session),
-      });
-      final response = await request.close();
-      final body = await utf8.decoder.bind(response).join();
-      if (response.statusCode == HttpStatus.ok) {
-        client.close(force: true);
-        return;
+    try {
+      for (var attempt = 0; attempt < 20; attempt += 1) {
+        final request = await client.postUrl(
+          Uri.http('${peer.address}:${peer.port}', '/nearby/confirm'),
+        );
+        writeNearbyJson(request, {
+          'requestId': session.requestId,
+          'proof': _confirmProof(session),
+        });
+        final response = await request.close();
+        final body = await readNearbyReply(response);
+        if (response.statusCode == HttpStatus.ok) return;
+        if (response.statusCode != HttpStatus.conflict ||
+            body != 'receiver-not-ready') {
+          throw StateError(body.isEmpty ? 'Nearby verification failed' : body);
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 500));
       }
-      if (response.statusCode != HttpStatus.conflict ||
-          body != 'receiver-not-ready') {
-        client.close(force: true);
-        throw StateError(body.isEmpty ? 'Nearby verification failed' : body);
-      }
-      await Future<void>.delayed(const Duration(milliseconds: 500));
+      throw StateError('Nearby verification timed out');
+    } finally {
+      client.close(force: true);
     }
-    client.close(force: true);
-    throw StateError('Nearby verification timed out');
   }
 }
 

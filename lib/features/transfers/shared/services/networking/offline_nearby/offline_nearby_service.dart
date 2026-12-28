@@ -66,12 +66,17 @@ import 'package:zap/shared/widgets/dialogs/app_confirm_dialog.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
 import 'package:zap/core/widgets/app_toast.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_request_payload.dart';
+import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart'
+    show TransferRequest;
 import 'offline_nearby_cipher_factory.dart';
+import 'offline_nearby_friend_approval.dart';
+import 'offline_nearby_request_guard.dart';
 import 'offline_nearby_receive_digest.dart';
 import 'offline_nearby_pairing.dart';
 import 'offline_nearby_dialog_gate.dart';
 import 'offline_nearby_presence_limits.dart';
 import 'offline_nearby_request_limiter.dart';
+import 'offline_nearby_saved_write.dart';
 import 'offline_nearby_stream_frames.dart';
 part 'offline_nearby_internal_models.dart';
 part 'offline_nearby_security_identity.dart';
@@ -120,6 +125,11 @@ class LocalNearbyService extends AppResource
   static const _maxCancelPayloadBytes = 16 * 1024;
   static const _identityPrivateKeyKey = 'offlineNearby.identity.privateKey';
   static const _identityPublicKeyKey = 'offlineNearby.identity.publicKey';
+  static const _friendUsedIdsKey = 'offlineNearby.friendUsedIds';
+
+  /// How long an accept prompt may hold one of the few request slots.
+  static const _promptTimeout = Duration(minutes: 1);
+  static const _capabilitiesTimeout = Duration(seconds: 5);
   final AuthService _auth;
   final DeviceService _deviceService;
   final GetStorage _storage = GetStorage();
@@ -150,6 +160,8 @@ class LocalNearbyService extends AppResource
       OfflineNearbyRequestLimiter();
   final Map<String, _OfflineNearbyAcceptedRequest> _acceptedRequests = {};
   final Map<String, _OfflineNearbySecureSession> _secureSessions = {};
+  final NearbyUsedIds _usedRequestIds = NearbyUsedIds();
+  NearbyUsedIds? _loadedFriendUsedIds;
   OfflineNearbyCipher? _cipherPool;
   final Map<String, Timer> _transferCleanupTimers = {};
   final Set<String> _cancelledNearbyTransferIds = <String>{};

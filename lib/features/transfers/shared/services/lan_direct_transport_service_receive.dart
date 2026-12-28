@@ -1,8 +1,32 @@
 part of 'lan_direct_transport_service.dart';
 
 extension LanDirectTransportServiceReceive on LanDirectTransportService {
+  /// Registers a new connection, or drops it when too many others have yet to
+  /// prove themselves.
+  bool _trackIncomingSocket(Socket socket) {
+    final String address;
+    try {
+      address = socket.remoteAddress.address;
+      socket.setOption(SocketOption.tcpNoDelay, true);
+    } on SocketException {
+      socket.destroy(); // hung up already
+      return false;
+    }
+    final pending = _unauthenticatedSockets.values;
+    if (pending.length >= LanDirectTransportService.maxUnauthenticatedSockets ||
+        pending.where((other) => other == address).length >=
+            LanDirectTransportService.maxUnauthenticatedPerAddress) {
+      Zap.log('LanDirectTransport: too many unproven connections, dropping');
+      socket.destroy();
+      return false;
+    }
+    _incomingSockets.add(socket);
+    _unauthenticatedSockets[socket] = address;
+    return true;
+  }
+
   Future<void> _handleIncomingSocket(Socket socket) async {
-    socket.setOption(SocketOption.tcpNoDelay, true);
+    if (!_trackIncomingSocket(socket)) return;
     final reader = _SocketReader(socket);
     try {
       final hello = await reader.readFrame(
@@ -15,6 +39,7 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
       if (!await _authenticateSender(socket, reader, hello, clientNonce)) {
         return;
       }
+      _unauthenticatedSockets.remove(socket);
       // Reserved before replying, so concurrent hellos cannot all see a free
       // slot and overrun the limit while their replies are being written.
       final reserved = _tryReserveIncomingSlot();
@@ -35,6 +60,8 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
     } catch (error) {
       Zap.log('LanDirectTransport: incoming socket failed: $error');
     } finally {
+      _incomingSockets.remove(socket);
+      _unauthenticatedSockets.remove(socket);
       reader.close();
       try {
         await _socketFlush(socket);
@@ -101,6 +128,8 @@ extension LanDirectTransportServiceReceive on LanDirectTransportService {
       final frame = await reader.readFrame(
         timeout: const Duration(minutes: 10),
       );
+      // Ended (sign-out, key change) while this offer was on its way.
+      if (!_incomingSockets.contains(socket)) break;
       final senderDeviceId = hello['senderDeviceId'] as String?;
       if (frame.type == 'file_offer') {
         await _receiveSingle(socket, reader, frame,
@@ -125,11 +154,13 @@ extension LanDirectTransportServiceReceiverAuth on LanDirectTransportService {
     LanSocketFrame hello,
     Uint8List clientNonce,
   ) async {
+    // One key for the whole handshake, even if it is replaced meanwhile.
+    final authKey = _localAuthKey;
     final serverNonce = LanDirectAuth.newNonce();
     final senderDeviceId = hello['senderDeviceId'] as String? ?? '';
     final targetDeviceId = hello['targetDeviceId'] as String? ?? '';
     Uint8List proofFor(String label) => LanDirectAuth.proof(
-          _localAuthKey,
+          authKey,
           label: label,
           clientNonce: clientNonce,
           serverNonce: serverNonce,
@@ -152,7 +183,7 @@ extension LanDirectTransportServiceReceiverAuth on LanDirectTransportService {
           'closing $senderDeviceId');
       return false;
     }
-    final keys = await LanDirectAuth.streamKeys(_localAuthKey,
+    final keys = await LanDirectAuth.streamKeys(authKey,
         clientNonce: clientNonce, serverNonce: serverNonce);
     _enableLanEncryption(socket, reader,
         sendKey: keys.toSender, receiveKey: keys.toReceiver);

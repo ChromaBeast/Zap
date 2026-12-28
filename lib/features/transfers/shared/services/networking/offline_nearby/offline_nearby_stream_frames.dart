@@ -7,11 +7,17 @@ import 'dart:typed_data';
 /// the resume chunk. A frame is `nonce(12) | cipherText | mac(16)`: the same
 /// AES-GCM box (and AAD) the per-chunk v2 upload sends as JSON, only raw.
 /// When the receiver verifies the digest at the end, a fixed-size trailer
-/// follows the last frame: 64 hex digest chars + 44 base64url proof chars.
+/// follows the last frame: 64 hex digest chars + 44 base64url proof chars, or
+/// (with `x-zap-digest: sealed`) one AES-GCM frame holding the digest.
 abstract final class NearbyStreamFraming {
   static const nonceLength = 12;
   static const macLength = 16;
   static const digestTrailerLength = 64 + 44;
+
+  /// Plaintext length that makes a sealed trailer exactly as long as the
+  /// plain one, so a body has the same length either way.
+  static const sealedDigestLength =
+      digestTrailerLength - nonceLength - macLength;
 
   static int totalChunks(int fileSize, int chunkSize) =>
       math.max(1, (fileSize / chunkSize).ceil());
@@ -28,12 +34,12 @@ abstract final class NearbyStreamFraming {
     required int startChunk,
     required bool digestTrailer,
   }) {
-    var length = digestTrailer ? digestTrailerLength : 0;
-    final total = totalChunks(fileSize, chunkSize);
-    for (var i = startChunk; i < total; i += 1) {
-      length += frameLength(plainSize(fileSize, i, chunkSize));
-    }
-    return length;
+    // Computed, not looped: a peer declares the size.
+    final frames = math.max(0, totalChunks(fileSize, chunkSize) - startChunk);
+    final plainBytes = math.max(0, fileSize - startChunk * chunkSize);
+    return frames * frameLength(0) +
+        plainBytes +
+        (digestTrailer ? digestTrailerLength : 0);
   }
 
   static Uint8List encodeFrame(

@@ -10,6 +10,8 @@ extension OfflineNearbyReceiveStream on OfflineNearbyService {
         'codeCommit': true,
         if (_legacyReceiverMode[this] != true) ...{
           'protocolVersion': OfflineNearbyService._protocolVersion,
+          // Reads an encrypted digest trailer (`x-zap-digest: sealed`).
+          'sealedDigest': true,
         },
       };
 
@@ -299,7 +301,7 @@ class _IncomingUpload {
       return;
     }
     await _owner._writeStreamJson(request, HttpStatus.ok,
-        {'ok': true, 'complete': true, 'savedPath': savedPath});
+        {'ok': true, 'complete': true});
   }
 
   Future<void> _abort(Object error) => _owner._abortIncomingStream(
@@ -316,7 +318,9 @@ class _IncomingUpload {
     const chunkSize = OfflineNearbyService._chunkSize;
     _throwIfCancelled();
     if (i >= dataFrames) {
-      deferredDigest = _owner._parseDigestTrailer(session, transferId, frame);
+      deferredDigest = request.headers.value('x-zap-digest') == 'sealed'
+          ? await _owner._openDigestTrailer(session, transferId, frame)
+          : _owner._parseDigestTrailer(session, transferId, frame);
       return;
     }
     final chunkIndex = startChunk + i;

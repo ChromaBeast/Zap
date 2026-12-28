@@ -1,7 +1,17 @@
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/transfers/shared/services/networking/offline_nearby/offline_nearby_stream_frames.dart';
+
+const _hugeFrames = 1 << 52;
+
+void _sendHugeBodyLength(SendPort port) =>
+    port.send(NearbyStreamFraming.bodyLength(
+        fileSize: _hugeFrames,
+        chunkSize: 1,
+        startChunk: 0,
+        digestTrailer: true));
 
 void main() {
   Stream<List<int>> slices(List<int> bytes, int size) async* {
@@ -53,6 +63,28 @@ void main() {
           fileSize: 0, chunkSize: chunk, startChunk: 0, digestTrailer: false),
       NearbyStreamFraming.frameLength(0),
     );
+  });
+
+  test('body length of a huge declared size is computed, not looped', () async {
+    final port = ReceivePort();
+    // In an isolate, because a loop over this many chunks would never return.
+    final isolate = await Isolate.spawn(_sendHugeBodyLength, port.sendPort);
+    try {
+      expect(
+        await port.first.timeout(const Duration(seconds: 20)),
+        _hugeFrames * NearbyStreamFraming.frameLength(1) +
+            NearbyStreamFraming.digestTrailerLength,
+      );
+    } finally {
+      isolate.kill(priority: Isolate.immediate);
+      port.close();
+    }
+  });
+
+  test('a sealed digest frame is as long as the plain trailer', () {
+    expect(
+        NearbyStreamFraming.frameLength(NearbyStreamFraming.sealedDigestLength),
+        NearbyStreamFraming.digestTrailerLength);
   });
 
   test('frame round trips nonce, cipher text and mac', () {

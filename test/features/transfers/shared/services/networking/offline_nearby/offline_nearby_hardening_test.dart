@@ -67,20 +67,31 @@ void main() {
       expect(l.tryAcquire('b', now: t0), isTrue);
       expect(l.tryAcquire('c', now: t0), isTrue);
       expect(l.tryAcquire('d', now: t0), isFalse);
-      l.release();
+      l.release('a');
       expect(l.tryAcquire('d', now: t0), isTrue);
+    });
+
+    test('one source cannot hold every slot', () {
+      final l = OfflineNearbyRequestLimiter();
+      expect(l.tryAcquire('a', now: t0), isTrue);
+      expect(l.tryAcquire('a', now: t0), isTrue);
+      expect(l.tryAcquire('a', now: t0), isFalse);
+      expect(l.tryAcquire('b', now: t0), isTrue);
+      l.release('b');
+      l.release('b'); // a stray release frees nobody else's slot
+      expect(l.pending, 2);
     });
 
     test('limits one source to 10 per minute, then recovers', () {
       final l = OfflineNearbyRequestLimiter();
       for (var i = 0; i < 10; i++) {
         expect(l.tryAcquire('ip', now: t0), isTrue);
-        l.release();
+        l.release('ip');
       }
       expect(l.tryAcquire('ip', now: t0), isFalse);
       expect(l.pending, 0);
       expect(l.tryAcquire('other', now: t0), isTrue);
-      l.release();
+      l.release('other');
       expect(
           l.tryAcquire('ip', now: t0.add(const Duration(seconds: 61))), isTrue);
     });
@@ -89,7 +100,7 @@ void main() {
       final l = OfflineNearbyRequestLimiter();
       for (var i = 0; i < 30; i++) {
         expect(l.tryAcquire('ip${i % 5}x$i', now: t0), isTrue);
-        l.release();
+        l.release('ip${i % 5}x$i');
       }
       expect(l.tryAcquire('fresh', now: t0), isFalse);
     });
@@ -99,8 +110,8 @@ void main() {
       expect(l.tryAcquire('a', now: t0), isTrue);
       expect(l.tryAcquire('a', now: t0), isFalse);
       expect(l.pending, 1);
-      l.release();
-      l.release();
+      l.release('a');
+      l.release('a');
       expect(l.pending, 0);
     });
   });

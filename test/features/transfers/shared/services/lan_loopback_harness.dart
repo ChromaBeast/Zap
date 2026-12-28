@@ -49,10 +49,11 @@ class _Device extends DeviceService {
       : super(auth: _FirebaseAuth(), db: _Database());
   final String _id;
   final List<DeviceModel> _known;
+  late final _devices = AppSignalList<DeviceModel>(_known);
   @override
   String? get currentDeviceId => _id;
   @override
-  AppSignalList<DeviceModel> get myDevices => _known.signal;
+  AppSignalList<DeviceModel> get myDevices => _devices;
   @override
   bool isLikelySameLocalNetwork(DeviceModel? device) => true;
   @override
@@ -108,13 +109,17 @@ DeviceModel _deviceModel(String id, {int? port, String? key}) => DeviceModel(
 /// loopback socket, with the receiver saving into a temp directory.
 class LanLoopback {
   LanLoopback._(
-      this.directory, this.prefs, this.storage, this.sender, this.receiver);
+      this.directory, this.prefs, this.storage, this.sender, this.receiver,
+      this.receiverDevices);
 
   final Directory directory;
   final LoopbackPrefs prefs;
   final LoopbackStorage storage;
   final LanDirectTransportService sender;
   final LanDirectTransportService receiver;
+
+  /// The account's other devices, as the receiver sees them.
+  final AppSignalList<DeviceModel> receiverDevices;
 
   /// [senderCancelRouter] and [receiverCancelRouter] stand in for the
   /// routers each side's app would inject.
@@ -130,9 +135,10 @@ class LanLoopback {
     final storage =
         Zap.put<StorageHealthService>(LoopbackStorage()) as LoopbackStorage;
     final senderDevice = _deviceModel('sender');
+    final receiverDevice = _Device('receiver', [senderDevice]);
     final receiver = LanDirectTransportService(
       authService: _Auth(),
-      deviceService: _Device('receiver', [senderDevice]),
+      deviceService: receiverDevice,
       bindServer: () => ServerSocket.bind(InternetAddress.loopbackIPv4, 0),
       cancelRouter: receiverCancelRouter,
     );
@@ -142,7 +148,8 @@ class LanLoopback {
       deviceService: _Device('sender', const []),
       cancelRouter: senderCancelRouter,
     );
-    return LanLoopback._(directory, prefs, storage, sender, receiver);
+    return LanLoopback._(directory, prefs, storage, sender, receiver,
+        receiverDevice.myDevices);
   }
 
   String get inbox => prefs.directory;

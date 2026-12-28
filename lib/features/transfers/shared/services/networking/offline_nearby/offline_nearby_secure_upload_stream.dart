@@ -17,12 +17,16 @@ class _OfflineNearbyPeerCapabilities {
     this.deferredSha256 = false,
     this.streamUpload = false,
     this.codeCommit = false,
+    this.sealedDigest = false,
   });
   final bool deferredSha256;
   final bool streamUpload;
 
   /// Whether its verification codes use committed nonces from both sides.
   final bool codeCommit;
+
+  /// Whether it can read an encrypted digest trailer.
+  final bool sealedDigest;
 }
 
 extension OfflineNearbyStreamUpload on OfflineNearbyService {
@@ -30,20 +34,28 @@ extension OfflineNearbyStreamUpload on OfflineNearbyService {
     OfflineNearbyPeer peer,
   ) async {
     final client = HttpClient();
-    try {
+    // The reply text, or null when the peer refused.
+    Future<String?> query() async {
       final request = await client.getUrl(
         Uri.http('${peer.address}:${peer.port}', '/nearby/capabilities'),
       );
       final response = await request.close();
-      if (response.statusCode != HttpStatus.ok) {
-        return const _OfflineNearbyPeerCapabilities();
-      }
-      final data = jsonDecode(await utf8.decoder.bind(response).join()) as Map;
+      if (response.statusCode != HttpStatus.ok) return null;
+      return readNearbyReply(response);
+    }
+
+    try {
+      // One deadline for the answer and its body together.
+      final body =
+          await query().timeout(OfflineNearbyService._capabilitiesTimeout);
+      if (body == null) return const _OfflineNearbyPeerCapabilities();
+      final data = jsonDecode(body) as Map;
       final version = data['protocolVersion'];
       return _OfflineNearbyPeerCapabilities(
         deferredSha256: data['deferredSha256'] == true,
         streamUpload: version is int && version >= _nearbyStreamProtocolVersion,
         codeCommit: data['codeCommit'] == true,
+        sealedDigest: data['sealedDigest'] == true,
       );
     } catch (_) {
       return const _OfflineNearbyPeerCapabilities();
@@ -60,6 +72,7 @@ extension OfflineNearbyStreamUpload on OfflineNearbyService {
     _OfflineNearbyOutgoingFile desc,
     _OfflineNearbyPeerCapabilities capabilities,
   ) async {
+    session.peerOpensSealedDigest = capabilities.sealedDigest;
     final nextChunkIndex =
         await _queryResumeChunkIndex(peer, session, desc.transferId);
     await _uploadToPeer(peer, session, desc, nextChunkIndex,
@@ -110,9 +123,17 @@ extension OfflineNearbyStreamUpload on OfflineNearbyService {
       );
       request.headers
         ..set(HttpHeaders.contentTypeHeader, 'application/octet-stream')
-        ..set('x-zap-auth', _sessionToken(session))
-        ..set('x-zap-chunk-index', startChunk.toString())
         ..set('x-zap-file-size', totalBytes.toString());
+      if (deferredSha256 && session.peerOpensSealedDigest) {
+        request.headers.set('x-zap-digest', 'sealed');
+      }
+      _requestAuthHeaders(
+        session,
+        method: 'PUT',
+        path: '/nearby/upload-stream',
+        transferId: transferId,
+        chunkIndex: startChunk,
+      ).forEach(request.headers.set);
       request.contentLength = NearbyStreamFraming.bodyLength(
         fileSize: totalBytes,
         chunkSize: OfflineNearbyService._chunkSize,
@@ -132,7 +153,7 @@ extension OfflineNearbyStreamUpload on OfflineNearbyService {
         rethrow;
       }
       final response = await request.close();
-      final body = await utf8.decoder.bind(response).join();
+      final body = await readNearbyReply(response);
       _throwForUploadResponse(response.statusCode, body, transferId);
     } finally {
       client.close(force: true);
@@ -169,7 +190,7 @@ extension OfflineNearbyStreamUpload on OfflineNearbyService {
     try {
       final response = await responseFuture.timeout(const Duration(seconds: 2));
       status = response.statusCode;
-      body = await utf8.decoder.bind(response).join();
+      body = await readNearbyReply(response);
     } catch (_) {
       // Closing with unread upload bytes makes the receiver's TCP stack send a
       // reset, which can discard its answer before we read it. Ask again on a
@@ -262,8 +283,10 @@ class _NearbyFrameStream {
         hashInput.close();
         final digest = digestSink.value.toString();
         desc.sha256 = digest;
-        yield Uint8List.fromList(utf8.encode(
-            digest + service._sha256Proof(session, transferId, digest)));
+        yield session.peerOpensSealedDigest
+            ? await service._sealDigestTrailer(session, transferId, digest)
+            : Uint8List.fromList(utf8.encode(
+                digest + service._sha256Proof(session, transferId, digest)));
       }
     } finally {
       // The file handle is closed right after; let a prefetch finish.
