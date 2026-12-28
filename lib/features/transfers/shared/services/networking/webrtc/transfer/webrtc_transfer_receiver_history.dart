@@ -13,16 +13,26 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
       final metadataService = Zap.isRegistered<TransferHistoryMetadataService>()
           ? Zap.find<TransferHistoryMetadataService>()
           : null;
-      final transferId = session.incomingTransferId ?? const Uuid().v4();
+      // Read before anything is awaited: a reset meanwhile empties the session.
+      final incomingId = session.incomingTransferId;
+      final fileName = session.incomingFileName ?? 'unknown';
+      final fileSize = session.expectedSize;
+      final senderLabel =
+          session.remoteDisplayName ?? session.remoteDeviceId ?? 'Unknown';
+      final route = session.activeConnectionRoute;
+      final detail = session.cancelReason ??
+          (session.cancelActor != null
+              ? 'Cancelled by ${session.cancelActor}.'
+              : (status == 'cancelled' ? 'Transfer cancelled.' : null));
+      final transferId = incomingId ?? const Uuid().v4();
       final historyId = metadataService == null
           ? transferId
           : await metadataService.historyIdForReceived(transferId);
       await historyService.addEntry(TransferHistoryTableCompanion.insert(
         id: historyId,
-        fileName: session.incomingFileName ?? 'unknown',
-        fileSize: session.expectedSize,
-        userOrDeviceName:
-            session.remoteDisplayName ?? session.remoteDeviceId ?? 'Unknown',
+        fileName: fileName,
+        fileSize: fileSize,
+        userOrDeviceName: senderLabel,
         isSender: false,
         timestamp: DateTime.now(),
         status: status,
@@ -30,13 +40,9 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
       ));
       final metadata = metadataService;
       if (metadata != null) {
-        final detail = session.cancelReason ??
-            (session.cancelActor != null
-                ? 'Cancelled by ${session.cancelActor}.'
-                : (status == 'cancelled' ? 'Transfer cancelled.' : null));
         metadata.attachToHistory(
           historyId,
-          transferId: session.incomingTransferId,
+          transferId: incomingId,
           received: true,
           savedPath: savedPath,
           completedAt: DateTime.now(),
@@ -44,14 +50,11 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
           detail: detail,
           fallback: TransferHistoryMetadata(
             historyId: historyId,
-            transferId: session.incomingTransferId,
-            routeType:
-                metadata.routeTypeForWebRtc(session.activeConnectionRoute),
+            transferId: incomingId,
+            routeType: metadata.routeTypeForWebRtc(route),
             encrypted: true,
             verificationState: checksumState,
-            senderLabel: session.remoteDisplayName ??
-                session.remoteDeviceId ??
-                'Unknown',
+            senderLabel: senderLabel,
             receiverLabel: 'This device',
             savedPath: savedPath,
             completedAt: DateTime.now(),
@@ -67,7 +70,7 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
         );
       }
       _logTransferState('receive_history_written',
-          transferId: session.incomingTransferId,
+          transferId: incomingId,
           data: {
             'path': savedPath,
             'status': status,
