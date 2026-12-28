@@ -88,11 +88,9 @@ void main() {
     await directory.delete(recursive: true);
   });
 
-  test('detects a newer signed build and rejects equal or older versions',
-      () async {
+  Future<({String publicKey, List<int> feed})> signedFeed() async {
     final algorithm = Ed25519();
     final key = await algorithm.newKeyPair();
-    final public = base64Encode((await key.extractPublicKey()).bytes);
     final payload = utf8.encode(jsonEncode({
       'version': '1.2.0+2',
       'platform': 'windows-x64',
@@ -102,21 +100,52 @@ void main() {
       'notes': '',
     }));
     final signature = await algorithm.sign(payload, keyPair: key);
-    final feed = utf8.encode(jsonEncode({
-      'schema': 1,
-      'payload': base64Encode(payload),
-      'signature': base64Encode(signature.bytes)
-    }));
+    return (
+      publicKey: base64Encode((await key.extractPublicKey()).bytes),
+      feed: utf8.encode(jsonEncode({
+        'schema': 1,
+        'payload': base64Encode(payload),
+        'signature': base64Encode(signature.bytes)
+      })),
+    );
+  }
+
+  test('detects a newer signed build and rejects equal or older versions',
+      () async {
+    final signed = await signedFeed();
     for (final version in ['1.2.0+1', '1.2.0+2', '2.0.0+3']) {
       final backend = DesktopUpdateClient(
         feed: Uri.parse('https://example.com/feed.json'),
-        publicKey: public,
+        publicKey: signed.publicKey,
         launchInstaller: (_) async {},
-        httpClientFactory: () => _Client([_Response(feed)]),
+        httpClientFactory: () => _Client([_Response(signed.feed)]),
       );
       final latest = await backend.check(AppVersion.parse(version));
       expect(latest != null, version == '1.2.0+1');
     }
+  });
+
+  test('remembers the newest feed and refuses an older one', () async {
+    final signed = await signedFeed();
+    final installed = AppVersion.parse('1.0.0+1');
+    String? newest;
+    final backend = DesktopUpdateClient(
+      feed: Uri.parse('https://example.com/feed.json'),
+      publicKey: signed.publicKey,
+      launchInstaller: (_) async {},
+      httpClientFactory: () => _Client([_Response(signed.feed)]),
+      readNewestSeen: () => newest,
+      saveNewestSeen: (version) async => newest = version,
+    );
+
+    expect(await backend.check(installed), isNotNull);
+    expect(newest, '1.2.0+2');
+    // The same feed again is fine.
+    expect(await backend.check(installed), isNotNull);
+
+    newest = '1.3.0+4';
+    await expectLater(backend.check(installed), throwsFormatException);
+    expect(newest, '1.3.0+4');
   });
 
   test('verified bytes are downloaded and may be installed', () async {

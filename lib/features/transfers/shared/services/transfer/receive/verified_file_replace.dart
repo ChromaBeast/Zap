@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:zap/shared/utils/macos_quarantine.dart';
 import 'package:zap/shared/utils/transfer_checksum.dart';
 
 /// Moves a received temp file to [finalPath] only after it verifies.
@@ -24,6 +25,7 @@ Future<String> replaceWithVerifiedFile({
       throw StateError('Checksum verification failed.');
     }
   }
+  await quarantineReceivedFile(tempPath);
   await finalFile.parent.create(recursive: true);
   final backup = File('$finalPath.zap-backup');
   final hadExisting = await finalFile.exists();

@@ -22,6 +22,8 @@ class DesktopUpdateClient implements DesktopUpdateBackend {
     this.platform = 'windows-x64',
     HttpClient Function()? httpClientFactory,
     Future<Directory> Function()? tempDirectory,
+    this.readNewestSeen,
+    this.saveNewestSeen,
   })  : _httpClientFactory = httpClientFactory ?? HttpClient.new,
         _tempDirectory = tempDirectory ?? getTemporaryDirectory;
 
@@ -29,6 +31,11 @@ class DesktopUpdateClient implements DesktopUpdateBackend {
   final String publicKey;
   final String platform;
   final Future<void> Function(String) launchInstaller;
+
+  /// The newest version this device has seen in a verified feed. Without them
+  /// a replayed older feed looks like "no update available".
+  final String? Function()? readNewestSeen;
+  final Future<void> Function(String)? saveNewestSeen;
   final HttpClient Function() _httpClientFactory;
   final Future<Directory> Function() _tempDirectory;
   final Map<String, DesktopUpdateRelease> _verifiedDownloads = {};
@@ -80,12 +87,27 @@ class DesktopUpdateClient implements DesktopUpdateBackend {
         }
         final release = await DesktopUpdateRelease.verify(bytes,
             publicKey: publicKey, expectedPlatform: platform);
+        await _rejectReplayedFeed(release.version);
         return release.version.isNewerThan(installed) ? release : null;
       })()
           .timeout(const Duration(seconds: 30));
     } finally {
       client.close(force: true);
     }
+  }
+
+  /// A feed is signed for good, so an old one still verifies. Refuse one that
+  /// offers less than an earlier check already saw.
+  Future<void> _rejectReplayedFeed(AppVersion offered) async {
+    final saved = readNewestSeen?.call();
+    if (saved != null) {
+      final newest = AppVersion.parse(saved);
+      if (offered.isOlderThan(newest)) {
+        throw const FormatException('Update feed is older than one seen before');
+      }
+      if (!offered.isNewerThan(newest)) return;
+    }
+    await saveNewestSeen?.call(offered.toString());
   }
 
   @override

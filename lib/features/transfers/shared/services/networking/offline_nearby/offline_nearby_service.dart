@@ -56,6 +56,7 @@ import 'package:zap/features/transfers/shared/services/transfer/receive/receive_
 import 'package:zap/features/transfers/shared/services/transfer/receive/auto_accept_guard.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/sender_label.dart';
 import 'package:zap/shared/utils/file_size_formatter.dart';
+import 'package:zap/shared/utils/macos_quarantine.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/recovery/transfer_recovery_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/transport/transport_transfer_support.dart';

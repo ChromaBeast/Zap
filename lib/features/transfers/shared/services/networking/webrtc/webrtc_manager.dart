@@ -50,6 +50,7 @@ import 'package:zap/shared/utils/web_file_saver.dart'
     if (dart.library.js_interop) 'package:zap/shared/utils/web_file_saver_web.dart'
     if (dart.library.io) 'package:zap/shared/utils/web_file_saver_io.dart';
 import 'package:zap/shared/utils/compression_utils.dart';
+import 'package:zap/shared/utils/macos_quarantine.dart';
 
 import 'package:uuid/uuid.dart';
 import 'package:drift/drift.dart' as d;
