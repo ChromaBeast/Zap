@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -66,5 +67,25 @@ void main() {
     expect(result is WebRTCTransferFinalization ? result.isCompleted : false,
         isFalse);
     expect(clock.elapsed, lessThan(const Duration(seconds: 10)));
+  });
+
+  test('a key exchange still running when the connection closes is dropped',
+      () async {
+    harness.channel.receive({
+      'type': 'crypto_init',
+      'id': 'file',
+      'publicKey': base64UrlEncode(List.filled(32, 9)),
+    });
+    // Lets the message start, but not finish.
+    await Future<void>.microtask(() {});
+    await Future<void>.microtask(() {});
+    await harness.manager.closeTransferSession(
+        transferSessionId: 'session', reason: 'peer_connection_failed');
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+
+    expect(harness.controlMessages.map((message) => message['type']),
+        isNot(contains('crypto_ready')));
+    expect(harness.manager.debugEvents.map((event) => event.stage),
+        isNot(contains('data_channel_message_malformed')));
   });
 }
