@@ -8,6 +8,7 @@ LocalIncomingRoute _route({
   bool same = false,
   bool quick = false,
   bool room = true,
+  String? path,
 }) =>
     LocalShareAcceptPolicy.route(
       fileName: name,
@@ -16,6 +17,7 @@ LocalIncomingRoute _route({
       autoAcceptSameAccount: same,
       quickAccept: quick,
       roomForAutoAccept: room,
+      relativePath: path,
     );
 
 void main() {
@@ -38,6 +40,13 @@ void main() {
           LocalIncomingRoute.prompt,
           reason: name);
     }
+  });
+
+  test('a risky relative path prompts even when the name looks safe', () {
+    expect(_route(path: 'trip/setup.exe', plan: true, same: true, quick: true),
+        LocalIncomingRoute.prompt);
+    expect(_route(path: 'trip/photo.jpg', same: true),
+        LocalIncomingRoute.autoSameAccount);
   });
 
   test('oversized files always prompt', () {

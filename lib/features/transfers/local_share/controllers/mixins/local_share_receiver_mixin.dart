@@ -43,13 +43,16 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       transferSessionId,
       relativePath,
     );
+    final roomForAutoAccept =
+        initialHealth.writable && initialHealth.enoughSpace;
     final route = LocalShareAcceptPolicy.route(
       fileName: fileName,
       size: size,
       autoPlanAccepts: autoPlan?.autoAccept == true,
       autoAcceptSameAccount: receivePrefs.autoAcceptSameAccount,
       quickAccept: false,
-      roomForAutoAccept: initialHealth.writable && initialHealth.enoughSpace,
+      roomForAutoAccept: roomForAutoAccept,
+      relativePath: relativePath,
     );
     if (route == LocalIncomingRoute.autoPlan) {
       if (_startAcceptedDownload(receivePrefs, effectiveInitialDirectory,
@@ -226,6 +229,7 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
           autoAcceptSameAccount: false,
           quickAccept: receivePrefs.quickAccept,
           roomForAutoAccept: false,
+          relativePath: incoming.relativePath,
         ) ==
         LocalIncomingRoute.quick;
     if (quick) {
@@ -289,5 +293,7 @@ class _LocalIncomingFile {
   final int size;
   final String transferId;
   final String? transferSessionId;
+
+  /// Where the sender wants the file, which may name it differently.
   final String? relativePath;
 }
