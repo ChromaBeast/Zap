@@ -42,8 +42,7 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
     if (files.isNotEmpty) {
       for (var i = 0; i < files.length; i += 1) {
         final file = files[i];
-        final transferId = file.senderTransferId ??
-            '${DateTime.now().millisecondsSinceEpoch}_recv_$i';
+        final transferId = receiveRowId(request, file.senderTransferId, i);
         _currentTransferId ??= transferId;
         _trackWaitingForSender(
           transferId: transferId,
@@ -54,8 +53,7 @@ extension _RemoteShareRequestAccept on _RemoteShareStateMixin {
         );
       }
     } else {
-      final transferId = request.senderTransferId ??
-          DateTime.now().millisecondsSinceEpoch.toString();
+      final transferId = receiveRowId(request, request.senderTransferId, 0);
       _currentTransferId = transferId;
       _trackWaitingForSender(
         transferId: transferId,

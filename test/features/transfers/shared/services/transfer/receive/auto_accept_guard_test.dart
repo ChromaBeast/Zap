@@ -20,6 +20,7 @@ void main() {
         'x.lnk',
         'setup.msixbundle',
         'tool.msc',
+        'update.msu',
         'disk.iso',
         'link.url',
         'x.settingcontent-ms',

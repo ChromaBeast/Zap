@@ -104,7 +104,7 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
     if (files.isNotEmpty) {
       _watchFriendShareAcceptedFiles(
         this,
-        requestId: request.id,
+        request: request,
         senderUid: request.senderId,
         senderLabel: senderLabel,
         files: files,

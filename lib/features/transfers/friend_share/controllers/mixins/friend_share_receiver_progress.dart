@@ -2,18 +2,15 @@ part of '../friend_share_workflow.dart';
 
 void _watchFriendShareAcceptedFiles(
   FriendShareWorkflow controller, {
-  String? requestId,
+  required TransferRequest request,
   required String? senderUid,
   required String? senderLabel,
   required List<TransferRequestFile> files,
 }) {
-  if (requestId != null) {
-    controller._transfers.remove(controller._requestTransferId(requestId));
-  }
+  controller._transfers.remove(controller._requestTransferId(request.id));
   for (var i = 0; i < files.length; i += 1) {
     final file = files[i];
-    final localId = file.senderTransferId ??
-        'fs_recv_${DateTime.now().millisecondsSinceEpoch}_$i';
+    final localId = receiveRowId(request, file.senderTransferId, i);
     controller._addTransfer(
       localId,
       file.fileName,
@@ -63,8 +60,7 @@ void _watchFriendShareSingleFile(
   required String? senderLabel,
 }) {
   final senderTransferId = request.senderTransferId;
-  final transferId =
-      senderTransferId ?? 'fs_recv_${DateTime.now().millisecondsSinceEpoch}';
+  final transferId = receiveRowId(request, senderTransferId, 0);
   controller._transfers.remove(controller._requestTransferId(request.id));
   controller._addTransfer(
     transferId,

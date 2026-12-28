@@ -6,6 +6,7 @@ class ApprovedIncomingFile {
     required this.fileName,
     required this.size,
     this.transferId,
+    this.rowId,
   });
 
   final String fileName;
@@ -13,6 +14,10 @@ class ApprovedIncomingFile {
 
   /// The sender's id for this file, when the request carried one.
   final String? transferId;
+
+  /// What this device calls the file when [transferId] is missing, so that
+  /// cancelling its row finds this approval.
+  final String? rowId;
 }
 
 /// Files the user approved in a transfer request, each accepted once.
@@ -55,12 +60,19 @@ class WebRTCIncomingApprovals {
         (approval.senderUid == null || approval.senderUid == senderUid));
   }
 
-  /// Takes back the approval for one transfer, after a cancel. A remote
-  /// cancel passes [senderUid] so it only reaches that sender's own files.
-  void revokeTransfer(String transferId, {String? senderUid}) {
+  /// Takes back the approval for one transfer, after the user cancelled it.
+  void revokeTransfer(String transferId) {
+    _approvals.removeWhere((approval) =>
+        approval.file.transferId == transferId ||
+        approval.file.rowId == transferId);
+  }
+
+  /// Takes back the approval for one transfer, after [senderUid] cancelled it.
+  /// Reaches exactly what [covers] reports for that sender.
+  void revokeFromSender(String transferId, {required String? senderUid}) {
     _approvals.removeWhere((approval) =>
         approval.file.transferId == transferId &&
-        (senderUid == null || approval.senderUid == senderUid));
+        (approval.senderUid == null || approval.senderUid == senderUid));
   }
 
   /// Takes back what [approve] added for [files], after the accept failed.

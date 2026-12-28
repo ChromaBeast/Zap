@@ -234,9 +234,9 @@ extension WebRTCTransferReceiverCancel on WebRTCManager {
     required String? transferSessionId,
   }) async {
     final transferId = _ownedCancelId(session, messageTransferId);
-    final senderUid = session.remoteUserId;
-    if (transferId != null && senderUid != null) {
-      _incomingApprovals.revokeTransfer(transferId, senderUid: senderUid);
+    if (transferId != null) {
+      _incomingApprovals.revokeFromSender(transferId,
+          senderUid: session.remoteUserId);
     }
     await cancelActiveTransfer(
       transferId: transferId,

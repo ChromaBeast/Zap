@@ -58,11 +58,29 @@ void main() {
 
   test('a cancelled transfer has to be approved again', () {
     approvals.revokeTransfer('other');
-    approvals.revokeTransfer('t1', senderUid: 'stranger');
+    approvals.revokeFromSender('t1', senderUid: 'stranger');
+    approvals.revokeFromSender('t1', senderUid: null);
     expect(approvals.covers(senderUid: 'friend', transferId: 't1'), isTrue);
     expect(approvals.covers(senderUid: 'stranger', transferId: 't1'), isFalse);
     approvals.revokeTransfer('t1');
     expect(take(), isFalse);
+  });
+
+  test('a sender can cancel an approval that names no sender', () {
+    approvals.approve(const [
+      ApprovedIncomingFile(fileName: 'b.txt', size: 2, transferId: 't2'),
+    ]);
+    approvals.revokeFromSender('t2', senderUid: 'friend');
+    expect(take(id: 't2', name: 'b.txt', size: 2), isFalse);
+    expect(take(), isTrue);
+  });
+
+  test('cancelling the row withdraws an approval without a sender id', () {
+    approvals.approve(const [
+      ApprovedIncomingFile(fileName: 'b.txt', size: 2, rowId: 'recv_r_0'),
+    ], senderUid: 'friend');
+    approvals.revokeTransfer('recv_r_0');
+    expect(take(id: 'any', name: 'b.txt', size: 2), isFalse);
   });
 
   test('a failed accept takes back only its own files', () {

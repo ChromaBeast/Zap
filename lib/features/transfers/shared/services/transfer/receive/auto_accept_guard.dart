@@ -50,6 +50,7 @@ class AutoAcceptGuard {
     'appxbundle',
     'appinstaller',
     'msp',
+    'msu',
     'mst',
     'apkm',
     'mpkg',
