@@ -67,6 +67,14 @@ class DeviceService extends AppResource
   /// uid means the preference is not known yet.
   String? _visibilityKnownForUid;
 
+  /// True between [DeviceServicePresence.goOffline] and the next goOnline, so
+  /// a preference that arrives late cannot show an app in the background.
+  bool _isAway = false;
+
+  /// True when goOnline ran before the visibility choice was confirmed: the
+  /// confirmed choice then publishes presence itself.
+  bool _presenceHeldBack = false;
+
   /// Whether friends may see this device online: the user shares their status
   /// and that choice is known, not assumed.
   bool get publishesPresence {

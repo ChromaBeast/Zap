@@ -99,7 +99,9 @@ class _PrivacyDiscoverySheetState extends State<PrivacyDiscoverySheet> {
   Future<void> _load() async {
     if (_loadFailed) setState(() => _loadFailed = false);
     try {
-      final prefs = await _friendsService.loadDiscoveryPreferences();
+      // An offline copy must not unlock controls that write it back.
+      final prefs =
+          await _friendsService.loadDiscoveryPreferences(fromServer: true);
       final blockedUsers = await _friendsService.getBlockedUsers();
       final currentHandle = await _handleService.currentHandle();
       if (!mounted) return;

@@ -7,6 +7,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:zap/features/friends/models/friend_model.dart';
 import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/shared/database/database.dart';
+import 'package:zap/shared/services/device/device_service.dart';
 import 'package:zap/shared/services/system/storage/sensitive_data_cipher_service.dart';
 import 'package:zap/shared/state/zap.dart';
 
@@ -104,6 +105,43 @@ void main() {
     expect(rtdb.writes.single.$2, {'ana': true});
   });
 
+  test('a slow visibility read never overrides a newer one', () async {
+    final device = _Device(rtdb);
+    Zap.put<DeviceService>(device);
+    firestore.documents['users/me'] = {'shareOnlineStatus': true};
+    final gate = firestore.readGate = Completer<void>();
+    expect(
+        await service.refreshOnlineStatusSharing(
+            timeout: const Duration(milliseconds: 1)),
+        isFalse);
+
+    // Meanwhile the user went hidden on another device.
+    firestore
+      ..readGate = null
+      ..documents['users/me'] = {'shareOnlineStatus': false};
+    expect(await service.refreshOnlineStatusSharing(), isTrue);
+    expect(device.shareOnlineStatus.value, isFalse);
+
+    gate.complete();
+    await Future<void>.delayed(Duration.zero);
+    expect(device.shareOnlineStatus.value, isFalse);
+    expect(device.publishesPresence, isFalse);
+  });
+
+  test('a slow visibility answer still counts when nothing replaced it',
+      () async {
+    final device = _Device(rtdb);
+    Zap.put<DeviceService>(device);
+    firestore.documents['users/me'] = {'shareOnlineStatus': true};
+    final gate = firestore.readGate = Completer<void>();
+    await service.refreshOnlineStatusSharing(
+        timeout: const Duration(milliseconds: 1));
+    expect(device.publishesPresence, isFalse);
+    gate.complete();
+    await Future<void>.delayed(Duration.zero);
+    expect(device.publishesPresence, isTrue);
+  });
+
   test('preferences that cannot be read throw instead of reading as public',
       () async {
     firestore.offline = true;
@@ -115,6 +153,13 @@ void main() {
         isFalse);
     expect(service.cachedDiscoveryPreferences()!.shareOnlineStatus, isFalse);
   });
+}
+
+class _Device extends DeviceService {
+  _Device(SyncDatabase db)
+      : super(db: db, auth: SyncAuth(), storage: GetStorage());
+  @override
+  void onInit() {}
 }
 
 /// Stands in for the keystore-backed cipher.

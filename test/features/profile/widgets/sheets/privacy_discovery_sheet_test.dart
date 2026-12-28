@@ -124,6 +124,13 @@ void main() {
     expect(find.byType(AppToggle), findsWidgets);
   });
 
+  testWidgets('an offline copy never unlocks the controls', (tester) async {
+    firestore.offline = true;
+    await mountProfile(tester, PrivacyDiscoverySheet(handleService: handles));
+    expect(find.byType(AppToggle), findsNothing);
+    expect(find.text('Try again'), findsOneWidget);
+  });
+
   testWidgets('pending discovery write disables all preference controls',
       (tester) async {
     await mountProfile(tester, PrivacyDiscoverySheet(handleService: handles));

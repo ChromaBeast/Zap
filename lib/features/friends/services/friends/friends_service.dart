@@ -95,6 +95,10 @@ class FriendsService extends AppResource {
   String? _currentUserId;
   String? _protectedCacheUserId;
   String? _visibilityHydratedForUserId;
+
+  /// Numbers the visibility reads, so only the newest may apply its answer.
+  int _visibilityRead = 0;
+  Future<bool> _latestVisibilityRead = Future<bool>.value(false);
   String? _cacheLoadedForUserId;
 
   /// The account whose Firestore friend list is in [_friends].

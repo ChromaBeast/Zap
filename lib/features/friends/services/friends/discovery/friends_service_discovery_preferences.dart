@@ -58,9 +58,10 @@ extension FriendsServiceDiscoveryPreferences on FriendsService {
   }
 
   Future<void> _saveDiscoveryPrefs(Map<String, dynamic> values) async {
-    await _mergeDiscoveryPrefs(values);
     final uid = _auth.currentUser?.uid;
-    if (uid == null) return;
+    await _mergeDiscoveryPrefs(values);
+    // The cache belongs to the account that saved, not to the next one.
+    if (uid == null || _auth.currentUser?.uid != uid) return;
     final key = _discoveryPrefsKey(uid);
     final cached = GetStorage().read<Map>(key);
     if (cached == null) return;

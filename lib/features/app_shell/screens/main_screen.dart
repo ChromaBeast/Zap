@@ -86,10 +86,12 @@ class _MainScreenState extends ConsumerState<MainScreen>
 
   /// The user may have gone hidden on another device while this one slept.
   Future<void> _goOnlineWithCurrentVisibility(FriendsService friends) async {
-    await friends.refreshOnlineStatusSharing();
+    final confirmed = await friends.refreshOnlineStatusSharing();
     // A quick switch away again must not leave the device online.
     if (!mounted || _pendingState != AppLifecycleState.resumed) return;
-    await ref.read(deviceServiceProvider).goOnline();
+    await ref
+        .read(deviceServiceProvider)
+        .goOnline(visibilityConfirmed: confirmed);
   }
 
   void _scheduleLifecycleUpdate(AppLifecycleState state) {

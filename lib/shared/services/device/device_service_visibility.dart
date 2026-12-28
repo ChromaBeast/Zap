@@ -46,6 +46,13 @@ extension DeviceServiceVisibility on DeviceService {
   Future<void> setShareOnlineStatus(bool value) async {
     final uid = _auth.currentUser?.uid;
     if (shareOnlineStatus.value == value && _visibilityKnownForUid == uid) {
+      if (!value) {
+        // Another device may have come online since; hide it again.
+        await applyPresenceVisibility();
+        await _hideOtherDevices();
+      } else if (_presenceHeldBack) {
+        await applyPresenceVisibility();
+      }
       return;
     }
     shareOnlineStatus.value = value;
@@ -62,12 +69,14 @@ extension DeviceServiceVisibility on DeviceService {
     final user = _auth.currentUser;
     final deviceId = _currentDeviceId;
     if (user == null || deviceId == null) return;
+    _presenceHeldBack = false;
+    final online = publishesPresence && !_isAway;
     try {
       await _db.ref('presence/${user.uid}/$deviceId').update({
-        'isOnline': publishesPresence,
+        'isOnline': online,
         // Friends can read this node: while hidden, never advance lastSeen,
         // or they could watch activity timestamps move.
-        if (publishesPresence) 'lastSeen': ServerValue.timestamp,
+        if (online) 'lastSeen': ServerValue.timestamp,
       });
     } catch (e) {
       Zap.log('DeviceService: applyPresenceVisibility failed: $e');

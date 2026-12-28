@@ -25,6 +25,9 @@ class SyncFirestore extends Fake implements FirebaseFirestore {
   /// Whether a read that must reach the server fails.
   bool offline = false;
 
+  /// Holds back document reads that start while it is set.
+  Completer<void>? readGate;
+
   @override
   CollectionReference<Map<String, dynamic>> collection(String path) =>
       _Collection(this, path);
@@ -68,7 +71,9 @@ class _Document extends Fake
   Future<DocumentSnapshot<Map<String, dynamic>>> get(
       [GetOptions? options]) async {
     if (db.offline) throw StateError('offline');
-    return SyncDocument(path.split('/').last, db.documents[path]);
+    final data = db.documents[path];
+    await db.readGate?.future;
+    return SyncDocument(path.split('/').last, data);
   }
 }
 

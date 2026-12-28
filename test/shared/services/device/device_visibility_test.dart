@@ -87,5 +87,9 @@ void main() {
     expect(db.updates, [
       {'laptop/isOnline': false}
     ]);
+
+    // The laptop came online again: the unchanged choice still hides it.
+    await service.setShareOnlineStatus(false);
+    expect(db.updates, hasLength(2));
   });
 }

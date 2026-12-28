@@ -6,6 +6,8 @@ extension DeviceServiceRegistration on DeviceService {
     // have restored the session, and the presence write below must reflect
     // THIS account's cached preference, never another account's.
     hydrateOnlineStatusVisibility(uid: uid);
+    // A previous account's sign-out left it away.
+    _isAway = false;
     final identity = await _readDeviceIdentity();
     var deviceId = identity.id;
     final deviceName = identity.name;
@@ -42,13 +44,17 @@ extension DeviceServiceRegistration on DeviceService {
       'appRemovedAt': null,
     });
 
+    // The account may have changed while the writes above were waiting.
+    if (_auth.currentUser?.uid != uid) return;
+
     // Minimal public presence (used for friends online status). Stays false
     // when the user has turned off online-status sharing or the choice is not
     // known yet, and lastSeen is not advanced then so friends cannot track
     // activity. FriendsService applies the Firestore choice once it loads.
+    final online = publishesPresence && !_isAway;
     await presenceRef.update({
-      'isOnline': publishesPresence,
-      if (publishesPresence) 'lastSeen': ServerValue.timestamp,
+      'isOnline': online,
+      if (online) 'lastSeen': ServerValue.timestamp,
     });
 
     // Initialize WebRTC signaling

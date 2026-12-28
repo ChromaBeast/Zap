@@ -21,6 +21,9 @@ extension FriendsServiceVisibility on FriendsService {
   /// local state stays consistent with the server.
   Future<void> setOnlineStatusSharing(bool value) async {
     await updateOnlineStatusSharing(value);
+    // A read that started earlier may still hold the previous choice.
+    _visibilityRead++;
+    _latestVisibilityRead = Future<bool>.value(true);
     await Zap.maybeFind<DeviceService>()?.setShareOnlineStatus(value);
   }
 
@@ -38,26 +41,46 @@ extension FriendsServiceVisibility on FriendsService {
   }
 
   /// Reads the preference again before this device publishes presence, since
-  /// the user may have gone hidden on another device meanwhile. Bounded, and
-  /// keeps the current state when the server cannot be reached.
-  Future<void> refreshOnlineStatusSharing({
+  /// the user may have gone hidden on another device meanwhile. Returns
+  /// whether the server answered within [timeout]. A slower answer is still
+  /// applied, unless a newer read or choice replaced it.
+  Future<bool> refreshOnlineStatusSharing({
     Duration timeout = const Duration(seconds: 3),
   }) async {
     final userId = _auth.currentUser?.uid;
-    if (userId == null) return;
-    await _applyServerOnlineStatusSharing(userId)
-        .timeout(timeout, onTimeout: () => false);
+    if (userId == null) return false;
+    final read = _applyServerOnlineStatusSharing(userId).then((applied) {
+      // Let the next server-confirmed friend list try again.
+      if (!applied && _visibilityHydratedForUserId == userId) {
+        _visibilityHydratedForUserId = null;
+      }
+      return applied;
+    });
+    return read.timeout(timeout, onTimeout: () => false);
   }
 
-  Future<bool> _applyServerOnlineStatusSharing(String userId) async {
+  Future<bool> _applyServerOnlineStatusSharing(String userId) =>
+      _latestVisibilityRead = _readOnlineStatusSharing(
+        userId,
+        ++_visibilityRead,
+      );
+
+  Future<bool> _readOnlineStatusSharing(String userId, int read) async {
     try {
       final preferences = await loadDiscoveryPreferences(fromServer: true);
       if (_auth.currentUser?.uid != userId) return false;
-      await Zap.maybeFind<DeviceService>()
-          ?.setShareOnlineStatus(preferences.shareOnlineStatus);
+      if (read != _visibilityRead) return await _latestVisibilityRead;
+      // Not awaited: the choice counts at once, while its presence writes
+      // finish only when the Realtime Database is connected.
+      unawaited(Zap.maybeFind<DeviceService>()
+          ?.setShareOnlineStatus(preferences.shareOnlineStatus)
+          .catchError((Object e) {
+        Zap.log('FriendsService: could not apply online status: $e');
+      }));
       return true;
     } catch (e) {
       Zap.log('FriendsService: online-status read failed: $e');
+      if (read != _visibilityRead) return await _latestVisibilityRead;
       return false;
     }
   }

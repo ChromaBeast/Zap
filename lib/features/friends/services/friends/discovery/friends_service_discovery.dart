@@ -31,11 +31,18 @@ extension FriendsServiceDiscovery on FriendsService {
     _searchInFlight[cacheKey] = future;
     try {
       final results = await future;
-      _searchCache[cacheKey] =
-          (results: results, expiresAt: DateTime.now().add(_searchTtl));
+      // The caches are cleared when the account changes; an answer from
+      // before that may have been fetched as either account.
+      if (_auth.currentUser?.uid == currentUser.uid &&
+          identical(_searchInFlight[cacheKey], future)) {
+        _searchCache[cacheKey] =
+            (results: results, expiresAt: DateTime.now().add(_searchTtl));
+      }
       return results;
     } finally {
-      _searchInFlight.remove(cacheKey);
+      if (identical(_searchInFlight[cacheKey], future)) {
+        _searchInFlight.remove(cacheKey);
+      }
     }
   }
 
@@ -80,11 +87,16 @@ extension FriendsServiceDiscovery on FriendsService {
     _emailSearchInFlight[cacheKey] = future;
     try {
       final result = await future;
-      _emailSearchCache[cacheKey] =
-          (result: result, expiresAt: DateTime.now().add(_searchTtl));
+      if (_auth.currentUser?.uid == currentUser.uid &&
+          identical(_emailSearchInFlight[cacheKey], future)) {
+        _emailSearchCache[cacheKey] =
+            (result: result, expiresAt: DateTime.now().add(_searchTtl));
+      }
       return result;
     } finally {
-      _emailSearchInFlight.remove(cacheKey);
+      if (identical(_emailSearchInFlight[cacheKey], future)) {
+        _emailSearchInFlight.remove(cacheKey);
+      }
     }
   }
 
