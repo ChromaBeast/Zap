@@ -59,6 +59,12 @@ class _IncomingNearbyMeta {
   /// notified, recorded or saved for a file that was not accepted.
   _AcceptedIncomingNearbyTransfer? accepted;
 
+  /// The last progress of a payload whose own event is still missing.
+  PayloadTransferUpdate? earlyUpdate;
+
+  /// Runs while the payload itself has not begun to arrive.
+  Timer? fileTimer;
+
   String get fileName => announced.fileName;
   String? get relativePath => announced.relativePath;
   int get size => announced.size;
@@ -72,10 +78,16 @@ class _AnnouncedNearbyFile {
   const _AnnouncedNearbyFile._(
       this.remoteId, this.fileName, this.relativePath, this.size);
 
+  /// Larger claims are nonsense, and adding up a batch of them could overflow
+  /// and pass the free-space check.
+  static const maxBytes = 1024 * 1024 * 1024 * 1024;
+
   /// Null when a field is missing or out of range.
   static _AnnouncedNearbyFile? tryParse(Map<dynamic, dynamic> raw) {
     final size = raw['size'];
-    if (size is! num || !size.isFinite || size < 0) return null;
+    if (size is! num || !size.isFinite || size < 0 || size > maxBytes) {
+      return null;
+    }
     final remoteId =
         OfflineNearbyPresenceLimits.boundedString(raw['transferId'], 128);
     if (remoteId == null) return null;
@@ -111,6 +123,9 @@ class _IncomingNearbyFile {
   final String endpointId;
   final String uri;
   bool completed = false;
+
+  /// How much of it is here so far.
+  int bytes = 0;
 
   /// Runs while no `file_meta` has named the payload.
   Timer? metaTimer;

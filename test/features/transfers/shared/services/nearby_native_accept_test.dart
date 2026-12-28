@@ -3,11 +3,33 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nearby_connections/nearby_connections.dart';
+import 'package:zap/features/friends/models/friend_model.dart';
+import 'package:zap/features/friends/services/friends/friends_service.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_payload_message.dart';
 import 'package:zap/features/transfers/shared/services/nearby_native_transport_service.dart';
+import 'package:zap/features/transfers/shared/services/transfer/admission/transfer_admission_service.dart';
+import 'package:zap/shared/state/zap.dart';
 import 'package:zap/shared/widgets/dialogs/transfer_accept_dialog.dart';
 
 import 'nearby_native_hash_harness.dart';
+
+class _Friends extends Fake implements FriendsService {
+  _Friends(List<String> ids)
+      : friends = ids
+            .map((id) => Friend(
+                  id: id,
+                  userId: 'me',
+                  friendUserId: id,
+                  friendEmail: '$id@example.com',
+                  friendDisplayName: id,
+                  addedAt: DateTime(2026),
+                ))
+            .toList()
+            .signal;
+
+  @override
+  final AppSignalList<Friend> friends;
+}
 
 /// Nearby Connections lets any device connect, and the sender names its own
 /// account in file_meta, so a claimed identity alone never saves a file.
@@ -160,6 +182,17 @@ void main() {
       expect(native.activeTransfers, isEmpty);
     });
 
+    test('from a friend asks, also when that friend is not auto-accepted',
+        () async {
+      Zap.put<TransferAdmissionService>(
+          TransferAdmissionService(friendsService: _Friends(['ava'])));
+      final sent = await receive(7, 'friend.bin', senderUid: 'ava');
+      expect(prompts, [
+        ['friend.bin']
+      ]);
+      expect(sent['status'], 'completed');
+    });
+
     test('files that arrive together share a prompt, later ones ask again',
         () async {
       await nearby.deliver(meta(7, 'a.bin'));
@@ -190,6 +223,63 @@ void main() {
       expect(sent['status'], 'failed');
       expect(saved('big.bin').existsSync(), isFalse);
     });
+  });
+
+  /// Payload [id] begins; [bytes] of it are here.
+  void progress(int id, int bytes, {int total = 0}) {
+    nearby.received!(peerId,
+        Payload(id: id, type: PayloadType.FILE, uri: payload('part-$id')));
+    nearby.updates!(
+        peerId,
+        PayloadTransferUpdate(
+            id: id,
+            bytesTransferred: bytes,
+            totalBytes: total,
+            status: PayloadStatus.IN_PROGRESS));
+  }
+
+  test('unannounced payloads share one storage budget', () {
+    const mib = 1024 * 1024;
+    progress(5, 100 * mib);
+    expect(nearby.cancelled, isEmpty);
+    progress(6, 100 * mib);
+    expect(nearby.cancelled, [6]);
+  });
+
+  test('a file that is not accepted yet cannot arrive without limit', () async {
+    NearbyNativeTransportServiceIncomingAccept.debugAcceptPrompt =
+        (files, code) => Completer<TransferAcceptDecision?>().future;
+    const gib = 1024 * 1024 * 1024;
+    await nearby.deliver(meta(7, 'huge.bin', size: 8 * gib));
+    progress(7, gib, total: 8 * gib);
+    expect(nearby.cancelled, isEmpty);
+    progress(7, 3 * gib, total: 8 * gib);
+    expect((await result(7))['status'], 'failed');
+    await waitFor(() => nearby.cancelled.contains(7) ? true : null);
+    expect(native.activeTransfers, isEmpty);
+  });
+
+  test('an absurd size is refused unasked', () async {
+    final answer = await offer([
+      {...offered(7, 'a.bin'), 'size': 1 << 60}
+    ]);
+    expect(answer['accepted'], isEmpty);
+    expect(prompts, isEmpty);
+  });
+
+  test('a payload that finished before its own event is still saved', () async {
+    await nearby.deliver(meta(7, 'early.bin'));
+    nearby.updates!(
+        peerId,
+        PayloadTransferUpdate(
+            id: 7,
+            bytesTransferred: content.length,
+            totalBytes: content.length,
+            status: PayloadStatus.SUCCESS));
+    nearby.received!(peerId,
+        Payload(id: 7, type: PayloadType.FILE, uri: payload('early.bin')));
+    expect((await result(7))['status'], 'completed');
+    expect(saved('early.bin').existsSync(), isTrue);
   });
 
   test('a payload nobody announces is cancelled and deleted', () async {

@@ -72,6 +72,11 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       unawaited(_dropPayload(payload.id, endpointId));
     } else if (meta == null) {
       _holdUnannounced(payload.id, file);
+    } else {
+      meta.fileTimer?.cancel();
+      final early = meta.earlyUpdate;
+      meta.earlyUpdate = null;
+      if (early != null) _onIncomingUpdate(endpointId, early);
     }
   }
 
@@ -155,7 +160,12 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
           update.id, 'The transfer was interrupted before it finished.'));
       return;
     }
-    if (file == null) return;
+    if (file == null) {
+      // Replayed once the payload itself is known.
+      meta?.earlyUpdate = update;
+      return;
+    }
+    file.bytes = update.bytesTransferred;
     if (update.status == PayloadStatus.SUCCESS) file.completed = true;
     if (_offers.refused.containsKey(update.id)) {
       if (!file.completed) return;
@@ -164,13 +174,22 @@ extension NearbyNativeTransportServicePayload on NearbyNativeTransportService {
       return;
     }
     if (meta == null) {
-      if (update.bytesTransferred > _maxUnannouncedBytes) {
+      if (_heldBytes(endpointId, (meta) => meta == null) >
+          _maxUnannouncedBytes) {
         unawaited(_dropPayload(update.id, endpointId));
       }
       return;
     }
     if (max(update.bytesTransferred, update.totalBytes) > meta.size) {
-      unawaited(_refuseOversized(meta));
+      unawaited(_refuseMidway(
+          meta, 'The file is larger than the sender announced.'));
+      return;
+    }
+    if (meta.accepted == null &&
+        _heldBytes(endpointId,
+                (meta) => meta != null && meta.accepted == null) >
+            _maxUnacceptedBytes) {
+      unawaited(_refuseMidway(meta, 'Too much arrived before it was accepted.'));
       return;
     }
     if (file.completed) {

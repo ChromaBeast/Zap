@@ -1,9 +1,13 @@
 part of 'nearby_native_transport_service.dart';
 
-/// Most bytes and payloads one endpoint may have here before a `file_meta`
-/// says what they are.
+/// Most bytes and payloads one endpoint may have here, all together, before a
+/// `file_meta` says what they are.
 const _maxUnannouncedBytes = 128 * 1024 * 1024;
 const _maxUnannouncedPayloads = 16;
+
+/// Most bytes one endpoint may have here for files the user has not accepted
+/// yet. Versions up to 1.0.95 send a file before asking, so this is generous.
+const _maxUnacceptedBytes = 2 * 1024 * 1024 * 1024;
 
 /// Turns away or lets go of incoming payloads. Nearby writes a payload to
 /// storage as it arrives, so each path also deletes what is already there.
@@ -26,6 +30,17 @@ extension NearbyNativeTransportServiceIncomingDrop
       }
     });
   }
+
+  /// The bytes [endpointId] has stored here in payloads whose announcement, or
+  /// lack of one, fits [test].
+  int _heldBytes(
+          String endpointId, bool Function(_IncomingNearbyMeta? meta) test) =>
+      _incomingFiles.entries
+          .where((entry) =>
+              entry.value.endpointId == endpointId &&
+              !_offers.refused.containsKey(entry.key) &&
+              test(_incomingMetas[entry.key]))
+          .fold(0, (sum, entry) => sum + entry.value.bytes);
 
   /// Cancels a payload that is still arriving, or deletes a finished one.
   Future<void> _dropPayload(int payloadId, String endpointId) async {
@@ -62,9 +77,8 @@ extension NearbyNativeTransportServiceIncomingDrop
     await _dropPayload(meta.payloadId, meta.endpointId);
   }
 
-  /// More bytes are arriving than the user was told about.
-  Future<void> _refuseOversized(_IncomingNearbyMeta meta) async {
-    const detail = 'The file is larger than the sender announced.';
+  /// Turns [meta] away for what its sender does, even if the user accepted it.
+  Future<void> _refuseMidway(_IncomingNearbyMeta meta, String detail) async {
     await _refuseIncoming(meta, detail: detail);
     if (meta.accepted != null) await _failIncoming(meta, detail);
   }
