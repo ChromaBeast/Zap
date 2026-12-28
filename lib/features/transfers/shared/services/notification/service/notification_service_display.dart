@@ -131,6 +131,7 @@ extension NotificationServiceDisplay on NotificationService {
     if (kIsWeb) return;
 
     final payload = NotificationPayload.tryParse(message.data);
+    if (_isForAnotherAccount(payload)) return;
     final preferences = notificationPreferences;
     if (!_shouldDisplayNotificationPayload(payload, preferences)) {
       return;

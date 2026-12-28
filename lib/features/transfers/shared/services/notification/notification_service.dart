@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' as ui;
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:zap/app/bootstrap/firebase_emulator.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -29,6 +30,7 @@ import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/background/background_transfer_job_store.dart';
 import 'package:zap/features/transfers/shared/services/transfer/receive/receive_preferences_service.dart';
 import 'package:zap/features/transfers/shared/services/transfer/cancel/transfer_cancel_router.dart';
+import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
 import 'package:zap/features/transfers/history/controllers/history_feature_state.dart';
 import 'package:zap/shared/services/system/error/error_feedback.dart';
 
@@ -52,6 +54,7 @@ part 'models/notification_preferences.dart';
 part 'service/notification_service_preferences.dart';
 part 'service/notification_service_background_handler.dart';
 part 'service/notification_service_cleanup.dart';
+part 'service/notification_service_account_guard.dart';
 
 class NotificationService extends AppResource {
   static const String acceptTransferActionId = 'accept_transfer_request';
@@ -62,6 +65,8 @@ class NotificationService extends AppResource {
   static const String transferActivityCategoryId = 'transfer_activity_actions';
   static const String transferCompletedCategoryId =
       'transfer_completed_actions';
+
+  static const String _tokenRevocationKey = 'push.token_revocation_pending';
 
   static bool _backgroundHandlerRegistered = false;
 
@@ -76,6 +81,10 @@ class NotificationService extends AppResource {
       _backgroundMessageRegistrar;
   final void Function(String token)? _tokenSyncOverride;
   final bool _skipPlatformInitializationForTesting;
+
+  /// Raised by [cleanup], so request UI still waiting to show is dropped when
+  /// the session it belongs to ends.
+  int _requestUiGeneration = 0;
 
   /// Cached token to prevent redundant database writes
   String? _cachedToken;
@@ -154,6 +163,11 @@ class NotificationService extends AppResource {
   /// Routes the Cancel action on a progress notification to the transport
   /// that owns the transfer.
   final TransferCancelRouter? _cancelRouter;
+
+  /// Remembers that a sign-out could not invalidate the push token, so the
+  /// next [getToken] replaces it before another account registers it.
+  static Future<void> queueTokenRevocation() =>
+      GetStorage().write(_tokenRevocationKey, true);
 
   void _syncToken(String token) {
     final tokenSyncOverride = _tokenSyncOverride;

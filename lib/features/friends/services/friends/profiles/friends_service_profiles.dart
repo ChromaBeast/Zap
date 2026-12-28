@@ -85,6 +85,10 @@ extension FriendsServiceProfiles on FriendsService {
         photoUrl: livePhotoUrl,
       );
       _friends[idx] = updated;
+      // Keep the live source in step, or the next snapshot drops the photo.
+      if (_friendsByDocumentId.containsKey(updated.id)) {
+        _friendsByDocumentId[updated.id] = updated;
+      }
       await _upsertLocalFriend(updated);
       unawaited(_syncFriendDirectoryEntry(updated));
     } catch (e) {

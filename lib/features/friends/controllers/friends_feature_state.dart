@@ -88,8 +88,11 @@ class FriendsFeatureState extends AppFeatureState {
     super.onClose();
   }
 
-  Future<void> acceptAllIncomingRequests() async {
-    final pending = incomingRequests.toList(growable: false);
+  /// Accepts the [reviewed] requests that are still pending, and only those:
+  /// one that arrives while the confirm dialog is open was never shown.
+  Future<void> acceptAllIncomingRequests(
+      List<FriendRequest> reviewed) async {
+    final pending = _stillPending(reviewed);
     if (pending.isEmpty) return;
     isProcessing.value = true;
     var failed = 0;
@@ -114,8 +117,11 @@ class FriendsFeatureState extends AppFeatureState {
     }
   }
 
-  Future<void> declineAllIncomingRequests() async {
-    final pending = incomingRequests.toList(growable: false);
+  /// Declines the [reviewed] requests that are still pending, and only those:
+  /// one that arrives while the confirm dialog is open was never shown.
+  Future<void> declineAllIncomingRequests(
+      List<FriendRequest> reviewed) async {
+    final pending = _stillPending(reviewed);
     if (pending.isEmpty) return;
     isProcessing.value = true;
     var failed = 0;
@@ -138,6 +144,19 @@ class FriendsFeatureState extends AppFeatureState {
       AppToast.success(
           AppCopy.text('ui1d6dd199', [(pending.length).toString()]));
     }
+  }
+
+  /// A request withdrawn and sent again has a new time, so it counts as one
+  /// the user has not seen.
+  List<FriendRequest> _stillPending(List<FriendRequest> reviewed) {
+    final liveTimes = {
+      for (final request in incomingRequests) request.id: request.createdAt,
+    };
+    return [
+      for (final request in reviewed)
+        if (liveTimes[request.id]?.isAtSameMomentAs(request.createdAt) ?? false)
+          request,
+    ];
   }
 }
 

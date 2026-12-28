@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zap/features/profile/models/user_data_export_result.dart';
 import 'package:zap/features/profile/services/user_data_export_service.dart';
 import 'package:zap/features/transfers/shared/services/notification/notification_service.dart';
 
@@ -29,6 +30,15 @@ void main() {
       },
       'deviceOverrides': <String, dynamic>{},
     });
+  });
+
+  test('an export is shown only to the account that asked for it', () {
+    var uid = 'alice';
+    final service = UserDataExportService(currentUid: () => uid)
+      ..storeExport(UserDataExportResult.fromMap(const {}), uid: 'alice');
+    expect(service.lastExport, isNotNull);
+    uid = 'bob';
+    expect(service.lastExport, isNull);
   });
 
   test('the export service can be built without reading storage', () {

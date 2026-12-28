@@ -10,33 +10,36 @@ Future<void> _writeUserDirectory(FirebaseFirestore firestore, User user) async {
   final publicRef = ref.collection('public').doc('profile');
   final snap = await ref.get();
   final existingData = snap.data();
-  final visibility =
-      (existingData?['visibility'] as String?)?.trim().isNotEmpty == true
-          ? (existingData!['visibility'] as String).trim()
-          : 'discoverable_by_exact_email';
-  final acceptsInvites = existingData?['acceptsInvites'] as bool? ?? true;
+  // Only fill in defaults the account does not have yet. An offline cache can
+  // lack a choice made on another device, so only the server's copy counts.
+  final fromServer = !snap.metadata.isFromCache;
+  final privacyDefaults = <String, Object?>{
+    if (fromServer &&
+        (existingData?['visibility'] as String?)?.trim().isNotEmpty != true)
+      'visibility': 'discoverable_by_exact_email',
+    if (fromServer && existingData?['acceptsInvites'] is! bool)
+      'acceptsInvites': true,
+  };
   final Map<String, Object?> data = {
     'uid': user.uid,
     'email': user.email,
     if (searchable.write) 'searchableEmail': searchable.value,
     'displayName': user.displayName ?? '',
     'photoURL': user.photoURL,
-    'visibility': visibility,
-    'acceptsInvites': acceptsInvites,
+    ...privacyDefaults,
     'updatedAt': FieldValue.serverTimestamp(),
   };
-  if (!snap.exists) {
+  if (fromServer && !snap.exists) {
     data['createdAt'] = FieldValue.serverTimestamp();
   }
   // Others can read the public profile: no email, and clear any older copy.
-  final publicData = {
+  final publicData = <String, Object?>{
     'uid': user.uid,
     'email': FieldValue.delete(),
     'searchableEmail': FieldValue.delete(),
     'displayName': user.displayName ?? '',
     'photoURL': user.photoURL,
-    'visibility': visibility,
-    'acceptsInvites': acceptsInvites,
+    ...privacyDefaults,
     'updatedAt': FieldValue.serverTimestamp(),
   };
   final batch = firestore.batch();

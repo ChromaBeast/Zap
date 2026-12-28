@@ -101,41 +101,90 @@ extension FriendsServiceRequests on FriendsService {
     }
   }
 
-  void _hydrateFriendRequestsFromCache() {
+  Future<void> _hydrateFriendRequestsFromCache() async {
     final userId = _auth.currentUser?.uid;
     if (userId == null) return;
     try {
-      final box = GetStorage();
-      final inRaw = box.read<List>('zap_friend_reqs_in_$userId');
-      if (inRaw != null && _incomingRequests.isEmpty) {
-        _incomingRequests.value = inRaw
-            .whereType<Map>()
-            .map((m) => FriendRequest.fromJson(Map<String, dynamic>.from(m)))
-            .toList();
+      final inKey = 'zap_friend_reqs_in_$userId';
+      final outKey = 'zap_friend_reqs_out_$userId';
+      final incoming = await _readCachedRequests(inKey);
+      final outgoing = await _readCachedRequests(outKey);
+      _protectLegacyRequests(userId, inKey, incoming);
+      _protectLegacyRequests(userId, outKey, outgoing);
+      // Decrypting takes a moment: the account may have changed, or the live
+      // lists may have arrived, and those win.
+      if (_auth.currentUser?.uid != userId) return;
+      if (!_incomingRequestsLive && _incomingRequests.isEmpty) {
+        _incomingRequests.value = incoming;
       }
-      final outRaw = box.read<List>('zap_friend_reqs_out_$userId');
-      if (outRaw != null && _outgoingRequests.isEmpty) {
-        _outgoingRequests.value = outRaw
-            .whereType<Map>()
-            .map((m) => FriendRequest.fromJson(Map<String, dynamic>.from(m)))
-            .toList();
+      if (!_outgoingRequestsLive && _outgoingRequests.isEmpty) {
+        _outgoingRequests.value = outgoing;
       }
     } catch (e) {
       Zap.log('FriendsService: could not hydrate friend requests: $e');
     }
   }
 
-  void _persistFriendRequests(String userId) {
+  /// Older builds stored the lists as plain JSON: encrypts such a copy, or
+  /// removes it when there is no secure storage. Queued, so it never lands on
+  /// top of a newer snapshot.
+  void _protectLegacyRequests(
+    String userId,
+    String key,
+    List<FriendRequest> requests,
+  ) {
+    if (GetStorage().read<dynamic>(key) is! List) return;
+    _requestCacheQueue = _requestCacheQueue.then((_) async {
+      if (GetStorage().read<dynamic>(key) is! List) return;
+      await _writeCachedRequests(userId, key, requests);
+    });
+  }
+
+  /// Reads one cached list, encrypted or from an older build.
+  Future<List<FriendRequest>> _readCachedRequests(String key) async {
+    Object? raw = GetStorage().read<dynamic>(key);
+    if (raw is String) raw = jsonDecode(await _cipher.decryptString(raw));
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map>()
+        .map((m) => FriendRequest.fromJson(Map<String, dynamic>.from(m)))
+        .toList();
+  }
+
+  /// Caches both lists encrypted, one write at a time so an older snapshot
+  /// never lands on top of a newer one.
+  Future<void> _persistFriendRequests(String userId) =>
+      _requestCacheQueue = _requestCacheQueue.then((_) async {
+        // A list that has not arrived yet must not blank its cached copy.
+        if (_incomingRequestsLive) {
+          await _writeCachedRequests(
+              userId, 'zap_friend_reqs_in_$userId', _incomingRequests);
+        }
+        if (_outgoingRequestsLive) {
+          await _writeCachedRequests(
+              userId, 'zap_friend_reqs_out_$userId', _outgoingRequests);
+        }
+      });
+
+  Future<void> _writeCachedRequests(
+    String userId,
+    String key,
+    List<FriendRequest> requests,
+  ) async {
     try {
-      final box = GetStorage();
-      box.write(
-        'zap_friend_reqs_in_$userId',
-        _incomingRequests.map((r) => r.toJson()).toList(),
+      if (_auth.currentUser?.uid != userId) return;
+      final encrypted = await _cipher.encryptString(
+        jsonEncode([for (final request in requests) request.toJson()]),
       );
-      box.write(
-        'zap_friend_reqs_out_$userId',
-        _outgoingRequests.map((r) => r.toJson()).toList(),
-      );
+      // Sign-out erases the cache; do not write it back afterwards.
+      if (_auth.currentUser?.uid != userId) return;
+      final value = encrypted.ok ? encrypted.value : null;
+      if (value == null) {
+        // No secure storage: keep nothing rather than plain emails.
+        await GetStorage().remove(key);
+      } else {
+        await GetStorage().write(key, value);
+      }
     } catch (e) {
       Zap.log('FriendsService: could not persist friend requests: $e');
     }

@@ -2,19 +2,28 @@ part of 'device_service.dart';
 
 extension DeviceServicePresence on DeviceService {
   /// Explicitly mark device online in RTDB (useful after app resume).
-  Future<void> goOnline() async {
-    final user = _auth.currentUser;
-    if (user == null || _currentDeviceId == null) return;
-    await _db.ref('users/${user.uid}/devices/$_currentDeviceId').update({
+  ///
+  /// With [visibilityConfirmed] false friends are told nothing yet: the choice
+  /// on this device may be older than one made elsewhere. Presence follows
+  /// once [DeviceServiceVisibility.setShareOnlineStatus] brings it.
+  Future<void> goOnline({bool visibilityConfirmed = true}) async {
+    _isAway = false;
+    _presenceHeldBack = !visibilityConfirmed;
+    final uid = _auth.currentUser?.uid;
+    final deviceId = _currentDeviceId;
+    if (uid == null || deviceId == null) return;
+    await _db.ref('users/$uid/devices/$deviceId').update({
       'isOnline': true,
       'lastSeen': ServerValue.timestamp,
     });
+    // The account may have changed, or the app gone away, while waiting.
+    if (_presenceHeldBack || _isAway || _auth.currentUser?.uid != uid) return;
     // Friends read this node, so it follows the visibility preference rather
     // than the actual connection state, and lastSeen never advances while
     // hidden.
-    await _db.ref('presence/${user.uid}/$_currentDeviceId').update({
-      'isOnline': shareOnlineStatus.value,
-      if (shareOnlineStatus.value) 'lastSeen': ServerValue.timestamp,
+    await _db.ref('presence/$uid/$deviceId').update({
+      'isOnline': publishesPresence,
+      if (publishesPresence) 'lastSeen': ServerValue.timestamp,
     });
   }
 
@@ -22,16 +31,19 @@ extension DeviceServicePresence on DeviceService {
   /// Called by AuthService.signOut() before the SDK disconnects cleanly,
   /// because onDisconnect only fires on connection loss, not clean close.
   Future<void> goOffline() async {
+    _isAway = true;
+    _presenceHeldBack = false;
     final user = _auth.currentUser;
     if (user == null || _currentDeviceId == null) return;
     await _db.ref('users/${user.uid}/devices/$_currentDeviceId').update({
       'isOnline': false,
       'lastSeen': ServerValue.timestamp,
     });
+    if (!_isAway || _auth.currentUser?.uid != user.uid) return;
     await _db.ref('presence/${user.uid}/$_currentDeviceId').update({
       'isOnline': false,
       // While hidden, leave lastSeen untouched so friends cannot observe it.
-      if (shareOnlineStatus.value) 'lastSeen': ServerValue.timestamp,
+      if (publishesPresence) 'lastSeen': ServerValue.timestamp,
     });
   }
 

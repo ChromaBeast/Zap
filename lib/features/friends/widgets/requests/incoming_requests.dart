@@ -118,7 +118,7 @@ class IncomingRequestsList extends StatelessWidget {
         children: [
           Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: _BulkActions(count: incoming.length, controller: controller),
+            child: _BulkActions(controller: controller),
           ),
           const SizedBox(height: AppTokens.space8),
           FriendGroupCard(
@@ -139,29 +139,42 @@ class IncomingRequestsList extends StatelessWidget {
 }
 
 class _BulkActions extends StatelessWidget {
-  const _BulkActions({
-    required this.count,
-    required this.controller,
-  });
+  const _BulkActions({required this.controller});
 
-  final int count;
   final FriendsFeatureState controller;
 
   @override
   Widget build(BuildContext context) {
     return BulkRequestActions(
-      onAcceptAll: () => confirmBulkAction(
+      onAcceptAll: () => _confirm(
         context,
         title: AppCopy.text('ui74b18739'),
-        message: AppCopy.text('ui4ecbf2b9', [count.toString()]),
+        message: (count) => AppCopy.text('ui4ecbf2b9', [count]),
         action: controller.acceptAllIncomingRequests,
       ),
-      onDeclineAll: () => confirmBulkAction(
+      onDeclineAll: () => _confirm(
         context,
         title: AppCopy.text('ui77e04f49'),
-        message: AppCopy.text('uib763d4a9', [count.toString()]),
+        message: (count) => AppCopy.text('uib763d4a9', [count]),
         action: controller.declineAllIncomingRequests,
       ),
+    );
+  }
+
+  /// Fixes the requests at the moment of the tap, so the dialog's count and
+  /// the action cover the same ones.
+  Future<void> _confirm(
+    BuildContext context, {
+    required String title,
+    required String Function(String count) message,
+    required Future<void> Function(List<FriendRequest>) action,
+  }) {
+    final reviewed = controller.incomingRequests.toList(growable: false);
+    return confirmBulkAction(
+      context,
+      title: title,
+      message: message(reviewed.length.toString()),
+      action: () => action(reviewed),
     );
   }
 }

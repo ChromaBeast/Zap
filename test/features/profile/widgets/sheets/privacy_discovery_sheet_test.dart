@@ -94,6 +94,43 @@ void main() {
     expect(toggle(tester, 'Accept new friend requests').value, isFalse);
   });
 
+  testWidgets('one toggle writes one field, whatever this device had cached',
+      (tester) async {
+    GetStorage().writeInMemory('zap_discovery_prefs_owner', {
+      'visibility': 'discoverable_by_exact_email',
+      'acceptsInvites': true,
+      'shareOnlineStatus': true,
+      'handleSearchEnabled': true,
+    });
+    firestore.documents['users/owner'] = {
+      'visibility': 'hidden',
+      'shareOnlineStatus': false,
+    };
+    await mountProfile(tester, PrivacyDiscoverySheet(handleService: handles));
+    expect(toggle(tester, 'Show my online status').value, isFalse);
+    await tapProfile(tester, 'Accept new friend requests');
+    expect(firestore.committed.first.keys,
+        unorderedEquals(['acceptsInvites', 'updatedAt']));
+    expect(firestore.documents['users/owner']!['visibility'], 'hidden');
+  });
+
+  testWidgets('a failed load offers a retry instead of public defaults',
+      (tester) async {
+    firestore.failReads = true;
+    await mountProfile(tester, PrivacyDiscoverySheet(handleService: handles));
+    expect(find.byType(AppToggle), findsNothing);
+    firestore.failReads = false;
+    await tapProfile(tester, 'Try again');
+    expect(find.byType(AppToggle), findsWidgets);
+  });
+
+  testWidgets('an offline copy never unlocks the controls', (tester) async {
+    firestore.offline = true;
+    await mountProfile(tester, PrivacyDiscoverySheet(handleService: handles));
+    expect(find.byType(AppToggle), findsNothing);
+    expect(find.text('Try again'), findsOneWidget);
+  });
+
   testWidgets('pending discovery write disables all preference controls',
       (tester) async {
     await mountProfile(tester, PrivacyDiscoverySheet(handleService: handles));

@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show VoidCallback;
+import 'package:flutter/foundation.dart' show VoidCallback, visibleForTesting;
 import 'package:zap/shared/state/zap.dart';
 import 'package:nsd/nsd.dart' as nsd;
 import 'package:zap/features/auth/services/auth/auth_service.dart';
@@ -23,6 +23,15 @@ class LanDiscoveryService extends AppResource {
 
   static const serviceType = '_zap._tcp';
   static const Duration endpointCacheTtl = Duration(seconds: 30);
+
+  /// Other people's devices kept in memory. Anyone on the network can
+  /// advertise any number of services.
+  static const int _maxForeignEndpoints = 200;
+
+  /// This account's own devices kept in memory and in the stored cache. The
+  /// owner tag is public, so a stranger can advertise under it too.
+  @visibleForTesting
+  static const int maxOwnEndpoints = 50;
   // Debounce must be long enough that a re-probe can't be triggered before
   // the previous NSD start has had time to surface peers (~500-1500 ms).
   static const Duration _probeDebounce = Duration(seconds: 5);
@@ -164,12 +173,9 @@ class LanDiscoveryService extends AppResource {
         // A one-way tag, so the account id itself is not broadcast.
         'ownerTag':
             Uint8List.fromList(utf8.encode(LanDirectAuth.ownerTag(user.uid))),
+        // No name: every device on the network can read these records, and
+        // matching needs only the tags above.
         'version': Uint8List.fromList(utf8.encode(version.toString())),
-        'display': Uint8List.fromList(utf8.encode(
-          user.displayName?.trim().isNotEmpty == true
-              ? user.displayName!.trim()
-              : 'Zap Device',
-        )),
       },
     );
 
@@ -213,15 +219,30 @@ class LanDiscoveryService extends AppResource {
   void _refreshResolvedEndpoints() {
     final discovery = _discovery;
     if (discovery == null) return;
-    final next = <String, LanDiscoveredEndpoint>{};
+    final uid = _authService.currentUser?.uid;
+    final ownTag = uid == null ? null : LanDirectAuth.ownerTag(uid);
+    final ownDeviceIds = {
+      for (final device in _deviceService.myDevices) device.id,
+    };
+    final own = <String, LanDiscoveredEndpoint>{};
+    final foreign = <String, LanDiscoveredEndpoint>{};
     for (final service in discovery.services) {
       final endpoint = _endpointFromService(service);
       if (endpoint == null) continue;
-      next[endpoint.cacheKey] = endpoint;
+      if (endpoint.ownerUid == ownTag) {
+        // Known devices always fit, however many strangers use the tag.
+        if (own.length < maxOwnEndpoints ||
+            ownDeviceIds.contains(endpoint.deviceId)) {
+          own[endpoint.cacheKey] = endpoint;
+        }
+      } else if (foreign.length < _maxForeignEndpoints) {
+        foreign[endpoint.cacheKey] = endpoint;
+      }
     }
-    resolvedEndpoints.assignAll(next);
-    if (next.isNotEmpty) {
-      unawaited(_saveEndpointsToCache(next));
+    resolvedEndpoints.assignAll({...foreign, ...own});
+    // Only this account's devices are ever looked up in the stored cache.
+    if (own.isNotEmpty) {
+      unawaited(_saveEndpointsToCache(own));
     }
   }
 
@@ -276,14 +297,24 @@ class LanDiscoveryService extends AppResource {
   }
 
   String? _decodeTxtValue(Map<String, Uint8List?>? txt, String key) {
-    final bytes = txt?[key];
-    if (bytes == null || bytes.isEmpty) return null;
-    return utf8.decode(bytes).trim();
+    return decodeLanTxtValue(txt?[key]);
   }
 
   String _serviceNameFor(String deviceId) {
     final suffix = deviceId.replaceAll(RegExp(r'[^A-Za-z0-9]'), '');
     final shortSuffix = suffix.length <= 8 ? suffix : suffix.substring(0, 8);
     return 'Zap-$shortSuffix';
+  }
+}
+
+/// The text of one TXT value, or null when it is empty or not valid UTF-8:
+/// the bytes come from the network, and one bad record must not stop the rest.
+@visibleForTesting
+String? decodeLanTxtValue(Uint8List? bytes) {
+  if (bytes == null || bytes.isEmpty) return null;
+  try {
+    return utf8.decode(bytes).trim();
+  } on FormatException {
+    return null;
   }
 }

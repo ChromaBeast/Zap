@@ -15,7 +15,8 @@ class FriendListTile extends StatelessWidget {
   final VoidCallback? onSend;
   final bool selected;
 
-  /// False inside an "Offline" section, whose header already says so.
+  /// False inside an "Offline" section, whose header already says so. The row
+  /// then shows the email: a friend can change their name to look like another.
   final bool showOfflineStatus;
 
   const FriendListTile({
@@ -29,6 +30,18 @@ class FriendListTile extends StatelessWidget {
     this.showOfflineStatus = true,
   });
 
+  String _announcement(String label, String statusText) {
+    final email = friend.friendEmail.trim();
+    return [
+      label,
+      statusText,
+      // Shown instead of the status, so announce it as well.
+      if (!friend.isOnline.value && !showOfflineStatus && email.isNotEmpty)
+        email,
+      if (friend.isFavorite) AppCopy.text('ui7c6c19ed'),
+    ].join(', ');
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppSignalBuilder(() {
@@ -37,9 +50,9 @@ class FriendListTile extends StatelessWidget {
       final email = friend.friendEmail.trim();
       final statusText =
           online ? AppCopy.text('uibc3b88aa') : AppCopy.text('uif42ffecf');
-      final subtitle = online
+      final subtitle = online || !showOfflineStatus
           ? (email == label ? null : email)
-          : (showOfflineStatus ? statusText : null);
+          : statusText;
       final visibleText = online ? (subtitle ?? statusText) : subtitle;
       final radius = BorderRadius.circular(AppTokens.r16);
 
@@ -62,11 +75,7 @@ class FriendListTile extends StatelessWidget {
                     container: true,
                     button: onTap != null,
                     onTap: onTap,
-                    label: [
-                      label,
-                      statusText,
-                      if (friend.isFavorite) AppCopy.text('ui7c6c19ed'),
-                    ].join(', '),
+                    label: _announcement(label, statusText),
                     excludeSemantics: true,
                     child: Row(
                       children: [

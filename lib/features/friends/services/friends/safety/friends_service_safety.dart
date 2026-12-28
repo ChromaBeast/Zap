@@ -30,6 +30,8 @@ extension FriendsServiceSafety on FriendsService {
       _revokeReceiveTrust(targetUserId);
 
       _friends.removeWhere((friend) => friend.friendUserId == targetUserId);
+      _friendsByDocumentId
+          .removeWhere((_, friend) => friend.friendUserId == targetUserId);
       _incomingRequests.removeWhere((req) => req.fromUserId == targetUserId);
       _outgoingRequests.removeWhere((req) => req.toUserId == targetUserId);
 

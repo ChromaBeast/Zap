@@ -63,6 +63,27 @@ class DeviceService extends AppResource
   /// `presence/{uid}/{deviceId}`.
   final shareOnlineStatus = true.signal;
 
+  /// The account whose preference [shareOnlineStatus] holds. Null or another
+  /// uid means the preference is not known yet.
+  String? _visibilityKnownForUid;
+
+  /// True between [DeviceServicePresence.goOffline] and the next goOnline, so
+  /// a preference that arrives late cannot show an app in the background.
+  bool _isAway = false;
+
+  /// True when goOnline ran before the visibility choice was confirmed: the
+  /// confirmed choice then publishes presence itself.
+  bool _presenceHeldBack = false;
+
+  /// Whether friends may see this device online: the user shares their status
+  /// and that choice is known, not assumed.
+  bool get publishesPresence {
+    final uid = _auth.currentUser?.uid;
+    return uid != null &&
+        _visibilityKnownForUid == uid &&
+        shareOnlineStatus.value;
+  }
+
   @override
   AppSignalList<DeviceModel> get myDevices => _myDevices;
   bool get isLoading => _isLoading.value;

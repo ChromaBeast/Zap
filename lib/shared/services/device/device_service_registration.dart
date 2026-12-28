@@ -6,6 +6,8 @@ extension DeviceServiceRegistration on DeviceService {
     // have restored the session, and the presence write below must reflect
     // THIS account's cached preference, never another account's.
     hydrateOnlineStatusVisibility(uid: uid);
+    // A previous account's sign-out left it away.
+    _isAway = false;
     final identity = await _readDeviceIdentity();
     var deviceId = identity.id;
     final deviceName = identity.name;
@@ -42,12 +44,17 @@ extension DeviceServiceRegistration on DeviceService {
       'appRemovedAt': null,
     });
 
+    // The account may have changed while the writes above were waiting.
+    if (_auth.currentUser?.uid != uid) return;
+
     // Minimal public presence (used for friends online status). Stays false
-    // when the user has turned off online-status sharing, and lastSeen is
-    // not advanced while hidden so friends cannot track activity.
+    // when the user has turned off online-status sharing or the choice is not
+    // known yet, and lastSeen is not advanced then so friends cannot track
+    // activity. FriendsService applies the Firestore choice once it loads.
+    final online = publishesPresence && !_isAway;
     await presenceRef.update({
-      'isOnline': shareOnlineStatus.value,
-      if (shareOnlineStatus.value) 'lastSeen': ServerValue.timestamp,
+      'isOnline': online,
+      if (online) 'lastSeen': ServerValue.timestamp,
     });
 
     // Initialize WebRTC signaling
@@ -64,10 +71,9 @@ extension DeviceServiceRegistration on DeviceService {
       'isOnline': false,
       'lastSeen': ServerValue.timestamp,
     });
-    presenceRef.onDisconnect().update({
-      'isOnline': false,
-      if (shareOnlineStatus.value) 'lastSeen': ServerValue.timestamp,
-    });
+    // No lastSeen here: the server runs this later, when the user may have
+    // gone hidden. Friends read lastSeen only for a device that is online.
+    presenceRef.onDisconnect().update({'isOnline': false});
   }
 
   /// This installation's device id (unsanitised), display name and OS tag.

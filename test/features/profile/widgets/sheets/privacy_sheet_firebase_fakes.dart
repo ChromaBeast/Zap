@@ -13,6 +13,10 @@ class PrivacyFirestore extends Fake implements FirebaseFirestore {
   final committed = <Map<String, dynamic>>[];
   final deletes = <String>[];
   bool fail = false;
+  bool failReads = false;
+
+  /// Whether reads that must reach the server fail.
+  bool offline = false;
   Completer<void>? pending;
   @override
   CollectionReference<Map<String, dynamic>> collection(String path) =>
@@ -70,6 +74,7 @@ class _Collection extends Fake
       this;
   @override
   Future<QuerySnapshot<Map<String, dynamic>>> get([GetOptions? options]) async {
+    if (db.failReads) throw StateError('Read rejected');
     return _QueryResult([
       for (final entry in db.documents.entries)
         if (entry.key.startsWith('$path/') &&
@@ -91,8 +96,13 @@ class _Document extends Fake
       _Collection(db, '$path/$child');
   @override
   Future<DocumentSnapshot<Map<String, dynamic>>> get(
-          [GetOptions? options]) async =>
-      _Snapshot(path.split('/').last, db.documents[path] ?? {});
+      [GetOptions? options]) async {
+    if (db.failReads || (db.offline && options?.source == Source.server)) {
+      throw StateError('Read rejected');
+    }
+    return _Snapshot(path.split('/').last, db.documents[path] ?? {});
+  }
+
   @override
   Future<void> delete() async {
     if (db.fail) throw StateError('Delete rejected');
