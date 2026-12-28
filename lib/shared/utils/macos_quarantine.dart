@@ -11,20 +11,26 @@ import 'package:zap/shared/state/zap.dart';
 /// Call it on the finished temp file: the mark moves along with a rename, so
 /// the file is never visible at its destination without it. A disk that cannot
 /// store the mark (some network and USB drives) does not fail the transfer.
-Future<void> quarantineReceivedFile(String path) async {
-  if (kIsWeb || !Platform.isMacOS) return;
+/// [isMacOS] and [run] are for tests on other platforms.
+Future<void> quarantineReceivedFile(
+  String path, {
+  bool? isMacOS,
+  Future<ProcessResult> Function(String, List<String>) run = Process.run,
+}) async {
+  if (kIsWeb || !(isMacOS ?? Platform.isMacOS)) return;
+  // Logs reach Crashlytics, and the output of xattr holds the file's path.
   try {
-    final result = await Process.run('/usr/bin/xattr', [
+    final result = await run('/usr/bin/xattr', [
       '-w',
       'com.apple.quarantine',
       macosQuarantineValue(DateTime.now()),
       path,
     ]);
     if (result.exitCode != 0) {
-      Zap.log('Could not quarantine a received file: ${result.stderr}');
+      Zap.log('Could not quarantine a received file: exit ${result.exitCode}');
     }
   } on ProcessException catch (error) {
-    Zap.log('Could not quarantine a received file: ${error.message}');
+    Zap.log('Could not quarantine a received file: error ${error.errorCode}');
   }
 }
 
