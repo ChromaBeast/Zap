@@ -1,0 +1,6 @@
+• Stronger security for sending and receiving files
+• Nearby: compare a code before sending to a phone
+• Risky file types always ask before saving
+• Large automatic receives are limited
+• Better privacy when you sign out or switch accounts
+• Friend photos from unknown hosts now show initials
