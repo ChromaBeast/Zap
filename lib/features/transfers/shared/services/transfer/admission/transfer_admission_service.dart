@@ -122,8 +122,9 @@ class TransferAdmissionService extends AppResource {
 
   /// What this account calls the friend [uid], or null when it is not one.
   String? friendName(String uid) {
+    final wanted = _normalize(uid);
     for (final friend in _friendsService?.friends ?? const <Friend>[]) {
-      if (friend.friendUserId == uid) return friend.friendDisplayName;
+      if (friend.friendUserId == wanted) return friend.friendDisplayName;
     }
     return null;
   }

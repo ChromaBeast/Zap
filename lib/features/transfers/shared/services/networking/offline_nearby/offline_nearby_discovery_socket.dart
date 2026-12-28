@@ -188,13 +188,17 @@ LocalNearbyPeer? _offlineNearbyPeerFromPayload(
     return null;
   }
   final rawName = payload['displayName'];
-  // Devices that are not openly visible leave the name out; look it up here.
+  // Friends' devices that are not openly visible leave the name out; look it
+  // up here. Never for a 'nearby' packet: it is unsigned and could borrow a
+  // friend's name by claiming their uid.
   final ownUser = service._auth.currentUser;
   final knownName = rawName is String && rawName.trim().isNotEmpty
       ? rawName
       : uid == ownUser?.uid
           ? ownUser?.displayName
-          : TransferAdmissionService.resolve().friendName(uid);
+          : visibility == 'friend'
+              ? TransferAdmissionService.resolve().friendName(uid)
+              : null;
   final displayName = sanitizeSenderLabel(knownName,
       maxLength: OfflineNearbyPresenceLimits.maxDisplayNameLength,
       fallback: 'Nearby device');
