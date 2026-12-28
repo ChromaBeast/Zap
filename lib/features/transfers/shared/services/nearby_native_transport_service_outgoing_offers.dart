@@ -14,9 +14,7 @@ class _NearbyOfferState {
 
   /// Accepted files by endpoint and sender transfer id, not yet announced by
   /// a `file_meta`.
-  final Map<String,
-          Map<String, (_AnnouncedNearbyFile, _AcceptedIncomingNearbyTransfer)>>
-      approved = {};
+  final Map<String, Map<String, _NearbyApproval>> approved = {};
 
   /// Files that came without an offer, waiting for the next prompt.
   final Map<String, List<_IncomingNearbyMeta>> unprompted = {};

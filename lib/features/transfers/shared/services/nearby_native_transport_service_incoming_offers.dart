@@ -31,6 +31,13 @@ class _IncomingNearbyOffer {
   }
 }
 
+/// The user's yes to one file of the offer [offerId].
+typedef _NearbyApproval = ({
+  String offerId,
+  _AnnouncedNearbyFile file,
+  _AcceptedIncomingNearbyTransfer saveTo,
+});
+
 /// An open accept prompt. [payloadIds] lists the payloads it is about; it
 /// closes once all of them are gone.
 class _NearbyPrompt {
@@ -88,7 +95,8 @@ extension NearbyNativeTransportServiceIncomingOffers
     if (answer != null) {
       final approved = _offers.approved.putIfAbsent(endpointId, () => {});
       for (final file in accepted) {
-        approved[file.remoteId] = (file, answer.saveTo);
+        approved[file.remoteId] =
+            (offerId: offer.id, file: file, saveTo: answer.saveTo);
       }
     }
     await _answerOffer(
@@ -105,9 +113,14 @@ extension NearbyNativeTransportServiceIncomingOffers
     }
   }
 
+  /// Also takes back a yes already given: the receiver may accept before the
+  /// sender finds that the codes differ.
   void _onOfferCancel(String endpointId, NearbyNativePayloadMessage message) {
+    final offerId = message['offerId'];
+    _offers.approved[endpointId]
+        ?.removeWhere((_, approval) => approval.offerId == offerId);
     final offer = _offers.incoming[endpointId];
-    if (offer == null || offer.id != message['offerId']) return;
+    if (offer == null || offer.id != offerId) return;
     _offers.incoming.remove(endpointId);
     offer.prompt.watch.markGone();
   }
@@ -116,9 +129,9 @@ extension NearbyNativeTransportServiceIncomingOffers
   _AcceptedIncomingNearbyTransfer? _takeApproval(_IncomingNearbyMeta meta) {
     final approved = _offers.approved[meta.endpointId];
     final entry = approved?[meta.announced.remoteId];
-    if (entry == null || !entry.$1.sameAs(meta.announced)) return null;
+    if (entry == null || !entry.file.sameAs(meta.announced)) return null;
     approved!.remove(meta.announced.remoteId);
-    return entry.$2;
+    return entry.saveTo;
   }
 
   /// The sender names its own account, so this only turns away devices that do

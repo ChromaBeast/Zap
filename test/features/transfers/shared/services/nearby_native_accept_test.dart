@@ -248,6 +248,15 @@ void main() {
       expect(prompts, hasLength(2));
     });
 
+    test('withdrawn after the yes no longer covers its files', () async {
+      await offer([offered(7, 'a.bin')]);
+      await nearby.deliver(NearbyNativeProtocol.offerCancelMessage('offer-1'));
+      await receive(7, 'a.bin');
+      expect(prompts, hasLength(2));
+      // The second prompt is for a file without an offer: no code.
+      expect(codes, ['A1B2C', null]);
+    });
+
     test('withdrawn while the prompt is open approves nothing', () async {
       final answer = Completer<TransferAcceptDecision?>();
       NearbyNativeTransportServiceIncomingAccept.debugAcceptPrompt =
