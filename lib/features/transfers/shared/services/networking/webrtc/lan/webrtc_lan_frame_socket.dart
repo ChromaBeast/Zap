@@ -82,9 +82,16 @@ class WebRTCLanFrameSocket {
     }
   }
 
+  /// How many bytes must be buffered before the next frame is complete. Until
+  /// then reads are only collected: joining them on every read would copy a
+  /// large frame once per TCP segment.
+  int _neededBytes = 4;
+
   void _ingest(Uint8List data) {
     _pending.add(data);
+    if (_pending.length < _neededBytes) return;
     final buffered = _pending.takeBytes();
+    _neededBytes = 4;
     var offset = 0;
     while (buffered.length - offset >= 4) {
       final length = ByteData.sublistView(buffered, offset, offset + 4)
@@ -93,7 +100,10 @@ class WebRTCLanFrameSocket {
         _finish(const FormatException('LAN frame too large'));
         return;
       }
-      if (buffered.length - offset - 4 < length) break;
+      if (buffered.length - offset - 4 < length) {
+        _neededBytes = 4 + length;
+        break;
+      }
       // Copied: the cipher pool hands the frame to a worker isolate.
       _frames.add(buffered.sublist(offset + 4, offset + 4 + length));
       offset += 4 + length;

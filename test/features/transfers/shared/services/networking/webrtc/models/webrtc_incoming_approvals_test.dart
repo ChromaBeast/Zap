@@ -50,11 +50,28 @@ void main() {
     expect(take(id: 'any', name: 'doc.pdf', size: 5), isTrue);
   });
 
-  test('approvals expire and can be cleared', () {
+  test('approvals expire', () {
     now = now.add(WebRTCIncomingApprovals.lifetime);
     expect(take(), isFalse);
-    approvals.approve(const [ApprovedIncomingFile(fileName: 'x', size: 1)]);
-    approvals.clear();
     expect(approvals.isEmpty, isTrue);
+  });
+
+  test('a cancelled transfer has to be approved again', () {
+    approvals.revokeTransfer('other');
+    approvals.revokeTransfer('t1', senderUid: 'stranger');
+    expect(approvals.covers(senderUid: 'friend', transferId: 't1'), isTrue);
+    expect(approvals.covers(senderUid: 'stranger', transferId: 't1'), isFalse);
+    approvals.revokeTransfer('t1');
+    expect(take(), isFalse);
+  });
+
+  test('a failed accept takes back only its own files', () {
+    const second = [ApprovedIncomingFile(fileName: 'b.txt', size: 2)];
+    approvals.approve(second, senderUid: 'friend');
+    approvals.revoke(second, senderUid: 'friend');
+    expect(take(id: null, name: 'b.txt', size: 2), isFalse);
+    expect(approvals.hasSender('friend'), isTrue);
+    expect(take(), isTrue);
+    expect(approvals.hasSender('friend'), isFalse);
   });
 }

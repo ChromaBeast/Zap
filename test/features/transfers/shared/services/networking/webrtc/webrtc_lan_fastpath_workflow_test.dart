@@ -49,6 +49,7 @@ Future<_Pair> _connect({bool lan = true}) async {
   receiver.channel.respond = peer.channel.onMessage;
   receiver.manager.lanHostResolver = () async => '127.0.0.1';
   sender.manager.lanConnectTimeout = const Duration(milliseconds: 400);
+  sender.manager.lanAllowLoopback = true;
   if (lan) {
     receiver.manager.debugEnableLanFastPath('session');
     sender.manager.debugEnableLanFastPath('session');

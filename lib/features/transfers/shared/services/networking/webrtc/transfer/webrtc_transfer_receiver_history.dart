@@ -10,7 +10,12 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
   }) async {
     try {
       final historyService = Zap.find<HistoryService>();
-      final historyId = session.incomingTransferId ?? const Uuid().v4();
+      final metadataService = Zap.isRegistered<TransferHistoryMetadataService>()
+          ? Zap.find<TransferHistoryMetadataService>()
+          : null;
+      final transferId = session.incomingTransferId ?? const Uuid().v4();
+      final historyId =
+          metadataService?.historyIdForReceived(transferId) ?? transferId;
       await historyService.addEntry(TransferHistoryTableCompanion.insert(
         id: historyId,
         fileName: session.incomingFileName ?? 'unknown',
@@ -22,8 +27,8 @@ extension WebRTCTransferReceiverHistory on WebRTCManager {
         status: status,
         filePath: d.Value<String?>(savedPath),
       ));
-      if (Zap.isRegistered<TransferHistoryMetadataService>()) {
-        final metadata = Zap.find<TransferHistoryMetadataService>();
+      final metadata = metadataService;
+      if (metadata != null) {
         final detail = session.cancelReason ??
             (session.cancelActor != null
                 ? 'Cancelled by ${session.cancelActor}.'

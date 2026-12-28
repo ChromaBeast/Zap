@@ -118,6 +118,37 @@ extension WebRTCTransferReceiverInterrupt on WebRTCManager {
     ));
     return true;
   }
+
+  /// Drops a control message that is too large, and ends the session of a
+  /// peer that sends them faster than they can be handled.
+  bool _rejectControlOverrun(
+    WebRTCTransferSession session, {
+    required int messageChars,
+    required String? transferSessionId,
+  }) {
+    if (messageChars > webRtcMaxControlMessageChars) {
+      _logTransferState('control_message_oversized',
+          transferId: transferSessionId, data: {'chars': messageChars});
+      return true;
+    }
+    if (session.pendingControlMessages < webRtcMaxPendingControlMessages &&
+        session.pendingControlChars + messageChars <=
+            webRtcMaxPendingControlChars) {
+      return false;
+    }
+    if (session.cancelRequested) return true;
+    _logTransferState('control_message_overrun',
+        transferId: transferSessionId,
+        data: {'pendingMessages': session.pendingControlMessages});
+    final receiving = session.incomingTransferId != null;
+    unawaited(cancelActiveTransfer(
+      transferId: session.incomingTransferId ?? session.outgoingTransferId,
+      transferSessionId: transferSessionId,
+      actor: receiving ? 'receiver' : 'sender',
+      reason: 'control_overrun',
+    ));
+    return true;
+  }
 }
 
 /// Signal handling failures (a cancelled transfer, bad SDP, relay-only with no
@@ -147,3 +178,11 @@ extension WebRTCSignalHandlerGuard on WebRTCManager {
 
 /// Receive backlog above which a sender is treated as ignoring flow control.
 const int webRtcReceiveHardCapBytes = 64 * 1024 * 1024;
+
+/// Largest control message accepted. The biggest real one is encrypted file
+/// metadata, a few kilobytes.
+const int webRtcMaxControlMessageChars = 256 * 1024;
+
+/// Control messages a peer may have waiting, by count and total length.
+const int webRtcMaxPendingControlMessages = 4096;
+const int webRtcMaxPendingControlChars = 4 * 1024 * 1024;

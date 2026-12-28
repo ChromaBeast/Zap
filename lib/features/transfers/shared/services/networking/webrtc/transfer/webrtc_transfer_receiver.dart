@@ -12,6 +12,7 @@ extension WebRTCTransferReceiver on WebRTCManager {
           transferId: metadata.transferId);
       return;
     }
+    if (_refuseMetadataDuringReceive(session, metadata)) return;
     session.cancelRequested = false;
     session.cancelActor = null;
     session.cancelReason = null;
@@ -19,10 +20,7 @@ extension WebRTCTransferReceiver on WebRTCManager {
     session.incomingFileName =
         TransferStringUtils.sanitizeFilename(metadata.fileName);
     session.incomingRelativePath = metadata.relativePath;
-    if (metadata.transferId != null && metadata.size <= 65536) {
-      Zap.maybeFind<TransferHistoryMetadataService>()
-          ?.stageContentKind(metadata.transferId!, metadata.contentKind);
-    }
+    session.incomingContentKind = metadata.contentKind;
     session.incomingSha256 = metadata.sha256;
     session.incomingHashInEnd = metadata.hashInEnd;
     if (_rejectUnsupportedStreamCompression(session, metadata)) return;
@@ -70,12 +68,24 @@ extension WebRTCTransferReceiver on WebRTCManager {
       acceptIncomingTransfer(transferSessionId: transferSessionId);
       return;
     }
+    if (_rejectOfferFlood(session, transferSessionId: transferSessionId)) {
+      return;
+    }
     _notifyIncomingRequest(session);
     _dispatchIncomingRequestFor(
       session,
       metadata,
       transferSessionId: transferSessionId,
     );
+  }
+
+  /// Remembers a short text or link for history once it has been accepted. An
+  /// offer nobody accepted leaves nothing behind.
+  void _stageIncomingContentKind(WebRTCTransferSession session) {
+    final transferId = session.incomingTransferId;
+    if (transferId == null || session.expectedSize > 65536) return;
+    Zap.maybeFind<TransferHistoryMetadataService>()
+        ?.stageContentKind(transferId, session.incomingContentKind);
   }
 
   /// How much of the file a partial temp file already holds, and the checksum

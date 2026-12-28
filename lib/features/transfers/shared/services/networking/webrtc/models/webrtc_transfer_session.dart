@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:cryptography/cryptography.dart';
+import 'package:zap/shared/models/share_content_kind.dart';
 
 import '../lan/webrtc_lan_handshake.dart';
 import '../lan/webrtc_lan_links.dart';
@@ -48,6 +49,13 @@ class WebRTCTransferSession {
   bool relayEscalationAttempted = false;
 
   dynamic fileSink;
+
+  /// True from the user's (or approval's) accept until [fileSink] is open.
+  bool incomingAcceptInProgress = false;
+
+  /// Offers that raised a prompt since the last accept or reject.
+  int undecidedOffers = 0;
+  ShareContentKind incomingContentKind = ShareContentKind.file;
   int receivedBytes = 0;
   int expectedSize = 0;
   String? incomingFileName;
@@ -70,6 +78,9 @@ class WebRTCTransferSession {
   bool endSignalPending = false;
   final List<Uint8List> bufferedIncomingChunks = [];
   String? outgoingTransferId;
+
+  /// The transfer whose `receive_finalized` this session may confirm.
+  String? awaitingAckTransferId;
   String? outgoingFileName;
   int outgoingFileSize = 0;
   String? outgoingRelativePath;
@@ -109,6 +120,9 @@ class WebRTCTransferSession {
   /// Encrypted LAN socket fast path for the current transfer, one per side;
   /// see `lan/`. Null whenever the transfer is on the data channel.
   WebRTCLanSendLink? lanSend;
+
+  /// The transfer whose LAN offer was already tried; one dial per transfer.
+  String? lanOfferTriedTransferId;
   WebRTCLanRecvLink? lanRecv;
   WebRTCLanListener? lanListener;
   final BytesBuilder decryptedWriteBuffer = BytesBuilder(copy: false);
@@ -133,6 +147,13 @@ class WebRTCTransferSession {
   int rxLowWaterMark = 0;
   bool isPausedByRemote = false;
   Completer<void>? flowControlCompleter;
+
+  /// Control messages queued but not yet handled, and their total length.
+  int pendingControlMessages = 0;
+  int pendingControlChars = 0;
+
+  /// Ends an incoming connection whose peer never offers a file.
+  Timer? idleIncomingTimer;
 
   // FIFO queue for sequential incoming message processing
   Future<void> incomingProcessingQueue = Future.value();

@@ -107,7 +107,13 @@ extension OfflineNearbySendSupport on OfflineNearbyService {
     TransferVerificationState verificationState =
         TransferVerificationState.none,
   }) async {
-    final effectiveHistoryId = historyId ?? transferId ?? const Uuid().v4();
+    final metadata = Zap.isRegistered<TransferHistoryMetadataService>()
+        ? Zap.find<TransferHistoryMetadataService>()
+        : null;
+    final requestedId = historyId ?? transferId ?? const Uuid().v4();
+    final effectiveHistoryId = isSender
+        ? requestedId
+        : metadata?.historyIdForReceived(requestedId) ?? requestedId;
     await Zap.find<HistoryService>().addEntry(
       TransferHistoryTableCompanion.insert(
         id: effectiveHistoryId,
@@ -120,8 +126,8 @@ extension OfflineNearbySendSupport on OfflineNearbyService {
         filePath: d.Value<String?>(filePath),
       ),
     );
-    if (Zap.isRegistered<TransferHistoryMetadataService>()) {
-      Zap.find<TransferHistoryMetadataService>().attachToHistory(
+    if (metadata != null) {
+      metadata.attachToHistory(
         effectiveHistoryId,
         transferId: transferId,
         savedPath: isSender ? null : filePath,

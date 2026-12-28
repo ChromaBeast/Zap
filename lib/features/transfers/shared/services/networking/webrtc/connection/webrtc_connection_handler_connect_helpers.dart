@@ -164,37 +164,48 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
     _logTransferState('offer_sent', transferId: transferSessionId);
   }
 
-  Future<void> _sendIceRestartOffer({bool forceRelay = false}) async {
+  Future<void> _sendIceRestartOffer(
+    WebRTCTransferSession session, {
+    required String? transferSessionId,
+    bool forceRelay = false,
+  }) async {
     if (forceRelay) {
       // Escalation path: add TURN to the live peer connection in place so
       // the restart actually gathers relay candidates (no DTLS teardown).
-      await _applyRelayConfigurationToActiveSession();
+      await _applyRelayConfiguration(session, transferSessionId);
     }
-    final offer = await _peerConnection!.createOffer({
+    // Refreshing the relay credentials takes time; the session may be gone.
+    final peerConnection = session.peerConnection;
+    if (peerConnection == null) return;
+    final offer = await peerConnection.createOffer({
       'iceRestart': true,
     });
-    await _peerConnection!.setLocalDescription(offer);
-    _logTransferState('ice_restart_offer_created', data: {
-      'sdpType': offer.type,
-      'forceRelay': forceRelay,
-    });
+    await peerConnection.setLocalDescription(offer);
+    _logTransferState('ice_restart_offer_created',
+        transferId: transferSessionId,
+        data: {
+          'sdpType': offer.type,
+          'forceRelay': forceRelay,
+        });
 
+    final remoteUserId = session.remoteUserId;
+    final remoteDeviceId = session.remoteDeviceId;
     if (_myDeviceId == null ||
-        _remoteDeviceId == null ||
-        _remoteUserId == null ||
-        _activeTransferSessionId == null) {
+        remoteDeviceId == null ||
+        remoteUserId == null ||
+        transferSessionId == null) {
       return;
     }
 
     await _signaling?.sendOffer(
-      _remoteUserId!,
-      _remoteDeviceId!,
+      remoteUserId,
+      remoteDeviceId,
       _myDeviceId!,
-      _activeTransferSessionId!,
+      transferSessionId,
       WebRTCOfferSignal(
         senderId: _signaling?.userId ?? '',
         senderDeviceId: _myDeviceId!,
-        transferId: _activeTransferSessionId!,
+        transferId: transferSessionId,
         timestamp: DateTime.now().millisecondsSinceEpoch,
         sdp: offer.sdp ?? '',
         sdpType: offer.type ?? 'offer',
@@ -204,7 +215,8 @@ extension WebRTCConnectionHandlerConnectHelpers on WebRTCManager {
             parseWebRtcTransferFeatures(webRtcLocalTransferFeatures),
       ),
     );
-    _logTransferState('ice_restart_offer_sent', data: {
+    _logTransferState('ice_restart_offer_sent',
+        transferId: transferSessionId, data: {
       'forceRelay': forceRelay,
     });
   }

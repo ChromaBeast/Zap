@@ -265,6 +265,34 @@ void main() {
     expect(restored.status, 'completed');
   });
 
+  test('a reused id does not overwrite a finished transfer', () {
+    final service = _service(storage);
+    expect(service.historyIdForReceived('tx-1'), 'tx-1');
+    service.attachToHistory('tx-1', fallback: _meta('tx-1'), status: 'failed');
+    expect(service.historyIdForReceived('tx-1'), 'tx-1');
+    service.attachToHistory('tx-1',
+        fallback: _meta('tx-1'), status: 'completed');
+    expect(service.historyIdForReceived('tx-1'), isNot('tx-1'));
+  });
+
+  test('staged transfers are bounded, and the oldest go first', () async {
+    final encrypted = FakeEncryptedLocalStorage();
+    final service = _service(storage, encrypted);
+    const limit = TransferHistoryMetadataService.maxStagedTransfers;
+    for (var i = 0; i < limit + 5; i++) {
+      service.stageTransfer(_meta('h$i').copyWith(transferId: 'tx-$i'));
+    }
+    await service.flush();
+    final saved = encrypted.store['history.metadata.staged'].toString();
+    expect(saved, contains('tx-${limit + 4}'));
+    expect(saved, isNot(contains('tx-4,')));
+    // Evicted, so nothing is left to attach.
+    service.attachToHistory('h0', transferId: 'tx-0');
+    expect(service.metadataForHistory('h0'), isNull);
+    service.attachToHistory('h9', transferId: 'tx-9');
+    expect(service.metadataForHistory('h9'), isNotNull);
+  });
+
   test('maps WebRTC connection routes to history route types', () {
     final service = _service(storage);
     expect(service.routeTypeForWebRtc(WebRTCConnectionRoute.localNetwork),

@@ -237,6 +237,11 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     required String reason,
   }) {
     session.bufferedIncomingRequest = null;
+    session.undecidedOffers = 0;
+    session.awaitingAckTransferId = null;
+    session.lanOfferTriedTransferId = null;
+    session.idleIncomingTimer?.cancel();
+    session.idleIncomingTimer = null;
     // Fail anyone still waiting, rather than leaving a sender on its 5-minute
     // acceptance timeout after the connection is gone.
     final acceptance = session.transferAcceptanceCompleter;

@@ -207,6 +207,53 @@ extension WebRTCTransferReceiverCancel on WebRTCManager {
     }
   }
 
+  /// Which of [session]'s own transfers a peer's cancel is about. An id that
+  /// belongs to another peer's transfer is replaced by this session's current
+  /// one, so a peer can only ever cancel what it is sending or receiving.
+  String? _ownedCancelId(WebRTCTransferSession session, String? transferId) {
+    if (transferId == null ||
+        transferId == session.incomingTransferId ||
+        transferId == session.outgoingTransferId ||
+        transferId == session.activeTransferSessionId ||
+        _incomingApprovals.covers(
+          senderUid: session.remoteUserId,
+          transferId: transferId,
+        )) {
+      return transferId;
+    }
+    return session.outgoingTransferId ??
+        session.incomingTransferId ??
+        session.activeTransferSessionId;
+  }
+
+  /// Handles a peer's `cancel` message.
+  Future<void> _handleRemoteCancel(
+    WebRTCTransferSession session,
+    Map<String, dynamic> data, {
+    required String? messageTransferId,
+    required String? transferSessionId,
+  }) async {
+    final transferId = _ownedCancelId(session, messageTransferId);
+    final senderUid = session.remoteUserId;
+    if (transferId != null && senderUid != null) {
+      _incomingApprovals.revokeTransfer(transferId, senderUid: senderUid);
+    }
+    await cancelActiveTransfer(
+      transferId: transferId,
+      transferSessionId: transferSessionId,
+      actor: data['actor']?.toString() ?? 'remote',
+      reason: data['reason']?.toString() ?? 'user_cancelled',
+      notifyRemote: false,
+    );
+  }
+
+  /// Forgets that the user agreed to [transferId], so a sender that connects
+  /// after the user cancelled is asked about again.
+  void _withdrawIncomingConsent(String transferId) {
+    _incomingApprovals.revokeTransfer(transferId);
+    _registeredReceivePreferences()?.completeTransfer(transferId);
+  }
+
   Future<WebRTCTransferFinalization?> cancelActiveTransfer({
     String? transferId,
     String? transferSessionId,
@@ -214,6 +261,9 @@ extension WebRTCTransferReceiverCancel on WebRTCManager {
     String reason = 'user_cancelled',
     bool notifyRemote = true,
   }) async {
+    if (notifyRemote && transferId != null) {
+      _withdrawIncomingConsent(transferId);
+    }
     final sessionId = _resolveTransferSessionId(
       transferId: transferId,
       transferSessionId: transferSessionId,
@@ -287,6 +337,7 @@ extension WebRTCTransferCancelRoute on WebRTCManager {
   /// [TransferCancelRouter] entry: cancels [transferId] through
   /// [cancelActiveTransfer] when one of this manager's sessions carries it.
   Future<bool> _cancelRoutedTransfer(String transferId) async {
+    _incomingApprovals.revokeTransfer(transferId);
     final session = _sessionForTransferOrSession(transferId: transferId);
     if (session == null) return false;
     final actor =

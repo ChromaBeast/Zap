@@ -1,6 +1,9 @@
+import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zap/features/transfers/shared/services/networking/webrtc/lan/webrtc_lan_frame_socket.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/lan/webrtc_lan_handshake.dart';
 
 void main() {
@@ -9,6 +12,7 @@ void main() {
     final accepted = listener.acceptOne();
     final client = await connectWebRtcLan(
         host: '127.0.0.1',
+        allowLoopback: true,
         port: listener.port,
         token: listener.token,
         transferId: 't');
@@ -27,6 +31,7 @@ void main() {
     final accepted = listener.acceptOne();
     final wrong = await connectWebRtcLan(
         host: '127.0.0.1',
+        allowLoopback: true,
         port: listener.port,
         token: newWebRtcLanToken(),
         transferId: 't',
@@ -34,6 +39,7 @@ void main() {
     expect(wrong, isNull);
     final right = await connectWebRtcLan(
         host: '127.0.0.1',
+        allowLoopback: true,
         port: listener.port,
         token: listener.token,
         transferId: 't');
@@ -48,11 +54,16 @@ void main() {
     final port = listener.port;
     final accepted = listener.acceptOne();
     final first = await connectWebRtcLan(
-        host: '127.0.0.1', port: port, token: listener.token, transferId: 't');
+        host: '127.0.0.1',
+        allowLoopback: true,
+        port: port,
+        token: listener.token,
+        transferId: 't');
     expect(first, isNotNull);
     await accepted;
     final second = await connectWebRtcLan(
         host: '127.0.0.1',
+        allowLoopback: true,
         port: port,
         token: listener.token,
         transferId: 't',
@@ -66,6 +77,7 @@ void main() {
     final accepted = listener.acceptOne(timeout: const Duration(seconds: 1));
     final other = await connectWebRtcLan(
         host: '127.0.0.1',
+        allowLoopback: true,
         port: listener.port,
         token: listener.token,
         transferId: 'other',
@@ -88,5 +100,43 @@ void main() {
     expect(isWebRtcLanHostAllowed('172.32.0.1'), isFalse);
     expect(isWebRtcLanHostAllowed('example.com'), isFalse);
     expect(isWebRtcLanHostAllowed('::1'), isFalse);
+    expect(isWebRtcLanHostAllowed('127.0.0.1'), isFalse);
+  });
+
+  test('a loopback offer is not dialed', () async {
+    final listener = await WebRTCLanListener.bind(transferId: 't');
+    addTearDown(listener.close);
+    expect(
+        await connectWebRtcLan(
+            host: '127.0.0.1',
+            port: listener.port,
+            token: listener.token,
+            transferId: 't'),
+        isNull);
+  });
+
+  test('frames split into many reads arrive whole and in order', () async {
+    final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(server.close);
+    final accepted = server.first;
+    final client = await Socket.connect(server.address, server.port);
+    addTearDown(client.destroy);
+    final framed = WebRTCLanFrameSocket(await accepted)
+      ..start()
+      ..startFraming();
+    addTearDown(framed.close);
+    final frames = framed.frames.take(3).toList();
+    // Frames of 5, 0 and 3 bytes, cut inside headers and bodies.
+    final wire = [0, 0, 0, 5, 1, 2, 3, 4, 5, 0, 0, 0, 0, 0, 0, 0, 3, 6, 7, 8];
+    for (var i = 0; i < wire.length; i += 3) {
+      client.add(wire.sublist(i, min(i + 3, wire.length)));
+      await client.flush();
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    expect(await frames.timeout(const Duration(seconds: 5)), [
+      [1, 2, 3, 4, 5],
+      <int>[],
+      [6, 7, 8],
+    ]);
   });
 }

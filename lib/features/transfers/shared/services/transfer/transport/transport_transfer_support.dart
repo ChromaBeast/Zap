@@ -77,9 +77,13 @@ class TransportTransferSupport {
   }) async {
     final history = _historyService();
     if (history == null) return;
+    final metadata = Zap.maybeFind<TransferHistoryMetadataService>();
+    final historyId = isSender
+        ? transferId
+        : metadata?.historyIdForReceived(transferId) ?? transferId;
     await history.addEntry(
       TransferHistoryTableCompanion.insert(
-        id: transferId,
+        id: historyId,
         fileName: fileName,
         fileSize: fileSize,
         userOrDeviceName: userOrDeviceName,
@@ -89,7 +93,7 @@ class TransportTransferSupport {
         filePath: d.Value<String?>(filePath),
       ),
     );
-    Zap.maybeFind<TransferHistoryMetadataService>()?.attachToHistory(transferId,
+    metadata?.attachToHistory(historyId,
         transferId: transferId,
         savedPath: isSender ? null : filePath,
         sourcePath: isSender ? filePath : null,

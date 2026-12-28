@@ -8,7 +8,6 @@ extension OfflineNearbyReceive on OfflineNearbyService {
     String? senderUid,
     required _OfflineNearbySecureSession secureSession,
   }) async {
-    _stageNearbyContentKinds(files);
     final receivePrefs = Zap.find<ReceivePreferencesService>();
     final storageHealth = Zap.find<StorageHealthService>();
     final totalSize = files.fold<int>(0, (sum, file) => sum + file.fileSize);
@@ -214,6 +213,8 @@ extension OfflineNearbyReceive on OfflineNearbyService {
       files: {for (final file in liveFiles) file.transferId: file},
     );
 
+    // Only now, so an offer nobody accepted leaves nothing in storage.
+    _stageNearbyContentKinds(liveFiles);
     receivePrefs.setPendingPlan(
       PendingReceivePlan(
         destinationDirectory: destinationDirectory,
