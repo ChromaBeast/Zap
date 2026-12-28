@@ -15,6 +15,13 @@ import { resolveTransferAuthorization } from "./transfer_access";
 import { NETWORK_HINT_SECRET, clientNetworkScope } from "./network_hint";
 import { areMutualFriends, isBlockedEitherWay } from "./friend_access";
 import { MAX_SESSION_LIFETIME_MS } from "./transfer_session_cleanup";
+import { claimAcceptedRequest, releaseAcceptedRequest } from "./accepted_request";
+import {
+  enforceCallableRateLimit,
+  TRANSFER_SESSION_CREATE_WINDOWS,
+  TRANSFER_SESSION_TOUCH_WINDOWS,
+} from "./callable_rate_limit";
+import { requireDatabaseKey } from "./database_key";
 
 interface TransferSessionRequest {
   recipientUid: string;
@@ -52,6 +59,17 @@ export const CreateTransferSession = onCall(
         "Missing required fields: recipientUid, recipientDeviceId, senderDeviceId",
       );
     }
+    // All of these become database paths.
+    requireDatabaseKey(recipientUid, "recipientUid");
+    requireDatabaseKey(recipientDeviceId, "recipientDeviceId");
+    requireDatabaseKey(senderDeviceId, "senderDeviceId");
+    if (transferId) requireDatabaseKey(transferId, "transferId");
+    if (friendRequestId) requireDatabaseKey(friendRequestId, "friendRequestId");
+    await enforceCallableRateLimit({
+      uid: senderId,
+      bucket: "transfer_session_create",
+      windows: TRANSFER_SESSION_CREATE_WINDOWS,
+    });
 
     const db = admin.database();
     const authorization = await resolveTransferAuthorization({
@@ -62,28 +80,8 @@ export const CreateTransferSession = onCall(
       senderNetworkScope: clientNetworkScope(request.rawRequest),
       requireRecipientDevice: true,
     });
-    let acceptedTransferIds: string[] | null = null;
-    if (friendRequestId) {
-      if (authorization.authorizationMode !== "friends") {
-        throw new HttpsError("permission-denied", "Friend request required");
-      }
-      const accepted = await db.ref(
-        `users/${recipientUid}/transfer_requests/${friendRequestId}`,
-      ).get();
-      if (!accepted.exists() ||
-          accepted.child("status").val() !== "accepted" ||
-          accepted.child("senderId").val() !== senderId ||
-          accepted.child("acceptedDeviceId").val() !== recipientDeviceId) {
-        throw new HttpsError("permission-denied", "Friend request not accepted");
-      }
-      const selected = accepted.child("acceptedSenderTransferIds").val();
-      const single = accepted.child("senderTransferId").val();
-      acceptedTransferIds = Array.isArray(selected)
-        ? selected.filter((id): id is string => typeof id === "string")
-        : typeof single === "string" ? [single] : null;
-      if (!acceptedTransferIds?.length) {
-        throw new HttpsError("failed-precondition", "No accepted files");
-      }
+    if (friendRequestId && authorization.authorizationMode !== "friends") {
+      throw new HttpsError("permission-denied", "Friend request required");
     }
     if (authorization.authorizationMode === "nearby") {
       await enforceNearbyDeviceRateLimit({
@@ -103,16 +101,26 @@ export const CreateTransferSession = onCall(
     const transferRef = transferId
       ? senderRef.child(transferId)
       : senderRef.push();
-    const sessionId = transferId ?? transferRef.key;
+    const sessionId = transferId || transferRef.key;
     if (!sessionId) {
       throw new HttpsError("internal", "Failed to create transfer session");
     }
+    const acceptedTransferIds = friendRequestId
+      ? await claimAcceptedRequest({
+          db,
+          senderId,
+          recipientUid,
+          recipientDeviceId,
+          friendRequestId,
+          sessionId,
+        })
+      : null;
 
     const expiresAt = Date.now() + SESSION_TTL_MS;
     const lanSecret = authorization.authorizationMode === "friends"
       ? randomBytes(32).toString("base64url")
       : null;
-    await transferRef.set({
+    const session = {
       senderUid: senderId,
       recipientUid,
       recipientDeviceId: recipientDeviceId ?? null,
@@ -126,7 +134,29 @@ export const CreateTransferSession = onCall(
       lanSecret,
       friendRequestId: friendRequestId ?? null,
       lanAcceptedTransferIds: acceptedTransferIds,
-    });
+    };
+    try {
+      await transferRef.set(session);
+    } catch (error) {
+      if (friendRequestId) {
+        await releaseAcceptedRequest({
+          db,
+          recipientUid,
+          friendRequestId,
+          sessionId,
+          sessionRef: transferRef,
+        });
+      }
+      throw error;
+    }
+    // A block or unfriend that landed since the check above has already swept
+    // this pair's sessions and would have missed the one just written.
+    await endSessionIfRelationshipLost(
+      transferRef,
+      senderId,
+      recipientUid,
+      authorization.authorizationMode,
+    );
 
     if (authorization.authorizationMode === "nearby") {
       await writeNearbyAudit({
@@ -156,13 +186,19 @@ export const KeepTransferSessionAlive = onCall(
   async (request: CallableRequest<KeepTransferSessionAliveRequest>) => {
     requireAppCheckWhenEnforced(request);
     const senderId = requireVerifiedUser(request);
-    const transferId = request.data?.transferId?.trim();
+    const transferId = trimmedId(request.data?.transferId);
     if (!transferId) {
       throw new HttpsError(
         "invalid-argument",
         "Missing required field: transferId",
       );
     }
+    requireDatabaseKey(transferId, "transferId");
+    await enforceCallableRateLimit({
+      uid: senderId,
+      bucket: "transfer_session_touch",
+      windows: TRANSFER_SESSION_TOUCH_WINDOWS,
+    });
 
     const transferRef = admin
       .database()
@@ -195,19 +231,13 @@ export const KeepTransferSessionAlive = onCall(
 
     // Keeping a session alive must not outlast the relationship it was
     // granted for: a block, or an unfriend on a friends session, ends it.
-    const recipientUid = session.recipientUid;
-    if (recipientUid && recipientUid !== senderId) {
-      const blocked = await isBlockedEitherWay(senderId, recipientUid);
-      const lostFriendship =
-        session.authorizationMode === "friends" &&
-        !(await areMutualFriends(senderId, recipientUid));
-      if (blocked || lostFriendship) {
-        await transferRef.remove();
-        throw new HttpsError(
-          "permission-denied",
-          "This transfer is no longer allowed",
-        );
-      }
+    if (session.recipientUid) {
+      await endSessionIfRelationshipLost(
+        transferRef,
+        senderId,
+        session.recipientUid,
+        session.authorizationMode,
+      );
     }
 
     const shouldExtend =
@@ -229,6 +259,30 @@ export const KeepTransferSessionAlive = onCall(
   },
 );
 
+function trimmedId(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+/** Removes the session and refuses when a block or unfriend ended its basis. */
+async function endSessionIfRelationshipLost(
+  transferRef: admin.database.Reference,
+  senderId: string,
+  recipientUid: string,
+  authorizationMode: string | undefined,
+): Promise<void> {
+  if (recipientUid === senderId) return;
+  const blocked = await isBlockedEitherWay(senderId, recipientUid);
+  const lostFriendship =
+    authorizationMode === "friends" &&
+    !(await areMutualFriends(senderId, recipientUid));
+  if (!blocked && !lostFriendship) return;
+  await transferRef.remove();
+  throw new HttpsError(
+    "permission-denied",
+    "This transfer is no longer allowed",
+  );
+}
+
 /**
  * Removes one of the caller's own sessions, e.g. after a friend LAN attempt
  * failed before sending anything. The path is scoped to the caller's uid, so
@@ -239,13 +293,19 @@ export const CancelTransferSession = onCall(
   async (request: CallableRequest<CancelTransferSessionRequest>) => {
     requireAppCheckWhenEnforced(request);
     const senderId = requireVerifiedUser(request);
-    const transferId = request.data?.transferId?.trim();
+    const transferId = trimmedId(request.data?.transferId);
     if (!transferId) {
       throw new HttpsError(
         "invalid-argument",
         "Missing required field: transferId",
       );
     }
+    requireDatabaseKey(transferId, "transferId");
+    await enforceCallableRateLimit({
+      uid: senderId,
+      bucket: "transfer_session_touch",
+      windows: TRANSFER_SESSION_TOUCH_WINDOWS,
+    });
 
     const transferRef = admin
       .database()

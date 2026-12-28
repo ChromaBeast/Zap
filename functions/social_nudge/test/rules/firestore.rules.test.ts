@@ -76,7 +76,7 @@ describe("profile shape", () => {
     await assertFails(fs("alice").doc("users/alice/public/profile")
       .set({ photoURL: "javascript:alert(1)" }));
     await assertSucceeds(fs("alice").doc("users/alice/public/profile")
-      .set({ displayName: "A", photoURL: "https://example.com/a.png",
+      .set({ displayName: "A", photoURL: "https://lh3.googleusercontent.com/a/x=s96-c",
         acceptsInvites: true }));
   });
 
@@ -85,6 +85,60 @@ describe("profile shape", () => {
     await assertSucceeds(fs("alice").doc("users/alice")
       .update({ displayName: "A" }));
     await assertFails(fs("alice").doc("users/alice").update({ legacy: 2 }));
+  });
+});
+
+describe("profile pictures and dates", () => {
+  const docs = ["users/alice", "users/alice/public/profile"];
+
+  it("accepts the app's avatars and Google photos, not other hosts", async () => {
+    for (const path of docs) {
+      for (const photoURL of [
+        null,
+        "assets/avatars/avatar_robot.png?bg=purple",
+        "https://lh3.googleusercontent.com/a/x=s96-c",
+      ]) {
+        await assertSucceeds(fs("alice").doc(path).set({ photoURL }));
+      }
+      for (const photoURL of [
+        "https://attacker.example/x.png",
+        "https://lh3.googleusercontent.com.attacker.example/x",
+        "https://1.2.3.4.bc.googleusercontent.com/x",
+        "http://lh3.googleusercontent.com/x",
+        "assets/../x",
+        `https://lh3.googleusercontent.com/${"x".repeat(2048)}`,
+      ]) {
+        await assertFails(fs("alice").doc(path).set({ photoURL }));
+      }
+    }
+  });
+
+  it("accepts only timestamps as dates", async () => {
+    for (const path of docs) {
+      await assertSucceeds(fs("alice").doc(path)
+        .set({ displayName: "A", updatedAt: new Date() }));
+      await assertFails(fs("alice").doc(path)
+        .set({ displayName: "A", updatedAt: "x".repeat(1000) }));
+      await assertFails(fs("alice").doc(path)
+        .set({ updatedAt: { big: "x" } }, { merge: true }));
+    }
+    await assertFails(fs("alice").doc("users/alice").set({ createdAt: "x" }));
+  });
+
+  it("still lets a doc with an older picture and date be edited", async () => {
+    for (const path of docs) {
+      const photoURL = "https://old.example/me.png";
+      await seed((db) => db.doc(path).set({ photoURL, updatedAt: 1 }));
+      await assertSucceeds(fs("alice").doc(path)
+        .set({ displayName: "B", photoURL }, { merge: true }));
+      await assertFails(fs("alice").doc(path)
+        .set({ photoURL: "https://old.example/2.png" }, { merge: true }));
+    }
+  });
+
+  it("keeps the user doc, and its handle, from being deleted", async () => {
+    await seed((db) => db.doc("users/alice").set({ handleNormalized: "a" }));
+    await assertFails(fs("alice").doc("users/alice").delete());
   });
 });
 
@@ -269,6 +323,31 @@ describe("friends and requests", () => {
     await assertSucceeds(fs("bob").doc("users/alice/friends/bob").delete());
     await seed((db) => db.doc("users/alice/friends/bob").set({}));
     await assertFails(fs("mallory").doc("users/alice/friends/bob").delete());
+  });
+});
+
+describe("cancelling and rejecting friend requests", () => {
+  const outgoing = "users/alice/outgoingRequests/bob";
+  const incoming = "users/bob/incomingRequests/alice";
+  const seedRequest = () => seed(async (db) => {
+    await db.doc(outgoing).set({});
+    await db.doc(incoming).set({});
+  });
+
+  it.each(["alice", "bob"])("lets %s delete both sides in a batch", async (uid) => {
+    await seedRequest();
+    const store = fs(uid);
+    const batch = store.batch();
+    batch.delete(store.doc(outgoing));
+    batch.delete(store.doc(incoming));
+    await assertSucceeds(batch.commit());
+  });
+
+  it("does not let the sender drop only its own copy", async () => {
+    await seedRequest();
+    await assertFails(fs("alice").doc(outgoing).delete());
+    await assertSucceeds(fs("alice").doc(incoming).delete());
+    await assertSucceeds(fs("alice").doc(outgoing).delete());
   });
 });
 

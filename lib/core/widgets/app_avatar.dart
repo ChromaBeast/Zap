@@ -26,6 +26,20 @@ String avatarInitials(String label) {
   return (words[0].characters.first + words[1].characters.first).toUpperCase();
 }
 
+final RegExp _googlePhotoHost = RegExp(r'^lh\d+\.googleusercontent\.com$');
+
+/// Whether [url] may be loaded as a picture: a bundled asset or a Google
+/// account photo. A friend's profile carries a link the friend chose, and
+/// loading any host would tell its owner this device's address. Keep in step
+/// with `photoAllowed` in firestore.rules.
+bool isTrustedAvatarUrl(String url) {
+  if (url.startsWith('assets/')) return true;
+  final uri = Uri.tryParse(url);
+  return uri != null &&
+      uri.scheme == 'https' &&
+      _googlePhotoHost.hasMatch(uri.host);
+}
+
 class AppAvatar extends StatelessWidget {
   final String? imageUrl;
   final String? initials;
@@ -116,7 +130,7 @@ class AppAvatar extends StatelessWidget {
   }
 
   Widget _avatarChild(BuildContext context, Color bg) {
-    if (imageUrl != null && imageUrl!.isNotEmpty) {
+    if (imageUrl != null && isTrustedAvatarUrl(imageUrl!)) {
       final isAsset = imageUrl!.startsWith('assets/');
       if (isAsset) {
         final uri = Uri.tryParse(imageUrl!);

@@ -5,12 +5,13 @@ import {
   alphaClientAddress,
   alphaRateBucketId,
   alphaSignupDocId,
+  isVouchedByProxy,
   normalizeAlphaEmail,
 } from "./alpha_signup_logic";
 
 const RATE_WINDOW_MS = 60 * 60 * 1000;
 const RATE_MAX = 10;
-/** Bounds bulk enrolment however many addresses a caller rotates through. */
+/** Hourly, per share. Bounds bulk enrolment however many addresses a caller rotates through. */
 const GLOBAL_RATE_MAX = 300;
 
 /**
@@ -29,6 +30,16 @@ export const alphaSignup = onRequest(
     // Log-only: the website proxy has no App Check token and must keep working.
     await monitorAppCheckRequest(req, "alphaSignup");
 
+    // The website checks origin and consent before it calls; anyone else can
+    // skip both. Off until both sides hold ALPHA_SIGNUP_PROXY_SECRET, because
+    // turning it on earlier would refuse the website too.
+    const proxySecret = process.env.ALPHA_SIGNUP_PROXY_SECRET;
+    const vouched = isVouchedByProxy(req.headers, proxySecret);
+    if (process.env.ALPHA_SIGNUP_REQUIRE_PROXY === "true" && !vouched) {
+      res.status(403).json({ error: "forbidden" });
+      return;
+    }
+
     const email = normalizeAlphaEmail(req.body?.email);
     if (!email) {
       res.status(400).json({ error: "invalid-email" });
@@ -39,12 +50,13 @@ export const alphaSignup = onRequest(
     const ip = alphaClientAddress(
       req.headers,
       req.ip,
-      process.env.ALPHA_SIGNUP_PROXY_SECRET
+      proxySecret
     );
     const rates = db.collection("alpha_signup_rate");
     const buckets = [
       { ref: rates.doc(alphaRateBucketId(ip)), max: RATE_MAX },
-      { ref: rates.doc("all"), max: GLOBAL_RATE_MAX },
+      // Direct callers cannot use up the website's share.
+      { ref: rates.doc(vouched ? "website" : "all"), max: GLOBAL_RATE_MAX },
     ];
     const now = Date.now();
 

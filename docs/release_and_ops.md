@@ -77,7 +77,7 @@ on enforcement.
 Zap uses ephemeral Coturn REST credentials from the `GetTurnCredentials`
 callable (`functions/social_nudge/src/turn_credentials_callable.ts`); the client
 reads credentials only from it. Contract: authenticated callers, rate limited
-per uid; `username` = `<expiryEpochSeconds>:<uid>`; `credential` =
+per uid (30 per 10 minutes, 200 a day); `username` = `<expiryEpochSeconds>:<uid>`; `credential` =
 `base64(hmac_sha1(secret, username))`; TTL 1 hour by default (60 s to 2 h).
 
 ```bash
@@ -98,7 +98,49 @@ fingerprint
 no-loopback-peers
 no-multicast-peers
 no-cli
+no-tcp-relay
+
+# Private, shared and link-local peers, cloud metadata included.
+denied-peer-ip=0.0.0.0-0.255.255.255
+denied-peer-ip=10.0.0.0-10.255.255.255
+denied-peer-ip=100.64.0.0-100.127.255.255
+denied-peer-ip=127.0.0.0-127.255.255.255
+denied-peer-ip=169.254.0.0-169.254.255.255
+denied-peer-ip=172.16.0.0-172.31.255.255
+denied-peer-ip=192.0.0.0-192.0.0.255
+denied-peer-ip=192.168.0.0-192.168.255.255
+denied-peer-ip=198.18.0.0-198.19.255.255
+denied-peer-ip=240.0.0.0-255.255.255.255
+denied-peer-ip=::1
+denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+
+# Limits. Starting values: size them to the host, see below.
+user-quota=12
+total-quota=300
+max-bps=3000000
+# All sessions together, bytes per second. This one is for a 1 Gbit/s host.
+bps-capacity=90000000
 ```
+
+- Do not deny the relay's own public address: when both devices can only use
+  the relay, each one's peer is that address. Firewall every other port of the
+  host instead. If the VPS has a private address (1:1 NAT), test a relay-only
+  transfer after adding the ranges, since `external-ip` maps to it.
+- `user-quota` counts allocations per uid: with `use-auth-secret` Coturn drops
+  the expiry from the username first. One connection can hold several
+  allocations (one per relay URL and transport). `max-bps` is bytes per second
+  per session.
+- `bps-capacity` is what protects the host: without it, 300 allocations at
+  `max-bps` may ask for about 7.2 Gbit/s. Set it to roughly 70% of the uplink
+  the provider guarantees, in bytes per second (1 Gbit/s is 125000000). Coturn
+  reserves `max-bps` per allocation and refuses new ones (error 486) when the
+  capacity is taken, so capacity divided by `max-bps` is how many allocations
+  fit at once (30 here, and a connection can hold several). Lower `max-bps` if
+  that is too few.
+- Credentials are not tied to a transfer session. The app fetches them before
+  it opens one, so requiring a session would break released versions; the
+  quotas above are what bound relay use.
 
 Static `user=` removed and user DB empty (verified on the host 2026-12-02); the
 old static value is in git history and is compromised. Firestore
@@ -113,8 +155,11 @@ a single point of failure.
   `nearby_compat`, `webrtc_direct`). Clients pick it up on the next fetch. It
   fails open (if every route is disabled the list is ignored). Keep it empty.
 - **Callable quotas** (`functions/social_nudge/src/callable_rate_limit.ts`,
-  counters in RTDB `callable_rate/{uid}/...`): people lookup 30/min, transfer
-  requests 3/min, handle availability 60/min, friend request 10/min + 50/day +
+  counters in RTDB `callable_rate/{uid}/...`): people lookup 30/min + 500/day,
+  transfer requests 3/min and 30 unanswered per recipient + 300/day, answers
+  120/min, transfer sessions 60/min + 1000/day (keepalive and cancel 600/min),
+  timing reports 60/min + 1000/day, data export 5/h + 10/day, account deletion
+  10/h, handle availability 60/min, friend request 10/min + 50/day +
   100 pending, claim handle 5/min + 20/day, accept/remove/block 30/min each.
 - **Minimum-version force update:** code reads Remote Config
   `app_update_android_min_version`; Windows has its own updater.
@@ -122,11 +167,25 @@ a single point of failure.
   `1.0.58+69`, a different key: do not rely on the template. Leave unraised
   until 1.0.91 is in production.
 - **Account deletion** also clears RTDB friend mirrors, friends' transfer
-  records to the user, block records others hold (via `blockedUid`), rate
-  counters and the `alpha_testers` entry. Gaps: block records from before
+  records to the user, block records others hold (via `blockedUid`) and, for a
+  verified address, the `alpha_testers` entry. It needs a sign-in from the last
+  10 minutes. Rate counters (a time and a count) stay until the sweeper removes
+  them about a day later, so deleting an account does not reset its limits. Gaps: block records from before
   `blockedUid` (0 exist in prod, no backfill needed); transfer records from
   non-friend senders, `transfer_sessions` and requests sent into other inboxes
   expire through the sweeper; `nearby_rate/{kind}/{uid}/...` ages out.
+- **Hourly sweeper** (`transfer_sweeper.ts`): expired sessions; signaling
+  after 1 h; progress rows and unanswered requests after 24 h; finished requests
+  past `expiresAt`; request and nearby audit rows after 30 days; rate counters after 25 h.
+  Its queries use `.indexOn` in `database.rules.json`, so deploy the rules
+  before the functions. Logs: `transfer_sweep_failed` names a tree that could
+  not be swept; `database_shallow_read_failed` means it fell back to a slower
+  read.
+- **Alpha signup:** the website checks consent, the function cannot. Once
+  `ALPHA_SIGNUP_PROXY_SECRET` is set both in Vercel and for the functions, set
+  `ALPHA_SIGNUP_REQUIRE_PROXY=true` in `functions/social_nudge/.env` and
+  redeploy it (`firebase deploy --only functions:alphaSignup`), so that only the
+  website can enrol an address. The secret and flag have no effect until then.
 - **Production gate:** watch 48 h of a staged rollout (5-10%) before widening:
   crash-free users >= 99%, ANR < 0.47%, crash rate < 1.09%; halt on regression.
 
@@ -175,8 +234,11 @@ SDK targets; account-deletion completeness.
 
 ### Backend and ops
 - [ ] Budget alerts (Cloud Billing) and RTDB/Functions usage alerts.
+- [ ] Add the `denied-peer-ip` ranges and quotas above to the live
+      `/etc/turnserver.conf`, restart, and test a relay-only transfer.
 - [ ] TURN bandwidth alert and launch capacity on the Coturn host.
-- [ ] Vercel `ALPHA_SIGNUP_PROXY_SECRET` for the website signup proxy.
+- [ ] Vercel `ALPHA_SIGNUP_PROXY_SECRET` for the website signup proxy,
+      then `ALPHA_SIGNUP_REQUIRE_PROXY` (see Alpha signup above).
 - [ ] `alpha_testers` retention: no TTL; add a Firestore TTL on `expireAt` or a
       scheduled delete of non-pending entries 90 days after export.
 - [ ] Remote Config values checked for launch.

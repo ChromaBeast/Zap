@@ -7,6 +7,7 @@ import {
   requireAppCheckWhenEnforced,
   requireAuthenticatedUser,
 } from "./auth_guard";
+import { clientNetworkScope } from "./network_scope";
 
 interface HandleRequest {
   handle?: string;
@@ -143,7 +144,9 @@ export const ClaimHandle = onCall(
         uid,
         handle: normalizedHandle,
         verified,
-        claimedAtMs: Date.now(),
+        claimedAtMs: verified
+          ? Date.now()
+          : unverifiedClaimStart(newReservation.data(), uid),
       });
       if (takingStale && typeof reservationOwner === "string") {
         releaseHandleFrom(transaction, firestore, reservationOwner, normalizedHandle);
@@ -174,6 +177,20 @@ function isVerifiedToken(request: CallableRequest<HandleRequest>): boolean {
     token.email_verified === true &&
     token.firebase?.sign_in_provider !== "anonymous"
   );
+}
+
+/**
+ * Claiming the same handle again must not restart the hold, or an account
+ * that never verifies could keep it for good.
+ */
+function unverifiedClaimStart(
+  existing: Record<string, any> | undefined,
+  uid: string
+): number {
+  const sameHold = existing?.uid === uid && existing.verified === false;
+  return sameHold && typeof existing.claimedAtMs === "number"
+    ? existing.claimedAtMs
+    : Date.now();
 }
 
 /**
@@ -226,7 +243,9 @@ function normalizeHandle(value: string | undefined): string {
 async function enforceAvailabilityLimit(
   request: CallableRequest<HandleRequest>
 ): Promise<void> {
-  const ip = request.rawRequest.ip?.trim() || "unknown";
+  // The last forwarded hop, with IPv6 grouped by /64: rawRequest.ip can be an
+  // address the caller wrote into X-Forwarded-For.
+  const ip = clientNetworkScope(request.rawRequest) ?? "unknown";
   const isAnonymous =
     request.auth?.token?.firebase?.sign_in_provider === "anonymous";
   const identity =

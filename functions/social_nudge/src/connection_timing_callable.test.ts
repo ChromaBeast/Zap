@@ -1,4 +1,4 @@
-import { resetHarness, setSecretValue } from "./test_harness";
+import { getRtdbValue, resetHarness, setRtdbValue, setSecretValue } from "./test_harness";
 import * as timingModule from "./connection_timing_callable";
 
 const ReportConnectionTiming = (timingModule.ReportConnectionTiming as any)
@@ -23,7 +23,6 @@ describe("ReportConnectionTiming callable", () => {
 
   beforeEach(() => {
     resetHarness();
-    timingModule.resetConnectionTimingRateLimit();
     setSecretValue("POST_HOG_API_KEY", "phc_test");
     fetchMock = jest.fn().mockResolvedValue({ ok: true });
     (global as any).fetch = fetchMock;
@@ -70,6 +69,19 @@ describe("ReportConnectionTiming callable", () => {
     ).resolves.toEqual({ accepted: false });
   });
 
+  test("touches neither database nor PostHog in the emulator", async () => {
+    process.env.FUNCTIONS_EMULATOR = "true";
+    try {
+      await expect(
+        ReportConnectionTiming(report, verifiedAuth)
+      ).resolves.toEqual({ accepted: false });
+    } finally {
+      delete process.env.FUNCTIONS_EMULATOR;
+    }
+    expect(getRtdbValue("callable_rate")).toBeUndefined();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   test("rate limits a single user", async () => {
     for (let i = 0; i < 60; i++) {
       await ReportConnectionTiming(report, verifiedAuth);
@@ -77,5 +89,16 @@ describe("ReportConnectionTiming callable", () => {
     await expect(
       ReportConnectionTiming(report, verifiedAuth)
     ).rejects.toMatchObject({ code: "resource-exhausted" });
+  });
+
+  test("counts in the database, so every instance shares the daily limit", async () => {
+    setRtdbValue("callable_rate/alice/connection_timing/day", {
+      windowStart: Date.now() - 60 * 60 * 1000,
+      count: 1000,
+    });
+    await expect(
+      ReportConnectionTiming(report, verifiedAuth)
+    ).rejects.toMatchObject({ code: "resource-exhausted" });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

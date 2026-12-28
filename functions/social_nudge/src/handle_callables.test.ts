@@ -1,6 +1,7 @@
 import {
   addUserProfile,
   getFirestoreValue,
+  getRtdbValue,
   mockGetUser,
   resetHarness,
 } from "./test_harness";
@@ -40,6 +41,26 @@ describe("handle callables", () => {
     await expect(
       CheckHandleAvailability({ handle: "another_name" }, {})
     ).rejects.toMatchObject({ code: "resource-exhausted" });
+  });
+
+  test("counts by the address Google saw, not one the caller sent", async () => {
+    const check = (forwarded: string) =>
+      CheckHandleAvailability(
+        { handle: "checked_name" },
+        {
+          rawRequest: {
+            headers: { "x-forwarded-for": `${forwarded}, 203.0.113.9` },
+            ip: forwarded,
+          },
+        }
+      );
+    for (let index = 0; index < 60; index += 1) {
+      await check(`198.51.100.${index}`);
+    }
+    await expect(check("198.51.100.99")).rejects.toMatchObject({
+      code: "resource-exhausted",
+    });
+    expect(Object.keys(getRtdbValue("handle_availability_rate"))).toHaveLength(1);
   });
 
   test("claims and mirrors handle, name, and independent discovery setting", async () => {
@@ -187,6 +208,15 @@ describe("handle callables", () => {
           { auth: { uid: "bob" } }
         )
       ).rejects.toMatchObject({ code: "already-exists" });
+    });
+
+    test("claiming the same handle again does not restart the hold", async () => {
+      await claimUnverified("squatter", "prime_name");
+      const first = getFirestoreValue("handles/prime_name").claimedAtMs;
+      const later = Date.now() + handleCallables.UNVERIFIED_HOLD_MS - 1000;
+      jest.useFakeTimers({ now: later, doNotFake: ["nextTick", "setImmediate"] });
+      await claimUnverified("squatter", "prime_name");
+      expect(getFirestoreValue("handles/prime_name").claimedAtMs).toBe(first);
     });
 
     test("releases a stale handle whose owner never verified", async () => {

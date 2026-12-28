@@ -20,6 +20,8 @@ let collectionGroupFailure: Error | null = null;
 const mockSendEachForMulticast = jest.fn();
 const mockGetUser = jest.fn();
 const mockDeleteUser = jest.fn().mockResolvedValue(undefined);
+/** No app by default, so key listing falls back to database queries. */
+const mockAdminApp = jest.fn();
 
 const batchOperations: BatchOperation[] = [];
 
@@ -96,6 +98,94 @@ function childValue(value: any, childPath: string): any {
   return current;
 }
 
+/** Realtime Database order: null, false, true, numbers, strings, objects. */
+function compareRtdbValues(a: any, b: any): number {
+  const rank = (value: any): number => {
+    if (value === undefined || value === null) return 0;
+    if (value === false) return 1;
+    if (value === true) return 2;
+    if (typeof value === "number") return 3;
+    return typeof value === "string" ? 4 : 5;
+  };
+  const difference = rank(a) - rank(b);
+  if (difference !== 0 || rank(a) < 3 || rank(a) === 5) return difference;
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** Key order: 32-bit integers by value, then all other keys as text. */
+function compareRtdbKeys(a: string, b: string): number {
+  const toInt = (key: string): number | null => {
+    const value = /^(0|-?[1-9]\d{0,9})$/.test(key) ? Number(key) : NaN;
+    return value >= -(2 ** 31) && value < 2 ** 31 ? value : null;
+  };
+  const [x, y] = [toInt(a), toInt(b)];
+  if (x !== null && y !== null) return x - y;
+  if (x !== null || y !== null) return x !== null ? -1 : 1;
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+type QueryStep = (rows: Array<[string, any]>) => Array<[string, any]>;
+
+class MockQuery {
+  constructor(
+    private readonly path: string,
+    private readonly sortKey: (key: string, value: any) => any,
+    private readonly compare: (a: any, b: any) => number,
+    private readonly steps: QueryStep[] = []
+  ) {}
+
+  private with(step: QueryStep): MockQuery {
+    return new MockQuery(this.path, this.sortKey, this.compare, [
+      ...this.steps,
+      step,
+    ]);
+  }
+
+  private where(accepts: (order: number) => boolean, bound: any): MockQuery {
+    return this.with((rows) =>
+      rows.filter(([key, value]) =>
+        accepts(this.compare(this.sortKey(key, value), bound))
+      )
+    );
+  }
+
+  equalTo = (bound: any) => this.where((order) => order === 0, bound);
+  startAt = (bound: any) => this.where((order) => order >= 0, bound);
+  startAfter = (bound: any, afterKey?: string) =>
+    this.with((rows) =>
+      rows.filter(([key, value]) => {
+        const order = this.compare(this.sortKey(key, value), bound);
+        if (order !== 0 || afterKey === undefined) return order > 0;
+        return compareRtdbKeys(key, afterKey) > 0;
+      })
+    );
+  endAt = (bound: any) => this.where((order) => order <= 0, bound);
+  limitToFirst = (count: number) => this.with((rows) => rows.slice(0, count));
+  limitToLast = (count: number) => this.with((rows) => rows.slice(-count));
+
+  async get(): Promise<any> {
+    const node = getAtPath(rtdbState, this.path);
+    const all: Array<[string, any]> =
+      node && typeof node === "object" ? Object.entries(node) : [];
+    const sorted = all
+      .filter(([, value]) => value !== undefined && value !== null)
+      .sort(
+        ([aKey, a], [bKey, b]) =>
+          this.compare(this.sortKey(aKey, a), this.sortKey(bKey, b)) ||
+          compareRtdbKeys(aKey, bKey)
+      );
+    const rows = this.steps.reduce((current, step) => step(current), sorted);
+    return {
+      ...makeSnapshot(rows.length === 0 ? null : Object.fromEntries(rows)),
+      forEach: (visit: (child: any) => void) => {
+        rows.forEach(([key, value]) =>
+          visit({ key, val: () => value })
+        );
+      },
+    };
+  }
+}
+
 class MockRef {
   constructor(readonly path: string) {}
 
@@ -120,12 +210,16 @@ class MockRef {
     setAtPath(rtdbState, this.path, value);
   }
 
+  /** Keys may be relative paths, and null deletes, as in the real SDK. */
   async update(value: JsonMap): Promise<void> {
-    const current = getAtPath(rtdbState, this.path);
-    setAtPath(rtdbState, this.path, {
-      ...(current && typeof current === "object" ? current : {}),
-      ...value,
-    });
+    for (const [key, item] of Object.entries(value)) {
+      const target = `${this.path}/${key}`;
+      if (item === null) {
+        removeAtPath(rtdbState, target);
+      } else {
+        setAtPath(rtdbState, target, item);
+      }
+    }
   }
 
   async remove(): Promise<void> {
@@ -160,38 +254,31 @@ class MockRef {
       };
     }
 
-    setAtPath(rtdbState, this.path, next);
+    if (next === null) {
+      removeAtPath(rtdbState, this.path);
+    } else {
+      setAtPath(rtdbState, this.path, next);
+    }
     return {
       committed: true,
       snapshot: makeSnapshot(next),
     };
   }
 
-  orderByChild(child: string): {
-    equalTo: (value: unknown) => { get: () => Promise<any> };
-  } {
-    return {
-      equalTo: (expected: unknown) => ({
-        get: async () => {
-          const node = getAtPath(rtdbState, this.path);
-          const matches: JsonMap = {};
-          if (node && typeof node === "object") {
-            for (const [key, value] of Object.entries(node)) {
-              if (
-                value &&
-                typeof value === "object" &&
-                (value as JsonMap)[child] === expected
-              ) {
-                matches[key] = value;
-              }
-            }
-          }
-          return makeSnapshot(
-            Object.keys(matches).length === 0 ? null : matches
-          );
-        },
-      }),
-    };
+  orderByChild(child: string): MockQuery {
+    return new MockQuery(
+      this.path,
+      (_key, value) => childValue(value, child),
+      compareRtdbValues
+    );
+  }
+
+  orderByKey(): MockQuery {
+    return new MockQuery(this.path, (key) => key, compareRtdbKeys);
+  }
+
+  toString(): string {
+    return `https://db.test/${this.path}`;
   }
 
   onDisconnect(): { remove: () => Promise<void>; update: () => Promise<void> } {
@@ -229,6 +316,13 @@ function applyBatchOperation(operation: BatchOperation): void {
     return;
   }
   removeAtPath(firestoreState, operation.path);
+}
+
+let refInterceptor: (ref: MockRef) => MockRef = (ref) => ref;
+
+/** Lets a test wrap or refuse database references, e.g. to force a race. */
+function interceptRef(interceptor: (ref: MockRef) => MockRef): void {
+  refInterceptor = interceptor;
 }
 
 class MockFirestoreDocument {
@@ -475,6 +569,7 @@ const firestoreFunction = Object.assign(
 
 jest.mock("firebase-admin", () => ({
   initializeApp: jest.fn(),
+  app: mockAdminApp,
   messaging: jest.fn(() => ({
     sendEachForMulticast: mockSendEachForMulticast,
   })),
@@ -484,7 +579,7 @@ jest.mock("firebase-admin", () => ({
   })),
   database: Object.assign(
     jest.fn(() => ({
-      ref: (path: string) => new MockRef(path),
+      ref: (path: string) => refInterceptor(new MockRef(path)),
     })),
     {
       ServerValue: {
@@ -522,6 +617,7 @@ jest.mock("firebase-functions/v2/https", () => ({
                   ...context.auth,
                   token: {
                     email_verified: true,
+                    auth_time: Math.floor(Date.now() / 1000),
                     firebase: { sign_in_provider: "password" },
                     ...(context.auth.token ?? {}),
                   },
@@ -568,6 +664,7 @@ jest.mock("firebase-functions/v2", () => ({
 
 function resetHarness(): void {
   rtdbState = {};
+  refInterceptor = (ref) => ref;
   firestoreState = { users: {} };
   collectionGroupFailure = null;
   firestoreFriendDocs.clear();
@@ -579,6 +676,10 @@ function resetHarness(): void {
   transactionQueue = Promise.resolve();
   secretValues.clear();
   mockSendEachForMulticast.mockReset();
+  mockAdminApp.mockReset();
+  mockAdminApp.mockImplementation(() => {
+    throw new Error("no app in tests");
+  });
   mockGetUser.mockReset();
   mockGetUser.mockResolvedValue({ emailVerified: true });
   mockDeleteUser.mockReset();
@@ -728,6 +829,8 @@ export {
   getBatchOperations,
   getFirestoreValue,
   getRtdbValue,
+  interceptRef,
+  mockAdminApp,
   mockDeleteUser,
   mockGetUser,
   mockSendEachForMulticast,

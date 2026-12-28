@@ -13,6 +13,7 @@ import * as acceptModule from "./friend_request_accept_callable";
 import * as removeModule from "./friend_remove_callable";
 import * as blockModule from "./block_user_callable";
 import * as handleModule from "./handle_callables";
+import * as lookupModule from "./people_lookup_callable";
 import {
   FRIEND_ACTION_MAX_PER_MINUTE,
   FRIEND_REQUEST_PENDING_MAX,
@@ -24,6 +25,7 @@ const SendFriendRequest = (sendModule.SendFriendRequest as any).handler;
 const AcceptFriendRequest = (acceptModule.AcceptFriendRequest as any).handler;
 const RemoveFriend = (removeModule.RemoveFriend as any).handler;
 const BlockUser = (blockModule.BlockUser as any).handler;
+const SearchPeople = (lookupModule.SearchPeople as any).handler;
 const ClaimHandle = (handleModule.ClaimHandle as any).handler;
 
 const alice = { auth: { uid: "alice" } };
@@ -155,6 +157,16 @@ describe("lighter limits on other callables", () => {
     seedWindow(bucket, "minute", 5);
     await (fn as any)(data, alice).catch(() => undefined);
     expect(getRtdbValue(`callable_rate/alice/${bucket}/minute`).count).toBe(6);
+  });
+
+  test("people lookup allows 500 per day", async () => {
+    seedWindow("people_lookup", "day", 500);
+    await expect(
+      SearchPeople({ query: "bob@example.com" }, alice)
+    ).rejects.toMatchObject({
+      code: "resource-exhausted",
+      message: expect.stringContaining("today"),
+    });
   });
 
   test("ClaimHandle allows 5 per minute", async () => {

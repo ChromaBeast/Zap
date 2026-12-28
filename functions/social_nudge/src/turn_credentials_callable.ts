@@ -3,6 +3,10 @@ import * as admin from "firebase-admin";
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
 import { requireAppCheckWhenEnforced, requireVerifiedUser } from "./auth_guard";
+import {
+  enforceCallableRateLimit,
+  TURN_CREDENTIALS_DAILY_WINDOWS,
+} from "./callable_rate_limit";
 
 interface TurnCredentialsRequest {
   ttlSeconds?: number;
@@ -38,7 +42,14 @@ export const GetTurnCredentials = onCall(
       );
     }
 
+    // Not tied to a live session: the app fetches credentials before it opens
+    // one. Coturn limits relay use per uid (docs/release_and_ops.md#turn).
     await enforceTurnRateLimit(uid);
+    await enforceCallableRateLimit({
+      uid,
+      bucket: "turn_credentials",
+      windows: TURN_CREDENTIALS_DAILY_WINDOWS,
+    });
     const ttlSeconds = normalizeTtlSeconds(request.data?.ttlSeconds);
     const expiresAt = Math.floor(Date.now() / 1000) + ttlSeconds;
     const username = `${expiresAt}:${uid}`;

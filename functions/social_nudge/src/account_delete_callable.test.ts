@@ -16,7 +16,6 @@ import {
   setRtdbValue,
 } from "./test_harness";
 
-import { createHash } from "crypto";
 import { alphaSignupDocId } from "./alpha_signup_logic";
 import * as accountDeleteModule from "./account_delete_callable";
 
@@ -29,10 +28,7 @@ const RTDB_ROOTS = [
   "transfers",
   "transfer_sessions",
   "transfer_request_audit",
-  "transfer_request_rate",
   "nearby_audit",
-  "turn_credentials_rate",
-  "callable_rate",
 ];
 
 describe("account delete callable", () => {
@@ -46,6 +42,25 @@ describe("account delete callable", () => {
     ).rejects.toMatchObject({
       code: "unauthenticated",
     });
+  });
+
+  test("asks for a recent sign-in", async () => {
+    addUserProfile("alice", { email: "alice@example.com" });
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    for (const auth_time of [nowSeconds - 60 * 60, undefined]) {
+      await expect(
+        account_delete_v1({}, { auth: { uid: "alice", token: { auth_time } } })
+      ).rejects.toMatchObject({ code: "failed-precondition" });
+    }
+    expect(getFirestoreValue("users/alice")).toBeDefined();
+    expect(mockDeleteUser).not.toHaveBeenCalled();
+
+    await expect(
+      account_delete_v1(
+        {},
+        { auth: { uid: "alice", token: { auth_time: nowSeconds - 60 } } }
+      )
+    ).resolves.toEqual({ ok: true });
   });
 
   test("lets an account with an unverified email delete itself", async () => {
@@ -125,7 +140,10 @@ describe("account delete callable", () => {
 describe("account delete: data held under other users", () => {
   beforeEach(() => {
     resetHarness();
-    mockGetUser.mockResolvedValue({ email: "Alice@Example.com" });
+    mockGetUser.mockResolvedValue({
+      email: "Alice@Example.com",
+      emailVerified: true,
+    });
   });
 
   test("removes RTDB friend mirrors other users keep for the account", async () => {
@@ -183,21 +201,49 @@ describe("account delete: data held under other users", () => {
     error.mockRestore();
   });
 
-  test("clears rate counters keyed by a hash of the uid", async () => {
+  test("keeps rate counters, which the still-valid token would reset", async () => {
     addUserProfile("alice", { email: "alice@example.com" });
-    const lookupKey = Buffer.from("alice").toString("base64url");
-    const availKey = createHash("sha256").update("alice").digest("hex");
-    setRtdbValue(`people_lookup_rate/${lookupKey}`, { count: 3 });
-    setRtdbValue(`people_lookup_rate/other`, { count: 1 });
-    setRtdbValue(`handle_availability_rate/${availKey}`, { count: 3 });
-    setRtdbValue("callable_rate/alice/claim_handle/day", { count: 2 });
+    const lookup = `people_lookup_rate/${Buffer.from("alice").toString("base64url")}`;
+    const kept = [
+      lookup,
+      "turn_credentials_rate/alice",
+      "transfer_request_rate/alice/bob",
+      "callable_rate/alice/claim_handle/day",
+    ];
+    for (const path of kept) {
+      setRtdbValue(path, { windowStart: Date.now(), count: 3 });
+    }
 
     await account_delete_v1({}, { auth: { uid: "alice" } });
 
-    expect(getRtdbValue(`people_lookup_rate/${lookupKey}`)).toBeUndefined();
-    expect(getRtdbValue("people_lookup_rate/other")).toEqual({ count: 1 });
-    expect(getRtdbValue(`handle_availability_rate/${availKey}`)).toBeUndefined();
-    expect(getRtdbValue("callable_rate/alice")).toBeUndefined();
+    for (const path of kept) {
+      expect(getRtdbValue(path)).toMatchObject({ count: 3 });
+    }
+  });
+
+  test("limits how often deletion can be called", async () => {
+    setRtdbValue("callable_rate/alice/account_delete/hour", {
+      windowStart: Date.now(),
+      count: 10,
+    });
+    await expect(
+      account_delete_v1({}, { auth: { uid: "alice" } })
+    ).rejects.toMatchObject({ code: "resource-exhausted" });
+    expect(mockDeleteUser).not.toHaveBeenCalled();
+  });
+
+  test("keeps the alpha tester entry of an unverified address", async () => {
+    mockGetUser.mockResolvedValue({
+      email: "victim@example.com",
+      emailVerified: false,
+    });
+    const entry = `alpha_testers/${alphaSignupDocId("victim@example.com")}`;
+    setFirestoreValue(entry, { email: "victim@example.com" });
+
+    await account_delete_v1({}, { auth: { uid: "alice" } });
+
+    expect(getFirestoreValue(entry)).toBeDefined();
+    expect(mockDeleteUser).toHaveBeenCalledWith("alice");
   });
 
   test("removes the alpha tester entry for the account email", async () => {
