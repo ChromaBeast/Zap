@@ -200,8 +200,12 @@ class _ContextMenuPreview extends StatelessWidget {
                 height: 180,
                 width: double.infinity,
                 child: Image(
-                  image:
-                      ResizeImage(BoundedFileImage(File(path!)), height: 540),
+                  image: ResizeImage(
+                    BoundedFileImage(File(path!)),
+                    width: 900,
+                    height: 900,
+                    policy: ResizeImagePolicy.fit,
+                  ),
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) =>
                       const Icon(LucideIcons.image, size: 48),

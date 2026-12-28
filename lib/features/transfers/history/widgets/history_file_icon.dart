@@ -110,7 +110,13 @@ class _HistoryFileIconState extends State<HistoryFileIcon> {
     );
     final iconWidget = isImage && fileExists
         ? Image(
-            image: ResizeImage(BoundedFileImage(File(path!)), width: 132),
+            // Both sides are bounded, so a very long picture stays small too.
+            image: ResizeImage(
+              BoundedFileImage(File(path!)),
+              width: 200,
+              height: 200,
+              policy: ResizeImagePolicy.fit,
+            ),
             fit: BoxFit.cover,
             width: 44,
             height: 44,
