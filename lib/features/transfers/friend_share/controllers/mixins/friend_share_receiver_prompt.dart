@@ -219,6 +219,21 @@ bool _friendFilesSafeToAutoAccept(List<TransferRequestFile> files) =>
       totalBytes: files.fold<int>(0, (sum, file) => sum + file.fileSize),
     );
 
+/// What quick-accept picks: every file, into the default folder.
+TransferAcceptDecision _quickFriendDecision(
+  List<TransferRequestFile> files,
+  String directory,
+  DuplicateNamePolicy duplicatePolicy,
+) =>
+    TransferAcceptDecision(
+      acceptedFileIds: files
+          .map((file) => file.senderTransferId ?? file.fileName)
+          .toList(growable: false),
+      destinationDirectory: directory,
+      duplicatePolicy: duplicatePolicy,
+      rememberSenderTrust: false,
+    );
+
 /// The receiver's choice for the request: quick-accept builds it from the
 /// defaults (unless the files look risky or large), otherwise the dialog
 /// asks. A null decision with [senderGone] means the sender withdrew first;
@@ -244,14 +259,8 @@ Future<
       initialHealth.enoughSpace &&
       _withinAutoAcceptAllowance(receivePrefs, request, files)) {
     return (
-      decision: TransferAcceptDecision(
-        acceptedFileIds: files
-            .map((file) => file.senderTransferId ?? file.fileName)
-            .toList(growable: false),
-        destinationDirectory: initialDirectory,
-        duplicatePolicy: receivePrefs.duplicatePolicy,
-        rememberSenderTrust: false,
-      ),
+      decision: _quickFriendDecision(
+          files, initialDirectory, receivePrefs.duplicatePolicy),
       senderGone: false,
       declined: false,
       counted: true,
