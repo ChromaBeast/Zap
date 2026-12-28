@@ -87,6 +87,11 @@ class LanDirectTransportService extends AppResource {
   static const _helloVersion = 1;
   static const _chunkSize = 1024 * 1024;
   static const maxConcurrentIncoming = 3;
+
+  /// Connections that have not proved the device key yet. A sender opens at
+  /// most [_parallelConnections] at once and proves it within milliseconds.
+  static const maxUnauthenticatedSockets = 32;
+  static const maxUnauthenticatedPerAddress = 8;
   static const _frameTimeout = Duration(seconds: 5);
   static const _maxUnflushedBytes = 8 * 1024 * 1024;
   static const _parallelConnections = 3;
@@ -107,7 +112,9 @@ class LanDirectTransportService extends AppResource {
   final AuthService _authService;
 
   /// Only this account's devices can read it (owner-only device record).
-  final Uint8List _localAuthKey = LanDirectAuth.newKey();
+  /// Replaced on every hosting start and when one of the account's devices is
+  /// removed, so a key that device remembers stops working.
+  Uint8List _localAuthKey = LanDirectAuth.newKey();
 
   @visibleForTesting
   String get localAuthKey => base64Encode(_localAuthKey);
@@ -120,6 +127,13 @@ class LanDirectTransportService extends AppResource {
   late final TransferCanceller _cancelRoute = cancelOwnedTransfer;
   final Queue<Completer<void>> _incomingQueue = Queue<Completer<void>>();
   int _activeIncomingSockets = 0;
+
+  /// Every accepted connection, so sign-out can end them all.
+  final Set<Socket> _incomingSockets = {};
+
+  /// The remote address of each connection still proving itself.
+  final Map<Socket, String> _unauthenticatedSockets = {};
+  Set<String> _knownDeviceIds = const {};
   bool _stalePartialsSwept = false;
 
   /// Waits before each automatic reconnect after a started batch loses its
@@ -131,6 +145,7 @@ class LanDirectTransportService extends AppResource {
   ];
 
   StreamSubscription<User?>? _authSub;
+  StreamSubscription<List<DeviceModel>>? _devicesSub;
   ServerSocket? _server;
   final Future<ServerSocket> Function() _bindServer;
   Future<void>? _hostingStart;
@@ -186,6 +201,7 @@ class LanDirectTransportService extends AppResource {
         unawaited(startHosting());
       }
     });
+    _devicesSub = _deviceService.myDevices.stream.listen(_onDevicesChanged);
     if (_authService.currentUser != null) {
       unawaited(startHosting());
     }
@@ -196,6 +212,7 @@ class LanDirectTransportService extends AppResource {
     _cancelRouter?.unregister('lan_direct', _cancelRoute);
     TransportTransferSupport.releaseTransfers(activeTransfers);
     _authSub?.cancel();
+    _devicesSub?.cancel();
     _progressSamplers.clear();
     _lastNotificationMs.clear();
     unawaited(stopHosting());
@@ -243,16 +260,12 @@ class LanDirectTransportService extends AppResource {
         return;
       }
       _server = server;
+      _localAuthKey = LanDirectAuth.newKey();
       server.listen(_handleIncomingSocket, onError: (Object error) {
         Zap.log('LanDirectTransport: server error: $error');
       });
       unawaited(_deviceService.refreshNetworkContext());
-      unawaited(_deviceService.updateLanDirectStatus(
-        enabled: true,
-        port: server.port,
-        version: _protocolVersion,
-        authKey: localAuthKey,
-      ));
+      unawaited(_publishHosting(server.port));
       if (Zap.isRegistered<LanDiscoveryService>()) {
         await Zap.find<LanDiscoveryService>().syncAdvertising(
           port: server.port,
@@ -265,6 +278,28 @@ class LanDirectTransportService extends AppResource {
       await _deviceService.clearLanDirectStatus();
       _notifyHostingUnavailableOnce();
     }
+  }
+
+  Future<void> _publishHosting(int port) =>
+      _deviceService.updateLanDirectStatus(
+        enabled: true,
+        port: port,
+        version: _protocolVersion,
+        authKey: localAuthKey,
+      );
+
+  /// A removed device can no longer read this one's record, but may remember
+  /// its key: replace the key and publish the new one to the remaining ones.
+  void _onDevicesChanged(List<DeviceModel> devices) {
+    final ids = {for (final device in devices) device.id};
+    final removed = _knownDeviceIds.any((id) => !ids.contains(id));
+    _knownDeviceIds = ids;
+    final port = hostingPort;
+    if (!removed || port == null || _authService.currentUser == null) return;
+    _localAuthKey = LanDirectAuth.newKey();
+    unawaited(_publishHosting(port).catchError((Object error) {
+      Zap.log('LanDirectTransport: publishing a new key failed: $error');
+    }));
   }
 
   /// One-shot per session: tell the user why peers won't offer direct Wi-Fi
@@ -289,6 +324,10 @@ class LanDirectTransportService extends AppResource {
     _hostingGeneration++;
     final server = _server;
     _server = null;
+    // Admitted for the account that is leaving; nothing more may arrive.
+    for (final socket in _incomingSockets.toList()) {
+      socket.destroy();
+    }
     try {
       await server?.close();
     } catch (_) {}

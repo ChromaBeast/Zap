@@ -57,6 +57,29 @@ void main() {
         isFalse);
   });
 
+  test('stopping hosting ends connections it had already admitted', () async {
+    final peer = await lan.connectRaw();
+    await lan.receiver.stopHosting();
+    await expectLater(peer.read(), throwsA(isA<StateError>()));
+  });
+
+  test('every hosting start uses a new key', () async {
+    final before = lan.receiver.localAuthKey;
+    await lan.receiver.stopHosting();
+    await lan.receiver.startHosting();
+    expect(lan.receiver.localAuthKey, isNot(before));
+  });
+
+  test('one address cannot pile up unproven connections', () async {
+    for (var i = 0;
+        i < LanDirectTransportService.maxUnauthenticatedPerAddress;
+        i++) {
+      await lan.openRaw();
+    }
+    final extra = await lan.openRaw();
+    await expectLater(extra.hello(), throwsA(isA<StateError>()));
+  });
+
   test('a device without a published key is never tried', () {
     final target = lan.target;
     expect(lan.sender.canAttemptDevice(target, sameAccount: true), isTrue);
