@@ -6,12 +6,12 @@ import { DATA_EXPORT_WINDOWS, enforceCallableRateLimit } from "./callable_rate_l
 
 const LIST_LIMIT = 500;
 
-/** The newest rows of a node (push ids sort by time), never the whole node. */
-async function readRows(path: string): Promise<unknown> {
+/** The rows of a node with the newest [timeField], never the whole node. */
+async function readRows(path: string, timeField: string): Promise<unknown> {
   const rows = await admin
     .database()
     .ref(path)
-    .orderByKey()
+    .orderByChild(timeField)
     .limitToLast(LIST_LIMIT)
     .get();
   return rows.val();
@@ -51,9 +51,9 @@ export const user_data_export_v1 = onCall(async (request) => {
     list("outgoingRequests"),
     list("blockedUsers"),
     list("inviteRecords"),
-    readRows(`users/${uid}/devices`),
-    readRows(`users/${uid}/transfer_requests`),
-    readRows(`transfers/${uid}`),
+    readRows(`users/${uid}/devices`, "lastSeen"),
+    readRows(`users/${uid}/transfer_requests`, "timestamp"),
+    readRows(`transfers/${uid}`, "updatedAt"),
   ]);
 
   const user = userDoc.data() ?? {};
