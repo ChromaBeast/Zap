@@ -24,6 +24,10 @@ Future<DesktopUpdateService?> configureDesktopUpdates() async {
         .initialize();
   }
   final storage = GetStorage();
+  // Signing out erases the main storage. What this device has seen must
+  // outlive that, or an older signed feed would be accepted again.
+  await GetStorage.init('desktop_updates');
+  final seen = GetStorage('desktop_updates');
   final info = await PackageInfo.fromPlatform();
   final saved = storage.read<String>('desktop.updateMode');
   final mode =
@@ -42,9 +46,8 @@ Future<DesktopUpdateService?> configureDesktopUpdates() async {
         ? const String.fromEnvironment('MACOS_UPDATE_PUBLIC_KEY')
         : const String.fromEnvironment('WINDOWS_UPDATE_PUBLIC_KEY'),
     launchInstaller: launchDesktopInstaller,
-    readNewestSeen: () => storage.read<String>('desktop.newestUpdateSeen'),
-    saveNewestSeen: (version) =>
-        storage.write('desktop.newestUpdateSeen', version),
+    readNewestSeen: () => seen.read<String>('newestSeen'),
+    saveNewestSeen: (version) => seen.write('newestSeen', version),
   );
   return Zap.put(
       DesktopUpdateService(
