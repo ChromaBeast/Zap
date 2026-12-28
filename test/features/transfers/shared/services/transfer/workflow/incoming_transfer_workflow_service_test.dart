@@ -112,6 +112,28 @@ void main() {
       expect(requestStore.refreshCalls, 1);
     });
 
+    test('an older notification matches a request whose name was cleaned',
+        () async {
+      requestStore.requests = [
+        TransferRequest.fromMap('request-1', const {
+          'status': 'pending',
+          'senderId': 'sender-1',
+          'fileName': 'notes: May?.txt',
+          'fileSize': 12,
+        }),
+      ];
+
+      final request = await service.resolvePendingRequest(
+        const TransferRequestNotificationPayload(
+          senderId: 'sender-1',
+          senderName: 'Sender',
+          filename: 'notes: May?.txt',
+        ),
+      );
+
+      expect(request?.fileName, 'notes_ May_.txt');
+    });
+
     test('a named request that is gone never matches a lookalike', () async {
       requestStore.requests = [
         sampleTransferRequest(id: 'request-b', fileName: 'photo.jpg'),

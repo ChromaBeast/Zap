@@ -136,46 +136,41 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
             .whereType<String>()
             .toList(),
       );
-      _telemetry.event(request.id, 'request_accepted', data: {
-        'deviceId': deviceId,
-      });
-      return true;
-    } on ZapCallableException catch (e) {
-      _releaseIncomingRequestAdmission(
-        requestId,
-        reason: 'friend_receive_accept_failed',
-      );
-      if (e.code == 'failed-precondition' ||
-          e.code == 'not-found' ||
-          e.code == 'permission-denied') {
-        if (allowUiFeedback) {
-          AppToast.info(
-            AppCopy.text('ui6c1f346c'),
-            detail: AppCopy.text('ui4896335f'),
-          );
-        }
-      } else {
-        if (allowUiFeedback) {
-          AppToast.error(AppCopy.text('ui14d643a6'), detail: e.message);
-        }
-        Zap.log('FriendShare: acceptRequest failed: ${e.code} ${e.message}');
-      }
-    } catch (e) {
-      _releaseIncomingRequestAdmission(
-        requestId,
-        reason: 'friend_receive_accept_failed',
-      );
-      if (allowUiFeedback) {
-        ErrorFeedbackMapper.showToast(
-          e,
-          fallbackTitle: AppCopy.text('ui14d643a6'),
-          fallbackDetail: AppCopy.text('ui433d7a46'),
+    } catch (error) {
+      Zap.log('FriendShare: acceptRequest failed: $error');
+      if (!await _requestService.acceptTookEffect(
+          request.id, deviceId, error)) {
+        _releaseIncomingRequestAdmission(
+          requestId,
+          reason: 'friend_receive_accept_failed',
         );
+        if (allowUiFeedback) _reportAcceptFailure(error);
+        _forgetAcceptAttempt(request);
+        return false;
       }
-      Zap.log('FriendShare: acceptRequest failed: $e');
     }
+    _telemetry.event(request.id, 'request_accepted', data: {
+      'deviceId': deviceId,
+    });
+    return true;
+  }
 
-    _forgetAcceptAttempt(request);
-    return false;
+  void _reportAcceptFailure(Object error) {
+    if (error is! ZapCallableException) {
+      ErrorFeedbackMapper.showToast(
+        error,
+        fallbackTitle: AppCopy.text('ui14d643a6'),
+        fallbackDetail: AppCopy.text('ui433d7a46'),
+      );
+    } else if (error.code == 'failed-precondition' ||
+        error.code == 'not-found' ||
+        error.code == 'permission-denied') {
+      AppToast.info(
+        AppCopy.text('ui6c1f346c'),
+        detail: AppCopy.text('ui4896335f'),
+      );
+    } else {
+      AppToast.error(AppCopy.text('ui14d643a6'), detail: error.message);
+    }
   }
 }

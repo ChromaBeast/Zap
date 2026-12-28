@@ -1,5 +1,9 @@
 part of '../remote_share_workflow.dart';
 
+/// Requests shown at once; nobody answers more than these at a time, and
+/// senders could otherwise fill the list.
+const int _maxPendingRequestCards = 10;
+
 mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
   void _clearPendingRequestCards() {
     _activeRemoteTransfers
@@ -43,6 +47,9 @@ mixin _RemoteShareRequestMixin on _RemoteShareStateMixin {
     final pendingIds = <String>{};
     for (final req in requests) {
       if (!req.isPending || _requestActionsInFlight.contains(req.id)) continue;
+      // Oldest first. Answering one changes [requests], which runs this again
+      // and brings in the next.
+      if (pendingIds.length >= _maxPendingRequestCards) break;
       pendingIds.add(_requestTransferId(req.id));
       _upsertPendingRequestCard(req);
     }

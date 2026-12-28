@@ -163,6 +163,41 @@ extension TransferRequestServiceRequests on TransferRequestService {
     });
   }
 
+  /// Whether an [acceptRequest] that ended in [error] took effect all the
+  /// same. A lost answer says nothing, so the request itself is read; a clear
+  /// refusal from the server is taken at its word.
+  Future<bool> acceptTookEffect(
+    String requestId,
+    String myDeviceId,
+    Object error,
+  ) async {
+    const unclear = {
+      'unavailable',
+      'deadline-exceeded',
+      'internal',
+      'unknown',
+      'cancelled',
+    };
+    if (error is ZapCallableException && !unclear.contains(error.code)) {
+      return false;
+    }
+    final uid = _authService.currentUser?.uid;
+    if (uid == null) return false;
+    final path = 'users/$uid/transfer_requests/$requestId';
+    try {
+      final snapshot =
+          await _db.ref(path).get().timeout(const Duration(seconds: 5));
+      final value = snapshot.value;
+      if (value is! Map) return false;
+      final request = TransferRequest.fromMap(requestId, value);
+      return request.status == TransferRequestStatus.accepted &&
+          request.acceptedDeviceId == myDeviceId;
+    } catch (readError) {
+      logReadError('confirm', path, readError);
+      return false;
+    }
+  }
+
   Future<void> rejectRequest(String requestId) async {
     final uid = _authService.currentUser?.uid;
     if (uid == null) return;

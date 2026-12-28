@@ -13,6 +13,7 @@ import 'package:zap/features/transfers/shared/services/networking/webrtc/webrtc_
 import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_incoming_approvals.dart';
 import 'package:zap/features/transfers/shared/services/networking/webrtc/models/webrtc_transfer_models.dart';
 import 'package:zap/features/transfers/shared/services/transfer/background/background_transfer_job_store.dart';
+import 'package:zap/shared/utils/transfer_string_utils.dart';
 
 class BackgroundTransferRunner {
   final ServiceInstance service;
@@ -168,8 +169,9 @@ class BackgroundTransferRunner {
       // Another request may carry the same name but is not the accepted one.
       return null;
     }
+    final jobName = TransferStringUtils.sanitizeFilename(job.filename);
     for (final req in requests) {
-      if (req.senderId == job.senderId && req.fileName == job.filename) {
+      if (req.senderId == job.senderId && req.fileName == jobName) {
         return req;
       }
     }

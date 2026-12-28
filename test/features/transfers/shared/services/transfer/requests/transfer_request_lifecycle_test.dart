@@ -1,6 +1,7 @@
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/transfers/shared/services/transfer/requests/transfer_request_service.dart';
+import 'package:zap/shared/services/system/cloud_functions/zap_callable_exception.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'transfer_request_lifecycle_fakes.dart';
 
@@ -58,6 +59,26 @@ void main() {
     ref.value = null;
     await service.refreshPendingRequests();
     expect(service.incomingRequests, isEmpty);
+  });
+
+  test('an accept whose answer was lost is checked against the request',
+      () async {
+    final ref = db.ref('users/sender/transfer_requests/r1') as RequestRef;
+    final lost = ZapCallableException('unavailable', 'no answer');
+    ref.value = {...pending(status: 'accepted'), 'acceptedDeviceId': 'mine'};
+    expect(await service.acceptTookEffect('r1', 'mine', lost), isTrue);
+    expect(await service.acceptTookEffect('r1', 'mine', StateError('network')),
+        isTrue);
+    expect(await service.acceptTookEffect('r1', 'other', lost), isFalse);
+    // A clear refusal is final, whatever the request says.
+    expect(
+        await service.acceptTookEffect('r1', 'mine',
+            ZapCallableException('failed-precondition', 'handled')),
+        isFalse);
+    ref.value = pending();
+    expect(await service.acceptTookEffect('r1', 'mine', lost), isFalse);
+    ref.readError = StateError('network');
+    expect(await service.acceptTookEffect('r1', 'mine', lost), isFalse);
   });
 
   test('permission failure clears requests; other read failures propagate',
