@@ -70,6 +70,18 @@ void main() {
     expect(await service.acceptTookEffect('r1', 'mine', StateError('network')),
         isTrue);
     expect(await service.acceptTookEffect('r1', 'other', lost), isFalse);
+    Future<bool> tookEffect(List<String> ids) => service.acceptTookEffect(
+        'r1', 'mine', lost, acceptedSenderTransferIds: ids);
+    expect(await tookEffect(['f1']), isFalse);
+    ref.value = {
+      ...pending(status: 'accepted'),
+      'acceptedDeviceId': 'mine',
+      'acceptedSenderTransferIds': ['f1', 'f2'],
+    };
+    expect(await tookEffect(['f2', 'f1']), isTrue);
+    // An earlier accept of other files is not this one.
+    expect(await tookEffect(['f1']), isFalse);
+    expect(await service.acceptTookEffect('r1', 'mine', lost), isFalse);
     // A clear refusal is final, whatever the request says.
     expect(
         await service.acceptTookEffect('r1', 'mine',

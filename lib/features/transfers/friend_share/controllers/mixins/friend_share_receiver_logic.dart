@@ -126,20 +126,19 @@ extension FriendShareReceiverLogic on FriendShareWorkflow {
     required List<TransferRequestFile> files,
     required bool allowUiFeedback,
   }) async {
+    final acceptedIds =
+        files.map((file) => file.senderTransferId).whereType<String>().toList();
     try {
       _telemetry.event(request.id, 'accepting');
       await _requestService.acceptRequest(
         request.id,
         deviceId,
-        acceptedSenderTransferIds: files
-            .map((file) => file.senderTransferId)
-            .whereType<String>()
-            .toList(),
+        acceptedSenderTransferIds: acceptedIds,
       );
     } catch (error) {
       Zap.log('FriendShare: acceptRequest failed: $error');
-      if (!await _requestService.acceptTookEffect(
-          request.id, deviceId, error)) {
+      if (!await _requestService.acceptTookEffect(request.id, deviceId, error,
+          acceptedSenderTransferIds: acceptedIds)) {
         _releaseIncomingRequestAdmission(
           requestId,
           reason: 'friend_receive_accept_failed',

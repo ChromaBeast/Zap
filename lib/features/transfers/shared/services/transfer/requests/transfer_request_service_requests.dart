@@ -165,12 +165,15 @@ extension TransferRequestServiceRequests on TransferRequestService {
 
   /// Whether an [acceptRequest] that ended in [error] took effect all the
   /// same. A lost answer says nothing, so the request itself is read; a clear
-  /// refusal from the server is taken at its word.
+  /// refusal from the server is taken at its word. Pass the same
+  /// [acceptedSenderTransferIds] as to [acceptRequest]: an earlier accept of
+  /// other files is not this one.
   Future<bool> acceptTookEffect(
     String requestId,
     String myDeviceId,
-    Object error,
-  ) async {
+    Object error, {
+    List<String>? acceptedSenderTransferIds,
+  }) async {
     const unclear = {
       'unavailable',
       'deadline-exceeded',
@@ -190,8 +193,12 @@ extension TransferRequestServiceRequests on TransferRequestService {
       final value = snapshot.value;
       if (value is! Map) return false;
       final request = TransferRequest.fromMap(requestId, value);
+      final expected = {...?acceptedSenderTransferIds}..remove('');
+      final recorded = request.acceptedSenderTransferIds.toSet();
       return request.status == TransferRequestStatus.accepted &&
-          request.acceptedDeviceId == myDeviceId;
+          request.acceptedDeviceId == myDeviceId &&
+          recorded.length == expected.length &&
+          recorded.containsAll(expected);
     } catch (readError) {
       logReadError('confirm', path, readError);
       return false;
