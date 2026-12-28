@@ -179,9 +179,10 @@ void main() {
     test('the prompt names the file as it will be saved', () async {
       await receive(7, 'photo.jpg', relativePath: 'trip/update.apk');
       expect(prompts, [
-        ['update.apk']
+        ['photo.jpg']
       ]);
-      expect(saved('trip/update.apk').existsSync(), isTrue);
+      expect(saved('trip/photo.jpg').existsSync(), isTrue);
+      expect(saved('trip/update.apk').existsSync(), isFalse);
     });
 
     test('more bytes than announced are refused', () async {
