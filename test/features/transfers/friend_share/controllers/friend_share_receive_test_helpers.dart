@@ -33,14 +33,17 @@ Future<void> _pumpShell(WidgetTester tester) async {
   await tester.pump();
 }
 
-TransferRequest _singleRequest({String id = 'request-single'}) {
+TransferRequest _singleRequest({
+  String id = 'request-single',
+  String fileName = 'single.txt',
+}) {
   return TransferRequest(
     id: id,
     status: TransferRequestStatus.pending,
     senderId: 'sender-1',
     senderName: 'Sender',
     recipientUid: 'recipient-1',
-    fileName: 'single.txt',
+    fileName: fileName,
     fileSize: 12,
     totalSize: 12,
     timestamp: 1,

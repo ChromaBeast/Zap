@@ -74,6 +74,31 @@ void main() {
     });
   });
 
+  group('AutoAcceptLedger', () {
+    test('many small offers add up to the same limits as one big one', () {
+      var now = DateTime(2026);
+      final ledger = AutoAcceptLedger(clock: () => now);
+      const half = AutoAcceptGuard.maxAutoAcceptBytes ~/ 2;
+      expect(
+          ledger.tryReserve('a', fileCount: 1, totalBytes: half), isTrue);
+      expect(
+          ledger.tryReserve('a', fileCount: 1, totalBytes: half), isTrue);
+      expect(ledger.tryReserve('a', fileCount: 1, totalBytes: 1), isFalse);
+      // Another sender has an allowance of their own.
+      expect(ledger.tryReserve('b', fileCount: 1, totalBytes: 1), isTrue);
+      now = now.add(AutoAcceptLedger.window);
+      expect(ledger.tryReserve('a', fileCount: 1, totalBytes: 1), isTrue);
+    });
+
+    test('the file count is limited too', () {
+      final ledger = AutoAcceptLedger();
+      for (var i = 0; i < AutoAcceptGuard.maxAutoAcceptFiles; i++) {
+        expect(ledger.tryReserve('a', fileCount: 1, totalBytes: 1), isTrue);
+      }
+      expect(ledger.tryReserve('a', fileCount: 1, totalBytes: 1), isFalse);
+    });
+  });
+
   group('sanitizeSenderLabel', () {
     test('strips bidi/control chars, collapses whitespace, caps length', () {
       expect(sanitizeSenderLabel('  A\u202Eli\u200Bce \n\t Smith  '),

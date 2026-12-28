@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zap/features/transfers/history/screens/file_preview_image_widget.dart';
+import 'package:zap/features/transfers/history/widgets/bounded_file_image.dart';
 import 'package:zap/features/transfers/history/widgets/file_exists_builder.dart';
 
 ImageProvider _provider(WidgetTester tester) =>
@@ -48,15 +49,22 @@ void main() {
     await tester.tapAt(center);
     await tester.pump();
 
-    expect(_provider(tester), isA<FileImage>());
+    final zoomed = _provider(tester) as ResizeImage;
+    expect(zoomed.width, 4096);
+    expect(zoomed.height, 4096);
 
     // Double-tap again resets zoom and returns to the bounded decode.
     await tester.tapAt(center);
     await tester.pump(const Duration(milliseconds: 50));
     await tester.tapAt(center);
     await tester.pump();
-    expect(_provider(tester), isA<ResizeImage>());
+    expect((_provider(tester) as ResizeImage).width, 800);
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  test('pictures with an extreme pixel count are not decoded', () {
+    expect(BoundedFileImage.allows(12000, 9000), isTrue);
+    expect(BoundedFileImage.allows(50000, 50000), isFalse);
   });
 
   group('FileExistsBuilder', () {

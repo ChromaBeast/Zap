@@ -75,6 +75,45 @@ void main() {
     expect((await harness.waitForMessage('accept'))['offset'], 0);
   });
 
+  test('Accept does not cover a file that changed behind the prompt', () async {
+    harness.metadata(size: 4);
+    await waitForPrompt();
+    harness.manager.acceptIncomingTransfer(
+        transferSessionId: 'session',
+        transferId: 'file',
+        fileName: 'file.txt',
+        size: 3);
+    await flushPeerCallbacks();
+    expect(accepted(), isFalse);
+  });
+
+  test('cancelling before the sender connects withdraws the approval',
+      () async {
+    harness.manager.approveIncomingFiles(const [
+      ApprovedIncomingFile(fileName: 'file.txt', size: 3, transferId: 'file'),
+    ]);
+    expect(
+        await harness.manager
+            .cancelActiveTransfer(transferId: 'file', actor: 'receiver'),
+        isNull);
+    harness.metadata();
+    await waitForPrompt();
+    expect(accepted(), isFalse);
+  });
+
+  test('a peer that keeps raising prompts is disconnected', () async {
+    for (var i = 0; i < 12; i++) {
+      harness.channel.receive({
+        'type': 'metadata',
+        'id': 'file-$i',
+        'name': 'file-$i.txt',
+        'size': 3,
+      });
+    }
+    expect((await harness.waitForMessage('cancel'))['reason'], 'offer_flood');
+    expect(prompts, hasLength(8));
+  });
+
   test('Reject for a file that has since been replaced does nothing', () async {
     harness.metadata();
     await waitForPrompt();

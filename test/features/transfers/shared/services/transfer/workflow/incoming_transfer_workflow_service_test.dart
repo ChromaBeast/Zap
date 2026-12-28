@@ -112,6 +112,23 @@ void main() {
       expect(requestStore.refreshCalls, 1);
     });
 
+    test('a named request that is gone never matches a lookalike', () async {
+      requestStore.requests = [
+        sampleTransferRequest(id: 'request-b', fileName: 'photo.jpg'),
+      ];
+
+      final request = await service.resolvePendingRequest(
+        const TransferRequestNotificationPayload(
+          requestId: 'request-a',
+          senderId: 'sender-1',
+          senderName: 'Sender',
+          filename: 'photo.jpg',
+        ),
+      );
+
+      expect(request, isNull);
+    });
+
     test('resolvePendingRequest ignores non-pending matches', () async {
       requestStore.requests = [
         sampleTransferRequest(

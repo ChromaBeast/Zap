@@ -50,6 +50,64 @@ void main() {
     expect(finalized.single.isCompleted, isTrue);
   });
 
+  test('the file keeps its approved name whatever the relative path ends in',
+      () async {
+    harness.plan(relativePath: 'folder/setup.exe');
+    harness.metadata();
+    await harness.waitForMessage('accept');
+    expect((await finish([1, 2, 3]))['status'], 'completed');
+    expect(
+        await File('${harness.directory.path}/folder/file.txt').readAsBytes(),
+        [1, 2, 3]);
+    expect(File('${harness.directory.path}/folder/setup.exe').existsSync(),
+        isFalse);
+  });
+
+  test('another file announced mid-receive is refused, not saved in its place',
+      () async {
+    harness.plan();
+    harness.metadata();
+    await harness.waitForMessage('accept');
+    chunk([1]);
+    harness.channel.receive({
+      'type': 'metadata',
+      'id': 'other',
+      'name': 'run.bat',
+      'relativePath': 'run.bat',
+      'size': 3,
+    });
+    await harness.waitForMessage('reject');
+    expect((await finish([2, 3]))['status'], 'completed');
+    expect(await File('${harness.directory.path}/file.txt').readAsBytes(),
+        [1, 2, 3]);
+    expect(File('${harness.directory.path}/run.bat').existsSync(), isFalse);
+  });
+
+  test('a peer can only cancel its own transfer', () async {
+    final finalized = <WebRTCTransferFinalization>[];
+    harness.manager.addTransferFinalizedListener(finalized.add);
+    harness.plan();
+    harness.metadata();
+    await harness.waitForMessage('accept');
+    harness.channel.receive({'type': 'cancel', 'id': 'someone-elses-file'});
+    for (var i = 0; i < 100 && finalized.isEmpty; i++) {
+      await flushPeerCallbacks();
+    }
+    expect(finalized.single.transferId, 'file');
+    expect(finalized.single.isCancelled, isTrue);
+  });
+
+  test('a peer cannot confirm a file that was not sent to it', () async {
+    harness.channel.receive({
+      'type': 'receive_finalized',
+      'id': 'someone-elses-file',
+      'status': 'completed',
+    });
+    await flushPeerCallbacks();
+    expect(harness.manager.debugEvents.map((e) => e.stage),
+        contains('receive_finalized_ignored_foreign'));
+  });
+
   test('an ICE restart during receive preserves bytes and checksum state',
       () async {
     await harness.manager.init('local-device');

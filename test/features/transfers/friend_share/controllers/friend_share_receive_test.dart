@@ -280,6 +280,40 @@ void main() {
     },
   );
   testWidgets(
+    'a notification accept never lets a risky file in without the dialog',
+    (tester) async {
+      await _pumpShell(tester);
+      final controller = buildController();
+      controller.onInit();
+      addTearDown(controller.onClose);
+      final accepted = await controller.handleIncomingRequestAction(
+        _singleRequest(id: 'request-risky', fileName: 'setup.exe'),
+        accept: true,
+        allowUiFeedback: false,
+      );
+      expect(accepted, isFalse);
+      expect(requestFunctions.respondCalls, isEmpty);
+    },
+  );
+  testWidgets(
+    'an event for an unknown transfer leaves other rows alone',
+    (tester) async {
+      await _pumpShell(tester);
+      final controller = buildController();
+      controller.onInit();
+      final request = _singleRequest(id: 'request-foreign');
+      await controller.handleIncomingRequestAction(request, accept: true);
+      Zap.closeAllSnackbars();
+      controller.debugTriggerFileReceived('someone-else', '/tmp/other.txt');
+      await tester.pump();
+      expect(controller.transfers.single.status, 'Waiting for sender…');
+      expect(controller.transfers.single.targetLabel, 'Sender (#sende)');
+      await tester.pump(TransferProgressService.defaultTerminalRetention);
+      await tester.pump(TransferProgressService.defaultTerminalRetention);
+      controller.onClose();
+    },
+  );
+  testWidgets(
     'sender finalization waits for local bytes before marking completion',
     (tester) async {
       await _pumpShell(tester);

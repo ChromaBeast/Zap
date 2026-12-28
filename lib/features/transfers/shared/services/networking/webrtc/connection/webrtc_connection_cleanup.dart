@@ -237,7 +237,6 @@ extension WebRTCConnectionCleanup on WebRTCManager {
     required String reason,
   }) {
     session.bufferedIncomingRequest = null;
-    session.undecidedOffers = 0;
     session.awaitingAckTransferId = null;
     session.lanOfferTriedTransferId = null;
     session.idleIncomingTimer?.cancel();

@@ -11,6 +11,7 @@ import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/core/theme/app_tokens.dart';
 import 'package:zap/shared/state/zap.dart';
 import 'package:zap/app/routes/app_routes.dart';
+import 'package:zap/features/transfers/history/widgets/bounded_file_image.dart';
 import 'package:zap/features/transfers/history/widgets/file_exists_builder.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 
@@ -198,8 +199,13 @@ class _ContextMenuPreview extends StatelessWidget {
               SizedBox(
                 height: 180,
                 width: double.infinity,
-                child: Image.file(File(path!),
-                    fit: BoxFit.cover, cacheHeight: 540),
+                child: Image(
+                  image:
+                      ResizeImage(BoundedFileImage(File(path!)), height: 540),
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) =>
+                      const Icon(LucideIcons.image, size: 48),
+                ),
               )
             else
               Container(
