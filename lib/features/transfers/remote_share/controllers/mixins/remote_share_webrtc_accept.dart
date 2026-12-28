@@ -45,13 +45,7 @@ Future<void> _handleRemoteShareAcceptDialog(
       initialHealth.writable &&
       initialHealth.enoughSpace &&
       offer.withinAutoAcceptAllowance(receivePrefs)) {
-    if (!offer.accept(
-        receivePrefs, initialDirectory, receivePrefs.duplicatePolicy)) {
-      offer.returnAllowance(receivePrefs);
-      return;
-    }
-    _announceTrustedAutoAccept(fileName, offer.senderLabel);
-    offer.trackDownload();
+    offer.acceptUnasked(receivePrefs, initialDirectory);
     return;
   }
   if (remoteUserId != null &&
@@ -150,9 +144,14 @@ class _RemoteIncomingOffer {
             .tryReserve(senderUid, fileCount: 1, totalBytes: size);
   }
 
-  /// Gives back what [withinAutoAcceptAllowance] counted, when nothing was
-  /// accepted after all.
-  void returnAllowance(ReceivePreferencesService receivePrefs) {
+  /// Accepts what [withinAutoAcceptAllowance] let through, or gives the
+  /// allowance back when the file is no longer on offer.
+  void acceptUnasked(ReceivePreferencesService receivePrefs, String directory) {
+    if (accept(receivePrefs, directory, receivePrefs.duplicatePolicy)) {
+      _announceTrustedAutoAccept(fileName, senderLabel);
+      trackDownload();
+      return;
+    }
     final senderUid = _countedSender;
     if (senderUid == null) return;
     receivePrefs.autoAcceptLedger

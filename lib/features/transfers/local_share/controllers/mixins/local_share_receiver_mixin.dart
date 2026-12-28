@@ -43,37 +43,32 @@ mixin _LocalShareReceiverMixin on _LocalShareStateMixin {
       transferSessionId,
       relativePath,
     );
-    final roomForAutoAccept =
-        initialHealth.writable && initialHealth.enoughSpace;
     final route = LocalShareAcceptPolicy.route(
       fileName: fileName,
       size: size,
       autoPlanAccepts: autoPlan?.autoAccept == true,
       autoAcceptSameAccount: receivePrefs.autoAcceptSameAccount,
       quickAccept: false,
-      roomForAutoAccept: roomForAutoAccept,
+      roomForAutoAccept: initialHealth.writable && initialHealth.enoughSpace,
     );
     if (route == LocalIncomingRoute.autoPlan) {
-      if (!_startAcceptedDownload(receivePrefs, effectiveInitialDirectory,
+      if (_startAcceptedDownload(receivePrefs, effectiveInitialDirectory,
           receivePrefs.duplicatePolicy, incoming)) {
-        return;
+        AppToast.success(
+          AppCopy.text('ui5d8d5261'),
+          detail: AppCopy.text('uid2ed9494', [effectiveInitialDirectory]),
+        );
       }
-      AppToast.success(
-        AppCopy.text('ui5d8d5261'),
-        detail: AppCopy.text(
-            'uid2ed9494', [(effectiveInitialDirectory).toString()]),
-      );
       return;
     }
     if (route == LocalIncomingRoute.autoSameAccount) {
-      if (!_startAcceptedDownload(receivePrefs, initialDirectory,
+      if (_startAcceptedDownload(receivePrefs, initialDirectory,
           receivePrefs.duplicatePolicy, incoming)) {
-        return;
+        AppToast.success(
+          AppCopy.text('ui8abd0241', [senderLabel]),
+          detail: AppCopy.text('ui38a50b10'),
+        );
       }
-      AppToast.success(
-        AppCopy.text('ui8abd0241', [senderLabel.toString()]),
-        detail: AppCopy.text('ui38a50b10'),
-      );
       return;
     }
     await _confirmLocalIncoming(
