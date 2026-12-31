@@ -5,6 +5,9 @@
         <!-- Zap's splash: shown until Flutter draws its first frame, which
              draws the same picture (LaunchSplash) so the hand-off is seamless. -->
         <item name="android:windowBackground">@drawable/launch_background</item>
+        <!-- The status bar shows the splash colour, with white icons. -->
+        <item name="android:statusBarColor">@color/splash_background</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
     <!-- Theme applied to the Android Window as soon as the process has started.
          This theme determines the color of the Android Window while your

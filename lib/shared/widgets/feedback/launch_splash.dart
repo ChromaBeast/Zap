@@ -86,12 +86,22 @@ class LaunchSplash extends StatefulWidget {
           ? const Color(0xCCFFFFFF)
           : AppGoldenPalette.ink;
 
+  /// The lockup decoded at the size it is drawn, never at its full 768 px:
+  /// the same key in [precache] and on screen, so the first frame finds it.
+  static ImageProvider image(double devicePixelRatio) =>
+      ResizeImage.resizeIfNeeded(
+        (lockupSize * devicePixelRatio).round(),
+        null,
+        const AssetImage(AssetDirectory.splashLockup),
+      );
+
   /// Decodes the lockup into the image cache so the first frame can draw it,
   /// instead of drawing an empty frame while the image loads. Completes
   /// when the lockup is ready or failed to load; it never throws.
   static Future<void> precache() {
     final completer = Completer<void>();
-    final stream = const AssetImage(AssetDirectory.splashLockup)
+    final view = WidgetsBinding.instance.platformDispatcher.implicitView;
+    final stream = image(view?.devicePixelRatio ?? 1)
         .resolve(ImageConfiguration.empty);
     late final ImageStreamListener listener;
     void done() {
@@ -188,8 +198,10 @@ class _LaunchSplashState extends State<LaunchSplash>
                     origin: LaunchSplash.markCentre,
                     child: child,
                   ),
-                  child: Image.asset(
-                    AssetDirectory.splashLockup,
+                  child: Image(
+                    image: LaunchSplash.image(
+                      MediaQuery.devicePixelRatioOf(context),
+                    ),
                     width: LaunchSplash.lockupSize,
                     height: LaunchSplash.lockupSize,
                     gaplessPlayback: true,
@@ -287,7 +299,6 @@ class LaunchSplashHandoff extends StatelessWidget {
   static const _contentKey = ValueKey('launch-splash-content');
   static const _splashLayerKey = ValueKey('launch-splash-layer');
   static const _backdropKey = ValueKey('launch-splash-backdrop');
-  static const _fullSize = AlwaysStoppedAnimation<double>(1);
 
   /// AnimatedSwitcher wraps each layer in a [KeyedSubtree] of its own.
   static bool _isSplashLayer(Widget layer) => layer is KeyedSubtree
@@ -328,25 +339,30 @@ class LaunchSplashHandoff extends StatelessWidget {
           ],
         );
       },
-      // The layers keep the same widgets under reduced motion, only with a
-      // fixed scale, so switching the setting never rebuilds the app below.
+      // Scaling only plays on the way from the splash to a screen: the
+      // splash grows as it leaves, the screen settles as it arrives. When a
+      // screen gives way to the splash again, the splash simply fades in on
+      // top and nothing scales. The layers keep the same widgets either way
+      // (and under reduced motion), so nothing below is ever rebuilt.
       transitionBuilder: (child, animation) {
         if (child.key == _splashKey) {
           return FadeTransition(
             key: _splashLayerKey,
             opacity: animation,
-            child: ScaleTransition(
-              scale: moves
-                  ? Tween(begin: splashEndScale, end: 1.0).animate(animation)
-                  : _fullSize,
+            child: _ScaleWhile(
+              animation: animation,
+              enabled: moves,
+              playsWhen: AnimationStatus.reverse,
+              from: splashEndScale,
               child: child,
             ),
           );
         }
-        return ScaleTransition(
-          scale: moves
-              ? Tween(begin: contentStartScale, end: 1.0).animate(animation)
-              : _fullSize,
+        return _ScaleWhile(
+          animation: animation,
+          enabled: moves,
+          playsWhen: AnimationStatus.forward,
+          from: contentStartScale,
           child: child,
         );
       },
@@ -354,6 +370,40 @@ class LaunchSplashHandoff extends StatelessWidget {
         key: showsSplash ? _splashKey : _contentKey,
         child: child,
       ),
+    );
+  }
+}
+
+/// Scales [child] from [from] (at animation value 0) to full size (at 1),
+/// but only while [animation] runs in the [playsWhen] direction and
+/// [enabled] is true; at full size otherwise. Always the same widget, so
+/// toggling it never rebuilds [child].
+class _ScaleWhile extends StatelessWidget {
+  const _ScaleWhile({
+    required this.animation,
+    required this.enabled,
+    required this.playsWhen,
+    required this.from,
+    required this.child,
+  });
+
+  final Animation<double> animation;
+  final bool enabled;
+  final AnimationStatus playsWhen;
+  final double from;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (context, child) => Transform.scale(
+        scale: enabled && animation.status == playsWhen
+            ? from + (1 - from) * animation.value
+            : 1,
+        child: child,
+      ),
+      child: child,
     );
   }
 }

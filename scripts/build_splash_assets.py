@@ -15,7 +15,7 @@ icon to one (a 192 dp circle inside a 288 dp canvas).
 Source: assets/icons/zap_logo_v2_mark.png (1024 px master) and
 assets/fonts/GoogleSans-Bold.ttf.
 Outputs:
-- assets/icons/zap_splash_lockup.webp: 768 px (4x of 192 dp).
+- assets/icons/zap_splash_lockup.webp: 768 px (4x of 192 dp), lossless.
 - android/app/src/main/res/drawable-<density>/splash_lockup.png: 192 dp, for
   the launch theme before Android 12.
 - android/app/src/main/res/drawable-<density>/splash_lockup_android12.png:
@@ -145,8 +145,9 @@ def ios() -> None:
 def flutter_and_web() -> None:
     icons = ROOT / "assets" / "icons"
     (icons / "zap_splash_mark.webp").unlink(missing_ok=True)
+    # Lossless, like the native PNGs, so the hand-off matches them exactly.
     lockup(LOCKUP_DP * 4).save(icons / "zap_splash_lockup.webp", "WEBP",
-                               quality=90, alpha_quality=100, method=6)
+                               lossless=True, quality=100, method=6)
     web = ROOT / "web" / "splash"
     web.mkdir(exist_ok=True)
     (web / "zap_splash_mark.png").unlink(missing_ok=True)

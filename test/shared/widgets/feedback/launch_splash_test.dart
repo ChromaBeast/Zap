@@ -23,6 +23,23 @@ Future<ui.Image> _png(String path) async {
   return (await codec.getNextFrame()).image;
 }
 
+/// The box around every pixel that isn't fully transparent.
+Future<Rect> _opaqueBounds(ui.Image image) async {
+  final bytes = (await image.toByteData())!;
+  var left = image.width, top = image.height, right = -1, bottom = -1;
+  for (var y = 0; y < image.height; y++) {
+    for (var x = 0; x < image.width; x++) {
+      if (bytes.getUint8((y * image.width + x) * 4 + 3) == 0) continue;
+      if (x < left) left = x;
+      if (x > right) right = x;
+      if (y < top) top = y;
+      if (y > bottom) bottom = y;
+    }
+  }
+  return Rect.fromLTRB(left.toDouble(), top.toDouble(), right + 1.0,
+      bottom + 1.0);
+}
+
 Future<Color> _firstPixel(String path) async {
   final image = await _png(path);
   final bytes = (await image.toByteData())!;
@@ -94,12 +111,8 @@ void main() {
             ])
               (await _png(path)).width,
             (await _png('web/splash/zap_splash_lockup.png')).width ~/ 2,
-            // Android 12+ centres the icon in a 288 dp canvas.
-            (await _png('$res/drawable-mdpi/splash_lockup_android12.png'))
-                    .width -
-                96,
           ]);
-      expect(widths, [size, size, size, size]);
+      expect(widths, [size, size, size]);
       expect(
         File('ios/Runner/Base.lproj/LaunchScreen.storyboard').readAsStringSync(),
         contains('<image name="LaunchImage" width="$size" height="$size"/>'),
@@ -107,6 +120,37 @@ void main() {
       expect(File('web/index.html').readAsStringSync(),
           contains('width: ${size}px; height: ${size}px;'));
     });
+  });
+
+  testWidgets('Android 12+ icon is the lockup, centred in its 288 dp canvas',
+      (tester) async {
+    const res = 'android/app/src/main/res';
+    final boxes = await tester.runAsync(() async => [
+          for (final scale in const {'mdpi': 1, 'xxxhdpi': 4}.entries)
+            [
+              scale.value,
+              await _png('$res/drawable-${scale.key}/splash_lockup.png'),
+              await _png('$res/drawable-${scale.key}/splash_lockup_android12.png'),
+            ],
+        ]);
+    for (final entry in boxes!) {
+      final scale = entry[0] as int;
+      final lockup = entry[1] as ui.Image;
+      final icon = entry[2] as ui.Image;
+      expect(icon.width, 288 * scale);
+      expect(icon.height, 288 * scale);
+      final offset = (icon.width - lockup.width) ~/ 2;
+      final lockupBox = (await tester.runAsync(() => _opaqueBounds(lockup)))!;
+      final iconBox = (await tester.runAsync(() => _opaqueBounds(icon)))!;
+      expect(iconBox, lockupBox.shift(Offset(offset.toDouble(), offset.toDouble())));
+      // Inside the 192 dp circle Android 12 masks the icon to.
+      final centre = Offset(icon.width / 2, icon.height / 2);
+      final radius = 96.0 * scale;
+      for (final corner in [iconBox.topLeft, iconBox.topRight,
+          iconBox.bottomLeft, iconBox.bottomRight]) {
+        expect((corner - centre).distance, lessThan(radius + scale));
+      }
+    }
   });
 
   testWidgets('keeps the native screen\'s colour whatever the app theme',
@@ -264,11 +308,11 @@ void main() {
     });
 
     double scaleOf(WidgetTester tester, Finder child) => tester
-        .widget<ScaleTransition>(find
-            .ancestor(of: child, matching: find.byType(ScaleTransition))
+        .widget<Transform>(find
+            .ancestor(of: child, matching: find.byType(Transform))
             .first)
-        .scale
-        .value;
+        .transform
+        .getMaxScaleOnAxis();
 
     testWidgets('the splash grows as it leaves and the screen settles in',
         (tester) async {
@@ -287,6 +331,17 @@ void main() {
 
       await tester.pumpAndSettle();
       expect(scaleOf(tester, find.text('Home')), 1);
+    });
+
+    testWidgets('a splash that comes back only fades in, nothing scales',
+        (tester) async {
+      await tester.pumpWidget(handoff(splash: false));
+      await tester.pumpWidget(handoff(splash: true));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(scaleOf(tester, find.byType(LaunchSplash)), 1);
+      expect(scaleOf(tester, find.text('Home')), 1);
+      await tester.pump(LaunchSplash.pulseFor);
+      await tester.pump();
     });
 
     testWidgets('reduced motion hands off with a short fade, no scaling',
