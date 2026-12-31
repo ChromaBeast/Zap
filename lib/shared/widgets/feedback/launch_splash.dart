@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,8 +15,13 @@ import 'package:zap/shared/utils/asset_directory.dart';
 /// lockup (the mark with the "Zap" wordmark under it) at [lockupSize],
 /// centred on the brand colour for the device's brightness
 /// ([nativeBackground]). The first Flutter frame therefore matches the native
-/// screen exactly, and the splash stays still until [LaunchSplashHandoff]
-/// moves on to the first real screen.
+/// screen exactly. From there the splash comes alive while Zap starts: every
+/// [pulsePeriod] the lockup gives a small beat and signal rings spread out
+/// from the mark, one every half period, like Nearby's discovery pulse.
+/// Both start from rest, so the first frame is still the native picture.
+/// Under reduced motion the splash stays still. A start that takes longer
+/// than [pulseFor] stops pulsing and leaves the message to say Zap is
+/// working. [LaunchSplashHandoff] then moves on to the first real screen.
 ///
 /// If startup is still running after [messageDelay], [message] fades in
 /// under the lockup so a slow start never looks frozen.
@@ -36,6 +42,39 @@ class LaunchSplash extends StatefulWidget {
   static const Color darkBackground = AppGoldenPalette.dark;
 
   static const Duration messageDelay = Duration(milliseconds: 800);
+
+  /// One beat of the lockup; a ring leaves the mark every half period.
+  static const Duration pulsePeriod = AppMotion.pulseDuration;
+
+  /// How long the splash pulses before it rests.
+  static const Duration pulseFor = Duration(seconds: 12);
+
+  /// Where the mark's centre sits in the lockup, from the lockup's centre
+  /// (scripts/build_splash_assets.py: a 96 dp glyph, a 14 dp gap and a
+  /// 27 dp wordmark, centred together in the 192 dp square).
+  static const Offset markCentre = Offset(0, -20.5);
+
+  /// A ring grows from just outside the mark to [ringEndRadius].
+  static const double ringStartRadius = 56;
+  static const double ringEndRadius = 150;
+
+  /// The ring's opacity [age] (0 to 1) into its life: it rises over the
+  /// first 12% from nothing, then fades away, so a ring never pops in.
+  static double ringOpacity(double age) {
+    if (age <= 0 || age >= 1) return 0;
+    final rise = (age / 0.12).clamp(0.0, 1.0);
+    final fall = 1 - age;
+    return 0.32 * rise * fall * fall;
+  }
+
+  /// The lockup's scale [t] into a pulse period: a 3.5% beat over the first
+  /// 300 ms, at rest otherwise.
+  static double beatScale(Duration t) {
+    const beat = 300;
+    final ms = t.inMilliseconds % pulsePeriod.inMilliseconds;
+    if (ms >= beat) return 1;
+    return 1 + 0.035 * math.sin(math.pi * ms / beat);
+  }
 
   static Color nativeBackground(Brightness brightness) =>
       brightness == Brightness.dark ? darkBackground : lightBackground;
@@ -72,9 +111,21 @@ class LaunchSplash extends StatefulWidget {
   State<LaunchSplash> createState() => _LaunchSplashState();
 }
 
-class _LaunchSplashState extends State<LaunchSplash> {
+class _LaunchSplashState extends State<LaunchSplash>
+    with SingleTickerProviderStateMixin {
   Timer? _messageTimer;
   bool _showMessage = false;
+  final ValueNotifier<Duration> _elapsed = ValueNotifier(Duration.zero);
+  bool _rested = false;
+  late final _ticker = createTicker((elapsed) {
+    if (elapsed >= LaunchSplash.pulseFor) {
+      _ticker.stop();
+      _rested = true;
+      _elapsed.value = Duration.zero;
+    } else {
+      _elapsed.value = elapsed;
+    }
+  });
 
   @override
   void initState() {
@@ -85,8 +136,22 @@ class _LaunchSplashState extends State<LaunchSplash> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Follows the reduced motion setting if it changes while showing.
+    if (AppMotion.isReduced(context)) {
+      if (_ticker.isActive) _ticker.stop();
+      if (_elapsed.value != Duration.zero) _elapsed.value = Duration.zero;
+    } else if (!_ticker.isActive && !_rested) {
+      _ticker.start();
+    }
+  }
+
+  @override
   void dispose() {
     _messageTimer?.cancel();
+    _ticker.dispose();
+    _elapsed.dispose();
     super.dispose();
   }
 
@@ -107,12 +172,27 @@ class _LaunchSplashState extends State<LaunchSplash> {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                Image.asset(
-                  AssetDirectory.splashLockup,
-                  width: LaunchSplash.lockupSize,
-                  height: LaunchSplash.lockupSize,
-                  gaplessPlayback: true,
-                  excludeFromSemantics: true,
+                RepaintBoundary(
+                  child: CustomPaint(
+                    size: const Size.square(LaunchSplash.ringEndRadius * 2),
+                    painter: _SignalRingsPainter(_elapsed),
+                  ),
+                ),
+                ValueListenableBuilder<Duration>(
+                  valueListenable: _elapsed,
+                  builder: (context, elapsed, child) => Transform.scale(
+                    scale: LaunchSplash.beatScale(elapsed),
+                    // The beat grows from the mark, not the lockup's centre.
+                    origin: LaunchSplash.markCentre,
+                    child: child,
+                  ),
+                  child: Image.asset(
+                    AssetDirectory.splashLockup,
+                    width: LaunchSplash.lockupSize,
+                    height: LaunchSplash.lockupSize,
+                    gaplessPlayback: true,
+                    excludeFromSemantics: true,
+                  ),
                 ),
                 Padding(
                   // Centres the message 24 dp below the lockup's square.
@@ -139,6 +219,41 @@ class _LaunchSplashState extends State<LaunchSplash> {
       ),
     );
   }
+}
+
+/// The signal rings behind the lockup, centred on the mark.
+class _SignalRingsPainter extends CustomPainter {
+  _SignalRingsPainter(this.elapsed) : super(repaint: elapsed);
+
+  final ValueNotifier<Duration> elapsed;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final now = elapsed.value.inMicroseconds;
+    if (now == 0) return;
+    final period = LaunchSplash.pulsePeriod.inMicroseconds;
+    final gap = period ~/ 2;
+    final centre = size.center(LaunchSplash.markCentre);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    // Rings leave at 0, gap, 2 × gap…; each lives one period.
+    for (var born = (now ~/ gap) * gap; born >= 0; born -= gap) {
+      final age = (now - born) / period;
+      if (age >= 1) break;
+      final opacity = LaunchSplash.ringOpacity(age);
+      if (opacity == 0) continue;
+      final radius = LaunchSplash.ringStartRadius +
+          (LaunchSplash.ringEndRadius - LaunchSplash.ringStartRadius) *
+              Curves.easeOutCubic.transform(age);
+      paint.color = Colors.white.withValues(alpha: opacity);
+      canvas.drawCircle(centre, radius, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SignalRingsPainter oldDelegate) =>
+      oldDelegate.elapsed != elapsed;
 }
 
 /// Hands off from the launch splash to the first real screen.

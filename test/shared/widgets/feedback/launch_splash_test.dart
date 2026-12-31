@@ -164,6 +164,51 @@ void main() {
     semantics.dispose();
   });
 
+  group('loading pulse', () {
+    double lockupScale(WidgetTester tester) => tester
+        .widget<Transform>(find
+            .ancestor(of: find.byType(Image), matching: find.byType(Transform))
+            .first)
+        .transform
+        .getMaxScaleOnAxis();
+
+    test('beat and rings start from rest', () {
+      expect(LaunchSplash.beatScale(Duration.zero), 1);
+      expect(LaunchSplash.ringOpacity(0), 0);
+      expect(LaunchSplash.ringOpacity(1), 0);
+      expect(LaunchSplash.ringOpacity(0.2), greaterThan(0));
+      expect(
+          LaunchSplash.beatScale(const Duration(milliseconds: 150)), greaterThan(1));
+      expect(LaunchSplash.beatScale(const Duration(milliseconds: 400)), 1);
+    });
+
+    testWidgets('the lockup beats while Zap starts, then rests',
+        (tester) async {
+      await tester.pumpWidget(host(const LaunchSplash(message: 'Starting Zap…')));
+      expect(lockupScale(tester), 1);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(lockupScale(tester), greaterThan(1));
+
+      await tester.pump(LaunchSplash.pulseFor);
+      await tester.pump();
+      expect(lockupScale(tester), 1);
+    });
+
+    testWidgets('reduced motion keeps the splash still', (tester) async {
+      await tester.pumpWidget(host(Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: const LaunchSplash(message: 'Starting Zap…'),
+        ),
+      )));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(lockupScale(tester), 1);
+      await tester.pump(LaunchSplash.messageDelay);
+    });
+  });
+
   group('hand-off', () {
     Widget handoff({required bool splash}) => host(LaunchSplashHandoff(
           showsSplash: splash,
