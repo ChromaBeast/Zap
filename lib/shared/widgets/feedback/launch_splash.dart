@@ -117,7 +117,9 @@ class _LaunchSplashState extends State<LaunchSplash>
   bool _showMessage = false;
   final ValueNotifier<Duration> _elapsed = ValueNotifier(Duration.zero);
   bool _rested = false;
-  late final _ticker = createTicker((elapsed) {
+  late final _ticker = createTicker(_onTick);
+
+  void _onTick(Duration elapsed) {
     if (elapsed >= LaunchSplash.pulseFor) {
       _ticker.stop();
       _rested = true;
@@ -125,7 +127,7 @@ class _LaunchSplashState extends State<LaunchSplash>
     } else {
       _elapsed.value = elapsed;
     }
-  });
+  }
 
   @override
   void initState() {
