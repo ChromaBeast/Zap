@@ -20,7 +20,8 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Zap is a direct file transfer app for your devices, trusted friends, and nearby peers.">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#050814">
+  <meta name="theme-color" content="#3d8eff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#173661" media="(prefers-color-scheme: dark)">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Zap | Direct File Transfer">
@@ -39,25 +40,26 @@
   <title>Zap | Direct File Transfer</title>
   <link rel="manifest" href="manifest.json">
 
-  <!-- Launch splash: the Zap mark, 128 px, centred on the app's surface
-       colour, the same picture LaunchSplash draws once Flutter starts.
+  <!-- Launch splash: Zap's lockup, 192 px, centred on the brand colour
+       (Main blue, or Dark navy in dark mode), the same picture LaunchSplash
+       draws once Flutter starts.
        Images: scripts/build_splash_assets.py. -->
   <style>
-    html, body { margin: 0; height: 100%; background: #fcf8fa; }
+    html, body { margin: 0; height: 100%; background: #3d8eff; }
     #zap-splash {
       position: fixed; inset: 0; display: flex;
       align-items: center; justify-content: center;
-      background: #fcf8fa;
+      background: #3d8eff;
     }
-    #zap-splash img { width: 128px; height: 128px; }
+    #zap-splash img { width: 192px; height: 192px; }
     @media (prefers-color-scheme: dark) {
-      html, body, #zap-splash { background: #131315; }
+      html, body, #zap-splash { background: #173661; }
     }
   </style>
 </head>
 <body>
   <div id="zap-splash" aria-hidden="true">
-    <img src="splash/zap_splash_mark.png" alt="">
+    <img src="splash/zap_splash_lockup.png" alt="">
   </div>
   <script>
     window.addEventListener('flutter-first-frame', function () {

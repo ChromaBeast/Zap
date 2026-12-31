@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launch splash before Android 12: the Zap mark (128 dp) centred on the
-     surface colour. Images come from scripts/build_splash_assets.py. -->
+<!-- Launch splash before Android 12: Zap's lockup (192 dp) centred on the
+     brand colour. Images come from scripts/build_splash_assets.py. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/splash_background" />
     <item>
         <bitmap
             android:gravity="center"
-            android:src="@drawable/splash_mark" />
+            android:src="@drawable/splash_lockup" />
     </item>
 </layer-list>
