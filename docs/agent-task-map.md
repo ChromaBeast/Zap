@@ -151,7 +151,8 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
 - Router: `lib/app/providers/app_router.dart`; routes: `lib/app/routes/app_routes.dart`.
 - Tests: `test/features/app_shell/`, `test/app/routes/`, `test/app/background/`.
 - Open bootstrap/providers only for startup or dependency-registration issues.
-- Launch splash: native screens in `android/app/src/main/res` (launch theme,
+- Launch splash (brand colour with Zap's lockup, zoom-through hand-off):
+  native screens in `android/app/src/main/res` (launch theme,
   `values*-v31` for Android 12+), `ios/Runner/Base.lproj/LaunchScreen.storyboard`
   and `web/index.html`; Flutter side `lib/shared/widgets/feedback/launch_splash.dart`
   (shown by `AuthWrapper`). Images: `scripts/build_splash_assets.py`.

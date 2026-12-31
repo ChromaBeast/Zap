@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Launch splash background: the app's dark surface. Keep in sync with
-         LaunchSplash.darkBackground (checked by launch_splash_test.dart). -->
-    <color name="splash_background">#FF131315</color>
+    <!-- Launch splash background on a dark device: the brand's Dark navy.
+         Keep in sync with LaunchSplash.darkBackground (checked by
+         launch_splash_test.dart). -->
+    <color name="splash_background">#FF173661</color>
 </resources>

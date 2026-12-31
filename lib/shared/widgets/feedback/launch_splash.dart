@@ -1,48 +1,58 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:zap/core/theme/app_color_schemes.dart';
 import 'package:zap/core/theme/app_motion.dart';
-import 'package:zap/core/theme/app_tokens.dart';
+import 'package:zap/core/theme/app_system_bars.dart';
 import 'package:zap/shared/utils/asset_directory.dart';
 
 /// Zap's launch splash as Flutter draws it.
 ///
 /// The native launch screens (Android's launch theme and Android 12+ splash,
-/// iOS LaunchScreen.storyboard, web/index.html) show the same picture: the
-/// mark at [markSize], centred on [nativeBackground] for the device's
-/// brightness. The first Flutter frame therefore matches the native screen
-/// exactly. The background then eases to the app theme's own background,
-/// which may differ (the app can be set to dark on a light device), so no
-/// frame ever jumps colour. Nothing moves, so reduced motion only shortens
-/// the colour change.
+/// iOS LaunchScreen.storyboard, web/index.html) show the same picture: Zap's
+/// lockup (the mark with the "Zap" wordmark under it) at [lockupSize],
+/// centred on the brand colour for the device's brightness
+/// ([nativeBackground]). The first Flutter frame therefore matches the native
+/// screen exactly, and the splash stays still until [LaunchSplashHandoff]
+/// moves on to the first real screen.
 ///
 /// If startup is still running after [messageDelay], [message] fades in
-/// under the mark so a slow start never looks frozen.
+/// under the lockup so a slow start never looks frozen.
 class LaunchSplash extends StatefulWidget {
   const LaunchSplash({super.key, required this.message});
 
   /// Read by screen readers at once, shown on screen after [messageDelay].
   final String message;
 
-  static const double markSize = 128;
+  /// The lockup's square, wordmark included.
+  static const double lockupSize = 192;
 
-  /// The app's light and dark surfaces, as the native launch screens use
-  /// them (android/app/src/main/res/values*/colors.xml, the iOS
-  /// LaunchBackground image set, web/index.html).
-  static const Color lightBackground = Color(0xFFFCF8FA);
-  static const Color darkBackground = Color(0xFF131315);
+  /// The brand colours the native launch screens use
+  /// (android/app/src/main/res/values*/colors.xml, the iOS LaunchBackground
+  /// image set, web/index.html): Main blue on a light device, Dark navy on a
+  /// dark one.
+  static const Color lightBackground = AppGoldenPalette.main;
+  static const Color darkBackground = AppGoldenPalette.dark;
 
   static const Duration messageDelay = Duration(milliseconds: 800);
 
   static Color nativeBackground(Brightness brightness) =>
       brightness == Brightness.dark ? darkBackground : lightBackground;
 
-  /// Decodes the mark into the image cache so the first frame can draw it,
+  /// The message's colour: the palette's ink on Main blue (5.0:1; white
+  /// there is only 3.2:1) and white at 80% on navy (8.3:1).
+  static Color messageColor(Brightness brightness) =>
+      brightness == Brightness.dark
+          ? const Color(0xCCFFFFFF)
+          : AppGoldenPalette.ink;
+
+  /// Decodes the lockup into the image cache so the first frame can draw it,
   /// instead of drawing an empty frame while the image loads. Completes
-  /// when the mark is ready or failed to load; it never throws.
+  /// when the lockup is ready or failed to load; it never throws.
   static Future<void> precache() {
     final completer = Completer<void>();
-    final stream = const AssetImage(AssetDirectory.splashMark)
+    final stream = const AssetImage(AssetDirectory.splashLockup)
         .resolve(ImageConfiguration.empty);
     late final ImageStreamListener listener;
     void done() {
@@ -82,54 +92,48 @@ class _LaunchSplashState extends State<LaunchSplash> {
 
   @override
   Widget build(BuildContext context) {
-    final fade = AppMotion.fadeFor(context, AppMotion.slow);
-    final appBackground = Theme.of(context).scaffoldBackgroundColor;
-    return Semantics(
-      liveRegion: true,
-      label: widget.message,
-      excludeSemantics: true,
-      child: TweenAnimationBuilder<Color?>(
-        // The begin colour only applies to the first frame.
-        tween: ColorTween(
-          begin: LaunchSplash.nativeBackground(
-            MediaQuery.platformBrightnessOf(context),
-          ),
-          end: appBackground,
-        ),
-        duration: fade,
-        curve: AppMotion.easeOut,
-        builder: (context, color, child) =>
-            ColoredBox(color: color ?? appBackground, child: child),
-        child: SizedBox.expand(
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Image.asset(
-                AssetDirectory.splashMark,
-                width: LaunchSplash.markSize,
-                height: LaunchSplash.markSize,
-                gaplessPlayback: true,
-                excludeFromSemantics: true,
-              ),
-              Padding(
-                // Centres the message 24 dp below the mark.
-                padding: const EdgeInsets.only(
-                  top: LaunchSplash.markSize + 48,
+    final brightness = MediaQuery.platformBrightnessOf(context);
+    final background = LaunchSplash.nativeBackground(brightness);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Both brand colours are dark enough for white status bar icons.
+      value: AppSystemBars.lightIcons,
+      child: Semantics(
+        liveRegion: true,
+        label: widget.message,
+        excludeSemantics: true,
+        child: ColoredBox(
+          color: background,
+          child: SizedBox.expand(
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Image.asset(
+                  AssetDirectory.splashLockup,
+                  width: LaunchSplash.lockupSize,
+                  height: LaunchSplash.lockupSize,
+                  gaplessPlayback: true,
+                  excludeFromSemantics: true,
                 ),
-                child: AnimatedOpacity(
-                  opacity: _showMessage ? 1 : 0,
-                  duration: fade,
-                  child: Text(
-                    widget.message,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AppTokens.mutedTextFor(context),
-                      fontWeight: FontWeight.w500,
+                Padding(
+                  // Centres the message 24 dp below the lockup's square.
+                  padding: const EdgeInsets.only(
+                    top: LaunchSplash.lockupSize + 48,
+                  ),
+                  child: AnimatedOpacity(
+                    opacity: _showMessage ? 1 : 0,
+                    duration: AppMotion.fadeFor(context, AppMotion.slow),
+                    child: Text(
+                      widget.message,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: LaunchSplash.messageColor(brightness),
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -139,10 +143,15 @@ class _LaunchSplashState extends State<LaunchSplash> {
 
 /// Hands off from the launch splash to the first real screen.
 ///
-/// The screen that replaces the splash appears at once underneath it and the
-/// splash fades out on top, so the hand-off never dips through a half-faded
-/// frame. If a screen gives way to the splash again, the splash fades in on
-/// top of it. Swaps between two non-splash screens are not animated.
+/// The screen that replaces the splash appears at once underneath it, settling
+/// from [contentStartScale] to full size, while the splash grows towards
+/// [splashEndScale] and fades out on top: the app seems to open up through
+/// the brand colour. Everything grows from the centre, where the lockup is,
+/// and takes [AppMotion.max]. Under reduced motion nothing scales and the
+/// fade alone carries the hand-off, shortened as [AppMotion.fadeFor] does.
+///
+/// If a screen gives way to the splash again, the splash fades in on top of
+/// it. Swaps between two non-splash screens are not animated.
 class LaunchSplashHandoff extends StatelessWidget {
   const LaunchSplashHandoff({
     super.key,
@@ -154,9 +163,14 @@ class LaunchSplashHandoff extends StatelessWidget {
   final bool showsSplash;
   final Widget child;
 
+  static const double splashEndScale = 1.12;
+  static const double contentStartScale = 0.96;
+
   static const _splashKey = ValueKey('launch-splash');
   static const _contentKey = ValueKey('launch-splash-content');
   static const _splashLayerKey = ValueKey('launch-splash-layer');
+  static const _backdropKey = ValueKey('launch-splash-backdrop');
+  static const _fullSize = AlwaysStoppedAnimation<double>(1);
 
   /// AnimatedSwitcher wraps each layer in a [KeyedSubtree] of its own.
   static bool _isSplashLayer(Widget layer) => layer is KeyedSubtree
@@ -165,29 +179,60 @@ class LaunchSplashHandoff extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final moves = !AppMotion.isReduced(context);
     return AnimatedSwitcher(
-      duration: AppMotion.fadeFor(context, AppMotion.slow),
-      switchInCurve: AppMotion.easeOut,
-      switchOutCurve: AppMotion.easeOut,
-      // The splash is always painted on top, whether it is fading out over
-      // the next screen or (rarely) fading back in over the last one.
+      duration: AppMotion.fadeFor(context, AppMotion.max),
+      // The animation runs forwards for the layer coming in and backwards
+      // for the one leaving, so both get a strong ease-out: quick to start,
+      // gentle to land.
+      switchInCurve: AppMotion.emphasizedOut,
+      switchOutCurve: AppMotion.emphasizedOut.flipped,
+      // The splash is always painted on top, whether it is leaving over the
+      // next screen or (rarely) fading back in over the last one.
       layoutBuilder: (current, previous) {
         final layers = [if (current != null) current, ...previous];
+        final splashLayers = layers.where(_isSplashLayer).toList();
         return Stack(
           alignment: Alignment.center,
           children: [
+            // While the next screen is still settling to full size, the
+            // strip around it shows the splash colour, never a bare window.
+            if (splashLayers.isNotEmpty)
+              Positioned.fill(
+                key: _backdropKey,
+                child: ColoredBox(
+                  color: LaunchSplash.nativeBackground(
+                    MediaQuery.platformBrightnessOf(context),
+                  ),
+                ),
+              ),
             ...layers.where((layer) => !_isSplashLayer(layer)),
-            ...layers.where(_isSplashLayer),
+            ...splashLayers,
           ],
         );
       },
-      transitionBuilder: (child, animation) => child.key == _splashKey
-          ? FadeTransition(
-              key: _splashLayerKey,
-              opacity: animation,
+      // The layers keep the same widgets under reduced motion, only with a
+      // fixed scale, so switching the setting never rebuilds the app below.
+      transitionBuilder: (child, animation) {
+        if (child.key == _splashKey) {
+          return FadeTransition(
+            key: _splashLayerKey,
+            opacity: animation,
+            child: ScaleTransition(
+              scale: moves
+                  ? Tween(begin: splashEndScale, end: 1.0).animate(animation)
+                  : _fullSize,
               child: child,
-            )
-          : child,
+            ),
+          );
+        }
+        return ScaleTransition(
+          scale: moves
+              ? Tween(begin: contentStartScale, end: 1.0).animate(animation)
+              : _fullSize,
+          child: child,
+        );
+      },
       child: KeyedSubtree(
         key: showsSplash ? _splashKey : _contentKey,
         child: child,

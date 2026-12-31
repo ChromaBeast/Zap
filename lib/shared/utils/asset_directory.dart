@@ -1,8 +1,9 @@
 class AssetDirectory {
   static const String logoTransparent = 'assets/icons/zap_logo_v2_mark.webp';
 
-  /// The launch splash mark, 512 px for 128 dp (scripts/build_splash_assets.py).
-  static const String splashMark = 'assets/icons/zap_splash_mark.webp';
+  /// The launch splash lockup (mark and wordmark), 768 px for 192 dp
+  /// (scripts/build_splash_assets.py).
+  static const String splashLockup = 'assets/icons/zap_splash_lockup.webp';
 
   static const String _avatarPrefix = 'assets/avatars/';
 

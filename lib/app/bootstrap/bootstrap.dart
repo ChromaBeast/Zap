@@ -34,15 +34,15 @@ Future<void> bootstrapZapApp() async {
   // instead of waiting behind it; it is the slowest step before runApp.
   final firebaseManager = FirebaseServiceManager();
   final firebaseReady = firebaseManager.initialize();
-  // The splash mark decodes meanwhile, so Flutter's first frame draws the
+  // The splash lockup decodes meanwhile, so Flutter's first frame draws the
   // same picture as the native launch screen rather than one without it.
-  final splashMarkReady = LaunchSplash.precache();
+  final splashLockupReady = LaunchSplash.precache();
 
   await GetStorage.init();
 
   // These only depend on GetStorage, so run them concurrently.
   final results = await Future.wait<Object?>([
-    splashMarkReady,
+    splashLockupReady,
     if (AppPlatform.isWindows)
       Zap.put(DesktopIntegrationService(), permanent: true).initialize(),
     ForegroundServiceManager.initialize(),
