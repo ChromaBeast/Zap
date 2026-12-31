@@ -215,7 +215,7 @@ void main() {
             .ancestor(of: find.byType(Image), matching: find.byType(Transform))
             .first)
         .transform
-        .getMaxScaleOnAxis();
+        .entry(0, 0);
 
     test('beat and rings start from rest', () {
       expect(LaunchSplash.beatScale(Duration.zero), 1);
@@ -313,7 +313,7 @@ void main() {
             .ancestor(of: child, matching: find.byType(Transform))
             .first)
         .transform
-        .getMaxScaleOnAxis();
+        .entry(0, 0);
 
     testWidgets('the splash grows as it leaves and the screen settles in',
         (tester) async {
