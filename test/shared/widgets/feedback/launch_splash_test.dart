@@ -8,6 +8,7 @@ import 'package:zap/app/theme/app_theme.dart';
 import 'package:zap/core/theme/app_color_schemes.dart';
 import 'package:zap/core/theme/app_motion.dart';
 import 'package:zap/shared/widgets/feedback/launch_splash.dart';
+import 'package:zap/shared/widgets/feedback/launch_splash_handoff.dart';
 
 String _hex(Color color) => color
     .toARGB32()

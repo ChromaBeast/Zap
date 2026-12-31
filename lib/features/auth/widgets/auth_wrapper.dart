@@ -13,6 +13,7 @@ import 'package:zap/shared/services/system/onboarding/onboarding_service.dart';
 import 'package:zap/shared/services/system/app_update/app_update_service.dart';
 import 'package:zap/shared/services/system/shorebird/shorebird_service.dart';
 import 'package:zap/shared/widgets/feedback/launch_splash.dart';
+import 'package:zap/shared/widgets/feedback/launch_splash_handoff.dart';
 import 'package:zap/features/auth/screens/login_screen.dart';
 import 'package:zap/features/auth/screens/verify_email_screen.dart';
 import 'package:zap/features/onboarding/screens/onboarding_screen.dart';

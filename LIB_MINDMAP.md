@@ -873,6 +873,7 @@ Scanned: 868 files under `lib/`
 - `lib/shared/widgets/identity/deterministic_avatar.dart` — UI Widget(s)
 - `lib/shared/widgets/feedback/app_loading.dart` — UI Widget(s)
 - `lib/shared/widgets/feedback/launch_splash.dart` — UI Widget(s)
+- `lib/shared/widgets/feedback/launch_splash_handoff.dart` — UI Widget(s)
 - `lib/shared/widgets/dialogs/app_confirm_dialog.dart` — UI Widget(s)
 - `lib/shared/widgets/dialogs/app_dialog.dart` — UI Widget(s)
 - `lib/shared/widgets/dialogs/transfer_accept_dialog.dart` — UI Widget(s)

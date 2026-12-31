@@ -156,6 +156,7 @@ has moved, search its basename in `LIB_MINDMAP.md` and correct this map.
   native screens in `android/app/src/main/res` (launch theme,
   `values*-v31` for Android 12+), `ios/Runner/Base.lproj/LaunchScreen.storyboard`
   and `web/index.html`; Flutter side `lib/shared/widgets/feedback/launch_splash.dart`
+  and `launch_splash_handoff.dart`
   (shown by `AuthWrapper`). Images: `scripts/build_splash_assets.py`.
   Tests: `test/shared/widgets/feedback/launch_splash_test.dart`.
 - Windows tray/launch intake: `lib/shared/services/system/desktop/desktop_integration_service.dart`,
