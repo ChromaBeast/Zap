@@ -1,0 +1,3 @@
+• New launch screen: Zap opens on its blue (navy in dark mode) with its logo and name
+• A gentle pulse while Zap starts, then a smooth hand-off into the app
+• The pulse stays still if you have reduced motion turned on
