@@ -360,7 +360,7 @@ jobs:
 
       # Node 22.18+ runs the TypeScript import without a build step.
       - name: Set up Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           package-manager-cache: false
@@ -389,7 +389,7 @@ jobs:
           java-version: "21"
 
       - name: Set up Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
